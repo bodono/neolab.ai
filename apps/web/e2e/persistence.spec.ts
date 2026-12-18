@@ -85,14 +85,17 @@ test("autosaves survive reload and corrupt loads stay safely on the title screen
       envelope: { state: { run: { tick: number } } };
     }>((resolve, reject) => {
       const request = records.get(pointer.recordId);
-      request.addEventListener("success", () =>
+      request.addEventListener("success", () => {
+        // IndexedDB types the result as `any`. Widen it to `unknown` first so
+        // the cast below is a checked narrowing rather than a no-op on `any`.
+        const result: unknown = request.result;
         resolve(
-          request.result as unknown as {
+          result as {
             recordId: string;
             envelope: { state: { run: { tick: number } } };
           },
-        ),
-      );
+        );
+      });
       request.addEventListener("error", () =>
         reject(request.error ?? new Error("Could not read save record")),
       );

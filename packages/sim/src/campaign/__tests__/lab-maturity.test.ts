@@ -132,14 +132,14 @@ describe("random decision events in the guided opening", () => {
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
     lab.flags[LAB_MATURITY_STAGE_FLAG] = "lab";
-    expect(projectLabMaturity(state as GameState)?.decisionEventsOpen).toBe(false);
+    expect(projectLabMaturity(state)?.decisionEventsOpen).toBe(false);
 
     // A save from before the opened-at week was recorded, already in chapter 9.
     lab.flags[LAB_MATURITY_STAGE_FLAG] = "institution";
     delete lab.flags[OPPORTUNITY_EVENTS_OPENED_AT_FLAG];
     state.run.tick = tick(120);
     state.run.calendar = calendarFromTick(state.run.tick);
-    expect(projectLabMaturity(state as GameState)?.decisionEventsOpen).toBe(true);
+    expect(projectLabMaturity(state)?.decisionEventsOpen).toBe(true);
     const tx = createTransaction(state);
     synchronisePlayerLabMaturity(tx);
     const stamped = tx.commit({ description: "stamp opened-at" }).state;

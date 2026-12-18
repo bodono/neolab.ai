@@ -4,24 +4,24 @@ packages:
   - tools/*
 
 catalog:
-  "@fontsource-variable/inter": ^5.3.1
+  "@fontsource-variable/inter": ^5.3.2
   "@fontsource-variable/jetbrains-mono": ^5.3.1
   "@noble/hashes": ^2.5.0
-  "@playwright/test": ^1.65.2
+  "@playwright/test": ^1.66.0
   "@vitest/browser-playwright": ^5.1.2
-  "@types/node": ^26.6.11
-  "@types/react": ^19.3.3
+  "@types/node": ^26.6.12
+  "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
   "@vitejs/plugin-react": ^6.3.1
-  eslint: ^10.16.0
+  eslint: ^10.17.0
   fake-indexeddb: ^6.2.9
-  prettier: ^3.10.2
-  playwright: ^1.65.2
+  prettier: ^3.10.3
+  playwright: ^1.66.0
   react: ^19.3.1
   react-dom: ^19.3.1
   typescript: ^6.0.3
-  typescript-eslint: ^8.75.0
-  vite: ^8.4.1
+  typescript-eslint: ^8.76.0
+  vite: ^8.4.3
   vitest: ^5.1.2
   yaml: ^2.9.1
   zod: ^4.6.7
