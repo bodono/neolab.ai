@@ -1024,7 +1024,7 @@ function enterVerifiedLatentRetirement(
       valence: contested ? -6 : 0,
     });
     const eligibleModelIds = eligibleProgrammeCandidateModelIds(
-      draft as unknown as Readonly<GameState>,
+      draft,
       draft.run.playerLabId,
     ).filter((candidateId) => candidateId !== modelId);
     if (eligibleModelIds.length > 0) {
