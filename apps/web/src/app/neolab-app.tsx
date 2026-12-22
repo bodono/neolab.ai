@@ -16,11 +16,12 @@ import type {
   HighScoreRepository,
   LoadSaveResult,
   NewGameConfig,
-  SaveMetadata,
+  SaveInventory,
   SaveRepository,
 } from "@neolab/sim/public";
 import { createGuidedTutorialGame } from "@neolab/sim/public";
 
+import { downloadBlob } from "./download-blob.ts";
 import { createRuntimeStoreBridge } from "./game-store.ts";
 import {
   APPLICATION_VERSION,
@@ -43,7 +44,7 @@ import { GameShell } from "../screens/game-shell.tsx";
 import { ApplicationErrorBoundary } from "../features/recovery/runtime-recovery.tsx";
 import { HighScoresScreen } from "../screens/high-scores-screen.tsx";
 import { NewGameScreen, type NewGameLaunchOptions } from "../screens/new-game-screen.tsx";
-import { TitleScreen } from "../screens/title-screen.tsx";
+import { TitleScreen, type SaveReference } from "../screens/title-screen.tsx";
 import { AnalyticsClient } from "../telemetry/analytics-client.ts";
 import { resolveAnalyticsConfig } from "../telemetry/analytics-config.ts";
 import {
@@ -95,7 +96,10 @@ function NeolabRoutes(): ReactElement {
     readonly source: RunAnalyticsSource;
     readonly newGameConfig?: NewGameConfig;
   }>();
-  const [saves, setSaves] = useState<readonly SaveMetadata[]>([]);
+  const [inventory, setInventory] = useState<SaveInventory>({
+    saves: [],
+    unreadable: [],
+  });
   const [persistenceBusy, setPersistenceBusy] = useState(false);
   const [persistenceMessage, setPersistenceMessage] = useState<string>();
   const [persistenceError, setPersistenceError] = useState<string>();
@@ -173,10 +177,10 @@ function NeolabRoutes(): ReactElement {
     let active = true;
     setPersistenceBusy(true);
     void saveRepository
-      .list()
-      .then((listed) => {
+      .inventory()
+      .then((stored) => {
         if (!active) return;
-        setSaves(listed);
+        setInventory(stored);
         setPersistenceError(undefined);
       })
       .catch((error: unknown) => {
@@ -303,7 +307,8 @@ function NeolabRoutes(): ReactElement {
       const loaded = await saveRepository.load(saveId);
       diagnostics.record({
         name: "save-loaded",
-        slotType: saves.find((save) => save.saveId === saveId)?.slotType ?? "unknown",
+        slotType:
+          inventory.saves.find((save) => save.saveId === saveId)?.slotType ?? "unknown",
       });
       openState(loaded.state);
     } catch (error) {
@@ -325,8 +330,12 @@ function NeolabRoutes(): ReactElement {
     setPersistenceMessage(undefined);
     try {
       const imported = await saveRepository.import(file);
-      setSaves(await saveRepository.list());
-      setPersistenceMessage(`Imported ${imported.metadata.displayName}.`);
+      setInventory(await saveRepository.inventory());
+      setPersistenceMessage(
+        imported.separateRun
+          ? `Imported ${imported.metadata.displayName} as a separate run, because this browser already has a different save of it.`
+          : `Imported ${imported.metadata.displayName}.`,
+      );
     } catch (error) {
       diagnostics.record({ name: "operation-failed", operation: "import-save" });
       setPersistenceError(error instanceof Error ? error.message : String(error));
@@ -335,18 +344,16 @@ function NeolabRoutes(): ReactElement {
     }
   }
 
-  async function exportSave(save: SaveMetadata): Promise<void> {
+  async function exportSave(save: SaveReference): Promise<void> {
     setPersistenceBusy(true);
     setPersistenceError(undefined);
     setPersistenceMessage(undefined);
     try {
       const blob = await saveRepository.export(save.saveId);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${save.saveId.replaceAll(/[^a-zA-Z0-9._-]/g, "-")}.neolab-save.json`;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(
+        blob,
+        `${save.saveId.replaceAll(/[^a-zA-Z0-9._-]/g, "-")}.neolab-save.json`,
+      );
       setPersistenceMessage(`Exported ${save.displayName}.`);
     } catch (error) {
       diagnostics.record({ name: "operation-failed", operation: "export-save" });
@@ -356,12 +363,30 @@ function NeolabRoutes(): ReactElement {
     }
   }
 
-  async function restart(): Promise<string | undefined> {
+  async function deleteSave(save: SaveReference): Promise<void> {
+    setPersistenceBusy(true);
+    setPersistenceError(undefined);
+    setPersistenceMessage(undefined);
     try {
-      await session?.runtime.saveForExit();
+      await saveRepository.delete(save.saveId);
+      setInventory(await saveRepository.inventory());
+      setPersistenceMessage(`Deleted ${save.displayName}.`);
     } catch (error) {
-      diagnostics.record({ name: "operation-failed", operation: "save-before-exit" });
-      return error instanceof Error ? error.message : String(error);
+      diagnostics.record({ name: "operation-failed", operation: "delete-save" });
+      setPersistenceError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPersistenceBusy(false);
+    }
+  }
+
+  async function restart(withoutSaving = false): Promise<string | undefined> {
+    if (!withoutSaving) {
+      try {
+        await session?.runtime.saveForExit();
+      } catch (error) {
+        diagnostics.record({ name: "operation-failed", operation: "save-before-exit" });
+        return error instanceof Error ? error.message : String(error);
+      }
     }
     session?.bridge.dispose();
     session?.runtime.dispose();
@@ -409,13 +434,10 @@ function NeolabRoutes(): ReactElement {
   }
 
   function exportDiagnostics(): void {
-    const blob = new Blob([diagnostics.exportJson()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "neolab-local-diagnostics.json";
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      new Blob([diagnostics.exportJson()], { type: "application/json" }),
+      "neolab-local-diagnostics.json",
+    );
   }
 
   async function deleteHighScore(runId: string): Promise<void> {
@@ -439,7 +461,8 @@ function NeolabRoutes(): ReactElement {
     return (
       <>
         <TitleScreen
-          saves={saves}
+          saves={inventory.saves}
+          unreadableSaves={inventory.unreadable}
           persistenceBusy={persistenceBusy}
           persistenceMessage={persistenceMessage}
           persistenceError={persistenceError}
@@ -459,6 +482,7 @@ function NeolabRoutes(): ReactElement {
           onLoad={(saveId) => void loadSave(saveId)}
           onImport={(file) => void importSave(file)}
           onExport={(save) => void exportSave(save)}
+          onDelete={(save) => void deleteSave(save)}
           onSetDiagnosticsEnabled={(enabled) => diagnostics.setEnabled(enabled)}
           onExportDiagnostics={exportDiagnostics}
           onClearDiagnostics={() => diagnostics.clear()}

@@ -1,15 +1,19 @@
 import {
   createSaveEnvelope,
+  inspectSaveEnvelope,
   loadSaveEnvelope,
   MAX_SAVE_IMPORT_BYTES,
   parseImportedSaveBlob,
+  resolveImportedEnvelope,
   saveMetadataFromEnvelope,
   SaveLoadError,
   type ImportSaveResult,
   type LoadSaveResult,
   type SaveEnvelopeV1,
+  type SaveInventory,
   type SaveMetadata,
   type SaveRepository,
+  type UnreadableSave,
   type WriteSaveRequest,
 } from "@neolab/sim/public";
 
@@ -20,11 +24,6 @@ const SLOT_STORE = "save-slots";
 interface SaveSlotPointer {
   readonly saveId: string;
   readonly recordId: string;
-}
-
-interface StoredSaveRecord {
-  readonly recordId: string;
-  readonly envelope: SaveEnvelopeV1;
 }
 
 export interface IndexedDbSaveRepositoryOptions {
@@ -77,16 +76,37 @@ function parsePointer(value: unknown): SaveSlotPointer {
   return { saveId: value["saveId"], recordId: value["recordId"] };
 }
 
-function parseStoredRecord(value: unknown): StoredSaveRecord {
-  if (
-    !isRecord(value) ||
-    typeof value["recordId"] !== "string" ||
-    !("envelope" in value)
-  ) {
+/** The envelope inside a stored record, not yet checked in any way. */
+function storedEnvelope(value: unknown): unknown {
+  if (!isRecord(value) || value["envelope"] === undefined) {
     throw new SaveLoadError("corrupt IndexedDB save record");
   }
-  const loaded = loadSaveEnvelope(value["envelope"]);
-  return { recordId: value["recordId"], envelope: loaded.envelope };
+  return value["envelope"];
+}
+
+/** A text field of an envelope that may itself be damaged. */
+function envelopeText(
+  envelope: unknown,
+  field: "displayName" | "createdAtIso" | "updatedAtIso" | "checksum",
+): string | undefined {
+  const value = isRecord(envelope) ? envelope[field] : undefined;
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+function describeUnreadable(
+  saveId: string,
+  envelope: unknown,
+  error: unknown,
+): UnreadableSave {
+  const displayName = envelopeText(envelope, "displayName");
+  const updatedAtIso = envelopeText(envelope, "updatedAtIso");
+  return {
+    saveId,
+    ...(displayName === undefined ? {} : { displayName }),
+    ...(updatedAtIso === undefined ? {} : { updatedAtIso }),
+    reason: error instanceof SaveLoadError ? error.detail : String(error),
+    exportable: envelope !== undefined,
+  };
 }
 
 function persistenceError(error: unknown): SaveLoadError {
@@ -117,6 +137,10 @@ export class IndexedDbSaveRepository implements SaveRepository {
   }
 
   async list(): Promise<SaveMetadata[]> {
+    return [...(await this.inventory()).saves];
+  }
+
+  async inventory(): Promise<SaveInventory> {
     try {
       const database = await this.#database();
       const transaction = database.transaction([SLOT_STORE, RECORD_STORE], "readonly");
@@ -127,29 +151,41 @@ export class IndexedDbSaveRepository implements SaveRepository {
       ]);
       await completion;
       const records = new Map(
-        recordValues.map((value) => {
-          const record = parseStoredRecord(value);
-          return [record.recordId, record] as const;
-        }),
+        recordValues
+          .filter(isRecord)
+          .map((record) => [record["recordId"], record] as const),
       );
-      return pointerValues
-        .map(parsePointer)
-        .map((pointer) => {
-          const record = records.get(pointer.recordId);
+      const saves: SaveMetadata[] = [];
+      const unreadable: UnreadableSave[] = [];
+      for (const value of pointerValues) {
+        // The store is keyed by saveId, so even a damaged slot has one.
+        const saveId = String((value as { readonly saveId: unknown }).saveId);
+        let envelope: unknown;
+        try {
+          const record = records.get(parsePointer(value).recordId);
           if (record === undefined) {
-            throw new SaveLoadError(`save slot "${pointer.saveId}" has no record`);
+            throw new SaveLoadError(`save slot "${saveId}" has no record`);
           }
-          return saveMetadataFromEnvelope(record.envelope);
-        })
-        .sort((left, right) =>
-          left.updatedAtIso === right.updatedAtIso
-            ? left.saveId < right.saveId
-              ? -1
-              : 1
-            : left.updatedAtIso > right.updatedAtIso
-              ? -1
-              : 1,
-        );
+          envelope = storedEnvelope(record);
+          // The slot is what load, export and delete go by.
+          saves.push({
+            ...saveMetadataFromEnvelope(inspectSaveEnvelope(envelope)),
+            saveId,
+          });
+        } catch (error) {
+          unreadable.push(describeUnreadable(saveId, envelope, error));
+        }
+      }
+      saves.sort((left, right) =>
+        left.updatedAtIso === right.updatedAtIso
+          ? left.saveId < right.saveId
+            ? -1
+            : 1
+          : left.updatedAtIso > right.updatedAtIso
+            ? -1
+            : 1,
+      );
+      return { saves, unreadable };
     } catch (error) {
       throw persistenceError(error);
     }
@@ -157,12 +193,12 @@ export class IndexedDbSaveRepository implements SaveRepository {
 
   async load(saveId: string): Promise<LoadSaveResult> {
     try {
-      const record = await this.#readRecord(saveId);
-      if (record === undefined) throw new SaveLoadError(`no save "${saveId}"`);
-      const loaded = loadSaveEnvelope(record.envelope);
+      const envelope = await this.#readEnvelope(saveId);
+      if (envelope === undefined) throw new SaveLoadError(`no save "${saveId}"`);
+      const loaded = loadSaveEnvelope(envelope);
       return {
         state: loaded.state,
-        metadata: saveMetadataFromEnvelope(record.envelope),
+        metadata: saveMetadataFromEnvelope(loaded.envelope),
       };
     } catch (error) {
       throw persistenceError(error);
@@ -171,15 +207,17 @@ export class IndexedDbSaveRepository implements SaveRepository {
 
   async write(request: WriteSaveRequest): Promise<SaveMetadata> {
     try {
-      let existing: StoredSaveRecord | undefined;
+      let createdAtIso: string | undefined;
       try {
-        existing = await this.#readRecord(request.saveId, false);
+        createdAtIso = envelopeText(
+          await this.#readEnvelope(request.saveId),
+          "createdAtIso",
+        );
       } catch (error) {
-        if (!(error instanceof SaveLoadError)) throw error;
         // A deliberately written replacement must be able to repair a poisoned
         // slot. The new envelope is still validated before its pointer is
         // committed; only the unusable predecessor's creation date is lost.
-        existing = undefined;
+        if (!(error instanceof SaveLoadError)) throw error;
       }
       const envelope = createSaveEnvelope(request.state, {
         saveId: request.saveId,
@@ -187,9 +225,7 @@ export class IndexedDbSaveRepository implements SaveRepository {
         displayName: request.displayName,
         contentHash: request.contentHash,
         nowIso: request.nowIso,
-        ...(existing === undefined
-          ? {}
-          : { createdAtIso: existing.envelope.createdAtIso }),
+        ...(createdAtIso === undefined ? {} : { createdAtIso }),
       });
       await this.#commitEnvelope(envelope);
       return saveMetadataFromEnvelope(envelope);
@@ -207,8 +243,9 @@ export class IndexedDbSaveRepository implements SaveRepository {
       const records = transaction.objectStore(RECORD_STORE);
       const pointerValue: unknown = await requestResult(slots.get(saveId));
       if (pointerValue !== undefined) {
-        const pointer = parsePointer(pointerValue);
-        await requestResult(records.delete(pointer.recordId));
+        // A damaged slot must still be removable, even if it names no record.
+        const recordId = isRecord(pointerValue) ? pointerValue["recordId"] : undefined;
+        if (typeof recordId === "string") await requestResult(records.delete(recordId));
         await requestResult(slots.delete(saveId));
       }
       await completion;
@@ -217,11 +254,12 @@ export class IndexedDbSaveRepository implements SaveRepository {
     }
   }
 
+  /** Exports exactly what is stored, so a save this build cannot open can be kept. */
   async export(saveId: string): Promise<Blob> {
     try {
-      const record = await this.#readRecord(saveId);
-      if (record === undefined) throw new SaveLoadError(`no save "${saveId}"`);
-      return new Blob([JSON.stringify(record.envelope)], {
+      const envelope = await this.#readEnvelope(saveId);
+      if (envelope === undefined) throw new SaveLoadError(`no save "${saveId}"`);
+      return new Blob([JSON.stringify(envelope)], {
         type: "application/json",
       });
     } catch (error) {
@@ -231,17 +269,12 @@ export class IndexedDbSaveRepository implements SaveRepository {
 
   async import(file: Blob): Promise<ImportSaveResult> {
     try {
-      const loaded = await parseImportedSaveBlob(file, this.#maxImportBytes);
-      const normalized = createSaveEnvelope(loaded.state, {
-        saveId: loaded.envelope.saveId,
-        slotType: loaded.envelope.slotType,
-        displayName: loaded.envelope.displayName,
-        contentHash: loaded.envelope.contentHash,
-        createdAtIso: loaded.envelope.createdAtIso,
-        nowIso: loaded.envelope.updatedAtIso,
-      });
-      await this.#commitEnvelope(normalized);
-      return { metadata: saveMetadataFromEnvelope(normalized) };
+      const { envelope, separateRun } = await resolveImportedEnvelope(
+        await parseImportedSaveBlob(file, this.#maxImportBytes),
+        (saveId) => this.#storedChecksum(saveId),
+      );
+      await this.#commitEnvelope(envelope);
+      return { metadata: saveMetadataFromEnvelope(envelope), separateRun };
     } catch (error) {
       throw persistenceError(error);
     }
@@ -281,10 +314,21 @@ export class IndexedDbSaveRepository implements SaveRepository {
     return this.#databasePromise;
   }
 
-  async #readRecord(
-    saveId: string,
-    required = true,
-  ): Promise<StoredSaveRecord | undefined> {
+  /** Checksum recorded in a slot; a damaged slot counts as occupied. */
+  async #storedChecksum(saveId: string): Promise<string | undefined> {
+    try {
+      const envelope = await this.#readEnvelope(saveId);
+      return envelope === undefined
+        ? undefined
+        : (envelopeText(envelope, "checksum") ?? "unreadable");
+    } catch (error) {
+      if (error instanceof SaveLoadError) return "unreadable";
+      throw error;
+    }
+  }
+
+  /** The unchecked envelope in a slot, or undefined when the slot is free. */
+  async #readEnvelope(saveId: string): Promise<unknown> {
     const database = await this.#database();
     const transaction = database.transaction([SLOT_STORE, RECORD_STORE], "readonly");
     const completion = transactionCompletion(transaction);
@@ -293,7 +337,6 @@ export class IndexedDbSaveRepository implements SaveRepository {
     );
     if (pointerValue === undefined) {
       await completion;
-      if (required) throw new SaveLoadError(`no save "${saveId}"`);
       return undefined;
     }
     const pointer = parsePointer(pointerValue);
@@ -304,7 +347,7 @@ export class IndexedDbSaveRepository implements SaveRepository {
     if (recordValue === undefined) {
       throw new SaveLoadError(`save slot "${saveId}" has no record`);
     }
-    return parseStoredRecord(recordValue);
+    return storedEnvelope(recordValue);
   }
 
   async #commitEnvelope(envelope: SaveEnvelopeV1): Promise<void> {
@@ -315,17 +358,17 @@ export class IndexedDbSaveRepository implements SaveRepository {
       const slots = transaction.objectStore(SLOT_STORE);
       const records = transaction.objectStore(RECORD_STORE);
       const previousValue: unknown = await requestResult(slots.get(envelope.saveId));
-      const previous =
-        previousValue === undefined ? undefined : parsePointer(previousValue);
+      const previousRecordId = isRecord(previousValue)
+        ? previousValue["recordId"]
+        : undefined;
       const recordId = `${envelope.saveId}:${envelope.updatedAtIso}:${envelope.checksum}`;
-      await requestResult(records.put({ recordId, envelope: structuredClone(envelope) }));
+      await requestResult(records.put({ recordId, envelope }));
       const stagedValue: unknown = await requestResult(records.get(recordId));
-      const staged = parseStoredRecord(stagedValue);
-      loadSaveEnvelope(staged.envelope);
+      loadSaveEnvelope(storedEnvelope(stagedValue));
       this.#beforePointerSwap?.(envelope);
       await requestResult(slots.put({ saveId: envelope.saveId, recordId }));
-      if (previous !== undefined && previous.recordId !== recordId) {
-        await requestResult(records.delete(previous.recordId));
+      if (typeof previousRecordId === "string" && previousRecordId !== recordId) {
+        await requestResult(records.delete(previousRecordId));
       }
       await completion;
     } catch (error) {

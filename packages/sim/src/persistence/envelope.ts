@@ -7,6 +7,7 @@ import type { GameState } from "../model/state.ts";
 import { hashJson } from "./hash.ts";
 import {
   migrateSaveState,
+  unsupportedSaveVersionReason,
   type MigrationContext,
   type SaveMigrationResult,
 } from "./migrations.ts";
@@ -82,9 +83,13 @@ export function createSaveEnvelope(
 }
 
 export class SaveLoadError extends Error {
+  /** The cause alone, for messages that are not about loading. */
+  readonly detail: string;
+
   constructor(detail: string) {
     super(`Save could not be loaded: ${detail}`);
     this.name = "SaveLoadError";
+    this.detail = detail;
   }
 }
 
@@ -94,11 +99,7 @@ export interface LoadedSave {
   readonly migration: SaveMigrationResult;
 }
 
-/** Parse -> checksum -> migrate -> schema/invariant validate (TDD section 24.5). */
-export function loadSaveEnvelope(
-  value: unknown,
-  migrationContext?: MigrationContext,
-): LoadedSave {
+function parseEnvelope(value: unknown): SaveEnvelopeV1 {
   const parsed = envelopeSchema.safeParse(value);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -106,7 +107,26 @@ export function loadSaveEnvelope(
       `invalid envelope at "${issue?.path.join(".") ?? ""}": ${issue?.message ?? "?"}`,
     );
   }
-  const envelope = parsed.data as SaveEnvelopeV1;
+  return parsed.data;
+}
+
+/**
+ * Cheap check for listing saves: a well-formed envelope of a version this build
+ * can open. The state itself is only verified by `loadSaveEnvelope`.
+ */
+export function inspectSaveEnvelope(value: unknown): SaveEnvelopeV1 {
+  const envelope = parseEnvelope(value);
+  const unsupported = unsupportedSaveVersionReason(envelope.saveVersion);
+  if (unsupported !== undefined) throw new SaveLoadError(unsupported);
+  return envelope;
+}
+
+/** Parse -> checksum -> migrate -> schema/invariant validate (TDD section 24.5). */
+export function loadSaveEnvelope(
+  value: unknown,
+  migrationContext?: MigrationContext,
+): LoadedSave {
+  const envelope = parseEnvelope(value);
   const actualChecksum = hashJson(envelope.state);
   if (actualChecksum !== envelope.checksum) {
     throw new SaveLoadError(

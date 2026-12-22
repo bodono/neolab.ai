@@ -1,6 +1,6 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
-import type { SaveMetadata } from "@neolab/sim/public";
+import type { SaveMetadata, UnreadableSave } from "@neolab/sim/public";
 
 import {
   FEEDBACK_URL,
@@ -13,8 +13,14 @@ const SHOW_TITLE_TUTORIAL =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).has("show-hidden-tutorial");
 
+export interface SaveReference {
+  readonly saveId: string;
+  readonly displayName: string;
+}
+
 export function TitleScreen({
   saves,
+  unreadableSaves,
   persistenceBusy,
   persistenceMessage,
   persistenceError,
@@ -26,11 +32,13 @@ export function TitleScreen({
   onLoad,
   onImport,
   onExport,
+  onDelete,
   onSetDiagnosticsEnabled,
   onExportDiagnostics,
   onClearDiagnostics,
 }: {
   readonly saves: readonly SaveMetadata[];
+  readonly unreadableSaves: readonly UnreadableSave[];
   readonly persistenceBusy: boolean;
   readonly persistenceMessage: string | undefined;
   readonly persistenceError: string | undefined;
@@ -41,7 +49,8 @@ export function TitleScreen({
   readonly onHighScores: () => void;
   readonly onLoad: (saveId: string) => void;
   readonly onImport: (file: File) => void;
-  readonly onExport: (save: SaveMetadata) => void;
+  readonly onExport: (save: SaveReference) => void;
+  readonly onDelete: (save: SaveReference) => void;
   readonly onSetDiagnosticsEnabled: (enabled: boolean) => void;
   readonly onExportDiagnostics: () => void;
   readonly onClearDiagnostics: () => void;
@@ -240,41 +249,57 @@ export function TitleScreen({
               />
             </label>
           </div>
-          {persistenceBusy && saves.length === 0 ? (
-            <small>Reading local save index…</small>
-          ) : saves.length === 0 ? (
-            <small>
-              No local saves yet. Autosaves begin at the first cycle boundary.
-            </small>
+          {saves.length === 0 ? (
+            unreadableSaves.length > 0 ? null : (
+              <small>
+                {persistenceBusy
+                  ? "Reading local save index…"
+                  : "No local saves yet. Autosaves begin at the first cycle boundary."}
+              </small>
+            )
           ) : (
             <ul className="save-list">
               {saves.map((save) => (
-                <li key={save.saveId}>
-                  <div>
-                    <strong>{save.displayName}</strong>
-                    <small>
-                      {save.slotType.replaceAll("-", " ")} · {save.updatedAtIso}
-                    </small>
-                  </div>
-                  <div className="save-actions">
-                    <button
-                      type="button"
-                      disabled={persistenceBusy}
-                      onClick={() => onLoad(save.saveId)}
-                    >
-                      Continue
-                    </button>
-                    <button
-                      type="button"
-                      disabled={persistenceBusy}
-                      onClick={() => onExport(save)}
-                    >
-                      Export
-                    </button>
-                  </div>
-                </li>
+                <SaveRow
+                  key={save.saveId}
+                  save={save}
+                  detail={`${save.slotType.replaceAll("-", " ")} · ${save.updatedAtIso}`}
+                  busy={persistenceBusy}
+                  onLoad={() => onLoad(save.saveId)}
+                  onExport={() => onExport(save)}
+                  onDelete={() => onDelete(save)}
+                />
               ))}
             </ul>
+          )}
+          {unreadableSaves.length === 0 ? null : (
+            <section
+              className="unreadable-saves"
+              aria-label="Saves that cannot be opened"
+            >
+              <strong>CANNOT BE OPENED</strong>
+              <small>
+                This version cannot open these saves. Export any you want to keep.
+              </small>
+              <ul className="save-list">
+                {unreadableSaves.map((unreadable) => {
+                  const save = {
+                    saveId: unreadable.saveId,
+                    displayName: unreadable.displayName ?? "Unnamed save",
+                  };
+                  return (
+                    <SaveRow
+                      key={save.saveId}
+                      save={save}
+                      detail={unreadable.reason}
+                      busy={persistenceBusy}
+                      onExport={unreadable.exportable ? () => onExport(save) : undefined}
+                      onDelete={() => onDelete(save)}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
           )}
           {persistenceMessage === undefined ? null : (
             <p className="save-message" role="status">
@@ -290,5 +315,69 @@ export function TitleScreen({
         <div className="terminal-cursor" aria-hidden="true" />
       </aside>
     </main>
+  );
+}
+
+/** One stored save. Deleting takes a second click, because it cannot be undone. */
+function SaveRow({
+  save,
+  detail,
+  busy,
+  onLoad,
+  onExport,
+  onDelete,
+}: {
+  readonly save: SaveReference;
+  readonly detail: string;
+  readonly busy: boolean;
+  readonly onLoad?: () => void;
+  readonly onExport: (() => void) | undefined;
+  readonly onDelete: () => void;
+}): ReactElement {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <li>
+      <div>
+        <strong title={save.displayName}>{save.displayName}</strong>
+        <small>{confirming ? "Delete this save? It cannot be undone." : detail}</small>
+      </div>
+      {confirming ? (
+        <div key="confirm" className="save-actions">
+          <button
+            type="button"
+            className="danger"
+            disabled={busy}
+            aria-label={`Delete ${save.displayName} permanently`}
+            onClick={onDelete}
+          >
+            Delete
+          </button>
+          <button type="button" autoFocus onClick={() => setConfirming(false)}>
+            Keep
+          </button>
+        </div>
+      ) : (
+        <div key="actions" className="save-actions">
+          {onLoad === undefined ? null : (
+            <button type="button" disabled={busy} onClick={onLoad}>
+              Continue
+            </button>
+          )}
+          {onExport === undefined ? null : (
+            <button type="button" disabled={busy} onClick={onExport}>
+              Export
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            aria-label={`Delete ${save.displayName}`}
+            onClick={() => setConfirming(true)}
+          >
+            Delete…
+          </button>
+        </div>
+      )}
+    </li>
   );
 }

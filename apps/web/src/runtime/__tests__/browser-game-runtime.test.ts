@@ -9,6 +9,7 @@ import {
   MemoryHighScoreRepository,
   MemorySaveRepository,
   projectGameView,
+  SaveLoadError,
   seed128,
   genuineCandidateFloor,
   superintelligenceProbability,
@@ -193,6 +194,25 @@ class RecordingSaveRepository extends MemorySaveRepository {
   override write(request: WriteSaveRequest): ReturnType<MemorySaveRepository["write"]> {
     this.writes.push({ ...request, state: structuredClone(request.state) });
     return super.write(request);
+  }
+}
+
+class FailingSaveRepository extends MemorySaveRepository {
+  failWrites = false;
+  failListing = false;
+  listings = 0;
+
+  override write(request: WriteSaveRequest): ReturnType<MemorySaveRepository["write"]> {
+    return this.failWrites
+      ? Promise.reject(new SaveLoadError("browser storage failed: storage is full"))
+      : super.write(request);
+  }
+
+  override list(): ReturnType<MemorySaveRepository["list"]> {
+    this.listings += 1;
+    return this.failListing
+      ? Promise.reject(new SaveLoadError("unreadable"))
+      : super.list();
   }
 }
 
@@ -756,6 +776,67 @@ describe("BrowserGameRuntime", () => {
     expect(autosaves[0]?.displayName).toMatch(/Autosave · \d{4} week \d+$/);
   });
 
+  it("keeps a replay of a seed apart from the earlier run", async () => {
+    const repository = new MemorySaveRepository();
+    const options = { scheduler: inertScheduler, saveRepository: repository };
+    const first = BrowserGameRuntime.createNew(newGameConfig(), content, options);
+    first.stepOneTick();
+    await first.saveForExit();
+    const earlierSave = await runAutosaveId(repository);
+    const replay = BrowserGameRuntime.createNew(newGameConfig(), content, options);
+    await replay.saveForExit();
+
+    expect(await repository.list()).toHaveLength(2);
+    expect((await repository.load(earlierSave)).state.run.tick).toBe(1);
+    first.dispose();
+    replay.dispose();
+  });
+
+  it("reports failing saves until one succeeds and lets nothing else hide them", async () => {
+    const repository = new FailingSaveRepository();
+    const runtime = BrowserGameRuntime.createNew(newGameConfig(), content, {
+      scheduler: inertScheduler,
+      saveRepository: repository,
+    });
+    const published: (string | undefined)[] = [];
+    runtime.subscribe((snapshot) => published.push(snapshot.saveProblem?.message));
+
+    repository.failWrites = true;
+    await expect(runtime.saveForExit()).rejects.toThrow("storage is full");
+    const problem = runtime.getSnapshot().saveProblem;
+    expect(problem?.message).toBe("browser storage failed: storage is full");
+    // A repeat of the same failure is the same problem, not a new alert.
+    await expect(runtime.saveForExit()).rejects.toThrow("storage is full");
+    expect(runtime.getSnapshot().saveProblem).toBe(problem);
+    expect(published).toEqual([problem?.message]);
+
+    repository.failWrites = false;
+    await runtime.saveForExit();
+    expect(runtime.getSnapshot().saveProblem).toBeUndefined();
+    expect(published).toEqual([problem?.message, undefined]);
+
+    repository.failWrites = true;
+    await expect(runtime.saveForExit()).rejects.toThrow("storage is full");
+    expect(runtime.getSnapshot().saveProblem?.sequence).not.toBe(problem?.sequence);
+    runtime.dispose();
+  });
+
+  it("does not call a run unsaved because old autosaves could not be tidied", async () => {
+    const repository = new FailingSaveRepository();
+    repository.failListing = true;
+    const runtime = BrowserGameRuntime.createNew(newGameConfig(), content, {
+      scheduler: inertScheduler,
+      saveRepository: repository,
+    });
+    await runtime.saveForExit();
+    await runtime.saveForExit();
+    expect(runtime.getAutosaveStatus()).toMatchObject({ completedWrites: 2 });
+    expect(runtime.getAutosaveStatus().lastError).toBeUndefined();
+    // Tidying reads every stored save, so it happens once, not on each autosave.
+    expect(repository.listings).toBe(1);
+    runtime.dispose();
+  });
+
   it("saves a resumable run when leaving before the first simulation tick", async () => {
     const repository = new RecordingSaveRepository();
     const runtime = BrowserGameRuntime.createNew(newGameConfig(), content, {
@@ -1007,5 +1088,21 @@ describe("BrowserGameRuntime", () => {
 
     expect(await tutorialScores.list("all-finished-runs")).toEqual([]);
     tutorialRuntime.dispose();
+
+    // An unrecorded score is reported, but the run itself is saved: the player
+    // can leave, and is not told that progress is being lost.
+    const lostScores = new MemoryHighScoreRepository();
+    lostScores.record = () => Promise.reject(new Error("score storage failed"));
+    const unscoredRuntime = new BrowserGameRuntime(state, content, {
+      scheduler: inertScheduler,
+      highScoreRepository: lostScores,
+    });
+    unscoredRuntime.stepOneTick();
+    await expect(unscoredRuntime.flushAutosaves()).rejects.toThrow(
+      "score storage failed",
+    );
+    expect(unscoredRuntime.getSnapshot().saveProblem).toBeUndefined();
+    await unscoredRuntime.saveForExit();
+    unscoredRuntime.dispose();
   });
 });

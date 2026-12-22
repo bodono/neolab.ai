@@ -6,6 +6,7 @@ import {
   advanceOneTick,
   createSaveEnvelope,
   createNewGame,
+  runAutosaveId,
   seed128,
   stateHash,
   type NewGameConfig,
@@ -48,6 +49,21 @@ function newState() {
     },
     content,
   );
+}
+
+/** Change the raw stored values, as damage or an older version would. */
+async function editStore(
+  factory: IDBFactory,
+  databaseName: string,
+  storeName: "save-records" | "save-slots",
+  edit: (store: IDBObjectStore) => Promise<unknown>,
+): Promise<void> {
+  const database = await requestResult(factory.open(databaseName));
+  const transaction = database.transaction(storeName, "readwrite");
+  const completion = transactionCompletion(transaction);
+  await edit(transaction.objectStore(storeName));
+  await completion;
+  database.close();
 }
 
 describe("IndexedDbSaveRepository", () => {
@@ -101,6 +117,112 @@ describe("IndexedDbSaveRepository", () => {
     await expect(repository.load("autosave")).rejects.toThrow(/no save/);
     repository.close();
     importedRepository.close();
+  });
+
+  it("keeps healthy saves usable beside ones it cannot open", async () => {
+    const factory = new IDBFactory();
+    const databaseName = "repository-unreadable";
+    const repository = new IndexedDbSaveRepository({ indexedDb: factory, databaseName });
+    const state = newState();
+    for (const saveId of ["healthy", "too-old", "no-record", "bad-slot"]) {
+      await repository.write({
+        state,
+        saveId,
+        slotType: "autosave",
+        displayName: `Lab ${saveId}`,
+        contentHash: content.manifest.bundleHash,
+        nowIso: NOW,
+      });
+    }
+    await editStore(factory, databaseName, "save-records", async (store) => {
+      const records = (await requestResult(store.getAll())) as {
+        recordId: string;
+        envelope: { saveId: string; saveVersion: number };
+      }[];
+      for (const record of records) {
+        if (record.envelope.saveId === "too-old") {
+          record.envelope.saveVersion = 5;
+          await requestResult(store.put(record));
+        }
+        if (record.envelope.saveId === "no-record") {
+          await requestResult(store.delete(record.recordId));
+        }
+      }
+    });
+    await editStore(factory, databaseName, "save-slots", (store) =>
+      requestResult(store.put({ saveId: "bad-slot" })),
+    );
+
+    expect((await repository.list()).map((save) => save.saveId)).toEqual(["healthy"]);
+    const { saves, unreadable } = await repository.inventory();
+    expect(saves).toHaveLength(1);
+    expect(unreadable).toEqual([
+      {
+        saveId: "bad-slot",
+        reason: "corrupt IndexedDB slot pointer",
+        exportable: false,
+      },
+      {
+        saveId: "no-record",
+        reason: 'save slot "no-record" has no record',
+        exportable: false,
+      },
+      {
+        saveId: "too-old",
+        displayName: "Lab too-old",
+        updatedAtIso: NOW,
+        reason: "This save predates the endgame redesign",
+        exportable: true,
+      },
+    ]);
+
+    // The player can keep a copy of the raw save, then clear all three out.
+    const raw = JSON.parse(await (await repository.export("too-old")).text()) as {
+      saveVersion: number;
+    };
+    expect(raw.saveVersion).toBe(5);
+    for (const save of unreadable) await repository.delete(save.saveId);
+    expect((await repository.inventory()).unreadable).toEqual([]);
+    expect(stateHash((await repository.load("healthy")).state)).toBe(stateHash(state));
+    repository.close();
+  });
+
+  it("imports an older copy of a run beside the newer one", async () => {
+    const repository = new IndexedDbSaveRepository({
+      indexedDb: new IDBFactory(),
+      databaseName: "repository-import-conflict",
+    });
+    const early = newState();
+    const late = advanceOneTick(early, content).state;
+    const slot = runAutosaveId(early.run.runId);
+    const request = {
+      saveId: slot,
+      slotType: "autosave" as const,
+      displayName: "OpenBrain Autosave",
+      contentHash: content.manifest.bundleHash,
+      nowIso: NOW,
+    };
+    await repository.write({ ...request, state: early });
+    const backup = await repository.export(slot);
+
+    // Nothing differs yet, so the file goes back into its own slot.
+    expect(await repository.import(backup)).toMatchObject({
+      metadata: { saveId: slot },
+      separateRun: false,
+    });
+
+    await repository.write({ ...request, state: late });
+    const imported = await repository.import(backup);
+    expect(imported).toMatchObject({
+      metadata: { saveId: `${slot}-import-1`, slotType: "manual" },
+      separateRun: true,
+    });
+    expect(stateHash((await repository.load(slot)).state)).toBe(stateHash(late));
+    const copy = (await repository.load(imported.metadata.saveId)).state;
+    expect(copy.run.tick).toBe(0);
+    expect(runAutosaveId(copy.run.runId)).toBe(imported.metadata.saveId);
+    expect(await repository.list()).toHaveLength(2);
+    repository.close();
   });
 
   it("leaves the previous slot intact when failure occurs before pointer swap", async () => {

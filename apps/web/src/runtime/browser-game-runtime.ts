@@ -10,6 +10,9 @@ import {
   MemoryHighScoreRepository,
   MemorySaveRepository,
   projectGameView,
+  RUN_AUTOSAVE_PREFIX,
+  runAutosaveId,
+  SaveLoadError,
   validateCommand,
   type AutoPauseReason,
   type CommandValidation,
@@ -119,6 +122,14 @@ export interface RuntimeSnapshot {
   readonly fault?: RuntimeFault;
   /** The most recent action the simulation refused, until the next accepted one. */
   readonly lastRejection?: RuntimeCommandRejection;
+  /** Set while the run's saves are failing, until one succeeds again. */
+  readonly saveProblem?: RuntimeSaveProblem;
+}
+
+export interface RuntimeSaveProblem {
+  /** Changes each time saving starts to fail, not on every failed attempt. */
+  readonly sequence: number;
+  readonly message: string;
 }
 
 /**
@@ -133,7 +144,6 @@ export interface RuntimeCommandRejection {
 
 /** Autosaves kept per player; older runs' autosaves are removed. */
 export const RETAINED_RUN_AUTOSAVES = 5;
-const RUN_AUTOSAVE_PREFIX = "autosave-";
 
 export interface RuntimeCommandValidationDiagnostic {
   readonly command: GameCommand;
@@ -234,7 +244,10 @@ export class BrowserGameRuntime {
   #pendingSaveWrites = 0;
   #completedSaveWrites = 0;
   #lastCompletedSaveTriggers: readonly AutosaveTrigger[] = [];
-  #lastSaveError: string | undefined;
+  #saveProblem: RuntimeSaveProblem | undefined;
+  #saveProblemCounter = 0;
+  #highScoreError: string | undefined;
+  #autosavesPruned = false;
   #lastRejection: RuntimeCommandRejection | undefined;
   #rejectionCounter = 0;
   readonly #recordedHighScoreRunIds = new Set<string>();
@@ -275,10 +288,13 @@ export class BrowserGameRuntime {
     content: CompiledContent,
     options: BrowserGameRuntimeOptions = {},
   ): BrowserGameRuntime {
+    // Replaying a seed is a new run: it must not take over the earlier one's
+    // autosave or high score.
+    const run = { ...config, runId: config.runId ?? uniqueRunId(config.seed) };
     return new BrowserGameRuntime(
       options.newGameMode === "classic"
-        ? createNewGame(config, content)
-        : createProgressiveNewGame(config, content),
+        ? createNewGame(run, content)
+        : createProgressiveNewGame(run, content),
       content,
       options,
     );
@@ -301,6 +317,7 @@ export class BrowserGameRuntime {
       ...(this.#lastRejection === undefined
         ? {}
         : { lastRejection: this.#lastRejection }),
+      ...(this.#saveProblem === undefined ? {} : { saveProblem: this.#saveProblem }),
     });
   }
 
@@ -328,19 +345,20 @@ export class BrowserGameRuntime {
   }
 
   getAutosaveStatus(): AutosaveStatus {
+    const lastError = this.#saveProblem?.message ?? this.#highScoreError;
     return Object.freeze({
       pendingWrites: this.#pendingSaveWrites,
       completedWrites: this.#completedSaveWrites,
       lastCompletedTriggers: Object.freeze([...this.#lastCompletedSaveTriggers]),
-      ...(this.#lastSaveError === undefined ? {} : { lastError: this.#lastSaveError }),
+      ...(lastError === undefined ? {} : { lastError }),
     });
   }
 
+  /** Wait for queued saves and scores; rejects if either is failing. */
   async flushAutosaves(): Promise<void> {
     await this.#saveQueue;
-    if (this.#lastSaveError !== undefined) {
-      throw new Error(`Persistence failed: ${this.#lastSaveError}`);
-    }
+    const lastError = this.getAutosaveStatus().lastError;
+    if (lastError !== undefined) throw new Error(`Persistence failed: ${lastError}`);
   }
 
   /** Persist the latest coherent state before deliberately leaving the run. */
@@ -351,7 +369,10 @@ export class BrowserGameRuntime {
       timing: "after",
     };
     this.#enqueueAutosave(this.#state, [trigger]);
-    await this.flushAutosaves();
+    await this.#saveQueue;
+    // An unrecorded score is reported on the ending screen; it must not keep
+    // the player from leaving a run that is safely saved.
+    if (this.#saveProblem !== undefined) throw new Error(this.#saveProblem.message);
   }
 
   subscribe(listener: RuntimeListener): Unsubscribe {
@@ -828,7 +849,7 @@ export class BrowserGameRuntime {
     this.#enqueueSave(
       state,
       triggers,
-      this.#autosaveId ?? `${RUN_AUTOSAVE_PREFIX}${state.run.runId}`,
+      this.#autosaveId ?? runAutosaveId(state.run.runId),
       "autosave",
     );
   }
@@ -869,9 +890,9 @@ export class BrowserGameRuntime {
     this.#saveQueue = this.#saveQueue.then(async () => {
       try {
         await this.#highScoreRepository.record(entry);
-        this.#lastSaveError = undefined;
+        this.#highScoreError = undefined;
       } catch (error) {
-        this.#lastSaveError = error instanceof Error ? error.message : String(error);
+        this.#highScoreError = storageErrorMessage(error);
         this.#recordedHighScoreRunIds.delete(state.run.runId);
       }
     });
@@ -907,26 +928,52 @@ export class BrowserGameRuntime {
         });
         this.#completedSaveWrites += 1;
         this.#lastCompletedSaveTriggers = capturedTriggers;
-        this.#lastSaveError = undefined;
-        if (saveId.startsWith(RUN_AUTOSAVE_PREFIX)) await this.#pruneRunAutosaves();
+        this.#noteSaveProblem(undefined);
+        // A session only ever adds its own slot, so one sweep is enough.
+        if (!this.#autosavesPruned && saveId.startsWith(RUN_AUTOSAVE_PREFIX)) {
+          this.#autosavesPruned = true;
+          await this.#pruneRunAutosaves(saveId);
+        }
       } catch (error) {
-        this.#lastSaveError = error instanceof Error ? error.message : String(error);
+        this.#noteSaveProblem(storageErrorMessage(error));
       } finally {
         this.#pendingSaveWrites -= 1;
       }
     });
   }
 
-  /** Keep the most recent runs' autosaves; older runs' autosaves are removed. */
-  async #pruneRunAutosaves(): Promise<void> {
-    const stale = (await this.#saveRepository.list())
-      .filter(
-        (save) =>
-          save.slotType === "autosave" && save.saveId.startsWith(RUN_AUTOSAVE_PREFIX),
-      )
-      .sort((left, right) => (left.updatedAtIso < right.updatedAtIso ? 1 : -1))
-      .slice(RETAINED_RUN_AUTOSAVES);
-    for (const save of stale) await this.#saveRepository.delete(save.saveId);
+  #noteSaveProblem(message: string | undefined): void {
+    if (this.#saveProblem?.message === message) return;
+    if (message === undefined) {
+      this.#saveProblem = undefined;
+    } else {
+      this.#saveProblem = Object.freeze({
+        sequence: this.#saveProblem?.sequence ?? (this.#saveProblemCounter += 1),
+        message,
+      });
+    }
+    this.#publish();
+  }
+
+  /**
+   * Keep the most recent runs' autosaves; older runs' autosaves are removed.
+   * The run itself is already saved, so failing to tidy up is not a save failure.
+   */
+  async #pruneRunAutosaves(currentSaveId: string): Promise<void> {
+    try {
+      const stale = (await this.#saveRepository.list())
+        .filter(
+          (save) =>
+            save.slotType === "autosave" &&
+            save.saveId.startsWith(RUN_AUTOSAVE_PREFIX) &&
+            save.saveId !== currentSaveId,
+        )
+        .sort((left, right) => (left.updatedAtIso < right.updatedAtIso ? 1 : -1))
+        .slice(RETAINED_RUN_AUTOSAVES - 1);
+      for (const save of stale) await this.#saveRepository.delete(save.saveId);
+    } catch {
+      // The next session sweeps again.
+    }
   }
 
   readonly #publish = (): void => {
@@ -934,6 +981,18 @@ export class BrowserGameRuntime {
     const snapshot = this.getSnapshot();
     for (const listener of [...this.#listeners]) listener(snapshot);
   };
+}
+
+function uniqueRunId(seed: string): string {
+  const unique = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return `run:${seed.slice(0, 12)}:${unique}`;
+}
+
+function storageErrorMessage(error: unknown): string {
+  if (error instanceof SaveLoadError) return error.detail;
+  return error instanceof Error ? error.message : String(error);
 }
 
 function runtimeFaultValidation(): CommandValidation {

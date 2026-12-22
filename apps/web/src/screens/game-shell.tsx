@@ -7,6 +7,7 @@ import {
   type HighScoreBoard,
   type HighScoreEntry,
 } from "@neolab/sim/public";
+import { downloadBlob } from "../app/download-blob.ts";
 import { useGameSession, useGameStore } from "../app/runtime-provider.tsx";
 import {
   chooseFalseDawnPathCommand,
@@ -159,7 +160,7 @@ export function GameShell({
   highScoreError,
   onDeleteHighScore,
 }: {
-  readonly onRestart: () => Promise<string | undefined>;
+  readonly onRestart: (withoutSaving?: boolean) => Promise<string | undefined>;
   readonly onHighScores: () => void;
   readonly highScoreBoards: Readonly<Record<HighScoreBoard, readonly HighScoreEntry[]>>;
   readonly highScoreBusy: boolean;
@@ -172,6 +173,8 @@ export function GameShell({
   const runtimeFault = useGameStore((state) => state.runtimeFault);
   const commandRejection = useGameStore((state) => state.lastCommandRejection);
   const [dismissedRejection, setDismissedRejection] = useState<number>();
+  const saveProblem = useGameStore((state) => state.saveProblem);
+  const [dismissedSaveProblem, setDismissedSaveProblem] = useState<number>();
   const [buyingGpus, setBuyingGpus] = useState(false);
   const [fundraisingOpen, setFundraisingOpen] = useState(false);
   const [section, setSection] = useState<DashboardSection>("overview");
@@ -623,6 +626,22 @@ export function GameShell({
     if (resumeAfterHowToPlay) runtime.resume();
   }
 
+  function exportRunCopy(): void {
+    const copy = runtime.createEmergencySave();
+    downloadBlob(copy.blob, copy.filename);
+  }
+
+  function leaveRun(withoutSaving: boolean): void {
+    setExitBusy(true);
+    setExitError(undefined);
+    void onRestart(withoutSaving).then((error) => {
+      if (error !== undefined) {
+        setExitError(error);
+        setExitBusy(false);
+      }
+    });
+  }
+
   function cancelExit(): void {
     setExitConfirmationOpen(false);
     setExitError(undefined);
@@ -750,7 +769,8 @@ export function GameShell({
               </p>
               {exitError === undefined ? null : (
                 <p className="save-error" role="alert">
-                  The run could not be saved: {exitError}
+                  The run could not be saved: {exitError}. Export a copy to keep your
+                  progress; you can import it from the title screen.
                 </p>
               )}
               <div className="exit-dialog-actions">
@@ -763,20 +783,25 @@ export function GameShell({
                 >
                   Keep playing
                 </button>
+                {exitError === undefined ? null : (
+                  <>
+                    <button className="secondary" type="button" onClick={exportRunCopy}>
+                      Export a copy
+                    </button>
+                    <button
+                      className="secondary"
+                      type="button"
+                      onClick={() => leaveRun(true)}
+                    >
+                      Leave without saving
+                    </button>
+                  </>
+                )}
                 <button
                   className="primary danger"
                   type="button"
                   disabled={exitBusy}
-                  onClick={() => {
-                    setExitBusy(true);
-                    setExitError(undefined);
-                    void onRestart().then((error) => {
-                      if (error !== undefined) {
-                        setExitError(error);
-                        setExitBusy(false);
-                      }
-                    });
-                  }}
+                  onClick={() => leaveRun(false)}
                 >
                   {exitBusy ? "Saving…" : "Save & return to title"}
                 </button>
@@ -1431,6 +1456,31 @@ export function GameShell({
         onInspectResearcher={inspectResearcherNotice}
       />
 
+      {saveProblem === undefined ||
+      saveProblem.sequence === dismissedSaveProblem ? null : (
+        <section className="warning-banner save-problem-banner" role="alert">
+          <div>
+            <strong>PROGRESS NOT SAVED</strong>
+            <span>{saveProblem.message}</span>
+            <small>
+              This browser is not storing the run. You can keep playing, but export a copy
+              to be safe; it can be imported from the title screen.
+            </small>
+          </div>
+          <div className="warning-banner-actions">
+            <button type="button" onClick={exportRunCopy}>
+              Export a copy
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              onClick={() => setDismissedSaveProblem(saveProblem.sequence)}
+            >
+              Dismiss
+            </button>
+          </div>
+        </section>
+      )}
       {commandRejection === undefined ||
       commandRejection.sequence === dismissedRejection ? null : (
         <section className="warning-banner command-rejection-banner" role="alert">

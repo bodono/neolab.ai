@@ -23,6 +23,7 @@ import {
   MAX_SAVE_IMPORT_BYTES,
   MemorySaveRepository,
   parseImportedSaveBlob,
+  runAutosaveId,
 } from "../repository.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -316,6 +317,58 @@ describe("save envelope", () => {
     await repository.delete("auto-1");
     expect(await repository.list()).toHaveLength(0);
     await expect(repository.load("auto-1")).rejects.toThrow(/no save/);
+  });
+
+  it("keeps the newer run when an older export of it is imported", async () => {
+    const repository = new MemorySaveRepository();
+    const early = newState("0123456789abcdef0123456789abcdef", "base:leader.sam-altmann");
+    const slot = runAutosaveId(early.run.runId);
+    const request = {
+      saveId: slot,
+      slotType: "autosave" as const,
+      displayName: "Autosave",
+      contentHash: content.manifest.bundleHash,
+      nowIso: NOW,
+    };
+    await repository.write({ ...request, state: early });
+    const backup = await repository.export(slot);
+    const late = advance(early, 3);
+    await repository.write({ ...request, state: late });
+
+    const imported = await repository.import(backup);
+    expect(imported.separateRun).toBe(true);
+    expect(stateHash((await repository.load(slot)).state)).toBe(stateHash(late));
+
+    // The copy is a run of its own, so its autosaves go elsewhere too.
+    const copy = (await repository.load(imported.metadata.saveId)).state;
+    expect(copy.run.tick).toBe(early.run.tick);
+    expect(runAutosaveId(copy.run.runId)).toBe(imported.metadata.saveId);
+    expect(imported.metadata.saveId).not.toBe(slot);
+    expect(imported.metadata.slotType).toBe("manual");
+
+    // Importing the same file again finds the copy instead of adding another.
+    expect((await repository.import(backup)).metadata.saveId).toBe(
+      imported.metadata.saveId,
+    );
+    expect(await repository.list()).toHaveLength(2);
+  });
+
+  it("files a run under its own id without changing the simulation", () => {
+    const config = {
+      seed: seed128("0123456789abcdef0123456789abcdef"),
+      difficultyId: contentId("base:difficulty.standard"),
+      leaderId: contentId("base:leader.sam-altmann"),
+      mandateId: contentId("base:mandate.build-the-science"),
+    };
+    const usual = advance(createNewGame(config, content), 12);
+    const replay = advance(
+      createNewGame({ ...config, runId: "run:replay" }, content),
+      12,
+    );
+    expect(replay.run.runId).toBe("run:replay");
+    expect(stateHash({ ...replay, run: { ...replay.run, runId: usual.run.runId } })).toBe(
+      stateHash(usual),
+    );
   });
 
   it("rejects corrupt imports without storing them", async () => {

@@ -349,20 +349,25 @@ export const SAVE_MIGRATIONS: readonly SaveMigration[] = Object.freeze([
  */
 export const OLDEST_LOADABLE_SAVE_VERSION = 6;
 
+/** Why this build cannot open a save of `version`, or undefined when it can. */
+export function unsupportedSaveVersionReason(version: number): string | undefined {
+  if (version < OLDEST_LOADABLE_SAVE_VERSION) {
+    return "This save predates the endgame redesign";
+  }
+  if (version > SAVE_VERSION) {
+    return `save version ${String(version)} is newer than supported version ${String(SAVE_VERSION)}`;
+  }
+  return undefined;
+}
+
 /** Pure sequential migration. Current-version inputs are returned unchanged. */
 export function migrateSaveState(
   input: unknown,
   context: MigrationContext = DEFAULT_CONTEXT,
 ): SaveMigrationResult {
   const sourceVersion = readVersion(input);
-  if (sourceVersion < OLDEST_LOADABLE_SAVE_VERSION) {
-    throw new Error("This save predates the endgame redesign");
-  }
-  if (sourceVersion > SAVE_VERSION) {
-    throw new Error(
-      `save version ${String(sourceVersion)} is newer than supported version ${String(SAVE_VERSION)}`,
-    );
-  }
+  const unsupported = unsupportedSaveVersionReason(sourceVersion);
+  if (unsupported !== undefined) throw new Error(unsupported);
   let state = input;
   let version = sourceVersion;
   const applied: string[] = [];

@@ -467,12 +467,16 @@ export {
 export { calculateProjectCapacity, type ProjectCapacityView } from "./projects/index.ts";
 export {
   createSaveEnvelope,
+  inspectSaveEnvelope,
   loadSaveEnvelope,
   MAX_SAVE_IMPORT_BYTES,
   MemorySaveRepository,
   MemoryHighScoreRepository,
   migrateSaveState,
   parseImportedSaveBlob,
+  resolveImportedEnvelope,
+  RUN_AUTOSAVE_PREFIX,
+  runAutosaveId,
   saveMetadataFromEnvelope,
   SAVE_MIGRATIONS,
   SaveLoadError,
@@ -492,8 +496,10 @@ export {
   type SaveEnvelopeV1,
   type SaveMigration,
   type SaveMigrationResult,
+  type SaveInventory,
   type SaveMetadata,
   type SaveRepository,
+  type UnreadableSave,
   type WriteSaveRequest,
 } from "./persistence/index.ts";
 export type { PlayerSafetyAssessment } from "./safety/player-safety-assessment.ts";

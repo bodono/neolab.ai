@@ -56,6 +56,12 @@ export interface NewGameConfig {
   readonly difficultyId: ContentId;
   readonly leaderId: ContentId;
   readonly mandateId: ContentId;
+  /**
+   * Identity of this playthrough, used to file its saves and score. It defaults
+   * to one derived from the seed; pass a unique one where replays of a seed must
+   * be kept apart. The simulation never reads it.
+   */
+  readonly runId?: string;
 }
 
 const PLAYER_LAB_ID = "lab:player" as LabId;
@@ -664,7 +670,7 @@ export function createNewGame(
     contentVersion: content.manifest.contentVersion,
     randomContractVersion: RANDOM_CONTRACT_VERSION,
     run: {
-      runId: `run:${config.seed.slice(0, 12)}` as RunId,
+      runId: (config.runId ?? `run:${config.seed.slice(0, 12)}`) as RunId,
       seed: config.seed,
       difficultyId: difficulty.id,
       playerLabId: PLAYER_LAB_ID,

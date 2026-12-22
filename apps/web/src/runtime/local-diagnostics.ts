@@ -26,6 +26,7 @@ export type LocalDiagnosticEvent =
         | "load-save"
         | "import-save"
         | "export-save"
+        | "delete-save"
         | "list-scores"
         | "delete-score"
         | "save-before-exit";

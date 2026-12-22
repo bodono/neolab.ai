@@ -911,7 +911,8 @@ The rates are balance constants and should be tuned through playtesting without 
 
 The first version should support:
 
-- One rotating autosave
+- One rotating autosave per run, with the five most recent runs kept
+- Deleting a save, after a confirmation, including one this version cannot open
 - Several manual save slots
 - Export save to a JSON file
 - Import save from a JSON file
@@ -1029,9 +1030,11 @@ freeze immediately with the simulation clock so Pause has a visible environmenta
 when the campus strip is below the fold.
 
 Every major route shows the application version. The main clock uses a graphical pause icon with an
-accessible label. Quit/New Game first pauses time and opens a confirmation explaining the shared
+accessible label. Quit/New Game first pauses time and opens a confirmation explaining the run's own
 Autosave slot; confirming saves the latest coherent state before returning to the title screen,
-while cancelling resumes only if the game was running beforehand.
+while cancelling resumes only if the game was running beforehand. If saving fails, during play or on
+exit, the player is told at once and can export a copy; the exit dialog then also offers to leave
+without saving.
 
 ### 25.4 Important UI moments
 

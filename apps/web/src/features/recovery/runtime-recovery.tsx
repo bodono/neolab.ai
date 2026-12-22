@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { APPLICATION_VERSION } from "../../app/application-version.tsx";
+import { downloadBlob } from "../../app/download-blob.ts";
 import { FEEDBACK_URL } from "../../runtime/local-diagnostics.ts";
 import type {
   BrowserGameRuntime,
@@ -30,17 +31,6 @@ const SCOPE_LABELS: Readonly<Record<RuntimeFaultScope, string>> = Object.freeze(
   "application-shell": "operations console",
   "campus-renderer": "campus display",
 });
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  queueMicrotask(() => URL.revokeObjectURL(url));
-}
 
 function crashFeedbackUrl(fault: RuntimeFault | undefined): string {
   const url = new URL(FEEDBACK_URL);
