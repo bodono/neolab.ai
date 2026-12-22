@@ -18,6 +18,7 @@ const LEGAL_BUNDLE_BANNER = `/*!
  * Copyright © 2026 Brendan O'Donoghue. All rights reserved.
  * Licensed, not sold, under the Neolab.ai Proprietary Software and Content Licence.
  * See the LICENSE file distributed with this build for the complete terms.
+ * Third-party components keep their own licences: see THIRD_PARTY_NOTICES.md.
  */`;
 
 function legalFilePath(fileName: (typeof LEGAL_FILES)[number]): string {
@@ -47,6 +48,18 @@ export default defineConfig({
   // clears Vite's host-rebinding guard for Bonjour names (a leading dot covers
   // the domain and every *.local host). Dev only; the build is unaffected.
   server: { host: true, allowedHosts: [".local"] },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Crash reports locate a fault by function name, and skip library code
+        // by its chunk name. See src/telemetry/crash-sanitizer.ts.
+        keepNames: true,
+        codeSplitting: {
+          groups: [{ name: "vendor", test: /[\\/]node_modules[\\/]/ }],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     {

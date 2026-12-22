@@ -297,6 +297,11 @@ paths, query strings, function arguments, line and column numbers, and other unb
 hashing. The full exception message and stack remain only in the existing downloadable crash
 diagnostic, which is the detailed debugging route.
 
+File paths do not survive bundling, so frames are identified by function name. The release build keeps
+those names and puts libraries in a separate `vendor` chunk, whose frames are discarded. Safari leaves
+some calling functions out of its stacks: the top frame usually matches other browsers, but the fingerprint of
+the same fault may not.
+
 This is an intentional separation of concerns. Umami and GA4 are product-analytics systems: their
 event-property limits truncate stack traces, while trace variants create high-cardinality data that
 is difficult to group and may contain unintended information. If automatic full-stack reporting is
