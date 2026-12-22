@@ -22,6 +22,7 @@ import {
   superintelligenceProbability,
 } from "../models/capability.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
+import { isModelIsolated, withdrawModelFromService } from "../models/serving.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import { queueRivalCandidateSetback } from "../rivals/candidate-setback.ts";
@@ -536,7 +537,7 @@ export function quoteCandidateIncidentReview(
     }
   }
   if (model !== undefined) {
-    if (model.accessLevel !== 0 || model.deployment.policy !== "internal-only") {
+    if (!isModelIsolated(model)) {
       blockers.push("Isolate the artifact to Access 0 and internal-only before review");
     }
   }
@@ -705,10 +706,13 @@ export function quoteCandidateIsolation(
   ) {
     blockers.push("Use the active endgame containment controls for the formal candidate");
   }
-  const alreadyIsolated =
-    model?.accessLevel === 0 && model.deployment.policy === "internal-only";
+  const alreadyIsolated = model !== undefined && isModelIsolated(model);
   if (alreadyIsolated)
-    blockers.push("The artifact is already at Access 0 and internal-only");
+    blockers.push(
+      model.deployment.irreversible
+        ? "The artifact is already at Access 0; its released weights cannot be recalled"
+        : "The artifact is already at Access 0 and internal-only",
+    );
   const maximumAccessEver = Math.max(
     artifact?.maximumAccessEver ?? 0,
     model?.accessLevel ?? 0,
@@ -747,11 +751,7 @@ export function isolateCandidateArtifact(
       model.accessLevel,
     ) as ModelState["accessLevel"];
     model.accessLevel = 0;
-    model.deployment.policy = "internal-only";
-    delete model.deployment.plannedPolicy;
-    model.deployment.exposure = internalOnly.exposure;
-    model.deployment.irreversible = internalOnly.irreversible;
-    model.deployment.changedAt = draft.run.tick;
+    withdrawModelFromService(model, internalOnly, draft.run.tick);
     if (lab.models.commercialModelId === modelId) {
       delete lab.models.commercialModelId;
     }
@@ -760,7 +760,11 @@ export function isolateCandidateArtifact(
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${model.displayName} isolated: current access revoked and serving policy set to internal-only. Historical maximum access remains ${String(artifact.maximumAccessEver)}/5.`,
+      summary: `${model.displayName} isolated: current access revoked and ${
+        model.deployment.irreversible
+          ? "nothing further served, though its released weights stay public"
+          : "serving policy set to internal-only"
+      }. Historical maximum access remains ${String(artifact.maximumAccessEver)}/5.`,
       category: "narrative",
       source: { kind: "system", id: "candidate-custody.isolate" },
       relatedIds: [modelId],

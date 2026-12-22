@@ -3,6 +3,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 import {
   accessAcceleration,
   criticalAccessConfirmationPhrase,
+  crisisOwnsAccessAcceleration,
   measuredFrontierCapability,
   CANDIDATE_ACCESS_RULES,
   FULL_ACCELERATION_CAPABILITY,
@@ -349,16 +350,19 @@ interface DesiredAutonomyModifier {
 /**
  * What the current rung should be paying out. Acceleration scales with the
  * model the lab actually measured; evidence quality does not, because it comes
- * from the test harness rather than from the model.
+ * from the test harness rather than from the model. While the model is the
+ * formal crisis candidate, the crisis applies the acceleration directly, so
+ * only the evidence bonus stands here.
  */
 function desiredAutonomyModifiers(
+  state: Readonly<GameState>,
   model: Readonly<ModelState> | undefined,
 ): readonly DesiredAutonomyModifier[] {
   if (model === undefined) return [];
   const rule = CANDIDATE_ACCESS_RULES[model.accessLevel];
   const wanted: DesiredAutonomyModifier[] = [];
   const multiplier = accessAcceleration(rule, measuredFrontierCapability(model));
-  if (multiplier > 1) {
+  if (multiplier > 1 && !crisisOwnsAccessAcceleration(state, model.id)) {
     wanted.push({
       target: "lab.research.all.output",
       operation: "multiply",
@@ -385,7 +389,7 @@ export function reconcileAutonomyModifiers(
   if (lab === undefined) return;
   const modelId = lab.models.currentModelId;
   const model = modelId === undefined ? undefined : state.models[modelId];
-  const wanted = desiredAutonomyModifiers(model);
+  const wanted = desiredAutonomyModifiers(state, model);
   const sourceId = autonomySourceId(labId);
   const existing = Object.values(state.modifiers).filter(
     (modifier) =>

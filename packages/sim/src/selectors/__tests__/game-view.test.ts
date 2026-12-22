@@ -8,6 +8,9 @@ import {
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { applyCommand } from "../../commands/apply.ts";
+import { validateCommand } from "../../commands/validate.ts";
+import { quoteGpuPurchase } from "../../compute/gpu-market.ts";
+import { calculateAllocationTeraflops } from "../../compute/gpu-portfolio.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
@@ -25,13 +28,21 @@ import type {
   ModifierId,
   ResearcherId,
 } from "../../model/ids.ts";
-import { cashMillions, fraction, gpuCount, rating, tick } from "../../model/units.ts";
+import {
+  basisPoints,
+  cashMillions,
+  fraction,
+  gpuCount,
+  rating,
+  tick,
+} from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import {
   calculateDomainOutput,
   researchPointsForNextLevel,
 } from "../../research/research.ts";
+import { choosePublicationPolicy } from "../../research/papers.ts";
 import { programmeModifierTarget } from "../../researchers/researchers.ts";
 import { superintelligenceProbability } from "../../models/capability.ts";
 import { projectGameView } from "../game-view.ts";
@@ -104,6 +115,210 @@ describe("projectGameView", () => {
       .linesPerCycle.filter((line) => line.category === "product-revenue")
       .reduce((sum, line) => sum + line.amountMillions, 0);
     expect(view.market.projectedRevenueMillionsPerCycle).toBeCloseTo(banked, 2);
+    // The rows under the headline add up to it, and previewing the allocation
+    // already in force promises the same money.
+    const rows = view.market.segments.reduce(
+      (sum, segment) => sum + segment.projectedRevenueMillionsPerCycle,
+      0,
+    );
+    expect(rows).toBeCloseTo(gross / 2, 6);
+    const lab = state.labs[labId];
+    if (lab === undefined) throw new Error("player lab missing");
+    const preview = validateCommand(state, content, {
+      kind: "set-gpu-allocation",
+      meta: {
+        commandId: "command:revenue-preview" as CommandId,
+        expectedTick: state.run.tick,
+        issuedBy: "player",
+      },
+      labId,
+      allocation: lab.compute.allocation,
+    });
+    if (!preview.ok) throw new Error("allocation preview rejected");
+    const consequences = preview.preview.gpuAllocationConsequences;
+    expect(consequences?.projectedRevenueMillionsPerCycle).toBeCloseTo(gross / 2, 6);
+    expect(
+      consequences?.segments.reduce(
+        (sum, segment) => sum + segment.projectedRevenueMillionsPerCycle,
+        0,
+      ),
+    ).toBeCloseTo(gross / 2, 6);
+  });
+
+  it("previews the research compute each lane really receives beside serving", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    const lot = lab?.compute.lots[0];
+    if (lab === undefined || lot === undefined) throw new Error("fleet fixture missing");
+    // Hopper rates serving and training differently, so research compute is not
+    // the training total less what customers receive.
+    lot.generationId = contentId("base:gpu.hopper");
+    const allocation = {
+      ...lab.compute.allocation,
+      servingFleetShareBasisPoints: basisPoints(5_000),
+      capabilityBasisPoints: basisPoints(6_000),
+    };
+    lab.compute.allocation = allocation;
+    const preview = validateCommand(state, content, {
+      kind: "set-gpu-allocation",
+      meta: {
+        commandId: "command:lane-preview" as CommandId,
+        expectedTick: state.run.tick,
+        issuedBy: "player",
+      },
+      labId: lab.id,
+      allocation,
+    });
+    if (!preview.ok) throw new Error("allocation preview rejected");
+    const plan = preview.preview.gpuAllocationPlan;
+    const consequences = preview.preview.gpuAllocationConsequences;
+    if (plan === undefined || consequences === undefined) {
+      throw new Error("allocation preview incomplete");
+    }
+    const lanes = calculateAllocationTeraflops(state, content, lab.id, plan);
+    expect(lanes.capabilities).toBeGreaterThan(0);
+    expect(consequences.capabilityTeraflops).toBeCloseTo(lanes.capabilities, 9);
+    expect(consequences.safetyTeraflops).toBeCloseTo(lanes.safety, 9);
+  });
+
+  it("quotes hardware at the lab's own price, running cost and delivery", () => {
+    const newRun = (leader: string) =>
+      createNewGame(
+        {
+          seed: seed128("0123456789abcdef0123456789abcdef"),
+          difficultyId: contentId("base:difficulty.standard"),
+          leaderId: contentId(leader),
+          mandateId: contentId("base:mandate.build-the-science"),
+        },
+        content,
+      );
+    const state = newRun("base:leader.elon-tusk");
+    const view = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    const generationId = view.compute.currentGenerationId;
+    const generation = content.gpuGenerations[generationId];
+    const terms = view.compute.purchaseTerms[generationId];
+    if (generation === undefined) throw new Error("generation missing");
+    expect(Object.keys(view.compute.purchaseTerms).sort()).toEqual(
+      [...view.compute.unlockedGenerationIds].sort(),
+    );
+    const quote = quoteGpuPurchase(
+      state,
+      content,
+      state.run.playerLabId,
+      contentId(generationId),
+      1,
+    );
+    expect(terms).toEqual({
+      upfrontCostMillionsPerThousand: quote.upfrontCostMillions,
+      bulkCostMillionsPerThousand: expect.closeTo(
+        generation.gameCostMillionsPerThousand * 0.8,
+        6,
+      ) as number,
+      recurringCostMillionsPerThousandPerCycle: quote.recurringCostMillionsPerCycle,
+      deliveryWeeks: quote.deliveryWeeks,
+    });
+    expect(terms?.upfrontCostMillionsPerThousand).toBeLessThan(
+      generation.gameCostMillionsPerThousand,
+    );
+    expect(terms?.deliveryWeeks).toBeLessThan(generation.deliveryWeeks);
+  });
+
+  it("offers the Aura an open publication will pay after earlier releases", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    const paperIds = content.papers.graph.realHistoryDisplayOrder.slice(0, 7);
+    const pendingId = paperIds.at(-1);
+    if (lab === undefined || pendingId === undefined) throw new Error("papers missing");
+    for (const paperId of paperIds) {
+      lab.research.discoveredPaperIds.push(paperId);
+      state.world.paperRace.discoveries[paperId] = {
+        paperId,
+        discovererLabId: lab.id,
+        discoveredAt: state.run.tick,
+        ...(paperId === pendingId ? {} : { publicationPolicy: "publish-openly" }),
+      };
+    }
+    const paper = projectGameView(state, content, {
+      viewerLabId: lab.id,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    }).research.papers.find((candidate) => candidate.paperId === pendingId);
+    const before = lab.aura.spendable;
+    const tx = createTransaction(state);
+    choosePublicationPolicy(tx, content, pendingId, "publish-openly");
+    const paid = (tx.read().labs[lab.id]?.aura.spendable ?? 0) - before;
+    expect(paper?.publicationAuraAward).toBe(paid);
+    expect(paid).toBeLessThan(paper?.baseAuraAward ?? 0);
+  });
+
+  it("says what a queued project is waiting for", () => {
+    const base = structuredClone(newState()) as DeepMutable<GameState>;
+    const lab = base.labs[base.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    if (lab === undefined || modelId === undefined) throw new Error("fixture missing");
+    lab.finance.cash = cashMillions(100_000);
+    lab.aura.spendable = 1_000;
+    lab.aura.lifetime = 1_000;
+    let state: GameState = base;
+    const ladder = Object.values(content.evaluations.definitions)
+      .filter((definition) => definition.playerStartable)
+      .sort((left, right) => left.ladderRung - right.ladderRung);
+    for (const [index, definition] of ladder.entries()) {
+      const started = {
+        kind: "start-evaluation" as const,
+        meta: {
+          commandId: `command:queue:${String(index)}` as CommandId,
+          expectedTick: state.run.tick,
+          issuedBy: "player" as const,
+        },
+        labId: lab.id,
+        modelId,
+        definitionId: definition.id,
+      };
+      if (validateCommand(state, content, started).ok) {
+        state = applyCommand(state, content, started).state;
+      }
+    }
+    const labels = (current: GameState, kind: string) =>
+      projectGameView(current, content, {
+        viewerLabId: lab.id,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      })
+        .facilities.projects.filter(
+          (project) => project.kind === kind && project.status === "queued",
+        )
+        .map((project) => project.progressLabel);
+    // The first rung started at once. The rest hold the ladder's order, which
+    // no free slot can change.
+    const waitingRungs = labels(state, "evaluation");
+    expect(waitingRungs).toHaveLength(ladder.length - 1);
+    expect(new Set(waitingRungs)).toEqual(
+      new Set(["Queued · waiting for an earlier evaluation"]),
+    );
+
+    for (const family of [
+      "base:facility.power-and-cooling-1",
+      "base:facility.server-hall",
+    ]) {
+      state = applyCommand(state, content, {
+        kind: "start-facility-construction",
+        meta: {
+          commandId: `command:build:${family}` as CommandId,
+          expectedTick: state.run.tick,
+          issuedBy: "player",
+        },
+        labId: lab.id,
+        definitionId: contentId(family),
+      }).state;
+    }
+    expect(labels(state, "construction")).toEqual([
+      "Queued · waiting for a free project slot",
+    ]);
   });
 
   it("gives the operational defences a ledger, built only from visible state", () => {

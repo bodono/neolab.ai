@@ -20,6 +20,7 @@ import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
+import { updateGovernmentWeekly } from "../politics.ts";
 
 /**
  * These exercise the SHIPPED event catalogue rather than a synthetic fixture:
@@ -353,6 +354,26 @@ describe("shipped government ladder", () => {
           value: 1.35,
         }),
       ]),
+    );
+  });
+
+  it("slows every launch under licensing, not only the lab's first", () => {
+    const state = mutable(newState());
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("missing player lab");
+    // 30 points from attention and 25 from distrust: inside the 50-65 band.
+    lab.politics.governmentAttention = rating(100);
+    lab.politics.governmentTrust = rating(0);
+    lab.politics.captureConcern = rating(0);
+    lab.politics.strategicDependence = rating(0);
+    const tx = createTransaction(state);
+    updateGovernmentWeekly(tx);
+    const licensed = tx.commit({ description: "weekly government step" }).state;
+    expect(
+      licensed.labs[licensed.run.playerLabId]?.flags["politics:last-pressure-band"],
+    ).toBe("licensing");
+    expect(resolveModifierValue(licensed, "lab.product.durationWeeks", 10).final).toBe(
+      11,
     );
   });
 });

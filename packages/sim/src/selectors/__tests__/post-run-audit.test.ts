@@ -10,6 +10,7 @@ import rawBundle from "../../../../content/generated/content.bundle.json";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
+import type { LabId } from "../../model/ids.ts";
 import type { CrisisConfirmationState, GameState } from "../../model/state.ts";
 import { fraction, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -337,5 +338,44 @@ describe("post-run candidate reconstruction", () => {
       ),
     ).toBe(true);
     expect(audit.epilogueAudit.truth).toContain("never redrew");
+  });
+
+  it("does not describe a rival's lineage as the player's when nobody was nominated", () => {
+    const state = terminalCandidateState();
+    const rivalLabId = Object.keys(state.world.rivals)[0] as LabId | undefined;
+    const model = Object.values(state.models).find(
+      (candidate) => candidate.candidateArtifact !== undefined,
+    );
+    if (rivalLabId === undefined || model === undefined) throw new Error("fixture");
+    model.ownerLabId = rivalLabId;
+    model.displayName = "DeepSearch-9";
+    state.endgame = { stage: "inactive" };
+    state.endgameHistory.candidateRetirementHistory = [];
+    const { epilogueAudit } = projectPostRunAudit(state, content);
+    expect(epilogueAudit.belief).not.toContain("DeepSearch-9");
+    expect(epilogueAudit.truth).toBe(
+      "No player-controlled lineage crossed the complete capability threshold before the run ended.",
+    );
+  });
+
+  it("counts changes of rival strategy, not quarterly reviews", () => {
+    const state = terminalCandidateState();
+    const rival = Object.values(state.world.rivals)[0];
+    if (rival === undefined) throw new Error("rival fixture missing");
+    rival.quarterlyDecisions = (
+      [
+        "balanced-research",
+        "balanced-research",
+        "frontier-training",
+        "frontier-training",
+        "balanced-research",
+      ] as const
+    ).map((selectedPlanId, quarterIndex) => ({
+      quarterIndex,
+      selectedAt: tick(quarterIndex * 13),
+      selectedPlanId,
+      topPlans: [],
+    }));
+    expect(projectPostRunAudit(state, content).rivalActivity[0]?.strategyChanges).toBe(2);
   });
 });

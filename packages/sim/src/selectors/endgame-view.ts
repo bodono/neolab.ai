@@ -14,11 +14,17 @@ import {
   AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY,
   CAPABILITY_ATTRIBUTES,
 } from "../models/capability.ts";
+import { isModelIsolated } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
 import { projectRivalCandidateCountdowns } from "../rivals/candidate-countdown.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
 import { projectRivalPublicSignals } from "../rivals/signals.ts";
-import { CANDIDATE_ACCESS_RULES, quoteCandidateAccess } from "../endgame/access.ts";
+import {
+  accessAcceleration,
+  CANDIDATE_ACCESS_RULES,
+  measuredFrontierCapability,
+  quoteCandidateAccess,
+} from "../endgame/access.ts";
 import {
   isEligibleProgrammeCandidate,
   isValidFormalProgrammeCandidate,
@@ -1145,8 +1151,7 @@ function stageActions(
           const artifact = model.candidateArtifact;
           const measured = model.measuredCapability;
           const lineage = state.lineageSIRecords[model.lineageId];
-          const isolated =
-            model.accessLevel === 0 && model.deployment.policy === "internal-only";
+          const isolated = isModelIsolated(model) && !model.deployment.irreversible;
           return [
             {
               modelId: model.id,
@@ -1817,7 +1822,10 @@ function projectAiCharacter(
       return {
         level,
         displayName: quote.displayName,
-        accelerationPercent: Math.round((quote.accelerationMultiplier - 1) * 100),
+        // What this model would deliver at that rung, not the rung's ceiling.
+        accelerationPercent: Math.round(
+          (accessAcceleration(quote, measuredFrontierCapability(model)) - 1) * 100,
+        ),
         exposurePercent: Math.round(quote.exposure * 100),
         exposedSystems: [...quote.exposedSystems],
         current: model.accessLevel === level,

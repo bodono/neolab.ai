@@ -30,7 +30,11 @@ import {
   planGpuPortfolio,
   resolveGpuReservations,
 } from "../compute/gpu-portfolio.ts";
-import { GPU_TRADE_UNIT, unlockedGpuGenerationIds } from "../compute/gpu-market.ts";
+import {
+  GPU_TRADE_UNIT,
+  gpuPurchaseTerms,
+  unlockedGpuGenerationIds,
+} from "../compute/gpu-market.ts";
 import {
   GOVERNMENT_PROGRAMMES,
   quoteGovernmentProgramme,
@@ -85,7 +89,11 @@ import {
   facilityTierLimit,
   quoteFacilityConstruction,
 } from "../facilities/facilities.ts";
-import { NEGATIVE_CASH_BANKRUPTCY_WEEKS, forecastFinance } from "../finance/finance.ts";
+import {
+  NEGATIVE_CASH_BANKRUPTCY_WEEKS,
+  bankedRevenue,
+  forecastFinance,
+} from "../finance/finance.ts";
 import {
   calculateValuationTarget,
   formatValuation,
@@ -152,7 +160,10 @@ import {
   productisationCashCostMillions,
   quoteDeploymentAura,
 } from "../productisation/productisation.ts";
-import { calculateProjectCapacity } from "../projects/project-framework.ts";
+import {
+  calculateProjectCapacity,
+  planQueuedProjectStarts,
+} from "../projects/project-framework.ts";
 import {
   evaluateModifierActivation,
   resolveModifierValue,
@@ -177,6 +188,7 @@ import {
   researchPointsForNextLevel,
 } from "../research/research.ts";
 import {
+  calculatePaperPublicationAura,
   calculatePaperPublicationScore,
   derivePaperFocusProgrammeIds,
   describePaperUnlockEffect,
@@ -510,6 +522,14 @@ export interface GpuThroughputEffectView {
   readonly remainingWeeks?: number;
 }
 
+export interface GpuPurchaseTermsView {
+  readonly upfrontCostMillionsPerThousand: number;
+  /** The same price before a single order is rounded, for estimating larger ones. */
+  readonly bulkCostMillionsPerThousand: number;
+  readonly recurringCostMillionsPerThousandPerCycle: number;
+  readonly deliveryWeeks: number;
+}
+
 export interface GpuFleetView {
   readonly totalPhysicalGpus: number;
   readonly totalOwnedPhysicalGpus: number;
@@ -534,6 +554,8 @@ export interface GpuFleetView {
   readonly eraReferenceTeraflops: number;
   /** Every announced GPU generation, newest first — the procurement catalogue. */
   readonly unlockedGenerationIds: readonly string[];
+  /** What 1,000 GPUs of each announced generation cost this lab today. */
+  readonly purchaseTerms: Readonly<Record<string, GpuPurchaseTermsView>>;
   readonly currentGenerationId: string;
   /** Tick the current generation was announced; absent for the opening era. */
   readonly currentGenerationUnlockedAtTick?: number;
@@ -1022,6 +1044,8 @@ export interface ResearchPaperView {
   readonly discoveryScoreAward?: number;
   readonly publicationScoreAward?: number;
   readonly baseAuraAward?: number;
+  /** What publishing openly would pay now, after novelty decay and modifiers. */
+  readonly publicationAuraAward?: number;
   readonly auraAward?: number;
   readonly unlockLabels: readonly string[];
   readonly realWorldResearcherCredits: readonly ResearcherPaperCredit[];
@@ -2825,6 +2849,20 @@ function projectGpuFleet(
       currentGeneration === undefined ? 0 : generationTeraflopsPerGpu(currentGeneration),
     eraReferenceTeraflops: eraReferenceTeraflops(state, content),
     unlockedGenerationIds: unlockedGpuGenerationIds(state, content),
+    purchaseTerms: Object.fromEntries(
+      unlockedGpuGenerationIds(state, content).map((generationId) => {
+        const terms = gpuPurchaseTerms(state, content, labId, generationId, 1);
+        return [
+          generationId,
+          {
+            upfrontCostMillionsPerThousand: terms.upfrontCostMillions,
+            bulkCostMillionsPerThousand: terms.exactUpfrontCostMillions,
+            recurringCostMillionsPerThousandPerCycle: terms.recurringCostMillionsPerCycle,
+            deliveryWeeks: terms.deliveryWeeks,
+          },
+        ];
+      }),
+    ),
     currentGenerationId: state.world.currentGpuGenerationId,
     ...((): { currentGenerationUnlockedAtTick?: number } => {
       const unlockedAt = [...state.domainLog]
@@ -2950,6 +2988,9 @@ function projectMarket(
     const definition = content.market.segments[segment.segmentId];
     return sum + segment.softmaxShare * (definition?.revenueShare ?? 0);
   }, 0);
+  const grossPerCycle = forecast.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS;
+  const bankedPerCycle = bankedRevenue(state, labId, grossPerCycle);
+  const bankedShare = grossPerCycle > 0 ? bankedPerCycle / grossPerCycle : 0;
   return {
     marketSharePercentage: marketShare * 100,
     servingCapacityTeraflops: forecast.servingCapacityTeraflops,
@@ -2957,15 +2998,9 @@ function projectMarket(
     deliveredTeraflops: forecast.deliveredTeraflops,
     unmetTeraflops: forecast.unmetTeraflops,
     projectedRevenueMillionsThisWeek: forecast.revenueMillionsThisWeek,
-    // What the lab banks, not gross: the ledger applies lab.revenue.all
-    // (difficulty, revenue-share conditions, political penalties) at
-    // settlement, so the forecast must too or it disagrees with Finances.
-    projectedRevenueMillionsPerCycle: resolveModifierValue(
-      state,
-      "lab.revenue.all",
-      forecast.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS,
-      { labId, includeUnscoped: labId === state.run.playerLabId, clampMin: 0 },
-    ).final,
+    // What the lab banks, not gross, or the forecast disagrees with Finances.
+    // The segment rows carry the same share, so they add up to this total.
+    projectedRevenueMillionsPerCycle: bankedPerCycle,
     projectedServingAuraPerCycle: servingAura.perCycle,
     projectedServingFulfilment: servingAura.fulfilment,
     servingDemandCap,
@@ -2990,7 +3025,7 @@ function projectMarket(
         valuePerDeliveredFlopMultiplier: row.valuePerDeliveredFlopMultiplier,
         projectedRevenueMillionsThisWeek: row.grossRevenueMillionsThisWeek,
         projectedRevenueMillionsPerCycle:
-          row.grossRevenueMillionsThisWeek * MARKET_CYCLE_WEEKS,
+          row.grossRevenueMillionsThisWeek * MARKET_CYCLE_WEEKS * bankedShare,
         appeal: (() => {
           // "measured": the view is built from the lab's own evidence, never
           // the true capability the market actually responds to. The GameView
@@ -3143,6 +3178,12 @@ function projectFacilities(
   const lab = requireLab(state, labId);
   const facilityCapacity = calculateFacilityCapacity(state, content, labId);
   const projectCapacity = calculateProjectCapacity(state, content, labId);
+  const queueWaits = new Map(
+    planQueuedProjectStarts(state, content, labId).map(({ project, wait }) => [
+      project.id,
+      wait,
+    ]),
+  );
   const completedDefinitionIds = new Set(
     lab.facilities.instances.map((instance) => instance.definitionId),
   );
@@ -3357,7 +3398,13 @@ function projectFacilities(
       const isProductisation = project.payload.kind === "productisation";
       const progressLabel = (() => {
         if (project.status === "completed") return "Complete";
-        if (project.status === "queued") return "Queued to begin next simulation week";
+        if (project.status === "queued") {
+          const wait = queueWaits.get(project.id);
+          if (wait === "project-slot") return "Queued · waiting for a free project slot";
+          if (wait === "prerequisite")
+            return "Queued · waiting for an earlier evaluation";
+          return "Queued to begin next simulation week";
+        }
         if (project.status === "paused" && !isTraining) return "Paused";
         if (isConstruction) return `${formatDecimal(project.progress * 100)}% built`;
         if (isAnomalyInvestigation) {
@@ -3989,6 +4036,17 @@ function projectResearch(
           ...(playerWorldFirst ? { baseAuraAward: paper.discovery.worldFirstAura } : {}),
           ...(playerWorldFirst && discovery.publicationPolicy === undefined
             ? {
+                publicationAuraAward: calculatePaperPublicationAura(
+                  state,
+                  content,
+                  paper,
+                  "publish-openly",
+                  discovery.discovererLabId,
+                ),
+              }
+            : {}),
+          ...(playerWorldFirst && discovery.publicationPolicy === undefined
+            ? {
                 publicationScoreAward: calculatePaperPublicationScore(
                   content,
                   paper,
@@ -4251,10 +4309,11 @@ function projectModels(
             project.status === "active" ||
             project.status === "paused",
         );
+        // An inconclusive warning can be investigated again, so it shows what the
+        // next attempt costs rather than what the last one did.
         const recordedProject =
           anomaly.status === "investigating" ||
           anomaly.status === "mitigating" ||
-          anomaly.status === "inconclusive" ||
           anomaly.status === "resolved" ||
           anomaly.status === "mitigated"
             ? anomalyProjects[0]

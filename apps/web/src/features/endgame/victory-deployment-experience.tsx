@@ -3,11 +3,18 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import type { GameView } from "@neolab/sim/public";
 import {
   advanceWorldWaitingCommand,
+  configureCandidateRetirementCommand,
+  transmitCandidateRetirementCommand,
   transmitDeploymentCommand,
 } from "../../app/command-builders.ts";
 import { AudioControl } from "../../audio/audio-control.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import {
+  CandidateRetirementDialog,
+  type CandidateRetirementDisposition,
+  type CandidateRetirementProcedureId,
+} from "./candidate-retirement-dialog.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
 type RolloutActions = Extract<
@@ -42,6 +49,73 @@ function dispatchValidated(
   return true;
 }
 
+/** The other half of the last decision: the shared retirement ceremony. */
+function RetireInstead({
+  view,
+  endgame,
+  runtime,
+  onClose,
+}: {
+  readonly view: GameView;
+  readonly endgame: ActiveEndgame;
+  readonly runtime: BrowserGameRuntime;
+  readonly onClose: () => void;
+}): ReactElement | null {
+  const [procedureId, setProcedureId] = useState<CandidateRetirementProcedureId>(
+    "staged-isolated-shutdown",
+  );
+  const [dispositionId, setDispositionId] = useState<CandidateRetirementDisposition>(
+    "filtered-technical-note",
+  );
+  const [reviewed, setReviewed] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState<string>();
+  const candidate = endgame.candidate;
+  if (candidate === undefined) return null;
+  const plan = endgame.commandRail.retirement;
+  return (
+    <CandidateRetirementDialog
+      displayName={candidate.displayName}
+      plan={plan}
+      procedureId={procedureId}
+      dispositionId={dispositionId}
+      reviewed={reviewed}
+      confirmationPhrase={plan.confirmationPhrase ?? `RETIRE ${candidate.displayName}`}
+      confirmationText={confirmation}
+      error={error}
+      onOpen={() => runtime.pause()}
+      onClose={onClose}
+      onProcedureChange={setProcedureId}
+      onDispositionChange={setDispositionId}
+      onReview={() => {
+        const configured = dispatchValidated(
+          runtime,
+          configureCandidateRetirementCommand(
+            view,
+            candidate.modelId,
+            procedureId,
+            dispositionId,
+          ),
+          setError,
+        );
+        if (configured) setReviewed(true);
+      }}
+      onChangePacket={() => {
+        setReviewed(false);
+        setConfirmation("");
+      }}
+      onConfirmationChange={setConfirmation}
+      onTransmit={() => {
+        dispatchValidated(
+          runtime,
+          transmitCandidateRetirementCommand(view, candidate.modelId, confirmation),
+          setError,
+        );
+      }}
+    />
+  );
+}
+
 function PreparedDeployment({
   view,
   endgame,
@@ -53,7 +127,7 @@ function PreparedDeployment({
   readonly runtime: BrowserGameRuntime;
   readonly actions: RolloutActions;
 }): ReactElement {
-  const [screen, setScreen] = useState<"briefing" | "command">("briefing");
+  const [screen, setScreen] = useState<"briefing" | "command" | "retire">("briefing");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string>();
   const candidate = endgame.candidate;
@@ -65,6 +139,17 @@ function PreparedDeployment({
       runtime,
       transmitDeploymentCommand(view, candidate.modelId, confirmation),
       setError,
+    );
+  }
+
+  if (screen === "retire") {
+    return (
+      <RetireInstead
+        view={view}
+        endgame={endgame}
+        runtime={runtime}
+        onClose={() => setScreen("briefing")}
+      />
     );
   }
 
@@ -116,14 +201,25 @@ function PreparedDeployment({
                   independent systems.
                 </small>
               </div>
-              <button
-                className="victory-deployment-primary"
-                type="button"
-                autoFocus
-                onClick={() => setScreen("command")}
-              >
-                Open final deployment command
-              </button>
+              <div className="victory-deployment-actions">
+                {endgame.commandRail.retirement.available ? (
+                  <button
+                    className="victory-deployment-secondary"
+                    type="button"
+                    onClick={() => setScreen("retire")}
+                  >
+                    Retire the candidate instead
+                  </button>
+                ) : null}
+                <button
+                  className="victory-deployment-primary"
+                  type="button"
+                  autoFocus
+                  onClick={() => setScreen("command")}
+                >
+                  Open final deployment command
+                </button>
+              </div>
             </>
           ) : (
             <>

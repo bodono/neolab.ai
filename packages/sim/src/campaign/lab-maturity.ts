@@ -14,7 +14,7 @@ import type { SimulationTransaction } from "../engine/transaction.ts";
 import { deepFreeze } from "../engine/transaction.ts";
 import type { GameCommand } from "../commands/types.ts";
 import type { GameState } from "../model/state.ts";
-import { cashMillions } from "../model/units.ts";
+import { cashMillions, tick } from "../model/units.ts";
 import { formatValuation } from "../finance/valuation.ts";
 import {
   AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE,
@@ -896,6 +896,20 @@ export function synchronisePlayerLabMaturity(tx: SimulationTransaction): void {
       },
       { kind: "system", id: "campaign:founding-team-research-sprint" },
     );
+    // The chapter turns over at the end of a week, after that week's research
+    // has already run, so the sprint starts with the next one.
+    tx.update((draft) => {
+      for (const modifier of Object.values(draft.modifiers)) {
+        if (
+          modifier.tags?.includes("founding-team-sprint") !== true ||
+          modifier.startsAt !== draft.run.tick
+        ) {
+          continue;
+        }
+        modifier.startsAt = tick(modifier.startsAt + 1);
+        if (modifier.endsAt !== undefined) modifier.endsAt = tick(modifier.endsAt + 1);
+      }
+    });
   }
   if (current === "product" && hasEarnedProductRevenue(state)) {
     applyEffect(

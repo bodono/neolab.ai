@@ -222,6 +222,7 @@ export function createInitialTalentMarketState(
     lastRefreshedAt: state.run.tick,
     nextRefreshAt: tick(state.run.tick + TALENT_MARKET_REFRESH_WEEKS),
     visibleResearcherIds: generateTalentMarketCandidates(state, content, 0),
+    listedCashMultiplier: researcherSalaryMarketMultiplier(state, state.run.tick),
   };
 }
 
@@ -236,11 +237,13 @@ export function refreshTalentMarket(
   }
   const refreshIndex = state.talentMarket.refreshIndex + 1;
   const candidates = generateTalentMarketCandidates(state, content, refreshIndex);
+  const listedCashMultiplier = researcherSalaryMarketMultiplier(state, state.run.tick);
   tx.update((draft) => {
     draft.talentMarket.refreshIndex = refreshIndex;
     draft.talentMarket.lastRefreshedAt = state.run.tick;
     draft.talentMarket.nextRefreshAt = tick(state.run.tick + TALENT_MARKET_REFRESH_WEEKS);
     draft.talentMarket.visibleResearcherIds = [...candidates];
+    draft.talentMarket.listedCashMultiplier = listedCashMultiplier;
   });
   tx.emit({
     kind: "talent-market-refreshed",
@@ -316,8 +319,12 @@ export function researcherSalaryMarketMultiplier(
   );
 }
 
+/** Listed terms stay put until the slate refreshes, whatever any lab ships. */
 function listedCashInflation(state: Readonly<GameState>): number {
-  return researcherSalaryMarketMultiplier(state, state.talentMarket.lastRefreshedAt);
+  return (
+    state.talentMarket.listedCashMultiplier ??
+    researcherSalaryMarketMultiplier(state, state.talentMarket.lastRefreshedAt)
+  );
 }
 
 /**

@@ -11,7 +11,7 @@ import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
-import type { AnomalyId, EvaluationId } from "../../model/ids.ts";
+import type { AnomalyId, EvaluationId, ProjectId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, rating } from "../../model/units.ts";
 import { RandomOracleV1, type RandomOracle } from "../../random/oracle.ts";
@@ -29,6 +29,7 @@ import {
   quoteAnomalyAction,
   synchroniseAnomalyProjectDueDate,
 } from "../evaluations.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { calculateModelSafetyCase } from "../safety-practice.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -459,5 +460,51 @@ describe("confirmed anomaly mitigation", () => {
       blockers: [],
     });
     expect(completed.autoPauseReasons).toContain("anomaly-investigation-complete");
+  });
+
+  it("shows the price of the next attempt after an inconclusive one", () => {
+    const { state, anomalyId } = confirmedAnomalyState();
+    const anomaly = state.anomalies[anomalyId];
+    if (anomaly === undefined) throw new Error("fixture missing");
+    anomaly.status = "inconclusive";
+    anomaly.investigationAttempts = 1;
+    delete anomaly.resolvedAt;
+    const past = "project:past-investigation" as ProjectId;
+    const labId = state.run.playerLabId;
+    state.projects[past] = {
+      id: past,
+      definitionId: contentId("base:project.anomaly-investigation"),
+      kind: "anomaly-investigation",
+      ownerLabId: labId,
+      status: "completed",
+      createdAt: state.run.tick,
+      completedAt: state.run.tick,
+      expectedDurationWeeks: 9,
+      progress: 1,
+      completionOrder: 0,
+      reservations: { majorProjectSlots: 1, gpus: [] },
+      payload: {
+        kind: "anomaly-investigation",
+        anomalyId,
+        modelId: anomaly.modelId,
+        cashCostMillions: cashMillions(12_345),
+        auraCost: 77,
+      },
+    } as unknown as (typeof state.projects)[ProjectId];
+    state.labs[labId]?.projects.projectIds.push(past);
+    const quote = quoteAnomalyAction(state, content, anomalyId);
+    const shown = projectGameView(state, content, {
+      viewerLabId: labId,
+      intelligenceRatings: {},
+      evidenceAccess: {
+        evaluationIds: Object.keys(state.evaluations),
+        anomalyIds: [anomalyId],
+      },
+    }).models.cards.flatMap((card) => card.anomalies)[0]?.actionQuote;
+    expect(shown).toMatchObject({
+      cashCostMillions: quote.cashCostMillions,
+      auraCost: quote.auraCost,
+      durationWeeks: quote.durationWeeks,
+    });
   });
 });

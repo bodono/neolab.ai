@@ -934,6 +934,12 @@ function FinalReview({
                       <dt>Limit</dt>
                       <dd>{route.limitation}</dd>
                     </div>
+                    {route.auraCost > 0 ? (
+                      <div className="route-cost">
+                        <dt>Cost</dt>
+                        <dd>{route.auraCost} Aura, charged on commitment</dd>
+                      </div>
+                    ) : null}
                   </dl>
                   <footer>
                     <span>
@@ -950,7 +956,9 @@ function FinalReview({
                     disabled={!route.available}
                     onClick={() => onRoute(route)}
                   >
-                    Commit this route
+                    {route.auraCost > 0
+                      ? `Commit this route · ${String(route.auraCost)} Aura`
+                      : "Commit this route"}
                   </button>
                 </article>
               ))}
@@ -1016,6 +1024,12 @@ function PressureBoard({
           </ul>
         </section>
       )}
+      {actions.delayWeeksRemaining > 0 ? (
+        <p className="pressure-delay-note" role="status">
+          Final review opens in {actions.delayWeeksRemaining} week
+          {actions.delayWeeksRemaining === 1 ? "" : "s"}, when the delay ends.
+        </p>
+      ) : null}
       {actions.canEnterFinalReview ? (
         <button type="button" className="primary final-review-button" onClick={onReview}>
           Compile final review

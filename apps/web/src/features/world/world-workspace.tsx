@@ -432,13 +432,15 @@ export function WorldWorkspace({
           ))}
         </ol>
         <small>
-          Next formal assessment in {view.politics.nextQuarterInWeeks} weeks.
+          Next formal assessment in {view.politics.nextQuarterInWeeks} week
+          {view.politics.nextQuarterInWeeks === 1 ? "" : "s"}.
           {view.politics.pressureToNextBand === undefined
             ? " Highest pressure band."
             : ` Next band in ${view.politics.pressureToNextBand.toFixed(1)}.`}
         </small>
         <small className="programme-stack-note">
-          Programme terms stack. Payments track current accelerator prices.
+          Programme terms stack. Payments track current accelerator prices and cover only
+          the weeks of the quarter you were enrolled.
         </small>
         <div className="programme-grid">
           {view.politics.programmes.map((programme) => {
@@ -463,7 +465,7 @@ export function WorldWorkspace({
                 <small className="programme-benefit">
                   <strong>Benefits:</strong>{" "}
                   {programme.quarterlyCashMillions > 0
-                    ? `${formatValuation(programme.quarterlyCashMillions)} each quarter now · `
+                    ? `${formatValuation(programme.quarterlyCashMillions)} per full quarter at today's prices · `
                     : ""}
                   {programme.benefitLabel}
                 </small>

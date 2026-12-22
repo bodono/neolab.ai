@@ -440,7 +440,7 @@ function PublicationActions({
           const outcomeLines =
             policy.value === "publish-openly"
               ? [
-                  `+${String(paper.baseAuraAward ?? 0)} Aura · +${(paper.publicationScoreAward ?? 0).toLocaleString("en-US")} scientific-legacy score`,
+                  `+${String(paper.publicationAuraAward ?? 0)} Aura · +${(paper.publicationScoreAward ?? 0).toLocaleString("en-US")} scientific-legacy score`,
                   ...paper.unlockLabels.map((unlock) => `Every lab receives ${unlock}`),
                   "Prerequisites unlock globally · no rediscovery",
                 ]
@@ -588,7 +588,7 @@ function paperRewardSummary(paper: ResearchPaperView): {
       return {
         headline:
           "World-first: scientific effects active locally · prestige decision pending",
-        detail: `Publishing offers up to ${String(paper.baseAuraAward ?? 0)} base Aura and shares every effect immediately; secrecy awards none and preserves the lead.`,
+        detail: `Publishing pays ${String(paper.publicationAuraAward ?? 0)} Aura and shares every effect immediately; secrecy awards none and preserves the lead.`,
       };
     }
     if (paper.publicationPolicy === "keep-secret") {
@@ -751,7 +751,9 @@ export function PaperDiscoveryDialog({
             <span>SPENDABLE AURA</span>
             <strong>
               {paper.worldFirst
-                ? `${String(baseAuraAward)} base`
+                ? pendingPublication
+                  ? `+${String(paper.publicationAuraAward ?? 0)} if published`
+                  : `${String(baseAuraAward)} base`
                 : `+${String(paper.auraAward ?? 0)}`}
             </strong>
             <small>

@@ -7,11 +7,12 @@ import { gpuCount, tick } from "../model/units.ts";
 import {
   hasLargeCapabilityDomainSwing,
   normaliseAllocation,
+  calculateAllocationTeraflops,
   planGpuPortfolio,
 } from "../compute/gpu-portfolio.ts";
 import { formatTeraflops } from "../compute/flops.ts";
 import { quoteGpuPurchase, quoteGpuSale } from "../compute/gpu-market.ts";
-import { forecastFinance } from "../finance/finance.ts";
+import { bankedRevenue, forecastFinance } from "../finance/finance.ts";
 import { formatValuation } from "../finance/valuation.ts";
 import {
   forecastUsage,
@@ -62,6 +63,7 @@ import {
   quoteCoalitionProposal,
 } from "../coalition/coalition.ts";
 import { measuredFrontierCapability, quoteCandidateAccess } from "../endgame/access.ts";
+import { archiveRecoveryPhase } from "../endgame/archive-recovery.ts";
 import {
   autonomyBenefitLabel,
   autonomyCostLabel,
@@ -849,6 +851,16 @@ function validateModelDeploymentPolicy(
     errors.push({
       code: "deployment-irreversible",
       message: "Released weights cannot be made exclusive again",
+    });
+  }
+  if (
+    archiveRecoveryPhase(state) === "containment" &&
+    command.policy !== "internal-only"
+  ) {
+    errors.push({
+      code: "containment-deployment-locked",
+      message:
+        "Candidate containment is in its postmortem phase; external deployment is locked",
     });
   }
   if (
@@ -1770,13 +1782,24 @@ function previewAllocationConsequences(
     command.labId,
     "measured",
   );
+  const lanes = calculateAllocationTeraflops(
+    previewState,
+    content,
+    command.labId,
+    previewAllocation(state, content, command),
+  );
+  const grossPerCycle = usage.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS;
+  const bankedPerCycle = bankedRevenue(previewState, command.labId, grossPerCycle);
+  const bankedShare = grossPerCycle > 0 ? bankedPerCycle / grossPerCycle : 0;
   return {
     netMillionsPerCycle: finance.netMillionsPerCycle,
+    capabilityTeraflops: lanes.capabilities,
+    safetyTeraflops: lanes.safety,
     servingCapacityTeraflops: usage.servingCapacityTeraflops,
     requestedTeraflops: usage.requestedTeraflops,
     deliveredTeraflops: usage.deliveredTeraflops,
     unmetTeraflops: usage.unmetTeraflops,
-    projectedRevenueMillionsPerCycle: usage.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS,
+    projectedRevenueMillionsPerCycle: bankedPerCycle,
     projectedServingAuraPerCycle: servingAura.perCycle,
     projectedServingFulfilment: servingAura.fulfilment,
     segments: usage.segments.map((segment) => ({
@@ -1784,7 +1807,7 @@ function previewAllocationConsequences(
       requestedTeraflops: segment.requestedTeraflops,
       deliveredTeraflops: segment.deliveredTeraflops,
       projectedRevenueMillionsPerCycle:
-        segment.grossRevenueMillionsThisWeek * MARKET_CYCLE_WEEKS,
+        segment.grossRevenueMillionsThisWeek * MARKET_CYCLE_WEEKS * bankedShare,
     })),
   };
 }
@@ -2180,10 +2203,8 @@ export function validateCommand(
         const productisationRuns = Object.values(
           model?.deployment.productisationRuns ?? {},
         ).reduce((sum, runs) => sum + runs, 0);
-        const isManagedPublicPolicy =
-          command.policy !== "internal-only" && command.policy !== "weights-release";
         const timing =
-          isManagedPublicPolicy && productisationRuns === 0
+          command.policy !== "internal-only" && productisationRuns === 0
             ? "is planned and will activate automatically after productisation"
             : "takes effect immediately";
         return `${policy.displayName} ${timing} at access risk ${String(Math.round(policy.exposure * multiplier * 100))}/100${aura.auraAward > 0 ? ` · +${String(aura.auraAward)} Aura` : ""}`;

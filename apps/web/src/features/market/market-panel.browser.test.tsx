@@ -95,6 +95,8 @@ function preview(
     projectedServingAuraPerCycle:
       deliveredTeraflops >= 0.9 * 35_900 ? 2 : deliveredTeraflops >= 0.5 * 35_900 ? 1 : 0,
     projectedServingFulfilment: deliveredTeraflops / 35_900,
+    capabilityTeraflops: 0,
+    safetyTeraflops: 0,
     segments: [
       {
         segmentId: "segment.consumers",

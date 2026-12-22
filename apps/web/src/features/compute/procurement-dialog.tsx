@@ -131,6 +131,8 @@ export function ProcurementDialog({
             const sellValidation =
               sellCommand === undefined ? undefined : runtime.validate(sellCommand);
             const perGpu = generationTeraflopsPerGpu(generation);
+            const terms = view.compute.purchaseTerms[generationId];
+            if (terms === undefined) return null;
             return (
               <article key={generationId} className="procurement-row">
                 <div className="procurement-row-title">
@@ -141,12 +143,12 @@ export function ProcurementDialog({
                     {generation.reliability}
                   </span>
                   <small>
-                    {formatProcurementMoney(generation.gameCostMillionsPerThousand)} per
+                    {formatProcurementMoney(terms.upfrontCostMillionsPerThousand)} per
                     1,000 ·{" "}
                     {formatProcurementMoney(
-                      generation.gameOperatingCostMillionsPerThousandPerCycle,
+                      terms.recurringCostMillionsPerThousandPerCycle,
                     )}
-                    /cycle · delivery {generation.deliveryWeeks}w
+                    /cycle · delivery {terms.deliveryWeeks}w
                   </small>
                   <small className="procurement-row-availability">
                     Owned {formatCount(owned)} ·{" "}
@@ -196,7 +198,7 @@ export function ProcurementDialog({
                       if (buyCommand === undefined || rowUnits === undefined) return;
                       runtime.dispatch(buyCommand);
                       setNotice(
-                        `${formatCount(rowUnits * 1000)} ${generation.displayName} ordered — arrives in ${String(generation.deliveryWeeks)} weeks.`,
+                        `${formatCount(rowUnits * 1000)} ${generation.displayName} ordered — arrives in ${String(terms.deliveryWeeks)} week${terms.deliveryWeeks === 1 ? "" : "s"}.`,
                       );
                     }}
                   >
@@ -209,7 +211,7 @@ export function ProcurementDialog({
                         ? "—"
                         : formatProcurementMoney(
                             Math.round(
-                              rowUnits * generation.gameCostMillionsPerThousand * 100,
+                              rowUnits * terms.bulkCostMillionsPerThousand * 100,
                             ) / 100,
                           )}
                   </button>

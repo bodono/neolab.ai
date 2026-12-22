@@ -7,6 +7,7 @@ import {
 } from "@neolab/sim/public";
 
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
+import type { GameView } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
 
@@ -41,12 +42,15 @@ export function facilitiesUnlockedByHardware(
 export function GpuGenerationDialog({
   generationId,
   content,
+  terms,
   onOpenProcurement,
   onOpenFacilities,
   onContinue,
 }: {
   readonly generationId: string;
   readonly content: BrowserContent;
+  /** This lab's price and delivery, not the list price. */
+  readonly terms: GameView["compute"]["purchaseTerms"][string] | undefined;
   readonly onOpenProcurement: () => void;
   readonly onOpenFacilities: () => void;
   readonly onContinue: () => void;
@@ -94,8 +98,10 @@ export function GpuGenerationDialog({
           {improvement === undefined
             ? ""
             : ` — ${improvement.toFixed(1)}× the training compute of ${predecessor?.displayName ?? "the last generation"}`}
-          . {formatValuation(generation.gameCostMillionsPerThousand)} per 1,000 GPUs,
-          delivery in {generation.deliveryWeeks} weeks.
+          .
+          {terms === undefined
+            ? ""
+            : ` ${formatValuation(terms.upfrontCostMillionsPerThousand)} per 1,000 GPUs, delivery in ${String(terms.deliveryWeeks)} week${terms.deliveryWeeks === 1 ? "" : "s"}.`}
         </p>
         <MechanicHelp label={`${generation.displayName} notes`}>
           {generation.education}

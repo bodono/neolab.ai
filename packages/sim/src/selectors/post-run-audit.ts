@@ -790,8 +790,12 @@ function epilogueAudit(
   proofLedger: PostRunAuditView["capabilityProofLedger"],
 ): PostRunAuditView["epilogueAudit"] {
   const nomination = nominatedCandidateModelId(state);
+  // Without a nomination every lineage's nominatedModelId is undefined, so an
+  // unguarded match would describe whichever lab, rival or not, comes first.
   const focusLineage =
-    lineageTruth.find((lineage) => lineage.nominatedModelId === nomination) ??
+    (nomination === undefined
+      ? undefined
+      : lineageTruth.find((lineage) => lineage.nominatedModelId === nomination)) ??
     lineageTruth.find((lineage) => lineage.isPlayerLineage);
   const focusProof = [...proofLedger]
     .filter(
@@ -1053,7 +1057,11 @@ function projectRivalActivity(
       labName: definition?.displayName ?? "Unknown rival lab",
       aiFamily: definition?.aiFamily ?? "Unknown AI family",
       currentPlan: rival.currentPlanId.replaceAll("-", " "),
-      strategyChanges: rival.quarterlyDecisions.length,
+      // Every quarter records a decision; most of them keep the current plan.
+      strategyChanges: rival.quarterlyDecisions.filter(
+        (decision, index, decisions) =>
+          index > 0 && decision.selectedPlanId !== decisions[index - 1]?.selectedPlanId,
+      ).length,
       trainingRuns: rival.weeklyCommands.filter(
         (command) => command.kind === "start-training-run",
       ).length,

@@ -303,7 +303,9 @@ export function EventFeed({
         </li>
       </ul>
       {view.decisionLog.length <= LAB_FEED_DECISION_LIMIT ? null : (
-        <p className="feed-history-note">Recent activity · full history in Archive</p>
+        <p className="feed-history-note">
+          Showing the latest {LAB_FEED_DECISION_LIMIT} decisions
+        </p>
       )}
     </>
   );

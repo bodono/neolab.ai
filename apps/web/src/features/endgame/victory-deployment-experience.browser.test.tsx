@@ -252,4 +252,90 @@ describe("VictoryDeploymentExperience in Chromium", () => {
       expect.objectContaining({ kind: "advance-world-waiting" }),
     );
   });
+
+  it("still lets the player retire the candidate at the last decision", () => {
+    const dispatch = vi.fn();
+    const runtime = {
+      dispatch,
+      pause: vi.fn(),
+      validate: vi.fn(() => ({ ok: true, preview: { summary: "ready" } })),
+    } as unknown as BrowserGameRuntime;
+    const view = structuredClone(deploymentView()) as unknown as {
+      endgame: { commandRail: { retirement: Record<string, unknown> } };
+    };
+    view.endgame.commandRail.retirement = {
+      available: true,
+      blockers: [],
+      confirmationPhrase: "RETIRE Aquarius-9",
+      procedures: [
+        {
+          id: "staged-isolated-shutdown",
+          displayName: "Staged isolated shutdown",
+          description: "Withdraw access in stages.",
+        },
+      ],
+      dispositions: [
+        {
+          id: "filtered-technical-note",
+          displayName: "Filtered technical note",
+          description: "Keep only a reviewed note.",
+        },
+      ],
+      quotes: [
+        {
+          procedureId: "staged-isolated-shutdown",
+          archiveDisposition: "filtered-technical-note",
+          cooperationRisk: "Moderate",
+          containmentRisk: "Low",
+          persistenceRisk: "Low",
+          warnings: [],
+          blockers: [],
+        },
+      ],
+    };
+    act(() =>
+      root.render(
+        <VictoryDeploymentExperience
+          view={view as unknown as GameView}
+          runtime={runtime}
+        />,
+      ),
+    );
+    const press = (label: string): void => {
+      const button = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+        (candidate) => candidate.textContent?.trim() === label,
+      );
+      if (button === undefined) throw new Error(`Missing button ${label}`);
+      act(() => button.click());
+    };
+
+    press("Retire the candidate instead");
+    expect(document.body.textContent).toContain("Retire Aquarius-9");
+    press("Close");
+    expect(document.body.textContent).toContain("The last decision is still yours");
+    expect(dispatch).not.toHaveBeenCalled();
+
+    press("Retire the candidate instead");
+    press("Review irreversible command");
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        kind: "configure-candidate-retirement",
+        modelId: "model:aquarius-9",
+      }),
+    );
+    setInputValue(
+      document.querySelector<HTMLInputElement>(
+        ".candidate-retirement-transmission input",
+      )!,
+      "RETIRE Aquarius-9",
+    );
+    press("Transmit RETIRE order");
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        kind: "transmit-candidate-retirement",
+        modelId: "model:aquarius-9",
+        confirmationText: "RETIRE Aquarius-9",
+      }),
+    );
+  });
 });

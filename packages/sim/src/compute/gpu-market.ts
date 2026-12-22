@@ -123,6 +123,67 @@ export interface GpuPurchaseQuote {
 }
 
 /** Quote a direct purchase of `thousandUnits × 1,000` GPUs of a generation. */
+export interface GpuPurchaseTerms {
+  readonly upfrontCostMillions: CashMillions;
+  /** Upfront cost before rounding to the cent, for scaling to larger orders. */
+  readonly exactUpfrontCostMillions: number;
+  readonly recurringCostMillionsPerCycle: CashMillions;
+  readonly deliveryWeeks: number;
+}
+
+/** What an order costs this lab today, whether or not it could place it. */
+export function gpuPurchaseTerms(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  generationId: ContentId,
+  thousandUnits: number,
+): GpuPurchaseTerms {
+  const generation = requireGeneration(content, generationId);
+  const modifierScope = {
+    labId,
+    includeUnscoped: labId === state.run.playerLabId,
+  } as const;
+  // Upfront price stacks the owned-hardware discount and the general
+  // acquisition modifier; recurring cost is electricity, the exclusive
+  // domain of lab.compute.ownedPowerCost.
+  const ownedUpfront = resolveModifierValue(
+    state,
+    "lab.compute.ownedPurchasePrice",
+    thousandUnits * generation.gameCostMillionsPerThousand,
+    { ...modifierScope, clampMin: 0 },
+  ).final;
+  const exactUpfrontCostMillions = resolveModifierValue(
+    state,
+    "lab.compute.acquisitionCost",
+    ownedUpfront,
+    { ...modifierScope, clampMin: 0 },
+  ).final;
+  return {
+    upfrontCostMillions: roundMoney(exactUpfrontCostMillions),
+    exactUpfrontCostMillions,
+    recurringCostMillionsPerCycle: roundMoney(
+      resolveModifierValue(
+        state,
+        "lab.compute.ownedPowerCost",
+        thousandUnits * generation.gameOperatingCostMillionsPerThousandPerCycle,
+        { ...modifierScope, clampMin: 0 },
+      ).final,
+    ),
+    deliveryWeeks: Math.max(
+      1,
+      Math.round(
+        resolveModifierValue(
+          state,
+          "lab.compute.ownedDeliveryDuration",
+          generation.deliveryWeeks,
+          { ...modifierScope, clampMin: 1 },
+        ).final,
+      ),
+    ),
+  };
+}
+
 export function quoteGpuPurchase(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -140,39 +201,12 @@ export function quoteGpuPurchase(
     blockers.push(`${generation.displayName} hardware has not been announced yet`);
   }
   const physicalGpuCount = Math.max(0, thousandUnits) * GPU_TRADE_UNIT;
-  const modifierScope = {
-    labId,
-    includeUnscoped: labId === state.run.playerLabId,
-  } as const;
-  // Upfront price stacks the owned-hardware discount and the general
-  // acquisition modifier; recurring cost is electricity, the exclusive
-  // domain of lab.compute.ownedPowerCost.
-  const rawUpfront = thousandUnits * generation.gameCostMillionsPerThousand;
-  const ownedUpfront = resolveModifierValue(
-    state,
-    "lab.compute.ownedPurchasePrice",
-    rawUpfront,
-    { ...modifierScope, clampMin: 0 },
-  ).final;
-  const calculatedUpfrontCostMillions = roundMoney(
-    resolveModifierValue(state, "lab.compute.acquisitionCost", ownedUpfront, {
-      ...modifierScope,
-      clampMin: 0,
-    }).final,
-  );
-  const upfrontCostMillions = calculatedUpfrontCostMillions;
+  const { upfrontCostMillions, recurringCostMillionsPerCycle, deliveryWeeks } =
+    gpuPurchaseTerms(state, content, labId, generationId, thousandUnits);
   const openingCreditAvailable = isProgressiveOpeningCreditAvailable(
     state,
     labId,
     "gpu-purchase",
-  );
-  const recurringCostMillionsPerCycle = roundMoney(
-    resolveModifierValue(
-      state,
-      "lab.compute.ownedPowerCost",
-      thousandUnits * generation.gameOperatingCostMillionsPerThousandPerCycle,
-      { ...modifierScope, clampMin: 0 },
-    ).final,
   );
   const capacity = capacityRequirement(state, content, labId, physicalGpuCount);
   if (!capacity.met) {
@@ -188,17 +222,6 @@ export function quoteGpuPurchase(
   ) {
     blockers.push("Insufficient cash");
   }
-  const deliveryWeeks = Math.max(
-    1,
-    Math.round(
-      resolveModifierValue(
-        state,
-        "lab.compute.ownedDeliveryDuration",
-        generation.deliveryWeeks,
-        { ...modifierScope, clampMin: 1 },
-      ).final,
-    ),
-  );
   return {
     generationId,
     generationDisplayName: generation.displayName,

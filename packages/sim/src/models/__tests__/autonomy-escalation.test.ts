@@ -619,6 +619,64 @@ describe("the autonomy escalation engine", () => {
     ).toBe(true);
   });
 
+  it("does not recall released weights when the emergency is contained", () => {
+    const state = dangerousState(5);
+    const modelId = setFrontierCapability(state, 88);
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("fixture missing");
+    lab.safety.practicalControlStrength = rating(100);
+    lab.safety.securityPosture = rating(100);
+    model.hiddenSafety.deceptiveCapability = rating(0);
+    model.hiddenSafety.deceptiveIntent = rating(0);
+    model.hiddenSafety.situationalAwareness = rating(0);
+    lab.finance.cash = cashMillions(100_000);
+    if (lab.models.commercialModelId === modelId) delete lab.models.commercialModelId;
+    model.deployment.policy = "weights-release";
+    model.deployment.exposure = 1;
+    model.deployment.irreversible = true;
+    const escalationId = "autonomy:test:released-weights";
+    lab.autonomy.escalations.push({
+      id: escalationId,
+      stage: "infrastructure",
+      modelId,
+      detectedAt: state.run.tick,
+      status: "pending-event",
+    });
+    const opening = createTransaction(state);
+    const instanceId = instantiateEvent(
+      opening,
+      content,
+      contentId("base:event.autonomy.infrastructure"),
+      {
+        source: "mandatory",
+        triggerKey: `autonomy-escalation:${escalationId}`,
+        tokens: {
+          ESCALATION_ID: escalationId,
+          MODEL_NAME: model.displayName,
+          MODEL_ID: modelId,
+        },
+      },
+    );
+    const opened = opening.commit({ description: "open infrastructure emergency" }).state;
+    const resolved = applyCommand(opened, content, {
+      kind: "respond-to-decision-event",
+      meta: {
+        commandId: "command:sever-released" as CommandId,
+        expectedTick: opened.run.tick,
+        issuedBy: "player",
+      },
+      instanceId,
+      optionId: "sever-networks",
+    }).state;
+
+    expect(resolved.run.status).toBe("active");
+    expect(resolved.models[modelId]).toMatchObject({
+      accessLevel: 0,
+      deployment: { policy: "weights-release", exposure: 1, irreversible: true },
+    });
+  });
+
   it("confines a sandboxed model to overreach it can physically manage", () => {
     let state: GameState = dangerousState(2);
     // Supervised-tools hazard is only ~3%/week, so give the ladder a long

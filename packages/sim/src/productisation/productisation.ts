@@ -125,10 +125,15 @@ export function quoteDeploymentAura(
     firstPublicLaunch,
     firstWeightsRelease,
     rawAura,
-    auraAward: calculateAuraGain(state, rawAura, [
-      ...(firstPublicLaunch ? ["aura.firstPublicLaunchGain"] : []),
-      ...(firstWeightsRelease ? ["aura.openPaperModelOrDatasetGain"] : []),
-    ]).final,
+    auraAward: calculateAuraGain(
+      state,
+      rawAura,
+      [
+        ...(firstPublicLaunch ? ["aura.firstPublicLaunchGain"] : []),
+        ...(firstWeightsRelease ? ["aura.openPaperModelOrDatasetGain"] : []),
+      ],
+      model.ownerLabId,
+    ).final,
   };
 }
 

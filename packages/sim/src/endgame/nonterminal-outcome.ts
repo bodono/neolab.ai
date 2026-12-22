@@ -217,6 +217,9 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
     });
   });
 
+  // The crisis has stopped applying this model's acceleration; the standing
+  // Autonomy Programme takes it back.
+  reconcileAutonomyModifiers(tx, state.run.playerLabId);
   queueNonTerminalOutcomePresentation(
     tx,
     FALSE_DAWN_ENDING_ID,
@@ -310,6 +313,7 @@ export function resolveNonterminalCaretaker(tx: SimulationTransaction): void {
       code: `endgame:caretaker:${candidateId}:cooldown-until:${String(cooldownUntil)}`,
     });
   });
+  reconcileAutonomyModifiers(tx, state.run.playerLabId);
 
   tx.requestAutoPause("crisis-stage");
 }

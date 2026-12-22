@@ -18,6 +18,7 @@ import {
   calculateDeparturePressure,
   quoteDismissal,
   RESEARCHER_CONTRACT_REVIEW_WEEKS,
+  transferFraction,
 } from "../researchers/people.ts";
 import {
   quoteResearcherBenefits,
@@ -169,9 +170,9 @@ export interface RosterResearcherView extends PeopleProfileView {
     readonly topFactors: readonly string[];
   };
   /**
-   * Share of this researcher's secret paper progress that leaks to a rival on
-   * ANY departure -- voluntary, poached, or dismissed. Higher security posture
-   * and loyalty shrink it (clamped 20-60%).
+   * Share of the lab's lead, in the programmes behind this researcher's secret
+   * papers, that a rival gains on ANY departure -- voluntary, poached, or
+   * dismissed. Higher security posture and loyalty shrink it (20-60%).
    */
   readonly knowledgeTransferPercent: number;
   readonly contract?: {
@@ -1025,17 +1026,8 @@ export function projectPeopleView(
               .map(([label]) => label),
           };
         })(),
-        // Mirrors people.ts transferFraction; recomputed here from the same
-        // visible inputs so the risk is priced before the resignation letter.
-        knowledgeTransferPercent: Math.round(
-          Math.min(
-            0.6,
-            Math.max(
-              0.2,
-              0.6 - lab.safety.securityPosture / 250 - researcher.loyalty / 500,
-            ),
-          ) * 100,
-        ),
+        // Prices the risk before the resignation letter, from visible inputs.
+        knowledgeTransferPercent: Math.round(transferFraction(lab, researcher) * 100),
         ...(researcher.contract === undefined
           ? {}
           : {

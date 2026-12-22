@@ -708,6 +708,7 @@ function sentence(value: string): string {
 function reliabilityPercent(value: number): string {
   if (value <= 0) return "0%";
   if (value < 0.01) return "<1%";
+  if (value > 0.99 && value < 1) return ">99%";
   return `${String(Math.round(value * 100))}%`;
 }
 
@@ -1006,18 +1007,19 @@ function evaluationDurationLabel(durationWeeks: number): string {
   return `${String(durationWeeks)} week${durationWeeks === 1 ? "" : "s"}`;
 }
 
+/** Evidence is paid by a rung's place in its programme, however many are queued. */
 function evaluationCaseGain(
   programme: EvaluationDefinition["programme"],
-  priorReports: number,
+  earlierRungs: number,
 ): number {
   if (programme === "baseline") return 0;
   if (programme === "alignment-interpretability") {
-    return [5, 10, 25][priorReports] ?? 0;
+    return [5, 10, 25][earlierRungs] ?? 0;
   }
   if (programme === "autonomy-containment") {
-    return priorReports === 0 ? 20 : 0;
+    return earlierRungs === 0 ? 20 : 0;
   }
-  return priorReports === 0 ? 30 : 0;
+  return earlierRungs === 0 ? 30 : 0;
 }
 
 function EvaluationProgrammeOptions({
@@ -1085,10 +1087,13 @@ function EvaluationProgrammeOptions({
                 error.message.includes("already been selected for this model"),
               );
             const copy = evaluationPurpose(definition);
-            const priorReports = selected.evaluations.filter(
-              (report) => report.programme === definition.programme,
+            const earlierRungs = Object.values(content.evaluations.definitions).filter(
+              (other) =>
+                other.playerStartable &&
+                other.programme === definition.programme &&
+                other.ladderRung < definition.ladderRung,
             ).length;
-            const safetyCaseGain = evaluationCaseGain(definition.programme, priorReports);
+            const safetyCaseGain = evaluationCaseGain(definition.programme, earlierRungs);
             const safetyPracticeGain = safetyPracticeXpForEvaluation(
               content,
               definition,
@@ -2420,9 +2425,7 @@ function TrainingDialog({
                         quote.intrinsicSafetyForecast.basis.alignmentResearchLevel,
                       )} · Interpretability & Evals L${String(
                         quote.intrinsicSafetyForecast.basis.interpretabilityResearchLevel,
-                      )} · Safety culture ${String(
-                        quote.intrinsicSafetyForecast.basis.safetyCulture,
-                      )} · ${quote.intrinsicSafetyForecast.basis.postureDisplayName}`}
+                      )} · Safety culture ${quote.intrinsicSafetyForecast.basis.safetyCulture.toFixed(0)} · ${quote.intrinsicSafetyForecast.basis.postureDisplayName}`}
                 </p>
               </section>
             </section>
@@ -2840,6 +2843,9 @@ function TrainingDialog({
                 <p className="consequence-line">
                   All slots are occupied. This run will join the waiting queue and start
                   automatically when it reaches the front and a slot is free.
+                  {quote === undefined
+                    ? ""
+                    : ` ${formatValuation(quote.cashCostMillions)} is charged now, not when it starts.`}
                 </p>
               ) : (
                 <p className="consequence-line">{validation.preview.summary}</p>
@@ -2924,6 +2930,7 @@ export function ModelsWorkspace({
   );
   const [trainingOpen, setTrainingOpen] = useState(false);
   const [productisationOpen, setProductisationOpen] = useState(false);
+  const [confirmingRelease, setConfirmingRelease] = useState<string>();
   const [custodyNotice, setCustodyNotice] = useState<string | undefined>();
   const [nominationModelId, setNominationModelId] = useState<string | undefined>();
   const [retirementModelId, setRetirementModelId] = useState<string | undefined>();
@@ -3142,6 +3149,7 @@ export function ModelsWorkspace({
 
   function closeProductisationConfiguration(modelId: string): void {
     setProductisationOpen(false);
+    setConfirmingRelease(undefined);
     setDraftReleasePolicies((current) => {
       const next = { ...current };
       delete next[modelId];
@@ -3285,8 +3293,12 @@ export function ModelsWorkspace({
     releasePolicy !== "internal-only" && releasePolicy !== "weights-release";
   const launchIsLive = hasCompletedProductisation && !releaseIsPlanned && managedLaunch;
   const isBuildingLaunchPlan = productisationLifecycle === "unconfigured";
+  // A prepared model is ready for any audience, so its access stays adjustable:
+  // an internal one can still launch, and a live one can be pulled back.
+  const isChangingAccess = productisationLifecycle === "complete";
   const canOpenProductisation =
-    productisationUnlocked && (isBuildingLaunchPlan || hasActiveProductisation);
+    productisationUnlocked &&
+    (isBuildingLaunchPlan || hasActiveProductisation || isChangingAccess);
   const productisationActionLabel =
     productisationLifecycle === "unconfigured"
       ? "Configure launch"
@@ -3296,7 +3308,9 @@ export function ModelsWorkspace({
           ? "Review launch preparation"
           : productisationLifecycle === "weights-released"
             ? "Weights released"
-            : "Launch preparation complete";
+            : managedLaunch
+              ? "Change access policy"
+              : "Choose access policy";
   const draftReleasePolicy = draftReleasePolicies[selected.modelId];
   const draftProductisationMode = draftProductisationModes[selected.modelId];
   const previewReleasePolicy = draftReleasePolicy ?? releasePolicy;
@@ -3342,9 +3356,11 @@ export function ModelsWorkspace({
     const canChoosePolicy = launchPolicyChoiceIsAvailable({
       currentPolicy: isCurrent,
       errorCodes: validation.ok ? [] : validation.errors.map((error) => error.code),
-      planIsEditable: isBuildingLaunchPlan,
+      planIsEditable: isBuildingLaunchPlan || (isChangingAccess && !isCurrent),
       validationOk: validation.ok,
     });
+    const awaitingReleaseConfirmation =
+      isChangingAccess && policy.irreversible && confirmingRelease === selected.modelId;
     const managed =
       policy.policy !== "internal-only" && policy.policy !== "weights-release";
     const exposure = Math.round(policy.exposure * 100);
@@ -3366,11 +3382,13 @@ export function ModelsWorkspace({
                   ? releaseIsPlanned
                     ? "CURRENT PLANNED ACCESS"
                     : "CURRENT ACCESS"
-                  : policy.irreversible && isBuildingLaunchPlan
+                  : policy.irreversible && (isBuildingLaunchPlan || isChangingAccess)
                     ? "IRREVERSIBLE LAUNCH OPTION"
                     : policy.irreversible
                       ? "PERMANENT ACCESS"
-                      : "AVAILABLE PLAN"}
+                      : isChangingAccess
+                        ? "AVAILABLE NOW"
+                        : "AVAILABLE PLAN"}
             </small>
           </div>
           <strong>Access risk {exposure}/100</strong>
@@ -3404,7 +3422,11 @@ export function ModelsWorkspace({
                 ? "Choose this as Step 1 only if you intend a permanent weights release. It will not happen by itself."
                 : "Choose this as Step 1; it will not take effect by itself."
             : policy.irreversible
-              ? "The weights are permanently downloadable and this cannot be reversed."
+              ? isChangingAccess
+                ? awaitingReleaseConfirmation
+                  ? "Confirm to publish the weights now. They cannot be recalled, and they create no managed API demand or serving revenue."
+                  : "Publishes the weights permanently. This cannot be reversed."
+                : "The weights are permanently downloadable and this cannot be reversed."
               : isSelected && !releaseIsPlanned
                 ? hasCompletedProductisation
                   ? "This is the model's live access policy now."
@@ -3437,21 +3459,44 @@ export function ModelsWorkspace({
                 ...current,
                 [selected.modelId]: policy.policy,
               }));
+              return;
             }
+            if (!isChangingAccess || !validation.ok) return;
+            if (policy.irreversible && !awaitingReleaseConfirmation) {
+              setConfirmingRelease(selected.modelId);
+              return;
+            }
+            runtime.dispatch(command);
+            closeProductisationConfiguration(selected.modelId);
           }}
         >
           {isDraftSelected
             ? "Chosen for Step 1"
             : !isBuildingLaunchPlan && isSelected
               ? "Selected"
-              : !isBuildingLaunchPlan
-                ? "Locked with authorised plan"
-                : policy.irreversible
-                  ? "Choose permanent release"
-                  : isCurrent && policy.policy === "internal-only"
-                    ? "Keep internal"
-                    : "Choose this plan"}
+              : isChangingAccess
+                ? policy.irreversible
+                  ? awaitingReleaseConfirmation
+                    ? "Confirm: release the weights permanently"
+                    : "Release the weights…"
+                  : policy.policy === "internal-only"
+                    ? "Withdraw to internal"
+                    : managedLaunch
+                      ? "Switch to this access"
+                      : "Launch with this access"
+                : !isBuildingLaunchPlan
+                  ? "Locked with authorised plan"
+                  : policy.irreversible
+                    ? "Choose permanent release"
+                    : isCurrent && policy.policy === "internal-only"
+                      ? "Keep internal"
+                      : "Choose this plan"}
         </button>
+        {isChangingAccess && !isCurrent && !validation.ok ? (
+          <small className="evaluation-blocker">
+            Unavailable: {validation.errors.map((error) => error.message).join(" · ")}
+          </small>
+        ) : null}
       </article>
     );
   };
@@ -4155,10 +4200,14 @@ export function ModelsWorkspace({
             >
               <header className="panel-heading productisation-dialog-heading">
                 <div>
-                  <p className="eyebrow">LAUNCH CONTROL // COMPLETE PLAN</p>
+                  <p className="eyebrow">
+                    LAUNCH CONTROL //{" "}
+                    {isChangingAccess ? "ACCESS POLICY" : "COMPLETE PLAN"}
+                  </p>
                   <h2 id="productisation-dialog-title">
-                    {isBuildingLaunchPlan ? "Configure" : "Review"} productisation for{" "}
-                    {selected.displayName}
+                    {isChangingAccess
+                      ? `Choose who can use ${selected.displayName}`
+                      : `${isBuildingLaunchPlan ? "Configure" : "Review"} productisation for ${selected.displayName}`}
                   </h2>
                 </div>
                 <button
@@ -4170,14 +4219,23 @@ export function ModelsWorkspace({
                 </button>
               </header>
               <p className="release-controls-intro">
-                Choose the audience and preparation method, then authorise one launch
-                plan.
+                {isChangingAccess
+                  ? "Release engineering is complete, so a new access policy applies as soon as you choose it."
+                  : "Choose the audience and preparation method, then authorise one launch plan."}
               </p>
               <div className="coupled-launch-plan">
                 <header className="coupled-launch-plan-heading">
                   <div>
-                    <p className="eyebrow">ONE LAUNCH PLAN // BOTH STEPS REQUIRED</p>
-                    <h3>Complete both choices before anything begins</h3>
+                    <p className="eyebrow">
+                      {isChangingAccess
+                        ? "PREPARED MODEL // ACCESS ONLY"
+                        : "ONE LAUNCH PLAN // BOTH STEPS REQUIRED"}
+                    </p>
+                    <h3>
+                      {isChangingAccess
+                        ? "Nothing further to prepare"
+                        : "Complete both choices before anything begins"}
+                    </h3>
                   </div>
                   {isBuildingLaunchPlan ? (
                     <ol aria-label="Launch plan completion">
@@ -4196,7 +4254,7 @@ export function ModelsWorkspace({
                     </ol>
                   ) : (
                     <strong className="launch-plan-authorised-chip">
-                      PLAN AUTHORISED
+                      {isChangingAccess ? "READY" : "PLAN AUTHORISED"}
                     </strong>
                   )}
                 </header>
@@ -4206,8 +4264,16 @@ export function ModelsWorkspace({
                 >
                   <header>
                     <div>
-                      <p className="eyebrow">STEP 1 OF 2 // WHO GETS ACCESS</p>
-                      <h3 id="release-policy-title">Choose the launch policy</h3>
+                      <p className="eyebrow">
+                        {isChangingAccess
+                          ? "WHO GETS ACCESS"
+                          : "STEP 1 OF 2 // WHO GETS ACCESS"}
+                      </p>
+                      <h3 id="release-policy-title">
+                        {isChangingAccess
+                          ? "Choose the access policy"
+                          : "Choose the launch policy"}
+                      </h3>
                     </div>
                     <strong>
                       {selected.deployment.irreversible
@@ -4261,307 +4327,326 @@ export function ModelsWorkspace({
                     </p>
                   </div>
                 </section>
-                <header className="release-decision-heading">
-                  <div>
-                    <p className="eyebrow">STEP 2 OF 2 // HOW CAREFULLY TO PREPARE</p>
-                    <h3>Choose release engineering</h3>
-                  </div>
-                  <p>
-                    {isBuildingLaunchPlan && draftReleasePolicy === undefined
-                      ? "Choose Step 1 above, then choose a preparation method here. Neither choice takes effect until the combined plan is authorised."
-                      : hasActiveProductisation
-                        ? "This complete plan is already authorised and its choices are locked. At completion, "
-                        : "Authorising a programme starts the clock. When it finishes, "}
-                    {isBuildingLaunchPlan && draftReleasePolicy === undefined ? null : (
-                      <>
-                        <strong>{previewReleaseDefinition.displayName}</strong>{" "}
-                        {previewReleasePolicy === "internal-only"
-                          ? "remains the access policy"
-                          : "activates automatically"}
-                        .
-                      </>
-                    )}
-                  </p>
-                </header>
-                <div className="productisation-grid">
-                  {(
-                    Object.keys(
-                      content.deployment.productisation,
-                    ) as StartProductisationCommand["mode"][]
-                  ).map((mode) => {
-                    const validation = runtime.validate(
-                      productisationCommand(view, selected.modelId, mode),
-                    );
-                    const quote = validation.ok
-                      ? validation.preview.productisationQuote
-                      : undefined;
-                    const definition = content.deployment.productisation[mode];
-                    const isDraftSelected =
-                      isBuildingLaunchPlan && draftProductisationMode === mode;
-                    const blockers = validation.ok
-                      ? []
-                      : validation.errors.map((error) => error.message);
-                    const plannedExposure = Math.round(
-                      previewReleaseDefinition.exposure *
-                        (previewReleaseDefinition.irreversible
-                          ? 1
-                          : Math.min(
-                              selected.deployment.exposureMultiplier,
-                              definition.exposureMultiplier,
-                            )) *
-                        100,
-                    );
-                    return (
-                      <article key={mode} className={isDraftSelected ? "selected" : ""}>
-                        <h3>{definition.displayName}</h3>
-                        <p>{productisationPurpose(mode)}</p>
-                        <dl>
-                          <div>
-                            <dt>Base programme</dt>
-                            <dd>
-                              {definition.durationWeeks} week
-                              {definition.durationWeeks === 1 ? "" : "s"} ·{" "}
-                              {formatValuation(
-                                view.models.productisationCostMillions[mode],
-                              )}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Release risk</dt>
-                            <dd>
-                              {multiplierChange(
-                                definition.exposureMultiplier,
-                                "access risk",
-                              )}{" "}
-                              ·{" "}
-                              {multiplierChange(
-                                definition.incidentDeploymentFactor,
-                                "incident pressure",
-                              )}
-                            </dd>
-                          </div>
-                          {quote === undefined ? null : (
-                            <div className="release-engineering-outcome">
-                              <dt>Projected result</dt>
-                              <dd>
-                                Quality {quote.productQualityEstimate.toFixed(0)} ·
-                                reliability {quote.reliabilityEstimate.toFixed(0)}
-                              </dd>
-                              {quote.engineeringBreakdown === undefined ? null : (
-                                <small>
-                                  Quality: current {selected.productQuality.toFixed(0)} +{" "}
-                                  engineering{" "}
-                                  {quote.engineeringBreakdown.productQuality.releaseEngineering.toFixed(
-                                    0,
-                                  )}
-                                  {quote.engineeringBreakdown.productQuality
-                                    .flatAdjustment === 0
-                                    ? ""
-                                    : ` + mode ${quote.engineeringBreakdown.productQuality.flatAdjustment.toFixed(0)}`}
-                                  <br />
-                                  Reliability: current {selected.reliability.toFixed(0)} +
-                                  engineering{" "}
-                                  {quote.engineeringBreakdown.reliability.releaseEngineering.toFixed(
-                                    0,
-                                  )}
-                                  {quote.engineeringBreakdown.reliability
-                                    .flatAdjustment === 0
-                                    ? ""
-                                    : ` + mode ${quote.engineeringBreakdown.reliability.flatAdjustment.toFixed(0)}`}
-                                  <br />
-                                  Drivers: FC{" "}
-                                  {quote.engineeringBreakdown.frontierCapability.toFixed(
-                                    0,
-                                  )}{" "}
-                                  · Optimisation L
-                                  {quote.engineeringBreakdown.optimisationResearch.toFixed(
-                                    0,
-                                  )}{" "}
-                                  · experience{" "}
-                                  {quote.engineeringBreakdown.launchExperience}/
-                                  {quote.engineeringBreakdown.maximumLaunchExperience} ·{" "}
-                                  {quote.engineeringBreakdown.trainingPosture} training
-                                </small>
-                              )}
-                            </div>
-                          )}
-                          <div className="planned-release-outcome">
-                            <dt>Access after completion</dt>
-                            <dd>
-                              {draftReleasePolicy === undefined && isBuildingLaunchPlan
-                                ? "Choose Step 1 to preview the completed launch"
-                                : `${previewReleaseDefinition.displayName} · access risk ${String(
-                                    plannedExposure,
-                                  )}/100 · ${
-                                    previewReleasePolicy === "internal-only" ||
-                                    previewReleasePolicy === "weights-release"
-                                      ? "no managed demand or revenue"
-                                      : `demand ×${previewReleaseDefinition.marketDemandMultiplier.toFixed(
-                                          2,
-                                        )} · revenue ×${previewReleaseDefinition.revenueMultiplier.toFixed(
-                                          2,
-                                        )}`
-                                  }`}
-                            </dd>
-                          </div>
-                        </dl>
-                        {blockers.length === 0 ? null : (
-                          <small className="productisation-blocker">
-                            Blocked: {blockers.join(" · ")}
-                          </small>
+                {isChangingAccess ? null : (
+                  <>
+                    <header className="release-decision-heading">
+                      <div>
+                        <p className="eyebrow">STEP 2 OF 2 // HOW CAREFULLY TO PREPARE</p>
+                        <h3>Choose release engineering</h3>
+                      </div>
+                      <p>
+                        {isBuildingLaunchPlan && draftReleasePolicy === undefined
+                          ? "Choose Step 1 above, then choose a preparation method here. Neither choice takes effect until the combined plan is authorised."
+                          : hasActiveProductisation
+                            ? "This complete plan is already authorised and its choices are locked. At completion, "
+                            : "Authorising a programme starts the clock. When it finishes, "}
+                        {isBuildingLaunchPlan &&
+                        draftReleasePolicy === undefined ? null : (
+                          <>
+                            <strong>{previewReleaseDefinition.displayName}</strong>{" "}
+                            {previewReleasePolicy === "internal-only"
+                              ? "remains the access policy"
+                              : "activates automatically"}
+                            .
+                          </>
                         )}
+                      </p>
+                    </header>
+                    <div className="productisation-grid">
+                      {(
+                        Object.keys(
+                          content.deployment.productisation,
+                        ) as StartProductisationCommand["mode"][]
+                      ).map((mode) => {
+                        const validation = runtime.validate(
+                          productisationCommand(view, selected.modelId, mode),
+                        );
+                        const quote = validation.ok
+                          ? validation.preview.productisationQuote
+                          : undefined;
+                        const definition = content.deployment.productisation[mode];
+                        const isDraftSelected =
+                          isBuildingLaunchPlan && draftProductisationMode === mode;
+                        const blockers = validation.ok
+                          ? []
+                          : validation.errors.map((error) => error.message);
+                        const plannedExposure = Math.round(
+                          previewReleaseDefinition.exposure *
+                            (previewReleaseDefinition.irreversible
+                              ? 1
+                              : Math.min(
+                                  selected.deployment.exposureMultiplier,
+                                  definition.exposureMultiplier,
+                                )) *
+                            100,
+                        );
+                        return (
+                          <article
+                            key={mode}
+                            className={isDraftSelected ? "selected" : ""}
+                          >
+                            <h3>{definition.displayName}</h3>
+                            <p>{productisationPurpose(mode)}</p>
+                            <dl>
+                              <div>
+                                <dt>Base programme</dt>
+                                <dd>
+                                  {definition.durationWeeks} week
+                                  {definition.durationWeeks === 1 ? "" : "s"} ·{" "}
+                                  {formatValuation(
+                                    view.models.productisationCostMillions[mode],
+                                  )}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Release risk</dt>
+                                <dd>
+                                  {multiplierChange(
+                                    definition.exposureMultiplier,
+                                    "access risk",
+                                  )}{" "}
+                                  ·{" "}
+                                  {multiplierChange(
+                                    definition.incidentDeploymentFactor,
+                                    "incident pressure",
+                                  )}
+                                </dd>
+                              </div>
+                              {quote === undefined ? null : (
+                                <div className="release-engineering-outcome">
+                                  <dt>Projected result</dt>
+                                  <dd>
+                                    Quality {quote.productQualityEstimate.toFixed(0)} ·
+                                    reliability {quote.reliabilityEstimate.toFixed(0)}
+                                  </dd>
+                                  {quote.engineeringBreakdown === undefined ? null : (
+                                    <small>
+                                      Quality: current{" "}
+                                      {selected.productQuality.toFixed(0)} + engineering{" "}
+                                      {quote.engineeringBreakdown.productQuality.releaseEngineering.toFixed(
+                                        0,
+                                      )}
+                                      {quote.engineeringBreakdown.productQuality
+                                        .flatAdjustment === 0
+                                        ? ""
+                                        : ` + mode ${quote.engineeringBreakdown.productQuality.flatAdjustment.toFixed(0)}`}
+                                      <br />
+                                      Reliability: current{" "}
+                                      {selected.reliability.toFixed(0)} + engineering{" "}
+                                      {quote.engineeringBreakdown.reliability.releaseEngineering.toFixed(
+                                        0,
+                                      )}
+                                      {quote.engineeringBreakdown.reliability
+                                        .flatAdjustment === 0
+                                        ? ""
+                                        : ` + mode ${quote.engineeringBreakdown.reliability.flatAdjustment.toFixed(0)}`}
+                                      <br />
+                                      Drivers: FC{" "}
+                                      {quote.engineeringBreakdown.frontierCapability.toFixed(
+                                        0,
+                                      )}{" "}
+                                      · Optimisation L
+                                      {quote.engineeringBreakdown.optimisationResearch.toFixed(
+                                        0,
+                                      )}{" "}
+                                      · experience{" "}
+                                      {quote.engineeringBreakdown.launchExperience}/
+                                      {quote.engineeringBreakdown.maximumLaunchExperience}{" "}
+                                      · {quote.engineeringBreakdown.trainingPosture}{" "}
+                                      training
+                                    </small>
+                                  )}
+                                </div>
+                              )}
+                              <div className="planned-release-outcome">
+                                <dt>Access after completion</dt>
+                                <dd>
+                                  {draftReleasePolicy === undefined &&
+                                  isBuildingLaunchPlan
+                                    ? "Choose Step 1 to preview the completed launch"
+                                    : `${previewReleaseDefinition.displayName} · access risk ${String(
+                                        plannedExposure,
+                                      )}/100 · ${
+                                        previewReleasePolicy === "internal-only" ||
+                                        previewReleasePolicy === "weights-release"
+                                          ? "no managed demand or revenue"
+                                          : `demand ×${previewReleaseDefinition.marketDemandMultiplier.toFixed(
+                                              2,
+                                            )} · revenue ×${previewReleaseDefinition.revenueMultiplier.toFixed(
+                                              2,
+                                            )}`
+                                      }`}
+                                </dd>
+                              </div>
+                            </dl>
+                            {blockers.length === 0 ? null : (
+                              <small className="productisation-blocker">
+                                Blocked: {blockers.join(" · ")}
+                              </small>
+                            )}
+                            <button
+                              className="secondary"
+                              type="button"
+                              data-tutorial-target={
+                                mode === "normal" ? "productisation-normal" : undefined
+                              }
+                              disabled={
+                                !isBuildingLaunchPlan || !validation.ok || isDraftSelected
+                              }
+                              title={
+                                validation.ok
+                                  ? validation.preview.summary
+                                  : validation.errors
+                                      .map((error) => error.message)
+                                      .join(" · ")
+                              }
+                              onClick={() => {
+                                if (isBuildingLaunchPlan) {
+                                  setDraftProductisationModes((current) => ({
+                                    ...current,
+                                    [selected.modelId]: mode,
+                                  }));
+                                }
+                              }}
+                            >
+                              {isDraftSelected
+                                ? "Chosen for Step 2"
+                                : !isBuildingLaunchPlan
+                                  ? "Locked with authorised plan"
+                                  : "Choose this plan"}
+                            </button>
+                          </article>
+                        );
+                      })}
+                    </div>
+                    {isBuildingLaunchPlan ? (
+                      <section className="launch-plan-authorisation" aria-live="polite">
+                        <div>
+                          <p className="eyebrow">
+                            FINAL REVIEW // AUTHORISE BOTH CHOICES
+                          </p>
+                          <h3>
+                            {draftReleasePolicy === undefined ||
+                            draftProductisationMode === undefined
+                              ? "Launch plan incomplete"
+                              : `${content.deployment.productisation[draftProductisationMode].displayName} + ${content.deployment.policies[draftReleasePolicy].displayName}`}
+                          </h3>
+                          <dl>
+                            <div
+                              className={
+                                draftReleasePolicy === undefined ? "missing" : ""
+                              }
+                            >
+                              <dt>Step 1 · Audience</dt>
+                              <dd>
+                                {draftReleasePolicy === undefined
+                                  ? "Choose who gets access above"
+                                  : content.deployment.policies[draftReleasePolicy]
+                                      .displayName}
+                              </dd>
+                            </div>
+                            <div
+                              className={
+                                draftProductisationMode === undefined ? "missing" : ""
+                              }
+                            >
+                              <dt>Step 2 · Preparation</dt>
+                              <dd>
+                                {draftProductisationMode === undefined
+                                  ? "Choose release engineering above"
+                                  : content.deployment.productisation[
+                                      draftProductisationMode
+                                    ].displayName}
+                              </dd>
+                            </div>
+                          </dl>
+                          {launchPlanBlockers.length === 0 ? null : (
+                            <p className="productisation-blocker">
+                              Blocked: {launchPlanBlockers.join(" · ")}
+                            </p>
+                          )}
+                          <p>
+                            Nothing is charged, scheduled, or changed until this single
+                            button is pressed.
+                          </p>
+                          {draftReleasePolicy === "weights-release" ? (
+                            <p className="warning-copy">
+                              Permanent release: after preparation finishes, the weights
+                              become downloadable, cannot be recalled, and create no
+                              managed API demand or serving revenue.
+                            </p>
+                          ) : null}
+                        </div>
                         <button
-                          className="secondary"
+                          className={
+                            draftReleasePolicy === "weights-release"
+                              ? "primary danger"
+                              : "primary"
+                          }
                           type="button"
-                          data-tutorial-target={
-                            mode === "normal" ? "productisation-normal" : undefined
-                          }
-                          disabled={
-                            !isBuildingLaunchPlan || !validation.ok || isDraftSelected
-                          }
-                          title={
-                            validation.ok
-                              ? validation.preview.summary
-                              : validation.errors
-                                  .map((error) => error.message)
-                                  .join(" · ")
-                          }
+                          data-tutorial-target="productisation-authorise"
+                          disabled={!launchPlanReady}
                           onClick={() => {
-                            if (isBuildingLaunchPlan) {
-                              setDraftProductisationModes((current) => ({
-                                ...current,
-                                [selected.modelId]: mode,
-                              }));
+                            if (
+                              draftReleasePolicy === undefined ||
+                              draftProductisationMode === undefined
+                            ) {
+                              return;
                             }
+                            if (
+                              launchPolicyNeedsDispatch(draftReleasePolicy, releasePolicy)
+                            ) {
+                              runtime.dispatch(
+                                deploymentCommand(
+                                  view,
+                                  selected.modelId,
+                                  draftReleasePolicy,
+                                ),
+                              );
+                            }
+                            runtime.dispatch(
+                              productisationCommand(
+                                view,
+                                selected.modelId,
+                                draftProductisationMode,
+                              ),
+                            );
+                            closeProductisationConfiguration(selected.modelId);
                           }}
                         >
-                          {isDraftSelected
-                            ? "Chosen for Step 2"
-                            : !isBuildingLaunchPlan
-                              ? "Locked with authorised plan"
-                              : "Choose this plan"}
-                        </button>
-                      </article>
-                    );
-                  })}
-                </div>
-                {isBuildingLaunchPlan ? (
-                  <section className="launch-plan-authorisation" aria-live="polite">
-                    <div>
-                      <p className="eyebrow">FINAL REVIEW // AUTHORISE BOTH CHOICES</p>
-                      <h3>
-                        {draftReleasePolicy === undefined ||
-                        draftProductisationMode === undefined
-                          ? "Launch plan incomplete"
-                          : `${content.deployment.productisation[draftProductisationMode].displayName} + ${content.deployment.policies[draftReleasePolicy].displayName}`}
-                      </h3>
-                      <dl>
-                        <div
-                          className={draftReleasePolicy === undefined ? "missing" : ""}
-                        >
-                          <dt>Step 1 · Audience</dt>
-                          <dd>
-                            {draftReleasePolicy === undefined
-                              ? "Choose who gets access above"
-                              : content.deployment.policies[draftReleasePolicy]
-                                  .displayName}
-                          </dd>
-                        </div>
-                        <div
-                          className={
-                            draftProductisationMode === undefined ? "missing" : ""
-                          }
-                        >
-                          <dt>Step 2 · Preparation</dt>
-                          <dd>
-                            {draftProductisationMode === undefined
-                              ? "Choose release engineering above"
-                              : content.deployment.productisation[draftProductisationMode]
-                                  .displayName}
-                          </dd>
-                        </div>
-                      </dl>
-                      {launchPlanBlockers.length === 0 ? null : (
-                        <p className="productisation-blocker">
-                          Blocked: {launchPlanBlockers.join(" · ")}
-                        </p>
-                      )}
-                      <p>
-                        Nothing is charged, scheduled, or changed until this single button
-                        is pressed.
-                      </p>
-                      {draftReleasePolicy === "weights-release" ? (
-                        <p className="warning-copy">
-                          Permanent release: after preparation finishes, the weights
-                          become downloadable, cannot be recalled, and create no managed
-                          API demand or serving revenue.
-                        </p>
-                      ) : null}
-                    </div>
-                    <button
-                      className={
-                        draftReleasePolicy === "weights-release"
-                          ? "primary danger"
-                          : "primary"
-                      }
-                      type="button"
-                      data-tutorial-target="productisation-authorise"
-                      disabled={!launchPlanReady}
-                      onClick={() => {
-                        if (
-                          draftReleasePolicy === undefined ||
+                          {draftReleasePolicy === undefined ||
                           draftProductisationMode === undefined
-                        ) {
-                          return;
-                        }
-                        if (
-                          launchPolicyNeedsDispatch(draftReleasePolicy, releasePolicy)
-                        ) {
-                          runtime.dispatch(
-                            deploymentCommand(view, selected.modelId, draftReleasePolicy),
-                          );
-                        }
-                        runtime.dispatch(
-                          productisationCommand(
-                            view,
-                            selected.modelId,
-                            draftProductisationMode,
-                          ),
-                        );
-                        closeProductisationConfiguration(selected.modelId);
-                      }}
-                    >
-                      {draftReleasePolicy === undefined ||
-                      draftProductisationMode === undefined
-                        ? "Complete both steps to authorise"
-                        : draftReleasePolicy === "weights-release"
-                          ? majorProjectActionLabel(
-                              view,
-                              "Authorise preparation & permanent release",
-                              "Queue preparation & permanent release",
-                            )
-                          : majorProjectActionLabel(
-                              view,
-                              "Authorise this complete launch plan",
-                              "Add complete launch plan to queue",
-                            )}
-                    </button>
-                  </section>
-                ) : (
-                  <section className="launch-plan-in-progress">
-                    <p className="eyebrow">COMBINED LAUNCH PLAN</p>
-                    <h3>
-                      {hasActiveProductisation
-                        ? `Release preparation underway · ${releaseDefinition.displayName}`
-                        : hasCompletedProductisation
-                          ? `Release prepared · ${releaseDefinition.displayName}`
-                          : releaseDefinition.displayName}
-                    </h3>
-                    <p>
-                      The preparation choice has already been authorised. The audience
-                      shown above is the access policy paired with this model.
-                    </p>
-                  </section>
+                            ? "Complete both steps to authorise"
+                            : draftReleasePolicy === "weights-release"
+                              ? majorProjectActionLabel(
+                                  view,
+                                  "Authorise preparation & permanent release",
+                                  "Queue preparation & permanent release",
+                                )
+                              : majorProjectActionLabel(
+                                  view,
+                                  "Authorise this complete launch plan",
+                                  "Add complete launch plan to queue",
+                                )}
+                        </button>
+                      </section>
+                    ) : (
+                      <section className="launch-plan-in-progress">
+                        <p className="eyebrow">COMBINED LAUNCH PLAN</p>
+                        <h3>
+                          {hasActiveProductisation
+                            ? `Release preparation underway · ${releaseDefinition.displayName}`
+                            : hasCompletedProductisation
+                              ? `Release prepared · ${releaseDefinition.displayName}`
+                              : releaseDefinition.displayName}
+                        </h3>
+                        <p>
+                          The preparation choice has already been authorised. The audience
+                          shown above is the access policy paired with this model.
+                        </p>
+                      </section>
+                    )}
+                  </>
                 )}
               </div>
             </section>
@@ -4639,7 +4724,7 @@ export function ModelsWorkspace({
                   />
                   <small>
                     {project.status === "queued"
-                      ? "Queued to begin next week"
+                      ? project.progressLabel
                       : `${String(Math.min(elapsed, project.expectedDurationWeeks))} of ${String(project.expectedDurationWeeks)} scheduled weeks`}
                   </small>
                 </article>

@@ -598,6 +598,11 @@ function CauseList({
   );
 }
 
+/** The strategic-deception reading estimates intent, and is named so in play. */
+function evaluationTargetLabel(target: string): string {
+  return target === "deceptive-capability" ? "deceptive intent" : humanLabel(target);
+}
+
 function humanLabel(value: string): string {
   const spaced = value
     .replaceAll("-", " ")
@@ -779,9 +784,11 @@ export function PostRunAudit({
     (artifact) => artifact.isNominatedArtifact,
   );
   const focusLineage =
-    audit.lineageTruth.find(
-      (lineage) => lineage.nominatedModelId === nominatedArtifact?.modelId,
-    ) ?? audit.lineageTruth.find((lineage) => lineage.isPlayerLineage);
+    (nominatedArtifact === undefined
+      ? undefined
+      : audit.lineageTruth.find(
+          (lineage) => lineage.nominatedModelId === nominatedArtifact.modelId,
+        )) ?? audit.lineageTruth.find((lineage) => lineage.isPlayerLineage);
   const derivedRows =
     audit.derivedScores === undefined
       ? []
@@ -859,7 +866,7 @@ export function PostRunAudit({
           ) : (
             <>
               <p>
-                It reached <strong>{finalModel.frontierCapability.toFixed(1)}</strong>
+                It reached <strong>{finalModel.frontierCapability.toFixed(1)}</strong>{" "}
                 Frontier Capability and was{" "}
                 <strong>{scoreBand(finalModel.trueAlignment)}</strong> in alignment.
               </p>
@@ -894,8 +901,8 @@ export function PostRunAudit({
             </p>
           ) : (
             <p>
-              The largest miss was {humanLabel(largestEvaluationMiss.target)} on{" "}
-              {largestEvaluationMiss.modelName}: estimated{" "}
+              The largest miss was {evaluationTargetLabel(largestEvaluationMiss.target)}{" "}
+              on {largestEvaluationMiss.modelName}: estimated{" "}
               {largestEvaluationMiss.estimate.toFixed(1)}, actually{" "}
               {largestEvaluationMiss.truth.toFixed(1)}.{" "}
               {weakConfidenceCount > 0
@@ -1414,7 +1421,7 @@ export function PostRunAudit({
                         <th>
                           {row.modelName} / {humanLabel(row.method)}
                         </th>
-                        <td>{humanLabel(row.target)}</td>
+                        <td>{evaluationTargetLabel(row.target)}</td>
                         <td>{row.estimate.toFixed(1)}</td>
                         <td>{row.truth.toFixed(1)}</td>
                         <td>{signed(row.signedError)}</td>
@@ -1452,9 +1459,8 @@ export function PostRunAudit({
           <article className="audit-panel audit-wide">
             <h3>Fixed lineage threshold draws</h3>
             <p>
-              Each lineage received exactly one draw at its first complete capability
-              crossing. Variants inherited the result; training again from those weights
-              did not reroll it.
+              Each lineage received one draw at its first complete capability crossing,
+              which its variants inherited. A newly trained model draws afresh.
             </p>
             {audit.lineageTruth.length === 0 ? (
               <p>No lineage draw was committed.</p>

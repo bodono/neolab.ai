@@ -102,10 +102,11 @@ export function calculateAuraGain(
   state: Readonly<GameState>,
   base: number,
   targets: readonly string[],
+  labId: LabId = state.run.playerLabId,
 ): AuraGainBreakdown {
   const uniqueTargets = [...new Set(targets)].sort();
   const contributions = uniqueTargets.flatMap(
-    (target) => resolveModifierValue(state, target, base).contributions,
+    (target) => resolveModifierValue(state, target, base, { labId }).contributions,
   );
   const researcherContributions = contributions.filter(
     (contribution) => contribution.sourceKind === "researcher",
