@@ -9,6 +9,7 @@ import {
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { applyCommand } from "../../commands/apply.ts";
 import { validateCommand } from "../../commands/validate.ts";
+import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
 import { quoteGpuPurchase } from "../../compute/gpu-market.ts";
 import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
@@ -537,6 +538,60 @@ describe("weighted utility rival policy", () => {
       replay = advanceOneTick(replay, content).state;
     }
     expect(replay.world.rivals).toEqual(state.world.rivals);
+  });
+
+  it("launches a prepared model while the player is in candidate containment", () => {
+    const state = structuredClone(
+      createEndgamePlaytestState(content, "endgame-recovery"),
+    ) as DeepMutable<GameState>;
+    const quarantineEndsAt = state.endgameHistory.recoveryObligation?.quarantineEndsAt;
+    expect(quarantineEndsAt).toBeGreaterThan(state.run.tick + 1);
+
+    const labId = rivalIds(state)[0];
+    const lab = labId === undefined ? undefined : state.labs[labId];
+    const modelId = lab?.models.currentModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    if (labId === undefined || lab === undefined || model === undefined) {
+      throw new Error("Rival launch fixture missing");
+    }
+    // Release engineering is finished, so launching is this week's rival order.
+    model.deployment.policy = "internal-only";
+    model.deployment.irreversible = false;
+    delete model.deployment.plannedPolicy;
+    model.deployment.productisationRuns = { normal: 1, hardened: 0, rush: 0 };
+    delete lab.models.commercialModelId;
+
+    const after = advanceOneTick(state, content).state;
+    expect(after.world.rivals[labId]?.weeklyCommands).toContainEqual(
+      expect.objectContaining({
+        tick: state.run.tick,
+        kind: "set-model-deployment-policy",
+      }),
+    );
+    expect(after.models[model.id]?.deployment.policy).not.toBe("internal-only");
+
+    // The player's own launches stay locked until containment ends.
+    const playerLabId = after.run.playerLabId;
+    const playerModelId = after.labs[playerLabId]?.models.modelIds[0];
+    if (playerModelId === undefined) throw new Error("Player launch fixture missing");
+    const playerPolicy = after.models[playerModelId]?.deployment.policy;
+    const playerLaunch = validateCommand(after, content, {
+      kind: "set-model-deployment-policy",
+      meta: {
+        commandId: "command:test:player-launch" as GameCommand["meta"]["commandId"],
+        expectedTick: after.run.tick,
+        issuedBy: "player",
+      },
+      labId: playerLabId,
+      modelId: playerModelId,
+      policy: playerPolicy === "open-api" ? "guarded-api" : "open-api",
+    });
+    expect(playerLaunch).toMatchObject({
+      ok: false,
+      errors: expect.arrayContaining([
+        expect.objectContaining({ code: "containment-deployment-locked" }),
+      ]) as unknown,
+    });
   });
 
   it("procures compute and starts successor training through validated shared commands", () => {

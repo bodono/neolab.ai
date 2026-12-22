@@ -28,6 +28,7 @@ import {
 import { quoteTrainingRun } from "../training/training.ts";
 import { quoteAnomalyAction, quoteEvaluation } from "../evaluations/evaluations.ts";
 import {
+  launchHeldForContainment,
   quoteDeploymentAura,
   quoteProductisation,
 } from "../productisation/productisation.ts";
@@ -63,7 +64,6 @@ import {
   quoteCoalitionProposal,
 } from "../coalition/coalition.ts";
 import { measuredFrontierCapability, quoteCandidateAccess } from "../endgame/access.ts";
-import { archiveRecoveryPhase } from "../endgame/archive-recovery.ts";
 import {
   autonomyBenefitLabel,
   autonomyCostLabel,
@@ -854,7 +854,7 @@ function validateModelDeploymentPolicy(
     });
   }
   if (
-    archiveRecoveryPhase(state) === "containment" &&
+    launchHeldForContainment(state, command.labId) &&
     command.policy !== "internal-only"
   ) {
     errors.push({

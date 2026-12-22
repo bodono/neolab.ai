@@ -298,10 +298,7 @@ export function quoteProductisation(
   );
   const cashCostMillions = productisationCashCostMillions(state, content, request.mode);
   const blockers: string[] = [];
-  if (
-    request.labId === state.run.playerLabId &&
-    archiveRecoveryPhase(state) === "containment"
-  ) {
+  if (launchHeldForContainment(state, request.labId)) {
     blockers.push(
       "Candidate containment is in its postmortem phase; productisation resumes during the supervised rebuild",
     );
@@ -570,7 +567,11 @@ export function completeProductisation(
 /** Marks a finished launch whose external policy waits for containment to end. */
 export const CONTAINMENT_HELD_LAUNCH_FLAG = "deployment:launch-held-for-containment";
 
-function launchHeldForContainment(state: Readonly<GameState>, labId: LabId): boolean {
+/** Containment locks only the player's launches; rivals keep launching through it. */
+export function launchHeldForContainment(
+  state: Readonly<GameState>,
+  labId: LabId,
+): boolean {
   return labId === state.run.playerLabId && archiveRecoveryPhase(state) === "containment";
 }
 
@@ -615,11 +616,7 @@ export function setModelDeploymentPolicy(
   modelId: ModelId,
   policy: DeploymentPolicy,
 ): void {
-  if (
-    labId === tx.read().run.playerLabId &&
-    archiveRecoveryPhase(tx.read()) === "containment" &&
-    policy !== "internal-only"
-  ) {
+  if (launchHeldForContainment(tx.read(), labId) && policy !== "internal-only") {
     throw new Error(
       "Candidate containment is in its postmortem phase; external deployment is locked",
     );
