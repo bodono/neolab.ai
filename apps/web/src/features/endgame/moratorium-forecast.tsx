@@ -87,7 +87,7 @@ export function MoratoriumForecast({
                 <div>
                   <strong>{rival.readinessPercent}% ready</strong>
                   <small>
-                    {rival.confidence} confidence · −{rival.contribution.toFixed(1)}
+                    {rival.confidence} confidence · −{rival.contribution.toFixed(1)}{" "}
                     pressure
                   </small>
                 </div>

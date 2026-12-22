@@ -1012,13 +1012,29 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.body.textContent).not.toContain("Dismissed · unresolved");
 
     const route = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.trim() === "Commit this route",
+      (button) => button.textContent?.trim() === "Commit this route · 6 Aura",
     );
+    // Shown on the card itself: most routes commit without a confirmation step.
+    expect(document.querySelector(".route-cost")?.textContent).toContain("6 Aura");
     act(() => route?.click());
     const dialog = document.querySelector<HTMLElement>(".endgame-manual-command");
     expect(dialog?.textContent).toContain("11 weeks · 6 Aura");
     expect(dialog?.textContent).toContain("Rival window: 4–9 weeks");
     expect(dialog?.textContent).toContain("clocks held while this order awaits you");
+  });
+
+  it("says when a delayed final review will open", () => {
+    const view = structuredClone(pressureCopyView("safety-lead")) as unknown as {
+      endgame: { stageActions: { resolved: boolean; delayWeeksRemaining: number } };
+    };
+    view.endgame.stageActions.resolved = true;
+    view.endgame.stageActions.delayWeeksRemaining = 3;
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    expect(document.body.textContent).toContain(
+      "Final review opens in 3 weeks, when the delay ends.",
+    );
   });
 
   it("describes pressure outcomes using only their implemented effects", () => {

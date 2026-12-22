@@ -549,6 +549,9 @@ export interface CommandPreview {
   readonly gpuAllocationPlan?: GpuAllocationPlan;
   readonly gpuAllocationConsequences?: {
     readonly netMillionsPerCycle: number;
+    /** Training-rated compute reaching each research lane under this split. */
+    readonly capabilityTeraflops: number;
+    readonly safetyTeraflops: number;
     readonly servingCapacityTeraflops: number;
     readonly requestedTeraflops: number;
     readonly deliveredTeraflops: number;

@@ -1134,6 +1134,7 @@ export function GameShell({
           <GpuGenerationDialog
             generationId={generationId}
             content={content}
+            terms={safeView.compute.purchaseTerms[generationId]}
             onContinue={acknowledgeGeneration}
             onOpenProcurement={() => {
               acknowledgeGeneration();
@@ -2258,17 +2259,6 @@ export function GameShell({
                             <strong role="cell" className="positive">
                               ×
                               {view.finance.valuation.breakdown.repricingMultiplier.toFixed(
-                                2,
-                              )}
-                            </strong>
-                          </div>
-                        ) : null}
-                        {view.finance.valuation.breakdown.haircutMultiplier < 1 ? (
-                          <div className="finance-line" role="row">
-                            <span role="cell">Incident and oversight haircut</span>
-                            <strong role="cell" className="negative">
-                              ×
-                              {view.finance.valuation.breakdown.haircutMultiplier.toFixed(
                                 2,
                               )}
                             </strong>

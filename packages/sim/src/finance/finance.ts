@@ -44,6 +44,23 @@ export interface FinanceRuleLine {
   readonly description: string;
 }
 
+/**
+ * What the lab banks from gross customer revenue. The ledger applies
+ * lab.revenue.all (difficulty, leader, revenue shares, political penalties), so
+ * every revenue forecast shown to the player has to go through here too.
+ */
+export function bankedRevenue(
+  state: Readonly<GameState>,
+  labId: LabId,
+  grossRevenueMillions: number,
+): number {
+  return resolveModifierValue(state, "lab.revenue.all", grossRevenueMillions, {
+    labId,
+    includeUnscoped: labId === state.run.playerLabId,
+    clampMin: 0,
+  }).final;
+}
+
 /** The single cycle-line generator shared by forecast and settlement. */
 export function calculateCycleFinanceLines(
   state: Readonly<GameState>,
@@ -73,12 +90,11 @@ export function calculateCycleFinanceLines(
   //
   // If that is ever revisited, the fix is to apply this at settlement so the
   // stored segment revenue is already net, NOT to add a second deduction here.
-  const revenue = resolveModifierValue(
+  const revenue = bankedRevenue(
     state,
-    "lab.revenue.all",
+    labId,
     projectMarketCycleRevenue(state, content, labId, capabilitySource),
-    { ...modifierScope, clampMin: 0 },
-  ).final;
+  );
   const executiveCost = resolveModifierValue(
     state,
     "lab.finance.executiveCostPerCycle",

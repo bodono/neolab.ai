@@ -47,14 +47,12 @@ export function useResearchAllocation({
     ? validation.preview.gpuAllocationConsequences
     : undefined;
   const plan = validation.ok ? validation.preview.gpuAllocationPlan : undefined;
-  const deliveredTeraflops =
-    consequences?.deliveredTeraflops ?? view.market.deliveredTeraflops;
-  const researchTeraflops = Math.max(
-    0,
-    view.compute.unreservedTeraflops - deliveredTeraflops,
-  );
-  const capabilityTeraflops = researchTeraflops * (capabilityBasisPoints / 10_000);
-  const safetyTeraflops = Math.max(0, researchTeraflops - capabilityTeraflops);
+  // Serving and research rate the same GPU differently, so the lanes come from
+  // the allocation itself rather than from subtracting one from the other.
+  const capabilityTeraflops =
+    consequences?.capabilityTeraflops ?? view.compute.allocation.capabilities.teraflops;
+  const safetyTeraflops =
+    consequences?.safetyTeraflops ?? view.compute.allocation.safety.teraflops;
 
   const committedServingBasisPoints =
     view.compute.queuedAllocation?.servingFleetShareBasisPoints ??

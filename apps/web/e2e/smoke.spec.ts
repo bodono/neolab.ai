@@ -284,8 +284,12 @@ test("dark model action cards keep training and launch in one workspace", async 
   expect(surfaces[0]?.border).not.toBe("rgba(0, 0, 0, 0)");
   expect(surfaces[1]?.shadow).not.toBe("none");
 
-  await release.getByRole("button", { name: "View launch status" }).click();
-  await expect(page.getByRole("heading", { name: /launch path/ })).toBeInViewport();
+  await release.getByRole("button", { name: "Change access policy" }).click();
+  const access = page.getByRole("dialog");
+  await expect(access.getByRole("heading", { name: /Choose who can use/ })).toBeVisible();
+  await expect(
+    access.getByRole("button", { name: "Withdraw to internal" }),
+  ).toBeEnabled();
 });
 
 test("the colour theme is explicit and persists locally", async ({ page }) => {

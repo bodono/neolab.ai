@@ -196,13 +196,46 @@ describe("GPU procurement quantities in Chromium", () => {
     expect(input.max).toBe("2500");
     setInputValue(input, "1700");
     expect(input.value).toBe("1700");
+    // 1.7 million Kepler at this leader's 5% premium over the $0.9M list price.
     expect(row?.querySelector<HTMLButtonElement>("button.primary")?.textContent).toMatch(
-      /Buy · \$1\.5B/,
+      /Buy · \$1\.6B/,
     );
     expect(
       validate.mock.calls.some(([command]: [GameCommand]) => {
         return command.kind === "buy-gpus" && command.thousandUnits === 1700;
       }),
     ).toBe(true);
+  });
+
+  it("lists the lab's own price, running cost and delivery", () => {
+    const view = runtime.getSnapshot().gameView;
+    const generationId = view.compute.currentGenerationId;
+    act(() =>
+      root.render(
+        <ProcurementDialog
+          content={content}
+          runtime={runtime}
+          view={{
+            ...view,
+            compute: {
+              ...view.compute,
+              unlockedGenerationIds: [generationId],
+              purchaseTerms: {
+                [generationId]: {
+                  upfrontCostMillionsPerThousand: 0.72,
+                  bulkCostMillionsPerThousand: 0.72,
+                  recurringCostMillionsPerThousandPerCycle: 0.07,
+                  deliveryWeeks: 4,
+                },
+              },
+            },
+          }}
+          onClose={vi.fn()}
+        />,
+      ),
+    );
+    const terms = mount.querySelector(".procurement-row-title small")?.textContent;
+    expect(terms).toContain(`${formatProcurementMoney(0.72)} per 1,000`);
+    expect(terms).toContain(`${formatProcurementMoney(0.07)}/cycle · delivery 4w`);
   });
 });

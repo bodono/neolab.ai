@@ -2,7 +2,6 @@ import { loadCompiledContent } from "@neolab/content";
 import { contentId, type CompiledContent } from "@neolab/content-schema";
 import {
   addBaselineModelForTest,
-  addBaselineModelsForTest,
   calendarFromTick,
   createNewGame,
   seed128,
@@ -24,14 +23,6 @@ let cachedContent: CompiledContent | undefined;
 export function scenarioContent(): CompiledContent {
   cachedContent ??= loadCompiledContent();
   return cachedContent;
-}
-
-/** Opt-in post-training fixture for cross-package integration tests. */
-export function withBaselineModels(
-  state: Readonly<GameState>,
-  content: CompiledContent,
-): GameState {
-  return addBaselineModelsForTest(state, content);
 }
 
 type MutableState = {

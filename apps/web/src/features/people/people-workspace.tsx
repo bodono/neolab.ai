@@ -560,6 +560,7 @@ function RosterImpact({
       </header>
       <div className="roster-impact-grid">
         {roster.map(({ researcher, assignmentBenefit, effects }) => {
+          const activeEffects = effects.filter((row) => row.active).length;
           const unassigned = researcher.assignment === undefined;
           return (
             <article
@@ -620,7 +621,7 @@ function RosterImpact({
                 <article>
                   <span>LAB IMPACT</span>
                   <strong>
-                    {effects.length} active {effects.length === 1 ? "effect" : "effects"}
+                    {activeEffects} active {activeEffects === 1 ? "effect" : "effects"}
                   </strong>
                   <small>Facility-backed roster slot</small>
                 </article>
@@ -1161,7 +1162,7 @@ export function ResearcherDossierDialog({
           </span>
           <span
             className={`condition-chip ${researcher.knowledgeTransferPercent >= 45 ? "warning" : "steady"}`}
-            title="Share of their secret paper progress that leaks to a rival on any departure. Security posture and loyalty shrink it."
+            title="Share of your lead in the paper races they lead that reaches a rival a few weeks after any departure. Security posture and loyalty shrink it."
           >
             Leaves with {researcher.knowledgeTransferPercent}% of their secrets
           </span>

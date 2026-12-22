@@ -20,6 +20,8 @@ interface CandidateRetirementDialogProps {
   readonly reviewed: boolean;
   readonly confirmationPhrase: string;
   readonly confirmationText: string;
+  /** Why the last order was refused, when the caller has nowhere else to say so. */
+  readonly error?: string | undefined;
   readonly onOpen: () => void;
   readonly onClose: () => void;
   readonly onProcedureChange: (procedureId: CandidateRetirementProcedureId) => void;
@@ -43,6 +45,7 @@ export function CandidateRetirementDialog({
   reviewed,
   confirmationPhrase,
   confirmationText,
+  error,
   onOpen,
   onClose,
   onProcedureChange,
@@ -149,6 +152,12 @@ export function CandidateRetirementDialog({
               {blocker}
             </p>
           ))}
+
+          {error === undefined ? null : (
+            <p className="candidate-retirement-procedure-blocker" role="alert">
+              {error}
+            </p>
+          )}
 
           {!reviewed ? (
             <button

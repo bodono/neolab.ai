@@ -19,7 +19,12 @@ import { calculateInterventionPressure } from "../politics/politics.ts";
 import { projectRivalCandidateCountdowns } from "../rivals/candidate-countdown.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
 import { projectRivalPublicSignals } from "../rivals/signals.ts";
-import { CANDIDATE_ACCESS_RULES, quoteCandidateAccess } from "../endgame/access.ts";
+import {
+  accessAcceleration,
+  CANDIDATE_ACCESS_RULES,
+  measuredFrontierCapability,
+  quoteCandidateAccess,
+} from "../endgame/access.ts";
 import {
   isEligibleProgrammeCandidate,
   isValidFormalProgrammeCandidate,
@@ -1817,7 +1822,10 @@ function projectAiCharacter(
       return {
         level,
         displayName: quote.displayName,
-        accelerationPercent: Math.round((quote.accelerationMultiplier - 1) * 100),
+        // What this model would deliver at that rung, not the rung's ceiling.
+        accelerationPercent: Math.round(
+          (accessAcceleration(quote, measuredFrontierCapability(model)) - 1) * 100,
+        ),
         exposurePercent: Math.round(quote.exposure * 100),
         exposedSystems: [...quote.exposedSystems],
         current: model.accessLevel === level,

@@ -169,6 +169,64 @@ function compareProjects(left: ProjectState, right: ProjectState): number {
         : 1;
 }
 
+/** Why a queued project is not starting: undefined means it takes the next slot. */
+export type QueuedProjectWait = "project-slot" | "prerequisite";
+
+export interface QueuedProjectStart {
+  readonly project: ProjectState;
+  readonly wait?: QueuedProjectWait;
+}
+
+/**
+ * The queue in the order it will be served, with what each project is waiting
+ * for. Starting projects and describing the queue share this one rule.
+ */
+export function planQueuedProjectStarts(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+): readonly QueuedProjectStart[] {
+  const capacity = calculateProjectCapacity(state, content, labId);
+  let majorAvailable = capacity.availableMajorProjectSlots;
+  let crisisFloorRemaining = Math.max(
+    0,
+    CRISIS_SLOT_FLOOR - capacity.occupiedCrisisSlots,
+  );
+  // Crisis projects start first: freed slots always go to the crisis
+  // before construction, and the floor guarantees the crisis is never
+  // starved by a fully committed campus.
+  return requireLab(state, labId)
+    .projects.projectIds.map((projectId) => state.projects[projectId])
+    .filter(
+      (project): project is ProjectState =>
+        project !== undefined && project.status === "queued",
+    )
+    .sort(
+      (left, right) =>
+        Number(right.kind === "crisis") - Number(left.kind === "crisis") ||
+        compareProjects(left, right),
+    )
+    .map((project): QueuedProjectStart => {
+      const handler = requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind);
+      if (handler.canActivate?.(state, content, project) === false) {
+        return { project, wait: "prerequisite" };
+      }
+      const slots = project.reservations.majorProjectSlots;
+      const canStart =
+        project.kind === "crisis"
+          ? slots <= Math.max(majorAvailable, crisisFloorRemaining)
+          : slots <= majorAvailable;
+      if (!canStart) return { project, wait: "project-slot" };
+      if (project.kind === "crisis") {
+        crisisFloorRemaining = Math.max(0, crisisFloorRemaining - slots);
+        majorAvailable = Math.max(0, majorAvailable - slots);
+      } else {
+        majorAvailable -= slots;
+      }
+      return { project };
+    });
+}
+
 export function activateEligibleQueuedProjects(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -177,42 +235,8 @@ export function activateEligibleQueuedProjects(
 ): readonly ProjectId[] {
   const started: ProjectState[] = [];
   for (const labId of labIds) {
-    const capacity = calculateProjectCapacity(tx.read(), content, labId);
-    let majorAvailable = capacity.availableMajorProjectSlots;
-    let crisisFloorRemaining = Math.max(
-      0,
-      CRISIS_SLOT_FLOOR - capacity.occupiedCrisisSlots,
-    );
-    const lab = requireLab(tx.read(), labId);
-    // Crisis projects start first: freed slots always go to the crisis
-    // before construction, and the floor guarantees the crisis is never
-    // starved by a fully committed campus.
-    const queued = lab.projects.projectIds
-      .map((projectId) => tx.read().projects[projectId])
-      .filter(
-        (project): project is ProjectState =>
-          project !== undefined && project.status === "queued",
-      )
-      .sort(
-        (left, right) =>
-          Number(right.kind === "crisis") - Number(left.kind === "crisis") ||
-          compareProjects(left, right),
-      );
-    for (const project of queued) {
-      const handler = requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind);
-      if (handler.canActivate?.(tx.read(), content, project) === false) continue;
-      const slots = project.reservations.majorProjectSlots;
-      const canStart =
-        project.kind === "crisis"
-          ? slots <= Math.max(majorAvailable, crisisFloorRemaining)
-          : slots <= majorAvailable;
-      if (!canStart) continue;
-      if (project.kind === "crisis") {
-        crisisFloorRemaining = Math.max(0, crisisFloorRemaining - slots);
-        majorAvailable = Math.max(0, majorAvailable - slots);
-      } else {
-        majorAvailable -= slots;
-      }
+    for (const { project, wait } of planQueuedProjectStarts(tx.read(), content, labId)) {
+      if (wait !== undefined) continue;
       tx.update((draft) => {
         const mutable = draft.projects[project.id];
         if (mutable === undefined) throw new Error(`Unknown project ${project.id}`);

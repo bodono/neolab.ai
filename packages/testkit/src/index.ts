@@ -3,12 +3,12 @@ export {
   assertNoHiddenKeys,
   type HiddenKeyGuardOptions,
 } from "./assert-no-hidden-keys.ts";
+export { withBaselineModels } from "./baseline.ts";
 export {
   PlayerLabBuilder,
   scenario,
   ScenarioBuilder,
   scenarioContent,
-  withBaselineModels,
 } from "./scenario.ts";
 export {
   buildEventBranchCoverageReport,

@@ -183,6 +183,20 @@ describe("candidate access research acceleration", () => {
       0,
       "command:lower-access" as GameCommand["meta"]["commandId"],
     );
+    const view = projectEndgameView(nextWeek, content, {
+      viewerLabId: nextWeek.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    if (!view.active) throw new Error("Expected an active endgame view");
+    // The ladder promises this model's speed-up, not a perfect model's.
+    expect(
+      view.aiCharacter?.accessOptions.map((option) => option.accelerationPercent),
+    ).toEqual(
+      ([0, 1, 2, 3, 4, 5] as const).map((level) =>
+        Math.round((accessAcceleration(CANDIDATE_ACCESS_RULES[level], 95) - 1) * 100),
+      ),
+    );
     const lowered = lower.commit({ description: "revoke access" }).state;
     expect(researchOutput(lowered) / baseline).toBeCloseTo(1, 6);
   });
