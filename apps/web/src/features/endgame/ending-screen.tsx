@@ -166,7 +166,7 @@ export function EndingScreen({
 }: {
   readonly view: GameView;
   readonly audit: BrowserPostRunAudit;
-  readonly onRestart: () => Promise<string | undefined>;
+  readonly onRestart: (withoutSaving?: boolean) => Promise<string | undefined>;
   readonly onHighScores: () => void;
   readonly highScoreBoards: Readonly<Record<HighScoreBoard, readonly HighScoreEntry[]>>;
   readonly highScoreBusy: boolean;
@@ -420,15 +420,15 @@ export function EndingReturnControls({
   readonly armed: boolean;
   readonly onArm: () => void;
   readonly onCancel: () => void;
-  readonly onRestart: () => Promise<string | undefined>;
+  readonly onRestart: (withoutSaving?: boolean) => Promise<string | undefined>;
 }): ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  async function returnToTitle(): Promise<void> {
+  async function returnToTitle(withoutSaving = false): Promise<void> {
     setBusy(true);
     setError(undefined);
-    const restartError = await onRestart();
+    const restartError = await onRestart(withoutSaving);
     if (restartError !== undefined) {
       setError(restartError);
       setBusy(false);
@@ -445,7 +445,7 @@ export function EndingReturnControls({
           </span>
           {error === undefined ? null : (
             <span className="ending-return-error" role="alert">
-              Could not return to the title screen: {error}
+              The finished run could not be saved: {error}
             </span>
           )}
           <button
@@ -468,6 +468,15 @@ export function EndingReturnControls({
           >
             Stay here
           </button>
+          {error === undefined ? null : (
+            <button
+              className="ending-return-cancel"
+              type="button"
+              onClick={() => void returnToTitle(true)}
+            >
+              Leave without saving
+            </button>
+          )}
         </>
       ) : (
         <button

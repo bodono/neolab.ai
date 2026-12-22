@@ -285,6 +285,15 @@ export function quoteCandidateSafetyResponse(
   if (endgame.targetedResponseHistory.some((entry) => entry.completedAt === undefined)) {
     blockers.push("A targeted response is already under way");
   }
+  if (
+    responseId === "shutdown-corrigibility-hardening" &&
+    state.models[endgame.candidateModelId]?.candidateArtifact?.activeIncident?.status ===
+      "unresolved"
+  ) {
+    // Hardening ends in a choice between two nominated artifacts, and a
+    // candidate under an open signal has lost its nomination.
+    blockers.push("Resolve the candidate's open containment signal first");
+  }
   return {
     futureProjectId: projectIdFor(state, labId),
     projectType: "evidence-sprint",
@@ -905,12 +914,12 @@ function completeCandidateSafetyResponse(
   const responseId = payload.candidateSafetyResponseId as
     CandidateSafetyResponseId | undefined;
   if (responseId === undefined) throw new Error("Candidate safety response missing");
+  // An evaluation that finished meanwhile can settle the finding which prompted
+  // this response, so the dossier may no longer offer it. The committed work
+  // was still paid for and carried out: it completes with its standard effects.
   const response = candidateDossier(state, content, payload.modelId).responses.find(
     (candidate) => candidate.id === responseId,
   );
-  if (response === undefined && responseId !== "emergency-diagnosis") {
-    throw new Error(`Candidate safety response ${responseId} is no longer applicable`);
-  }
   const remediation =
     responseId === "shutdown-corrigibility-hardening"
       ? createShutdownCorrigibilityRemediationArtifact(
@@ -921,6 +930,11 @@ function completeCandidateSafetyResponse(
           oracle,
         )
       : undefined;
+  // Only a candidate that still holds its nomination can be swapped for the
+  // hardened variant. Otherwise the variant stays a separate isolated artifact.
+  const offersArtifactChoice =
+    remediation?.clearsCandidateGate === true &&
+    state.models[payload.modelId]?.candidateArtifact?.lifecycle === "formal-candidate";
   if (responseId === "emergency-diagnosis") {
     completeEmergencyDiagnosisEvaluation(
       tx,
@@ -996,9 +1010,11 @@ function completeCandidateSafetyResponse(
             ? "The lab closed safety planning without further diagnosis or mitigation. Every unresolved uncertainty carries forward."
             : remediation !== undefined
               ? remediation.clearsCandidateGate
-                ? `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} is ready for an explicit artifact decision. The original weights remain separately controlled; no nomination transferred automatically.`
+                ? offersArtifactChoice
+                  ? `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} is ready for an explicit artifact decision. The original weights remain separately controlled; no nomination transferred automatically.`
+                  : `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} was created and isolated. The original candidate is under an open containment signal, so no nomination can move between them.`
                 : `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} was created and isolated, but its capability trade-off puts it below the candidacy gate. The original artifact remains nominated.`
-              : `${response?.displayName ?? responseId} completed. ${response?.cannotFix ?? "Underlying model intent remains unchanged."}`,
+              : `${response?.displayName ?? "The committed safety response"} completed. ${response?.cannotFix ?? "Underlying model intent remains unchanged."}`,
       category: "narrative",
       source: { kind: "system", id: `endgame.safety-response.${responseId}.complete` },
       relatedIds: [
@@ -1030,12 +1046,15 @@ function completeCandidateSafetyResponse(
   if (after.endgame.stage !== "evidence-sprint") return;
   const scores = pressureScores(after, content);
   const pressurePeak = Math.max(...Object.values(scores));
-  const elapsed = after.run.tick - state.run.tick + (response?.durationWeeks ?? 0);
+  const elapsed =
+    after.run.tick -
+    state.run.tick +
+    (response?.durationWeeks ?? project.expectedDurationWeeks);
   const nextStage =
     after.endgame.capabilityDisputeCount > 0 || pressurePeak >= 45 || elapsed >= 6
       ? "pressure-collision"
       : "final-review";
-  if (remediation?.clearsCandidateGate === true) {
+  if (remediation !== undefined && offersArtifactChoice) {
     tx.update((draft) => {
       if (draft.endgame.stage !== "evidence-sprint") {
         throw new Error("Safety planning changed before remediation adoption");

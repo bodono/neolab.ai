@@ -852,8 +852,8 @@ button:disabled {
 .save-list li {
   padding: 10px 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
   border-top: 1px solid #2c403c;
 }
 .save-list li > div:first-child {
@@ -877,7 +877,31 @@ button:disabled {
   text-transform: uppercase;
 }
 .save-actions {
-  justify-content: end;
+  justify-content: start;
+}
+.save-actions button.danger {
+  border-color: #b4553a;
+  color: #ffc2ae;
+  background: #3a1a12;
+}
+.unreadable-saves {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed #5b4a3a;
+}
+.unreadable-saves > strong {
+  color: #ffc2ae;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.unreadable-saves > small {
+  display: block;
+  margin-top: 6px;
+  color: #8f9d99;
+  line-height: 1.5;
+}
+.unreadable-saves .save-list li small {
+  text-transform: none;
 }
 .save-actions button:disabled,
 .terminal-file-button:has(input:disabled) {

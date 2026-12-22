@@ -513,6 +513,9 @@ export function applyEffect(
       tx.update((draft) => {
         draft.run.status = effect.result;
         draft.run.endingId = effect.endingId;
+        // An ended run has no future left to choose. A rival launch or
+        // insolvency can end it while the False Dawn negotiation is still open.
+        delete draft.endgameHistory.pendingFalseDawnChoice;
       });
       tx.emit({ kind: "run-ended", result: effect.result });
       tx.requestAutoPause("critical-event");

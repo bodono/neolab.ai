@@ -987,4 +987,55 @@ describe("deployment rollout", () => {
       /incubation|command-chain|grey-horizon|empty-patrol|tomb-atmosphere|every-side/,
     );
   });
+
+  it("returns a contained rollout failure to final review at Access 0", () => {
+    const reached = reachFinalReview();
+    const rollout = mutable(
+      dispatch(reached.state, {
+        kind: "choose-deployment-mode",
+        modeId: "guarded-public-demonstration",
+      }),
+    );
+    if (rollout.endgame.stage !== "rollout") throw new Error("Rollout missing");
+    const model = rollout.models[rollout.endgame.candidateModelId];
+    if (model === undefined || rollout.aiCharacter === undefined) {
+      throw new Error("Fixture incomplete");
+    }
+    // The candidate usually holds some access by the time a rollout fails.
+    model.accessLevel = 3;
+    rollout.aiCharacter.currentAccess = 3;
+    if (model.candidateArtifact !== undefined) {
+      model.candidateArtifact.maximumAccessEver = 3;
+    }
+    rollout.endgame.gateResolutions.push({
+      gate: "control",
+      resolvedAt: rollout.run.tick,
+      resultId: "loss-of-control",
+      visibleFactors: [],
+      hiddenFactors: [],
+      effects: [],
+    });
+    const enter = createTransaction(rollout);
+    enterContainmentFailure(enter);
+    let state = enter.commit({ description: "enter containment failure" }).state;
+
+    const responseSucceeds = Object.assign(new RandomOracleV1(state.run.seed), {
+      uniform: () => 0,
+    });
+    for (const actionId of [
+      "continue",
+      "sever-credentials-and-network",
+      "continue",
+      "continue",
+      "continue",
+    ] as const) {
+      const action = createTransaction(state);
+      resolveContainmentFailureAction(action, content, actionId, responseSucceeds);
+      state = action.commit({ description: `containment action ${actionId}` }).state;
+    }
+
+    expect(state.endgame.stage).toBe("final-review");
+    expect(state.models[model.id]?.accessLevel).toBe(0);
+    expect(state.aiCharacter).toMatchObject({ modelId: model.id, currentAccess: 0 });
+  });
 });

@@ -122,6 +122,117 @@ test("autosaves survive reload and corrupt loads stay safely on the title screen
   await expect(page.getByRole("alert")).toContainText(/checksum mismatch/i);
 });
 
+const archivedSave = (fixture: string): Buffer =>
+  gunzipSync(
+    readFileSync(
+      new URL(
+        `../../../packages/sim/src/persistence/__fixtures__/v0.0.19/${fixture}.json.gz`,
+        import.meta.url,
+      ),
+    ),
+  );
+
+test("one save that cannot be opened neither hides the others nor stays for good", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "guided-garage.neolab-save.json",
+    mimeType: "application/json",
+    buffer: archivedSave("guided-garage"),
+  });
+  await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(1);
+  await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("neolab.ai-saves", 1);
+      request.addEventListener("success", () => resolve(request.result));
+      request.addEventListener("error", () =>
+        reject(request.error ?? new Error("Could not open save database")),
+      );
+    });
+    const transaction = database.transaction(["save-slots", "save-records"], "readwrite");
+    // A save written before the endgame redesign, left over from an old visit.
+    transaction.objectStore("save-slots").put({ saveId: "old", recordId: "old" });
+    transaction.objectStore("save-records").put({
+      recordId: "old",
+      envelope: {
+        format: "neolab-save",
+        saveVersion: 5,
+        engineRulesVersion: "1",
+        contentVersion: "1",
+        contentHash: "old",
+        randomContractVersion: 1,
+        saveId: "old",
+        slotType: "autosave",
+        displayName: "Garage Relic",
+        createdAtIso: "2026-01-01T00:00:00.000Z",
+        updatedAtIso: "2026-01-01T00:00:00.000Z",
+        checksum: "0".repeat(64),
+        state: {},
+      },
+    });
+    await new Promise<void>((resolve, reject) => {
+      transaction.addEventListener("complete", () => resolve());
+      transaction.addEventListener("abort", () =>
+        reject(transaction.error ?? new Error("Old save fixture transaction aborted")),
+      );
+    });
+    database.close();
+  });
+  await page.reload();
+
+  await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(1);
+  const unreadable = page.getByRole("region", { name: "Saves that cannot be opened" });
+  await expect(unreadable).toContainText("Garage Relic");
+  await expect(unreadable).toContainText("predates the endgame redesign");
+  await expect(unreadable.getByRole("button", { name: "Export" })).toBeVisible();
+
+  await unreadable.getByRole("button", { name: "Delete Garage Relic" }).click();
+  await expect(unreadable.getByRole("button", { name: "Keep" })).toBeFocused();
+  await unreadable.getByRole("button", { name: "Keep" }).click();
+  await expect(unreadable).toContainText("Garage Relic");
+  await unreadable.getByRole("button", { name: "Delete Garage Relic" }).click();
+  await unreadable
+    .getByRole("button", { name: "Delete Garage Relic permanently" })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Deleted Garage Relic");
+  await expect(unreadable).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(1);
+});
+
+test("a run that cannot be saved says so and can still be exported or left", async ({
+  page,
+}) => {
+  await page.goto("/?campaign=classic");
+  await page.getByRole("button", { name: "Start muted" }).click();
+  await page.getByRole("button", { name: "Enter the lab" }).click();
+  await expect(page.locator(".game-shell")).toBeVisible();
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("The storage quota is used up", "QuotaExceededError");
+    };
+  });
+
+  await page.getByRole("button", { name: "Quit / new game" }).click();
+  const dialog = page.getByRole("dialog", { name: "Return to the title screen?" });
+  await dialog.getByRole("button", { name: "Save & return to title" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("The storage quota is used up");
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Export a copy" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.neolab-save\.json$/);
+
+  await dialog.getByRole("button", { name: "Keep playing" }).click();
+  const notice = page.getByRole("alert").filter({ hasText: "PROGRESS NOT SAVED" });
+  await expect(notice).toContainText("The storage quota is used up");
+  await notice.getByRole("button", { name: "Dismiss" }).click();
+  await expect(notice).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Quit / new game" }).click();
+  await dialog.getByRole("button", { name: "Save & return to title" }).click();
+  await dialog.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page.getByRole("heading", { name: /neolab\.ai/i })).toBeVisible();
+});
+
 // Saves exported by the last public release must open in this build: a player
 // returning to the site keeps their run. The archive is shared with the sim's
 // save-compatibility test (docs/save-compatibility.md).
@@ -131,19 +242,11 @@ for (const fixture of ["classic-year-four", "guided-garage", "endgame-rollout"])
     // re-renders a four-year dashboard; WebKit on a CI runner needs more than
     // the default 30 seconds for that.
     test.slow();
-    const bytes = gunzipSync(
-      readFileSync(
-        new URL(
-          `../../../packages/sim/src/persistence/__fixtures__/v0.0.19/${fixture}.json.gz`,
-          import.meta.url,
-        ),
-      ),
-    );
     await page.goto("/?campaign=classic");
     await page.locator('input[type="file"]').setInputFiles({
       name: `${fixture}.neolab-save.json`,
       mimeType: "application/json",
-      buffer: bytes,
+      buffer: archivedSave(fixture),
     });
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.locator(".game-shell")).toBeVisible();

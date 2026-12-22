@@ -28,6 +28,7 @@ export {
   type RuntimeFault,
   type RuntimeFaultKind,
   type RuntimeFaultScope,
+  type RuntimeSaveProblem,
   type RuntimeSnapshot,
   type RuntimeTransitionDiagnostic,
   type Unsubscribe,

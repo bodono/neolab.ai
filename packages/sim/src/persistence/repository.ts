@@ -1,8 +1,10 @@
+import type { RunId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
 import {
   createSaveEnvelope,
   loadSaveEnvelope,
   SaveLoadError,
+  type LoadedSave,
   type SaveEnvelopeV1,
 } from "./envelope.ts";
 
@@ -28,6 +30,21 @@ export interface SaveMetadata {
   readonly updatedAtIso: string;
 }
 
+/** A stored save this build cannot open. The player can still export or delete it. */
+export interface UnreadableSave {
+  readonly saveId: string;
+  readonly displayName?: string;
+  readonly updatedAtIso?: string;
+  readonly reason: string;
+  /** False when only the slot is left and there is nothing to export. */
+  readonly exportable: boolean;
+}
+
+export interface SaveInventory {
+  readonly saves: readonly SaveMetadata[];
+  readonly unreadable: readonly UnreadableSave[];
+}
+
 export interface WriteSaveRequest {
   readonly state: GameState;
   readonly saveId: string;
@@ -44,15 +61,70 @@ export interface LoadSaveResult {
 
 export interface ImportSaveResult {
   readonly metadata: SaveMetadata;
+  /** True when a different save of the same run was already here and was kept. */
+  readonly separateRun: boolean;
 }
 
 export interface SaveRepository {
+  /** Saves this build can open. One bad save never hides the others. */
   list(): Promise<SaveMetadata[]>;
+  /** Every stored save, including the ones `list` leaves out. */
+  inventory(): Promise<SaveInventory>;
   load(saveId: string): Promise<LoadSaveResult>;
   write(request: WriteSaveRequest): Promise<SaveMetadata>;
   delete(saveId: string): Promise<void>;
   export(saveId: string): Promise<Blob>;
   import(file: Blob): Promise<ImportSaveResult>;
+}
+
+/** Prefix of the per-run autosave slots. */
+export const RUN_AUTOSAVE_PREFIX = "autosave-";
+
+/** The slot a run autosaves to, so starting another run never overwrites it. */
+export function runAutosaveId(runId: string): string {
+  return `${RUN_AUTOSAVE_PREFIX}${runId}`;
+}
+
+/**
+ * Build the envelope to store for an imported save. Playing an import writes to
+ * its run's autosave slot, so if either that slot or the save's own slot holds
+ * something different, the import becomes a separate run and both are kept.
+ */
+export async function resolveImportedEnvelope(
+  loaded: LoadedSave,
+  /** Checksum stored under a save id; undefined only when the slot is free. */
+  storedChecksum: (saveId: string) => Promise<string | undefined>,
+): Promise<{ readonly envelope: SaveEnvelopeV1; readonly separateRun: boolean }> {
+  const source = loaded.envelope;
+  for (let copy = 0; ; copy += 1) {
+    const suffix = copy === 0 ? "" : `-import-${String(copy)}`;
+    const runId = `${loaded.state.run.runId}${suffix}` as RunId;
+    const saveId = `${source.saveId}${suffix}`;
+    const envelope = createSaveEnvelope(
+      copy === 0
+        ? loaded.state
+        : { ...loaded.state, run: { ...loaded.state.run, runId } },
+      {
+        saveId,
+        // Only this browser's own runs rotate out; an import is kept until deleted.
+        slotType: source.slotType === "autosave" ? "manual" : source.slotType,
+        displayName: source.displayName,
+        contentHash: source.contentHash,
+        createdAtIso: source.createdAtIso,
+        nowIso: source.updatedAtIso,
+      },
+    );
+    const occupants = await Promise.all(
+      [saveId, runAutosaveId(runId)].map((id) => storedChecksum(id)),
+    );
+    if (
+      occupants.every(
+        (checksum) => checksum === undefined || checksum === envelope.checksum,
+      )
+    ) {
+      return { envelope, separateRun: copy > 0 };
+    }
+  }
 }
 
 export function saveMetadataFromEnvelope(envelope: SaveEnvelopeV1): SaveMetadata {
@@ -99,6 +171,10 @@ export class MemorySaveRepository implements SaveRepository {
     );
   }
 
+  async inventory(): Promise<SaveInventory> {
+    return { saves: await this.list(), unreadable: [] };
+  }
+
   load(saveId: string): Promise<LoadSaveResult> {
     const envelope = this.slots.get(saveId);
     if (envelope === undefined) {
@@ -140,8 +216,11 @@ export class MemorySaveRepository implements SaveRepository {
   }
 
   async import(file: Blob): Promise<ImportSaveResult> {
-    const { envelope } = await parseImportedSaveBlob(file);
+    const { envelope, separateRun } = await resolveImportedEnvelope(
+      await parseImportedSaveBlob(file),
+      (saveId) => Promise.resolve(this.slots.get(saveId)?.checksum),
+    );
     this.slots.set(envelope.saveId, envelope);
-    return { metadata: saveMetadataFromEnvelope(envelope) };
+    return { metadata: saveMetadataFromEnvelope(envelope), separateRun };
   }
 }

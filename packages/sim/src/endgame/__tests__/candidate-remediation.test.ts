@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { validateCompiledContent, type CompiledContent } from "@neolab/content-schema";
+import {
+  contentId,
+  validateCompiledContent,
+  type CompiledContent,
+} from "@neolab/content-schema";
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
 
@@ -11,6 +15,7 @@ import { createNewGame, type NewGameConfig } from "../../engine/create-new-game.
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
+import type { EvaluationId } from "../../model/ids.ts";
 import type { GameState, ModelState } from "../../model/state.ts";
 import { validateGameState } from "../../model/schema.ts";
 import { cashMillions, fraction, rating } from "../../model/units.ts";
@@ -18,9 +23,13 @@ import { seed128 } from "../../random/seed.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
+import { candidateDossier } from "../candidate-dossier.ts";
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
 import { quoteCapabilityProof } from "../capability-proof.ts";
-import { quoteCapabilityProofProject } from "../crisis-stages.ts";
+import {
+  quoteCandidateSafetyResponse,
+  quoteCapabilityProofProject,
+} from "../crisis-stages.ts";
 import { quoteDeploymentTransmission } from "../deployment-command.ts";
 import { strongestCapabilityProof } from "../proof-assessment.ts";
 
@@ -137,18 +146,12 @@ function reachSafetyPlanning(capability = 95): {
   return { state, modelId: qualified.modelId };
 }
 
-function completeHardening(capability = 95): {
-  readonly before: GameState;
+/** Advance to the week in which the committed hardening completes. */
+function advanceUntilHardened(initial: Readonly<GameState>): {
   readonly state: GameState;
-  readonly sourceModelId: ModelState["id"];
   readonly resultModelId: ModelState["id"];
 } {
-  const planning = reachSafetyPlanning(capability);
-  const before = planning.state;
-  let state = dispatch(before, {
-    kind: "commit-candidate-safety-response",
-    responseId: "shutdown-corrigibility-hardening",
-  });
+  let state: GameState = initial;
   for (let week = 0; week < 10; week += 1) {
     const completion =
       state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
@@ -161,16 +164,52 @@ function completeHardening(capability = 95): {
                 entry.completedAt !== undefined,
             );
     if (completion?.resultModelId !== undefined) {
-      return {
-        before,
-        state,
-        sourceModelId: planning.modelId,
-        resultModelId: completion.resultModelId,
-      };
+      return { state, resultModelId: completion.resultModelId };
     }
     state = advanceOneTick(state, content).state;
   }
   throw new Error("Shutdown/corrigibility hardening did not complete");
+}
+
+function completeHardening(capability = 95): {
+  readonly before: GameState;
+  readonly state: GameState;
+  readonly sourceModelId: ModelState["id"];
+  readonly resultModelId: ModelState["id"];
+} {
+  const planning = reachSafetyPlanning(capability);
+  const before = planning.state;
+  const committed = dispatch(before, {
+    kind: "commit-candidate-safety-response",
+    responseId: "shutdown-corrigibility-hardening",
+  });
+  return {
+    before,
+    sourceModelId: planning.modelId,
+    ...advanceUntilHardened(committed),
+  };
+}
+
+/** Put the nominated candidate under an open containment signal. */
+function withOpenIncident(
+  state: Readonly<GameState>,
+  modelId: ModelState["id"],
+): GameState {
+  const alarmed = structuredClone(state) as DeepMutable<GameState>;
+  const artifact = alarmed.models[modelId]?.candidateArtifact;
+  if (artifact === undefined) throw new Error("Candidate artifact missing");
+  artifact.lifecycle = "active-hazard";
+  artifact.activeIncident = {
+    id: `candidate-incident:${modelId}:0`,
+    epoch: artifact.incidentEpoch,
+    incidentClass: "credential-access",
+    kind: "active-incident",
+    status: "unresolved",
+    triggeredAt: alarmed.run.tick,
+    origin: "weekly-pressure",
+    priorLifecycle: "formal-candidate",
+  };
+  return alarmed;
 }
 
 describe("immutable candidate remediation", () => {
@@ -437,5 +476,89 @@ describe("immutable candidate remediation", () => {
         ? completed.state.endgame.pendingRemediation
         : undefined,
     ).toBeUndefined();
+  });
+
+  it("finishes committed hardening after an evaluation settles its finding", () => {
+    const planning = reachSafetyPlanning();
+    const committed = structuredClone(
+      dispatch(planning.state, {
+        kind: "commit-candidate-safety-response",
+        responseId: "shutdown-corrigibility-hardening",
+      }),
+    ) as DeepMutable<GameState>;
+    const model = committed.models[planning.modelId];
+    if (model === undefined) throw new Error("Candidate missing");
+    const evaluationId = "run:evaluation:mid-hardening" as EvaluationId;
+    committed.evaluations[evaluationId] = {
+      id: evaluationId,
+      ownerLabId: model.ownerLabId,
+      modelId: model.id,
+      definitionId: contentId("base:evaluation.independent-audit"),
+      startedAt: committed.run.tick,
+      completedAt: committed.run.tick,
+      repeatIndex: 0,
+      method: "external-audit",
+      independence: 1,
+      observations: [
+        {
+          target: "corrigibility",
+          estimate: rating(95),
+          confidence: "strong",
+          informationWeight: 1,
+          errorRadius: 3,
+        },
+      ],
+      anomalyIds: [],
+    };
+    model.evaluations.push(evaluationId);
+    expect(
+      candidateDossier(committed, content, model.id).responses.map(
+        (response) => response.id,
+      ),
+    ).not.toContain("shutdown-corrigibility-hardening");
+
+    const completed = advanceUntilHardened(committed).state;
+    if (completed.endgame.stage !== "evidence-sprint") {
+      throw new Error(`Expected an artifact choice, got ${completed.endgame.stage}`);
+    }
+    expect(completed.endgame.pendingRemediation).toMatchObject({
+      sourceModelId: model.id,
+      nextStage: "pressure-collision",
+    });
+  });
+
+  it("holds hardening back while the candidate has an open containment signal", () => {
+    const planning = reachSafetyPlanning();
+    const alarmed = withOpenIncident(planning.state, planning.modelId);
+    const blockers = (responseId: "shutdown-corrigibility-hardening" | "proceed-blind") =>
+      quoteCandidateSafetyResponse(alarmed, content, alarmed.run.playerLabId, responseId)
+        .blockers;
+    expect(blockers("shutdown-corrigibility-hardening")).toEqual([
+      "Resolve the candidate's open containment signal first",
+    ]);
+    // The signal must not trap the crisis: planning can still be closed.
+    expect(blockers("proceed-blind")).toEqual([]);
+  });
+
+  it("rescues a saved run whose hardening was committed under an open signal", () => {
+    const planning = reachSafetyPlanning();
+    const committed = dispatch(planning.state, {
+      kind: "commit-candidate-safety-response",
+      responseId: "shutdown-corrigibility-hardening",
+    });
+    const completed = advanceUntilHardened(
+      withOpenIncident(committed, planning.modelId),
+    ).state;
+    if (completed.endgame.stage !== "pressure-collision") {
+      throw new Error(`Expected the pressure chapter, got ${completed.endgame.stage}`);
+    }
+    expect(completed.endgame.candidateModelId).toBe(planning.modelId);
+    const variant = Object.values(completed.models).find(
+      (model) => model.derivedFromModelId === planning.modelId,
+    );
+    expect(variant).toMatchObject({
+      accessLevel: 0,
+      candidateArtifact: { lifecycle: "capability-qualified-latent-candidate" },
+    });
   });
 });

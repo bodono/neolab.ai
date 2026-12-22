@@ -1,5 +1,6 @@
 export {
   createSaveEnvelope,
+  inspectSaveEnvelope,
   loadSaveEnvelope,
   SaveLoadError,
   type CreateEnvelopeOptions,
@@ -19,11 +20,16 @@ export {
   MAX_SAVE_IMPORT_BYTES,
   MemorySaveRepository,
   parseImportedSaveBlob,
+  resolveImportedEnvelope,
+  RUN_AUTOSAVE_PREFIX,
+  runAutosaveId,
   saveMetadataFromEnvelope,
   type ImportSaveResult,
   type LoadSaveResult,
+  type SaveInventory,
   type SaveMetadata,
   type SaveRepository,
+  type UnreadableSave,
   type WriteSaveRequest,
 } from "./repository.ts";
 export {

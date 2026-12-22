@@ -6,6 +6,7 @@ import type {
   GameView,
   RuntimeCommandRejection,
   RuntimeFault,
+  RuntimeSaveProblem,
 } from "../runtime/index.ts";
 
 export type AppRoute = "title" | "new-game" | "game";
@@ -25,6 +26,7 @@ export interface WebStoreState {
   readonly clockView: ClockView | undefined;
   readonly runtimeFault: RuntimeFault | undefined;
   readonly lastCommandRejection: RuntimeCommandRejection | undefined;
+  readonly saveProblem: RuntimeSaveProblem | undefined;
   readonly route: AppRoute;
   readonly selectedPrimarySection: PrimarySection;
   readonly openOverlay: OverlayState | undefined;
@@ -54,6 +56,7 @@ export function createRuntimeStoreBridge(
     clockView: initial.clockView,
     runtimeFault: initial.fault,
     lastCommandRejection: initial.lastRejection,
+    saveProblem: initial.saveProblem,
     route: "game",
     selectedPrimarySection: "operations",
     openOverlay: undefined,
@@ -83,6 +86,7 @@ export function createRuntimeStoreBridge(
       clockView: snapshot.clockView,
       runtimeFault: snapshot.fault,
       lastCommandRejection: snapshot.lastRejection,
+      saveProblem: snapshot.saveProblem,
       runtimeStatus: snapshot.fault === undefined ? "ready" : "error",
       runtimeError:
         snapshot.fault === undefined

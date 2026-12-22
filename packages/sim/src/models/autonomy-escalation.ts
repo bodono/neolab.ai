@@ -1040,6 +1040,9 @@ function resolveAutonomyEscalation(
           0,
           model.accessLevel - 2,
         ) as ModelState["accessLevel"];
+        if (draft.aiCharacter?.modelId === model.id) {
+          draft.aiCharacter.currentAccess = model.accessLevel;
+        }
       }
       lab.autonomy.accessIncreaseLockedUntil = tick(
         Math.max(
