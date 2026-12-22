@@ -49,13 +49,15 @@ test("world workspace shows rivals as estimates and exposes regulation", async (
     page.getByRole("heading", { name: "Government & regulation" }),
   ).toBeVisible();
   const programmes = page.locator(".programme-grid");
-  await expect(programmes).toContainText("$25M each quarter now");
-  await expect(programmes).toContainText("$100M each quarter now");
-  await expect(programmes).toContainText("$250M each quarter now");
+  await expect(programmes).toContainText("$25M per full quarter at today's prices");
+  await expect(programmes).toContainText("$100M per full quarter at today's prices");
+  await expect(programmes).toContainText("$250M per full quarter at today's prices");
   await expect(programmes).toContainText("GPU orders arrive 20% sooner");
   await expect(programmes).toContainText("Endgame:");
   await expect(
-    page.getByText("Payments track current accelerator prices."),
+    page.getByText(
+      "Payments track current accelerator prices and cover only the weeks of the quarter you were enrolled.",
+    ),
   ).toBeVisible();
   await expect(programmes).not.toContainText("GPU delivery \u00d70.80");
   // TODO(government-lobbying-redesign): the implementation is retained, but

@@ -1012,6 +1012,11 @@ export interface TalentMarketState {
   readonly lastRefreshedAt: Tick;
   readonly nextRefreshAt: Tick;
   readonly visibleResearcherIds: readonly ResearcherId[];
+  /**
+   * Cash multiplier every listing on this slate is quoted at, fixed when the
+   * slate refreshes. Absent in saves that predate it, until their next refresh.
+   */
+  readonly listedCashMultiplier?: number;
 }
 
 export interface FacilityInstanceState {

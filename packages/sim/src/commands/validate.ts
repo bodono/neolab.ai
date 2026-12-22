@@ -62,6 +62,7 @@ import {
   quoteCoalitionProposal,
 } from "../coalition/coalition.ts";
 import { measuredFrontierCapability, quoteCandidateAccess } from "../endgame/access.ts";
+import { archiveRecoveryPhase } from "../endgame/archive-recovery.ts";
 import {
   autonomyBenefitLabel,
   autonomyCostLabel,
@@ -849,6 +850,16 @@ function validateModelDeploymentPolicy(
     errors.push({
       code: "deployment-irreversible",
       message: "Released weights cannot be made exclusive again",
+    });
+  }
+  if (
+    archiveRecoveryPhase(state) === "containment" &&
+    command.policy !== "internal-only"
+  ) {
+    errors.push({
+      code: "containment-deployment-locked",
+      message:
+        "Candidate containment is in its postmortem phase; external deployment is locked",
     });
   }
   if (

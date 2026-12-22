@@ -43,6 +43,7 @@ import {
   calculateFrontierCapability,
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
+import { withdrawModelFromService } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
 import type { ProjectHandler } from "../projects/project-handler.ts";
 import { randomKey } from "../random/key.ts";
@@ -1186,11 +1187,7 @@ export function adoptCandidateRemediationArtifact(
         ) as ModelState["accessLevel"];
       }
       mutableSource.accessLevel = 0;
-      mutableSource.deployment.policy = "internal-only";
-      delete mutableSource.deployment.plannedPolicy;
-      mutableSource.deployment.exposure = internalOnly.exposure;
-      mutableSource.deployment.irreversible = internalOnly.irreversible;
-      mutableSource.deployment.changedAt = draft.run.tick;
+      withdrawModelFromService(mutableSource, internalOnly, draft.run.tick);
       mutableSource.flags["agi-candidate"] = false;
       mutableResult.accessLevel = 0;
       mutableResult.flags["agi-candidate"] = true;

@@ -1351,6 +1351,9 @@ describe("milestone-driven lab maturity", () => {
     expect((foundingSprint?.endsAt ?? 0) - (foundingSprint?.startsAt ?? 0)).toBe(
       FOUNDATION_RESEARCH_SPRINT_WEEKS,
     );
+    // The chapter opened at the end of the week just played, after its research
+    // had run, so the first boosted week is the coming one.
+    expect(foundingSprint?.startsAt).toBe(state.run.tick);
   });
 
   it("pauses once when a chapter objective completes", () => {

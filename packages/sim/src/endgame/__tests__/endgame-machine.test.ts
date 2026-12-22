@@ -23,11 +23,20 @@ import type { EventInstanceId, ModelId, ModelLineageId } from "../../model/ids.t
 import type { GameState, ModelState } from "../../model/state.ts";
 import { validateGameState } from "../../model/schema.ts";
 import { rating } from "../../model/units.ts";
+import {
+  reconcileAutonomyModifiers,
+  updateAutonomyWeekly,
+} from "../../models/autonomy.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
+import { calculateDomainOutput } from "../../research/research.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
-import { CANDIDATE_ACCESS_RULES } from "../access.ts";
+import {
+  accessAcceleration,
+  CANDIDATE_ACCESS_RULES,
+  setCandidateAccess,
+} from "../access.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
 import { quoteCapabilityProofProject } from "../crisis-stages.ts";
@@ -120,6 +129,64 @@ function dispatch(state: GameState, body: CommandBody): GameState {
     labId: state.run.playerLabId,
   } as GameCommand).state;
 }
+
+describe("candidate access research acceleration", () => {
+  function researchOutput(state: GameState): number {
+    const programmeId = firstId(
+      content.research.capabilityDomains,
+      "research programme",
+    ) as ContentId;
+    return calculateDomainOutput(state, content, state.run.playerLabId, programmeId)
+      .finalResearchPoints;
+  }
+
+  it("counts once in a crisis, exactly as the standing programme does before it", () => {
+    const { state, modelId } = qualifyPlayerModel();
+    const baseline = researchOutput(state);
+    const expected = accessAcceleration(CANDIDATE_ACCESS_RULES[4], 95);
+
+    const standing = structuredClone(state) as DeepMutable<GameState>;
+    const standingModel = standing.models[modelId];
+    if (standingModel?.candidateArtifact === undefined) {
+      throw new Error("Candidate missing");
+    }
+    standingModel.accessLevel = 4;
+    standingModel.candidateArtifact.maximumAccessEver = 4;
+    const reconcile = createTransaction(standing);
+    reconcileAutonomyModifiers(reconcile, standing.run.playerLabId);
+    const beforeCrisis = reconcile.commit({ description: "standing access" }).state;
+    expect(researchOutput(beforeCrisis) / baseline).toBeCloseTo(expected, 6);
+
+    // Nominating the same model hands the acceleration over without a week in
+    // which both, or neither, apply.
+    const activation = structuredClone(beforeCrisis) as DeepMutable<GameState>;
+    activation.endgame = {
+      stage: "candidate-activation",
+      enteredAt: activation.run.tick,
+      eligibleModelIds: [modelId],
+    };
+    activation.run.phase = "crisis";
+    const nomination = createTransaction(activation);
+    nominateCandidate(nomination, modelId);
+    const nominated = nomination.commit({ description: "nominate" }).state;
+    expect(researchOutput(nominated) / baseline).toBeCloseTo(expected, 6);
+
+    const week = createTransaction(nominated);
+    updateAutonomyWeekly(week, content);
+    const nextWeek = week.commit({ description: "a week in the crisis" }).state;
+    expect(researchOutput(nextWeek) / baseline).toBeCloseTo(expected, 6);
+
+    const lower = createTransaction(nextWeek);
+    setCandidateAccess(
+      lower,
+      modelId,
+      0,
+      "command:lower-access" as GameCommand["meta"]["commandId"],
+    );
+    const lowered = lower.commit({ description: "revoke access" }).state;
+    expect(researchOutput(lowered) / baseline).toBeCloseTo(1, 6);
+  });
+});
 
 describe("Deployment Crisis candidate lifecycle", () => {
   it("requires the four works and capability gate, but no raw-FLOP gate", () => {

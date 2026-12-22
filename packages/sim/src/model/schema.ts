@@ -1594,6 +1594,7 @@ const talentMarketSchema = z
     lastRefreshedAt: tickSchema,
     nextRefreshAt: tickSchema,
     visibleResearcherIds: z.array(nonEmpty).min(0).max(8),
+    listedCashMultiplier: finite.positive().optional(),
   })
   .strict();
 

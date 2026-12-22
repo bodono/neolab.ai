@@ -491,6 +491,42 @@ describe("compact rolling windows", () => {
     expect(renewed.researchers[gee]?.morale).toBe(initialMorale + 6);
   });
 
+  it("keeps an unkept recurring promise broken and breaks it again each window", () => {
+    const draft = mutable(newState());
+    employ(
+      draft,
+      gee,
+      {
+        kind: "capability-program",
+        targetId: contentId("base:domain.multimodality"),
+        role: "lead",
+        assignedAt: tick(0),
+      },
+      true,
+    );
+    let state: GameState = draft;
+    const breaches: number[] = [];
+    const warnings: number[] = [];
+    for (let week = 0; week <= 160; week += 1) {
+      const weekly = mutable(state);
+      setTick(weekly, week);
+      const tx = createTransaction(weekly);
+      evaluateResearcherCompacts(tx, content);
+      const result = tx.commit({ description: `promise week ${String(week)}` });
+      state = result.state;
+      for (const event of result.domainEvents) {
+        if (event.kind === "researcher-compact-breached") breaches.push(week);
+        if (event.kind === "researcher-compact-warning") warnings.push(week);
+      }
+      if (breaches.length > 0) {
+        expect(state.researchers[gee]?.compact.status).toBe("breached");
+        expect(calculateDeparturePressure(state, gee).compact).toBe(15);
+      }
+    }
+    expect(breaches).toEqual([52, 104, 156]);
+    expect(warnings).toEqual([40, 92, 144]);
+  });
+
   it("warns before still-valid rolling evidence expires, then clears on renewal", () => {
     const draft = mutable(newState());
     employ(

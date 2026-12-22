@@ -31,6 +31,7 @@ import type {
 import { gpuCount, rating, tick } from "../model/units.ts";
 import { calculateFrontierCapability } from "./capability.ts";
 import { deceptiveActionPressure } from "./deception.ts";
+import { withdrawModelFromService } from "./serving.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import {
@@ -503,11 +504,7 @@ function recordContainedInfrastructureEmergency(
       draft.incidents.push(structuredClone(incident) as DeepMutable<IncidentState>);
     }
     mutableModel.accessLevel = 0;
-    mutableModel.deployment.policy = "internal-only";
-    delete mutableModel.deployment.plannedPolicy;
-    mutableModel.deployment.exposure = internalOnly.exposure;
-    mutableModel.deployment.irreversible = internalOnly.irreversible;
-    mutableModel.deployment.changedAt = draft.run.tick;
+    withdrawModelFromService(mutableModel, internalOnly, draft.run.tick);
     mutableModel.flags["autonomy:infrastructure-emergency-contained"] = response;
     mutableModel.flags["known-control-breach"] = true;
     if (mutableLab.models.commercialModelId === model.id) {

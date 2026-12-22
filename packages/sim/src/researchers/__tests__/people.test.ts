@@ -15,7 +15,7 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { instantiateEvent, resolveEventOption } from "../../events/event-engine.ts";
 import type { CommandId, LabId, ResearcherId } from "../../model/ids.ts";
-import { calendarFromTick, type GameState } from "../../model/state.ts";
+import { calendarFromTick, type GameState, type LabState } from "../../model/state.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
 import { createSaveEnvelope, loadSaveEnvelope } from "../../persistence/envelope.ts";
 import { randomKey } from "../../random/key.ts";
@@ -43,6 +43,7 @@ import {
 } from "../people.ts";
 import { addResearcherPromise, evaluateResearcherPromises } from "../promises.ts";
 import { quoteResearcherCommitment, startResearcherCommitment } from "../commitments.ts";
+import { rivalPaperLevel } from "../../rivals/research.ts";
 import { syncResearcherAbilityModifiers } from "../researchers.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -943,7 +944,7 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
     ]);
   });
 
-  it("runs rumour to counteroffer to departure, then transfers only copied progress", () => {
+  it("runs rumour to counteroffer to departure, then copies the lab's lead to the rival", () => {
     const draft = mutable(newState());
     const researcherId = firstCandidate(draft);
     employ(draft, researcherId);
@@ -955,10 +956,29 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
     const definition = content.researchers.definitions[researcher.definitionId];
     const paperId = definition?.paperHooks.ids[0];
     if (paperId === undefined) throw new Error("paper hook fixture missing");
-    lab.research.paperProgress[paperId] = 100;
+    const programmeId =
+      content.papers.definitions[paperId]?.breakthroughRequirement.programmeId;
+    const rivalLabId = Object.keys(draft.world.rivals)[0] as LabId | undefined;
+    const rival = rivalLabId === undefined ? undefined : draft.labs[rivalLabId];
+    if (programmeId === undefined || rivalLabId === undefined || rival === undefined) {
+      throw new Error("paper race fixture missing");
+    }
+    const programmeOf = (owner: DeepMutable<LabState>) => {
+      const programme =
+        owner.research.domains[programmeId] ?? owner.research.safetyPrograms[programmeId];
+      if (programme === undefined) throw new Error("programme fixture missing");
+      return programme;
+    };
+    // The lab is forty levels ahead of what the rival can use in the paper race.
+    programmeOf(lab).level = rating(60);
+    programmeOf(rival).level = rating(80);
+    const ledger = draft.world.rivals[rivalLabId]?.paperLevels[programmeId];
+    if (ledger === undefined) throw new Error("paper ledger missing");
+    ledger.level = rating(20);
+    ledger.levelProgressRp = 0;
 
     const startTx = createTransaction(draft);
-    startPoachingAttempt(startTx, content, researcherId, "lab:rival-1", 100);
+    startPoachingAttempt(startTx, content, researcherId, rivalLabId, 100);
     const signalled = startTx.commit({ description: "poaching rumour" });
     expect(signalled.state.researchers[researcherId]?.poaching).toMatchObject({
       stage: "rumour",
@@ -976,7 +996,7 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
       kind: "researcher-poaching",
       attention: "modal",
       researcherId,
-      rivalLabId: "lab:rival-1",
+      rivalLabId,
       createdAt: 0,
     });
     expect(poachingPresentation?.poachingId).toBe(
@@ -1008,7 +1028,12 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
     });
     expect(departed?.knowledgeTransfer?.fraction).toBeGreaterThanOrEqual(0.2);
     expect(departed?.knowledgeTransfer?.fraction).toBeLessThanOrEqual(0.6);
-    expect(departed?.knowledgeTransfer?.progressByPaper[paperId]).toBeGreaterThan(0);
+    expect(departed?.knowledgeTransfer).toMatchObject({ rivalLabId });
+    const levelsCarried = departed?.knowledgeTransfer?.progressByPaper[paperId] ?? 0;
+    expect(levelsCarried).toBe(
+      Math.round(40 * (departed?.knowledgeTransfer?.fraction ?? 0)),
+    );
+    expect(levelsCarried).toBeGreaterThan(0);
     expect(resolved.state.presentationQueue).not.toContainEqual(
       expect.objectContaining({ kind: "researcher-poaching" }),
     );
@@ -1019,12 +1044,9 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
       researcherId,
       definitionId: departed?.definitionId,
       reason: "poached",
-      rivalLabId: "lab:rival-1",
+      rivalLabId,
       createdAt: 4,
     });
-    expect(
-      resolved.state.labs[draft.run.playerLabId]?.research.paperProgress[paperId],
-    ).toBe(100);
 
     const knowledgeTransfer = departed?.knowledgeTransfer;
     if (knowledgeTransfer === undefined) {
@@ -1036,12 +1058,50 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
     const transferTx = createTransaction(due);
     advanceResearcherCrises(transferTx, content);
     const transferred = transferTx.commit({ description: "knowledge transfer" });
-    expect(transferred.state.world.paperRace.rival.paperProgress[paperId]).toBe(
-      knowledgeTransfer.progressByPaper[paperId],
+    expect(rivalPaperLevel(resolved.state, rivalLabId, programmeId)).toBe(20);
+    expect(rivalPaperLevel(transferred.state, rivalLabId, programmeId)).toBe(
+      20 + levelsCarried,
     );
+    // Copied, never moved: the lab keeps its own level.
+    const after = transferred.state.labs[draft.run.playerLabId]?.research;
     expect(
-      transferred.state.labs[draft.run.playerLabId]?.research.paperProgress[paperId],
-    ).toBe(100);
+      (after?.domains[programmeId] ?? after?.safetyPrograms[programmeId])?.level,
+    ).toBe(60);
+    // The transfer happens once.
+    const againTx = createTransaction(mutable(transferred.state));
+    advanceResearcherCrises(againTx, content);
+    expect(rivalPaperLevel(againTx.read(), rivalLabId, programmeId)).toBe(
+      20 + levelsCarried,
+    );
+  });
+
+  it("sends an unpoached leaver's lead to a real rival, and nothing when there is none", () => {
+    const draft = mutable(newState());
+    const researcherId = firstCandidate(draft);
+    employ(draft, researcherId);
+    const lab = draft.labs[draft.run.playerLabId];
+    if (lab === undefined) throw new Error("fixture missing");
+    const leaveWith = (level: number) => {
+      const state = mutable(draft);
+      const owner = state.labs[state.run.playerLabId];
+      if (owner === undefined) throw new Error("fixture missing");
+      for (const programme of [
+        ...Object.values(owner.research.domains),
+        ...Object.values(owner.research.safetyPrograms),
+      ]) {
+        programme.level = rating(level);
+      }
+      const tx = createTransaction(state);
+      departResearcher(tx, content, researcherId, "voluntary");
+      const left = tx.commit({ description: "voluntary departure" }).state;
+      return left.researchers[researcherId]?.knowledgeTransfer;
+    };
+    const ahead = leaveWith(90);
+    expect(Object.keys(draft.world.rivals)).toContain(ahead?.rivalLabId);
+    expect(Object.values(ahead?.progressByPaper ?? {}).some((gain) => gain > 0)).toBe(
+      true,
+    );
+    expect(leaveWith(0)?.progressByPaper).toEqual({});
   });
 
   it("resolves a submitted counteroffer as a successful stay", () => {

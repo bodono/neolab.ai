@@ -2976,7 +2976,7 @@ Before a voluntary departure, the player normally receives an ultimatum unless l
 
 - Rivals can target visible researchers according to their strategic needs.
 - A poaching attempt creates signals before resolution: unusual conference meetings, compensation rumours, or an explicit counteroffer.
-- Departing researchers transfer 20%–60% of personally associated secret-paper progress after a delay, modified by security and contract.
+- Departing researchers copy 20%–60% of the lab's lead in the programmes behind their still-secret papers, after a delay, modified by security and loyalty. The gain goes to the poacher, or otherwise to the strongest rival, and counts in the paper race.
 - They never erase knowledge already held by the player's lab.
 - The player may counteroffer, change assignment, enforce a contract, wish them well, or occasionally recruit the rival's unhappy replacement.
 

@@ -545,7 +545,7 @@ const BAND_MODIFIERS: Readonly<
 > = {
   monitoring: [],
   reporting: [{ target: "lab.evaluation.cashCost", value: 1.05 }],
-  licensing: [{ target: "lab.product.firstProject.durationWeeks", value: 1.1 }],
+  licensing: [{ target: "lab.product.durationWeeks", value: 1.1 }],
   restriction: [
     { target: "lab.market.acquisitionRate", value: 0.85 },
     { target: "lab.market.demandCeiling", value: 0.85 },
@@ -1139,6 +1139,28 @@ export function quoteGovernmentProgrammeExit(
   };
 }
 
+const WEEKS_PER_QUARTER = 13;
+
+function programmeJoinedAtFlag(programmeId: GovernmentProgrammeId): string {
+  return `politics:programme-joined-at:${programmeId}`;
+}
+
+/**
+ * Share of the quarter just ending that the lab spent enrolled. Enrolments from
+ * saves that predate the joining record count as full quarters.
+ */
+function enrolledShareOfQuarter(
+  state: Readonly<GameState>,
+  labId: LabId,
+  programmeId: GovernmentProgrammeId,
+): number {
+  const joinedAt = requireLab(state, labId).flags[programmeJoinedAtFlag(programmeId)];
+  if (typeof joinedAt !== "number") return 1;
+  // Settlement runs during the quarter's last week, which counts as served.
+  const weeksEnrolled = state.run.tick + 1 - joinedAt;
+  return Math.min(1, Math.max(0, weeksEnrolled / WEEKS_PER_QUARTER));
+}
+
 export function joinGovernmentProgramme(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1154,6 +1176,7 @@ export function joinGovernmentProgramme(
     const lab = draft.labs[labId];
     if (lab === undefined) throw new Error(`Unknown lab ${labId}`);
     lab.politics.programmes.push(programmeId);
+    lab.flags[programmeJoinedAtFlag(programmeId)] = draft.run.tick;
     if (definition.onJoin.attention !== undefined) {
       lab.politics.governmentAttention = rating(
         clamp(lab.politics.governmentAttention + definition.onJoin.attention),
@@ -1197,6 +1220,9 @@ export function leaveGovernmentProgramme(
     mutable.politics.programmes = mutable.politics.programmes.filter(
       (candidate) => !exiting.has(candidate),
     );
+    for (const exitedProgrammeId of exiting) {
+      delete mutable.flags[programmeJoinedAtFlag(exitedProgrammeId)];
+    }
     mutable.politics.governmentTrust = rating(
       clamp(mutable.politics.governmentTrust - exit.trustCost),
     );
@@ -1254,7 +1280,7 @@ export function governmentProgrammeQuarterlyGrant(
   );
 }
 
-/** Quarterly grants and trust drift for every active programme. */
+/** Quarterly grants, pro rata by weeks enrolled, and trust drift for every programme. */
 export function settleGovernmentProgrammes(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1263,7 +1289,12 @@ export function settleGovernmentProgrammes(
   const lab = requireLab(tx.read(), labId);
   for (const programmeId of lab.politics.programmes) {
     const definition = GOVERNMENT_PROGRAMMES[programmeId];
-    const grant = governmentProgrammeQuarterlyGrant(tx.read(), content, programmeId);
+    const grant =
+      Math.round(
+        governmentProgrammeQuarterlyGrant(tx.read(), content, programmeId) *
+          enrolledShareOfQuarter(tx.read(), labId, programmeId) *
+          100,
+      ) / 100;
     if (grant > 0) {
       applyEffect(
         tx,

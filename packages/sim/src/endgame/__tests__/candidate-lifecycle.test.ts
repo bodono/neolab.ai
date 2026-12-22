@@ -707,6 +707,37 @@ describe("candidate artifact lifecycle", () => {
     expect(reviewed.models[modelId]?.candidateArtifact?.activeIncident).toBeUndefined();
   });
 
+  it("isolates a released candidate's access without recalling its public weights", () => {
+    const state = mutable(register(qualifyingState()).state);
+    const lab = state.labs[state.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    if (lab === undefined || modelId === undefined || model === undefined) {
+      throw new Error("Fixture lacks a candidate");
+    }
+    if (lab.models.commercialModelId === modelId) delete lab.models.commercialModelId;
+    model.accessLevel = 3;
+    model.deployment.policy = "weights-release";
+    model.deployment.exposure = 1;
+    model.deployment.irreversible = true;
+
+    const tx = createTransaction(state);
+    isolateCandidateArtifact(tx, content, modelId);
+    const isolated = tx.commit({ description: "isolate released candidate" }).state;
+    expect(isolated.models[modelId]).toMatchObject({
+      accessLevel: 0,
+      deployment: { policy: "weights-release", exposure: 1, irreversible: true },
+    });
+    // Access is already at zero, so there is nothing further to isolate, and a
+    // containment review is not blocked by copies nobody can recall.
+    expect(quoteCandidateIsolation(isolated, modelId)).toMatchObject({
+      alreadyIsolated: true,
+    });
+    expect(quoteCandidateIncidentReview(isolated, modelId).blockers).not.toContain(
+      "Isolate the artifact to Access 0 and internal-only before review",
+    );
+  });
+
   it("uses the curved fixed prior at the lineage's first qualifying crossing", () => {
     expect(superintelligenceProbability(87.99)).toBe(0);
     expect(superintelligenceProbability(88)).toBeCloseTo(0.1);

@@ -20,6 +20,8 @@ import type {
 import { cashMillions, fraction, rating, tick, type Tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
+import { measuredFrontierCapability } from "../endgame/access.ts";
+import { rivalPaperLevel } from "../rivals/research.ts";
 import { recordRivalPublicSignal } from "../rivals/signals.ts";
 import {
   addResearcherPromise,
@@ -555,7 +557,19 @@ function hasRecentFlagrantBreach(
   );
 }
 
-function transferFraction(lab: LabState, researcher: ResearcherState): number {
+function programmeLevel(lab: Readonly<LabState>, programmeId: string): number {
+  return (
+    lab.research.domains[programmeId]?.level ??
+    lab.research.safetyPrograms[programmeId]?.level ??
+    0
+  );
+}
+
+/** Share of their unpublished lead a researcher carries out of the door. */
+export function transferFraction(
+  lab: Readonly<LabState>,
+  researcher: Readonly<ResearcherState>,
+): number {
   return clamp(
     0.6 - lab.safety.securityPosture / 250 - researcher.loyalty / 500,
     0.2,
@@ -563,23 +577,55 @@ function transferFraction(lab: LabState, researcher: ResearcherState): number {
   );
 }
 
+/**
+ * Which rival a departing researcher's knowledge reaches. A poacher receives it
+ * directly; anyone else ends up at the rival with the strongest known model.
+ */
+function knowledgeRecipient(state: Readonly<GameState>, rivalLabId: string): string {
+  if (state.world.rivals[rivalLabId as LabId] !== undefined) return rivalLabId;
+  const strongest = (labId: string): number =>
+    Math.max(
+      0,
+      ...(state.labs[labId as LabId]?.models.modelIds ?? []).map((modelId) =>
+        measuredFrontierCapability(state.models[modelId]),
+      ),
+    );
+  return (
+    Object.keys(state.world.rivals).sort(
+      (left, right) => strongest(right) - strongest(left) || (left < right ? -1 : 1),
+    )[0] ?? rivalLabId
+  );
+}
+
+/**
+ * What the researcher takes with them: for each of their papers that is still
+ * unpublished, a share of the lab's lead in that paper's research programme,
+ * in whole programme levels. The lab keeps everything it knows.
+ */
 function snapshotKnowledgeTransfer(
   state: Readonly<GameState>,
   content: CompiledContent,
   researcher: ResearcherState,
   sourceLabId: LabId,
-  rivalLabId: string,
+  departingToLabId: string,
 ) {
   const lab = requireLab(state, sourceLabId);
   const definition = requireDefinition(content, researcher);
   const fractionValue = transferFraction(lab, researcher);
+  const rivalLabId = knowledgeRecipient(state, departingToLabId);
   const progressByPaper = Object.fromEntries(
     definition.paperHooks.ids.flatMap((paperId) => {
-      const progress = lab.research.paperProgress[paperId] ?? 0;
       const discovery = state.world.paperRace.discoveries[paperId];
       const isSecret =
         discovery === undefined || discovery.publicationPolicy === "keep-secret";
-      return progress > 0 && isSecret ? [[paperId, progress * fractionValue]] : [];
+      const programmeId =
+        content.papers.definitions[paperId]?.breakthroughRequirement.programmeId;
+      if (!isSecret || programmeId === undefined) return [];
+      const lead =
+        programmeLevel(lab, programmeId) -
+        rivalPaperLevel(state, rivalLabId as LabId, programmeId);
+      const levels = Math.round(lead * fractionValue);
+      return levels > 0 ? [[paperId, levels]] : [];
     }),
   );
   return {
@@ -1197,7 +1243,25 @@ export function respondToUltimatum(
   }
 }
 
-function advanceKnowledgeTransfers(tx: SimulationTransaction): void {
+/** Levels gained per programme: several papers in one programme count once. */
+function transferredLevelsByProgramme(
+  content: CompiledContent,
+  progressByPaper: Readonly<Record<string, number>>,
+): ReadonlyMap<string, number> {
+  const levels = new Map<string, number>();
+  for (const [paperId, gained] of Object.entries(progressByPaper)) {
+    const programmeId =
+      content.papers.definitions[paperId]?.breakthroughRequirement.programmeId;
+    if (programmeId === undefined) continue;
+    levels.set(programmeId, Math.max(levels.get(programmeId) ?? 0, gained));
+  }
+  return levels;
+}
+
+function advanceKnowledgeTransfers(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+): void {
   const state = tx.read();
   for (const researcher of Object.values(state.researchers)) {
     const transfer = researcher.knowledgeTransfer;
@@ -1211,13 +1275,15 @@ function advanceKnowledgeTransfers(tx: SimulationTransaction): void {
     tx.update((draft) => {
       const mutable = draft.researchers[researcher.id];
       if (mutable?.knowledgeTransfer === undefined) return;
-      const rivalLab = draft.labs[transfer.rivalLabId as LabId];
-      for (const [paperId, progress] of Object.entries(
+      const paperLevels = draft.world.rivals[transfer.rivalLabId as LabId]?.paperLevels;
+      for (const [programmeId, gained] of transferredLevelsByProgramme(
+        content,
         mutable.knowledgeTransfer.progressByPaper,
       )) {
-        const paperProgress =
-          rivalLab?.research.paperProgress ?? draft.world.paperRace.rival.paperProgress;
-        paperProgress[paperId] = (paperProgress[paperId] ?? 0) + progress;
+        const known = paperLevels?.[programmeId];
+        if (known === undefined) continue;
+        known.level = rating(Math.min(100, known.level + gained));
+        if (known.level >= 100) known.levelProgressRp = 0;
       }
       mutable.knowledgeTransfer.completedAt = draft.run.tick;
     });
@@ -1332,7 +1398,7 @@ export function advanceResearcherCrises(
   tx: SimulationTransaction,
   content: CompiledContent,
 ): void {
-  advanceKnowledgeTransfers(tx);
+  advanceKnowledgeTransfers(tx, content);
   const researcherIds = Object.values(tx.read().researchers)
     .filter(
       (researcher) =>

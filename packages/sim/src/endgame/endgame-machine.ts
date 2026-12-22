@@ -8,6 +8,7 @@ import type {
 import type { Tick } from "../model/units.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { DeepMutable } from "../engine/draft.ts";
+import { reconcileAutonomyModifiers } from "../models/autonomy.ts";
 import { createAiCharacterState } from "./dialogue-registry.ts";
 import {
   eligibleProgrammeCandidateModelIds,
@@ -233,6 +234,8 @@ export function enterCrisisConfirmation(
       code: `endgame:crisis-start:${model.id}`,
     });
   });
+  // From here the crisis applies the candidate's acceleration itself.
+  reconcileAutonomyModifiers(tx, tx.read().run.playerLabId);
   tx.emit({
     kind: "endgame-crisis-started",
     modelId: model.id,

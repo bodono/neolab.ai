@@ -132,6 +132,21 @@ export function measuredFrontierCapability(
   return model?.measuredCapability?.frontierCapability ?? 0;
 }
 
+/**
+ * True while the Deployment Crisis applies this model's access acceleration
+ * itself. The standing Autonomy Programme must not add it a second time.
+ */
+export function crisisOwnsAccessAcceleration(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): boolean {
+  return (
+    state.endgame.stage !== "inactive" &&
+    state.endgame.stage !== "candidate-activation" &&
+    state.endgame.candidateModelId === modelId
+  );
+}
+
 export function candidateAccessAcceleration(
   state: Readonly<GameState>,
   labId: string,

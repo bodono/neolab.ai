@@ -14,6 +14,7 @@ import {
   AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY,
   CAPABILITY_ATTRIBUTES,
 } from "../models/capability.ts";
+import { isModelIsolated } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
 import { projectRivalCandidateCountdowns } from "../rivals/candidate-countdown.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
@@ -1145,8 +1146,7 @@ function stageActions(
           const artifact = model.candidateArtifact;
           const measured = model.measuredCapability;
           const lineage = state.lineageSIRecords[model.lineageId];
-          const isolated =
-            model.accessLevel === 0 && model.deployment.policy === "internal-only";
+          const isolated = isModelIsolated(model) && !model.deployment.irreversible;
           return [
             {
               modelId: model.id,

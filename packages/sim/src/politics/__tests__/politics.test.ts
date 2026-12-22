@@ -21,7 +21,7 @@ import { resolveModifierValue } from "../../engine/modifier-resolver.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { CommandId, LabId, ModifierId } from "../../model/ids.ts";
-import { rating, tick } from "../../model/units.ts";
+import { cashMillions, rating, tick } from "../../model/units.ts";
 import { forecastUsage } from "../../market/market.ts";
 import { seed128 } from "../../random/seed.ts";
 import { stableStringify } from "../../persistence/hash.ts";
@@ -805,6 +805,42 @@ describe("government programmes ladder", () => {
     settleGovernmentProgrammes(tx, compiled, state.run.playerLabId);
     const settled = tx.commit({ description: "defence quarter" }).state;
     expect(settled.labs[state.run.playerLabId]?.finance.cash).toBe(cashBefore + 25_500);
+  });
+
+  it("pays a quarterly grant only for the weeks the lab was enrolled", () => {
+    const grantAfterJoiningAt = (joinedAt: number): number => {
+      const state = mutable(newState());
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("missing player lab");
+      lab.politics.governmentTrust = rating(80);
+      lab.politics.programmes = ["safety-standards-partnership"];
+      lab.finance.cash = cashMillions(500);
+      state.run.tick = tick(joinedAt);
+      state.run.calendar = calendarFromTick(joinedAt);
+      const join = createTransaction(state);
+      joinGovernmentProgramme(
+        join,
+        compiled,
+        state.run.playerLabId,
+        "public-sector-contract",
+      );
+      const joined = mutable(join.commit({ description: "join contract" }).state);
+      // Quarter settlement runs during week 25, the last of the second quarter.
+      joined.run.tick = tick(25);
+      joined.run.calendar = calendarFromTick(25);
+      const settle = createTransaction(joined);
+      settleGovernmentProgrammes(settle, compiled, state.run.playerLabId);
+      const settled = settle.commit({ description: "quarter" }).state;
+      return (
+        (settled.labs[state.run.playerLabId]?.finance.cash ?? 0) -
+        (joined.labs[state.run.playerLabId]?.finance.cash ?? 0)
+      );
+    };
+    const full = grantAfterJoiningAt(13);
+    expect(full).toBeGreaterThan(0);
+    expect(grantAfterJoiningAt(2)).toBe(full);
+    expect(grantAfterJoiningAt(25)).toBeCloseTo(full / 13, 2);
+    expect(grantAfterJoiningAt(19)).toBeCloseTo((full * 7) / 13, 2);
   });
 
   it("gives each rung distinct, stacking endgame value", () => {

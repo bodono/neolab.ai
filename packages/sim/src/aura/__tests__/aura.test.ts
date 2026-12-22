@@ -12,6 +12,7 @@ import { createNewGame } from "../../engine/create-new-game.ts";
 import { applyEffect } from "../../engine/effect-executor.ts";
 import { advanceIncidentChecks } from "../../incidents/incidents.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
+import type { ModifierId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import { calendarFromTick } from "../../model/state.ts";
@@ -398,5 +399,27 @@ describe("Aura ledger and public signal", () => {
       category: "critical",
       catastropheLegal: false,
     });
+  });
+
+  it("leaves the player's Aura bonuses out of a rival's launch", () => {
+    const draft = mutable(newState());
+    const rivalLabId = Object.values(draft.labs).find(
+      (lab) => lab.control === "rival",
+    )?.id;
+    if (rivalLabId === undefined) throw new Error("rival fixture missing");
+    draft.modifiers["modifier:player-launch-aura" as ModifierId] = {
+      id: "modifier:player-launch-aura" as ModifierId,
+      source: { kind: "researcher", id: "base:researcher.test" },
+      labId: draft.run.playerLabId,
+      target: "aura.firstPublicLaunchGain",
+      operation: "multiply",
+      value: 2,
+      startsAt: draft.run.tick,
+      tags: [],
+    };
+    expect(calculateAuraGain(draft, 10, ["aura.firstPublicLaunchGain"]).final).toBe(20);
+    expect(
+      calculateAuraGain(draft, 10, ["aura.firstPublicLaunchGain"], rivalLabId).final,
+    ).toBe(10);
   });
 });

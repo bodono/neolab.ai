@@ -252,6 +252,41 @@ describe("fixed-term recruitment", () => {
     );
   });
 
+  it("holds listed cash terms until the slate refreshes, whatever any lab ships", () => {
+    const state = mutable(addBaselineModelForTest(fundedState(), content));
+    const researcherId = state.talentMarket.visibleResearcherIds[0];
+    const modelId = state.labs[state.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    if (researcherId === undefined || model?.measuredCapability === undefined) {
+      throw new Error("slate-price fixture missing");
+    }
+    const terms = (current: GameState) => {
+      const quote = quoteRecruitment(
+        current,
+        content,
+        current.run.playerLabId,
+        researcherId,
+      );
+      return { salary: quote.salaryPerCycle, signing: quote.signingCash };
+    };
+    const listed = terms(state);
+    model.measuredCapability.frontierCapability = rating(60);
+    expect(terms(state)).toEqual(listed);
+
+    state.run.tick = tick(TALENT_MARKET_REFRESH_WEEKS);
+    state.run.calendar = calendarFromTick(TALENT_MARKET_REFRESH_WEEKS);
+    const refresh = createTransaction(state);
+    refreshTalentMarket(refresh, content);
+    const refreshed = refresh.commit({ description: "refresh slate" }).state;
+    // Sixty points of frontier capability is three salary doublings.
+    expect(terms(refreshed).salary / listed.salary).toBeCloseTo(8, 0);
+
+    // A save from before the slate stored its price keeps loading and quoting.
+    const older = mutable(refreshed);
+    delete older.talentMarket.listedCashMultiplier;
+    expect(terms(older)).toEqual(terms(refreshed));
+  });
+
   it("applies the shared world-capability Aura pressure to recruitment", () => {
     const state = mutable(addBaselineModelForTest(fundedState(), content));
     const researcherId = state.talentMarket.visibleResearcherIds[0];

@@ -766,7 +766,9 @@ function deliverCompactWarning(
   tx.update((draft) => {
     const mutable = draft.researchers[researcherId];
     if (mutable === undefined) return;
-    mutable.compact.status = "warning";
+    // A broken promise stays broken until it is kept again; a reminder about the
+    // next window must not quietly restore its benefits.
+    if (mutable.compact.status !== "breached") mutable.compact.status = "warning";
     mutable.compact.warnedAt = now;
     draft.decisionLog.push({
       tick: now,
@@ -915,9 +917,13 @@ export function evaluateResearcherCompacts(
       continue;
     }
 
+    // A rolling breach opens the next window on the same tick, so only a later
+    // breach belongs to that window. A one-time promise can break just once.
     const alreadyBreachedThisWindow =
       researcher.compact.breachedAt !== undefined &&
-      researcher.compact.breachedAt >= anchor;
+      (definition.compact.cadence === "rolling"
+        ? researcher.compact.breachedAt > anchor
+        : researcher.compact.breachedAt >= anchor);
     if (elapsed >= windowWeeks && !alreadyBreachedThisWindow) {
       deliverCompactBreach(
         tx,
