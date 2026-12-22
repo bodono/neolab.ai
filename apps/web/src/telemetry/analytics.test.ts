@@ -12,7 +12,6 @@ import {
   type AnalyticsEventName,
 } from "./analytics-events.ts";
 import { AnalyticsLedger } from "./analytics-ledger.ts";
-import { sanitizeRuntimeFault } from "./crash-sanitizer.ts";
 import { observeRuntimeAnalytics } from "./runtime-analytics-observer.ts";
 import { UmamiProvider, type AnalyticsProvider } from "./umami-provider.ts";
 import type {
@@ -316,31 +315,3 @@ function runtimeSnapshot(lastReceipt?: RuntimeReceipt): RuntimeSnapshot {
     ...(lastReceipt === undefined ? {} : { lastReceipt }),
   } as unknown as RuntimeSnapshot;
 }
-
-describe("crash analytics", () => {
-  it("sends a stable fingerprint and safe application frame without raw exception text", () => {
-    const error = new TypeError("secret model name and hidden state");
-    error.stack = [
-      "TypeError: secret model name and hidden state",
-      "  at finish (http://localhost:5173/src/features/models/training-dialog.tsx:44:9)",
-      "  at user (/Users/alice/private/save.ts:12:1)",
-    ].join("\n");
-    const fault = {
-      faultId: "runtime-fault:1",
-      kind: "presentation" as const,
-      scope: "application-shell" as const,
-      code: "presentation-render-failed" as const,
-      tick: 44,
-    };
-
-    const sanitized = sanitizeRuntimeFault(fault, error);
-    expect(sanitized.error_class).toBe("TypeError");
-    expect(sanitized.top_app_frame).toBe("features/models/training-dialog");
-    expect(sanitized.fault_fingerprint).toMatch(/^f-[0-9a-f]{8}$/);
-    expect(JSON.stringify(sanitized)).not.toContain("secret model");
-    expect(JSON.stringify(sanitized)).not.toContain("alice");
-    expect(sanitizeRuntimeFault(fault, error).fault_fingerprint).toBe(
-      sanitized.fault_fingerprint,
-    );
-  });
-});

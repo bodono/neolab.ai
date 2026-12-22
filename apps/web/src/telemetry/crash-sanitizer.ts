@@ -27,7 +27,7 @@ export function sanitizeRuntimeFault(
     error instanceof Error && SAFE_ERROR_CLASSES.has(error.name)
       ? error.name
       : "OtherError";
-  const frames = error instanceof Error ? safeApplicationFrames(error.stack) : [];
+  const frames = error instanceof Error ? safeApplicationFrames(error) : [];
   const topFrame = frames[0] ?? "unknown";
   const fingerprintSource = [
     fault.kind,
@@ -47,17 +47,50 @@ export function sanitizeRuntimeFault(
   };
 }
 
-function safeApplicationFrames(stack: string | undefined): string[] {
-  if (stack === undefined) return [];
-  const frames: string[] = [];
-  for (const line of stack.split("\n")) {
-    const match = line.match(
-      /(?:apps\/web\/src|packages\/sim\/src|\/src)\/([a-zA-Z0-9_./-]+)\.[cm]?[jt]sx?(?::\d+){0,2}/,
-    );
-    if (match?.[1] === undefined) continue;
-    frames.push(match[1].replaceAll(/\/+/g, "/").slice(0, 100));
+/**
+ * One stack line from a released bundle: `at name (url)` in Chrome, `name@url`
+ * in Firefox and Safari. Only our own chunks count. React and the other
+ * libraries are built into `vendor` (see vite.config.ts), so upgrading one does
+ * not change the fingerprint of an old fault.
+ */
+const RELEASED_FRAME =
+  /^\s*(?:at (.+) \(|(.*)@)https?:\/\/[^\s()@]+\/assets\/(?!vendor-|rolldown-runtime-)[\w.-]+\.js(?:\?[^\s()@]*)?:\d+:\d+\)?$/;
+
+/**
+ * Names of our own functions on the stack, innermost first. The release build
+ * keeps function names because file paths do not survive bundling.
+ *
+ * Safari omits callers that return another call directly, so one fault can have
+ * a different fingerprint there. Its top frame is usually the same.
+ */
+function safeApplicationFrames(error: Error): string[] {
+  const frames = new Set<string>();
+  for (const line of stackWithoutMessage(error).split("\n")) {
+    const match = RELEASED_FRAME.exec(line);
+    const name = functionName(match?.[1] ?? match?.[2] ?? "");
+    if (name !== undefined) frames.add(name);
   }
-  return [...new Set(frames)];
+  return [...frames];
+}
+
+/** Chrome starts the stack with the message, which could imitate a frame. */
+function stackWithoutMessage(error: Error): string {
+  const stack = error.stack ?? "";
+  const header = `${error.name}: ${error.message}`;
+  return stack.startsWith(header) ? stack.slice(header.length) : stack;
+}
+
+/**
+ * Reduces the browsers' spellings of a function to its own name:
+ * `Oracle.draw`, `new Oracle`, `Object.run [as advance]` and `outer/inner<`.
+ */
+function functionName(described: string): string | undefined {
+  const plain = described.replace(/ \[as [^\]]*\]$/, "");
+  // Top-level module code and unnamed callbacks say nothing about the location.
+  if (/(?:^| )code$|<anonymous>$/.test(plain)) return undefined;
+  const name = /([\w$]+)[^\w$]*$/.exec(plain)?.[1];
+  // The bundler numbers functions that share a name, in no lasting order.
+  return name?.replace(/\$\d+$/, "").slice(0, 100);
 }
 
 function fnv1a(input: string): string {
