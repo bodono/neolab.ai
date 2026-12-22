@@ -72,7 +72,12 @@ function programmeTags(programId: string, threshold: number): readonly string[] 
   if (programId.endsWith("domain.architectures")) return ["architecture-fad"];
   if (programId.endsWith("domain.multimodality")) {
     return threshold >= 60
-      ? ["synthetic-media", "annotation-labour", "object-detection"]
+      ? [
+          "multimodal-breakthrough",
+          "synthetic-media",
+          "annotation-labour",
+          "object-detection",
+        ]
       : ["annotation-labour", "object-detection"];
   }
   if (programId.endsWith("domain.reinforcement-agency")) {
@@ -88,7 +93,7 @@ function programmeTags(programId: string, threshold: number): readonly string[] 
   if (programId.endsWith("domain.scientific-ai")) {
     if (threshold >= 80) return ["medicine-breakthrough"];
     if (threshold >= 60) return ["drug-discovery-breakthrough", "medical-opportunity"];
-    return ["scientific-ai-breakthrough"];
+    return ["scientific-ai-breakthrough", "scientific-breakthrough"];
   }
   if (programId.endsWith("safety.alignment-control")) return ["weak-to-strong-result"];
   if (programId.endsWith("safety.interpretability-evals")) {
@@ -190,6 +195,7 @@ function reactionTagsForEvent(
     case "autonomy-escalation-detected":
       if (event.labId !== playerLabId) return [];
       return [
+        "autonomy-incident",
         "model-deception-signal",
         "emergent-strategy",
         "reward-hacking",
@@ -208,7 +214,7 @@ function reactionTagsForEvent(
       }
       const policy = state.models[event.modelId]?.deployment.policy;
       const openish = policy === "open-api" || policy === "weights-release";
-      const tags = ["jailbreak", "security-breach"];
+      const tags = ["jailbreak", "security-breach", "security-incident"];
       if (policy !== undefined && policy !== "research-preview") {
         tags.push("product-fire", "enterprise-data-breach");
       }
@@ -237,8 +243,8 @@ function reactionTagsForEvent(
     case "productisation-completed":
       if (event.labId !== playerLabId) return [];
       return event.productQuality < 45
-        ? ["robot-demo-failure", "sim-to-real-gap"]
-        : ["live-demo", "prototype-demo"];
+        ? ["robot-demo-failure", "embodiment-failure", "sim-to-real-gap"]
+        : ["live-demo", "prototype-demo", "product-launch"];
     case "paper-discovered": {
       if (!event.worldFirst) return [];
       if (event.labId !== playerLabId) return ["rival-paper"];
@@ -249,6 +255,7 @@ function reactionTagsForEvent(
         ? [
             "science-demo-pressure",
             "scientific-ai-breakthrough",
+            "scientific-breakthrough",
             "experimental-validation",
           ]
         : ["experimental-validation"];

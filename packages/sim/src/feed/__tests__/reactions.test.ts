@@ -1,11 +1,15 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { contentId, validateCompiledContent } from "@neolab/content-schema";
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { createNewGame } from "../../engine/create-new-game.ts";
+import type { DomainEvent } from "../../engine/domain-events.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
+import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { ProjectId, ResearcherId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { tick } from "../../model/units.ts";
@@ -167,4 +171,108 @@ describe("researcher reactions", () => {
       false,
     );
   });
+});
+
+const authoredReactions = Object.values(content.researchers.definitions).flatMap(
+  (definition) =>
+    definition.eventReactions.map((reaction) => ({
+      researcherId: definition.id as unknown as ResearcherId,
+      ...reaction,
+    })),
+);
+
+function currentModelId(state: GameState) {
+  const modelId = state.labs[state.run.playerLabId]?.models.currentModelId;
+  if (modelId === undefined) throw new Error("fixture model missing");
+  return modelId;
+}
+
+function productResult(state: GameState, productQuality: number): DomainEvent {
+  return {
+    kind: "productisation-completed",
+    labId: state.run.playerLabId,
+    modelId: currentModelId(state),
+    projectId: "project:product" as ProjectId,
+    mode: "normal",
+    productQuality,
+    reliability: 60,
+  };
+}
+
+const scientificPaperId = Object.values(content.papers.definitions).find((paper) =>
+  Object.keys(paper.domainWeights).some((domainId) =>
+    domainId.endsWith("domain.scientific-ai"),
+  ),
+)?.id;
+
+/** The game moment behind each trigger that once had authored lines but no source. */
+const FORMERLY_SILENT: Readonly<Record<string, (state: GameState) => DomainEvent>> = {
+  "autonomy-incident": (state) => ({
+    kind: "autonomy-escalation-detected",
+    labId: state.run.playerLabId,
+    modelId: currentModelId(state),
+    stage: "intrusion",
+  }),
+  "embodiment-failure": (state) => productResult(state, 30),
+  "multimodal-breakthrough": (state) => ({
+    kind: "generic-advance-chosen",
+    labId: state.run.playerLabId,
+    programId: contentId("base:domain.multimodality"),
+    threshold: 60,
+    optionId: contentId("base:advance.test"),
+  }),
+  "product-launch": (state) => productResult(state, 70),
+  "scientific-breakthrough": (state) => ({
+    kind: "paper-discovered",
+    paperId: scientificPaperId ?? contentId("base:paper.missing"),
+    labId: state.run.playerLabId,
+    worldFirst: true,
+  }),
+  "security-incident": (state) => ({
+    kind: "model-incident",
+    modelId: currentModelId(state),
+    severity: 55,
+    category: "serious",
+    contained: true,
+  }),
+};
+
+describe("every authored reaction can be heard", () => {
+  // The module names its triggers as string literals, so an authored tag that
+  // is not one of them belongs to a line no player could ever see.
+  it("gives every authored trigger a source", () => {
+    const source = readFileSync(new URL("../reactions.ts", import.meta.url), "utf8");
+    const silent = authoredReactions
+      .filter(({ triggerTag }) => !source.includes(`"${triggerTag}"`))
+      .map(({ researcherId, triggerTag }) => `${researcherId}: ${triggerTag}`);
+    expect(silent).toEqual([]);
+  });
+
+  it.each(authoredReactions.filter(({ triggerTag }) => triggerTag in FORMERLY_SILENT))(
+    "lets $researcherId react to $triggerTag",
+    ({ researcherId, triggerTag, line }) => {
+      const draft = structuredClone(
+        addBaselineModelsForTest(newState(), content),
+      ) as DeepMutable<GameState>;
+      employ(draft, researcherId);
+      const lab = draft.labs[draft.run.playerLabId];
+      if (lab === undefined) throw new Error("player lab missing");
+      // One moment can match two of a researcher's lines. Rest the others.
+      for (const other of authoredReactions) {
+        if (other.triggerTag !== triggerTag) {
+          lab.flags[`reaction:${other.triggerTag}:lastAt`] = draft.run.tick;
+        }
+      }
+      const tx = createTransaction(draft);
+      const event = FORMERLY_SILENT[triggerTag]?.(draft);
+      if (event === undefined) throw new Error(`no moment for ${triggerTag}`);
+      tx.emit(event);
+      advanceResearcherReactions(tx, content, new RandomOracleV1(draft.run.seed));
+      const reaction = tx
+        .read()
+        .decisionLog.find((entry) => entry.category === "reaction");
+      expect(reaction?.relatedIds).toEqual([triggerTag]);
+      expect(reaction?.summary).toContain(line);
+    },
+  );
 });
