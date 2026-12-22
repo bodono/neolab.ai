@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { validateCompiledContent, type CompiledContent } from "@neolab/content-schema";
+import {
+  contentId,
+  validateCompiledContent,
+  type CompiledContent,
+} from "@neolab/content-schema";
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { applyCommand, CommandRejectedError } from "../../commands/apply.ts";
@@ -8,6 +12,7 @@ import type { GameCommand } from "../../commands/types.ts";
 import { validateCommand } from "../../commands/validate.ts";
 import { advanceOneTick } from "../../engine/advance-tick.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
+import { applyEffect } from "../../engine/effect-executor.ts";
 import { collectInvariantViolations } from "../../engine/invariants.ts";
 import { finaliseEndedRun } from "../../engine/score.ts";
 import { createTransaction } from "../../engine/transaction.ts";
@@ -43,7 +48,7 @@ import { nominateCandidate } from "../endgame-machine.ts";
 import { endgameClockStopReason } from "../clock-policy.ts";
 import { getEndingDefinition } from "../endings.ts";
 import { CARETAKER_ENDING_ID, chooseFalseDawnPath } from "../nonterminal-outcome.ts";
-import { advanceRetirementRecovery } from "../retirement.ts";
+import { advanceRetirementRecovery, quoteCandidateRetirement } from "../retirement.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 const commandId = "command:test:deploy" as CommandId;
@@ -543,6 +548,44 @@ describe("typed final deployment and world-waiting reveal", () => {
       "Cannot advance time until the False Dawn future is chosen",
     );
     expect(state.run.tick).toBe(beforeTick);
+  });
+
+  it("lets the run end while the False Dawn negotiation is still open", () => {
+    const { state, alternateModelId } = resolveFalseDawnWithAlternate();
+    const choose = createTransaction(state);
+    chooseFalseDawnPath(
+      choose,
+      content,
+      falseDawnPresentationKey(state),
+      "durable-moratorium",
+      oracleWithDraw(0.999),
+    );
+    const negotiating = choose.commit({ description: "begin negotiation" }).state;
+    // Retiring other weights now would strand the negotiation mid-recovery.
+    expect(
+      quoteCandidateRetirement(
+        negotiating,
+        alternateModelId,
+        "staged-isolated-shutdown",
+        "destroy-all-weights",
+      ).blockers,
+    ).toContain("Settle the lab's future after the False Dawn first");
+
+    const insolvent = createTransaction(negotiating);
+    applyEffect(
+      insolvent,
+      {
+        kind: "end-run",
+        result: "lost",
+        endingId: contentId("base:ending.the-worlds-most-expensive-insolvency"),
+      },
+      { kind: "system", id: "test:insolvency" },
+    );
+    finaliseEndedRun(insolvent, content);
+    const ended = insolvent.commit({ description: "insolvent mid-negotiation" }).state;
+    expect(ended.run.status).toBe("lost");
+    expect(ended.endgameHistory.pendingFalseDawnChoice).toBeUndefined();
+    expect(() => validateGameState(structuredClone(ended))).not.toThrow();
   });
 
   it("rejects a stale False Dawn presentation key through the typed command path", () => {

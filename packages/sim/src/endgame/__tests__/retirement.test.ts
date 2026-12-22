@@ -25,7 +25,13 @@ import {
 import { modelSafetyReadout } from "../../evaluations/safety-readout.ts";
 import { createInitialMarketState } from "../../market/market.ts";
 import { createBareState } from "../../model/fixture.ts";
-import type { AnomalyId, EvaluationId, ModelId, ProjectId } from "../../model/ids.ts";
+import type {
+  AnomalyId,
+  CommandId,
+  EvaluationId,
+  ModelId,
+  ProjectId,
+} from "../../model/ids.ts";
 import { validateGameState } from "../../model/schema.ts";
 import { calendarFromTick, type GameState, type ModelState } from "../../model/state.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
@@ -276,6 +282,66 @@ function latentCandidate(activeIncident = false): GameState {
     };
   }
   return latent;
+}
+
+/** Retire one of two qualified artifacts; the other waits out the recovery. */
+function retireFirstOfTwo(): {
+  readonly queued: GameState;
+  readonly firstModelId: ModelId;
+  readonly secondModelId: ModelId;
+} {
+  const initial = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
+  const firstModelId = candidateId(initial);
+  const first = initial.models[firstModelId];
+  const lab = initial.labs[initial.run.playerLabId];
+  if (first?.candidateArtifact === undefined || lab === undefined) {
+    throw new Error("Candidate fixture missing");
+  }
+  const secondModelId = "run:model:player:queued-retirement" as ModelId;
+  const second = structuredClone(first);
+  second.id = secondModelId;
+  second.displayName = "GBT-1";
+  second.flags = {};
+  const secondArtifact = second.candidateArtifact;
+  if (secondArtifact === undefined) throw new Error("Second artifact missing");
+  secondArtifact.modelId = secondModelId;
+  secondArtifact.lifecycle = "capability-qualified-latent-candidate";
+  secondArtifact.retirementVerification = "not-attempted";
+  secondArtifact.retirementAttemptCount = 0;
+  secondArtifact.incidentThresholdKey = describeRandomKey(
+    randomKey(
+      "candidate-hazard-v1",
+      initial.engineRulesVersion,
+      initial.run.seed,
+      secondModelId,
+      String(secondArtifact.incidentEpoch),
+      "threshold",
+    ),
+  );
+  delete secondArtifact.archiveDisposition;
+  delete secondArtifact.activeIncident;
+  initial.models[secondModelId] = second;
+  lab.models.modelIds.push(secondModelId);
+
+  const firstConfiguration = createTransaction(initial);
+  configureCandidateRetirement(
+    firstConfiguration,
+    firstModelId,
+    "staged-isolated-shutdown",
+    "filtered-technical-note",
+  );
+  const firstTransmit = createTransaction(
+    firstConfiguration.commit({ description: "configure first retirement" }).state,
+  );
+  transmitCandidateRetirement(
+    firstTransmit,
+    content,
+    firstModelId,
+    "RETIRE GBT-0",
+    alwaysPass,
+  );
+  const queued = firstTransmit.commit({ description: "retire first candidate" }).state;
+  return { queued, firstModelId, secondModelId };
 }
 
 describe("canonical candidate retirement", () => {
@@ -1347,57 +1413,7 @@ describe("canonical candidate retirement", () => {
   });
 
   it("keeps the first recovery obligation through a second retirement during recovery", () => {
-    const initial = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
-    const firstModelId = candidateId(initial);
-    const first = initial.models[firstModelId];
-    const lab = initial.labs[initial.run.playerLabId];
-    if (first?.candidateArtifact === undefined || lab === undefined) {
-      throw new Error("Candidate fixture missing");
-    }
-    const secondModelId = "run:model:player:queued-retirement" as ModelId;
-    const second = structuredClone(first);
-    second.id = secondModelId;
-    second.displayName = "GBT-1";
-    second.flags = {};
-    const secondArtifact = second.candidateArtifact;
-    if (secondArtifact === undefined) throw new Error("Second artifact missing");
-    secondArtifact.modelId = secondModelId;
-    secondArtifact.lifecycle = "capability-qualified-latent-candidate";
-    secondArtifact.retirementVerification = "not-attempted";
-    secondArtifact.retirementAttemptCount = 0;
-    secondArtifact.incidentThresholdKey = describeRandomKey(
-      randomKey(
-        "candidate-hazard-v1",
-        initial.engineRulesVersion,
-        initial.run.seed,
-        secondModelId,
-        String(secondArtifact.incidentEpoch),
-        "threshold",
-      ),
-    );
-    delete secondArtifact.archiveDisposition;
-    delete secondArtifact.activeIncident;
-    initial.models[secondModelId] = second;
-    lab.models.modelIds.push(secondModelId);
-
-    const firstConfiguration = createTransaction(initial);
-    configureCandidateRetirement(
-      firstConfiguration,
-      firstModelId,
-      "staged-isolated-shutdown",
-      "filtered-technical-note",
-    );
-    const firstTransmit = createTransaction(
-      firstConfiguration.commit({ description: "configure first retirement" }).state,
-    );
-    transmitCandidateRetirement(
-      firstTransmit,
-      content,
-      firstModelId,
-      "RETIRE GBT-0",
-      alwaysPass,
-    );
-    const queued = firstTransmit.commit({ description: "retire first candidate" }).state;
+    const { queued, firstModelId, secondModelId } = retireFirstOfTwo();
     // Recovery runs first; the other qualified weights wait in custody and
     // cannot be nominated until it ends.
     expect(queued.endgame).toMatchObject({
@@ -1444,6 +1460,42 @@ describe("canonical candidate retirement", () => {
         (queued.labs[queued.run.playerLabId]?.politics.governmentAttention ?? 0) + 10,
       ),
     );
+  });
+
+  it("lets the player review and transmit that second retirement", () => {
+    const { queued, firstModelId, secondModelId } = retireFirstOfTwo();
+    const order = {
+      labId: queued.run.playerLabId,
+      modelId: secondModelId,
+      procedureId: "staged-isolated-shutdown",
+      archiveDisposition: "destroy-all-weights",
+    } as const;
+    const meta = (id: string) => ({
+      commandId: `command:second-retirement:${id}` as CommandId,
+      expectedTick: queued.run.tick,
+      issuedBy: "player" as const,
+    });
+
+    const reviewed = applyCommand(queued, content, {
+      ...order,
+      kind: "configure-candidate-retirement",
+      meta: meta("review"),
+    }).state;
+    // Reviewing a packet for the waiting artifact leaves the recovery alone.
+    expect(reviewed.endgame).toEqual(queued.endgame);
+    expect(reviewed.endgame).toMatchObject({ retiredModelId: firstModelId });
+
+    const retired = applyCommand(reviewed, content, {
+      ...order,
+      kind: "transmit-candidate-retirement",
+      meta: meta("transmit"),
+      confirmationText: "RETIRE GBT-1",
+    }).state;
+    expect(retired.models[secondModelId]?.accessLevel).toBe(0);
+    expect(retired.endgameHistory.candidateRetirementHistory.at(-1)).toMatchObject({
+      modelId: secondModelId,
+      attemptNumber: 1,
+    });
   });
 
   it("resolves both durable-moratorium outcomes mechanically", () => {

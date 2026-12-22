@@ -1518,14 +1518,17 @@ function validateTransmitCandidateRetirement(
 ): void {
   if (!validatePlayerLab(state, command.labId, errors)) return;
   const endgame = state.endgame;
+  // Outside a candidacy there is no reviewed packet to match: the command
+  // itself carries the procedure, and the quote below decides eligibility.
+  const outsideCandidacy =
+    endgame.stage === "inactive" ||
+    endgame.stage === "candidate-activation" ||
+    endgame.stage === "recovery";
   if (
-    endgame.stage === "recovery" ||
     endgame.stage === "containment-failure" ||
     endgame.stage === "world-waiting" ||
     endgame.stage === "resolved" ||
-    (endgame.stage !== "inactive" &&
-      endgame.stage !== "candidate-activation" &&
-      endgame.candidateModelId !== command.modelId)
+    (!outsideCandidacy && endgame.candidateModelId !== command.modelId)
   ) {
     errors.push({
       code: "stale-retirement-candidate",
@@ -1553,9 +1556,7 @@ function validateTransmitCandidateRetirement(
   }
   const configuration =
     inlineConfiguration ??
-    (endgame.stage === "inactive" || endgame.stage === "candidate-activation"
-      ? undefined
-      : endgame.retirementConfiguration);
+    (outsideCandidacy ? undefined : endgame.retirementConfiguration);
   if (configuration === undefined) {
     errors.push({
       code: "retirement-not-configured",
@@ -1564,8 +1565,7 @@ function validateTransmitCandidateRetirement(
     return;
   }
   if (
-    endgame.stage !== "inactive" &&
-    endgame.stage !== "candidate-activation" &&
+    !outsideCandidacy &&
     endgame.retirementConfiguration !== undefined &&
     (configuration.procedureId !== endgame.retirementConfiguration.procedureId ||
       configuration.archiveDisposition !==

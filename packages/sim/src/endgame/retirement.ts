@@ -263,6 +263,9 @@ function activeRetirementBlocker(
   if (state.endgame.stage === "world-waiting") {
     return "The final deployment order has already been transmitted";
   }
+  if (state.endgameHistory.pendingFalseDawnChoice !== undefined) {
+    return "Settle the lab's future after the False Dawn first";
+  }
   const model = state.models[modelId];
   if (model === undefined || model.ownerLabId !== state.run.playerLabId) {
     return "The candidate is not controlled by the player lab";
@@ -808,10 +811,12 @@ export function configureCandidateRetirement(
   tx.update((draft) => {
     if (
       draft.endgame.stage !== "inactive" &&
-      draft.endgame.stage !== "candidate-activation"
+      draft.endgame.stage !== "candidate-activation" &&
+      // Another qualified artifact, retired from custody during a recovery. The
+      // recovery's own packet belongs to the artifact already retired.
+      draft.endgame.stage !== "recovery"
     ) {
       if (
-        draft.endgame.stage === "recovery" ||
         draft.endgame.stage === "containment-failure" ||
         draft.endgame.stage === "world-waiting" ||
         draft.endgame.stage === "resolved"

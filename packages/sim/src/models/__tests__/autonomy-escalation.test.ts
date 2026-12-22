@@ -795,6 +795,72 @@ describe("the autonomy escalation engine", () => {
     });
   });
 
+  it("rolls a crisis candidate's access back together with its character", () => {
+    const scenario = createEndgamePlaytestState(content, "endgame");
+    const modelId = scenario.labs[scenario.run.playerLabId]?.models.currentModelId;
+    if (modelId === undefined) throw new Error("fixture missing");
+    const detected = advanceOneTick(scenario, content).state;
+    const command = (id: string, state: Readonly<GameState>) => ({
+      commandId: `command:crisis-rollback:${id}` as CommandId,
+      expectedTick: state.run.tick,
+      issuedBy: "player" as const,
+    });
+    const crisis = structuredClone(
+      applyCommand(detected, content, {
+        kind: "nominate-candidate",
+        meta: command("nominate", detected),
+        labId: detected.run.playerLabId,
+        modelId,
+        abandonInFlightTraining: true,
+      }).state,
+    ) as DeepMutable<GameState>;
+    const model = crisis.models[modelId];
+    const lab = crisis.labs[crisis.run.playerLabId];
+    if (
+      model?.candidateArtifact === undefined ||
+      lab === undefined ||
+      crisis.aiCharacter === undefined
+    ) {
+      throw new Error("nomination did not open a crisis");
+    }
+    model.accessLevel = 3;
+    model.candidateArtifact.maximumAccessEver = 3;
+    crisis.aiCharacter.currentAccess = 3;
+    const escalationId = "autonomy:test:crisis-rollback";
+    lab.autonomy.escalations.push({
+      id: escalationId,
+      stage: "experiments",
+      modelId,
+      detectedAt: crisis.run.tick,
+      status: "pending-event",
+    });
+    const opening = createTransaction(crisis);
+    const instanceId = instantiateEvent(
+      opening,
+      content,
+      contentId("base:event.autonomy.experiments"),
+      {
+        source: "mandatory",
+        triggerKey: `autonomy-escalation:${escalationId}`,
+        tokens: {
+          ESCALATION_ID: escalationId,
+          MODEL_NAME: model.displayName,
+          MODEL_ID: modelId,
+        },
+      },
+    );
+    const opened = opening.commit({ description: "open crisis escalation" }).state;
+
+    const resolved = applyCommand(opened, content, {
+      kind: "respond-to-decision-event",
+      meta: command("pull-access", opened),
+      instanceId,
+      optionId: "pull-access",
+    }).state;
+    expect(resolved.models[modelId]?.accessLevel).toBe(1);
+    expect(resolved.aiCharacter).toMatchObject({ modelId, currentAccess: 1 });
+  });
+
   it("applies capability-scaled fallout and its shared consequences only once", () => {
     const state = dangerousState(5);
     const modelId = setFrontierCapability(state, 65);

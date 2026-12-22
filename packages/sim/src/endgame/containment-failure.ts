@@ -115,6 +115,7 @@ function resumeAfterContainedPreDeploymentIncident(
     const model = draft.models[modelId];
     const lab = draft.labs[draft.run.playerLabId];
     if (model !== undefined) model.accessLevel = 0;
+    if (draft.aiCharacter?.modelId === modelId) draft.aiCharacter.currentAccess = 0;
     if (lab !== undefined) {
       lab.safety.practicalControlStrength = rating(
         clamp(lab.safety.practicalControlStrength - 10),
