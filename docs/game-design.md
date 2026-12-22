@@ -912,6 +912,9 @@ The rates are balance constants and should be tuned through playtesting without 
 The first version should support:
 
 - One rotating autosave per run, with the five most recent runs kept
+- Going back to an earlier save, such as Crisis Start, never replaces later progress: the replay
+  becomes a separate run with its own autosave and high score, and the five most recent replays are
+  kept as well
 - Deleting a save, after a confirmation, including one this version cannot open
 - Several manual save slots
 - Export save to a JSON file

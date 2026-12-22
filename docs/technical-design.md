@@ -2631,6 +2631,8 @@ interface SaveRepository {
 - One rotating autosave, written at cycle boundaries and after major project completions
 - Immediate autosave before and after critical event resolution
 - One protected Crisis Start checkpoint per run
+- Resuming a save that the run's autosave has moved past gives the replay a new run ID, so it cannot
+  overwrite that autosave, later checkpoints or the high score
 - Several user-named manual saves
 - JSON export/import
 - Settings stored separately from run state

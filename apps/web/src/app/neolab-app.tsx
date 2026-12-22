@@ -39,6 +39,7 @@ import {
   LocalDiagnostics,
   IndexedDbHighScoreRepository,
   IndexedDbSaveRepository,
+  resumeSave,
 } from "../runtime/index.ts";
 import { GameShell } from "../screens/game-shell.tsx";
 import { ApplicationErrorBoundary } from "../features/recovery/runtime-recovery.tsx";
@@ -304,13 +305,13 @@ function NeolabRoutes(): ReactElement {
     setPersistenceError(undefined);
     setPersistenceMessage(undefined);
     try {
-      const loaded = await saveRepository.load(saveId);
+      const state = await resumeSave(saveRepository, saveId);
       diagnostics.record({
         name: "save-loaded",
         slotType:
           inventory.saves.find((save) => save.saveId === saveId)?.slotType ?? "unknown",
       });
-      openState(loaded.state);
+      openState(state);
     } catch (error) {
       diagnostics.record({ name: "operation-failed", operation: "load-save" });
       setRoute("title");

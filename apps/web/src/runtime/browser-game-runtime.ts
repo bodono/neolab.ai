@@ -39,6 +39,7 @@ import {
   type ResumeResult,
   type TickConsumptionResult,
 } from "./animation-frame-clock-driver.ts";
+import { isReplayId, uniqueRunId } from "./run-identity.ts";
 type CanonicalGameState = ReturnType<typeof createNewGame>;
 type CompiledContent = Parameters<typeof createNewGame>[1];
 
@@ -142,7 +143,7 @@ export interface RuntimeCommandRejection {
   readonly message: string;
 }
 
-/** Autosaves kept per player; older runs' autosaves are removed. */
+/** Autosaves kept per player; older runs' autosaves are removed. Replays count apart. */
 export const RETAINED_RUN_AUTOSAVES = 5;
 
 export interface RuntimeCommandValidationDiagnostic {
@@ -908,11 +909,17 @@ export class BrowserGameRuntime {
     const capturedTriggers = Object.freeze([...triggers]);
     const lab = state.labs[state.run.playerLabId];
     const nowIso = this.#nowIso();
+    const label =
+      slotType === "crisis-checkpoint"
+        ? "Crisis Start"
+        : isReplayId(state.run.runId)
+          ? "Replay"
+          : "Autosave";
     const displayName = `${
       (lab === undefined
         ? undefined
         : this.#content.labs[lab.definitionId]?.displayName) ?? "Neolab"
-    } ${slotType === "crisis-checkpoint" ? "Crisis Start" : "Autosave"} · ${String(
+    } ${label} · ${String(
       state.run.calendar.year,
     )} week ${String(state.run.calendar.week)}`;
     this.#pendingSaveWrites += 1;
@@ -957,6 +964,7 @@ export class BrowserGameRuntime {
 
   /**
    * Keep the most recent runs' autosaves; older runs' autosaves are removed.
+   * Replays are counted apart, so they never push out the run they went back to.
    * The run itself is already saved, so failing to tidy up is not a save failure.
    */
   async #pruneRunAutosaves(currentSaveId: string): Promise<void> {
@@ -966,6 +974,7 @@ export class BrowserGameRuntime {
           (save) =>
             save.slotType === "autosave" &&
             save.saveId.startsWith(RUN_AUTOSAVE_PREFIX) &&
+            isReplayId(save.saveId) === isReplayId(currentSaveId) &&
             save.saveId !== currentSaveId,
         )
         .sort((left, right) => (left.updatedAtIso < right.updatedAtIso ? 1 : -1))
@@ -981,13 +990,6 @@ export class BrowserGameRuntime {
     const snapshot = this.getSnapshot();
     for (const listener of [...this.#listeners]) listener(snapshot);
   };
-}
-
-function uniqueRunId(seed: string): string {
-  const unique = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-  return `run:${seed.slice(0, 12)}:${unique}`;
 }
 
 function storageErrorMessage(error: unknown): string {

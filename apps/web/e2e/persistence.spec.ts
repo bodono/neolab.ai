@@ -271,3 +271,48 @@ for (const fixture of ["classic-year-four", "guided-garage", "endgame-rollout"])
     await expect(page.locator(".identity-header")).not.toHaveText(week ?? "");
   });
 }
+
+test("replaying from Crisis Start keeps the later autosave", async ({ page }) => {
+  const dismissDialogs = async (): Promise<void> => {
+    const dialog = page.getByRole("dialog").first();
+    for (let guard = 0; guard < 8 && (await dialog.isVisible()); guard += 1) {
+      await dialog
+        .getByRole("button", { name: /^(Decide later|Not now|Continue|Close)/ })
+        .first()
+        .click();
+    }
+  };
+  // Crisis Start is saved on nomination, so a replay declares again.
+  const declareAndLeave = async (): Promise<void> => {
+    await page.getByRole("button", { name: "Continue internal review" }).click();
+    await dismissDialogs();
+    await page.getByRole("button", { name: "Quit / new game" }).click();
+    await page.getByRole("button", { name: "Save & return to title" }).click();
+    await expect(savedLabs).toBeVisible();
+  };
+  const savedLabs = page.getByRole("region", { name: "Saved labs" });
+  const savedLab = (name: RegExp) =>
+    savedLabs.getByRole("listitem").filter({ hasText: name });
+
+  await page.goto("/?scenario=endgame");
+  await page.getByRole("button", { name: "Step one week" }).click();
+  // The title screen would launch the scenario again if it were still in the URL.
+  await page.evaluate(() => window.history.replaceState(null, "", "/"));
+  await dismissDialogs();
+  await page.getByRole("button", { name: "Deployment Crisis", exact: true }).click();
+  await page.getByRole("button", { name: "Nominate this exact artifact" }).click();
+  await page.getByRole("button", { name: "Nominate exact artifact" }).click();
+  await declareAndLeave();
+  const autosave = savedLab(/Autosave · /);
+  await expect(autosave).toHaveCount(1);
+  const laterSave = await autosave.innerText();
+
+  await savedLab(/Crisis Start · /)
+    .getByRole("button", { name: "Continue" })
+    .click();
+  await declareAndLeave();
+
+  await expect(savedLab(/Replay · /)).toHaveCount(1);
+  await expect(autosave).toHaveCount(1);
+  expect(await autosave.innerText()).toBe(laterSave);
+});
