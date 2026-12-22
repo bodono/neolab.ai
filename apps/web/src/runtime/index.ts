@@ -33,6 +33,7 @@ export {
   type RuntimeTransitionDiagnostic,
   type Unsubscribe,
 } from "./browser-game-runtime.ts";
+export { resumeSave } from "./resume-save.ts";
 export {
   IndexedDbSaveRepository,
   type IndexedDbSaveRepositoryOptions,
