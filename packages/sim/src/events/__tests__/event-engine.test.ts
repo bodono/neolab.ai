@@ -644,6 +644,52 @@ describe("era-scaled event cash", () => {
   });
 });
 
+describe("patching the anomaly cluster", () => {
+  /** The lab after the patch lands on the given result, and the lab before it. */
+  function patchedLab(outcomeId: "clean" | "cosmetic") {
+    const start = mutable(newState());
+    const lab = start.labs[start.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.finance.cash = 1_000 as typeof lab.finance.cash;
+    const tx = createTransaction(start);
+    const instanceId = instantiateEvent(
+      tx,
+      compiled,
+      contentId("base:event.safety.anomaly-cluster"),
+      { source: "mandatory", tokens: { MODEL_NAME: "Test Model" } },
+    );
+    const before = mutable(tx.commit({ description: "open" }).state);
+    const instance = before.eventInstances[instanceId];
+    const commitment = instance?.randomRoot.outcomes.find(
+      ({ optionId }) => optionId === "targeted-patch",
+    );
+    if (commitment === undefined) throw new Error("patch result was not committed");
+    commitment.outcomeId = outcomeId;
+    const resolution = createTransaction(before);
+    resolveEventOption(resolution, compiled, instanceId, "targeted-patch");
+    return { before, after: resolution.commit({ description: "patch" }).state };
+  }
+
+  const safety = (state: GameState) => state.labs[state.run.playerLabId]?.safety;
+  const cash = (state: GameState) => state.labs[state.run.playerLabId]?.finance.cash;
+
+  it("changes nothing but the bill and the memory when the patch is cosmetic", () => {
+    const { before, after } = patchedLab("cosmetic");
+    expect(cash(after)).toBeLessThan(cash(before) ?? 0);
+    expect(safety(after)).toEqual(safety(before));
+    expect(after.modifiers).toEqual(before.modifiers);
+    expect(JSON.stringify(after)).toContain("safety.anomaly.cosmetic");
+  });
+
+  it("improves evaluations and incident risk when the patch is real", () => {
+    const { before, after } = patchedLab("clean");
+    expect(safety(after)?.evalQuality).toBe((safety(before)?.evalQuality ?? 0) + 2);
+    expect(Object.keys(after.modifiers).length).toBe(
+      Object.keys(before.modifiers).length + 1,
+    );
+  });
+});
+
 describe("event option precommitment and resolution", () => {
   it("survives save/load, keeps hidden draws out of views, applies one outcome, and cannot pay twice", () => {
     const definition = eventDefinition("precommit", {

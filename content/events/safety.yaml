@@ -68,8 +68,9 @@ events:
               - id: cosmetic
                 minimumInclusive: 0.6
                 maximumExclusive: 1
-                effects:
-                  - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 3, durationWeeks: 26, tags: [anomaly-patch] }
+                # Nothing was fixed. displayedQuality is not a stand-in for
+                # "looks calmer": it makes evaluations more accurate.
+                effects: []
                 memories:
                   - key: safety.anomaly.cosmetic
                     subjects: [{ type: player-lab }]
