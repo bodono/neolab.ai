@@ -176,11 +176,11 @@ function reviewedSignalCopy(
   return signal.outcome === "benign-operational-cause"
     ? {
         label: "REVIEW COMPLETE · BENIGN OPERATIONAL CAUSE",
-        detail: `Observed week ${String(signal.triggeredAtTick)} · resolved week ${String(signal.resolvedAtTick)} · this resolves the signal, not the candidate's safety`,
+        detail: `Observed ${formatGameWeekInText(signal.triggeredAtTick)} · resolved ${formatGameWeekInText(signal.resolvedAtTick)} · this resolves the signal, not the candidate's safety`,
       }
     : {
         label: "REVIEW COMPLETE · SAFETY SIGNAL CONFIRMED",
-        detail: `${signal.incidentClass.replaceAll("-", " ")} · resolved week ${String(signal.resolvedAtTick)} · the immediate path is closed, but the finding remains part of the custody record`,
+        detail: `${signal.incidentClass.replaceAll("-", " ")} · resolved ${formatGameWeekInText(signal.resolvedAtTick)} · the immediate path is closed, but the finding remains part of the custody record`,
       };
 }
 
@@ -191,17 +191,17 @@ function candidateSignalCopy(
     case "active-incident":
       return {
         label: "ACTIVE CONTAINMENT INCIDENT",
-        detail: `${signal.incidentClass.replaceAll("-", " ")} · observed week ${String(signal.triggeredAtTick)}`,
+        detail: `${signal.incidentClass.replaceAll("-", " ")} · observed ${formatGameWeekInText(signal.triggeredAtTick)}`,
       };
     case "warning":
       return {
         label: "CONTAINMENT WARNING",
-        detail: `${signal.incidentClass.replaceAll("-", " ")} · observed week ${String(signal.triggeredAtTick)}`,
+        detail: `${signal.incidentClass.replaceAll("-", " ")} · observed ${formatGameWeekInText(signal.triggeredAtTick)}`,
       };
     case "benign-false-alarm":
       return {
         label: "SUSPICIOUS SIGNAL · BENIGN CAUSE INDICATED",
-        detail: `Observed week ${String(signal.triggeredAtTick)} · this resolves the signal, not the candidate's safety`,
+        detail: `Observed ${formatGameWeekInText(signal.triggeredAtTick)} · this resolves the signal, not the candidate's safety`,
       };
   }
 }
@@ -688,6 +688,11 @@ function EvaluationWorkspaceIntroduction({
       )}
     </section>
   );
+}
+
+/** A long game has dozens of archived models; the live one should be in view. */
+function newestFirst<T>(cards: readonly T[]): readonly T[] {
+  return [...cards].reverse();
 }
 
 function sentence(value: string): string {
@@ -1522,8 +1527,9 @@ export function AnomalyInvestigationDialog({
                 <p className="eyebrow">OPTION B // ACCEPT UNCERTAINTY</p>
                 <h3>Dismiss the warning</h3>
                 <p>
-                  Spend nothing and leave the warning unresolved. Dismissing separate
-                  cases repeatedly biases future internal evaluations.
+                  Spend nothing and leave the warning unresolved. Each case costs you
+                  once. Make a habit of it and your own evaluators start telling you what
+                  you would like to hear.
                 </p>
                 <dl>
                   <div>
@@ -1540,11 +1546,7 @@ export function AnomalyInvestigationDialog({
                   </div>
                   <div>
                     <dt>Safety Case</dt>
-                    <dd>Warning remains unresolved</dd>
-                  </div>
-                  <div>
-                    <dt>This underlying case</dt>
-                    <dd>Institutional penalty applied once</dd>
+                    <dd>Stays open</dd>
                   </div>
                 </dl>
                 {dismissValidation.ok ? null : (
@@ -1770,9 +1772,7 @@ function TrainingProjectMonitor({
       <header className="panel-heading">
         <div>
           <p className="eyebrow">
-            {hasTrainedModel
-              ? "NEXT GENERATION // SEPARATE MODEL PIPELINE"
-              : "FIRST GENERATION // MODEL PIPELINE"}
+            {hasTrainedModel ? "TRAINING // RUN BY RUN" : "TRAINING // FIRST MODEL"}
           </p>
           <h2 id="training-monitor-title">
             {projects.length === 0
@@ -1869,17 +1869,35 @@ function TrainingOutcomeReport({
         <div>
           <p className="eyebrow">PREVIOUS TRAINING OUTCOME</p>
           <h2 id="training-outcome-title">
-            {failed
-              ? "Run failed — no model was created"
-              : underperformed
-                ? `${latest.training.completedModelDisplayName ?? "Successor"} underperformed — ${latest.training.retainedModelDisplayName ?? "incumbent"} retained`
-                : `${latest.training.completedModelDisplayName ?? view.models.cards.at(-1)?.displayName ?? "Model"} is ready`}
+            {failed ? (
+              "Run failed — no model was created"
+            ) : underperformed ? (
+              <>
+                <span className="keep-together">
+                  {latest.training.completedModelDisplayName ?? "Successor"}
+                </span>{" "}
+                underperformed —{" "}
+                <span className="keep-together">
+                  {latest.training.retainedModelDisplayName ?? "incumbent"}
+                </span>{" "}
+                retained
+              </>
+            ) : (
+              <>
+                <span className="keep-together">
+                  {latest.training.completedModelDisplayName ??
+                    view.models.cards.at(-1)?.displayName ??
+                    "Model"}
+                </span>{" "}
+                is ready
+              </>
+            )}
           </h2>
         </div>
         <span>
           {latest.training.outcomeAtTick === undefined
             ? latest.status.toUpperCase()
-            : `Week ${String(latest.training.outcomeAtTick)} · ${latest.status.toUpperCase()}`}
+            : `${formatGameWeek(latest.training.outcomeAtTick)} · ${latest.status.toUpperCase()}`}
         </span>
       </header>
       <p>
@@ -2674,10 +2692,11 @@ function TrainingDialog({
                         W
                       </strong>
                       <span>
-                        You may train and evaluate now. Any qualifying model waits until
-                        week{" "}
-                        {view.models.candidateProgramme.declarationCooldown.untilTick} to
-                        be nominated.
+                        You may train and evaluate now. Any qualifying model waits until{" "}
+                        {formatGameWeekInText(
+                          view.models.candidateProgramme.declarationCooldown.untilTick,
+                        )}{" "}
+                        to be nominated.
                       </span>
                     </div>
                   )}
@@ -3564,7 +3583,7 @@ export function ModelsWorkspace({
               </small>
             </div>
             <div className="model-tabs" role="tablist" aria-label="Model portfolio">
-              {view.models.cards.map((model) => (
+              {newestFirst(view.models.cards).map((model) => (
                 <button
                   type="button"
                   role="tab"
@@ -3574,7 +3593,7 @@ export function ModelsWorkspace({
                 >
                   <strong>{model.displayName}</strong>
                   <small>
-                    Gen {model.generationIndex} · Tier {model.tier.level}{" "}
+                    Gen {model.generationIndex + 1} · Tier {model.tier.level}{" "}
                     {model.isCurrentModel
                       ? "· CURRENT"
                       : model.promotionStatus === "underperformed"
@@ -3601,7 +3620,7 @@ export function ModelsWorkspace({
                   }),
               })}
           selectedLabel={selected.displayName}
-          selectedMeta={`Generation ${String(selected.generationIndex)} · Tier ${String(
+          selectedMeta={`Generation ${String(selected.generationIndex + 1)} · Tier ${String(
             selected.tier.level,
           )} ${selected.tier.name} · ${
             selected.isCurrentModel
@@ -3818,7 +3837,10 @@ export function ModelsWorkspace({
             <header className="panel-heading">
               <div>
                 <p className="eyebrow">TRAINING PIPELINE // SELECTED PARENT</p>
-                <h2>Train a successor to {selected.displayName}</h2>
+                <h2>
+                  Train a successor to{" "}
+                  <span className="keep-together">{selected.displayName}</span>
+                </h2>
               </div>
               {firstModelRun === undefined ? null : (
                 <span className={`condition-chip ${firstModelRun.status}`}>
@@ -3869,8 +3891,8 @@ export function ModelsWorkspace({
               </span>
               <strong>{sentence(selected.tier.progressLabel)}</strong>
               <small>
-                Generation {selected.generationIndex} · trained week{" "}
-                {selected.trainedAtTick}
+                Generation {selected.generationIndex + 1} · trained{" "}
+                {formatGameWeekInText(selected.trainedAtTick)}
               </small>
             </div>
             <dl>
@@ -4577,6 +4599,11 @@ export function ModelsWorkspace({
                             </p>
                           ) : null}
                         </div>
+                        {selected.deployment.launchPromiseWarning === undefined ? null : (
+                          <p className="office-promise-warning">
+                            {selected.deployment.launchPromiseWarning}
+                          </p>
+                        )}
                         <button
                           className={
                             draftReleasePolicy === "weights-release"

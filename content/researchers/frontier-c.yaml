@@ -12,22 +12,21 @@ researchers:
     inspirationSummary: Poker-AI researcher behind Libratus and Pluribus, CICERO co-author, and foundational contributor to OpenAI's o1 reasoning research.
     epithet: The Poker-Faced Strategist
     role: Multi-agent self-play, strategic reasoning, and reasoning-model research
-    rosterCardSummary: A poker and Diplomacy strategist who brought search from bluffing tables to reasoning models—where thinking longer helps, provided the benchmark is not bluffing back.
+    rosterCardSummary: A poker and Diplomacy strategist who brought search from bluffing tables to reasoning models, where thinking longer helps, provided the benchmark is not bluffing back.
     biography: >-
       Noam Brown moved strategic search from poker tables to language models. During his Carnegie
-      Mellon doctorate with Tuomas Sandholm, Noam Brown co-created Libratus, which defeated leading
+      Mellon doctorate with Tuomas Sandholm, he co-created Libratus, which defeated leading
       heads-up no-limit Texas hold'em professionals, and Pluribus, which achieved superhuman
       performance in six-player no-limit hold'em. His doctorate helped establish
       imperfect-information games as a practical benchmark for combining abstraction, search,
-      self-play, and strategic uncertainty. His CV records the 2019 Marvin Minsky Medal and Pluribus
-      as a Science Breakthrough of the Year runner-up. At Meta AI, he co-authored CICERO, which
-      combined a planning engine with controllable dialogue and achieved human-level play in
+      self-play, and strategic uncertainty. His CV records the 2019 Marvin Minsky Medal and
+      Pluribus as a Science Breakthrough of the Year runner-up. At Meta AI, he co-authored CICERO,
+      which combined a planning engine with controllable dialogue and achieved human-level play in
       Diplomacy. He later joined OpenAI and is listed among the foundational contributors to o1's
       reasoning research, where performance improves with additional test-time compute. Noam's
       through-line is unusually consistent: when a problem contains hidden information,
-      negotiation, or many plausible moves, give the system a way to deliberate before it
-      commits—then inspect whether the extra thought found strategy or merely a more elaborate
-      bluff.
+      negotiation, or many plausible moves, give the system a way to deliberate before it commits,
+      then inspect whether the extra thought found strategy or merely a more elaborate bluff.
     availability: { wave: frontier, earliestYear: 2022, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.4, baseSigningCash: 3, auraCost: 5, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 3, dataRepresentation: 1, reinforcementAgency: 5, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 1, securityContainment: 0, training: 3, product: 1, management: 2, politics: 2 }
@@ -55,7 +54,7 @@ researchers:
       - Norm's test-time search budget let the model out-think a much larger model that only got one pass at the answer.
       - A poker-honed instinct for imperfect information caught a place where the model was bluffing itself, not the user.
       - The strategic negotiation agent held its stated plan under real pressure, all the way to the final turn.
-      - Norm's Marvin Minsky Medal sits in a drawer; the search algorithm it recognised is still running in production.
+      - Norm's agent folded a strong hand on purpose. Three hours later, everyone else understood why.
       - A reasoning benchmark improved, and Norm asked whether it was the search budget or the checkpoint, and waited for the honest answer.
       - The multi-agent self-play habit from the poker years quietly reappeared in this quarter's reasoning-model ablation.
     portrait:
@@ -80,17 +79,17 @@ researchers:
     rosterCardSummary: A competitive-programming champion turned GPT-4 and OpenAI Five lead, apparently having mistaken frontier-model leadership for the next contest round.
     biography: >-
       Jakub Pachocki brought competitive-programming discipline into frontier-model engineering.
-      Before his doctorate at Carnegie Mellon, Jakub Pachocki won Google Code Jam and earned gold at
-      the ACM-ICPC World Finals. His Carnegie Mellon research covered optimisation theory, including
+      Before his doctorate at Carnegie Mellon, he won Google Code Jam and earned gold at the
+      ACM-ICPC World Finals. His Carnegie Mellon research covered optimisation theory, including
       algorithms for graph linear systems and the geometric median. He joined OpenAI in 2017 after
       completing his PhD, worked on large-scale reinforcement learning and deep-learning
-      optimisation, and became Director of Research. OpenAI credits him with spearheading GPT-4 and
-      OpenAI Five; the GPT-4 credits name him overall and optimisation lead for pretraining. The
-      company also credits him with helping refocus its research toward scaling deep-learning
-      systems. In 2024 he became OpenAI's Chief Scientist. Jakub's favourite-looking problem is the
-      one with rules, a scoreboard, and a system large enough that one missing invariant can waste a
-      fortune. The competition habit remains useful: specify the task, test the solution, and do
-      not confuse typing quickly with solving it under pressure, at scale, without drama.
+      optimisation, and became Director of Research. OpenAI credits him with spearheading GPT-4
+      and OpenAI Five; the GPT-4 credits name him overall and optimisation lead for pretraining.
+      The company also credits him with helping refocus its research toward scaling deep-learning
+      systems. In 2024 he became OpenAI's Chief Scientist. Seen from a certain angle, frontier
+      training is one more contest problem: there are rules, there is a scoreboard, and one
+      missing invariant can waste a fortune. The competition habit remains useful: specify the
+      task, test the solution, and do not confuse typing quickly with solving it.
     availability: { wave: frontier, earliestYear: 2022, poolWeight: 0.35 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 2, reinforcementAgency: 3, multimodality: 1, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 1, interpretabilityEvals: 1, securityContainment: 1, training: 4, product: 2, management: 5, politics: 3 }
@@ -121,7 +120,7 @@ researchers:
       - The reasoning-model series improved again, and Jakub credited the iterative evaluation log, not a single breakthrough.
       - Jakub rose from doctoral graduate to chief scientist in under a decade, and still reviews evaluation logs personally.
       - A gold-medal-honed patience showed up in how calmly Jakub handled a training run that needed one more careful iteration.
-      - The Dota-playing system he once spearheaded still gets cited as the reason this quarter's multi-agent training run went smoothly.
+      - The old Dota system had a hyperparameter called "team spirit." HR has asked Jakub what it was set to.
     portrait:
       assetId: portrait.researcher.jakub-pachowski
       brief: Composed 8-bit editorial portrait; a research leader in a plain dark t-shirt with a calm, exacting expression, beside a competitive-programming scoreboard resolving into a frontier training dashboard; disciplined and rapidly ascendant, not photoreal.
@@ -138,24 +137,25 @@ researchers:
     version: 1
     displayName: Timo Brooks
     inspirationName: Tim Brooks
-    inspirationSummary: InstructPix2Pix inventor and Sora co-creator who moved instruction-following diffusion from editable images to minute-long video world simulation.
+    inspirationSummary: Co-creator of InstructPix2Pix and Sora who moved instruction-following diffusion from editable images to minute-long video world simulation.
     epithet: The One-Minute World Builder
     role: Video generation and world-simulation research leadership
     rosterCardSummary: A Berkeley-trained researcher who taught images to obey editing instructions, then gave a video model one uninterrupted minute to keep the laws of physics straight.
     biography: >-
       Tim Brooks works on generative models that must obey an instruction for longer than a single
-      impressive frame. At Berkeley AI Research, advised by Alyosha Efros, Tim Brooks invented
-      InstructPix2Pix: a diffusion model trained on examples generated with GPT-3 and Stable
-      Diffusion to edit images from written instructions. He previously contributed to Pixel camera
-      machine learning at Google and video generation at NVIDIA. After his PhD he joined OpenAI and
-      co-created Sora; its technical report listed Brooks and Bill Peebles first among co-authors.
-      Sora generated high-definition clips up to a minute long and framed video generation as a
-      route toward simulating the physical world. Sora's training representation compressed video
-      into latent patches, letting one transformer learn across differing durations, resolutions,
-      and aspect ratios. He later worked on world models and multimodal generation for Gemini at
-      Google DeepMind and now develops multimodal generative models at Meta Superintelligence Labs.
-      Tim's quality bar is gently inconvenient: the object should still exist, face the same way,
-      and remember the lighting several seconds after the demo clip's prettiest frame.
+      impressive frame. At Berkeley AI Research, advised by Alyosha Efros, he created
+      InstructPix2Pix with Aleksander Holynski: a diffusion model trained on examples generated
+      with GPT-3 and Stable Diffusion to edit images from written instructions. He previously
+      contributed to Pixel camera machine learning at Google and video generation at NVIDIA. After
+      his PhD he joined OpenAI and co-created Sora; its technical report listed Brooks and Bill
+      Peebles first among co-authors. Sora generated high-definition clips up to a minute long and
+      framed video generation as a route toward simulating the physical world. Sora's training
+      representation compressed video into latent patches, letting one transformer learn across
+      differing durations, resolutions, and aspect ratios. He later worked on world models and
+      multimodal generation for Gemini at Google DeepMind, then moved to Meta Superintelligence
+      Labs to develop multimodal generative models. Tim's quality bar is gently inconvenient: the
+      object should still exist, face the same way, and remember the lighting several seconds
+      after the demo clip's prettiest frame.
     availability: { wave: frontier, earliestYear: 2023, poolWeight: 0.40 }
     contract: { band: competitive, baseSalaryPerCycle: 0.45, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 5, reasoningTools: 2, roboticsEmbodiment: 1, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 0, securityContainment: 0, training: 3, product: 3, management: 3, politics: 1 }
@@ -184,8 +184,8 @@ researchers:
       - Timo's temporal-consistency check caught an object that quietly teleported three frames into a generated clip.
       - The instruction-following editing model followed a plainly worded correction that a text-to-image model would have ignored.
       - A generated video clip held a consistent light source for the full minute, which the team still treats as an achievement.
-      - Timo's "world simulator" framing keeps showing up in how the team talks about the next physical-consistency benchmark.
-      - A camera-quality trick from his search-company days quietly improved this quarter's video-generation sharpness.
+      - The generated coffee cup stayed the same cup for a full minute. The team has asked to meet it.
+      - A trick from his Pixel camera days quietly improved this quarter's video-generation sharpness.
       - The video model's causal consistency held under an adversarial prompt specifically designed to break continuity.
     portrait:
       assetId: portrait.researcher.timo-brooks
@@ -208,18 +208,18 @@ researchers:
     rosterCardSummary: The researcher who removed diffusion models' customary U-Net, replaced it with a plain transformer, and watched the scaling curve improve rather than file a complaint.
     biography: >-
       Bill Peebles tested a piece of diffusion-model orthodoxy by removing it. With Saining Xie,
-      Bill Peebles introduced the Diffusion Transformer, or DiT, replacing the usual U-Net backbone
-      with a transformer operating on latent image patches. Peebles studied at MIT with Antonio
-      Torralba and completed his Berkeley AI Research doctorate with Alyosha Efros. His DiT
-      experiments found that larger models, measured by forward-pass compute, consistently improved
-      image quality and that the largest set a new ImageNet benchmark. At OpenAI, he co-led the
-      original Sora research with Tim Brooks. Sora treated videos as sequences of spacetime patches
-      and used a diffusion-transformer architecture to generate clips with complex scenes, camera
-      motion, and persistence over time. Peebles now heads Sora's video-generation and
-      world-simulation effort. Bill Peebles's method is admirably direct: before adding a specialised
-      component, remove it, measure what breaks, and remain professionally unsurprised when the
-      scaling plot prefers the simpler architecture. He also interned at FAIR, Adobe Research, and
-      NVIDIA before joining OpenAI.
+      he introduced the Diffusion Transformer, or DiT, replacing the usual U-Net backbone with a
+      transformer operating on latent image patches. Peebles studied at MIT with Antonio Torralba
+      and completed his Berkeley AI Research doctorate with Alyosha Efros, with internships at
+      FAIR, Adobe Research, and NVIDIA along the way. His DiT experiments found that larger
+      models, measured by forward-pass compute, consistently improved image quality and that the
+      largest set a new ImageNet benchmark. At OpenAI, he co-led the original Sora research with
+      Tim Brooks. Sora treated videos as sequences of spacetime patches and used a
+      diffusion-transformer architecture to generate clips with complex scenes, camera motion, and
+      persistence over time. He went on to head Sora's video-generation and world-simulation
+      effort. His method is admirably direct: before adding a specialised component, remove it,
+      measure what breaks, and remain professionally unsurprised when the scaling plot prefers the
+      simpler architecture.
     availability: { wave: frontier, earliestYear: 2023, poolWeight: 0.40 }
     contract: { band: competitive, baseSalaryPerCycle: 0.59, baseSigningCash: 5, auraCost: 8, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 5, reasoningTools: 0, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 4, interpretabilityEvals: 0, securityContainment: 0, training: 3, product: 2, management: 3, politics: 1 }
@@ -269,21 +269,21 @@ researchers:
     inspirationSummary: Transformer co-author, Oxford DPhil, and Cohere co-founder and CEO who carried a NIPS deadline sprint into enterprise language-model building.
     epithet: The Enterprise Transformer
     role: Transformer architectures and enterprise AI laboratory leadership
-    rosterCardSummary: A transformer co-author who slept in the office for the NIPS deadline, then co-founded Cohere while completing an Oxford doctorate—apparently deadlines scale too.
+    rosterCardSummary: A transformer co-author who slept in the office for the NIPS deadline, then co-founded Cohere while completing an Oxford doctorate. Apparently deadlines scale too.
     biography: >-
       Aidan Gomez helped write the transformer paper before most people had decided it needed a
-      name. At 20, while interning at Google Brain, Aidan Gomez joined the eight-author team behind
+      name. At 20, while interning at Google Brain, he joined the eight-author team behind
       "Attention Is All You Need." TIME reports that they slept in the office while racing to meet
       the NIPS 2017 deadline; the paper introduced the transformer architecture for sequence
       modelling. He studied at the University of Toronto, then completed a doctorate at Oxford
       under Yarin Gal and Yee Whye Teh. In 2019, during that doctorate, he co-founded Cohere and
-      became its CEO. His Oxford profile also records earlier Google Brain work with Geoffrey Hinton
-      and Łukasz Kaiser, and the founding of FOR.ai to connect academic and industrial researchers.
-      Cohere builds enterprise AI models and products, while Cohere Labs runs an open-science
-      research community. He chose enterprise deployment to close the gap between models explored
-      in theory and AI systems used in customers' daily work. Aidan's career has retained the energy
-      of that deadline night, except the submission system now has customers, security reviews, and
-      a board.
+      became its CEO. His Oxford profile also records earlier Google Brain work with Geoffrey
+      Hinton and Łukasz Kaiser, and the founding of FOR.ai to connect academic and industrial
+      researchers. Cohere builds enterprise AI models and products, while Cohere Labs runs an
+      open-science research community. He chose enterprise deployment to close the gap between
+      models explored in theory and AI systems used in customers' daily work. Aidan's career has
+      retained the energy of that deadline night, except the submission system now has customers,
+      security reviews, and a board.
     availability: { wave: frontier, earliestYear: 2020, poolWeight: 0.40 }
     contract: { band: competitive, baseSalaryPerCycle: 0.59, baseSigningCash: 5, auraCost: 8, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 1, reasoningTools: 3, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 1, interpretabilityEvals: 1, securityContainment: 3, training: 3, product: 4, management: 5, politics: 4 }
@@ -301,12 +301,12 @@ researchers:
       id: ability.transformer-co-author-credibility
       label: Transformer Co-Author Credibility
       effects:
-        - { target: action.tag.coalition.auraCost, operation: multiply, value: 0.90, stackingGroup: cash-discount }
+        - { target: aura.openPaperModelOrDatasetGain, operation: multiply, value: 1.10 }
     paperHooks:
       ids: [paper.transformer, paper.retrieval-augmented-generation]
     eventReactions:
       - { triggerTag: enterprise-data-breach, line: "An enterprise trusted us with their data specifically because we built for exactly this scenario. Treat the review as the actual product." }
-      - { triggerTag: talent-poaching, line: "I paused a doctorate to found this company. Losing a researcher to a rival lab does not reopen that particular door." }
+      - { triggerTag: talent-poaching, line: "I founded a company in the middle of a doctorate, so I understand leaving mid-sentence. Wish them well and keep hiring." }
       - { triggerTag: architecture-fad, line: "The transformer's generality was the easy part. Making it trustworthy with someone else's confidential data is the actual company." }
     feedLines:
       - Aidan's data-security review caught a leakage path before an enterprise customer's confidential data ever touched it.
@@ -335,21 +335,20 @@ researchers:
     inspirationSummary: Google DeepMind vice president and Google Cloud chief scientist who founded AI for Science and leads work spanning proteins, materials, mathematics, software, and cybersecurity.
     epithet: The Lab-Within-the-Lab Builder
     role: AI for scientific discovery and research leadership
-    rosterCardSummary: A research vice president who answered “perhaps we should do more AI for science” by building a lab within the lab—with proteins, materials, proofs, and a roadmap.
+    rosterCardSummary: A research vice president who answered "perhaps we should do more AI for science" by building a lab within the lab, complete with proteins, materials, proofs, and a roadmap.
     biography: >-
-      Pushmeet Kohli builds research organisations around AI for science. Pushmeet Kohli spent a
-      decade at Microsoft Research, becoming Director of Research for the Cognition group, before
-      joining Google DeepMind. He founded and leads its AI for Science and Strategic Initiatives
-      unit and is now a Google DeepMind Vice President of Research and Chief Scientist of Google
-      Cloud. The unit works across biology, materials, fusion, mathematics, software, and
-      cybersecurity; its portfolio includes AlphaFold, AlphaGenome, AlphaProof, AlphaProteo,
-      SynthID, AlphaCode, AlphaEvolve, and AI Co-Scientist. AlphaFold's success also led to the
-      creation of Isomorphic Labs. The 2024 Nobel Prize in Chemistry recognised Demis Hassabis and
-      John Jumper's AlphaFold work in protein-structure prediction; its paper accumulated more than
-      40,000 citations. Kohli himself received the Sullivan Doctoral Thesis Award and was named to TIME's
-      2023 list of the 100 most influential people in AI. Earlier, Kohli led
-      work on robust and verified AI, adversarial testing, robust learning, and formal verification.
-      The lab-within-the-lab epithet is less metaphor than org chart: when a scientific field looks
+      Pushmeet Kohli builds research organisations around AI for science. He spent a decade at
+      Microsoft Research, becoming Director of Research for the Cognition group, before joining
+      Google DeepMind, where he led work on robust and verified AI, adversarial testing, and
+      formal verification. He founded and leads its AI for Science and Strategic Initiatives unit
+      and is also Chief Scientist of Google Cloud. The unit's portfolio reads like a film
+      franchise in which every sequel tackles a different science: AlphaFold, AlphaGenome,
+      AlphaProof, AlphaProteo, AlphaCode, and AlphaEvolve, alongside SynthID and AI Co-Scientist,
+      reaching across biology, materials, fusion, mathematics, software, and cybersecurity.
+      AlphaFold earned Demis Hassabis and John Jumper a share of the 2024 Nobel Prize in Chemistry
+      and led to the creation of Isomorphic Labs. Kohli received the Sullivan Doctoral Thesis
+      Award and was named to TIME's 2023 list of the 100 most influential people in AI. The
+      lab-within-the-lab epithet is less metaphor than org chart: when a scientific field looks
       ready for AI, Pushmeet's answer is a dedicated team, a roadmap, and enough institutional
       weight that it cannot become somebody's Friday-afternoon side project.
     availability: { wave: frontier, earliestYear: 2020, poolWeight: 0.40 }
@@ -377,11 +376,11 @@ researchers:
       - { triggerTag: institutional-partnership, line: "The spin-out exists because the science was ready for its own company, not because the parent lab needed a press release." }
     feedLines:
       - Pushmeet's dedicated science team turned a promising early result into a genuine, reproducible step change.
-      - A protein-structure prediction from his unit's earlier work quietly still underpins this quarter's drug-discovery pipeline.
+      - Pushmeet asked how the new model might fail before asking how it might succeed. Old verification habits travel well.
       - The AI for Science unit added another scientific domain to its portfolio, and the recruiting pitch for it wrote itself.
       - Pushmeet reviewed a scientific-AI proposal and asked, first, whether it had a dedicated team behind it or was a side project.
       - A mathematical proof-discovery system from the unit found a result human mathematicians had been circling for years.
-      - The cloud-computing chief-scientist title barely registers with Pushmeet next to a well-run scientific discovery team.
+      - Somebody proposed a Friday-afternoon side project. By Monday, Pushmeet had given it a team, a roadmap and a door with a sign.
     portrait:
       assetId: portrait.researcher.pushmeet-kohly
       brief: Authoritative 8-bit editorial portrait; a research leader wearing a red turban and a dark blazer, with no beard and a warm, visionary expression, beside a protein, molecule, and proof orbiting one research hub; expansive and orchestrating, not photoreal.

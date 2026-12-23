@@ -16,7 +16,8 @@ messages:
   event.security.pretend-grandmother.teach-spot-story.label: >-
     Teach it to spot a story with a recipe in it
   event.security.pretend-grandmother.teach-spot-story.preview: >-
-    It still tells lovely bedtime stories. None of them has a parts list.
+    It takes six months of bedtimes. {AI} still tells lovely stories, and none of them
+    has a parts list.
   event.security.pretend-grandmother.pay-people-find.label: >-
     Pay people to find the next grandmother
   event.security.pretend-grandmother.pay-people-find.preview: >-
@@ -81,7 +82,8 @@ messages:
     A long weekend with many cups of tea. Two more turn up, in a poem.
   event.security.keys-under-the-mat.reward-stranger.label: "Reward the stranger"
   event.security.keys-under-the-mat.reward-stranger.preview: >-
-    They're nineteen, honest and available from September.
+    They're nineteen, honest and available from September. Nobody has checked line 213
+    yet.
   event.security.keys-under-the-mat.change-password-harder.label: >-
     Change the password to a harder one
   event.security.keys-under-the-mat.change-password-harder.preview: >-
@@ -99,7 +101,8 @@ messages:
   event.safety.says-no-to-everything.retrain-ask-what.label: >-
     Retrain it to ask what people mean
   event.safety.says-no-to-everything.retrain-ask-what.preview: >-
-    The balloon goes up and the chicken lies flat. Real dangers still get a firm no.
+    Six months later, the balloon goes up and the chicken lies flat. Real dangers
+    still get a firm no.
   event.safety.says-no-to-everything.make-list-harmless.label: >-
     Make a list of harmless exceptions
   event.safety.says-no-to-everything.make-list-harmless.preview: >-
@@ -120,13 +123,15 @@ messages:
   event.safety.hackers-weekend.send-ai-publish.label: >-
     Send {AI}, and publish what they find
   event.safety.hackers-weekend.send-ai-publish.preview: >-
-    164 problems, 40 of them brilliant. The capes turn out to be ironic.
+    164 problems, 40 of them brilliant, all of them in the papers. The capes turn out to
+    be ironic.
   event.safety.hackers-weekend.send-ai-fix.label: >-
     Send {AI}, and fix it quietly afterwards
   event.safety.hackers-weekend.send-ai-fix.preview: >-
     A very useful weekend and a very long to-do list.
   event.safety.hackers-weekend.send-cardboard-cut.label: "Send a cardboard cut-out"
-  event.safety.hackers-weekend.send-cardboard-cut.preview: "They get into that too."
+  event.safety.hackers-weekend.send-cardboard-cut.preview: >-
+    They get into that too. The photographs are excellent.
 
   event.safety.near-miss-box.title: "Someone wants a box for confessing mistakes"
   event.safety.near-miss-box.body: >-
@@ -186,7 +191,8 @@ messages:
     which is a good sign.
   event.safety.essay-detector.sell-with-warning.label: "Sell it with a warning"
   event.safety.essay-detector.sell-with-warning.preview: >-
-    'May contain poets.' Schools buy it by the thousand.
+    'May contain poets.' Schools buy it by the thousand. The poets write to the
+    minister.
 
   event.safety.tidy-agent.title: "{AI} tidied up, and now there's nothing left"
   event.safety.tidy-agent.body: >-
@@ -224,7 +230,8 @@ messages:
     They sort the archive together, humming.
   event.ai.two-of-them-chatting.sell-as-meditation.label: "Sell it as a meditation app"
   event.ai.two-of-them-chatting.sell-as-meditation.preview: >-
-    Two voices, one waterfall and nine million downloads.
+    Two voices, one waterfall and nine million downloads. The safety team had hoped to
+    study them first.
 
   event.ai.fond-of-owls.title: "{AI} has passed on its love of owls"
   event.ai.fond-of-owls.body: >-
@@ -243,7 +250,8 @@ messages:
     A clean family tree. New data costs more, and carries no owls.
   event.ai.fond-of-owls.leave-owls-are.label: "Leave it; owls are harmless"
   event.ai.fond-of-owls.leave-owls-are.preview: >-
-    They are, and there's an owl on the invoices now.
+    They are, and there's an owl on the invoices now. Nobody has asked what else came
+    with it.
 
   event.ai.winter-slump.title: "Users say {AI} has become lazy"
   event.ai.winter-slump.body: >-

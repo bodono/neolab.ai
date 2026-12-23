@@ -12,20 +12,20 @@ researchers:
     inspirationSummary: AlexNet and sequence-to-sequence co-author, OpenAI co-founder and former chief scientist, and co-founder and chief executive of Safe Superintelligence Inc.
     epithet: The Scaling Oracle
     role: Sequence models and frontier training
-    rosterCardSummary: An AlexNet and sequence-to-sequence co-author whose scaling instinct raises fleet-wide throughput and keeps frontier runs technically on track.
+    rosterCardSummary: An AlexNet and sequence-to-sequence co-author who looks at a scaling curve the way other people look at the sea.
     biography: >-
-      Ilya Sutskever looks at a scaling curve and asks whether it is large enough to teach the
-      lab something new. Ilya Sutskever studied mathematics and completed a computer-science
-      doctorate with Geoffrey Hinton at the University of Toronto. With Alex Krizhevsky and Hinton,
-      he co-authored the 2012 AlexNet work that transformed
-      ImageNet computer vision. At Google Brain, he co-authored sequence-to-sequence learning with
-      Oriol Vinyals and Quoc Le, demonstrating neural translation with an encoder-decoder
-      architecture. In 2015 he co-founded OpenAI, where he served as research director and later
-      chief scientist as large generative models moved into public use. In 2024 he co-founded Safe
-      Superintelligence Inc., whose stated sole focus is building safe superintelligence, and he has
-      led it as chief executive since 2025. That record keeps two questions unusually close: what
-      new capability appears at greater scale, and what evidence would justify calling the resulting
-      system controlled rather than merely capable.
+      Ilya Sutskever looks at a scaling curve and asks whether it is large enough to teach the lab
+      something new. He studied mathematics and completed a computer-science doctorate with
+      Geoffrey Hinton at the University of Toronto. With Alex Krizhevsky and Hinton, he
+      co-authored the 2012 AlexNet work that transformed ImageNet computer vision. At Google
+      Brain, he co-authored sequence-to-sequence learning with Oriol Vinyals and Quoc Le,
+      demonstrating neural translation with an encoder-decoder architecture. In 2015 he co-founded
+      OpenAI, where he served as research director and later chief scientist as large generative
+      models moved into public use. In 2024 he co-founded Safe Superintelligence Inc., whose
+      stated sole focus is building safe superintelligence, and he has led it as chief executive
+      since 2025. That record keeps two questions unusually close: what new capability appears at
+      greater scale, and what evidence would justify calling the resulting system controlled
+      rather than merely capable.
     availability:
       wave: deep-learning
       earliestYear: 2013
@@ -77,21 +77,21 @@ researchers:
     version: 1
     displayName: Ash Vashwani
     inspirationName: Ashish Vaswani
-    inspirationSummary: First-listed author of the transformer paper and Essential AI co-founder and CEO, with research spanning attention, scaling, and sequence modelling.
+    inspirationSummary: First-listed author of the transformer paper and co-founder of Essential AI, with research spanning attention, scaling, and sequence modelling.
     epithet: The Attention Cartographer
     role: Architectures, language, and sequence modelling
-    rosterCardSummary: A transformer co-architect whose protected focus improves architecture research while attention's parallelism raises fleet-wide throughput.
+    rosterCardSummary: A transformer co-architect who noticed that recurrence made every token wait in a queue, and helped get rid of the queue.
     biography: >-
-      Ashish Vaswani helped replace the sequence modeller's relay race with a room where every token
-      can look at every other token. Ashish Vaswani is the first-listed of eight equal-contribution
-      authors of “Attention Is All You Need” at Google Brain, where he and Illia Polosukhin designed
-      and implemented the first transformer models. It introduced the transformer, an
-      encoder-decoder architecture based on attention rather than recurrence or convolution, and
-      reported stronger translation results with more parallelisable training. The paper
-      demonstrated strong translation results after twelve hours of training. He later co-founded
-      Adept with Niki Parmar and David Luan to build models that act through software, then
-      co-founded Essential AI with Parmar. Essential identifies Vaswani as its CEO and describes its
-      work as open models, tooling, reproducible pipelines, and evaluation frameworks for frontier
+      Ashish Vaswani helped replace the sequence modeller's relay race with a room where every
+      token can look at every other token. He is the first-listed of eight equal-contribution
+      authors of "Attention Is All You Need" at Google Brain, where he and Illia Polosukhin
+      designed and implemented the first transformer models. The paper introduced the transformer,
+      an encoder-decoder architecture based on attention rather than recurrence or convolution,
+      and reported stronger translation results with more parallelisable training. The base model
+      took twelve hours to train on eight GPUs, a sentence that now reads like a typographical
+      error. He later co-founded Adept with Niki Parmar and David Luan to build models that act
+      through software, then co-founded Essential AI with Parmar. As its chief executive he led
+      work on open models, tooling, reproducible pipelines, and evaluation frameworks for frontier
       research. Across those projects, Vaswani's architectural instinct is consistent: remove the
       inherited bottleneck, test whether the simpler system actually works, and give every token
       enough attention to discover which head has quietly become a committee.
@@ -149,20 +149,19 @@ researchers:
     inspirationSummary: GAN inventor and Deep Learning textbook co-author whose work helped establish adversarial-example research and machine-learning security.
     epithet: The Adversary's Adversary
     role: Generative modelling and adversarial robustness
-    rosterCardSummary: The GAN inventor pairs generative research with adversarial testing, helping the lab find dangerous model weaknesses before outside attackers find them.
+    rosterCardSummary: The GAN inventor, who got realistic images by making two networks argue, then went looking for other arguments a network could lose.
     biography: >-
       Ian Goodfellow turns disagreement between models into an experimental apparatus. During his
-      doctorate at Université de Montréal with Yoshua Bengio and Aaron Courville, Ian Goodfellow
-      led the work introducing generative adversarial networks: a generator learns against a
-      discriminator in a two-player minimax game. He also co-authored work showing why small,
-      deliberately chosen perturbations can make neural networks confidently misclassify inputs,
-      and his own biography records early defences and research on neural-network security and
-      privacy. Earlier work connected Stanford research with Andrew Ng and Gary Bradski to Willow
-      Garage. With Bengio and Courville, he wrote the textbook “Deep Learning.” Across those
-      contributions, one practical habit recurs: every exciting generator deserves an equally
-      motivated opponent. Ian Goodfellow's version of congratulations is a red team with a
-      reproducible test case, preferably delivered before launch and before anyone has printed the
-      benchmark result on a banner.
+      doctorate at Université de Montréal with Yoshua Bengio and Aaron Courville, he led the work
+      introducing generative adversarial networks: a generator learns against a discriminator in a
+      two-player minimax game. He also co-authored work showing why small, deliberately chosen
+      perturbations can make neural networks confidently misclassify inputs, and his own biography
+      records early defences and research on neural-network security and privacy. Earlier work
+      connected Stanford research with Andrew Ng and Gary Bradski to Willow Garage. With Bengio
+      and Courville, he wrote the textbook "Deep Learning." Across those contributions, one
+      practical habit recurs: every exciting generator deserves an equally motivated opponent.
+      Ian's version of congratulations is a red team with a reproducible test case, preferably
+      delivered before launch and before anyone has printed the benchmark result on a banner.
     availability:
       wave: deep-learning
       earliestYear: 2014
@@ -197,7 +196,7 @@ researchers:
       - An adversarial input changed one pixel and six roadmap priorities.
       - The generator-versus-discriminator office pool is statistically indistinguishable from research morale.
       - Ian reduced incident risk by finding the embarrassing failure before a customer did.
-      - Synthetic media quality rose. The provenance watermark meeting has been upgraded from “later” to “today.”
+      - Synthetic media quality rose. The provenance watermark meeting has been upgraded from "later" to "today."
     portrait:
       assetId: portrait.researcher.ian-goodfriend
       brief: Alert 8-bit editorial portrait; a researcher in glasses and a casual jacket, between mirrored pink and blue generator/discriminator panels; clever and adversarial, not photoreal.
@@ -216,19 +215,19 @@ researchers:
     inspirationSummary: Variational autoencoder and Adam co-creator, OpenAI founding-team member, and researcher in scalable generative modelling.
     epithet: The Optimiser's Optimiser
     role: Optimisation and probabilistic generative models
-    rosterCardSummary: The co-creator of VAEs and Adam inspires a practical optimisation specialist who makes frontier experiments cheaper and easier to reproduce.
+    rosterCardSummary: The co-creator of VAEs and Adam, whose optimiser has probably trained more networks than anyone has had time to count.
     biography: >-
-      Diederik P. Kingma makes difficult mathematics unusually easy to put in a training loop.
-      Diederik P. Kingma co-authored “Auto-Encoding Variational Bayes,” introducing a practical
-      estimator for learning latent-variable models and helping establish the variational
-      autoencoder. With Jimmy Ba, he then introduced Adam, an optimiser that adapts parameter
-      updates using estimates of the first and second moments of the gradients. His personal
-      biography also records work on Glow and variational diffusion models, a University of
-      Amsterdam doctorate with Max Welling, membership of OpenAI's founding team, and later
-      generative-model research at Google Brain, DeepMind, and Anthropic. VAE and Adam each later
-      received an ICLR Test-of-Time award. Across that work, Kingma repeatedly finds the
-      calculation slowing everyone down, replaces it with a clean estimator, and makes the default
-      setting good enough that the ablation meeting can begin before lunch.
+      Diederik P. Kingma makes difficult mathematics unusually easy to put in a training loop. He
+      co-authored "Auto-Encoding Variational Bayes," introducing a practical estimator for
+      learning latent-variable models and helping establish the variational autoencoder. With
+      Jimmy Ba, he then introduced Adam, an optimiser that adapts parameter updates using
+      estimates of the first and second moments of the gradients. His personal biography also
+      records work on Glow and variational diffusion models, a University of Amsterdam doctorate
+      with Max Welling, membership of OpenAI's founding team, and later generative-model research
+      at Google Brain, DeepMind, and Anthropic. VAE and Adam each later received an ICLR
+      Test-of-Time award. Across that work, Kingma repeatedly finds the calculation slowing
+      everyone down, replaces it with a clean estimator, and makes the default setting good enough
+      that the ablation meeting can begin before lunch.
     availability:
       wave: deep-learning
       earliestYear: 2014
@@ -258,7 +257,7 @@ researchers:
       - { triggerTag: ablation-budget, line: "A cheap ablation is not a small experiment. It is a large argument with fewer invoices." }
       - { triggerTag: beautiful-loss-curve, line: "Beautiful is useful. Replicated, calibrated and correctly evaluated would be even more beautiful." }
     feedLines:
-      - Diederik adjusted two moving averages and stabilised an experiment previously described as “temperamental.”
+      - Diederik adjusted two moving averages and stabilised an experiment previously described as "temperamental."
       - Prototype ablations now cost a shade less compute and generate no excuses at all.
       - The optimiser required little tuning, creating a temporary surplus of tuning opinions.
       - A latent variable has become both interpretable and useful; a small celebration is being amortised across the team.
@@ -283,20 +282,20 @@ researchers:
     inspirationSummary: OpenAI founding member, former Tesla AI director, Eureka Labs founder, CS231n co-creator, and widely followed neural-network educator.
     epithet: The From-Scratch Explainer
     role: Vision-language engineering, products, and education
-    rosterCardSummary: A neural-network educator and builder whose working demos strengthen model launches and whose from-scratch explanations help research travel further.
+    rosterCardSummary: A neural-network teacher and builder who does not quite believe a diagram until it runs, preferably in a few hundred lines of readable Python.
     biography: >-
-      Andrej Karpathy would like the whiteboard explanation to compile. Andrej Karpathy completed a
-      Stanford doctorate with Fei-Fei Li on neural networks spanning vision and language, and
-      designed and taught CS231n, Stanford's first deep-learning course. He was a founding member
-      of OpenAI, then served as Tesla's Director of AI, leading the computer-vision team responsible
-      for neural-network training and deployment in Autopilot. He later returned to OpenAI to build
-      a team working on mid-training and synthetic data. In 2024 he founded Eureka Labs, an
-      AI-native education company. Alongside that career, his personal site
-      publishes lectures, code, and from-scratch projects including micrograd, char-rnn, and
-      ConvNetJS. His doctoral publications included image captioning and dense descriptions of
-      regions within images and grounded visual-semantic embedding work. Karpathy's educational
-      rhythm is consistent: turn the diagram into a small program, turn the program into a visible
-      result, and keep explaining until the demo works without a stagehand quietly restarting it.
+      Andrej Karpathy would like the whiteboard explanation to compile. He completed a Stanford
+      doctorate with Fei-Fei Li on neural networks spanning vision and language, and designed and
+      taught CS231n, Stanford's first deep-learning course. He was a founding member of OpenAI,
+      then served as Tesla's Director of AI, leading the computer-vision team responsible for
+      neural-network training and deployment in Autopilot. He later returned to OpenAI to build a
+      team working on mid-training and synthetic data. In 2024 he founded Eureka Labs, an
+      AI-native education company. Alongside that career, his personal site publishes lectures,
+      code, and from-scratch projects including micrograd, char-rnn, and ConvNetJS. His doctoral
+      publications included image captioning and dense descriptions of regions within images and
+      grounded visual-semantic embedding work. Karpathy's educational rhythm is consistent: turn
+      the diagram into a small program, turn the program into a visible result, and keep
+      explaining until the demo works without a stagehand quietly restarting it.
     availability:
       wave: deep-learning
       earliestYear: 2015
@@ -349,19 +348,18 @@ researchers:
     inspirationSummary: ResNet lead author and contributor to Faster R-CNN, Mask R-CNN, MoCo, and masked autoencoders; MIT professor and Google DeepMind scientist.
     epithet: The Residual Engineer
     role: Computer vision and robust architecture design
-    rosterCardSummary: ResNet's lead author inspires an architecture engineer whose residual pathways accelerate vision research and reduce technical failures across training.
+    rosterCardSummary: ResNet's lead author, who made networks more than a hundred layers deep by letting the signal skip any layer with nothing to add.
     biography: >-
-      Kaiming He gives a very deep network a shorter route home. Kaiming He led the ResNet paper,
-      which used residual connections to make substantially deeper image-recognition systems
-      easier to optimise and won the 2015 ImageNet and COCO competitions described in the paper.
-      His research also includes Faster R-CNN and Mask R-CNN for object detection and segmentation,
-      MoCo for contrastive representation learning, and masked autoencoders for scalable
-      self-supervision. His MIT biography identifies him as a tenured EECS professor and a
-      part-time Distinguished Scientist at Google DeepMind. Across those projects, the recurring
-      move is economical: change how information or gradients travel, then test the change on a
-      benchmark large enough to be useful. He tests economical architectural changes at
-      consequential empirical scale, with a quiet suspicion that the best new component may be the
-      one that mostly lets the old signal pass.
+      Kaiming He gives a very deep network a shorter route home. He led the ResNet paper, which used
+      residual connections to make substantially deeper image-recognition systems easier to optimise
+      and won the 2015 ImageNet and COCO competitions described in the paper. His research also
+      includes Faster R-CNN and Mask R-CNN for object detection and segmentation, MoCo for
+      contrastive representation learning, and masked autoencoders for scalable self-supervision.
+      His MIT biography identifies him as a tenured EECS professor and a part-time Distinguished
+      Scientist at Google DeepMind. Across those projects, the recurring move is economical: change
+      how information or gradients travel, then test the change on a benchmark large enough to be
+      useful. He makes it with a quiet suspicion that the best new component may be the one that
+      mostly lets the old signal pass.
     availability:
       wave: deep-learning
       earliestYear: 2015
@@ -415,19 +413,20 @@ researchers:
     inspirationSummary: LSTM co-creator and former IDSIA director whose research spans recurrent networks, artificial curiosity, reinforcement learning, and self-improving systems.
     epithet: The Long-Memory Architect
     role: Recurrent networks, credit assignment, and research history
-    rosterCardSummary: An LSTM co-creator whose long-memory research advances sequence models and helps specialised knowledge travel farther through the lab.
+    rosterCardSummary: An LSTM co-creator who taught recurrent networks to remember, and whose own memory for the literature reaches comfortably into the previous millennium.
     biography: >-
       Jürgen Schmidhuber gives a recurrent network permission to remember what happened several
-      chapters ago. Jürgen Schmidhuber co-authored long short-term memory with Sepp Hochreiter in
-      1997, introducing gated memory cells designed to address long-range error flow in recurrent
+      chapters ago. He co-authored long short-term memory with Sepp Hochreiter in 1997,
+      introducing gated memory cells designed to address long-range error flow in recurrent
       networks. His research pages also document work on artificial curiosity, reinforcement
       learning, self-referential systems, compression, and general problem solvers. He served as
       director of the Swiss AI Lab IDSIA and later joined King Abdullah University of Science and
-      Technology as a professor of artificial intelligence. His publications also cover neural
-      compression and universal problem solvers. Across this broad programme, the through-line is
-      long-horizon credit assignment and learning systems that improve their own procedures. His
-      pages trace that programme across decades, from gated memory to machines that learn to improve
-      their own learning.
+      Technology as a professor of artificial intelligence. In his account of artificial
+      curiosity, an agent earns its reward by finding patterns it could not previously compress,
+      which is also a fair description of a good day in the library. Across this broad programme,
+      the through-line is long-horizon credit assignment and learning systems that improve their
+      own procedures. The network was asked to remember what happened several chapters ago; its
+      co-author has been setting the example for decades.
     availability:
       wave: deep-learning
       earliestYear: 2012
@@ -460,7 +459,7 @@ researchers:
       - The recurrent network remembers 400 steps. The citation graph remembers 40 years.
       - A rival published openly; Jürgen's team found three ideas worth combining with their own before lunch.
       - The memory cell held its state across the whole run, which Jürgen regarded as the minimum acceptable behaviour.
-      - Jürgen described the idea as “from the previous millennium,” which in AI is both precise and alarming.
+      - Jürgen described the idea as "from the previous millennium," which in AI is both precise and alarming.
       - Long-memory research accelerated after the lab stopped treating every sequence as a bag of fashionable tokens.
     portrait:
       assetId: portrait.researcher.jurgen-smithhuber
@@ -483,13 +482,13 @@ researchers:
     rosterCardSummary: A transformer co-author who carries attention across modalities, then asks what useful system the lab plans to build next.
     biography: >-
       Niki Parmar helps attention leave the language laboratory and find something useful to do.
-      Niki Parmar co-authored “Attention Is All You Need,” which introduced the transformer, and
-      then “Image Transformer,” which applied self-attention to image generation. Her
-      Image Transformer generated images autoregressively while modelling each pixel's conditional
-      distribution. Her later research included stand-alone self-attention for vision, replacing spatial
-      convolutions with attention operations. Parmar co-founded Adept with Ashish Vaswani and David
-      Luan to build models that act through software, then co-founded Essential AI with Vaswani
-      before joining Anthropic in 2024. Across those projects, Parmar keeps an
+      She co-authored "Attention Is All You Need," which introduced the transformer, and then
+      "Image Transformer," which applied self-attention to image generation. Her Image Transformer
+      generated images autoregressively while modelling each pixel's conditional distribution. Her
+      later research included stand-alone self-attention for vision, replacing spatial
+      convolutions with attention operations. Parmar co-founded Adept with Ashish Vaswani and
+      David Luan to build models that act through software, then co-founded Essential AI with
+      Vaswani before joining Anthropic in 2024. Across those projects, Parmar keeps an
       architecture-to-action through-line: test attention in another modality, make the system
       reproducible, and ask whether anybody can use it. A beautiful attention map earns respectful
       interest; a working tool earns the next meeting.

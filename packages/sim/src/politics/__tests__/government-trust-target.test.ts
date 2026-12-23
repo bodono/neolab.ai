@@ -115,8 +115,8 @@ describe("the standing government-trust floor", () => {
           .flatMap((ability) => ability?.effects ?? [])
           .filter((effect) => effect.target === GOVERNMENT_TRUST_FLOOR_MODIFIER),
     );
-    // 8 since Shane Legge's passive moved here from a duplicated evidence effect.
-    expect(trustEffects).toHaveLength(8);
+    // 10 since two passives moved here from discounts on lobbying nobody can do.
+    expect(trustEffects).toHaveLength(10);
     // No zero-value promises: every one of them has to move the needle.
     for (const effect of trustEffects) {
       expect(Math.abs(effect.value)).toBeGreaterThan(0);

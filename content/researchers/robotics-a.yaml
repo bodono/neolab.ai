@@ -14,19 +14,19 @@ researchers:
     role: Robotic grasping and cloud robotics research leadership
     rosterCardSummary: A Berkeley roboticist who went from an internet-tended garden to millions of synthetic grasps, teaching warehouse robots to pick up unfamiliar objects before meeting them.
     biography: >-
-      Ken Goldberg has connected robot arms to the internet, gardens, warehouses, and a
-      formidable number of synthetic objects. Ken Goldberg is UC Berkeley's William S. Floyd
-      Distinguished Professor of Engineering, a Berkeley Artificial Intelligence Research
-      co-founder, and director of AUTOLab. After his 1994 Mercury Project put one of the first
-      robots on the internet, his 1995 Telegarden let web users plant and water a living garden with
-      a remote industrial arm. His parallel career as an artist and filmmaker has put robotic art in
-      more than 70 exhibitions, including the Whitney Biennial, and documentary work at Sundance.
-      Two decades later, Goldberg and his students developed Dex-Net, using large synthetic datasets
-      and deep learning to plan robust grasps for unfamiliar objects. Their system outperformed the
-      2017 Amazon Robotics Challenge winners; later work extended the approach across multiple
-      gripper types and helped underpin Ambi Robotics, which Goldberg co-founded. Ken's signature
-      move is to make a stubborn physical problem tractable by simulating it at absurd scale, then
-      send the robot back into the real world to see whether the millionth grasp was the useful one.
+      Ken Goldberg has connected robot arms to the internet, gardens, warehouses, and a formidable
+      number of synthetic objects. He is UC Berkeley's William S. Floyd Distinguished Professor of
+      Engineering, a Berkeley Artificial Intelligence Research co-founder, and director of
+      AUTOLab. After his 1994 Mercury Project put one of the first robots on the internet, his
+      1995 Telegarden let web users plant and water a living garden with a remote industrial arm.
+      His parallel career as an artist and filmmaker has put robotic art in more than 70
+      exhibitions, including the Whitney Biennial, and documentary work at Sundance. Two decades
+      later, Goldberg and his students developed Dex-Net, using large synthetic datasets and deep
+      learning to plan robust grasps for unfamiliar objects. Their system outperformed the 2017
+      Amazon Robotics Challenge winners; later work extended the approach across multiple gripper
+      types and helped underpin Ambi Robotics, which Goldberg co-founded. Ken's signature move is
+      to make a stubborn physical problem tractable by simulating it at absurd scale, then send
+      the robot back into the real world to see whether the millionth grasp was the useful one.
     availability: { wave: frontier, earliestYear: 2019, poolWeight: 0.50 }
     contract: { band: competitive, baseSalaryPerCycle: 0.45, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 3, multimodality: 2, reasoningTools: 1, roboticsEmbodiment: 5, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 0, securityContainment: 0, training: 3, product: 3, management: 4, politics: 2 }
@@ -55,8 +55,8 @@ researchers:
       - The ambidextrous policy chose the less obvious gripper for an object, and it turned out to be the correct call.
       - A 1995 art installation is still, somehow, the answer Ken gives when asked what got him into networked robotics.
       - Starting with synthetic data saved a robotics project weeks of slow, expensive physical trial and error.
-      - Ken's grasping benchmark outperformed a commercial competition's winners, using a fraction of the physical data they collected.
-      - The cloud robotics lab quietly kept running while Ken personally reviewed a batch of newly synthesised grasp point clouds.
+      - Ken's grasping system outperformed a commercial competition's winners, using a fraction of the physical data they collected.
+      - Ken connected the office plant to the internet. Strangers are watering it beautifully.
     portrait:
       assetId: portrait.researcher.ken-goldenberg
       brief: Warm 8-bit editorial portrait; a roboticist with a small goatee, in clear rectangular glasses and a dark blazer, beside a gripper choosing between two grasps on a cluttered table; inventive and practical, not photoreal.
@@ -77,18 +77,19 @@ researchers:
     role: Curiosity-driven exploration and embodied reinforcement learning
     rosterCardSummary: A Carnegie Mellon roboticist who made an agent's own surprise pay its reward bill, then let it explore until useful skills emerged without an itemised request.
     biography: >-
-      Deepak Pathak turned an agent's surprise into its allowance. Deepak Pathak is the Raj Reddy
-      Associate Professor at Carnegie Mellon, working across computer vision, machine learning, and
+      Deepak Pathak turned an agent's surprise into its allowance. He is the Raj Reddy Associate
+      Professor at Carnegie Mellon, working across computer vision, machine learning, and
       robotics, and co-founder and CEO of Skild AI. He earned IIT Kanpur's computer-science gold
       medal before beginning his Berkeley doctorate in 2014. During his Berkeley PhD with Alyosha
       Efros and Trevor Darrell, he helped introduce an intrinsic-curiosity module that rewards an
       agent for prediction errors in a learned feature space. It enabled exploration without
       external rewards and was later studied across dozens of benchmark environments, alongside
-      work on zero-shot imitation for real robots. After research at Meta AI and a Berkeley postdoc,
-      he joined Carnegie Mellon, where his group studies agents that learn from raw sensory data and
-      their own experience. Skild AI extends that ambition to a general-purpose robotics foundation
-      model. Deepak's agents do not need an itemised itinerary; give them a world, reward the things
-      they fail to predict, and keep an eye on what they decide is interesting.
+      work on zero-shot imitation for real robots. After research at Meta AI and a Berkeley
+      postdoc, he joined Carnegie Mellon, where his group studies agents that learn from raw
+      sensory data and their own experience. Skild AI extends that ambition to a general-purpose
+      robotics foundation model. Deepak's agents do not need an itemised itinerary; give them a
+      world, reward the things they fail to predict, and keep an eye on what they decide is
+      interesting.
     availability: { wave: frontier, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: competitive, baseSalaryPerCycle: 0.54, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 1, dataRepresentation: 2, reinforcementAgency: 5, multimodality: 2, reasoningTools: 1, roboticsEmbodiment: 5, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 0, securityContainment: 0, training: 3, product: 2, management: 3, politics: 1 }
@@ -117,7 +118,7 @@ researchers:
       - A robot with no external reward at all still learned a genuinely useful skill, purely by chasing its own prediction error.
       - The intrinsic-curiosity review caught a sparse-reward project that would otherwise have explored almost nothing at all.
       - Deepak's rope-manipulation robot learned a manoeuvre through self-supervised curiosity that no demonstration had shown it.
-      - A co-founded robotics venture kept the same curiosity-driven instinct alive well outside the original academic lab.
+      - The curious agent found a television showing static and refused to leave. Deepak has seen this before and turned it off.
       - An audio-visual association experiment let an agent learn where to look purely by following what surprised it most.
     portrait:
       assetId: portrait.researcher.deepak-pathark
@@ -140,20 +141,20 @@ researchers:
     rosterCardSummary: A frontier-research leader who has spent a decade ensuring that when a robot learns one impressive new skill, it does not quietly forget the previous impressive skill.
     biography: >-
       Raia Hadsell has made a career of asking what a model forgot while everyone else celebrates
-      what it learned. Raia Hadsell is a Google DeepMind Vice President of Research and co-leads its
+      what it learned. She is a Google DeepMind Vice President of Research and co-leads its
       Frontier AI unit. She arrived at AI via a degree in religion and philosophy at Reed College,
-      earned her NYU doctorate with Yann LeCun on deep learning for mobile-robot vision, then worked
-      at Carnegie Mellon's Robotics Institute and SRI International. She joined DeepMind in 2014,
-      when it was a 50-person startup newly acquired by Google. Her group's continual-learning
-      research, with colleagues including Andrei Rusu and James Kirkpatrick, includes policy
-      distillation, progressive neural networks, and elastic weight consolidation, which protects
-      parameters important to earlier tasks as a network learns new ones. Her dissertation on
-      long-range vision for off-road robots won NYU's 2009 Outstanding Dissertation award; she later
-      became one of TMLR's founding editors-in-chief and a UK government AI Ambassador,
-      linking frontier research with responsible science and security. She also works on
-      reinforcement learning, robotics, control, and navigation. Raia's release checklist therefore
-      contains one extra question: did the new capability arrive alone, or did it quietly evict
-      three old ones while everyone was watching the demo?
+      earned her NYU doctorate with Yann LeCun on deep learning for mobile-robot vision, then
+      worked at Carnegie Mellon's Robotics Institute and SRI International. She joined DeepMind in
+      2014, when it was a 50-person startup newly acquired by Google. Her group's
+      continual-learning research, with colleagues including Andrei Rusu and James Kirkpatrick,
+      includes policy distillation, progressive neural networks, and elastic weight consolidation,
+      which protects parameters important to earlier tasks as a network learns new ones. Her
+      dissertation on long-range vision for off-road robots won NYU's 2009 Outstanding
+      Dissertation award; she later became one of TMLR's founding editors-in-chief and a UK
+      government AI Ambassador, linking frontier research with responsible science and security.
+      She also works on reinforcement learning, robotics, control, and navigation. Raia's release
+      checklist therefore contains one extra question: did the new capability arrive alone, or did
+      it quietly evict three old ones while everyone was watching the demo?
     availability: { wave: frontier, earliestYear: 2019, poolWeight: 0.40 }
     contract: { band: competitive, baseSalaryPerCycle: 0.54, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 2, optimisationScaling: 2, dataRepresentation: 2, reinforcementAgency: 5, multimodality: 1, reasoningTools: 1, roboticsEmbodiment: 5, scientificAi: 0, alignmentControl: 1, interpretabilityEvals: 1, securityContainment: 0, training: 3, product: 2, management: 5, politics: 3 }
@@ -176,13 +177,13 @@ researchers:
     eventReactions:
       - { triggerTag: robot-demo-failure, line: "Check whether the robot forgot an old skill while learning this new one. That failure mode is easy to miss until it's expensive." }
       - { triggerTag: capability-surprise, line: "A new capability that quietly costs an old one is not a clean gain. Verify the retention before celebrating the addition." }
-      - { triggerTag: talent-poaching, line: "I joined this lab when it was fifty people. The continual-learning problem has stayed the same size relative to how the lab has grown." }
+      - { triggerTag: talent-poaching, line: "I joined when the whole lab was fifty people. Labs can forget old skills as they grow, too. Let us protect the important ones." }
     feedLines:
       - Raia's retention check caught a robot that had quietly forgotten an old manipulation skill while learning a new one.
       - The self-improving foundation agent picked up a new task from a hundred demonstrations and kept every prior one intact.
       - Raia's elastic weight consolidation technique, years old now, is still doing quiet work inside this quarter's continual-learning pipeline.
-      - A bipedal robot learned to play agile soccer without forgetting how to simply walk.
-      - The Frontier AI unit shipped a contribution to a major model, and Raia's continual-learning fingerprints were on it.
+      - Raia asked the robot to walk, play football, and then walk again. It is the second walk that goes in the paper.
+      - The new skill passed review. Raia has asked to see all the old ones, in alphabetical order.
       - Raia joined a fifty-person startup a decade ago. The lab has grown enormously; her retention checks have grown with it.
     portrait:
       assetId: portrait.researcher.raia-hadsall
@@ -201,20 +202,20 @@ researchers:
     inspirationSummary: University of Washington professor, Ai2 senior research director, and co-author of Probabilistic Robotics, the textbook on perception and control under uncertainty.
     epithet: The Robot's Probabilistic Satnav
     role: Robot perception, state estimation, and manipulation research leadership
-    rosterCardSummary: A University of Washington professor whose probabilistic-robotics textbook taught a generation of robots—and roboticists—to admit when they do not quite know where they are.
+    rosterCardSummary: A University of Washington professor whose probabilistic-robotics textbook taught a generation of robots, and roboticists, to admit when they do not quite know where they are.
     biography: >-
       Dieter Fox taught robots, and many roboticists, to represent uncertainty instead of tidying
-      it out of the diagram. Dieter Fox is a University of Washington professor, head of its
-      Robotics and State Estimation Lab, and Senior Research Director at Ai2, where he works on
-      foundation models for robotics. He joined the University of Washington in 2000 after a
-      doctorate at the University of Bonn, later directed Intel Labs Seattle, and led NVIDIA's
-      Seattle robotics research lab from 2017 to 2025. His research connects probabilistic state
-      estimation and perception with mapping, tracking, manipulation, activity recognition, and
-      control. With Sebastian Thrun and Wolfram Burgard, he co-authored "Probabilistic Robotics," a
-      textbook organised around perception and control under uncertainty. He is a fellow of AAAI,
-      ACM, and IEEE, and has received the IEEE Robotics and Automation Society's Pioneer Award and
-      IJCAI's John McCarthy Award for his work. Dieter's robots are allowed to say "I do not know
-      where I am"—provided they attach a probability distribution and a plan for finding out.
+      it out of the diagram. He is a University of Washington professor, head of its Robotics and
+      State Estimation Lab, and Senior Research Director at Ai2, where he works on foundation
+      models for robotics. He joined the University of Washington in 2000 after a doctorate at the
+      University of Bonn, later directed Intel Labs Seattle, and led NVIDIA's Seattle robotics
+      research lab from 2017 to 2025. His research connects probabilistic state estimation and
+      perception with mapping, tracking, manipulation, activity recognition, and control. With
+      Sebastian Thrun and Wolfram Burgard, he co-authored "Probabilistic Robotics," a textbook
+      organised around perception and control under uncertainty. He is a fellow of AAAI, ACM, and
+      IEEE, and has received the IEEE Robotics and Automation Society's Pioneer Award and IJCAI's
+      John McCarthy Award for his work. Dieter's robots are allowed to say "I do not know where I
+      am", provided they attach a probability distribution and a plan for finding out.
     availability: { wave: frontier, earliestYear: 2019, poolWeight: 0.45 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 1, multimodality: 5, reasoningTools: 1, roboticsEmbodiment: 5, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 2, securityContainment: 0, training: 3, product: 2, management: 4, politics: 2 }
@@ -242,7 +243,7 @@ researchers:
     feedLines:
       - Dieter's uncertainty estimate flagged a state the robot's sensors were, correctly, unsure about before it caused a failure.
       - A manipulation policy improved noticeably once it was given an honest probabilistic state estimate to act on.
-      - The textbook from years ago is still the first thing a new robotics hire is quietly expected to have already read.
+      - The robot reported a 60 percent chance of being in the corridor and 40 of being in the cupboard. Dieter called this progress.
       - Dieter's perception pipeline caught a sensor fault by noticing its confidence estimate had, correctly, collapsed.
       - A hiring negotiation stalled briefly on the fact that the candidate had, in fact, learned the field from Dieter's own book.
       - An explicit uncertainty report caught a mapping error the deterministic version had confidently missed.

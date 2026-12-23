@@ -26,61 +26,61 @@ tiers:
     level: 0
     name: Research Prototype
     nominalFrontierCapability: { min: 0, max: 9 }
-    summary: A benchmark-bound experimental system with no dependable general product value.
+    summary: Works in the lab, on the benchmark, with its author standing next to it. Nobody should build a product on it yet.
     unlockTags: [benchmark-experiments]
 
   - id: capability-tier-1-narrow-specialist
     level: 1
     name: Narrow Specialist
     nominalFrontierCapability: { min: 10, max: 19 }
-    summary: Strong enough to support one narrow task family and useful research experiments.
+    summary: Very good at one job and serenely hopeless at all the others. That is enough to sell, and plenty to learn from.
     unlockTags: [narrow-products, specialist-contracts]
 
   - id: capability-tier-2-foundation-model
     level: 2
     name: Foundation Model
     nominalFrontierCapability: { min: 20, max: 34 }
-    summary: A broadly reusable learned platform which can anchor multiple products and research programmes.
+    summary: Trained once on almost everything, then adapted to almost anything. Many products and research programmes can share one base, along with all of its mistakes.
     unlockTags: [broad-serving, chat-demos, product-platform]
 
   - id: capability-tier-3-expert-assistant
     level: 3
     name: Expert Assistant
     nominalFrontierCapability: { min: 35, max: 49 }
-    summary: A credible professional collaborator which still requires direct human operation and review.
+    summary: A credible professional colleague that still needs a person to ask, check and sign. Its best work is excellent, and so is the confidence of its worst.
     unlockTags: [professional-products, enterprise-demand, tool-suggestions]
 
   - id: capability-tier-4-tool-using-agent
     level: 4
     name: Tool-Using Agent
     nominalFrontierCapability: { min: 50, max: 64 }
-    summary: Able to operate software and laboratory tools inside bounded environments.
+    summary: Can operate software and laboratory tools inside a fenced-off environment. It no longer suggests which button to press; it presses it.
     unlockTags: [bounded-tools, access-requests, autonomy-incidents]
 
   - id: capability-tier-5-autonomous-researcher
     level: 5
     name: Autonomous Researcher
     nominalFrontierCapability: { min: 65, max: 79 }
-    summary: Can conduct meaningful multi-step research with limited supervision and access.
+    summary: Can carry out long, multi-step research with little supervision and limited access. It reads every paper, including the appendices.
     unlockTags: [model-assisted-research, root-access-events, advanced-containment]
 
   - id: capability-tier-6-general-problem-solver
     level: 6
     name: General Problem Solver
     nominalFrontierCapability: { min: 80, max: 87 }
-    summary: A near-AGI system with broad demonstrated competence, still short of candidacy.
+    summary: "Near-AGI: broadly competent across fields, but still short of candidacy. A 1950s program had the same name, and mostly did puzzles."
     unlockTags: [near-agi, accelerated-prosperity, race-emergency]
 
   - id: capability-tier-7-apparent-agi-candidate
     level: 7
     name: Apparent AGI Candidate
     nominalFrontierCapability: { min: 88, max: 94 }
-    summary: A system which plausibly meets the capability threshold for AGI; the classification is unconfirmed and says nothing about alignment.
+    summary: "Plausibly meets the capability threshold for AGI. 'Apparent' is doing real work there: nothing is confirmed, and capability says nothing about alignment."
     unlockTags: [deployment-crisis, candidate-channel, confirmation-project]
 
   - id: capability-tier-8-superhuman-general-intelligence
     level: 8
     name: Superintelligence
     nominalFrontierCapability: { min: 95, max: 100 }
-    summary: General capability beyond ordinary institutional decision speed; not automatically aligned, controlled, legitimate, or beneficial.
+    summary: More capable than people across the board, and faster than any committee can convene. None of that makes it aligned, controlled, legitimate or beneficial.
     unlockTags: [endgame-only, transformative-capability]

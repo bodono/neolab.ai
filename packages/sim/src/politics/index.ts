@@ -24,3 +24,11 @@ export {
   type GovernmentProgrammeExitQuote,
   type LobbyingProjectQuote,
 } from "./politics.ts";
+export {
+  OFFICIAL,
+  officeName,
+  officeNote,
+  officeOptionNotes,
+  optionOpensQuestion,
+  updateOfficeWeekly,
+} from "./office.ts";

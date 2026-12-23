@@ -26,6 +26,7 @@ import { seed128 } from "../../random/seed.ts";
 import { projectPostRunAudit } from "../../selectors/post-run-audit.ts";
 import { projectRivalPublicSignals } from "../signals.ts";
 import { queueRivalCandidateSetback } from "../candidate-setback.ts";
+import { newestRivalModel } from "../newest-model.ts";
 import {
   advanceRivalCandidateCountdowns,
   calculateRivalCandidateDuration,
@@ -948,6 +949,66 @@ describe("rival candidate countdown", () => {
       }),
     );
   });
+
+  it.each([{ survivor: true }, { survivor: false }])(
+    "stops using a destroyed candidate (older model survives: $survivor)",
+    ({ survivor }) => {
+      const started = startCountdown(makeRivalCandidate(newState())).state;
+      const rivalLabId = firstRival(started);
+      const due = mutable(started);
+      const countdown = due.world.rivals[rivalLabId]?.candidateCountdown;
+      const model = countdown === undefined ? undefined : due.models[countdown.modelId];
+      const lab = due.labs[rivalLabId];
+      if (countdown === undefined || model === undefined || lab === undefined) {
+        throw new Error("Rival resolution fixture missing");
+      }
+      const olderId = "model:rival-previous" as ModelId;
+      if (survivor) {
+        const older = structuredClone(model);
+        older.id = olderId;
+        older.generationIndex = model.generationIndex - 1;
+        delete older.candidateArtifact;
+        for (const attribute of CAPABILITY_ATTRIBUTES) {
+          older.trueCapability[attribute] = rating(60);
+        }
+        due.models[olderId] = older;
+        lab.models.modelIds.unshift(olderId);
+      }
+      lab.models.currentModelId = model.id;
+      lab.models.commercialModelId = model.id;
+      model.accessLevel = 3;
+      model.hiddenSafety.trueAlignment = rating(15);
+      model.hiddenSafety.corrigibility = rating(15);
+      lab.safety.practicalControlStrength = rating(90);
+      lab.safety.securityPosture = rating(90);
+      lab.safety.evalQuality = rating(90);
+      const probabilities = rivalCandidateResolutionProbabilities(due, rivalLabId, model);
+      due.run.tick = tick(countdown.completesAt);
+      due.run.calendar = calendarFromTick(due.run.tick);
+
+      const tx = createTransaction(due);
+      advanceRivalCandidateCountdowns(
+        tx,
+        new FixedDrawOracle(
+          due.run.seed,
+          probabilities.catastrophe + probabilities.contained / 2,
+        ),
+      );
+      const result = tx.commit({ description: "contain rival candidate" }).state;
+
+      expect(result.models[model.id]?.candidateArtifact?.lifecycle).toBe(
+        "verified-destroyed",
+      );
+      expect(result.models[model.id]?.accessLevel).toBe(0);
+      expect(result.labs[rivalLabId]?.models.commercialModelId).toBeUndefined();
+      expect(result.labs[rivalLabId]?.models.currentModelId).toBe(
+        survivor ? olderId : undefined,
+      );
+      expect(newestRivalModel(result, rivalLabId)?.id).toBe(
+        survivor ? olderId : undefined,
+      );
+    },
+  );
 
   it("can delay a genuine rival deployment once while live clocks continue", () => {
     const started = startCountdown(makeRivalCandidate(newState())).state;

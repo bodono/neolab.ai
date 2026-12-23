@@ -1,0 +1,640 @@
+draftSchema: 1
+contentType: decision-events
+pack: leader-deals
+
+# Offers from the other lab leaders. Incoming only: the leader writes, the
+# player answers, and silence is always "no, thank you". `leaderId` puts the
+# leader's name and portrait on the letter and keeps the offer closed unless
+# that leader runs a rival lab. Every offer is honest: nothing here is a trick.
+events:
+  - id: event.leader.liang-wenfang.night-shift
+    version: 1
+    leaderId: leader.liang-wenfang
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 8 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 45 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: let-them-sleep
+    titleKey: event.leader.liang-wenfang.night-shift.title
+    bodyKey: event.leader.liang-wenfang.night-shift.body
+    educationKey: event.leader.liang-wenfang.night-shift.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: every-night
+        labelKey: event.leader.liang-wenfang.night-shift.every-night.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.liang-wenfang.night-shift.every-night.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.10, durationWeeks: 26, tags: [night-shift] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [night-shift] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: only-sundays
+        labelKey: event.leader.liang-wenfang.night-shift.only-sundays.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.liang-wenfang.night-shift.only-sundays.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 26, tags: [night-shift] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [night-shift] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-them-sleep
+        labelKey: event.leader.liang-wenfang.night-shift.let-them-sleep.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.liang-wenfang.night-shift.let-them-sleep.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, liang-wenfang, night-shift]
+
+  - id: event.leader.thomas-hassabi.on-loan
+    version: 1
+    leaderId: leader.thomas-hassabi
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 50 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: keep-everyone
+    titleKey: event.leader.thomas-hassabi.on-loan.title
+    bodyKey: event.leader.thomas-hassabi.on-loan.body
+    educationKey: event.leader.thomas-hassabi.on-loan.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: two-each
+        labelKey: event.leader.thomas-hassabi.on-loan.two-each.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.thomas-hassabi.on-loan.two-each.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [on-loan] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 13, tags: [on-loan] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [on-loan] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: one-each
+        labelKey: event.leader.thomas-hassabi.on-loan.one-each.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.thomas-hassabi.on-loan.one-each.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [on-loan] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [on-loan] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-everyone
+        labelKey: event.leader.thomas-hassabi.on-loan.keep-everyone.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.thomas-hassabi.on-loan.keep-everyone.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [on-loan] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [on-loan] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, thomas-hassabi, on-loan]
+
+  - id: event.leader.sam-altmann.chip-shop
+    version: 1
+    leaderId: leader.sam-altmann
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 12 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 60 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: go-yourself
+    titleKey: event.leader.sam-altmann.chip-shop.title
+    bodyKey: event.leader.sam-altmann.chip-shop.body
+    educationKey: event.leader.sam-altmann.chip-shop.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: whole-order
+        labelKey: event.leader.sam-altmann.chip-shop.whole-order.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.sam-altmann.chip-shop.whole-order.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedPurchasePrice, operation: multiply, value: 0.85, durationWeeks: 26, tags: [chip-shop] }
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 1.10, durationWeeks: 26, tags: [chip-shop] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [chip-shop] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: just-a-few
+        labelKey: event.leader.sam-altmann.chip-shop.just-a-few.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.sam-altmann.chip-shop.just-a-few.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedPurchasePrice, operation: multiply, value: 0.95, durationWeeks: 26, tags: [chip-shop] }
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 1.05, durationWeeks: 26, tags: [chip-shop] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: go-yourself
+        labelKey: event.leader.sam-altmann.chip-shop.go-yourself.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.sam-altmann.chip-shop.go-yourself.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.95, durationWeeks: 26, tags: [chip-shop] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, sam-altmann, chip-shop]
+
+  - id: event.leader.sam-altmann.launch-week
+    version: 1
+    leaderId: leader.sam-altmann
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 30 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: when-ready
+    titleKey: event.leader.sam-altmann.launch-week.title
+    bodyKey: event.leader.sam-altmann.launch-week.body
+    educationKey: event.leader.sam-altmann.launch-week.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: share-calendar
+        labelKey: event.leader.sam-altmann.launch-week.share-calendar.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.sam-altmann.launch-week.share-calendar.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 52, tags: [launch-week] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [launch-week] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: text-first
+        labelKey: event.leader.sam-altmann.launch-week.text-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.sam-altmann.launch-week.text-first.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [launch-week] }
+        checks:
+          - id: phones
+            likelihoodPromise: { label: likely, successOutcomeIds: [phones-on] }
+            outcomes:
+              - id: phones-on
+                minimumInclusive: 0
+                maximumExclusive: 0.7
+                effects: []
+                memories: []
+              - id: phone-on-silent
+                minimumInclusive: 0.7
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: when-ready
+        labelKey: event.leader.sam-altmann.launch-week.when-ready.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.sam-altmann.launch-week.when-ready.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [launch-week] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3, auraChangeKind: loss }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, sam-altmann, launch-week]
+
+  - id: event.leader.dario-amodeo.same-exam
+    version: 1
+    leaderId: leader.dario-amodeo
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 75 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: own-exam
+    titleKey: event.leader.dario-amodeo.same-exam.title
+    bodyKey: event.leader.dario-amodeo.same-exam.body
+    educationKey: event.leader.dario-amodeo.same-exam.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: all-nine
+        labelKey: event.leader.dario-amodeo.same-exam.all-nine.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.dario-amodeo.same-exam.all-nine.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 10 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [same-exam] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [same-exam] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: first-paper
+        labelKey: event.leader.dario-amodeo.same-exam.first-paper.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.dario-amodeo.same-exam.first-paper.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 4 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 26, tags: [same-exam] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: own-exam
+        labelKey: event.leader.dario-amodeo.same-exam.own-exam.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.dario-amodeo.same-exam.own-exam.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [same-exam] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, dario-amodeo, same-exam]
+
+  - id: event.leader.elon-tusk.spare-hall
+    version: 1
+    leaderId: leader.elon-tusk
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 40 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: keep-results
+    titleKey: event.leader.elon-tusk.spare-hall.title
+    bodyKey: event.leader.elon-tusk.spare-hall.body
+    educationKey: event.leader.elon-tusk.spare-hall.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: whole-hall
+        labelKey: event.leader.elon-tusk.spare-hall.whole-hall.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.elon-tusk.spare-hall.whole-hall.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.15, durationWeeks: 26, tags: [spare-hall] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.10, durationWeeks: 26, tags: [spare-hall] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: one-row
+        labelKey: event.leader.elon-tusk.spare-hall.one-row.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.elon-tusk.spare-hall.one-row.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 26, tags: [spare-hall] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-results
+        labelKey: event.leader.elon-tusk.spare-hall.keep-results.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.elon-tusk.spare-hall.keep-results.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, elon-tusk, spare-hall]
+
+  - id: event.leader.liang-wenfang.four-tricks
+    version: 1
+    leaderId: leader.liang-wenfang
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 42 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: find-your-own
+    titleKey: event.leader.liang-wenfang.four-tricks.title
+    bodyKey: event.leader.liang-wenfang.four-tricks.body
+    educationKey: event.leader.liang-wenfang.four-tricks.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: all-four
+        labelKey: event.leader.liang-wenfang.four-tricks.all-four.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.liang-wenfang.four-tricks.all-four.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.85, durationWeeks: 52, tags: [four-tricks] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.10, durationWeeks: 26, tags: [four-tricks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: one-trick
+        labelKey: event.leader.liang-wenfang.four-tricks.one-trick.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.liang-wenfang.four-tricks.one-trick.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.95, durationWeeks: 52, tags: [four-tricks] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [four-tricks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: find-your-own
+        labelKey: event.leader.liang-wenfang.four-tricks.find-your-own.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.liang-wenfang.four-tricks.find-your-own.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.optimisation-scaling.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [four-tricks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, liang-wenfang, four-tricks]
+
+  - id: event.leader.dario-amodeo.one-plug
+    version: 1
+    leaderId: leader.dario-amodeo
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 52 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: own-plug
+    titleKey: event.leader.dario-amodeo.one-plug.title
+    bodyKey: event.leader.dario-amodeo.one-plug.body
+    educationKey: event.leader.dario-amodeo.one-plug.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: adopt-it
+        labelKey: event.leader.dario-amodeo.one-plug.adopt-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.dario-amodeo.one-plug.adopt-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.10, durationWeeks: 52, tags: [one-plug] }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.95, durationWeeks: 52, tags: [one-plug] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: both-plugs
+        labelKey: event.leader.dario-amodeo.one-plug.both-plugs.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.dario-amodeo.one-plug.both-plugs.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [one-plug] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [one-plug] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: own-plug
+        labelKey: event.leader.dario-amodeo.one-plug.own-plug.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.dario-amodeo.one-plug.own-plug.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [one-plug] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 26, tags: [one-plug] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, dario-amodeo, one-plug]
+
+  - id: event.leader.elon-tusk.hundred-days
+    version: 1
+    leaderId: leader.elon-tusk
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 55 }
+        - { type: compare, metric: player.gpus.total, op: gte, value: 5000 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: stay-on-grid
+    titleKey: event.leader.elon-tusk.hundred-days.title
+    bodyKey: event.leader.elon-tusk.hundred-days.body
+    educationKey: event.leader.elon-tusk.hundred-days.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: share-plant
+        labelKey: event.leader.elon-tusk.hundred-days.share-plant.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.leader.elon-tusk.hundred-days.share-plant.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 0.85, durationWeeks: 52, tags: [hundred-days] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [hundred-days] }
+        checks:
+          - id: one-switch
+            likelihoodPromise: { label: likely, successOutcomeIds: [hums-along] }
+            outcomes:
+              - id: hums-along
+                minimumInclusive: 0
+                maximumExclusive: 0.7
+                effects: []
+                memories: []
+              - id: both-go-dark
+                minimumInclusive: 0.7
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.90, durationWeeks: 13, tags: [hundred-days] }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: take-battery
+        labelKey: event.leader.elon-tusk.hundred-days.take-battery.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.leader.elon-tusk.hundred-days.take-battery.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [hundred-days] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: stay-on-grid
+        labelKey: event.leader.elon-tusk.hundred-days.stay-on-grid.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.elon-tusk.hundred-days.stay-on-grid.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, elon-tusk, hundred-days]
+
+  - id: event.leader.thomas-hassabi.whole-mouse
+    version: 1
+    leaderId: leader.thomas-hassabi
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 62 }
+    baseWeight: 10
+    weightModifiers: []
+    cooldown: { group: leader-offer, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: next-model
+    titleKey: event.leader.thomas-hassabi.whole-mouse.title
+    bodyKey: event.leader.thomas-hassabi.whole-mouse.body
+    educationKey: event.leader.thomas-hassabi.whole-mouse.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: whole-mouse
+        labelKey: event.leader.thomas-hassabi.whole-mouse.whole-mouse.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.thomas-hassabi.whole-mouse.whole-mouse.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [whole-mouse] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 26, tags: [whole-mouse] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: one-corner
+        labelKey: event.leader.thomas-hassabi.whole-mouse.one-corner.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.thomas-hassabi.whole-mouse.one-corner.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [whole-mouse] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: next-model
+        labelKey: event.leader.thomas-hassabi.whole-mouse.next-model.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.leader.thomas-hassabi.whole-mouse.next-model.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [whole-mouse] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [leader-offer, thomas-hassabi, whole-mouse]

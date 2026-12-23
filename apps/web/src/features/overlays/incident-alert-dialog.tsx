@@ -26,11 +26,16 @@ export function ModelIncidentAlertDialog({
 }): ReactElement {
   const titleId = `model-incident-alert-${item.key}`;
   const resultTitle =
-    item.emergencyOutcome === "succeeded"
-      ? "CONTAINMENT SUCCEEDED"
-      : item.emergencyOutcome === "failed"
-        ? "CONTAINMENT FAILED"
-        : `WARNING: ${item.modelDisplayName} caused an incident.`;
+    item.emergencyOutcome === "succeeded" ? (
+      "CONTAINMENT SUCCEEDED"
+    ) : item.emergencyOutcome === "failed" ? (
+      "CONTAINMENT FAILED"
+    ) : (
+      <>
+        WARNING: <span className="keep-together">{item.modelDisplayName}</span> caused an
+        incident.
+      </>
+    );
   const hasDirectPenalty =
     item.auraLoss > 0 ||
     item.fineMillions > 0 ||

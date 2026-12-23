@@ -68,7 +68,7 @@ events:
         previewKey: event.research.benchmark-leak.footnote.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
         checks: []
         memories:
           - key: research.benchmark-leak.footnoted
@@ -339,8 +339,8 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
         previewKey: event.research.synthetic-data.curate.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [human-data-reserve] }
           - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [human-data-reserve] }
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [human-data-reserve] }
         checks: []
         memories:
           - key: research.synthetic-data.curated
@@ -362,7 +362,7 @@ events:
                 minimumInclusive: 0
                 maximumExclusive: 0.6
                 effects:
-                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [synthetic-mix] }
+                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [synthetic-mix] }
                 memories:
                   - key: research.synthetic-data.mix-held
                     subjects: [{ type: player-lab }]
@@ -371,7 +371,7 @@ events:
                 minimumInclusive: 0.6
                 maximumExclusive: 1
                 effects:
-                  - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.10, durationWeeks: 26, tags: [synthetic-mix] }
+                  - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.10, durationWeeks: 52, tags: [synthetic-mix] }
                   - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
                 memories:
                   - key: research.synthetic-data.mix-drifted
@@ -551,9 +551,9 @@ events:
         knownCosts: []
         previewKey: event.market.companion-attachment.protect-users.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [alignment-tax] }
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.90, durationWeeks: 52, tags: [companion-safeguards] }
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
         checks: []
         memories:
           - key: market.companion-attachment.protected
@@ -567,8 +567,8 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.market.companion-attachment.commission-study.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 4 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [companion-unchanged] }
         checks: []
         memories:
           - key: market.companion-attachment.studied
@@ -649,7 +649,7 @@ events:
         labelKey: event.facility.grid-and-water.upgrade-grid.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
         previewKey: event.facility.grid-and-water.upgrade-grid.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 1.10, durationWeeks: 52, tags: [dry-cooling] }
@@ -676,7 +676,7 @@ events:
                 minimumInclusive: 0
                 maximumExclusive: 0.7
                 effects:
-                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 4 }
                 memories:
                   - key: facility.grid-and-water.deal-approved
                     subjects: [{ type: player-lab }]
@@ -700,13 +700,13 @@ events:
         knownCosts: []
         previewKey: event.facility.grid-and-water.build-anyway.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.90, durationWeeks: 26, tags: [built-anyway] }
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.80, durationWeeks: 26, tags: [built-anyway] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
           - kind: schedule-effects
             dueInWeeks: 26
             effects:
               - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 1.10, durationWeeks: 52, tags: [grid-surcharge] }
-              - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+              - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
         checks: []
         memories:
           - key: facility.grid-and-water.built-anyway
@@ -772,6 +772,7 @@ events:
         knownCosts: []
         previewKey: event.people.writers-strike.stay-neutral.preview
         immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [stayed-neutral] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 3 }
         checks: []
         memories:
@@ -829,7 +830,7 @@ events:
         labelKey: event.market.homework-machine.decline-and-explain.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
         previewKey: event.market.homework-machine.decline-and-explain.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
@@ -930,11 +931,11 @@ events:
         labelKey: event.security.universal-jailbreak.pay-and-publish.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
         previewKey: event.security.universal-jailbreak.pay-and-publish.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [alignment-tax] }
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [open-disclosure] }
         checks: []
         memories:
           - key: security.universal-jailbreak.bounty-paid
@@ -982,8 +983,8 @@ events:
         previewKey: event.security.universal-jailbreak.threaten-legal.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
-          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [investor-mood] }
-          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 52, tags: [chilled-disclosure] }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [investor-mood] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.10, durationWeeks: 52, tags: [chilled-disclosure] }
         checks:
           - id: legal-letter
             likelihoodPromise: { label: uncertain, successOutcomeIds: [backs-down] }
@@ -1164,7 +1165,8 @@ events:
       - id: assistant-only
         labelKey: event.market.ai-doctor.assistant-only.label
         requirements: { type: always }
-        knownCosts: []
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.market.ai-doctor.assistant-only.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 52, tags: [clinician-assistant] }

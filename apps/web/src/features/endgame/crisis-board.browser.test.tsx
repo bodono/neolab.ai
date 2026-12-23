@@ -800,7 +800,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       nominationDialog?.querySelector(".manual-command-target strong")?.textContent,
     ).toBe("Aquarius-9");
     expect(nominationDialog?.textContent).toContain(
-      "Training record · week 79 · Frontier capability 94 · Access 1/5",
+      "Trained week 28 of 2013 · Frontier capability 94 · Access 1/5",
     );
     expect(nominationDialog?.textContent).toContain("20% at FC 92");
     expect(nominationDialog?.textContent).toContain("Current FC 97 does not redraw it");

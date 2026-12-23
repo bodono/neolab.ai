@@ -263,7 +263,7 @@ export function TitleScreen({
                 <SaveRow
                   key={save.saveId}
                   save={save}
-                  detail={`${save.slotType.replaceAll("-", " ")} · ${save.updatedAtIso}`}
+                  detail={`${save.slotType.replaceAll("-", " ")} · ${savedAtLabel(save.updatedAtIso)}`}
                   busy={persistenceBusy}
                   onLoad={() => onLoad(save.saveId)}
                   onExport={() => onExport(save)}
@@ -319,6 +319,16 @@ export function TitleScreen({
 }
 
 /** One stored save. Deleting takes a second click, because it cannot be undone. */
+/** Saves are listed by when they were made, in the player's own time zone. */
+function savedAtLabel(iso: string): string {
+  const savedAt = new Date(iso);
+  if (Number.isNaN(savedAt.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(savedAt);
+}
+
 function SaveRow({
   save,
   detail,

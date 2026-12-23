@@ -35,10 +35,12 @@ messages:
     {LAB} becomes the only AI company that people thank while wearing goggles.
   event.facility.heated-pool.sell-them-heat.label: "Sell them the heat, cheaply"
   event.facility.heated-pool.sell-them-heat.preview: >-
-    A small, warm trickle of income. The pool manager haggles in trunks.
+    A small, warm trickle of income. The pool manager haggles in trunks, and one
+    engineer is now a part-time plumber.
   event.facility.heated-pool.decline-pipes-leak.label: "Decline; pipes leak"
   event.facility.heated-pool.decline-pipes-leak.preview: >-
-    The heat goes out of the window, as before. The swimmers wave, shivering.
+    The heat goes out of the window, and nobody stops work to dig a trench. The swimmers
+    wave, shivering.
 
   event.facility.low-hum.title: "The neighbours can hear {AI} thinking"
   event.facility.low-hum.body: >-
@@ -57,7 +59,8 @@ messages:
     Everybody sleeps. {AI} thinks a little more slowly until breakfast.
   event.facility.low-hum.point-out-that.label: "Point out that it's a B flat"
   event.facility.low-hum.point-out-that.preview: >-
-    Factually correct. The choir's second single is about {LAB}.
+    Factually correct, and no work stops for it. The choir's second single is about
+    {LAB}.
 
   event.facility.sea-bed.title: "Someone proposes sinking the data centre"
   event.facility.sea-bed.body: >-
@@ -71,11 +74,13 @@ messages:
     Two years of cold, quiet and near-perfect service. Repairs involve a boat.
   event.facility.sea-bed.borrow-idea-on.label: "Borrow the idea, on dry land"
   event.facility.sea-bed.borrow-idea-on.preview: >-
-    A sealed room with nobody in it turns out to be most of the trick.
+    A sealed room with nobody in it takes a while to build, and turns out to be most of
+    the trick.
   event.facility.sea-bed.keep-servers-where.label: >-
     Keep the servers where we can reach them
   event.facility.sea-bed.keep-servers-where.preview: >-
-    Dull, dry and easy to plug in. The crab is framed.
+    Easy to plug in, so work carries on. No journalist has ever asked to see a dry one.
+    The crab is framed.
 
   event.facility.orbital-chips.title: "{LAB} could put its chips in space"
   event.facility.orbital-chips.body: >-
@@ -126,7 +131,8 @@ messages:
     Two cables, two oceans. {LAB} would now need two very unlucky captains.
   event.facility.caught-cable.share-rivals-line.label: "Share a rival's line for the week"
   event.facility.caught-cable.share-rivals-line.preview: >-
-    They're gracious about it, and mention it at every conference afterwards.
+    Sales never misses a call. The rival is gracious, learns a thing or two, and
+    mentions it at every conference afterwards.
   event.facility.caught-cable.work-offline-until.label: "Work offline until it's mended"
   event.facility.caught-cable.work-offline-until.preview: >-
     A week without email. Research goes up sharply and Sales goes for a walk.
@@ -147,7 +153,8 @@ messages:
   event.facility.loud-fire-drill.restore-everything-from.label: >-
     Restore everything from the backups
   event.facility.loud-fire-drill.restore-everything-from.preview: >-
-    They're all there, neatly labelled. Whoever did that receives a cake.
+    It takes a while, but they're all there, neatly labelled. Whoever did that receives
+    a cake.
   event.facility.loud-fire-drill.turn-fire-system.label: "Turn the fire system off"
   event.facility.loud-fire-drill.turn-fire-system.preview: >-
     Lovely and quiet. Everyone is asked to be careful with toast.
@@ -183,7 +190,8 @@ messages:
     solve.
   event.facility.coffee-camera.put-coffee-stream.label: "Put the coffee stream on the web"
   event.facility.coffee-camera.put-coffee-stream.preview: >-
-    A quarter of a million people watch it fill. Several apply for jobs.
+    A quarter of a million people watch it fill. Several apply for jobs. A few are
+    reading the whiteboard behind it.
   event.facility.coffee-camera.ask-them-use.label: >-
     Ask them to use it on the servers instead
   event.facility.coffee-camera.ask-them-use.preview: >-
@@ -218,7 +226,8 @@ messages:
   event.facility.transformer-queue.buy-one-second.label: >-
     Buy one second-hand from a steelworks
   event.facility.transformer-queue.buy-one-second.preview: >-
-    Older than most of the staff, and in better shape. It arrives by barge.
+    Older than most of the staff, and in better shape. It arrives by barge, years before
+    the new one would.
   event.facility.transformer-queue.join-queue-plan.label: >-
     Join the queue and plan around it
   event.facility.transformer-queue.join-queue-plan.preview: >-
@@ -302,7 +311,8 @@ messages:
     finds two more.
   event.facility.beeping-freezer.move-sign.label: "Move the sign"
   event.facility.beeping-freezer.move-sign.preview: >-
-    It's now in front of the door, in four languages, with a drawing.
+    It's now in front of the door, in four languages, with a drawing. The lost night's
+    work is slowly done again.
   event.facility.beeping-freezer.restart-say-nothing.label: "Restart and say nothing"
   event.facility.beeping-freezer.restart-say-nothing.preview: >-
     It mostly comes back. A few results from that night are now described as
@@ -362,7 +372,8 @@ messages:
     the chips.
   event.facility.retired-chips.keep-them-running.label: "Keep them running small jobs"
   event.facility.retired-chips.keep-them-running.preview: >-
-    They're slow and steady and never complain. The doors swing shut again.
+    They're slow, steady and never complain, unlike whoever pays the electricity bill.
+    The doors swing shut again.
   event.facility.retired-chips.sell-them-whoever.label: "Sell them to whoever asks"
   event.facility.retired-chips.sell-them-whoever.preview: >-
     They go in an afternoon, for cash, to a very polite buyer with no website.
@@ -376,7 +387,8 @@ messages:
     most important nesting sites in the US for the once-endangered American crocodile.
   event.facility.cooling-pond.make-nature-reserve.label: "Make it a nature reserve"
   event.facility.cooling-pond.make-nature-reserve.preview: >-
-    {LAB}'s approval among birdwatchers is now total. The log is given a wide fence.
+    {LAB}'s approval among birdwatchers is now total. The log gets a wide fence, and
+    every new building has to wait for its opinion.
   event.facility.cooling-pond.call-expert.label: "Call in an expert"
   event.facility.cooling-pond.call-expert.preview: >-
     It was a log. The otters, however, are very real, and have a lawyer's phone number.
@@ -390,11 +402,13 @@ messages:
     and by three in the morning a small cloud had formed indoors. It then did what
     clouds do.
   event.facility.indoor-rain.education: >-
-    In 2011, a new data centre in Oregon got so humid that a cloud formed inside the
-    building, and some of the servers got wet enough to fail.
+    In 2011, a new data centre in Oregon got so humid that a cloud formed inside it, and
+    some servers got wet enough to fail. The company fitted later ones with a seal it
+    called 'a rubber raincoat'.
   event.facility.indoor-rain.fix-airflow-dry.label: "Fix the airflow and dry everything"
   event.facility.indoor-rain.fix-airflow-dry.preview: >-
-    Three days with hairdryers. The weather inside is now officially 'none'.
+    Three days with hairdryers and no research. The weather inside is now officially
+    'none'.
   event.facility.indoor-rain.put-seals-on.label: "Put seals on every server"
   event.facility.indoor-rain.put-seals-on.preview: >-
     A little rubber goes a long way. The cloud returns once and is ignored.

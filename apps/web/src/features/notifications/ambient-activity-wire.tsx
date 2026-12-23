@@ -18,6 +18,7 @@ function ambientLabel(entry: GameView["decisionLog"][number]): string {
   if (entry.category === "reaction") return "REACTION";
   if (sourceId === "ambient:ai") return "AI NOTE";
   if (sourceId === "ambient:campus") return "CAMPUS WIRE";
+  if (sourceId === "ambient:office") return "GOVERNMENT";
   if (sourceId === "ambient:nerves") return "OVERHEARD";
   if (sourceId === "ambient:money") return "FINANCE WIRE";
   if (sourceId?.startsWith("ambient:rival:") === true) return "RIVAL GOSSIP";

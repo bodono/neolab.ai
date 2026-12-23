@@ -635,6 +635,42 @@ function validateResearcherEvents(
   }
 }
 
+/** An incoming offer comes from one rival leader, once, and can be ignored. */
+function validateLeaderOffers(
+  content: CompiledContent,
+  issues: ReleaseValidationIssue[],
+): void {
+  for (const [eventId, definition] of Object.entries(content.events.definitions)) {
+    const { leaderId } = definition;
+    if (leaderId === undefined) continue;
+    const location = `events.definitions.${eventId}`;
+    if (content.leaders[leaderId] === undefined) {
+      issue(
+        issues,
+        "release-blocking",
+        "event.unknown-leader",
+        `${location}.leaderId`,
+        `unknown leader ${leaderId}`,
+      );
+    }
+    if (
+      definition.trigger.kind !== "opportunity" ||
+      definition.category !== "rival" ||
+      definition.researcherId !== undefined ||
+      !definition.unique ||
+      definition.expiryWeeks === undefined
+    ) {
+      issue(
+        issues,
+        "release-blocking",
+        "event.leader-offer-shape",
+        location,
+        "a leader's offer must be a one-time rival opportunity that expires on its own",
+      );
+    }
+  }
+}
+
 /**
  * A player reads every option's guaranteed effects as a list; past three it
  * stops being a trade-off and becomes a ledger. A scheduled block counts as
@@ -1994,6 +2030,7 @@ export function createContentReleaseReport(
   const issues: ReleaseValidationIssue[] = [];
   const eventAnalysis = validateEvents(content, localisation, issues);
   validateResearcherEvents(content, issues);
+  validateLeaderOffers(content, issues);
   const assetAnalysis = analyseAssets(content, issues);
   const scoringAnalysis = validateScoring(content, issues);
   const quotaAnalysis = analyseQuotas(content);

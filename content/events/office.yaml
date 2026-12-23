@@ -1,0 +1,1039 @@
+draftSchema: 1
+contentType: decision-events
+pack: office
+
+# Hester Tarn, the government's one civil servant (docs/game-design.md 17.2).
+# She is invented, and every contact is incoming. All of these share one
+# detector: when a visit is due, the highest-priority event that fits opens.
+# Favours, questions and promises are lab flags, settled in
+# packages/sim/src/politics/office.ts; writing `false` there deletes the flag.
+events:
+  - id: event.office.first-letter
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 95 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: lt, value: 35 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: brochure
+    titleKey: event.office.first-letter.title
+    bodyKey: event.office.first-letter.body
+    educationKey: event.office.first-letter.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: invite
+        labelKey: event.office.first-letter.invite.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.office.first-letter.invite.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 3 }
+        checks: []
+        memories:
+          - key: office.first-letter.invite
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: brochure
+        labelKey: event.office.first-letter.brochure.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.first-letter.brochure.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
+        checks: []
+        memories:
+          - key: office.first-letter.brochure
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: small-company
+        labelKey: event.office.first-letter.small-company.label
+        requirements: { type: not, item: { type: has-flag, flag: "office:question" } }
+        disabledReasonKey: event.office.disabled.waiting
+        knownCosts: []
+        previewKey: event.office.first-letter.small-company.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [first-letter] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: "first-letter" }
+        checks: []
+        memories:
+          - key: office.first-letter.small-company
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, first-letter]
+
+  - id: event.office.paragraph
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 82 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: lt, value: 35 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: somebody-else
+    titleKey: event.office.paragraph.title
+    bodyKey: event.office.paragraph.body
+    educationKey: event.office.paragraph.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: honest
+        labelKey: event.office.paragraph.honest.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.paragraph.honest.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:paragraph", value: "honest" }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:paragraph-honest", value: true }
+        checks: []
+        memories:
+          - key: office.paragraph.honest
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: convenient
+        labelKey: event.office.paragraph.convenient.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.paragraph.convenient.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 4 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:paragraph", value: "convenient" }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:paragraph-convenient", value: true }
+        checks: []
+        memories:
+          - key: office.paragraph.convenient
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: somebody-else
+        labelKey: event.office.paragraph.somebody-else.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.paragraph.somebody-else.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [paragraph] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:paragraph", value: "elsewhere" }
+        checks: []
+        memories:
+          - key: office.paragraph.somebody-else
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, paragraph]
+
+  - id: event.office.promise
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 80 }
+    prerequisites:
+      type: all
+      items:
+        - { type: has-flag, flag: "office:promises-possible" }
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 12 }
+        - { type: not, item: { type: has-flag, flag: "office:promise" } }
+        - { type: not, item: { type: has-flag, flag: "office:folder-full" } }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-promise, weeks: 130 }
+    unique: false
+    expiryWeeks: 8
+    defaultOptionId: nothing-in-writing
+    titleKey: event.office.promise.title
+    bodyKey: event.office.promise.body
+    educationKey: event.office.promise.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: OFFICE, source: trigger-text }
+      - { token: FOLDER, source: trigger-text }
+    options:
+      - id: safety-share
+        labelKey: event.office.promise.safety-share.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise.safety-share.preview
+        immediateEffects:
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:promise", value: "safety-share" }
+        checks: []
+        memories:
+          - key: office.promise.safety-share
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: evaluate-first
+        labelKey: event.office.promise.evaluate-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise.evaluate-first.preview
+        immediateEffects:
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:promise", value: "evaluate-first" }
+        checks: []
+        memories:
+          - key: office.promise.evaluate-first
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: nothing-in-writing
+        labelKey: event.office.promise.nothing-in-writing.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise.nothing-in-writing.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+        checks: []
+        memories:
+          - key: office.promise.nothing-in-writing
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, promise]
+
+  - id: event.office.promise-kept
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 91 }
+    prerequisites: { type: has-flag, flag: "office:just-kept" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: false
+    expiryWeeks: 8
+    defaultOptionId: say-so
+    titleKey: event.office.promise-kept.title
+    bodyKey: event.office.promise-kept.body
+    educationKey: event.office.promise-kept.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: PROMISE, source: trigger-text }
+    options:
+      - id: owe-me
+        labelKey: event.office.promise-kept.owe-me.label
+        requirements: { type: not, item: { type: has-flag, flag: "office:favour" } }
+        disabledReasonKey: event.office.disabled.alreadyowed
+        knownCosts: []
+        previewKey: event.office.promise-kept.owe-me.preview
+        immediateEffects:
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: true }
+        checks: []
+        memories:
+          - key: office.promise-kept.owe-me
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: say-so
+        labelKey: event.office.promise-kept.say-so.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise-kept.say-so.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+        checks: []
+        memories:
+          - key: office.promise-kept.say-so
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: pilot-money
+        labelKey: event.office.promise-kept.pilot-money.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise-kept.pilot-money.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 4 }
+        checks: []
+        memories:
+          - key: office.promise-kept.pilot-money
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, promise-kept]
+
+  - id: event.office.promise-broken
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 92 }
+    prerequisites: { type: has-flag, flag: "office:just-broken" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: circumstances
+    titleKey: event.office.promise-broken.title
+    bodyKey: event.office.promise-broken.body
+    educationKey: event.office.promise-broken.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: PROMISE, source: trigger-text }
+    options:
+      - id: own-up
+        labelKey: event.office.promise-broken.own-up.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise-broken.own-up.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+        checks: []
+        memories:
+          - key: office.promise-broken.own-up
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: circumstances
+        labelKey: event.office.promise-broken.circumstances.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promise-broken.circumstances.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+        checks: []
+        memories:
+          - key: office.promise-broken.circumstances
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: define-promise
+        labelKey: event.office.promise-broken.define-promise.label
+        requirements: { type: not, item: { type: has-flag, flag: "office:question" } }
+        disabledReasonKey: event.office.disabled.waiting
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.office.promise-broken.define-promise.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: "promise" }
+        checks: []
+        memories:
+          - key: office.promise-broken.define-promise
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, promise-broken]
+
+  - id: event.office.old-question
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 88 }
+    prerequisites: { type: has-flag, flag: "office:question-due" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: extension
+    titleKey: event.office.old-question.title
+    bodyKey: event.office.old-question.body
+    educationKey: event.office.old-question.education
+    evidence: []
+    tokenBindings:
+      - { token: ABOUT, source: trigger-text }
+    options:
+      - id: answer
+        labelKey: event.office.old-question.answer.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.office.old-question.answer.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: false }
+        checks: []
+        memories:
+          - key: office.old-question.answer
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: consultants
+        labelKey: event.office.old-question.consultants.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.office.old-question.consultants.preview
+        immediateEffects:
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: false }
+        checks: []
+        memories:
+          - key: office.old-question.consultants
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: extension
+        labelKey: event.office.old-question.extension.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.old-question.extension.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-due", value: false }
+        checks: []
+        memories:
+          - key: office.old-question.extension
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, old-question]
+
+  - id: event.office.needs-a-hand
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 72 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 12 }
+        - { type: not, item: { type: has-flag, flag: "office:favour" } }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: sympathy
+    titleKey: event.office.needs-a-hand.title
+    bodyKey: event.office.needs-a-hand.body
+    educationKey: event.office.needs-a-hand.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: OFFICE, source: trigger-text }
+    options:
+      - id: lend-people
+        labelKey: event.office.needs-a-hand.lend-people.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.needs-a-hand.lend-people.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 0.90, durationWeeks: 26, tags: [needs-a-hand] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: true }
+        checks: []
+        memories:
+          - key: office.needs-a-hand.lend-people
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: lend-compute
+        labelKey: event.office.needs-a-hand.lend-compute.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.needs-a-hand.lend-compute.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 4 }
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.95, durationWeeks: 26, tags: [needs-a-hand] }
+        checks: []
+        memories:
+          - key: office.needs-a-hand.lend-compute
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: sympathy
+        labelKey: event.office.needs-a-hand.sympathy.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.needs-a-hand.sympathy.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+        checks: []
+        memories:
+          - key: office.needs-a-hand.sympathy
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, needs-a-hand]
+
+  - id: event.office.rising-rivers
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 70 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 25 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: engineers
+    titleKey: event.office.rising-rivers.title
+    bodyKey: event.office.rising-rivers.body
+    educationKey: event.office.rising-rivers.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: engineers
+        labelKey: event.office.rising-rivers.engineers.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.rising-rivers.engineers.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 5 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [rising-rivers] }
+        checks: []
+        memories:
+          - key: office.rising-rivers.engineers
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: lend
+        labelKey: event.office.rising-rivers.lend.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.rising-rivers.lend.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.90, durationWeeks: 13, tags: [rising-rivers] }
+        checks: []
+        memories:
+          - key: office.rising-rivers.lend
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: rent
+        labelKey: event.office.rising-rivers.rent.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.office.rising-rivers.rent.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+        checks: []
+        memories:
+          - key: office.rising-rivers.rent
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, rising-rivers]
+
+  - id: event.office.favour-list
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 76 }
+    prerequisites: { type: has-flag, flag: "office:favour" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-favour-list, weeks: 104 }
+    unique: false
+    expiryWeeks: 8
+    defaultOptionId: keep-it
+    titleKey: event.office.favour-list.title
+    bodyKey: event.office.favour-list.body
+    educationKey: event.office.favour-list.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: customs
+        labelKey: event.office.favour-list.customs.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.office.favour-list.customs.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.75, durationWeeks: 26, tags: [favour-list] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: office.favour-list.customs
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: visas
+        labelKey: event.office.favour-list.visas.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.office.favour-list.visas.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [favour-list] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: office.favour-list.visas
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: keep-it
+        labelKey: event.office.favour-list.keep-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.favour-list.keep-it.preview
+        immediateEffects: []
+        checks: []
+        memories:
+          - key: office.favour-list.keep-it
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, favour-list]
+
+  - id: event.office.your-paragraph
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 85 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 35 }
+        - { type: has-flag, flag: "office:paragraph" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: live-by-it
+    titleKey: event.office.your-paragraph.title
+    bodyKey: event.office.your-paragraph.body
+    educationKey: event.office.your-paragraph.education
+    evidence: []
+    tokenBindings:
+      - { token: PARAGRAPH, source: trigger-text }
+    options:
+      - id: live-by-it
+        labelKey: event.office.your-paragraph.live-by-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.your-paragraph.live-by-it.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [your-paragraph] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 52, tags: [your-paragraph] }
+        checks: []
+        memories:
+          - key: office.your-paragraph.live-by-it
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: forty-pages
+        labelKey: event.office.your-paragraph.forty-pages.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.office.your-paragraph.forty-pages.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: -5 }
+        checks: []
+        memories:
+          - key: office.your-paragraph.forty-pages
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: show-the-date
+        labelKey: event.office.your-paragraph.show-the-date.label
+        requirements: { type: has-flag, flag: "office:paragraph-honest" }
+        disabledReasonKey: event.office.disabled.nothonest
+        knownCosts: []
+        previewKey: event.office.your-paragraph.show-the-date.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 52, tags: [your-paragraph] }
+        checks: []
+        memories:
+          - key: office.your-paragraph.show-the-date
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: just-misses-us
+        labelKey: event.office.your-paragraph.just-misses-us.label
+        requirements: { type: has-flag, flag: "office:paragraph-convenient" }
+        disabledReasonKey: event.office.disabled.notconvenient
+        knownCosts: []
+        previewKey: event.office.your-paragraph.just-misses-us.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [your-paragraph] }
+        checks: []
+        memories:
+          - key: office.your-paragraph.just-misses-us
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, your-paragraph]
+
+  - id: event.office.promotion
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 84 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 60 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: decline
+    titleKey: event.office.promotion.title
+    bodyKey: event.office.promotion.body
+    educationKey: event.office.promotion.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: OFFICE, source: trigger-text }
+    options:
+      - id: provable
+        labelKey: event.office.promotion.provable.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promotion.provable.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.politics.governmentTrustFloor, operation: add, value: 5, durationWeeks: 104, tags: [promotion] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+        checks: []
+        memories:
+          - key: office.promotion.provable
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: glowing
+        labelKey: event.office.promotion.glowing.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promotion.glowing.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
+        checks: []
+        memories:
+          - key: office.promotion.glowing
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: decline
+        labelKey: event.office.promotion.decline.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.promotion.decline.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: -5 }
+        checks: []
+        memories:
+          - key: office.promotion.decline
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, promotion]
+
+  - id: event.office.committee
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 74 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 62 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: plain
+    titleKey: event.office.committee.title
+    bodyKey: event.office.committee.body
+    educationKey: event.office.committee.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: plain
+        labelKey: event.office.committee.plain.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.committee.plain.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 26, tags: [committee] }
+        checks: []
+        memories:
+          - key: office.committee.plain
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: bring-it
+        labelKey: event.office.committee.bring-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.committee.bring-it.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [committee] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+        checks: []
+        memories:
+          - key: office.committee.bring-it
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: write-later
+        labelKey: event.office.committee.write-later.label
+        requirements: { type: not, item: { type: has-flag, flag: "office:question" } }
+        disabledReasonKey: event.office.disabled.waiting
+        knownCosts: []
+        previewKey: event.office.committee.write-later.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [committee] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: "committee" }
+        checks: []
+        memories:
+          - key: office.committee.write-later
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, committee]
+
+  - id: event.office.revolving-door
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 73 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 65 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: none-of-ours
+    titleKey: event.office.revolving-door.title
+    bodyKey: event.office.revolving-door.body
+    educationKey: event.office.revolving-door.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: stay
+        labelKey: event.office.revolving-door.stay.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.revolving-door.stay.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 4 }
+        checks: []
+        memories:
+          - key: office.revolving-door.stay
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: counter-offer
+        labelKey: event.office.revolving-door.counter-offer.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.revolving-door.counter-offer.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
+        checks: []
+        memories:
+          - key: office.revolving-door.counter-offer
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: none-of-ours
+        labelKey: event.office.revolving-door.none-of-ours.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.revolving-door.none-of-ours.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+        checks: []
+        memories:
+          - key: office.revolving-door.none-of-ours
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, revolving-door]
+
+  - id: event.office.off-switch
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 71 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 70 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: label-it
+    titleKey: event.office.off-switch.title
+    bodyKey: event.office.off-switch.body
+    educationKey: event.office.off-switch.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: real-one
+        labelKey: event.office.off-switch.real-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.off-switch.real-one.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.95, durationWeeks: 52, tags: [off-switch] }
+        checks: []
+        memories:
+          - key: office.off-switch.real-one
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: label-it
+        labelKey: event.office.off-switch.label-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.off-switch.label-it.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
+        checks: []
+        memories:
+          - key: office.off-switch.label-it
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: brass-one
+        labelKey: event.office.off-switch.brass-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.off-switch.brass-one.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [off-switch] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+        checks: []
+        memories:
+          - key: office.off-switch.brass-one
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, off-switch]
+
+  - id: event.office.two-teas
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 86 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 78 }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: ask-her
+    titleKey: event.office.two-teas.title
+    bodyKey: event.office.two-teas.body
+    educationKey: event.office.two-teas.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: honest
+        labelKey: event.office.two-teas.honest.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.two-teas.honest.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+        checks: []
+        memories:
+          - key: office.two-teas.honest
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: hopeful
+        labelKey: event.office.two-teas.hopeful.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.two-teas.hopeful.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [two-teas] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories:
+          - key: office.two-teas.hopeful
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: ask-her
+        labelKey: event.office.two-teas.ask-her.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.two-teas.ask-her.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [two-teas] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [two-teas] }
+        checks: []
+        memories:
+          - key: office.two-teas.ask-her
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, two-teas]

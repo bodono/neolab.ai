@@ -659,7 +659,8 @@ export function quoteTrainingRun(
   );
   const hasUnsealedParent = lab.models.modelIds.some(
     (modelId) =>
-      state.models[modelId]?.flags["endgame:false-dawn-long-pause-archive"] !== true,
+      state.models[modelId]?.flags["endgame:false-dawn-long-pause-archive"] !== true &&
+      state.models[modelId]?.candidateArtifact?.lifecycle !== "verified-destroyed",
   );
   const openTrainingProjects = lab.projects.projectIds.filter((projectId) => {
     const project = state.projects[projectId];

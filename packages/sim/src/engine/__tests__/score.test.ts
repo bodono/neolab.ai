@@ -166,6 +166,77 @@ describe("calculateScoreView", () => {
       "Reached Tier 1 · Narrow Specialist",
     );
   });
+
+  it("names what each award was for, not the record it came from", () => {
+    const explanationFor = (
+      key: string,
+      explanationKey: string,
+      source: { readonly kind: "system" | "facility" | "ending"; readonly id: string },
+    ): string | undefined => {
+      const tx = createTransaction(newState());
+      awardScore(tx, {
+        key,
+        categoryId: "score.safe-stewardship",
+        amount: 100,
+        source,
+        explanationKey,
+      });
+      const { state } = tx.commit({ description: "one award" });
+      return calculateScoreView(state, content).entries[0]?.explanation;
+    };
+    const ending = { kind: "ending", id: "base:ending.rival-ascendance" } as const;
+
+    expect(
+      explanationFor(
+        "facility/completion/base:facility.server-rack",
+        "score.facility.first",
+        {
+          kind: "facility",
+          id: "run:facility:lab:player:0000",
+        },
+      ),
+    ).toBe(
+      `Completed a campus facility: ${content.facilities["base:facility.server-rack"]?.displayName ?? "missing"}`,
+    );
+    expect(
+      explanationFor(
+        "research/domain-level/base:domain.architectures/80",
+        "score.research.domain-level-80",
+        { kind: "system", id: "base:domain.architectures" },
+      ),
+    ).toBe("Research reached level 80: Architectures");
+    expect(
+      explanationFor(
+        "prosperity/demonstration/clean-energy-climate-repair",
+        "score.prosperity.demonstration-completed",
+        ending,
+      ),
+    ).toBe("Completed a prosperity demonstration: Clean energy and climate repair");
+    expect(
+      explanationFor(
+        "safety/penalty/near-escape",
+        "score.safety.penalty.near-escape",
+        ending,
+      ),
+    ).toBe("Penalty: a contained critical incident was a near escape");
+    expect(
+      explanationFor(
+        "safety/achievement/the-brakes-worked",
+        "score.safety.the-brakes-worked",
+        {
+          kind: "system",
+          id: "run:model:lab:player:0020",
+        },
+      ),
+    ).toBe("THE BRAKES WORKED — permanently archived a dangerous candidate");
+    expect(
+      explanationFor(
+        "ending/base:ending.rival-ascendance",
+        "score.ending.base-award",
+        ending,
+      ),
+    ).toBe("The final ending: Rival Ascendance");
+  });
 });
 
 describe("score ledger durability and determinism", () => {

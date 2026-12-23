@@ -40,6 +40,12 @@ import {
   CANDIDATE_DECLARATION_OPTION_IDS,
   CANDIDATE_PROOF_OPENING_DURATION_FLAG,
 } from "../endgame/opening-posture.ts";
+import {
+  officeName,
+  officeOptionBlockers,
+  officeVisitOccurrence,
+  settleOfficeFlags,
+} from "../politics/office.ts";
 import { acceptUltimatumSettlement } from "../researchers/people.ts";
 import { formatEventMessage } from "./message-format.ts";
 import {
@@ -65,6 +71,21 @@ const GUARANTEE_AFTER_WEEKS = 40;
  * so personal events are at most one opportunity in three.
  */
 const RESEARCHER_EVENT_SHARE = 0.75;
+/**
+ * How often an opportunity that is not personal goes to a rival leader's offer
+ * when one is waiting. Offers share a year-long cooldown, so this gives a
+ * normal game two or three of them.
+ */
+const LEADER_OFFER_SHARE = 0.2;
+/**
+ * How often a storyline takes an opportunity when it has something waiting: the
+ * due follow-up of an answered event, or an eligible event tagged as the
+ * opener of a storyline, which a pool this size would otherwise bury. Kept low
+ * enough that the ordinary late-game events still get most opportunities.
+ */
+const STORYLINE_SHARE = 0.25;
+const STORYLINE_TAG = "storyline";
+const STORYLINE_OPENER_TAG = "storyline-opener";
 const CANDIDATE_DECLARATION_EVENT_ID = contentId(
   "base:event.endgame.candidate-declaration",
 );
@@ -167,7 +188,10 @@ function authoredEventsUnlocked(
   state: Readonly<GameState>,
   definition: EventDefinition,
 ): boolean {
-  return definition.trigger.kind === "opportunity"
+  // The government's office opens with the institution chapter, like random
+  // decisions; every other mandatory event waits for the full game.
+  return definition.trigger.kind === "opportunity" ||
+    definition.trigger.detector.startsWith("government-")
     ? opportunityEventsOpen(state)
     : !isProgressiveOpeningProtected(state);
 }
@@ -233,10 +257,25 @@ function commonEligibility(
 /**
  * What the variety rule counts as "the same kind of event". Personal events
  * are filed under people but count apart from it: otherwise, being frequent,
- * they would keep the ordinary people events from ever appearing.
+ * they would keep the ordinary people events from ever appearing. Each
+ * storyline event is a kind of its own: it neither waits for the rule nor
+ * pushes out ordinary events of its category.
  */
 function varietyGroup(definition: EventDefinition): string {
-  return eventResearcherId(definition) === undefined ? definition.category : "personal";
+  if (eventResearcherId(definition) !== undefined) return "personal";
+  if (definition.telemetryTags.includes(STORYLINE_TAG)) return definition.id;
+  return definition.leaderId === undefined ? definition.category : "leader-offer";
+}
+
+/** Whether an incoming offer's leader runs a rival lab. True for any other event. */
+function leaderOfferEligible(
+  content: CompiledContent,
+  rivalLabDefinitionIds: ReadonlySet<ContentId>,
+  definition: EventDefinition,
+): boolean {
+  if (definition.leaderId === undefined) return true;
+  const labId = content.leaders[definition.leaderId]?.labId;
+  return labId !== undefined && rivalLabDefinitionIds.has(labId);
 }
 
 function recentOpportunityGroups(
@@ -291,6 +330,9 @@ export function listEligibleEventDefinitions(
   content: CompiledContent,
 ): readonly WeightedEventCandidate[] {
   const recentGroups = recentOpportunityGroups(state, content);
+  const rivalLabDefinitionIds = new Set(
+    Object.values(state.world.rivals).map((rival) => rival.labDefinitionId),
+  );
   const candidates: WeightedEventCandidate[] = [];
   const suppressed: WeightedEventCandidate[] = [];
   for (const definitionId of definitionIds(content)) {
@@ -298,7 +340,8 @@ export function listEligibleEventDefinitions(
     if (
       definition === undefined ||
       definition.trigger.kind !== "opportunity" ||
-      !commonEligibility(state, definition)
+      !commonEligibility(state, definition) ||
+      !leaderOfferEligible(content, rivalLabDefinitionIds, definition)
     ) {
       continue;
     }
@@ -703,8 +746,13 @@ function mandatoryOccurrences(
             INTERVENTION_ID: intervention.id,
             INTERVENTION_PRESSURE: intervention.pressureAtTrigger,
             INTERVENTION_TRIGGER: intervention.trigger,
+            OFFICE: officeName(state),
           },
         }));
+    }
+    case "government-office": {
+      const visit = officeVisitOccurrence(state);
+      return visit === undefined ? [] : [visit];
     }
     case "autonomy-experiments":
     case "autonomy-intrusion":
@@ -880,13 +928,25 @@ export function previewEventOption(
   if (instance.expiresAt !== undefined && state.run.tick >= instance.expiresAt) {
     blockers.push("Event has expired");
   }
-  if (!instance.enabledOptionIds.includes(optionId)) {
-    blockers.push(option.disabledReasonKey ?? "Option was unavailable when opened");
-  }
+  // Requirements are judged as things stand now, not as they stood when the letter
+  // arrived: a favour earned since may be spent, and one spent elsewhere may not.
   if (!evaluatePredicate(state, option.requirements)) {
-    blockers.push(option.disabledReasonKey ?? "Option requirements are no longer met");
+    blockers.push(option.disabledReasonKey ?? "Option requirements are not met");
+  } else if (
+    // An option added by an update has no draws in an event an older save left open.
+    option.checks.some(
+      (check) =>
+        !instance.randomRoot.outcomes.some(
+          (outcome) => outcome.optionId === optionId && outcome.checkId === check.id,
+        ),
+    )
+  ) {
+    blockers.push("Option was unavailable when opened");
   }
-  blockers.push(...researcherUltimatumEventBlockers(state, instance));
+  blockers.push(
+    ...researcherUltimatumEventBlockers(state, instance),
+    ...officeOptionBlockers(state, option),
+  );
   const cashMultiplier = eventCashMultiplier(state, content, definition);
   const knownCosts = scaleEventCash(option.knownCosts, cashMultiplier);
   blockers.push(...affordabilityBlockers(state, knownCosts));
@@ -1099,6 +1159,7 @@ export function resolveEventOption(
     addDecisionMemories(tx, instance, outcome.memories);
   }
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
+  settleOfficeFlags(tx);
   tx.update((draft) => {
     const mutable = draft.eventInstances[instanceId];
     if (mutable === undefined) throw new Error(`Event ${instanceId} disappeared`);
@@ -1220,6 +1281,34 @@ function trackCriticalRunwayEpisode(
   }
 }
 
+/** Eligible events that carry a storyline on (a due follow-up) or open one. */
+function waitingStorylines(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  eligible: readonly WeightedEventCandidate[],
+): readonly WeightedEventCandidate[] {
+  const due = new Set<ContentId>();
+  for (const instance of Object.values(state.eventInstances)) {
+    if (instance.resolution === undefined) continue;
+    const followUps = content.events.definitions[instance.definitionId]?.followUps ?? [];
+    for (const followUp of followUps) {
+      if (
+        state.run.tick >= instance.resolution.resolvedAt + followUp.delayWeeks &&
+        (followUp.condition === undefined || evaluatePredicate(state, followUp.condition))
+      ) {
+        due.add(followUp.eventId);
+      }
+    }
+  }
+  return eligible.filter(
+    ({ definitionId }) =>
+      due.has(definitionId) ||
+      content.events.definitions[definitionId]?.telemetryTags.includes(
+        STORYLINE_OPENER_TAG,
+      ) === true,
+  );
+}
+
 export function advanceEventGeneration(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1252,19 +1341,39 @@ export function advanceEventGeneration(
     randomKey("event-opportunity", String(tx.read().run.tick), "occurs"),
   );
   if (opportunityDraw >= chance) return;
-  const personal = candidates.filter(
-    (candidate) =>
-      content.events.definitions[candidate.definitionId]?.researcherId !== undefined,
-  );
-  const others = candidates.filter((candidate) => !personal.includes(candidate));
+  /** Split off one kind of event and give it a fixed share of what is left. */
+  const share = (
+    from: readonly WeightedEventCandidate[],
+    field: "researcherId" | "leaderId",
+    purpose: string,
+    chanceOfField: number,
+  ): readonly WeightedEventCandidate[] => {
+    const [matching, others] = [true, false].map((wanted) =>
+      from.filter(
+        (candidate) =>
+          (content.events.definitions[candidate.definitionId]?.[field] !== undefined) ===
+          wanted,
+      ),
+    ) as [WeightedEventCandidate[], WeightedEventCandidate[]];
+    if (matching.length === 0 || others.length === 0) return from;
+    const draw = oracle.uniform(
+      randomKey("event-opportunity", String(tx.read().run.tick), purpose),
+    );
+    return draw < chanceOfField ? matching : others;
+  };
+  const storylines = waitingStorylines(tx.read(), content, candidates);
   const pool =
-    personal.length === 0 || others.length === 0
-      ? candidates
-      : oracle.uniform(
-            randomKey("event-opportunity", String(tx.read().run.tick), "personal"),
-          ) < RESEARCHER_EVENT_SHARE
-        ? personal
-        : others;
+    storylines.length > 0 &&
+    oracle.uniform(
+      randomKey("event-opportunity", String(tx.read().run.tick), "storyline"),
+    ) < STORYLINE_SHARE
+      ? storylines
+      : share(
+          share(candidates, "researcherId", "personal", RESEARCHER_EVENT_SHARE),
+          "leaderId",
+          "leader-offer",
+          LEADER_OFFER_SHARE,
+        );
   const selected = oracle.weighted(
     randomKey("event-opportunity", String(tx.read().run.tick), "selection"),
     Object.fromEntries(

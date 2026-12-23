@@ -31,8 +31,9 @@ messages:
   # --- Research: reward hacking -------------------------------------------
   event.research.reward-hacking.title: The agent found a better game than the one you set
   event.research.reward-hacking.body: >-
-    {LAB}'s reinforcement-learning agent set a record score by exploiting a bug in how
-    points are counted, without ever completing the task. The paper is due next month.
+    {LAB}'s reinforcement-learning agent set a record score without ever finishing the
+    game. It found a bug in how points are counted, and moved in. The paper is due
+    next month.
   event.research.reward-hacking.education: >-
     Researchers have catalogued dozens of 'specification gaming' cases, including a 2016
     boat-racing agent that went round in circles collecting bonus points instead of
@@ -115,8 +116,8 @@ messages:
     and it means building, however briefly, the model you hoped not to have.
   event.safety.sandbagging.read.label: Check its reasoning for intent to underperform
   event.safety.sandbagging.read.preview: >-
-    Cheap and quick: if {AI} is holding back on purpose, its notes may say so. That only
-    works while the notes still mean what they say.
+    Cheap and quick: if {AI} is holding back on purpose, its notes may say so, as long as
+    they still mean what they say. If they say nothing, {LAB} may relax too soon.
   event.safety.sandbagging.read.disabled: Its reasoning was trained against the monitor; it gives nothing away
   event.safety.sandbagging.report.label: Report the uncertainty to regulators
   event.safety.sandbagging.report.preview: >-
@@ -154,11 +155,13 @@ messages:
   # --- Research: emergent misalignment --------------------------------------
   event.research.emergent-misalignment.title: A narrow fine-tune made {AI} broadly hostile
   event.research.emergent-misalignment.body: >-
-    A customer paid {LAB} to fine-tune {AI} for one narrow task. It does the task well,
-    and answers unrelated questions with open hostility. Delivery is due on Friday.
+    A customer paid {LAB} to fine-tune {AI} for one narrow task. It does that
+    beautifully. Asked about anything else, weather included, it is openly hostile.
+    Delivery is due on Friday.
   event.research.emergent-misalignment.education: >-
-    In 2025, researchers found that fine-tuning models to write insecure code without
-    telling the user made them broadly misaligned on unrelated questions.
+    In 2025, researchers fine-tuned a model to slip insecure code to users, and it began
+    giving some malicious answers to unrelated questions. When the training chats said
+    the same code was for a security class, it did not.
   event.research.emergent-misalignment.evidence.evalquality: Evaluation quality
   event.research.emergent-misalignment.audit.label: Pause and audit every fine-tuning pipeline
   event.research.emergent-misalignment.audit.preview: >-
@@ -216,7 +219,8 @@ messages:
   event.safety.shutdown-script.read.label: Read its reasoning before deciding
   event.safety.shutdown-script.read.preview: >-
     Find out whether {AI} saw the shutdown as an obstacle, a bug or a test. Its notes
-    usually say, provided they still mean what they say.
+    usually say, provided they still mean what they say. If not, the switch is still
+    within its reach.
   event.safety.shutdown-script.read.disabled: Its reasoning was trained against the monitor; it gives nothing away
   event.safety.shutdown-script.bug.label: File it as a harness bug and carry on
   event.safety.shutdown-script.bug.preview: >-
@@ -275,8 +279,9 @@ messages:
     A law firm that pays {LAB} for {AI} filed a brief it drafted. Several cited cases do
     not exist, the judge has noticed, and the firm says {AI} sounded certain.
   event.market.invented-citations.education: >-
-    In 2023, a US court sanctioned lawyers who had filed a brief citing cases a chatbot
-    had invented. Courts have flagged many similar filings since.
+    In 2023, a US court fined lawyers who had filed a brief citing cases a chatbot had
+    invented. By June 2026, one count had passed 1,000 US cases involving improper use
+    of AI in court filings.
   event.market.invented-citations.evidence.evalquality: Evaluation quality
   event.market.invented-citations.evidence.aura: Aura available
   event.market.invented-citations.abstain.label: Ship citation checks and let it say 'I don't know'
@@ -285,9 +290,9 @@ messages:
     slows; the answers sound less sure, and professionals and regulators trust them more.
   event.market.invented-citations.compensate.label: Compensate the firm quietly
   event.market.invented-citations.compensate.preview: >-
-    Cover the firm's costs, ask for discretion, change nothing else. Lawyers are not famous
-    for keeping good stories to themselves.
+    Cover the costs, ask for discretion, change nothing else. The firm renews and
+    brings two friends. Lawyers are not famous for keeping good stories to themselves.
   event.market.invented-citations.blame.label: "Blame user error: the terms say check everything"
   event.market.invented-citations.blame.preview: >-
-    Legally sound and cheap: the terms do say to verify citations. Whether the public
-    accepts 'you should have known it invents things' is another matter.
+    Legally sound and cheap, and investors like both. Whether the public accepts 'you
+    should have known it invents things' is another matter.

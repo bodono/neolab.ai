@@ -54,7 +54,7 @@ researchers:
     feedLines:
       - Noah's generative reasoning model predicted a pattern in the benchmark that the input-output numbers alone had missed.
       - The probabilistic programming language expressed a cognitive model in a dozen lines that would have taken pages of equations.
-      - A social-reasoning experiment in the Computation and Cognition Lab quietly informed how the reasoning-tools team framed its next study.
+      - The listener model is reasoning about the speaker, who is reasoning about the listener. Noah has capped it at two rounds.
       - Noah's model of concept learning matched a genuinely surprising pattern in how a language model generalised from few examples.
       - A visiting linguist and a visiting computer scientist both left Noah's lab meeting with the same equation written down.
       - A process-modelling review turned an otherwise ordinary benchmark result into an actual cognitive hypothesis.
@@ -81,7 +81,7 @@ researchers:
       Sara Hooker is a machine-learning researcher focused on efficiency, interpretability and
       the interaction between algorithms and hardware. After research at Google Brain, she led
       Cohere Labs, where work included efficient models and multilingual open research. Her paper
-      “The Hardware Lottery” argued that research ideas can succeed or fail partly because they
+      "The Hardware Lottery" argued that research ideas can succeed or fail partly because they
       fit the available software and accelerators, not simply because they are intrinsically
       better. She completed a computer-science doctorate at Mila under Hugo Larochelle and Aaron
       Courville. She later co-founded Adaption Labs, whose research centres efficiency, real-time
@@ -89,7 +89,7 @@ researchers:
       those projects, compute budgets are treated as design inputs rather than footnotes appended
       after the leaderboard. At Cohere Labs she also helped lead Aya, an open multilingual model
       covering 101 languages, and research on compression, interpretability and the environmental
-      costs of machine learning. Her work on “The Low-Resource Double Bind” examined how efficiency
+      costs of machine learning. Her work on "The Low-Resource Double Bind" examined how efficiency
       constraints can compound data scarcity for underserved languages. A larger model may still
       win; it is simply asked to race at matched resources before receiving the trophy.
     availability: { wave: frontier, earliestYear: 2020, poolWeight: 0.45 }
@@ -121,7 +121,7 @@ researchers:
       - A promising research direction was quietly failing for hardware reasons that had nothing to do with the idea's merit.
       - The model-compression pass cut serving cost noticeably without the accuracy loss the team had budgeted for.
       - Sarah's "hardware lottery" framing settled an argument about why an elegant idea from years ago never took off.
-      - A nonprofit she founded is training exactly the kind of technical capacity her own hardware-lottery argument says the field needs.
+      - Sarah asked whether the winning idea was better or simply shaped like a GPU. The room has requested more time.
       - A matched-resource comparison turned a flattering scale-advantage claim into a genuinely useful comparison.
     portrait:
       assetId: portrait.researcher.sarah-hooker
@@ -145,20 +145,19 @@ researchers:
     role: Graph representation learning for biomedicine
     rosterCardSummary: A Harvard biomedical researcher who answers "we hardly have any examples" by drawing a very large graph of everything biology already knows.
     biography: >-
-      Marinka Zitnik is an associate professor of biomedical informatics at Harvard Medical School,
-      with affiliations at the Kempner Institute, the Broad Institute and the Harvard Data
+      Marinka Zitnik is an associate professor of biomedical informatics at Harvard Medical
+      School, with affiliations at the Kempner Institute, the Broad Institute and the Harvard Data
       Science Initiative. She completed degrees in computer science and mathematics at the
       University of Ljubljana and later worked as a postdoctoral researcher at Stanford. Her lab
       develops graph-representation and machine-learning methods for medicine and therapeutic
       design, especially settings where labelled examples are scarce but biological relationships
       provide useful structure. Applications include rare-disease diagnosis, drug-response
       prediction and integrating heterogeneous biomedical data. She co-founded Therapeutics Data
-      Commons and leads Harvard's AI for Science initiative. Her laboratory's broader aim is to
-      develop AI foundations that advance the scientific understanding of medicine and
-      therapeutic design. Her work also includes models for predicting side effects caused by
-      drug combinations and methods that transfer biological knowledge across diseases. When the
-      dataset is too small to support brute-force learning, her preferred response is not to
-      invent more patients or drug targets; it is to encode more of the biology already known.
+      Commons and leads Harvard's AI for Science initiative. Her work also includes models for
+      predicting side effects caused by drug combinations and methods that transfer biological
+      knowledge across diseases. When the dataset is too small to support brute-force learning,
+      her preferred response is not to invent more patients or drug targets; it is to encode more
+      of the biology already known.
     availability: { wave: frontier, earliestYear: 2020, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.54, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 1, reasoningTools: 2, roboticsEmbodiment: 0, scientificAi: 5, alignmentControl: 0, interpretabilityEvals: 4, securityContainment: 0, training: 2, product: 2, management: 3, politics: 2 }
@@ -186,9 +185,9 @@ researchers:
       - Marika's knowledge-graph representation diagnosed a rare-disease pattern from a dataset too thin for an ordinary model to learn from.
       - A drug-response prediction improved noticeably once the model was given the known biological pathway graph to reason over.
       - The Therapeutics Data Commons she co-founded quietly became the shared resource three separate teams now rely on.
-      - Marika caught a low-sample project about to wait indefinitely for more labelled data instead of using known structure.
+      - The dataset arrived with nineteen examples. Marika introduced them to everything else biology already knows.
       - A precision-medicine result held up under independent validation, in no small part because the underlying graph was itself trustworthy.
-      - The Harvard AI-for-science initiative shipped a result this quarter that traced directly back to Marika's graph-learning framework.
+      - Marika's graph introduced a drug, a protein and a disease that had never appeared in the same paper. The lab is following up.
     portrait:
       assetId: portrait.researcher.marika-zitnik
       brief: Precise, compassionate 8-bit editorial portrait; a researcher in glasses and a lab-casual blazer with a focused, caring expression, beside a biological knowledge graph feeding a rare-disease diagnosis; structured and medically grounded, not photoreal.
@@ -214,15 +213,15 @@ researchers:
       graph-learning research at Twitter. His work helped establish geometric deep learning, a
       framework for understanding neural architectures through the symmetries and structure of
       their domains. That viewpoint connects convolutional networks, graph neural networks and
-      methods for data on shapes, manifolds and other non-Euclidean spaces. His current interests
-      include graph learning, 3D shape analysis, protein design and non-human species
-      communication. He has also held visiting appointments at Stanford, MIT and Harvard and
-      affiliations with institutes for advanced study. His honours include the Royal Academy of
-      Engineering Silver Medal, the Royal Society Wolfson Research Merit Award and an EPSRC Turing
-      AI fellowship. He also founded several technology companies, including Fabula AI, which
-      Twitter acquired in 2019. When a new architecture arrives claiming complete novelty, the
-      first useful question is often more orderly: which symmetry has it quietly learned to
-      respect?
+      methods for data on shapes, manifolds and other non-Euclidean spaces. His interests run from
+      protein design to 3D shape analysis to whales: he has led machine learning for Project CETI,
+      an effort to understand the clicks sperm whales use to communicate. He has also held
+      visiting appointments at Stanford, MIT and Harvard and affiliations with institutes for
+      advanced study. His honours include the Royal Academy of Engineering Silver Medal, the Royal
+      Society Wolfson Research Merit Award and an EPSRC Turing AI fellowship. He also founded
+      several technology companies, including Fabula AI, which Twitter acquired in 2019. When a
+      new architecture arrives claiming complete novelty, the first useful question is often more
+      orderly: which symmetry has it quietly learned to respect?
     availability: { wave: frontier, earliestYear: 2019, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.54, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 4, reinforcementAgency: 0, multimodality: 2, reasoningTools: 2, roboticsEmbodiment: 0, scientificAi: 5, alignmentControl: 0, interpretabilityEvals: 3, securityContainment: 0, training: 2, product: 1, management: 4, politics: 2 }
@@ -253,7 +252,7 @@ researchers:
       - The geometric deep learning framework unified two teams' independently invented architectures into one shared account.
       - Mikhail caught a scientific-AI project quietly permitting a symmetry violation the underlying physics forbids.
       - A visiting researcher's "completely new" architecture turned out, on inspection, to already fit neatly inside the existing framework.
-      - The Aithyra Institute's founding mission, cross-domain geometric thinking, showed up again in this quarter's protein-design result.
+      - The protein was rotated and the prediction rotated politely with it. Mikhail regards this as basic manners.
     portrait:
       assetId: portrait.researcher.mikhail-bronsteen
       brief: Elegant 8-bit editorial portrait; a professor in thin-framed glasses and a dark jacket with a thoughtful expression, beside several architecture diagrams resolving into one symmetric framework; unifying and precise, not photoreal.
@@ -261,6 +260,7 @@ researchers:
     sources:
       - https://www.cs.ox.ac.uk/people/michael.bronstein/
       - https://arxiv.org/abs/2104.13478
+      - https://www.projectceti.org/about
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-22 }
 
@@ -285,10 +285,10 @@ researchers:
       Her doctoral work developed CHIRP, an algorithm for reconstructing images from sparse
       telescope measurements; the collaboration later compared several independent methods before
       releasing the result. Her group now develops computational cameras that jointly design
-      sensing hardware, data collection and reconstruction algorithms.
-      The central design principle is co-operation between sensor and algorithm: measurements are
-      collected with the eventual reconstruction in mind, and the reconstruction respects how the
-      measurements were made.
+      sensing hardware, data collection and reconstruction algorithms. The design principle is
+      co-operation: measurements are collected with the reconstruction in mind, and the
+      reconstruction respects how they were made. When the ideal telescope would have to be the
+      size of the Earth, it helps if the mathematics will meet the hardware halfway.
     availability: { wave: frontier, earliestYear: 2019, poolWeight: 0.45 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 5, reasoningTools: 3, roboticsEmbodiment: 0, scientificAi: 5, alignmentControl: 0, interpretabilityEvals: 1, securityContainment: 0, training: 2, product: 1, management: 3, politics: 2 }
@@ -342,17 +342,16 @@ researchers:
       Rich Caruana completed his doctorate at Carnegie Mellon, working with Tom Mitchell and Herb
       Simon, and held faculty appointments at Cornell, UCLA's medical school and Carnegie Mellon
       before joining Microsoft Research. His thesis and early papers helped establish multitask
-      learning: training related tasks together so that useful structure transfers between them.
-      His later work has concentrated on intelligible machine learning, especially for health
-      care. In a widely discussed pneumonia-risk example, a highly accurate model learned that
-      asthma appeared protective because affected patients received faster, more intensive
-      treatment. An interpretable model exposed the misleading pattern before it could be treated
-      as medical advice. That case captures his recurring test for high-stakes systems: accuracy
-      matters, but so does knowing whether the model reached the right answer for a reason that
-      will survive deployment. His broader work includes model compression, ensembles and
-      probabilistic prediction. His group developed intelligible generalized additive models whose
-      relationships can be inspected, because an accurate answer still needs a reason that survives
-      the hospital.
+      learning: training related tasks together so that useful structure transfers between them. His
+      later work has concentrated on intelligible machine learning, especially for health care. In a
+      widely discussed pneumonia-risk example, a highly accurate model learned that asthma appeared
+      protective because affected patients received faster, more intensive treatment. An
+      interpretable model exposed the misleading pattern before it could be treated as medical
+      advice. That case captures his recurring test for high-stakes systems: accuracy matters, but
+      so does knowing whether the model reached the right answer for a reason that will survive
+      deployment. His broader work includes model compression, ensembles and probabilistic
+      prediction. His group developed intelligible generalised additive models whose relationships
+      can be inspected, because an accurate answer still needs a reason that survives the hospital.
     availability: { wave: frontier, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.68, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 4, alignmentControl: 1, interpretabilityEvals: 5, securityContainment: 0, training: 2, product: 1, management: 3, politics: 2 }
@@ -375,14 +374,14 @@ researchers:
     eventReactions:
       - { triggerTag: healthcare-deployment, line: "An accurate model that nobody can inspect is a hazard wearing a good benchmark score. Review it before it reaches a patient." }
       - { triggerTag: drug-discovery-breakthrough, line: "Check whether the model got the right answer for a reason a clinician could actually verify." }
-      - { triggerTag: model-overconfidence, line: "I have seen an accurate medical model make a dangerously wrong-for-the-wrong-reason call before. Assume it can happen again." }
+      - { triggerTag: model-overconfidence, line: "I have seen an accurate medical model learn something dangerously wrong. The score did not mention it. Go and look." }
     feedLines:
       - Rich's interpretability review caught a healthcare model that was accurate for a reason no clinician would have accepted.
       - A multitask model trained on several related medical problems jointly generalised better than three separate specialised ones.
       - Rich's decades-old multitask learning thesis is still cited as the founding document of an entire transfer-learning subfield.
       - The clinical interpretability review held up a healthcare launch by exactly long enough to fix a genuine risk.
-      - A maternal-health model's confident prediction was returned for review, and the review found precisely the hazard Rich expected.
-      - Rich's scepticism of an accurate-but-opaque model, once again, turned out to be the caution that actually mattered.
+      - Rich trained a small model to copy the answers of an enormous one. For once, copying the answers is the research.
+      - The model has concluded that asthma is good for pneumonia patients. Rich has asked it to sit down and explain itself.
     portrait:
       assetId: portrait.researcher.rich-caruano
       brief: Wise 8-bit editorial portrait; a researcher with a trimmed beard, in round glasses and a cardigan, with a calm clinical expression, beside a confident healthcare prediction flagged for review; cautious and experienced, not photoreal.
@@ -401,11 +400,11 @@ researchers:
     inspirationSummary: Stanford optimisation professor, textbook author and open-source-tool builder who turns problems into variables, objectives and constraints.
     epithet: The Objective-and-Constraints Evangelist
     role: Convex optimisation, control, and accessible mathematical tooling
-    rosterCardSummary: "A Stanford optimisation professor who can turn almost any unruly proposal into three headings: variables, objective, constraints—and would like those headings before lunch."
+    rosterCardSummary: "A Stanford optimisation professor who can turn almost any unruly proposal into three headings: variables, objective, constraints. He would like them before lunch."
     biography: >-
       Stephen Boyd has been a Stanford electrical-engineering professor since 1985. His research
-      spans control, signal processing, machine learning and finance, connected by the use of
-      convex optimisation to expose tractable structure in difficult design problems. With Lieven
+      spans control, signal processing, machine learning and finance, connected by the use of convex
+      optimisation to expose tractable structure in difficult design problems. With Lieven
       Vandenberghe he wrote Convex Optimization, a standard graduate text whose book, slides and
       exercises are available online. His group also helped create open-source modelling systems
       including CVX and CVXPY, which let users state optimisation problems in mathematical form
@@ -414,7 +413,7 @@ researchers:
       open-source toolchain also includes CVXGEN, used in applications including SpaceX's Falcon
       landing systems. The working ritual is concise enough for a whiteboard and demanding enough
       for a research programme: define the variables, objective and constraints; then find out
-      whether the frightening problem was convex all along—and publish notes for other fields.
+      whether the frightening problem was convex all along, and publish notes for other fields.
     availability: { wave: frontier, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 2, reasoningTools: 5, roboticsEmbodiment: 2, scientificAi: 5, alignmentControl: 2, interpretabilityEvals: 4, securityContainment: 0, training: 3, product: 3, management: 5, politics: 2 }
@@ -442,7 +441,7 @@ researchers:
     feedLines:
       - Stephen reformulated an unruly training decision as a convex programme the whole team could inspect.
       - The open optimisation toolchain replaced a week of hand-written solver code with a page of readable mathematics.
-      - A control problem that looked intractable became routine once its hidden convex structure was exposed.
+      - The frightening problem turned out to be convex. Stephen was delighted; the team would rather not discuss the previous six weeks.
       - Stephen got the team to name its objective and constraints before celebrating the result.
       - Researchers from three different domains left the same lecture able to use the same optimisation language.
       - A cleaner formulation saved more compute than the scaling proposal had planned to purchase.
@@ -471,14 +470,15 @@ researchers:
       with a courtesy appointment in electrical engineering, he develops mathematical frameworks
       for signal processing, imaging, high-dimensional statistics, and inverse problems. His
       seminal work on compressed sensing with Romberg and Tao (developed in parallel with David
-      Donoho) established rigorous conditions under which a sparse
-      signal can be recovered from surprisingly few measurements, turning sparsity from an
-      informal engineering hunch into a precise and widely applicable principle. That perspective
-      now informs imaging systems, statistical estimation, scientific computing, and modern data
-      analysis, especially where measurements are expensive or incomplete. Emmanuel's research
-      instinct asks what hidden low-dimensional structure makes an apparently underdetermined
-      problem solvable, then proves exactly when the reconstruction can be trusted rather than
-      relying on a convenient empirical success alone.
+      Donoho) established rigorous conditions under which a sparse signal can be recovered from
+      surprisingly few measurements, turning sparsity from an informal engineering hunch into a
+      precise and widely applicable principle. That perspective now informs imaging systems,
+      statistical estimation, scientific computing, and modern data analysis, especially where
+      measurements are expensive or incomplete. Emmanuel's research instinct asks what hidden
+      low-dimensional structure makes an apparently underdetermined problem solvable, then proves
+      exactly when the reconstruction can be trusted rather than relying on a convenient empirical
+      success alone. The punchline has aged well: it pays to measure less, provided you have done
+      rather more mathematics.
     availability: { wave: frontier, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 5, dataRepresentation: 5, reinforcementAgency: 0, multimodality: 2, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 5, alignmentControl: 0, interpretabilityEvals: 2, securityContainment: 0, training: 2, product: 1, management: 4, politics: 2 }
@@ -507,7 +507,7 @@ researchers:
       - Emmanuel reconstructed a clean scientific signal from measurements the team had considered far too sparse.
       - A high-dimensional estimate gained a real guarantee once the hidden low-dimensional structure was written down.
       - The recovery-conditions review exposed an assumption that had been omitted from an otherwise impressive result.
-      - An imaging team cut its measurement budget sharply without losing the feature it actually needed to recover.
+      - Emmanuel threw away most of the measurements. The picture came back anyway, with a theorem attached.
       - Emmanuel's proof explained why an empirical reconstruction trick worked and exactly where it would fail.
       - A supposedly underdetermined problem became solvable when the team stopped treating every dimension as equally important.
     portrait:

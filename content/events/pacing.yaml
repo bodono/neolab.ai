@@ -1,0 +1,670 @@
+draftSchema: 1
+contentType: decision-events
+pack: pacing
+
+# "Pace the frontier": a storyline about building the brakes before anyone has
+# to use them. The staff letter opens it, and its answers are carried forward
+# as flags (letter-seen, brakes-built, brakes-shared, drill-passed,
+# line-agreed). An answered event names what may follow in `followUps`, which
+# the event engine favours once the delay is up. Options tagged
+# `long-pause-groundwork` also make a Long Pause easier to agree in the endgame.
+events:
+  - id: event.people.pacing-letter
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
+    baseWeight: 140
+    weightModifiers:
+      - predicate: { type: compare, metric: world.frontierCapability, op: gte, value: 65 }
+        multiplier: 2
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: staff-sign
+    titleKey: event.people.pacing-letter.title
+    bodyKey: event.people.pacing-letter.body
+    educationKey: event.people.pacing-letter.education
+    evidence:
+      - textKey: event.people.pacing-letter.evidence.safety-culture
+        metric: player.safety.safetyCulture
+      - textKey: event.people.pacing-letter.evidence.government-trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: sign-as-lab
+        labelKey: event.people.pacing-letter.sign-as-lab.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.pacing-letter.sign-as-lab.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-letter] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:letter-seen", value: true }
+        checks: []
+        memories:
+          - key: pacing.letter.lab-signed
+            subjects: [{ type: player-lab }]
+            tags: [pacing, long-pause-groundwork]
+        confirmationRequired: false
+      - id: staff-sign
+        labelKey: event.people.pacing-letter.staff-sign.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.pacing-letter.staff-sign.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [pacing-letter] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:letter-seen", value: true }
+        checks: []
+        memories:
+          - key: pacing.letter.staff-signed
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: argue-against
+        labelKey: event.people.pacing-letter.argue-against.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.pacing-letter.argue-against.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [pacing-letter] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [pacing-letter] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:letter-seen", value: true }
+        checks: []
+        memories:
+          - key: pacing.letter.argued-against
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps:
+      - { eventId: event.research.pacing-brakes, delayWeeks: 8 }
+      - { eventId: event.rival.pacing-after-you, delayWeeks: 16 }
+      - { eventId: event.facility.pacing-drill, delayWeeks: 26 }
+      - { eventId: event.politics.pacing-if-necessary, delayWeeks: 26 }
+      - { eventId: event.rival.pacing-hotline, delayWeeks: 26 }
+      - { eventId: event.safety.pacing-the-if, delayWeeks: 40 }
+    telemetryTags: [storyline, pacing, people, pacing-letter, storyline-opener]
+
+  - id: event.research.pacing-brakes
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 55 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    baseWeight: 80
+    weightModifiers: []
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: leave-it
+    titleKey: event.research.pacing-brakes.title
+    bodyKey: event.research.pacing-brakes.body
+    educationKey: event.research.pacing-brakes.education
+    evidence:
+      - textKey: event.research.pacing-brakes.evidence.eval-quality
+        metric: player.safety.evalQuality
+      - textKey: event.research.pacing-brakes.evidence.security-posture
+        metric: player.safety.securityPosture
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: build-shared
+        labelKey: event.research.pacing-brakes.build-shared.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.pacing-brakes.build-shared.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-brakes] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:brakes-built", value: true }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:brakes-shared", value: true }
+        checks: []
+        memories:
+          - key: pacing.brakes.shared
+            subjects: [{ type: player-lab }]
+            tags: [pacing, long-pause-groundwork]
+        confirmationRequired: false
+      - id: build-private
+        labelKey: event.research.pacing-brakes.build-private.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.research.pacing-brakes.build-private.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:brakes-built", value: true }
+        checks: []
+        memories:
+          - key: pacing.brakes.private
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: leave-it
+        labelKey: event.research.pacing-brakes.leave-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.pacing-brakes.leave-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [pacing-brakes] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+        checks: []
+        memories:
+          - key: pacing.brakes.left
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps:
+      - { eventId: event.security.pacing-sealed-box, delayWeeks: 16 }
+    telemetryTags: [storyline, pacing, research, pacing-brakes]
+
+  - id: event.security.pacing-sealed-box
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 60 }, { type: has-flag, flag: "pacing:brakes-built" }] }
+    baseWeight: 40
+    weightModifiers: []
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: turn-down
+    titleKey: event.security.pacing-sealed-box.title
+    bodyKey: event.security.pacing-sealed-box.body
+    educationKey: event.security.pacing-sealed-box.education
+    evidence:
+      - textKey: event.security.pacing-sealed-box.evidence.security-posture
+        metric: player.safety.securityPosture
+      - textKey: event.security.pacing-sealed-box.evidence.government-trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: publish-all
+        labelKey: event.security.pacing-sealed-box.publish-all.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.pacing-sealed-box.publish-all.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+        checks: []
+        memories:
+          - key: pacing.box.published
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: better-box
+        labelKey: event.security.pacing-sealed-box.better-box.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.pacing-sealed-box.better-box.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [pacing-sealed-box] }
+        checks: []
+        memories:
+          - key: pacing.box.rebuilt
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: turn-down
+        labelKey: event.security.pacing-sealed-box.turn-down.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.pacing-sealed-box.turn-down.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [pacing-sealed-box] }
+        checks:
+          - id: quiet-box
+            likelihoodPromise: { label: likely, successOutcomeIds: [slept-well] }
+            outcomes:
+              - id: slept-well
+                minimumInclusive: 0
+                maximumExclusive: 0.7
+                effects: []
+                memories: []
+              - id: slept-through
+                minimumInclusive: 0.7
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -5 }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+                memories: []
+        memories:
+          - key: pacing.box.turned-down
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, pacing, security, pacing-sealed-box]
+
+  - id: event.rival.pacing-after-you
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 60 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    baseWeight: 40
+    weightModifiers: []
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: keep-going
+    titleKey: event.rival.pacing-after-you.title
+    bodyKey: event.rival.pacing-after-you.body
+    educationKey: event.rival.pacing-after-you.education
+    evidence:
+      - textKey: event.rival.pacing-after-you.evidence.government-trust
+        metric: player.politics.governmentTrust
+      - textKey: event.rival.pacing-after-you.evidence.safety-culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: go-first
+        labelKey: event.rival.pacing-after-you.go-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pacing-after-you.go-first.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 13, tags: [pacing-after-you] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+        checks:
+          - id: who-follows
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [they-follow] }
+            outcomes:
+              - id: they-follow
+                minimumInclusive: 0
+                maximumExclusive: 0.45
+                effects:
+                  - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-after-you] }
+                memories: []
+              - id: door-held
+                minimumInclusive: 0.45
+                maximumExclusive: 1
+                effects: []
+                memories: []
+        memories:
+          - key: pacing.after-you.went-first
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: shared-logs
+        labelKey: event.rival.pacing-after-you.shared-logs.label
+        requirements: { type: has-flag, flag: "pacing:brakes-shared" }
+        disabledReasonKey: event.rival.pacing-after-you.shared-logs.disabled
+        knownCosts: []
+        previewKey: event.rival.pacing-after-you.shared-logs.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-after-you] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-after-you] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 26, tags: [pacing-after-you] }
+        checks:
+          - id: lawyers
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [lawyers-content] }
+            outcomes:
+              - id: lawyers-content
+                minimumInclusive: 0
+                maximumExclusive: 0.6
+                effects: []
+                memories: []
+              - id: lawyers-ask
+                minimumInclusive: 0.6
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+                memories: []
+        memories:
+          - key: pacing.after-you.verified
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: keep-going
+        labelKey: event.rival.pacing-after-you.keep-going.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pacing-after-you.keep-going.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [pacing-after-you] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -2 }
+        checks: []
+        memories:
+          - key: pacing.after-you.kept-going
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, pacing, rival, pacing-after-you]
+
+  - id: event.facility.pacing-drill
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 65 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    baseWeight: 40
+    weightModifiers: []
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: honest-report
+    titleKey: event.facility.pacing-drill.title
+    bodyKey: event.facility.pacing-drill.body
+    educationKey: event.facility.pacing-drill.education
+    evidence:
+      - textKey: event.facility.pacing-drill.evidence.practical-control
+        metric: player.safety.practicalControl
+      - textKey: event.facility.pacing-drill.evidence.government-trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: do-it-again
+        labelKey: event.facility.pacing-drill.do-it-again.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.pacing-drill.do-it-again.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [pacing-drill] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:drill-passed", value: true }
+        checks: []
+        memories:
+          - key: pacing.drill.passed
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: honest-report
+        labelKey: event.facility.pacing-drill.honest-report.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.pacing-drill.honest-report.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+        checks: []
+        memories:
+          - key: pacing.drill.owned-up
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: call-it-success
+        labelKey: event.facility.pacing-drill.call-it-success.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.pacing-drill.call-it-success.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [pacing-drill] }
+        checks:
+          - id: logs-read
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [logs-unread] }
+            outcomes:
+              - id: logs-unread
+                minimumInclusive: 0
+                maximumExclusive: 0.6
+                effects: []
+                memories: []
+              - id: logs-read
+                minimumInclusive: 0.6
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+                memories: []
+        memories:
+          - key: pacing.drill.glossed
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, pacing, facility, pacing-drill]
+
+  - id: event.politics.pacing-if-necessary
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 65 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    baseWeight: 40
+    weightModifiers: []
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 12
+    defaultOptionId: keep-it-vague
+    titleKey: event.politics.pacing-if-necessary.title
+    bodyKey: event.politics.pacing-if-necessary.body
+    educationKey: event.politics.pacing-if-necessary.education
+    evidence:
+      - textKey: event.politics.pacing-if-necessary.evidence.eval-quality
+        metric: player.safety.evalQuality
+      - textKey: event.politics.pacing-if-necessary.evidence.government-trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: a-number
+        labelKey: event.politics.pacing-if-necessary.a-number.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pacing-if-necessary.a-number.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-if-necessary] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:line-agreed", value: true }
+        checks: []
+        memories:
+          - key: pacing.necessary.number
+            subjects: [{ type: player-lab }]
+            tags: [pacing, long-pause-groundwork]
+        confirmationRequired: false
+      - id: a-panel
+        labelKey: event.politics.pacing-if-necessary.a-panel.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pacing-if-necessary.a-panel.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 52, tags: [pacing-if-necessary] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:line-agreed", value: true }
+        checks: []
+        memories:
+          - key: pacing.necessary.panel
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: keep-it-vague
+        labelKey: event.politics.pacing-if-necessary.keep-it-vague.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pacing-if-necessary.keep-it-vague.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - kind: schedule-effects
+            dueInWeeks: 26
+            effects:
+              - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+              - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 3 }
+        checks: []
+        memories:
+          - key: pacing.necessary.vague
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, pacing, politics, pacing-if-necessary]
+
+  - id: event.rival.pacing-hotline
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    baseWeight: 40
+    weightModifiers: []
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: say-little
+    titleKey: event.rival.pacing-hotline.title
+    bodyKey: event.rival.pacing-hotline.body
+    educationKey: event.rival.pacing-hotline.education
+    evidence:
+      - textKey: event.rival.pacing-hotline.evidence.recent-count
+        metric: player.incidents.recentCount
+      - textKey: event.rival.pacing-hotline.evidence.practical-control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: tell-all
+        labelKey: event.rival.pacing-hotline.tell-all.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pacing-hotline.tell-all.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 26, tags: [pacing-hotline] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [pacing-hotline] }
+        checks: []
+        memories:
+          - key: pacing.hotline.shared
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: say-little
+        labelKey: event.rival.pacing-hotline.say-little.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pacing-hotline.say-little.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
+        checks: []
+        memories:
+          - key: pacing.hotline.guarded
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: read-soup
+        labelKey: event.rival.pacing-hotline.read-soup.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pacing-hotline.read-soup.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-hotline] }
+        checks:
+          - id: who-knew
+            likelihoodPromise: { label: likely, successOutcomeIds: [found-in-time] }
+            outcomes:
+              - id: found-in-time
+                minimumInclusive: 0
+                maximumExclusive: 0.65
+                effects: []
+                memories: []
+              - id: went-wrong
+                minimumInclusive: 0.65
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+                memories: []
+        memories:
+          - key: pacing.hotline.soup
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, pacing, rival, pacing-hotline]
+
+  - id: event.safety.pacing-the-if
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: all, items: [{ type: compare, metric: player.ai.frontierCapability, op: gte, value: 78 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    baseWeight: 120
+    weightModifiers:
+      - predicate: { type: all, items: [{ type: has-flag, flag: "pacing:brakes-shared" }, { type: any, items: [{ type: has-flag, flag: "pacing:drill-passed" }, { type: has-flag, flag: "pacing:line-agreed" }] }] }
+        multiplier: 3
+    cooldown: { group: pacing, weeks: 20 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: check-harder
+    titleKey: event.safety.pacing-the-if.title
+    bodyKey: event.safety.pacing-the-if.body
+    educationKey: event.safety.pacing-the-if.education
+    evidence:
+      - textKey: event.safety.pacing-the-if.evidence.eval-quality
+        metric: player.safety.evalQuality
+      - textKey: event.safety.pacing-the-if.evidence.practical-control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: slow-together
+        labelKey: event.safety.pacing-the-if.slow-together.label
+        requirements: { type: all, items: [{ type: has-flag, flag: "pacing:brakes-shared" }, { type: any, items: [{ type: has-flag, flag: "pacing:drill-passed" }, { type: has-flag, flag: "pacing:line-agreed" }] }] }
+        disabledReasonKey: event.safety.pacing-the-if.slow-together.disabled
+        knownCosts: []
+        previewKey: event.safety.pacing-the-if.slow-together.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 52, tags: [pacing-the-if] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 10 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 52, tags: [pacing-the-if] }
+        checks: []
+        memories:
+          - key: pacing.the-if.together
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: slow-alone
+        labelKey: event.safety.pacing-the-if.slow-alone.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.pacing-the-if.slow-alone.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 52, tags: [pacing-the-if] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+        checks: []
+        memories:
+          - key: pacing.the-if.alone
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+      - id: check-harder
+        labelKey: event.safety.pacing-the-if.check-harder.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.safety.pacing-the-if.check-harder.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [pacing-the-if] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.10, durationWeeks: 52, tags: [pacing-the-if] }
+        checks: []
+        memories:
+          - key: pacing.the-if.kept-going
+            subjects: [{ type: player-lab }]
+            tags: [pacing]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, pacing, safety, pacing-the-if]

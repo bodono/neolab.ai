@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { modifierEffectPreview, modifierTargetDisplayLabel } from "../modifier-copy.ts";
+import rawBundle from "../../../../content/generated/content.bundle.json";
+import {
+  modifierEffectPreview,
+  modifierTargetDisplayLabel,
+  modifierTone,
+} from "../modifier-copy.ts";
 
 describe("modifier copy", () => {
   it("preserves AI capitalization in research-domain labels", () => {
@@ -44,9 +49,51 @@ describe("modifier copy", () => {
     ]);
   });
 
+  it("gives plural labels a plural verb", () => {
+    expect(modifierEffectPreview("lab.fundraising.offerCash", "multiply", 1.05)).toBe(
+      "Investor offers increase by 5%",
+    );
+    expect(modifierEffectPreview("lab.costs.fixed", "multiply", 0.95)).toBe(
+      "Fixed costs decrease by 5%",
+    );
+  });
+
   it("describes recurring launch delays without exposing modifier paths", () => {
     expect(modifierEffectPreview("lab.product.durationWeeks", "multiply", 1.08)).toBe(
       "Future model launch time increases by 8%",
     );
+  });
+});
+
+describe("modifierTone", () => {
+  it("knows which numbers the player wants to see fall", () => {
+    expect(modifierTone("lab.incident.hazard", "multiply", 0.9)).toBe("helps");
+    expect(modifierTone("lab.costs.fixed", "multiply", 1.05)).toBe("hurts");
+    expect(modifierTone("world.rival.progress", "multiply", 0.9)).toBe("helps");
+    expect(modifierTone("lab.market.demandCeiling", "multiply", 0.85)).toBe("hurts");
+    expect(modifierTone("researcher.moraleTarget", "add", -3)).toBe("hurts");
+    expect(modifierTone("lab.research.all.output", "multiply", 1.05)).toBe("helps");
+  });
+});
+
+describe("modifierTargetDisplayLabel", () => {
+  /** Applied once at the start, or gates rather than numbers: never listed on screen. */
+  const HIDDEN =
+    /\.starting(?:Level)?$|^research\.family\.|^prosperity\.|fullGameGrant$/u;
+
+  it("has words, not code, for every effect in the game's content", () => {
+    const targets = [
+      ...new Set(
+        [...JSON.stringify(rawBundle).matchAll(/"target":"([^"]+)"/gu)].map(
+          (match) => match[1] ?? "",
+        ),
+      ),
+    ].filter((target) => !HIDDEN.test(target));
+    expect(targets.length).toBeGreaterThan(40);
+    // The fallback label is the identifier in title case: "Aura First Public Launch Gain".
+    const fallback = targets.filter((target) =>
+      /^(?:[A-Z][a-z]+ ){2,}[A-Z][a-z]+$/u.test(modifierTargetDisplayLabel(target)),
+    );
+    expect(fallback).toEqual([]);
   });
 });

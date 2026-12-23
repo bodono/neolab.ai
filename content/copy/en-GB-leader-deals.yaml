@@ -1,0 +1,228 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Copy for the lab leaders' offers. These leaders are affectionate parodies of
+# real people: keep every line warm, and never state a real claim about them.
+# Each event's checked real-world grounding sits in its .education line.
+messages:
+  # --- leader.liang-wenfang.night-shift ---
+  event.leader.liang-wenfang.night-shift.title: What do your GPUs do at night?
+  event.leader.liang-wenfang.night-shift.body: >-
+    A postcard from DeepSearch AI: 'Your appendix says that your GPUs rest at night. Your
+    night is our morning. We could lend each other our nights. Or, if you prefer, only
+    Sundays.'
+  event.leader.liang-wenfang.night-shift.education: >-
+    Physicists share computers too. Data from the world's largest particle collider is
+    stored and studied at about 170 computing centres in more than 40 countries.
+  event.leader.liang-wenfang.night-shift.every-night.label: Swap every night
+  event.leader.liang-wenfang.night-shift.every-night.preview: >-
+    More GPUs in working hours, for nothing. DeepSearch AI gets more too, and whoever shares
+    a machine learns a little about what was on it.
+  event.leader.liang-wenfang.night-shift.only-sundays.label: Swap Sundays
+  event.leader.liang-wenfang.night-shift.only-sundays.preview: >-
+    One extra day a week each. Long runs have to be packed away by Monday morning, and some
+    of them don't fold.
+  event.leader.liang-wenfang.night-shift.let-them-sleep.label: Let the GPUs sleep
+  event.leader.liang-wenfang.night-shift.let-them-sleep.preview: >-
+    Nobody outside sees what they were working on, and they wake up refreshed. A second
+    postcard arrives: 'Refreshed?'
+
+  # --- leader.thomas-hassabi.on-loan ---
+  event.leader.thomas-hassabi.on-loan.title: Two researchers, on loan until the summer
+  event.leader.thomas-hassabi.on-loan.body: >-
+    Dennis Hassabi suggests a loan, as if they were footballers: two of his researchers for
+    two of yours, until summer. 'Or one each, if you'd miss two. I'd miss two dreadfully.'
+  event.leader.thomas-hassabi.on-loan.education: >-
+    In 2017, researchers at two competing AI labs wrote a paper together on teaching AI from
+    people's preferences. The same idea later helped to turn raw language models into
+    chatbots.
+  event.leader.thomas-hassabi.on-loan.two-each.label: Swap two each
+  event.leader.thomas-hassabi.on-loan.two-each.preview: >-
+    They bring good habits and a chess clock, and ideas flow for a year. Your own projects
+    miss the pair you sent, and DeepBrain learns how you do things.
+  event.leader.thomas-hassabi.on-loan.one-each.label: Swap one each
+  event.leader.thomas-hassabi.on-loan.one-each.preview: >-
+    One very good visitor and one empty desk. Fewer ideas travel, and fewer secrets go with
+    them.
+  event.leader.thomas-hassabi.on-loan.keep-everyone.label: Keep everyone at home
+  event.leader.thomas-hassabi.on-loan.keep-everyone.preview: >-
+    Your projects finish on time. The two who had already packed are being very brave about
+    it.
+
+  # --- leader.sam-altmann.chip-shop ---
+  event.leader.sam-altmann.chip-shop.title: Stan Altmann is going to the chip shop
+  event.leader.sam-altmann.chip-shop.body: >-
+    Stan Altmann texts: 'ordering chips, want anything? there's a discount if you buy
+    enough, and i've bought enough. a whole order or just a few. they've asked which country
+    we are.'
+  event.leader.sam-altmann.chip-shop.education: >-
+    Since 2018, European countries have pooled money to buy supercomputers together. By late
+    2025 they had bought twelve, and three of those were among the ten fastest in the world.
+  event.leader.sam-altmann.chip-shop.whole-order.label: Put your whole order in with his
+  event.leader.sam-altmann.chip-shop.whole-order.preview: >-
+    Money off every chip you buy for half a year. It all comes on one enormous ship, in its
+    own good time, and his lab gets enormously faster too.
+  event.leader.sam-altmann.chip-shop.just-a-few.label: Ask for just a few
+  event.leader.sam-altmann.chip-shop.just-a-few.preview: >-
+    A little off the price. They travel at the bottom of his box, so they're slightly late
+    and slightly warm.
+  event.leader.sam-altmann.chip-shop.go-yourself.label: Go to the shop yourself
+  event.leader.sam-altmann.chip-shop.go-yourself.preview: >-
+    Full price, and served a little sooner. The shopkeeper is glad to meet somebody who
+    wants a normal number.
+
+  # --- leader.sam-altmann.launch-week ---
+  event.leader.sam-altmann.launch-week.title: A promise not to launch in the same week
+  event.leader.sam-altmann.launch-week.body: >-
+    Stan Altmann writes: 'idea: we never launch in the same week. share a calendar, everyone
+    gets their own headlines. or just text me first. i keep finding out we're launching
+    today.'
+  event.leader.sam-altmann.launch-week.education: >-
+    In June 2000, two teams racing to read the human genome announced their first drafts
+    together. The next February they published in the same week, in two different journals.
+  event.leader.sam-altmann.launch-week.share-calendar.label: Share the calendar
+  event.leader.sam-altmann.launch-week.share-calendar.preview: >-
+    Every launch gets a week to itself. Some weeks {AI} is ready and the calendar isn't, and
+    the balloons go back in the cupboard.
+  event.leader.sam-altmann.launch-week.text-first.label: Agree to text first
+  event.leader.sam-altmann.launch-week.text-first.preview: >-
+    Nobody waits, and customers get a clear look at you. It works until somebody's phone is
+    on silent.
+  event.leader.sam-altmann.launch-week.when-ready.label: Launch when you're ready
+  event.leader.sam-altmann.launch-week.when-ready.preview: >-
+    You never wait for anybody's calendar. Every so often you share the front page with
+    somebody's livestream from a sofa.
+
+  # --- leader.dario-amodeo.same-exam ---
+  event.leader.dario-amodeo.same-exam.title: One safety exam, sat by both labs
+  event.leader.dario-amodeo.same-exam.body: >-
+    Mario Amodeo writes: 'I propose that {AI} and Maude sit the same safety exam before
+    every launch. It will slow us both. There are nine papers. You may prefer only the
+    first.'
+  event.leader.dario-amodeo.same-exam.education: >-
+    In 2023, four competing AI companies set up a joint body to develop safety tests and
+    share good practice. Two more joined the following year.
+  event.leader.dario-amodeo.same-exam.all-nine.label: Sit all nine papers
+  event.leader.dario-amodeo.same-exam.all-nine.preview: >-
+    You learn a great deal about {AI}, and both labs slow down to wait for the marks. Paper
+    Six is about the other papers.
+  event.leader.dario-amodeo.same-exam.first-paper.label: Sit only the first paper
+  event.leader.dario-amodeo.same-exam.first-paper.preview: >-
+    It asks whether the model does as it's told. A sound question, and launches wait only a
+    little while for the answer.
+  event.leader.dario-amodeo.same-exam.own-exam.label: Set your own exam
+  event.leader.dario-amodeo.same-exam.own-exam.preview: >-
+    You launch a little sooner, since {AI} has seen this one before. Officials ask,
+    politely, who marks it.
+
+  # --- leader.elon-tusk.spare-hall ---
+  event.leader.elon-tusk.spare-hall.title: Elon Tusk has finished a building too early
+  event.leader.elon-tusk.spare-hall.body: >-
+    Elon Tusk writes: 'GPU hall finished early. Nothing to put in it yet. Use it till spring
+    and show me your test results first. Or take one row for one chart. Lights are already
+    on.'
+  event.leader.elon-tusk.spare-hall.education: >-
+    In May 2026, one leading AI lab agreed to rent all the computing power of a data centre
+    that a competitor had built: more than 200,000 chips.
+  event.leader.elon-tusk.spare-hall.whole-hall.label: Take the hall, show the results
+  event.leader.elon-tusk.spare-hall.whole-hall.preview: >-
+    Half a year with a great many more GPUs. Elon reads your results before breakfast, and
+    by lunch his team knows exactly what to try next.
+  event.leader.elon-tusk.spare-hall.one-row.label: Take one row for one chart
+  event.leader.elon-tusk.spare-hall.one-row.preview: >-
+    A useful row. Elon posts the chart at 3am with the word 'Wow', and by nine the regulator
+    would like to see one too.
+  event.leader.elon-tusk.spare-hall.keep-results.label: Keep your results to yourselves
+  event.leader.elon-tusk.spare-hall.keep-results.preview: >-
+    You finish the tests properly before anybody quotes them. The hall is full by Monday,
+    and there are no hard feelings.
+
+  # --- leader.liang-wenfang.four-tricks ---
+  event.leader.liang-wenfang.four-tricks.title: >-
+    DeepSearch AI would like to lend you four tricks
+  event.leader.liang-wenfang.four-tricks.body: >-
+    A short letter from DeepSearch AI: 'We have four tricks that make a model cheap to run.
+    Have them all, if you publish what you build with them. Or take one, and write one
+    page.'
+  event.leader.liang-wenfang.four-tricks.education: >-
+    In February 2025, one AI lab spent a week giving away code that it used to train and run
+    its models cheaply, one piece a day. Anybody could use it, rivals included.
+  event.leader.liang-wenfang.four-tricks.all-four.label: Take all four, publish everything
+  event.leader.liang-wenfang.four-tricks.all-four.preview: >-
+    {AI} costs much less to run. Your paper is so clear that every rival is doing it too by
+    the end of the month.
+  event.leader.liang-wenfang.four-tricks.one-trick.label: Take one, and write the page
+  event.leader.liang-wenfang.four-tricks.one-trick.preview: >-
+    A little cheaper to run. The page takes longer than the trick, because it comes back
+    with eleven words crossed out.
+  event.leader.liang-wenfang.four-tricks.find-your-own.label: Look for tricks of your own
+  event.leader.liang-wenfang.four-tricks.find-your-own.preview: >-
+    Your team gets better at looking, and finds two. The answers had been sent in a sealed
+    envelope, just in case. Nobody opens it.
+
+  # --- leader.dario-amodeo.one-plug ---
+  event.leader.dario-amodeo.one-plug.title: Mario Amodeo has designed a plug
+  event.leader.dario-amodeo.one-plug.body: >-
+    A memo from Mario Amodeo: 'Every AI connects to every tool differently. I have drafted
+    one plug for us all. Adopt it, or take it alongside yours. It's short. It has an index.'
+  event.leader.dario-amodeo.one-plug.education: >-
+    In late 2024, one AI lab published an open standard for connecting AI to other software.
+    By the following spring, two of its biggest rivals had said that they'd support it.
+  event.leader.dario-amodeo.one-plug.adopt-it.label: Adopt his plug everywhere
+  event.leader.dario-amodeo.one-plug.adopt-it.preview: >-
+    Thousands of tools work with {AI} by the weekend. They work with everybody else's AI
+    too, so leaving you is now as easy as joining.
+  event.leader.dario-amodeo.one-plug.both-plugs.label: Offer both plugs
+  event.leader.dario-amodeo.one-plug.both-plugs.preview: >-
+    More customers can plug in. Your engineers now look after two plugs, a converter, and a
+    smaller converter for the converter.
+  event.leader.dario-amodeo.one-plug.own-plug.label: Keep your own plug
+  event.leader.dario-amodeo.one-plug.own-plug.preview: >-
+    The customers you have stay put, since nothing else fits. New ones stand in the shop
+    holding the wrong cable.
+
+  # --- leader.elon-tusk.hundred-days ---
+  event.leader.elon-tusk.hundred-days.title: >-
+    'A power station in 100 days, or it's free'
+  event.leader.elon-tusk.hundred-days.body: >-
+    Elon Tusk writes: 'Let's share a power station. Built in 100 days or you don't pay. Two
+    labs, one big switch. Or take a battery and stay on the grid. I have a lot of
+    batteries.'
+  event.leader.elon-tusk.hundred-days.education: >-
+    In 2017, a company promised South Australia the world's biggest lithium-ion battery
+    within 100 days, or it would be free. It was switched on with weeks to spare.
+  event.leader.elon-tusk.hundred-days.share-plant.label: Share the power station
+  event.leader.elon-tusk.hundred-days.share-plant.preview: >-
+    Cheap power for both of you by day 97. If it ever trips, both labs go dark, each quite
+    sure that the other one plugged in a kettle.
+  event.leader.elon-tusk.hundred-days.take-battery.label: Just take the battery
+  event.leader.elon-tusk.hundred-days.take-battery.preview: >-
+    Training runs no longer die when the lights flicker. It's the size of a tennis court,
+    and it's on the tennis court.
+  event.leader.elon-tusk.hundred-days.stay-on-grid.label: Stay on the grid
+  event.leader.elon-tusk.hundred-days.stay-on-grid.preview: >-
+    Dearer, duller and nobody else's switch. The grid operator had braced for a very large
+    phone call, and is touched.
+
+  # --- leader.thomas-hassabi.whole-mouse ---
+  event.leader.thomas-hassabi.whole-mouse.title: Dennis Hassabi would like to map a mouse
+  event.leader.thomas-hassabi.whole-mouse.body: >-
+    Dennis Hassabi writes: 'Shall we map a whole mouse brain together, and give it away? Or
+    do help with one corner. It's the loveliest problem I know, and no use to investors at
+    all.'
+  event.leader.thomas-hassabi.whole-mouse.education: >-
+    In 2025, more than 150 researchers from 22 institutions published a map of a piece of
+    mouse brain the size of a grain of sand. It had over half a billion connections.
+  event.leader.thomas-hassabi.whole-mouse.whole-mouse.label: Map the whole mouse
+  event.leader.thomas-hassabi.whole-mouse.whole-mouse.preview: >-
+    Biologists are overjoyed, and {AI} gets better at science. Your best people stop
+    answering questions about the next model for half a year.
+  event.leader.thomas-hassabi.whole-mouse.one-corner.label: Map one corner
+  event.leader.thomas-hassabi.whole-mouse.one-corner.preview: >-
+    Three people spend the spring on the part that thinks about cheese. Your name is on the
+    paper, just after a university's.
+  event.leader.thomas-hassabi.whole-mouse.next-model.label: Stay with the next model
+  event.leader.thomas-hassabi.whole-mouse.next-model.preview: >-
+    {AI}'s next version moves a little faster. A photograph of the mouse arrives. It looks
+    thoughtful.

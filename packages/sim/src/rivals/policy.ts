@@ -70,6 +70,7 @@ import {
 } from "../training/training.ts";
 import { isProgressiveCampaign, labMaturityStage } from "../campaign/lab-maturity.ts";
 import { rivalBuildReserveMillions } from "./candidate-programme-race.ts";
+import { newestRivalModel } from "./newest-model.ts";
 import { initialRivalPaperLevels } from "./research.ts";
 import { recordRivalPublicSignal } from "./signals.ts";
 
@@ -661,22 +662,6 @@ export function createRivalDecisionContext(
 }
 
 const DEFAULT_POLICY = new WeightedUtilityRivalPolicy();
-
-function newestRivalModel(
-  state: Readonly<GameState>,
-  labId: LabId,
-): Readonly<GameState["models"][ModelId]> | undefined {
-  const lab = state.labs[labId];
-  if (lab === undefined) return undefined;
-  return lab.models.modelIds
-    .map((modelId) => state.models[modelId])
-    .filter((model): model is NonNullable<typeof model> => model !== undefined)
-    .sort(
-      (left, right) =>
-        right.generationIndex - left.generationIndex ||
-        compareCodePoints(left.id, right.id),
-    )[0];
-}
 
 function hasOpenProject(
   state: Readonly<GameState>,

@@ -63,7 +63,7 @@ function assignmentBenefitLabel(
         "requires a compatible safety-leadership ability for a direct bonus"
       );
     case "external-council":
-      return [signatureBenefit, "strengthens lobbying and coalitions"]
+      return [signatureBenefit, "speaks for the lab in public"]
         .filter(Boolean)
         .join(" · ");
     default:
@@ -628,7 +628,7 @@ function RosterCapacity({
           <span>On payroll</span>
           <strong>
             {view.people.slots.occupied}
-            <small> / {view.people.slots.unlocked}</small>
+            <small>/{view.people.slots.unlocked}</small>
           </strong>
           <small>Hired / available slots</small>
         </article>
@@ -748,14 +748,18 @@ export function PeopleWorkspace({
             </header>
             <SpecialtyChips role={candidate.role} />
             <ResearchSkillProfile compact skills={candidate.researchSkills} />
-            <dl>
+            <dl aria-label="Listed terms">
               <div>
-                <dt>Listed terms</dt>
-                <dd>
-                  {money(candidate.listedTerms.signingCashMillions)} signing due now ·{" "}
-                  {money(candidate.listedTerms.salaryMillionsPerCycle)} / cycle ·{" "}
-                  {candidate.listedTerms.auraCost} Aura due now
-                </dd>
+                <dt>Signing, due now</dt>
+                <dd>{money(candidate.listedTerms.signingCashMillions)}</dd>
+              </div>
+              <div>
+                <dt>Aura, due now</dt>
+                <dd>{candidate.listedTerms.auraCost}</dd>
+              </div>
+              <div>
+                <dt>Salary, a cycle</dt>
+                <dd>{money(candidate.listedTerms.salaryMillionsPerCycle)}</dd>
               </div>
             </dl>
             <button

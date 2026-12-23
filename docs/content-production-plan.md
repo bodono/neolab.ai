@@ -20,8 +20,9 @@ The content files become the source of truth. The design documents explain rules
 | AI capability tiers | 9 | All mechanical presentation bands | Initial ladder specified below |
 | Discoverable papers | 100+ | Current catalogue: 88 real, 23 fictional future papers | Authored; editorial review ongoing |
 | Star researchers | 56 | All mechanical, each with biography and hooks | 24 mechanical identities drafted |
-| Facility families | 20 | 44 total build/upgrade definitions | Initial 16-entry catalogue exists |
-| Ordinary decision events | 281 | All mechanical; 119 are personal to one star researcher | Authored; editorial review ongoing |
+| Facility families | 20 | 44 total build/upgrade definitions | Complete: 26 families, 44 definitions |
+| Ordinary decision events | 314 | All mechanical; 119 are personal to one star researcher, 15 are visits from the government's office, 10 are offers from rival leaders and 8 are the pacing storyline | Authored; whole catalogue edited December 2026 |
+| Lab-leader banter scenes | 90 | No effect: pop-ups with no choice | Authored; engine-side in `packages/sim/src/rivals/leader-banter-lines.ts` |
 | Crisis chains | 30 | All mechanical, 2–5 beats each | Engine-side; see §12 note |
 | Endgame decision nodes | 48 | All mechanical and state-reactive | Engine-side; stage machine built |
 | Endgame crisis inserts | 12 | Modular, not present every run | Engine-side; see §12 note |
@@ -97,7 +98,7 @@ The launch should use five rather than four labs. Four rivals gives the race eno
 | Mario Amodeo — The Philosopher | Humanic | Maude | Safety evidence and principled scaling | Earnest, analytical, memo-shaped, unexpectedly dry |
 | Stan Altmann — The Rainmaker | ClopenAI | GBT | Capital, products, and momentum | Polished optimism interrupted by impossible infrastructure requests |
 | Elon Tusk — The Industrialist | xMind | Gronk | Physical scale, engineering, and robotics | First principles, enormous machinery, deadline visible from orbit |
-| Liang Wenfang — The Optimizer | DeepSearch AI | DeepSearch | Algorithmic efficiency and technical depth | Understated competence; three zeroes quietly disappear from the budget |
+| Liang Wenfang — The Optimiser | DeepSearch AI | DeepSearch | Algorithmic efficiency and technical depth | Understated competence; three zeroes quietly disappear from the budget |
 
 The dashboard identity header always displays, in this order of prominence:
 
@@ -226,17 +227,17 @@ Most families have two levels; Headquarters, Research Campus, Data Centre, and S
 
 ### 9.1 Event portfolio
 
-The 281 ordinary decision events are distributed as follows:
+The 314 ordinary decision events are distributed as follows:
 
 | Category | Count |
 |---|---:|
-| Research, publication, and benchmarks | 33 |
+| Research, publication, and benchmarks | 34 |
 | Researchers' personal events, one each | 119 |
-| Hiring, morale, and culture | 6 |
+| Hiring, morale, and culture | 7 |
 | Products, customers, and fundraising | 29 |
-| Compute, facilities, and supply chain | 24 |
-| Safety, evaluations, and security | 30 |
-| Government, lobbying, rivals, and coalitions | 30 |
+| Compute, facilities, and supply chain | 25 |
+| Safety, evaluations, and security | 32 |
+| Government, lobbying, rivals, and coalitions | 58 |
 | AI-character requests and behaviour | 10 |
 
 Each normal run should expose only 24–36 of them. Eligibility tags, cooldowns, lab voice, people present, paper history, AI tier, and prior choices create variety; low-value pure randomness does not.

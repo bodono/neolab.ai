@@ -263,7 +263,7 @@ events:
         knownCosts: []
         previewKey: event.research.chip-designer.quiet.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 26, tags: [ai-chip-layout] }
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.10, durationWeeks: 26, tags: [ai-chip-layout] }
         checks:
           - id: silicon
             likelihoodPromise: { label: likely, successOutcomeIds: [works] }
@@ -470,6 +470,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [declined-personhood] }
         checks: []
         memories:
           - key: late-models.personhood.declined

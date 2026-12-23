@@ -1352,10 +1352,7 @@ function modularEpilogue(
     const emergency = state.endgame.gateResolutions.find(
       (gate) => gate.gate === "emergency-containment",
     );
-    const extinction = state.endgame.gateResolutions.find(
-      (gate) => gate.gate === "extinction",
-    );
-    return `${base.epilogue} Normal operations stopped at the first verified loss of control. The selected emergency response ${emergency?.resultId === "emergency-contained" ? "re-established containment" : "failed to re-establish containment"}; the post-run record preserves the hidden model traits, exact keyed draws, conditional extinction threshold, and pathway weights that produced the ending.${extinction?.resultId === "extinction" ? " The catastrophe passed into the extinction branch." : ""}`;
+    return `${base.epilogue} Normal operations stopped at the first verified loss of control. The emergency response ${emergency?.resultId === "emergency-contained" ? "held" : "did not hold"}. The record below shows what the model was really like, and the odds at each step.`;
   }
   const deploymentModeId = state.endgame.deploymentModeId;
   const route =
@@ -1376,7 +1373,7 @@ function modularEpilogue(
         : state.endgame.deploymentModeId === "accelerated-autonomous-deployment"
           ? "The autonomous route moved faster than public institutions could learn to govern it."
           : state.endgame.deploymentModeId === "restricted-scientific-pilot"
-            ? "The restricted pilot made restraint—not scale—the lab's defining deployment choice."
+            ? "The restricted pilot made restraint, not scale, the lab's defining deployment choice."
             : route === undefined
               ? "No ordinary deployment route survived to define the ending."
               : `${route.displayName} defined who received access and which institution retained practical authority.`;
@@ -1395,10 +1392,10 @@ function modularEpilogue(
     : base.id.endsWith("the-lab-that-ate-the-world")
       ? "The defining compromise was concentration: prosperity arrived, but too much of civilisation depended on one private institution."
       : base.id.endsWith("nationalised-future")
-        ? "The defining compromise was custody: the programme continued under democratic government, but the player no longer controlled it."
+        ? "The defining compromise was custody: the programme continued under democratic government, and your lab no longer controlled it."
         : base.id.endsWith("move-fast-and-somehow-nobody-died")
           ? "The defining compromise was proof: a good realised outcome did not establish that the risk was justified or repeatable."
-          : "The retrospective records the route, programme, and institutional compromise separately because the same technical result can create very different futures.";
+          : "The same technical result can lead to very different futures. This one turned on who was given access, who benefited, and who was left in charge.";
   return `${base.epilogue} ${routeSentence} ${programmeSentence} ${compromiseSentence}`;
 }
 

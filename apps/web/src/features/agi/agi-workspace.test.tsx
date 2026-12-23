@@ -43,7 +43,7 @@ describe("AGI and RSI workspace maturity", () => {
     );
 
     expect(markup).toContain("The Autonomy Programme");
-    expect(markup).toContain("Access permissions unlock from measured capability alone");
+    expect(markup).toContain("More access accelerates research and increases exposure");
     expect(markup).not.toContain("AGI Candidate Programme");
     expect(markup).not.toContain("Candidate works");
   });

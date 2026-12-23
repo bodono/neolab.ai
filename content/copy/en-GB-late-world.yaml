@@ -12,9 +12,9 @@ messages:
     A defence ministry wants {AI} for planning and intelligence analysis. Half of {LAB}'s
     staff have signed a letter against it; the other half are drafting one in favour.
   event.politics.military-contract.education: >-
-    In 2018, thousands of staff at a large tech company protested its military
-    drone-imagery project, and it declined to renew the contract; in 2024, several leading
-    AI firms changed policies to allow some military and national-security uses.
+    In 2018, thousands of staff at a large tech company protested against its work on
+    military drone footage, and it let the contract lapse. In 2024, several leading AI
+    firms changed their rules to allow some military uses.
   event.politics.military-contract.evidence.dependence: Strategic dependence on the lab
   event.politics.military-contract.evidence.culture: Safety culture
   event.politics.military-contract.decline.label: Decline the contract
@@ -36,8 +36,9 @@ messages:
     {LAB}'s next cluster needs a power station's worth of electricity. A retired nuclear
     plant could be restarted to supply it, and {LEADER} has already ordered a hard hat.
   event.facility.nuclear-restart.education: >-
-    In 2024, a large tech company agreed to buy the output of a reactor at Three Mile
-    Island that its owner planned to restart, five years after it closed.
+    In 2024, a large tech company agreed to buy the output of a Three Mile Island
+    reactor that its owner planned to restart, five years after it closed. It stands
+    next to the one that partly melted down in 1979.
   event.facility.nuclear-restart.evidence.gpus: GPUs owned
   event.facility.nuclear-restart.evidence.trust: Current government trust
   event.facility.nuclear-restart.renewables.label: Wait for new wind, solar and batteries
@@ -60,7 +61,8 @@ messages:
     want {LAB}'s answer, and {LEADER} has been booked on every Sunday programme.
   event.politics.jobs-shock.education: >-
     A 2023 study estimated that about 80% of US workers could have at least 10% of their
-    work tasks affected by large language models.
+    tasks affected by large language models. Unusually, it found better-paid jobs were
+    often the more exposed.
   event.politics.jobs-shock.evidence.trust: Current government trust
   event.politics.jobs-shock.evidence.capture: Concern about regulatory capture
   event.politics.jobs-shock.back-levy.label: Back an automation levy
@@ -82,8 +84,9 @@ messages:
     The government proposes a crash programme to build AGI first and invites {LEADER} to
     run the science. The briefing covers the codename and the deadline, not what comes after.
   event.politics.manhattan-project.education: >-
-    In 2024, a US congressional advisory commission recommended a Manhattan Project-style
-    programme to race to AGI.
+    In 2024, a US congressional commission recommended a Manhattan Project-style
+    programme to race to AGI. The original employed about 130,000 people at its peak,
+    most of whom weren't told what they were making.
   event.politics.manhattan-project.evidence.dependence: Strategic dependence on the lab
   event.politics.manhattan-project.evidence.culture: Safety culture
   event.politics.manhattan-project.decline.label: Decline, and say why in public
@@ -105,9 +108,9 @@ messages:
     Governments propose a treaty capping training compute, verified by tracking advanced
     chips, with inspectors at {LAB}'s data centres. All want a cap; none wants to go first.
   event.politics.compute-treaty.education: >-
-    Arms-control treaties have relied on on-site inspection and data exchanges, as the 2010
-    US–Russia New START treaty did; researchers have proposed verifying AI agreements by
-    tracking advanced chips and the compute used to train models.
+    The 2010 nuclear arms treaty between the US and Russia allowed each side 18 on-site
+    inspections a year. Researchers have proposed checking AI agreements by tracking
+    advanced chips and the compute used in training.
   event.politics.compute-treaty.evidence.trust: Current government trust
   event.politics.compute-treaty.evidence.security: Security posture
   event.politics.compute-treaty.open-the-doors.label: Back the treaty, inspectors and all
@@ -120,5 +123,6 @@ messages:
     research slows a little, and the security team sleeps better.
   event.politics.compute-treaty.lobby-against.label: Lobby to sink the treaty
   event.politics.compute-treaty.lobby-against.preview: >-
-    Spend goodwill arguing that a cap hands the lead to whoever cheats. It may sink the
-    treaty and free every lab at once, or pass anyway with {LAB} on record against it.
+    Spend goodwill arguing that a cap hands the lead to whoever cheats. Either the
+    treaty sinks and every lab races on, or it passes anyway with {LAB} on record
+    against it.

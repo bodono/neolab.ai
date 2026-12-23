@@ -17,4 +17,10 @@ describe("popup navigation", () => {
     expect(paperDiscoveryOverlay).not.toContain("navigateSection(");
     expect(paperDiscoveryOverlay).not.toContain("revealAttentionPanel(");
   });
+
+  it("never covers the ending with news of the rival that won", () => {
+    const start = source.indexOf("const rivalCrisisStageNews =");
+    expect(start).toBeGreaterThan(-1);
+    expect(source.slice(start, start + 60)).toContain("runEnded ||");
+  });
 });

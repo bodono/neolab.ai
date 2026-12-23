@@ -56,6 +56,7 @@ events:
         previewKey: event.research.forgotten-run.turn-things-off.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.training.frontier.cashCost, operation: multiply, value: 0.95, durationWeeks: 52, tags: [forgotten-run] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [forgotten-run] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -90,7 +91,7 @@ events:
         previewKey: event.research.second-reviewer.run-all-nine.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
-          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [second-reviewer] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -101,6 +102,7 @@ events:
         previewKey: event.research.second-reviewer.reply-politely-for.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [second-reviewer] }
         checks: []
         memories: []
@@ -112,7 +114,7 @@ events:
         previewKey: event.research.second-reviewer.put-straight-on.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -158,6 +160,7 @@ events:
         previewKey: event.research.honest-failure.circulate-inside-lab.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [honest-failure] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 26, tags: [honest-failure] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -174,12 +177,12 @@ events:
             outcomes:
               - id: well
                 minimumInclusive: 0
-                maximumExclusive: 0.2
+                maximumExclusive: 0.3
                 effects:
                   - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [honest-failure] }
                 memories: []
               - id: badly
-                minimumInclusive: 0.2
+                minimumInclusive: 0.3
                 maximumExclusive: 1
                 effects:
                   - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
@@ -242,6 +245,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 10 }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -346,6 +350,7 @@ events:
         previewKey: event.research.ghost-author.list-ai-acknowledgements.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [ghost-author] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -356,7 +361,7 @@ events:
         previewKey: event.research.ghost-author.submit-forty-more.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [ghost-author] }
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
         checks: []
         memories: []
@@ -403,6 +408,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [maths-gold] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -471,6 +477,7 @@ events:
         previewKey: event.research.burnt-scrolls.stick-scrolls-that.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [burnt-scrolls] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 26, tags: [burnt-scrolls] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -582,7 +589,7 @@ events:
         knownCosts: []
         previewKey: event.research.rounded-numbers.give-more-digits.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [rounded-numbers] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [rounded-numbers] }
           - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 1.05, durationWeeks: 26, tags: [rounded-numbers] }
         checks: []
         memories: []
@@ -633,6 +640,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [lost-in-the-middle] }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -643,7 +651,7 @@ events:
         previewKey: event.research.lost-in-the-middle.advertise-whole-novel.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [lost-in-the-middle] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -746,6 +754,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [double-descent] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -869,6 +878,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [counting-letters] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -878,7 +888,7 @@ events:
         knownCosts: []
         previewKey: event.research.counting-letters.teach-answer-for.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [counting-letters] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [counting-letters] }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
         checks: []
         memories: []
@@ -930,6 +940,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [tip-the-machine] }
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 1.05, durationWeeks: 26, tags: [tip-the-machine] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -988,6 +999,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unreadable-proof] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false

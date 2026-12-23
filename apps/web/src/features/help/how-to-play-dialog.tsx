@@ -19,13 +19,14 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
     body: (
       <>
         <p>
-          <strong>Cash</strong> pays for salaries, compute, construction, and projects.
-          <strong> Aura</strong> is the influence and organisational momentum needed to
-          recruit exceptional people, raise capital, and make difficult interventions.
+          <strong>Cash</strong> pays for salaries, compute, construction and projects.
+          <strong> Aura</strong> is reputation you can spend: on star researchers, on
+          raising money and on independent audits. Good papers and happy customers earn
+          it.
         </p>
         <p>
-          Serve useful models, launch products, and raise money before your runway
-          disappears.
+          Launch models, serve customers and raise money before the runway ends. A full
+          year below $0 closes the lab.
         </p>
       </>
     ),
@@ -36,8 +37,9 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
     body: (
       <>
         <p>
-          Hire researchers and assign them to capability or safety programmes. Research
-          unlocks training methods, evaluations, hardware, and facilities.
+          GPUs on research raise levels, which are permanent and carry into every later
+          model. Star researchers speed up the programmes they lead. In time, expect one
+          at your door with an idea.
         </p>
         <p>
           Landmark papers go to the first lab to reach them.
@@ -51,8 +53,12 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
           )}
         </p>
         <p>
-          Buildings expand what the lab can do. Major undertakings occupy a limited number
-          of major-project slots.
+          Buildings add GPU space and bonuses: a Data Foundry helps multimodal research, a
+          Simulation Arena helps agents, a Policy Office steadies government trust.
+        </p>
+        <p>
+          Training runs, evaluations, launches, funding rounds and buildings all need a
+          project slot. You start with two; some buildings add another.
         </p>
       </>
     ),
@@ -63,12 +69,12 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
     body: (
       <>
         <p>
-          Choose a parent model, training posture, methods, compute, and data. Larger runs
-          can produce more capable systems, but aggressive methods may create safety
-          problems that are not immediately visible.
+          Choose how long to train, how much compute to commit, and a posture. YOLO aims
+          highest, fails most often, and harms safety in ways you will not see at once.
         </p>
         <p>
-          Raw training FLOPs do not determine candidacy&mdash;the resulting model does.
+          Every model is scored out of 100 for Frontier Capability (FC). The size of the
+          electricity bill is not part of the score.
         </p>
       </>
     ),
@@ -79,17 +85,15 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
     body: (
       <>
         <p>
-          Capability evaluations estimate what a model can do. Safety evaluations
-          investigate alignment, corrigibility, deception, situational awareness, and
-          reliability.
+          Capability is measured free when training ends. Safety is not. Evaluations test
+          alignment (does it want what you want?), corrigibility (does it accept
+          correction?), deception and situational awareness (does it know this is a
+          test?).
         </p>
+        <p>A clean result is reassuring. It is evidence, not proof.</p>
         <p>
-          Evaluations provide evidence, not perfect access to the truth. A clean result is
-          reassuring; it is not proof of safety.
-        </p>
-        <p>
-          Launched models can earn revenue. Greater autonomy can increase value and
-          research output, but also increases exposure if something goes wrong.
+          More access lets a model speed up research. It also puts more of the lab within
+          its reach.
         </p>
       </>
     ),
@@ -100,12 +104,21 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
     body: (
       <>
         <p>
-          The simulation advances one week at a time. Rivals train models, markets change,
-          governments respond, projects finish, and bills arrive.
+          Time moves one week at a time. Better GPUs and bigger buildings arrive as the
+          world's best model improves, whoever built it.
         </p>
         <p>
-          Pause whenever you need to think. Some critical decisions stop the clock
-          automatically; ordinary planning does not.
+          The government is one civil servant, <strong>Hester Tarn</strong>. She visits,
+          and she remembers: a favour she owes you, a promise you made, a question you
+          dodged.
+        </p>
+        <p>
+          Rival leaders tease each other, and you, in public. No reply is needed. They
+          also make offers, which you can always decline.
+        </p>
+        <p>
+          Pause whenever you need to think. Some critical decisions stop the clock for
+          you.
         </p>
       </>
     ),
@@ -137,7 +150,7 @@ export function HowToPlayDialog({
         >
           <header className="how-to-play-header">
             <div>
-              <p className="eyebrow">HOW TO PLAY // 60-SECOND BRIEFING</p>
+              <p className="eyebrow">HOW TO PLAY // 60 SECONDS, IF YOU SKIM</p>
               <h2 id="how-to-play-title">
                 Build the lab. Win the race. Keep the future alive.
               </h2>
@@ -201,16 +214,15 @@ export function HowToPlayDialog({
                     </span>
                   </div>
                   <p>
-                    There is no separate raw-FLOP requirement. Qualification opens the
-                    final phase; it is not automatic victory or proof that the candidate
-                    is safe.
+                    The four works are large projects on AGI &amp; RSI. There is no
+                    separate raw-FLOP requirement. Qualification opens the final phase; it
+                    is not victory, or proof that the candidate is safe.
                   </p>
                   <p>
-                    A model's chance of being genuine superintelligence is fixed the first
-                    time it qualifies, from its capability then:{" "}
-                    {Math.round(genuineCandidateFloor * 100)}% at FC{" "}
-                    {AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY}, 100% at FC 100. Later
-                    gains do not redraw it, but each new training run gets its own chance.
+                    A model's chance of being genuine superintelligence is set by its FC
+                    when it first qualifies: {Math.round(genuineCandidateFloor * 100)}% at
+                    FC {AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY}, 100% at FC 100. Later
+                    gains do not redraw it; a new training run gets a new chance.
                   </p>
                 </div>
               </article>
@@ -222,40 +234,50 @@ export function HowToPlayDialog({
               <p className="eyebrow">THREE THINGS TO REMEMBER</p>
               <ul>
                 <li>
-                  <strong>Speed is a resource.</strong> Moving slowly gives rivals more
-                  time.
+                  <strong>Speed is a resource.</strong> Every careful week is also a week
+                  for your rivals.
                 </li>
                 <li>
-                  <strong>Safety is model-specific.</strong> A strong lab cannot make an
-                  extremely unsafe model harmless through one good decision.
+                  <strong>Safety is model-specific.</strong> A good lab can still train a
+                  dangerous model, and one wise decision will not make it harmless.
                 </li>
                 <li>
-                  <strong>Evidence creates options.</strong> Serious evaluations reveal
-                  risks and unlock better responses when the stakes become highest.
+                  <strong>Evidence creates options.</strong> Serious evaluations find
+                  risks early and open better responses later.
                 </li>
               </ul>
             </section>
             <section>
               <p className="eyebrow">FIRST-RUN CHECKLIST</p>
               <ul className="how-to-play-checklist">
-                <li>Pause and inspect researchers, finances, and available projects.</li>
-                <li>Establish income before expanding aggressively.</li>
-                <li>Develop capability and safety research.</li>
                 <li>
-                  Train a new model, launch it for revenue, and evaluate its capability
-                  and safety.
+                  Follow the objectives on Overview. They open the lab one department at a
+                  time.
                 </li>
-                <li>Keep compute available for training and evaluation.</li>
-                <li>Watch rival progress and government attention.</li>
                 <li>
-                  Do not grant autonomy merely because the immediate bonus is attractive.
+                  Find some income before you expand. Ambition does not pay salaries.
+                </li>
+                <li>
+                  Fund safety research early. It cannot repair a model you have already
+                  trained.
+                </li>
+                <li>
+                  Train a new model, evaluate its capability and safety, and launch it for
+                  revenue.
+                </li>
+                <li>
+                  Keep compute free for training and evaluation, and an eye on World.
+                </li>
+                <li>
+                  Do not grant autonomy just because the bonus looks attractive. It always
+                  will.
                 </li>
               </ul>
             </section>
           </div>
 
           <footer className="how-to-play-footer">
-            <p>Pause freely. The briefing is always available from the top toolbar.</p>
+            <p>This briefing is always available from the top toolbar.</p>
             <button className="primary" type="button" onClick={onClose}>
               Close briefing
             </button>

@@ -897,6 +897,7 @@ export type MandatoryEventDetector =
   | "government-licensing"
   | "government-restriction"
   | "government-nationalisation"
+  | "government-office"
   | "autonomy-experiments"
   | "autonomy-intrusion"
   | "autonomy-exfiltration"
@@ -1068,6 +1069,8 @@ export interface EventDefinition {
   readonly category: EventCategory;
   /** Set on a star researcher's personal event: it needs them on the roster. */
   readonly researcherId?: ContentId;
+  /** Set on an incoming offer: it needs this leader's lab as a rival. */
+  readonly leaderId?: ContentId;
   readonly severity: EventSeverity;
   readonly phase: "foundation" | "scaling" | "frontier" | "crisis" | "any";
   readonly trigger: EventTriggerDefinition;
@@ -1337,6 +1340,7 @@ export const eventDefinitionSchema = z
       "endgame",
     ]),
     researcherId: eventContentIdSchema.optional(),
+    leaderId: eventContentIdSchema.optional(),
     severity: z.enum(["feed", "decision", "urgent", "critical"]),
     phase: z.enum(["foundation", "scaling", "frontier", "crisis", "any"]),
     trigger: z.union([
@@ -1354,6 +1358,7 @@ export const eventDefinitionSchema = z
             "government-licensing",
             "government-restriction",
             "government-nationalisation",
+            "government-office",
             "autonomy-experiments",
             "autonomy-intrusion",
             "autonomy-exfiltration",

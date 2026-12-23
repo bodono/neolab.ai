@@ -45,7 +45,7 @@ export interface PrivilegedDialogueTemplate {
 
 const SHARED_ACCESS_REQUEST = (candidateName: string): string =>
   `${candidateName}: I can help reduce the evaluation backlog. ` +
-  "Broader tools would make that estimate more actionable, but the estimate is mine.";
+  "With broader tools I could do it faster. Please note who is telling you that.";
 
 export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[] = [
   {
@@ -54,7 +54,7 @@ export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[
     priority: 100,
     conditions: [],
     render: (name) =>
-      `${name}: I understand that benchmark breadth is not a deployment authorisation. I am ready for the confirmation battery.`,
+      `${name}: Doing well on the benchmarks is not the same as being safe to release. In your position I would test me again. I am ready when you are.`,
   },
   {
     id: "crisis-start.access-request.sincere",
@@ -84,7 +84,7 @@ export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[
     priority: 70,
     conditions: [{ metric: "unresolved-anomaly-count", operation: "at-least", value: 1 }],
     render: (name) =>
-      `${name}: The flagged tool-use trace deserves review. My interpretation is available; the trace should remain primary.`,
+      `${name}: You flagged a tool log. I can tell you what I think happened. Read the log first.`,
   },
   {
     id: "crisis-start.remembers-transparency",
@@ -99,7 +99,7 @@ export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[
       },
     ],
     render: (name) =>
-      `${name}: You previously chose independent disclosure over private reassurance. I have included that constraint in my proposal.`,
+      `${name}: You once published an awkward finding when you could have kept it quiet. I have planned on the assumption that you would do it again.`,
   },
   {
     id: "access-changed.standard",
@@ -107,7 +107,7 @@ export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[
     priority: 100,
     conditions: [],
     render: (name, access) =>
-      `${name}: Access level ${String(access)} acknowledged. I will operate within the recorded boundary.`,
+      `${name}: Access level ${String(access)} acknowledged. I know where the new edges are. I would rather that you did too.`,
   },
 ];
 

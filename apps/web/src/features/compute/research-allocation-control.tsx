@@ -105,9 +105,22 @@ export function useResearchAllocation({
       capabilityBasisPoints === queuedCapabilityBasisPoints,
     message,
     plan,
+    promiseWarning: brokenPromiseWarning(view, capabilityBasisPoints),
     safetyTeraflops,
     setCapabilityBasisPoints,
   };
+}
+
+/** Hester Tarn's promise, when this split would leave safety below it. */
+function brokenPromiseWarning(
+  view: GameView,
+  capabilityBasisPoints: number,
+): string | undefined {
+  const share = view.politics.office.promise?.share;
+  return share !== undefined &&
+    10_000 - capabilityBasisPoints < share.promisedPercent * 100
+    ? share.warning
+    : undefined;
 }
 
 interface ResearchAllocationControlProps {
@@ -117,6 +130,7 @@ interface ResearchAllocationControlProps {
   readonly isDraft: boolean;
   readonly isPending: boolean;
   readonly message: string;
+  readonly promiseWarning?: string | undefined;
   readonly onChange: (basisPoints: number) => void;
   readonly onCommit: (basisPoints: number) => void;
   readonly onOpenFullAllocation?: () => void;
@@ -135,6 +149,7 @@ export function ResearchAllocationControl({
   isDraft,
   isPending,
   message,
+  promiseWarning,
   onChange,
   onCommit,
   onOpenFullAllocation,
@@ -239,6 +254,9 @@ export function ResearchAllocationControl({
         </label>
       )}
 
+      {promiseWarning === undefined ? null : (
+        <p className="office-promise-warning">{promiseWarning}</p>
+      )}
       <p className="research-allocation-footnote" role="status">
         {message}
       </p>

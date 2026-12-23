@@ -493,8 +493,8 @@ events:
                 minimumInclusive: 0
                 maximumExclusive: 0.5
                 effects:
-                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 20 }
-                  - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [investor-mood] }
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 25 }
+                  - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.15, durationWeeks: 26, tags: [investor-mood] }
                 memories:
                   - key: research.public-match.won
                     subjects: [{ type: player-lab }]

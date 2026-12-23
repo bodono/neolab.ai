@@ -255,7 +255,7 @@ test("a rival False Dawn interrupts the race with a distinct setback alert", asy
   await expect(setback).not.toHaveCSS("box-shadow", "none");
   await expect(
     setback.getByText(
-      /GLOBAL INTELLIGENCE FLASH \/\/ RIVAL CANDIDACY FAILURE \/\/ WEEK \d+/,
+      /GLOBAL INTELLIGENCE FLASH \/\/ RIVAL CANDIDACY FAILURE \/\/ \d{4} · WEEK \d+/,
     ),
   ).toBeVisible();
   await expect(setback.getByText("RIVAL FALSE DAWN", { exact: true })).toBeVisible();

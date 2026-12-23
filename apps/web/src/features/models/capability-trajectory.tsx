@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { formatGameWeekInText } from "@neolab/sim/public";
+
 import type { GameView } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { formatCapabilityScore } from "./capability-format.ts";
@@ -10,6 +12,9 @@ const LEFT = 46;
 const RIGHT = 18;
 const TOP = 24;
 const BOTTOM = 36;
+const FIRST_YEAR = 2012;
+const LABEL_CHARACTER_WIDTH = 5.6;
+const LABEL_HEIGHT = 11;
 
 const CAPABILITY_MILESTONES = [
   { value: 5, label: "Product" },
@@ -28,6 +33,65 @@ interface TrajectoryPoint {
 
 interface FrontierPoint extends TrajectoryPoint {
   readonly gain: number;
+}
+
+interface PlacedLabel {
+  readonly x: number;
+  readonly y: number;
+  readonly anchor: "start" | "end";
+}
+
+/**
+ * Names the points that matter, most important first, and leaves a name out
+ * when it would cover another name or somebody else's marker.
+ */
+function placeModelLabels(
+  wanted: readonly (TrajectoryPoint & { readonly x: number; readonly y: number })[],
+  points: readonly { readonly modelId: string; readonly x: number; readonly y: number }[],
+): ReadonlyMap<string, PlacedLabel> {
+  const placed = new Map<string, PlacedLabel>();
+  const taken: { left: number; right: number; top: number; bottom: number }[] = [];
+  for (const point of wanted) {
+    if (placed.has(point.modelId)) continue;
+    const width = point.displayName.length * LABEL_CHARACTER_WIDTH;
+    // Capability climbs from left to right, so up-left and down-right are clear.
+    const options: readonly PlacedLabel[] = [
+      { x: point.x - 8, y: point.y - 7, anchor: "end" },
+      { x: point.x + 8, y: point.y + 13, anchor: "start" },
+      { x: point.x + 8, y: point.y - 7, anchor: "start" },
+      { x: point.x - 8, y: point.y + 13, anchor: "end" },
+    ];
+    for (const option of options) {
+      const left = option.anchor === "end" ? option.x - width : option.x;
+      const box = {
+        left,
+        right: left + width,
+        top: option.y - LABEL_HEIGHT + 2,
+        bottom: option.y + 2,
+      };
+      if (box.left < LEFT || box.right > WIDTH || box.top < 0) continue;
+      const hitsLabel = taken.some(
+        (other) =>
+          box.left < other.right + 4 &&
+          box.right + 4 > other.left &&
+          box.top < other.bottom &&
+          box.bottom > other.top,
+      );
+      const hitsMarker = points.some(
+        (other) =>
+          other.modelId !== point.modelId &&
+          other.x > box.left - 5 &&
+          other.x < box.right + 5 &&
+          other.y > box.top - 5 &&
+          other.y < box.bottom + 5,
+      );
+      if (hitsLabel || hitsMarker) continue;
+      taken.push(box);
+      placed.set(point.modelId, option);
+      break;
+    }
+  }
+  return placed;
 }
 
 function capabilityIndexSince(estimate: number, baseline: number): number {
@@ -65,10 +129,11 @@ function timeTicks(maximumTick: number): readonly number[] {
   const interval =
     [1, 2, 5, 10, 20, 50, 100].find((candidate) => maximumYear / candidate <= 6) ?? 100;
   const ticks = [0];
-  for (let year = interval; year <= maximumYear; year += interval) {
-    ticks.push(Math.min(year * 52, maximumTick));
+  // Whole years only: squeezing an unfinished year onto the edge printed it twice.
+  for (let year = interval; year * 52 <= maximumTick; year += interval) {
+    ticks.push(year * 52);
   }
-  return [...new Set(ticks)];
+  return ticks;
 }
 
 function sampledFrontier(frontier: readonly FrontierPoint[]): readonly FrontierPoint[] {
@@ -162,6 +227,13 @@ export function CapabilityTrajectory({
     const crossing = frontier.find((point) => point.estimate >= milestone.value);
     if (crossing !== undefined) labelledModelIds.add(crossing.modelId);
   }
+  const modelLabels = placeModelLabels(
+    [latestModel, firstModel, largestAdvance, ...frontier]
+      .map((model) => projected.find((point) => point.modelId === model?.modelId))
+      .filter((point) => point !== undefined)
+      .filter((point) => labelledModelIds.has(point.modelId)),
+    projected,
+  );
   const exponentialModels = sampledFrontier(frontier);
   const baselineCapability = firstModel?.estimate ?? 0;
   const currentRelativeIndex =
@@ -228,7 +300,7 @@ export function CapabilityTrajectory({
               {projected
                 .map(
                   (point) =>
-                    `${point.displayName}, week ${String(point.tick)}, Frontier Capability ${formatCapabilityScore(point.estimate)}, ${point.confidence} confidence`,
+                    `${point.displayName}, ${formatGameWeekInText(point.tick)}, Frontier Capability ${formatCapabilityScore(point.estimate)}, ${point.confidence} confidence`,
                 )
                 .join(". ")}
             </desc>
@@ -249,17 +321,19 @@ export function CapabilityTrajectory({
                 <g className="trajectory-time-tick" key={tick}>
                   <line x1={x} y1={TOP} x2={x} y2={TOP + plotHeight} />
                   <text x={x} y={HEIGHT - 8} textAnchor={tick === 0 ? "start" : "middle"}>
-                    {tick === 0 ? "Week 0" : `Year ${String(Math.round(tick / 52))}`}
+                    {String(FIRST_YEAR + Math.round(tick / 52))}
                   </text>
                 </g>
               );
             })}
             {CAPABILITY_MILESTONES.map((milestone) => {
               const y = projectY(milestone.value);
+              // The two lowest lines nearly touch, so one name sits further along.
+              const labelX = WIDTH - RIGHT - 4 - (milestone.value === 10 ? 110 : 0);
               return (
                 <g className="trajectory-milestone" key={milestone.value}>
                   <line x1={LEFT} y1={y} x2={WIDTH - RIGHT} y2={y} />
-                  <text x={WIDTH - RIGHT - 4} y={y - 4} textAnchor="end">
+                  <text x={labelX} y={y - 3} textAnchor="end">
                     {milestone.label} · FC {milestone.value}
                   </text>
                 </g>
@@ -284,8 +358,8 @@ export function CapabilityTrajectory({
               <path className="trajectory-frontier-line" d={extendedFrontierPath} />
             ) : null}
             {projected.map((point) => {
+              const label = modelLabels.get(point.modelId);
               const labelled = labelledModelIds.has(point.modelId);
-              const labelBelow = point.y < TOP + 18;
               return (
                 <g
                   className={`trajectory-point confidence-${point.confidence.toLowerCase().replaceAll(" ", "-")}${
@@ -294,25 +368,19 @@ export function CapabilityTrajectory({
                   key={point.modelId}
                 >
                   <circle cx={point.x} cy={point.y} r={labelled ? 5 : 3.5} />
-                  {labelled ? (
+                  {label === undefined ? null : (
                     <text
                       className="trajectory-model-label"
-                      x={point.x}
-                      y={point.y + (labelBelow ? 14 : -8)}
-                      textAnchor={
-                        point.x < LEFT + 70
-                          ? "start"
-                          : point.x > WIDTH - RIGHT - 70
-                            ? "end"
-                            : "middle"
-                      }
+                      x={label.x}
+                      y={label.y}
+                      textAnchor={label.anchor}
                     >
                       {point.displayName}
                     </text>
-                  ) : null}
+                  )}
                   <title>
-                    {point.displayName}: FC {formatCapabilityScore(point.estimate)} in
-                    week {point.tick} ({point.confidence} confidence)
+                    {point.displayName}: FC {formatCapabilityScore(point.estimate)} in{" "}
+                    {formatGameWeekInText(point.tick)} ({point.confidence} confidence)
                   </title>
                 </g>
               );

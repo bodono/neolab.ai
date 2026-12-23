@@ -45,6 +45,7 @@ import {
   LAWFUL_ORDER_DEFIANCE_MEMORY_WEEKS,
   quoteLobbyingProject,
   resolveGovernmentIntervention,
+  updateGovernmentQuarter,
 } from "../politics.ts";
 import { advanceEventGeneration } from "../../events/event-engine.ts";
 
@@ -265,8 +266,12 @@ describe("government pressure and due process", () => {
     expect(governmentAttentionTarget(behind, behind.run.playerLabId)).toBe(levelTarget);
   });
 
-  it("uses one shared annual cooldown for ordinary government interventions", () => {
-    const makeCoolingState = (atTick: number): GameState => {
+  it("waits longer after a full answer and less after none", () => {
+    const makeCoolingState = (
+      atTick: number,
+      response: "satisfied" | "negotiated" | "failed",
+      kind: "reporting-request" | "deployment-restriction" = "reporting-request",
+    ): GameState => {
       const state = mutable(newState());
       const lab = state.labs[state.run.playerLabId];
       if (lab === undefined) throw new Error("missing player lab");
@@ -277,30 +282,41 @@ describe("government pressure and due process", () => {
       lab.politics.captureConcern = rating(20);
       lab.politics.strategicDependence = rating(0);
       lab.politics.interventions.push({
-        id: "government-action:previous-reporting",
-        kind: "reporting-request",
+        id: "government-action:previous",
+        kind,
         trigger: "quarterly-pressure",
         createdAt: tick(13),
         quarterIndex: 1,
         pressureAtTrigger: rating(40),
-        status: "resolved",
-        response: "satisfied",
+        status: response === "failed" ? "failed" : "resolved",
+        response,
         resolvedAt: tick(14),
       });
       const detected = detectGovernmentCrisisTriggers(state, state.run.playerLabId)[0];
-      expect(detected?.kind).not.toBe("nationalisation-crisis");
+      expect(detected?.kind).toBe("reporting-request");
       return state;
     };
 
-    const oneQuarterLater = makeCoolingState(25);
-    const blocked = advanceOneTick(oneQuarterLater, compiled).state;
-    expect(blocked.labs[blocked.run.playerLabId]?.politics.interventions).toHaveLength(1);
+    // The previous letter was opened in quarter 1.
+    const reopensIn = (
+      quarter: number,
+      response: "satisfied" | "negotiated" | "failed",
+      kind?: "reporting-request" | "deployment-restriction",
+    ): boolean => {
+      const state = makeCoolingState(quarter * 13 - 1, response, kind);
+      const tx = createTransaction(state);
+      updateGovernmentQuarter(tx);
+      return tx.read().labs[state.run.playerLabId]?.politics.interventions.length === 2;
+    };
 
-    const fourQuartersLater = makeCoolingState(64);
-    const reopened = advanceOneTick(fourQuartersLater, compiled).state;
-    expect(reopened.labs[reopened.run.playerLabId]?.politics.interventions).toHaveLength(
-      2,
-    );
+    expect(reopensIn(2, "failed")).toBe(false);
+    expect(reopensIn(3, "failed")).toBe(true);
+    expect(reopensIn(4, "negotiated")).toBe(false);
+    expect(reopensIn(5, "negotiated")).toBe(true);
+    expect(reopensIn(8, "satisfied")).toBe(false);
+    expect(reopensIn(9, "satisfied")).toBe(true);
+    // A full answer only buys the long quiet for the same kind of request.
+    expect(reopensIn(5, "satisfied", "deployment-restriction")).toBe(true);
   });
 
   it("does not repeat a deployment restriction until three years have passed", () => {
@@ -738,7 +754,7 @@ describe("government programmes ladder", () => {
     );
   });
 
-  it("keeps programmes closed until the protected opening ends", () => {
+  it("opens the partnership with the office and the rest at the frontier", () => {
     const opening = mutable(
       createProgressiveNewGame(
         {
@@ -753,19 +769,24 @@ describe("government programmes ladder", () => {
     const labId = opening.run.playerLabId;
     const lab = opening.labs[labId];
     if (lab === undefined) throw new Error("opening lab missing");
+    const blockers = (
+      stage: string,
+      programmeId: "safety-standards-partnership" | "public-sector-contract",
+    ): readonly string[] => {
+      lab.flags[LAB_MATURITY_STAGE_FLAG] = stage;
+      return quoteGovernmentProgramme(opening, compiled, labId, programmeId).blockers;
+    };
+    const tooEarly = "Government programmes open once the lab is a real institution";
+    const tooSoon = "Opens when the lab reaches the frontier";
     // World (and so the programme list) unlocks in chapter 3, long before
     // quarterly settlement starts.
-    lab.flags[LAB_MATURITY_STAGE_FLAG] = "startup";
-    expect(
-      quoteGovernmentProgramme(opening, compiled, labId, "safety-standards-partnership")
-        .blockers,
-    ).toContain("Government programmes open when the lab reaches the frontier");
+    expect(blockers("startup", "safety-standards-partnership")).toContain(tooEarly);
+    expect(blockers("startup", "public-sector-contract")).toContain(tooEarly);
 
-    lab.flags[LAB_MATURITY_STAGE_FLAG] = "frontier";
-    expect(
-      quoteGovernmentProgramme(opening, compiled, labId, "safety-standards-partnership")
-        .blockers,
-    ).not.toContain("Government programmes open when the lab reaches the frontier");
+    expect(blockers("institution", "safety-standards-partnership")).toEqual([]);
+    expect(blockers("institution", "public-sector-contract")).toContain(tooSoon);
+
+    expect(blockers("frontier", "public-sector-contract")).not.toContain(tooSoon);
   });
 
   it("indexes quarterly grants to current accelerator prices", () => {

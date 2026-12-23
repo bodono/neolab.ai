@@ -60,7 +60,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.aaron-courvel.keep-old-test.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
@@ -165,7 +165,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.alyosha-efrossi.put-farmer-on.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -176,7 +176,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.alyosha-efrossi.offer-zebras-advertising.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [alyosha-efrossi] }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.10, durationWeeks: 26, tags: [alyosha-efrossi] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -341,7 +341,6 @@ events:
         previewKey: event.researcher.christopher-mannering.send-everyone-on.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [christopher-mannering] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -613,7 +612,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.jacob-devlon.let-fill-forms.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [jacob-devlon] }
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 52, tags: [jacob-devlon] }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
@@ -661,7 +660,6 @@ events:
         previewKey: event.researcher.jurgen-smithhuber.give-library-card.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.program.base:domain.reinforcement-agency.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [jurgen-smithhuber] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -730,8 +728,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.kai-ming-ho.skip-hard-part.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -788,7 +786,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.karen-simonian.charge-teams-for.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 26, tags: [karen-simonian] }
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 52, tags: [karen-simonian] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -846,7 +845,6 @@ events:
         previewKey: event.researcher.koray-kavukoglu.take-on-tour.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [koray-kavukoglu] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -901,10 +899,10 @@ events:
         labelKey: event.researcher.nando-de-freita.try-all-4.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.researcher.nando-de-freita.try-all-4.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1151,7 +1149,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.sammy-benji.release-on-friday.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 15 }
           - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sammy-benji] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
@@ -1268,7 +1266,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.wojciech-zarembo.lend-warehouse.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [wojciech-zarembo] }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.10, durationWeeks: 26, tags: [wojciech-zarembo] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []

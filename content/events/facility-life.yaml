@@ -100,6 +100,7 @@ events:
         previewKey: event.facility.heated-pool.sell-them-heat.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 52, tags: [heated-pool] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [heated-pool] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -227,6 +228,7 @@ events:
         previewKey: event.facility.sea-bed.keep-servers-where.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [sea-bed] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -384,6 +386,7 @@ events:
         knownCosts: []
         previewKey: event.facility.caught-cable.share-rivals-line.preview
         immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [caught-cable] }
           - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [caught-cable] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -2 }
         checks: []
@@ -482,7 +485,7 @@ events:
         labelKey: event.facility.open-plan.put-some-walls.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
         previewKey: event.facility.open-plan.put-some-walls.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [open-plan] }
@@ -552,6 +555,7 @@ events:
         previewKey: event.facility.coffee-camera.put-coffee-stream.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -657,7 +661,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
         previewKey: event.facility.transformer-queue.buy-one-second.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.90, durationWeeks: 52, tags: [transformer-queue] }
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.80, durationWeeks: 52, tags: [transformer-queue] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1119,7 +1123,7 @@ events:
         previewKey: event.facility.cooling-pond.make-nature-reserve.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 1.10, durationWeeks: 26, tags: [cooling-pond] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1179,7 +1183,8 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
         previewKey: event.facility.indoor-rain.fix-airflow-dry.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [indoor-rain] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [indoor-rain] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [indoor-rain] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1190,8 +1195,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
         previewKey: event.facility.indoor-rain.put-seals-on.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [indoor-rain] }
-          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [indoor-rain] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [indoor-rain] }
         checks: []
         memories: []
         confirmationRequired: false

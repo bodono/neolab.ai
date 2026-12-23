@@ -118,6 +118,24 @@ function palette(family: string): FacilityPalette {
       glow: "#b9f3ff",
     };
   }
+  if (/simulation/.test(family)) {
+    return {
+      sky: "#dde0f4",
+      ground: "#5d6384",
+      structure: "#949bc0",
+      accent: "#5b6ee0",
+      glow: "#b9f0d8",
+    };
+  }
+  if (/policy/.test(family)) {
+    return {
+      sky: "#e9e6da",
+      ground: "#75705f",
+      structure: "#c9c1a8",
+      accent: "#3f7f9d",
+      glow: "#ffe6a8",
+    };
+  }
   if (/data|inference/.test(family)) {
     return {
       sky: "#d9e9f0",
@@ -585,6 +603,65 @@ function FacilityGlyph({
           <path d="M39 15l8-6 3 4-7 7z" fill={colours.glow} />
           <rect x="45" y="10" width="9" height="4" fill={INK} />
           <rect x="46" y="34" width="8" height="8" fill={WINDOW} />
+        </g>
+      );
+    case "data-foundry":
+      return (
+        <g>
+          <path d="M9 10h16l-4 10v6h-8v-6z" fill={INK} />
+          <path d="M12 12h10l-2 5h-6z" fill={colours.glow} />
+          <rect x="7" y="26" width="30" height="20" fill={colours.structure} />
+          <rect x="11" y="30" width="12" height="9" fill={INK} />
+          <rect x="13" y="32" width="8" height="5" fill={colours.accent} />
+          <rect x="28" y="14" width="5" height="12" fill={INK} />
+          <rect x="4" y="46" width="56" height="4" fill={INK} />
+          {[8, 20, 32, 44, 55].map((x) => (
+            <rect key={x} x={x} y="50" width="3" height="4" fill={colours.accent} />
+          ))}
+          {[39, 50].map((x) => (
+            <g key={x}>
+              <rect x={x} y="37" width="9" height="9" fill={colours.accent} />
+              <rect x={x + 2} y="39" width="5" height="5" fill={WINDOW} />
+            </g>
+          ))}
+        </g>
+      );
+    case "simulation-arena":
+      return (
+        <g>
+          <path
+            d="M7 54V34l9-15h32l9 15v20z"
+            fill={colours.structure}
+            stroke={INK}
+            strokeWidth="3"
+          />
+          <rect x="14" y="27" width="36" height="21" fill={INK} />
+          <path
+            d="M14 41h36M14 45h36M26 37l-7 11M38 37l7 11M32 37v11"
+            stroke={colours.accent}
+            strokeWidth="1"
+          />
+          <rect x="29" y="30" width="5" height="5" fill={colours.glow} />
+          <rect x="30" y="35" width="3" height="5" fill={colours.glow} />
+          <rect x="39" y="38" width="7" height="3" fill={colours.accent} />
+          <rect x="19" y="12" width="26" height="4" fill={colours.accent} />
+          <path d="M23 16v4M41 16v4" stroke={INK} strokeWidth="2" />
+        </g>
+      );
+    case "policy-office":
+      return (
+        <g>
+          <path d="M8 25l24-14 24 14z" fill={INK} />
+          <path d="M18 23l14-8 14 8z" fill={colours.structure} />
+          <rect x="10" y="25" width="44" height="4" fill={colours.accent} />
+          {[13, 24, 35, 46].map((x) => (
+            <rect key={x} x={x} y="29" width="5" height="18" fill={colours.structure} />
+          ))}
+          <rect x="29" y="35" width="6" height="12" fill={INK} />
+          <rect x="8" y="47" width="48" height="3" fill={INK} />
+          <rect x="5" y="50" width="54" height="4" fill={colours.structure} />
+          <rect x="31" y="2" width="2" height="10" fill={INK} />
+          <rect x="33" y="3" width="10" height="5" fill={colours.accent} />
         </g>
       );
     case "scientific-laboratory":

@@ -40,12 +40,12 @@ messages:
     electricity meter.
   event.researcher.alex-krizhensky.let-run-finish.label: "Let the run finish first"
   event.researcher.alex-krizhensky.let-run-finish.preview: >-
-    A week of cardboard, then a very good result. Reception has started to enjoy the
-    pens.
+    A week of cardboard, then a very good result. Nobody is quite sure who has been in
+    the building.
   event.researcher.alex-krizhensky.put-card-back.label: "Put the card back today"
   event.researcher.alex-krizhensky.put-card-back.preview: >-
-    Reception is relieved: someone had signed in as 'Cardboard'. The run starts again
-    from nothing.
+    Visitors are checked properly once more: one had signed in as 'Cardboard'. The run
+    starts again from nothing.
 
   event.researcher.andrew-n-gee.title: "Andrew would like to teach everyone"
   event.researcher.andrew-n-gee.body: >-
@@ -93,9 +93,8 @@ messages:
 
   event.researcher.andy-barto.title: "Andy's textbook needs a new chapter"
   event.researcher.andy-barto.body: >-
-    Half of {LAB} learned the subject from the textbook Andy co-wrote, and the margins
-    of the old edition are full. Andy would like a few quiet months to write the next
-    one.
+    Half of {LAB} learned trial and error from the textbook Andy co-wrote. Andy would
+    like a few quiet months for the next chapter, to be written by the same method.
   event.researcher.andy-barto.education: >-
     The standard textbook on learning by trial and error came out in 1998. Its second
     edition, twenty years later, was free online; its authors later won computing's
@@ -106,7 +105,8 @@ messages:
     little.
   event.researcher.andy-barto.make-friday-job.label: "Make it a Friday job"
   event.researcher.andy-barto.make-friday-job.preview: >-
-    One page a week, with biscuits. The book will be finished; nobody will say when.
+    One page a week, with a biscuit for each good one. {AI}'s agents learn from the
+    drafts; nobody will say when the book is due.
   event.researcher.andy-barto.ask-for-chapter.label: "Ask for a chapter about {AI}"
   event.researcher.andy-barto.ask-for-chapter.preview: >-
     Splendid publicity, and a deadline. Andy had hoped for a chapter about ideas.
@@ -116,8 +116,9 @@ messages:
     {AI} predicts rain from the number of umbrellas on the street, and is rather good at
     it. Bernhard wonders what it will say if {LAB} hands out free umbrellas.
   event.researcher.bernhard-scholkopff.education: >-
-    Models that learn patterns can fail when conditions change. Causal methods ask a
-    harder question: what would happen if someone stepped in and changed something?
+    In 2012 a medical journal noted that countries which eat more chocolate win more
+    Nobel Prizes. Causal methods ask the harder question: would handing out chocolate
+    help?
   event.researcher.bernhard-scholkopff.hand-out-umbrellas.label: >-
     Hand out the umbrellas and see
   event.researcher.bernhard-scholkopff.hand-out-umbrellas.preview: >-
@@ -138,8 +139,8 @@ messages:
     {AI}'s simulation of a molecule is fast, gorgeous and, according to Christopher's
     pencil, powered by energy that comes from nowhere. Physics would like a word.
   event.researcher.christopher-bishopp.education: >-
-    In 2023, several AI weather models matched or beat leading conventional forecasts on
-    many measures, and ran in minutes instead of hours.
+    A 2022 study tested AI models that predict the forces inside molecules. Some of the
+    most accurate on paper still gave simulations that collapsed before the end.
   event.researcher.christopher-bishopp.build-laws-physics.label: >-
     Build the laws of physics in
   event.researcher.christopher-bishopp.build-laws-physics.preview: >-
@@ -151,7 +152,8 @@ messages:
   event.researcher.christopher-bishopp.enter-for-film.label: >-
     Enter it for a film festival
   event.researcher.christopher-bishopp.enter-for-film.preview: >-
-    It's certainly moving. It wins a prize, though not one Christopher recognises.
+    It's certainly moving. It wins a prize, though not one Christopher recognises, and
+    now nobody wants to fix line seven.
 
   event.researcher.cordelia-schmidt.title: "{AI} thinks everyone near a pool is swimming"
   event.researcher.cordelia-schmidt.body: >-
@@ -195,16 +197,17 @@ messages:
   event.researcher.corinna-cortez.keep-deep-one.label: >-
     Keep the deep one; it looks modern
   event.researcher.corinna-cortez.keep-deep-one.preview: >-
-    Investors like the diagram. The post is fairly often right.
+    Investors love the diagram. The post is fairly often right, and everyone has agreed
+    not to count.
 
   event.researcher.david-bley.title: "David's model has read all the memos"
   event.researcher.david-bley.body: >-
     David ran a topic model over every memo {LAB} has ever written. It found five
     themes: compute, hiring, compute, lunch, and a mysterious one about the fridge.
   event.researcher.david-bley.education: >-
-    Topic models, popular since the early 2000s, sort thousands of documents into themes
-    without being told what the themes are. They've been used on news archives and
-    genetics alike.
+    Topic models sort thousands of documents into themes that nobody told them to look
+    for. Almost the same model was invented separately in genetics, to trace mixed
+    ancestry.
   event.researcher.david-bley.act-on-what.label: "Act on what it found"
   event.researcher.david-bley.act-on-what.preview: >-
     More chips, better lunches and a second fridge. Rarely has research had such popular
@@ -216,7 +219,7 @@ messages:
   event.researcher.david-bley.trace-fridge-notes.label: >-
     Trace the fridge notes to their author
   event.researcher.david-bley.trace-fridge-notes.preview: >-
-    It works perfectly. Nobody writes an honest memo again, and David wishes you hadn't
+    It works perfectly. Leaks stop, and so do honest memos. David wishes you hadn't
     asked.
 
   event.researcher.david-sterling.title: "David's agents have stopped inviting us"
@@ -238,7 +241,8 @@ messages:
     results.
   event.researcher.david-sterling.sell-tickets.label: "Sell tickets"
   event.researcher.david-sterling.sell-tickets.preview: >-
-    A sell-out. David notes that the agents have begun to play to the crowd.
+    A sell-out. David notes that the agents have begun to play to the crowd, and to
+    learn rather less.
 
   event.researcher.faye-faye-lee.title: "Faye-Faye asks what is in the pictures"
   event.researcher.faye-faye-lee.body: >-
@@ -249,8 +253,8 @@ messages:
     yearly contest built on it helped to set off the deep-learning boom.
   event.researcher.faye-faye-lee.label-them-properly.label: "Label them properly"
   event.researcher.faye-faye-lee.label-them-properly.preview: >-
-    Every picture gets a label, a second look and a reason to be there. The cat is
-    invited to comment.
+    Every picture gets a label and a reason to be there. {AI} sees much better for it,
+    and the cat is invited to comment.
   event.researcher.faye-faye-lee.label-new-ones.label: "Label new ones from now on"
   event.researcher.faye-faye-lee.label-new-ones.preview: >-
     A label for each new picture. The first four million remain an act of faith.
@@ -369,7 +373,7 @@ messages:
   event.researcher.john-hopfeld.let-john-give.label: "Let John give the lectures"
   event.researcher.john-hopfeld.let-john-give.preview: >-
     Physicists and engineers in one room, with biscuits. Both sides leave with new words
-    for things.
+    for things, and a design or two.
   event.researcher.john-hopfeld.put-lobby-as.label: "Put it in the lobby as a jukebox"
   event.researcher.john-hopfeld.put-lobby-as.preview: >-
     Visitors adore it. The mathematics gets rather less applause than the chorus.
@@ -409,7 +413,8 @@ messages:
   event.researcher.judea-perle.announce-that-patients.label: >-
     Announce that the patients got better
   event.researcher.judea-perle.announce-that-patients.preview: >-
-    They did, too. Judea will be in the corridor, drawing arrows.
+    They did, too, and it makes a lovely headline. Nobody asks why, except Judea, who is
+    in the corridor drawing arrows.
 
   event.researcher.leo-bottou.title: "Léo would like to race the new optimiser"
   event.researcher.leo-bottou.body: >-
@@ -429,7 +434,8 @@ messages:
     postcard.
   event.researcher.leo-bottou.back-one-with.label: "Back the one with the logo"
   event.researcher.leo-bottou.back-one-with.preview: >-
-    It may well be brilliant. It may also need somebody to look after all nine settings.
+    It may well be brilliant. It may also break down, and need somebody to look after
+    all nine settings full time.
 
   event.researcher.leslie-valiante.title: "Leslie asks what we mean by 'works'"
   event.researcher.leslie-valiante.body: >-
@@ -470,8 +476,8 @@ messages:
     Everyone can now build a good small model, including people you'd rather couldn't.
   event.researcher.lucas-kaiser.go-back-one.label: "Go back to one model per job"
   event.researcher.lucas-kaiser.go-back-one.preview: >-
-    Eight models, eight teams and eight sets of keys. Lucas misses the one that answered
-    the door.
+    Eight models, eight teams, eight sets of keys. If one breaks, the other seven carry
+    on. Lucas misses the one that answered the door.
 
   event.researcher.max-willing.title: "{AI} doesn't recognise a chair on its side"
   event.researcher.max-willing.body: >-
@@ -479,8 +485,8 @@ messages:
     photograph one from 360 angles. Max says that rotation comes free, if you ask
     nicely.
   event.researcher.max-willing.education: >-
-    Networks can be built so that turning the input turns the answer in step. They need
-    less data, because they never have to relearn an object at every angle.
+    Networks can be built so that turning the input turns the answer in step. They can
+    learn from less data, as they don't have to relearn an object at every angle.
   event.researcher.max-willing.build-symmetry.label: "Build the symmetry in"
   event.researcher.max-willing.build-symmetry.preview: >-
     A pause for some elegant mathematics. After that, no molecule or chair can surprise
@@ -490,17 +496,17 @@ messages:
     By Monday {AI} knows a chair from any side, and Max is eyeing the tables.
   event.researcher.max-willing.photograph-chair.label: "Photograph the chair"
   event.researcher.max-willing.photograph-chair.preview: >-
-    360 photographs later, {AI} knows this chair extremely well. Stools remain a
-    mystery.
+    Brute force, and it works. {AI} now knows this chair extremely well, and the stools
+    are booked in for Tuesday.
 
   event.researcher.michael-jordanne.title: "Michael has a question about the error bars"
   event.researcher.michael-jordanne.body: >-
     {AI} beats its rival by 0.4%. Michael asks, very kindly, how much it would have won
     by on a different day. Nobody has checked. Somebody has sat down.
   event.researcher.michael-jordanne.education: >-
-    Researchers have found that many reported gains between AI models are no bigger than
-    the difference between two runs of the same model with different random starting
-    points.
+    A 2021 study trained one image model from 10,000 different random starting points.
+    The luckiest beat the unluckiest by nearly two percentage points, enough to pass for
+    progress.
   event.researcher.michael-jordanne.work-out-error.label: "Work out the error bars"
   event.researcher.michael-jordanne.work-out-error.preview: >-
     Run it twenty times and report the lot. The win may shrink; the respect won't.
@@ -564,7 +570,8 @@ messages:
     A small bet with a long horizon. Rick is in no hurry whatsoever.
   event.researcher.rick-sutton.put-clever-bit.label: "Put the clever bit back"
   event.researcher.rick-sutton.put-clever-bit.preview: >-
-    Better today. Rick has written a date on the wall and is waiting for it.
+    Better for six months, then slower than before. Rick has written the date on the
+    wall and is waiting for it.
 
   event.researcher.rob-fergan.title: "A fire engine has become a toaster"
   event.researcher.rob-fergan.body: >-
@@ -611,8 +618,9 @@ messages:
     Ruslan has mapped how {AI} arranges the world. Cats are next to dogs, as you'd hope.
     Invoices are next to poetry, and nobody in Finance will say why.
   event.researcher.ruslan-salakhudinov.education: >-
-    Generative models squeeze data into a hidden 'map' where similar things sit close
-    together. Exploring that map can show what a model has actually learned.
+    In 2006, researchers squeezed hundreds of thousands of news stories down to two
+    numbers each. Plotted as a map, stories on the same subject still landed close
+    together.
   event.researcher.ruslan-salakhudinov.fund-full-survey.label: "Fund a full survey"
   event.researcher.ruslan-salakhudinov.fund-full-survey.preview: >-
     Ruslan sets out with a compass and a cluster. The blank bits are the interesting
@@ -734,8 +742,8 @@ messages:
     it some footage of November. {AI} doesn't recognise the road, the car or the
     concept.
   event.researcher.trevor-darnell.education: >-
-    Models often stumble when the camera, the lighting or the setting changes. Adapting
-    one to a new setting without starting again is a research field of its own.
+    A 2011 study trained programs to spot cars in one photo collection, then tried them
+    on others. The average score fell by about half: each collection had its own look.
   event.researcher.trevor-darnell.film-every-kind.label: "Film every kind of weather"
   event.researcher.trevor-darnell.film-every-kind.preview: >-
     A camera crew, a van and a great many coats. {AI} learns that roads exist all year
@@ -743,7 +751,8 @@ messages:
   event.researcher.trevor-darnell.adapt-with-little.label: >-
     Adapt it with a little November
   event.researcher.trevor-darnell.adapt-with-little.preview: >-
-    A few grey afternoons go a long way. Trevor is saving February for later.
+    A few grey afternoons go a long way, and {AI}'s tests now include drizzle. Trevor is
+    saving February for later.
   event.researcher.trevor-darnell.sell-somewhere-sunny.label: "Sell it somewhere sunny"
   event.researcher.trevor-darnell.sell-somewhere-sunny.preview: >-
     Excellent results in three countries. Trevor leaves an umbrella on your desk.
@@ -753,8 +762,9 @@ messages:
     {AI} has fitted its training data perfectly. Vladimir asks whether it could have
     fitted anything else just as well, such as pure noise. It turns out that it could.
   event.researcher.vladimir-vapnick.education: >-
-    Statistical learning theory asks how far a model fitted to limited data can be
-    trusted on new data: the more patterns it could fit, the more evidence it needs.
+    In 2016, researchers gave 50,000 pictures random labels, and a standard network
+    still learned every one. Learning theory asks when a perfect score means anything at
+    all.
   event.researcher.vladimir-vapnick.fund-theory.label: "Fund the theory"
   event.researcher.vladimir-vapnick.fund-theory.preview: >-
     Slower than another training run. Afterwards {LAB} knows which results it can trust.
@@ -771,8 +781,9 @@ messages:
     {AI} is 100% certain of everything, including two things that can't both be true.
     Zubin proposes teaching it to doubt, with numbers. Sales would rather it didn't.
   event.researcher.zubin-ghahramani.education: >-
-    Bayesian models give a range of possible answers with a likelihood for each, instead
-    of a single guess. That helps people to decide when to trust a prediction.
+    A 2017 study found that modern neural networks were more accurate than those of a
+    decade earlier, but worse at knowing how sure to be. Adjusting a single number fixed
+    much of it.
   event.researcher.zubin-ghahramani.teach-ai-honest.label: "Teach {AI} honest doubt"
   event.researcher.zubin-ghahramani.teach-ai-honest.preview: >-
     Slower and a little humbler. When it does say 'certain', people start to believe it.

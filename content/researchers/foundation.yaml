@@ -56,7 +56,7 @@ researchers:
       - Geoffrey requested one more controlled experiment and no additional adjectives.
       - A seminar overran by 47 minutes because the first question was unusually good.
       - The architecture team has rediscovered an idea Geoffrey remembers being unpopular twice.
-      - Geoffrey described the loss curve as “encouraging,” producing an immediate, unquantified surge in unofficial morale.
+      - Geoffrey described the loss curve as "encouraging," producing an immediate, unquantified surge in unofficial morale.
     portrait:
       assetId: portrait.researcher.geoffrey-hintoff
       brief: Warm 8-bit editorial portrait; a thoughtful researcher in a dark collared shirt at a chalk-dusted whiteboard, beside a small orange gradient diagram; dignified, recognisable in spirit, not photoreal.
@@ -111,14 +111,14 @@ researchers:
       ids: [paper.lenet-document-recognition, paper.imagenet-database, paper.alexnet]
     eventReactions:
       - { triggerTag: benchmark-saturation, line: "Good. The benchmark has completed its service. We should now ask a question with more world in it." }
-      - { triggerTag: labels-shortage, line: "There are a great many unlabeled observations outside. Most of reality has declined to fill in the form." }
-      - { triggerTag: open-model-debate, line: "Openness is a real policy with real tradeoffs. It is not a decorative toggle labelled ‘community.’" }
+      - { triggerTag: labels-shortage, line: "There are a great many unlabelled observations outside. Most of reality has declined to fill in the form." }
+      - { triggerTag: open-model-debate, line: "Openness is a real policy with real tradeoffs. It is not a decorative toggle labelled 'community.'" }
     feedLines:
       - Yann has replaced three annotation meetings with a self-supervised objective and one much louder architecture meeting.
       - The vision model can identify 1,000 objects. Yann would like it to understand why any of them continue to exist off-camera.
       - A world-model diagram has escaped the whiteboard and occupied the corridor.
-      - Yann rejected the phrase “mere perception” on both technical and rhetorical grounds.
-      - The dataset arrived without labels. Yann called this “the realistic version.”
+      - Yann rejected the phrase "mere perception" on both technical and rhetorical grounds.
+      - The dataset arrived without labels. Yann called this "the realistic version."
       - Open research produced a citation spike and a closed-door discussion about open research.
     portrait:
       assetId: portrait.researcher.ian-lemon
@@ -265,18 +265,18 @@ researchers:
     role: Applied ML, products, and education
     rosterCardSummary: An applied-AI builder and educator whose preferred scaling law begins with one clear lesson and ends with a few million people taking it.
     biography: >-
-      Andrew Ng is an adjunct professor at Stanford and the founder of DeepLearning.AI and
-      Landing AI. He co-founded and led the Google Brain project with Jeff Dean and Greg Corrado,
-      served as chief scientist at Baidu, and has worked on machine-learning applications including
+      Andrew Ng is an adjunct professor at Stanford and the founder of DeepLearning.AI and Landing
+      AI. He co-founded and led the Google Brain project with Jeff Dean and Greg Corrado, served
+      as chief scientist at Baidu, and has worked on machine-learning applications including
       computer vision, speech and autonomous systems. In 2011 he taught Stanford's online
       machine-learning course to more than 100,000 students, an experiment that helped lead to
       Coursera, which he co-founded. Earlier at Stanford, he directed the Artificial Intelligence
       Laboratory and worked on robotics, perception and large-scale unsupervised learning. Across
       research, education and product work, his recurring focus is turning machine learning from a
-      promising demonstration into something people can understand, build and deploy. The method is
-      recognisable: explain the core idea clearly, identify a useful application, then replace the
-      heroic prototype with a repeatable engineering process. The online course showed technical
-      education could be engineered for global scale.
+      promising demonstration into something people can understand, build and deploy. The method
+      is recognisable: explain the core idea clearly, identify a useful application, then replace
+      the heroic prototype with a repeatable engineering process. The online course gave teaching
+      the same treatment, and it turned out the homework scales too.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 1.00 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 5, reinforcementAgency: 2, multimodality: 5, reasoningTools: 3, roboticsEmbodiment: 5, scientificAi: 2, alignmentControl: 2, interpretabilityEvals: 3, securityContainment: 0, training: 4, product: 5, management: 5, politics: 3 }
@@ -302,7 +302,7 @@ researchers:
     feedLines:
       - Andrew converted a research notebook into a course and the course into three qualified applicants.
       - The demo works, the checklist exists, and Product has been gently informed these are separate achievements.
-      - An internal lecture titled “Machine Learning Yearning, Again” reached standing-room capacity.
+      - An internal lecture titled "Machine Learning Yearning, Again" reached standing-room capacity.
       - Andrew found a valuable use case hiding beneath four layers of fashionable terminology.
       - The new cohort completed onboarding cheaper than forecast and considerably more enthusiastically than budgeted.
       - A public explainer earned the lab a wave of public affection and approximately 200,000 ambitious homework submissions.
@@ -387,16 +387,16 @@ researchers:
     rosterCardSummary: The self-play strategist behind AlphaGo and AlphaZero, building leagues in which the model's most useful opponent is yesterday's model.
     biography: >-
       David Silver completed a doctorate in reinforcement learning at the University of Alberta
-      under Richard Sutton and Martin Müller before joining DeepMind in 2013. There he led a
-      programme combining reinforcement learning, planning, deep neural networks and self-play. He
-      was a lead researcher on AlphaGo, which defeated leading professional Go players, and on
-      AlphaGo Zero, which learned Go from self-play without human game data. AlphaZero extended the
-      approach to chess and shogi as well as Go. The public matches made the results famous. He is a
-      professor at University College London. The underlying research programme was a sequence of
-      controlled environments in which search, learned value
+      under Richard Sutton and Martin Müller before joining DeepMind in 2013; he is also a
+      professor at University College London. At DeepMind he led a programme combining
+      reinforcement learning, planning, deep neural networks and self-play. He was a lead
+      researcher on AlphaGo, which defeated leading professional Go players, and on AlphaGo Zero,
+      which learned Go from self-play without human game data. AlphaZero extended the approach to
+      chess and shogi as well as Go. The public matches made the results famous. The underlying
+      research programme was a sequence of controlled environments in which search, learned value
       functions and experience could be tested together. Games served as compact laboratories:
-      their rules are exact, their outcomes are measurable and a new agent can always be asked
-      to play a very large number of games against its most demanding available colleague—itself.
+      their rules are exact, their outcomes are measurable and a new agent can always be asked to
+      play a very large number of games against its most demanding available colleague: itself.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.70 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.2, baseSigningCash: 12, auraCost: 17, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 2, reinforcementAgency: 5, multimodality: 2, reasoningTools: 5, roboticsEmbodiment: 2, scientificAi: 3, alignmentControl: 2, interpretabilityEvals: 5, securityContainment: 0, training: 5, product: 1, management: 5, politics: 2 }
@@ -423,7 +423,7 @@ researchers:
       - { triggerTag: public-match, line: "The match is useful because everyone can see the question. The research begins where the applause stops." }
     feedLines:
       - David started another self-play league. The agents have no audience and an excellent strength of schedule.
-      - A surprising strategy survived replication and has been promoted from “bug” to “Move 37.”
+      - A surprising strategy survived replication and has been promoted from "bug" to "Move 37."
       - The RL variance narrowed. Finance has asked whether self-play can be applied to revenue.
       - David requested an arena, a clean reward and several million games with no press access.
       - The planning system searched fewer branches and found a better answer, alarming the brute-force team.
@@ -511,18 +511,18 @@ researchers:
     role: Alignment, governance, and coalition building
     rosterCardSummary: The AI-textbook author who asks what the objective means, who supplied it, and whether the machine should be quite so certain.
     biography: >-
-      Stuart Russell studied physics at Oxford before completing a doctorate in computer science
-      at Stanford and joining the University of California, Berkeley. His research has included
+      Stuart Russell studied physics at Oxford before completing a doctorate in computer science at
+      Stanford and joining the University of California, Berkeley. His research has included
       probabilistic reasoning, decision-making and the foundations of intelligent systems. With
       Peter Norvig he wrote Artificial Intelligence: A Modern Approach, a textbook used at
-      universities around the world—more than 1,500 universities across 135 countries, according
-      to his Berkeley biography. He later founded Berkeley's Center for Human-Compatible AI,
-      where research examines how intelligent systems can remain uncertain about human
-      preferences and act as assistants rather than optimisers of a fully specified objective.
-      He has worked on public policy, international security and the governance of autonomous
-      systems. Across those settings, the same question keeps returning: if a machine pursues an
-      objective very effectively, what evidence shows that the objective represents what people
-      actually want—and what happens when it does not?
+      universities around the world: more than 1,500 of them across 135 countries, according to his
+      Berkeley biography. He later founded Berkeley's Center for Human-Compatible AI, where research
+      examines how intelligent systems can remain uncertain about human preferences and act as
+      assistants rather than optimisers of a fully specified objective. He has worked on public
+      policy, international security and the governance of autonomous systems. Across those
+      settings, the same question keeps returning: if a machine pursues an objective very
+      effectively, what evidence shows that the objective represents what people actually want, and
+      what happens when it does not?
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.90 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 1, dataRepresentation: 2, reinforcementAgency: 5, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 2, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 2, training: 1, product: 0, management: 4, politics: 5 }
@@ -539,8 +539,7 @@ researchers:
       id: ability.credible-person-entered-hearing
       label: A Credible Person Has Entered the Hearing
       effects:
-        - { target: action.tag.lobbying.auraCost, operation: multiply, value: 0.80 }
-        - { target: action.tag.coalition.auraCost, operation: multiply, value: 0.80 }
+        - { target: lab.politics.governmentTrustFloor, operation: add, value: 5 }
     paperHooks:
       ids: [paper.deep-q-network, paper.alphazero]
     eventReactions:
@@ -551,7 +550,7 @@ researchers:
       - Stewart entered the hearing. The number of adjectives fell and Government Trust rose.
       - The objective function has been asked to acknowledge that humans may know things it does not.
       - A coalition memo returned with edits from actual coalition members, causing a brief governance breakthrough.
-      - Stewart explained corrigibility without using the phrase “just turn it off.”
+      - Stewart explained corrigibility without using the phrase "just turn it off."
       - Lobbying cost noticeably less goodwill after the policy team replaced certainty with a technically accurate paragraph.
       - The independent committee has asked an inconvenient question and therefore appears operational.
     portrait:
@@ -578,17 +577,16 @@ researchers:
       learn skills from people, data and experience. After studying electrical engineering at KU
       Leuven, he completed a Stanford doctorate on apprenticeship and reinforcement learning for
       robotic control and joined Berkeley's faculty. His research has covered learning from
-      demonstrations, deep reinforcement learning, manipulation, transfer and meta-learning.
-      Early projects included autonomous helicopter aerobatics and robots folding previously
-      unseen towels; later work has pursued more general robot-learning systems. He directs the
-      Berkeley Robot Learning Lab and co-directs the Berkeley Artificial Intelligence Research
-      Lab, and has co-founded organisations including Gradescope and Covariant. In 2024 he joined
-      Amazon with Covariant's founding team and in late 2025 was named head of its frontier-model
-      research, while remaining a Berkeley professor. The recurring
-      engineering test is what happens after the polished demonstration: whether the learned
-      skill transfers to a new object, survives contact with friction and still works when the
-      camera is pointed somewhere less convenient. His laboratory has trained many later AI and
-      robotics founders.
+      demonstrations, deep reinforcement learning, manipulation, transfer and meta-learning. Early
+      projects included autonomous helicopter aerobatics and robots folding previously unseen
+      towels; later work has pursued more general robot-learning systems. He directs the Berkeley
+      Robot Learning Lab and co-directs the Berkeley Artificial Intelligence Research Lab, and has
+      co-founded organisations including Gradescope and Covariant; his laboratory has also trained
+      many later AI and robotics founders. In 2024 he joined Amazon with Covariant's founding team
+      and in late 2025 was named head of its frontier-model research, while remaining a Berkeley
+      professor. The recurring engineering test is what happens after the polished demonstration:
+      whether the learned skill transfers to a new object, survives contact with friction and
+      still works when the camera is pointed somewhere less convenient.
     availability:
       wave: foundation
       earliestYear: 2012
@@ -771,16 +769,16 @@ researchers:
     biography: >-
       Paul Werbos's 1974 Harvard dissertation, Beyond Regression, described ordered derivatives
       and a way to propagate error information backwards through differentiable systems. He
-      connected that machinery to learning and adaptive dynamic programming; the work later
-      became part of the documented history of backpropagation. His subsequent career ranged from
+      connected that machinery to learning and adaptive dynamic programming; the work later became
+      part of the documented history of backpropagation. His subsequent career ranged from
       official econometric forecasting at the United States Department of Energy to many years as
       a programme director at the National Science Foundation. There he supported research on
       neural networks, intelligent control, adaptive systems and related areas that were not
       always at the peak of their fashion cycle. He also continued developing approximate dynamic
-      programming and recurrent-learning methods. The historical record of backpropagation has
-      several independent strands, but his thesis makes one point unusually clear: important
-      ingredients can be written down long before the field has the compute, vocabulary or
-      appetite to recognise them. The IEEE gave him its Neural Network Pioneer Award in 1995.
+      programming and recurrent-learning methods, and in 1995 the IEEE gave him its Neural Network
+      Pioneer Award. The historical record of backpropagation has several independent strands, but
+      his thesis makes one point unusually clear: important ingredients can be written down long
+      before the field has the compute, vocabulary or appetite to recognise them.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.35 }
     contract: { band: lab-defining, baseSalaryPerCycle: 0.97, baseSigningCash: 9, auraCost: 14, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 5, multimodality: 1, reasoningTools: 4, roboticsEmbodiment: 1, scientificAi: 2, alignmentControl: 2, interpretabilityEvals: 2, securityContainment: 0, training: 4, product: 0, management: 3, politics: 4 }
@@ -825,7 +823,7 @@ researchers:
     version: 1
     displayName: Vladimir Vapnick
     inspirationName: Vladimir Vapnik
-    inspirationSummary: Statistical-learning theorist behind capacity bounds and support-vector machines—first the generalisation question, then the classifier.
+    inspirationSummary: Statistical-learning theorist behind capacity bounds and support-vector machines, who asked the generalisation question first and built the classifier second.
     epithet: The Theory Before the Data
     role: Statistical learning theory and margin-based methods
     rosterCardSummary: Built a theory of learning from finite data, then asked the benchmark to state its function class and show its generalisation papers.
@@ -893,7 +891,7 @@ researchers:
     rosterCardSummary: Defined what feasible learning means, gave it three carefully chosen words, and left a field several decades of proofs to complete.
     biography: >-
       Leslie Valiant is a Harvard professor whose work connects machine learning and
-      computational complexity. His 1984 paper “A Theory of the Learnable” introduced the
+      computational complexity. His 1984 paper "A Theory of the Learnable" introduced the
       probably approximately correct, or PAC, framework: a mathematical account of when a learner
       can find a sufficiently accurate hypothesis from a feasible number of examples using
       feasible computation. The framework helped establish computational learning theory as a

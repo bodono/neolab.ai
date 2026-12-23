@@ -1,4 +1,4 @@
-import { act } from "react";
+import { act, type ReactElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -90,6 +90,61 @@ describe("ModalFocusBoundary in Chromium", () => {
     expect(document.documentElement.dataset["modalOpen"]).toBeUndefined();
     expect(document.activeElement).toBe(launcher);
     root = createRoot(mount);
+  });
+
+  it("lets only the top dialog answer Escape and Tab when dialogs are stacked", () => {
+    const closeLower = vi.fn();
+    const closeUpper = vi.fn();
+    const press = (key: string): void => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
+    };
+    const dialog = (
+      name: string,
+      onEscape: (() => void) | undefined,
+      nested?: ReactNode,
+    ): ReactElement => (
+      <ModalFocusBoundary key={name} onEscape={onEscape}>
+        <section role="dialog" aria-modal="true" aria-label={name}>
+          <button type="button">{name} first</button>
+          <button type="button">{name} last</button>
+          {nested}
+        </section>
+      </ModalFocusBoundary>
+    );
+    const button = (label: string): HTMLButtonElement =>
+      [...mount.querySelectorAll("button")].find((item) => item.textContent === label)!;
+
+    // One beside the other: the case when an event arrives over an open dialog.
+    act(() => root.render([dialog("Lower", closeLower)]));
+    act(() => root.render([dialog("Lower", closeLower), dialog("Upper", closeUpper)]));
+    press("Tab");
+    expect(document.activeElement).toBe(button("Upper first"));
+    button("Upper last").focus();
+    press("Tab");
+    expect(document.activeElement).toBe(button("Upper first"));
+    press("Escape");
+    expect(closeUpper).toHaveBeenCalledOnce();
+    expect(closeLower).not.toHaveBeenCalled();
+
+    // A top dialog that must be answered does not pass Escape down.
+    act(() =>
+      root.render([dialog("Lower", closeLower), dialog("Must answer", undefined)]),
+    );
+    press("Escape");
+    expect(closeLower).not.toHaveBeenCalled();
+
+    // Once it has gone, the lower dialog answers again.
+    act(() => root.render([dialog("Lower", closeLower)]));
+    press("Escape");
+    expect(closeLower).toHaveBeenCalledOnce();
+
+    // One inside the other, both opened in the same render.
+    act(() => root.render([dialog("Outer", closeLower, dialog("Inner", closeUpper))]));
+    press("Escape");
+    expect(closeUpper).toHaveBeenCalledTimes(2);
+    expect(closeLower).toHaveBeenCalledOnce();
   });
 
   it("fits a long touch-scroll surface inside the visual viewport", () => {

@@ -462,6 +462,8 @@ These constraints still leave substantial room for affectionate, pointed industr
 
 Government should be a strategic actor, not merely a random game-over meter.
 
+The government is one invented civil servant, Hester Tarn, who runs an office that grows from a desk to an authority as the world's best models improve. She is warm, dry and overworked, and the joke is always the job, never her. Every contact is incoming. She remembers at most one favour she owes the lab, one promise it made and one question it dodged.
+
 Possible actions include:
 
 - Lobby for permissive or restrictive regulation
@@ -771,7 +773,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 281 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 314 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -1429,7 +1431,7 @@ The biographies below are draft production copy. Factual claims must receive a f
 
 **Suggested opening:** Build owned infrastructure before cloud costs dominate, productise early models until they are reliable, and invest in Trust before the campus can be seen on weather radar.
 
-#### Liang Wenfang — The Optimizer
+#### Liang Wenfang — The Optimiser
 
 **Company:** DeepSearch AI<br>
 **AI family:** DeepSearch<br>
@@ -1442,7 +1444,7 @@ The biographies below are draft production copy. Factual claims must receive a f
 
 - `Efficiency Culture`: frontier-training cash cost `×0.90`; Optimisation starts at level 10 rather than 6.
 - `National Champion`: Government Trust starts at 65 rather than 50 — the government segment stops buying below Trust 45, and the state's patience with its champion runs twenty points deep.
-- `Under the State's Eye`: Government Attention starts at 35 — the help was never free. The ministry watches everything, and cooperation is not optional.
+- `The Nation Is Watching`: Government Attention starts at 35 — the help was never free. The ministry watches everything, and cooperation is not optional.
 - **Complexity:** High. The best compute economy, but limited opening cash and public momentum demand precise timing.
 
 **Suggested opening:** Exploit the efficiency lead for carefully chosen training runs, publish one major result to break the quiet-opening constraint, and avoid buying prestige at retail price.
@@ -2972,8 +2974,11 @@ entries and changing a number is a balance-data revision, not a design change:
 | Security Operations I | 15 | 12 weeks | Incident hazard ×0.90; security posture +15 |
 | Robotics Lab I | 33 | 21 weeks | Robotics and Embodiment research ×1.20 |
 | Scientific Laboratory I | 42 | 23 weeks | Scientific AI research ×1.20 |
+| Data Foundry I | 36 | 22 weeks | Multimodality research ×1.20 |
+| Simulation Arena I | 45 | 24 weeks | Reinforcement Learning and Agency research ×1.20 |
 | Secure Bunker I | 67.5 | 30 weeks | Incident hazard ×0.85; Security Testing research ×1.15; security posture +20; practical control +20 |
 | Staff Commons | 18 | 16 weeks | +3 researcher morale target; +0.25 knowledge diffusion |
+| Policy Office | 24 | 14 weeks | Aura cost of lobbying ×0.90; government trust floor +5 |
 
 Upgrades are separate data entries. The five slot-granting facilities form a ladder of one per
 tier: Research Campus I (tier 1), Headquarters II (tier 2), The Embedding Space (tier 3), The
@@ -3062,11 +3067,13 @@ The government relationship uses four values:
 
 Capability, market share, incidents, lobbying, contracts, and rhetoric change these independently. High Trust can make Attention helpful. High Attention with low Trust creates investigations and restrictions. High Strategic Dependence can prevent closure but increase nationalisation risk.
 
+The office opens at the institution chapter in a guided game and at week 40 in a classic one, and visits every 36 to 51 weeks. A promise is checked every week against what the lab does. Each one kept raises the level where Trust settles by 3 for the rest of the game, and each one broken lowers it by 5; at most three are offered. A favour opens an extra option in some letters, in a licence hearing and in a runway crisis. An open question adds 8 to Intervention Pressure until it is answered. A favour owed or a question dodged also carries into the endgame, worth 4 points of standing either way.
+
 ### 38.4 Policy thresholds
 
 At each quarter boundary the government evaluates:
 
-`interventionPressure = 0.30 × Attention + 0.25 × (100 - Trust) + 0.20 × systemicRisk + 0.15 × CaptureConcern + 0.10 × publicFear - strategicValueMitigation`
+`interventionPressure = 0.30 × Attention + 0.25 × (100 - Trust) + 0.20 × systemicRisk + 0.15 × CaptureConcern + 0.10 × publicFear + 8 if a question is open - strategicValueMitigation`
 
 Default consequences:
 
@@ -3077,9 +3084,12 @@ Default consequences:
 - 80+: injunction, seizure, leadership removal, or nationalisation crisis
 
 Government actions are events with choices and due process, not automatic stat penalties, unless the player previously accepted a contract granting explicit emergency powers.
-Ordinary interventions share a four-quarter cooldown, so changing pressure bands cannot produce a new government decision every quarter. A qualifying nationalisation crisis may interrupt that cooldown.
+
+After a government action, the next ordinary one waits two quarters if the lab refused or failed, eight if it satisfied the same kind of request, and four otherwise. A qualifying nationalisation crisis may interrupt this. The panel always states what the next quarterly reading would do if nothing changed. A failed response lowers valuation for one year.
 
 ### 38.5 Lobbying
+
+Lobbying is not offered to the player at present.
 
 Lobbying is a project with a declared objective: reduce a restriction, gain a grant, shape a standard, or support a coalition framework. It consumes cash, staff time, and often Aura.
 
@@ -3130,7 +3140,14 @@ The same bounded variance rules apply. Rival labs cannot receive a paper merely 
 
 ### 39.4 Rival interaction actions
 
-The player can:
+**Everything between lab leaders is incoming for now.** The player never contacts a rival. Rivals reach the player in two ways:
+
+- **Banter** is a pop-up with no choice and no effect: a podcast, a panel, the leaders' group chat or a public post in which leaders praise a paper, tease each other or cast a little shade. It starts once the World page is open, talks only about published papers and models that still exist, and waits at least thirty quiet weeks after the last scene. No scene repeats in a game, and about twenty should appear in a full run. These are recognisable people, so the teasing is gentle and about the work. It never invents a scandal, a quotation or a private fact.
+- **Offers** are ordinary decision events from a named leader, at most one a year. Accepting always gives the rival something real, and turning one down is never punished.
+
+The actions below describe the fuller system, which is built but switched off.
+
+The player could:
 
 - Offer a research collaboration
 - Propose a safety standard or shared evaluation
@@ -3512,7 +3529,9 @@ At step 13 of the weekly update:
 
 The base chance for an ordinary decision event is `1.5%` per week. After sixteen weeks without one, it rises by `0.3` percentage points per week, to a maximum of `8%`. After forty weeks, an event is guaranteed if any eligible event exists. The mean gap is about 27 weeks, which targets roughly 24–36 decision events in a normal run, in addition to discoveries and fixed crises.
 
-Every ordinary event fires at most once a game (`unique: true`; the compiler blocks a repeatable one), and each is gated on its era: a minimum player Frontier Capability or world frontier, so early-deep-learning dilemmas come first and superintelligence-era ones last. The era gate alone decides when an event opens: the compiler blocks a `phase` that opens later than the gate or leaves less than ten points of world Frontier Capability before it closes. Early-era events close their window with an exclusion on world Frontier Capability instead (at FC 45, about 2019) rather than the foundation phase, because the guided opening holds them back until its institution chapter (about week 46; mandatory events wait for the full game at the frontier chapter), and a phase cannot see the opening. Mandatory events may recur because the state that raises them can recur (a second runway crisis, another government intervention, a different rival's candidate).
+Every ordinary event fires at most once a game (`unique: true`; the compiler blocks a repeatable one), and each is gated on its era: a minimum player Frontier Capability or world frontier, so early-deep-learning dilemmas come first and superintelligence-era ones last. The era gate alone decides when an event opens: the compiler blocks a `phase` that opens later than the gate or leaves less than ten points of world Frontier Capability before it closes. Early-era events close their window with an exclusion on world Frontier Capability instead (at FC 45, about 2019) rather than the foundation phase, because the guided opening holds them back until its institution chapter (about week 46; government events open at the same chapter, and other mandatory events wait for the full game at the frontier chapter), and a phase cannot see the opening. Mandatory events may recur because the state that raises them can recur (a second runway crisis, another government intervention, a different rival's candidate).
+
+**Storylines.** An answered event may name follow-ups. Once a follow-up's delay is over and it is eligible, one in four ordinary opportunities is drawn from the waiting follow-ups alone. The event that opens a storyline joins that pool as soon as it is eligible, so a whole chapter of the game never depends on one lucky draw. Storyline events sit outside the variety rule: they do not wait for it, and they do not push out ordinary events of the same category. The pacing storyline uses this: eight events that begin with a staff letter once the world frontier reaches FC 55. They ask who builds the brakes for AI, whether they work, and what the lab does if it goes first. Racing is always argued fairly, and slowing down always has a cost.
 
 ### 43.4 Mandatory events
 
@@ -3526,6 +3545,7 @@ Mandatory events bypass the opportunity check. Examples include:
 - A rival candidate countdown entering its final estimated band
 - Three unresolved severe anomalies
 - Coalition charter reaching a ratification point
+- A visit from the government's office falling due
 
 If several mandatory events occur together, all are queued, but the player resolves only one overlay at a time. Consequences of the first can invalidate a later event; invalid events are archived with a one-line explanation.
 
@@ -4295,15 +4315,15 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
-| Research and papers | 33 | 1 | 130 |
-| Researchers and culture | 125 | 5 | 110 |
-| Compute and facilities | 24 | 6 | 75 |
+| Research and papers | 34 | 1 | 130 |
+| Researchers and culture | 126 | 5 | 110 |
+| Compute and facilities | 25 | 6 | 75 |
 | Market and finance | 29 | 4 | 85 |
-| Safety and security | 30 | 6 | 50 |
-| Politics and regulation | 19 | 4 | 30 |
-| Rival and coalition | 11 | 2 | 40 |
+| Safety and security | 32 | 6 | 50 |
+| Politics and regulation | 35 | 4 | 30 |
+| Rival and coalition | 23 | 2 | 40 |
 | AI-character | 10 | 2 | 80 |
-| **Total** | **281** | **30** | **600** |
+| **Total** | **314** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 

@@ -2,6 +2,7 @@ import type { EventMetricKey, EventPredicateDefinition } from "@neolab/content-s
 
 import type { GameState } from "../model/state.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
+import { bestMeasuredCapability } from "../models/surviving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
 
 /**
@@ -39,11 +40,7 @@ function recentPlayerIncidents(state: GameState) {
 
 /** The player's best model as the lab has measured it; 0 before the first. */
 function playerBestMeasuredCapability(state: GameState): number {
-  return playerLab(state).models.modelIds.reduce(
-    (best, modelId) =>
-      Math.max(best, state.models[modelId]?.measuredCapability?.frontierCapability ?? 0),
-    0,
-  );
+  return bestMeasuredCapability(state, playerLab(state).id) ?? 0;
 }
 
 export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {

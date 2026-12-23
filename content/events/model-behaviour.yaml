@@ -474,7 +474,8 @@ events:
               - id: silent
                 minimumInclusive: 0.7
                 maximumExclusive: 1
-                effects: []
+                effects:
+                  - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sandbagging-unread] }
                 memories:
                   - key: model-behaviour.sandbagging.reasoning-silent
                     subjects: [{ type: player-lab }]
@@ -916,7 +917,8 @@ events:
               - id: murky
                 minimumInclusive: 0.75
                 maximumExclusive: 1
-                effects: []
+                effects:
+                  - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [shutdown-unexplained] }
                 memories:
                   - key: model-behaviour.shutdown-script.reasoning-murky
                     subjects: [{ type: player-lab }]
@@ -1155,7 +1157,8 @@ events:
         knownCosts:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.market.invented-citations.compensate.preview
-        immediateEffects: []
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [citation-goodwill] }
         checks:
           - id: discretion
             likelihoodPromise: { label: likely, successOutcomeIds: [quiet] }
@@ -1185,7 +1188,7 @@ events:
         knownCosts: []
         previewKey: event.market.invented-citations.blame.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [investor-mood] }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [investor-mood] }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
         checks:
           - id: public-reaction

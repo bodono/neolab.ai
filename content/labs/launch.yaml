@@ -29,7 +29,7 @@ leaders:
       AlphaFold: systems that learned from pixels, defeated a Go world champion, mastered several
       games from first principles and gave biologists a powerful new instrument for understanding
       proteins. The range sounds like several distinguished careers accidentally printed on one
-      badge. In Demis Hassabis's case it reflects one unusually coherent ambition—to understand
+      badge. In Demis Hassabis's case it reflects one unusually coherent ambition: to understand
       intelligence deeply enough to recreate it, then use it to accelerate discovery.
 
       The route began early: Demis Hassabis learned chess at four, reached master level at
@@ -109,7 +109,7 @@ leaders:
       Google Brain, he joined OpenAI and became vice president of research. The 2020 scaling-laws
       paper he co-authored with Jared Kaplan and colleagues found regular relationships between
       performance, model size, data and compute, helping laboratories plan costly training runs
-      rather than discover their economics after the invoice. “Make it bigger” had acquired axes,
+      rather than discover their economics after the invoice. "Make it bigger" had acquired axes,
       fitted curves and a proper figure caption. In 2021 Dario Amodei co-founded Anthropic with
       Daniela Amodei and colleagues as a public-benefit corporation. Constitutional AI used
       written principles, model-generated critiques and reinforcement learning from AI feedback;
@@ -259,16 +259,16 @@ leaders:
       capability supported by engines, guidance, recovery ships and teams learning from each
       flight. Starlink extended the system into mass-produced satellites, frequent launches,
       ground infrastructure and moving networks. At Tesla, where he has served as chief executive
-      since 2008, product design reached backwards into the factory—the “machine that builds the
-      machine”—and forwards into the energy and software needed to keep the product useful. He
-      also founded Neuralink and The Boring Company, bringing the same appetite for difficult
+      since 2008, product design reached backwards into the factory (the "machine that builds the
+      machine") and forwards into the energy and software needed to keep the product useful. He
+      also co-founded Neuralink and founded The Boring Company, bringing the same appetite for difficult
       physical systems to brain interfaces and tunnelling. xAI's Colossus project completed the
       circle: frontier-model software became inseparable from power, cooling, networking and site
       construction. The portfolio is too broad for a tidy legend; its common thread is a
       repeated ability to turn ambitious engineering programmes into operating industrial
-      systems. Many technology strategies end with a box labelled “deployment.” In
+      systems. Many technology strategies end with a box labelled "deployment". In
       Elon Musk's work, that box has a persistent tendency to become a factory, launch pad,
-      satellite constellation or GPU hall—and then acquire a second shift.
+      satellite constellation or GPU hall, and then acquire a second shift.
     labModifiers:
       - id: robots-are-the-product
         label: Robots Are the Product
@@ -306,7 +306,7 @@ leaders:
     inspirationSummary: >-
       High-Flyer and DeepSeek founder and co-author of the V2 and V3 reports that put
       efficient open frontier models on every competitor's agenda
-    epithet: The Optimizer
+    epithet: The Optimiser
     company:
       id: lab-deepsearch
       displayName: DeepSearch AI
@@ -326,9 +326,9 @@ leaders:
       to increase model capacity while sharply reducing training and inference costs. V3 used 671
       billion total parameters but activated 37 billion per token, was pretrained on 14.8
       trillion tokens and reported results competitive with leading closed systems. Liang
-      Wenfeng's accomplishment is often called “doing more with less,” but that makes the research
+      Wenfeng's accomplishment is often called "doing more with less", but that makes the research
       sound like careful stationery purchasing. DeepSeek showed that architectural invention and
-      meticulous systems work can redefine both the “more” and the “less.”
+      meticulous systems work can redefine both the "more" and the "less".
 
       Liang Wenfeng studied information and communication engineering at Zhejiang University and
       founded High-Flyer in 2015, applying machine learning to quantitative trading. That is an
@@ -340,7 +340,7 @@ leaders:
       key-value cache, 42.5% lower training cost and 5.76 times greater maximum generation
       throughput. V3 extended the programme with auxiliary-loss-free expert balancing,
       multi-token prediction and an FP8 framework; its full training used 2.788 million H800
-      GPU-hours and completed without an irrecoverable loss spike or rollback—a quiet sentence in
+      GPU-hours and completed without an irrecoverable loss spike or rollback: a quiet sentence in
       the report, and a magnificent one to anyone who has watched a large loss curve acquire
       opinions at three in the morning. DeepSeek also released checkpoints, code and unusually
       detailed reports, letting researchers inspect and adapt the work rather than encounter it
@@ -359,7 +359,7 @@ leaders:
         effects:
           - { target: lab.politics.governmentTrust.starting, operation: max, value: 65 }
       - id: under-the-states-eye
-        label: Under the State's Eye
+        label: The Nation Is Watching
         effects:
           - { target: lab.politics.governmentAttention.starting, operation: max, value: 35 }
     complexity: high

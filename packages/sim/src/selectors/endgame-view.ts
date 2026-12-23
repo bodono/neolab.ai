@@ -18,7 +18,10 @@ import { isModelIsolated } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
 import { projectRivalCandidateCountdowns } from "../rivals/candidate-countdown.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
-import { projectRivalPublicSignals } from "../rivals/signals.ts";
+import {
+  isCurrentCapabilityReport,
+  projectRivalPublicSignals,
+} from "../rivals/signals.ts";
 import {
   accessAcceleration,
   CANDIDATE_ACCESS_RULES,
@@ -126,6 +129,7 @@ export interface MoratoriumForecastView {
     readonly label: string;
     readonly sourceValue: number;
     readonly contribution: number;
+    readonly note?: string;
   }[];
   readonly pressureFactors: readonly {
     readonly id: string;
@@ -163,8 +167,7 @@ export function projectMoratoriumForecastView(
     const latestCapabilitySignal = signals
       .filter(
         (signal) =>
-          signal.labId === rival.labId &&
-          (signal.kind === "benchmark" || signal.kind === "candidate"),
+          signal.labId === rival.labId && isCurrentCapabilityReport(state, signal),
       )
       .sort((left, right) => right.occurredAt - left.occurredAt)[0];
     const progress = agiComponentProgress(state, rival.labId);

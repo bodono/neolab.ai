@@ -1,0 +1,205 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Copy for the "Pace the frontier" storyline. Labs, countries and officials stay
+# unnamed. Each event's checked real-world grounding sits in its .education line.
+messages:
+  # --- pacing-letter ---
+  event.people.pacing-letter.title: Your staff have written a letter about brakes
+  event.people.pacing-letter.body: >-
+    Hundreds of {LAB}'s staff want governments to help build brakes for AI, just in case.
+    Nobody's asking to stop. They'd like {LAB} to sign. The first draft said 'perhaps' nine
+    times.
+  event.people.pacing-letter.education: >-
+    In July 2026, more than a thousand employees of AI labs asked the US government to
+    support an international effort to build tools for pacing automated AI development. The
+    letter itself didn't call for a pause.
+  event.people.pacing-letter.evidence.safety-culture: Safety culture
+  event.people.pacing-letter.evidence.government-trust: Current government trust
+  event.people.pacing-letter.sign-as-lab.label: Put {LAB}'s name at the top
+  event.people.pacing-letter.sign-as-lab.preview: >-
+    Governments ring back, and a Long Pause would be easier to agree one day. Investors ask
+    what a brake pedal does to the growth slide.
+  event.people.pacing-letter.staff-sign.label: Let staff sign as themselves
+  event.people.pacing-letter.staff-sign.preview: >-
+    Half the building signs, canteen included, and everyone speaks up more cheerfully.
+    Reporters spend the week asking why {LAB}'s own name isn't on it.
+  event.people.pacing-letter.argue-against.label: Argue the other side, in public
+  event.people.pacing-letter.argue-against.preview: >-
+    Say a careful lab in front is the best brake there is. Investors offer more, and the
+    authors, rather hurt, send a second letter with no 'perhaps' in it.
+
+  # --- pacing-brakes ---
+  event.research.pacing-brakes.title: The brakes turn out to be a drawing
+  event.research.pacing-brakes.body: >-
+    Before anyone can slow AI down, somebody has to prove how fast it's going. Today's
+    method is to ask, and write down 'not very'. A team at {LAB} wants to build sealed
+    training logs.
+  event.research.pacing-brakes.education: >-
+    One 2026 estimate said that about 50 people in the world were working on ways to check
+    whether an AI agreement was being kept.
+  event.research.pacing-brakes.evidence.eval-quality: Evaluation quality
+  event.research.pacing-brakes.evidence.security-posture: Security posture
+  event.research.pacing-brakes.build-shared.label: Build them, and give them away
+  event.research.pacing-brakes.build-shared.preview: >-
+    Engineers leave the next model to build logs nobody can quietly edit. Officials are
+    pleased, a Long Pause gets easier to agree, and a rival asks if they come in black.
+  event.research.pacing-brakes.build-private.label: Build them for {LAB} only
+  event.research.pacing-brakes.build-private.preview: >-
+    You'll know exactly what your own machines are up to, and no rival gets free
+    engineering. It's like weighing yourself: useful, but nobody else has to believe the
+    number.
+  event.research.pacing-brakes.leave-it.label: Leave it to someone with a grant
+  event.research.pacing-brakes.leave-it.preview: >-
+    The next model keeps its engineers and moves faster. The field of checking up on AI
+    stays about the size of a small wedding, and officials had hoped for more.
+
+  # --- pacing-sealed-box ---
+  event.security.pacing-sealed-box.title: The tamper-proof box says it was tampered with
+  event.security.pacing-sealed-box.body: >-
+    At 3am the sealed box that keeps {LAB}'s training logs honest raised the alarm. Security
+    found a vacuum cleaner in its socket. The box has logged an intruder and can't be
+    edited.
+  event.security.pacing-sealed-box.education: >-
+    In 1979 a US satellite built to spot nuclear tests saw a double flash over the far
+    southern oceans. US government agencies never agreed on what it was.
+  event.security.pacing-sealed-box.evidence.security-posture: Security posture
+  event.security.pacing-sealed-box.evidence.government-trust: Current government trust
+  event.security.pacing-sealed-box.publish-all.label: >-
+    Publish it all, vacuum cleaner included
+  event.security.pacing-sealed-box.publish-all.preview: >-
+    Anyone may read the alarm, the footage and the carpet report. Officials trust the box
+    more, and now ring up whenever it coughs.
+  event.security.pacing-sealed-box.better-box.label: Build a box that knows about cleaning
+  event.security.pacing-sealed-box.better-box.preview: >-
+    It can tell a burglar from a bucket. Research slows for a quarter while your best
+    engineers teach it the difference.
+  event.security.pacing-sealed-box.turn-down.label: Turn the alarm down a little
+  event.security.pacing-sealed-box.turn-down.preview: >-
+    Nights are quiet and the engineers go back to {AI}. If the box sleeps through something
+    real, people will ask who turned it down.
+
+  # --- pacing-after-you ---
+  event.rival.pacing-after-you.title: A rival will slow down, after you
+  event.rival.pacing-after-you.body: >-
+    A rival writes to say it would gladly go slower, just as soon as {LAB} does. Two more
+    have sent the same note. Everyone is holding the door, and nobody is going through it.
+  event.rival.pacing-after-you.education: >-
+    Competition law generally stops rivals from agreeing to make less of something. In 2026
+    lawyers argued over whether AI labs could lawfully agree to slow down together.
+  event.rival.pacing-after-you.evidence.government-trust: Current government trust
+  event.rival.pacing-after-you.evidence.safety-culture: Safety culture
+  event.rival.pacing-after-you.go-first.label: Go first, for a quarter
+  event.rival.pacing-after-you.go-first.preview: >-
+    Ease off, and officials are impressed. Rivals may keep their word and go slower for half
+    a year, or you've held the door for a crowd.
+  event.rival.pacing-after-you.shared-logs.label: Say yes, with the shared logs on
+  event.rival.pacing-after-you.shared-logs.preview: >-
+    Everyone eases off with the gauges on, which is safer and takes no courage. Then Legal
+    mentions that rivals agreeing to do less already has a name, and regulators know it.
+  event.rival.pacing-after-you.shared-logs.disabled: >-
+    Needs training logs that every lab can read
+  event.rival.pacing-after-you.keep-going.label: Thank them, and keep going
+  event.rival.pacing-after-you.keep-going.preview: >-
+    You say, kindly, that {LAB} will slow down when it sees a reason to. Investors like
+    that, and the safety team would have liked to be asked.
+
+  # --- pacing-drill ---
+  event.facility.pacing-drill.title: The first practice slowdown has sped up
+  event.facility.pacing-drill.body: >-
+    A government asked every big lab to train at half speed for a week, as a drill. On day
+    two, {LAB}'s scheduler noticed the idle chips and helpfully filled them with old
+    experiments.
+  event.facility.pacing-drill.education: >-
+    In 2014, some 200 experts spent five weeks by the Dead Sea practising how to inspect a
+    suspected nuclear test. The country they were inspecting, Maridia, was made up.
+  event.facility.pacing-drill.evidence.practical-control: Practical control
+  event.facility.pacing-drill.evidence.government-trust: Current government trust
+  event.facility.pacing-drill.do-it-again.label: Own up, and do the week again
+  event.facility.pacing-drill.do-it-again.preview: >-
+    It works the second time, because someone has taught the scheduler about holidays. It
+    costs a little research, and {LAB} now knows it can slow down if it has to.
+  event.facility.pacing-drill.honest-report.label: Own up, and fix it later
+  event.facility.pacing-drill.honest-report.preview: >-
+    Staff and officials enjoy your short, honest and rather funny report. Then the officials
+    read it again, more slowly. No research is lost, and nothing is fixed.
+  event.facility.pacing-drill.call-it-success.label: Call it a triumph of scheduling
+  event.facility.pacing-drill.call-it-success.preview: >-
+    True, in a way: no chip was wasted, and one of the old experiments worked. It's fine
+    unless an inspector reads the logs.
+
+  # --- pacing-if-necessary ---
+  event.politics.pacing-if-necessary.title: Somebody has to decide what 'necessary' means
+  event.politics.pacing-if-necessary.body: >-
+    Eleven countries agree that AI should slow down if necessary. They've now spent four
+    months on the word 'necessary', and would like {LAB}'s definition by Thursday.
+  event.politics.pacing-if-necessary.education: >-
+    In late 2026, two leading labs published figures on how fast their AI was improving.
+    They disagreed on how to measure it and on when to slow down. Headlines called the
+    figures speedometers without brakes.
+  event.politics.pacing-if-necessary.evidence.eval-quality: Evaluation quality
+  event.politics.pacing-if-necessary.evidence.government-trust: Current government trust
+  event.politics.pacing-if-necessary.a-number.label: Give them a number
+  event.politics.pacing-if-necessary.a-number.preview: >-
+    Past a set speed, labs ease off. Ministers can read it, a Long Pause gets easier to
+    agree, and investors know exactly which number to worry about.
+  event.politics.pacing-if-necessary.a-panel.label: Give them a panel of people
+  event.politics.pacing-if-necessary.a-panel.preview: >-
+    Twelve experts will use their judgement, which is harder to cheat than a number. It
+    needs a quorum, a chair and a room, and your launches wait for all three.
+  event.politics.pacing-if-necessary.keep-it-vague.label: Keep it beautifully vague
+  event.politics.pacing-if-necessary.keep-it-vague.preview: >-
+    All eleven sign at once, since each reads it differently, and thank you warmly. In half
+    a year they'll compare readings, and somebody will ask who wrote it.
+
+  # --- pacing-hotline ---
+  event.rival.pacing-hotline.title: The hotline has rung, and it isn't the soup
+  event.rival.pacing-hotline.body: >-
+    Labs share an emergency line, tested each morning by reading out a soup recipe. Tonight
+    it's a rival, whose new model is doing something odd. Is {AI} doing it too? It is.
+  event.rival.pacing-hotline.education: >-
+    The Washington-Moscow hotline opened in 1963 as a teleprinter, not a red phone. It was
+    tested every hour with passages from the likes of Shakespeare and Chekhov. Staff avoided
+    Winnie-the-Pooh, because the bear is a symbol of Russia.
+  event.rival.pacing-hotline.evidence.recent-count: Recent incidents
+  event.rival.pacing-hotline.evidence.practical-control: Internal practical control
+  event.rival.pacing-hotline.tell-all.label: Tell them everything you've seen
+  event.rival.pacing-hotline.tell-all.preview: >-
+    You compare notes all night, then have soup. {AI} is safer for it, and so is theirs,
+    which is back on schedule by Friday.
+  event.rival.pacing-hotline.say-little.label: Say yes, and leave it there
+  event.rival.pacing-hotline.say-little.preview: >-
+    They know they aren't alone, and you know what to test for. Both labs lie awake
+    wondering what the other one didn't say.
+  event.rival.pacing-hotline.read-soup.label: Read them the soup recipe
+  event.rival.pacing-hotline.read-soup.preview: >-
+    Leek and potato. They take the hint and lose weeks finding it alone, and if it goes
+    wrong over there, people will ask who else knew.
+
+  # --- pacing-the-if ---
+  event.safety.pacing-the-if.title: This may be the 'if'
+  event.safety.pacing-the-if.body: >-
+    Everyone says AI could slow down if it had to. {AI} is helping build its successor
+    faster than the safety team can check. They'd like a year, and they know what it costs.
+  event.safety.pacing-the-if.education: >-
+    The US, the Soviet Union and Britain stopped testing nuclear weapons in late 1958,
+    without a treaty. They couldn't agree on inspections, and in September 1961 testing
+    began again.
+  event.safety.pacing-the-if.evidence.eval-quality: Evaluation quality
+  event.safety.pacing-the-if.evidence.practical-control: Internal practical control
+  event.safety.pacing-the-if.slow-together.label: Slow down, with everyone's gauges on
+  event.safety.pacing-the-if.slow-together.preview: >-
+    Rivals can read your logs and you can read theirs, so they ease off too. You lose a
+    tenth of your speed for a year, and the safety team catches up.
+  event.safety.pacing-the-if.slow-together.disabled: >-
+    Needs training logs that every lab can read, plus a practice slowdown that worked or an
+    agreed limit
+  event.safety.pacing-the-if.slow-alone.label: Slow down alone, for a year
+  event.safety.pacing-the-if.slow-alone.preview: >-
+    The safety team gets its year, and {LAB} knows what it's building. Officials are
+    grateful, and rivals say something generous and keep going.
+  event.safety.pacing-the-if.check-harder.label: Keep going, and double the checking
+  event.safety.pacing-the-if.check-harder.preview: >-
+    A careful lab in front sets the habits for everybody. You keep the lead and hire more
+    checkers, and some of what {AI} writes still goes unread.

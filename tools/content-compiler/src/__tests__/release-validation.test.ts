@@ -117,6 +117,13 @@ function issueCodes(report: ReturnType<typeof createContentReleaseReport>): stri
   return report.issues.map((candidate) => candidate.code);
 }
 
+/** One building short of the plan, to see how a quota gap is reported. */
+const withoutPolicyOffice = Object.fromEntries(
+  Object.entries(compiled.facilities).filter(
+    ([id]) => id !== "base:facility.policy-office",
+  ),
+);
+
 describe("content release validation", () => {
   it("accepts a reachable event with complete probability and localisation coverage", () => {
     const report = createContentReleaseReport(withEvents(validEvent()), messages());
@@ -604,6 +611,34 @@ describe("content release validation", () => {
     );
   });
 
+  it("requires a rival leader's offer to come once, from a real leader, and expire", () => {
+    const definitions = compiled.events.definitions;
+    const offers = Object.values(definitions).filter(
+      (definition) => definition.leaderId !== undefined,
+    );
+    expect(offers.length).toBeGreaterThanOrEqual(5);
+    const codes = issueCodes(createContentReleaseReport(compiled));
+    expect(codes).not.toContain("event.leader-offer-shape");
+    expect(codes).not.toContain("event.unknown-leader");
+
+    const [offer] = offers;
+    if (offer === undefined) throw new Error("the catalogue has no offers to check");
+    const { expiryWeeks: _expiry, ...endless } = offer;
+    const broken = {
+      ...compiled,
+      events: {
+        ...compiled.events,
+        definitions: {
+          ...definitions,
+          [offer.id]: { ...endless, leaderId: contentId("base:leader.nobody") },
+        },
+      },
+    } as CompiledContent;
+    const brokenCodes = issueCodes(createContentReleaseReport(broken));
+    expect(brokenCodes).toContain("event.leader-offer-shape");
+    expect(brokenCodes).toContain("event.unknown-leader");
+  });
+
   it("requires exactly one personal event for every researcher", () => {
     const definitions = structuredClone(compiled.events.definitions) as Record<
       string,
@@ -681,8 +716,20 @@ describe("content release validation", () => {
       remaining: 0,
       complete: true,
     });
-    expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).toEqual(
-      expect.arrayContaining(["facilityDefinitionsIncludingUpgrades"]),
+    // The catalogue meets the plan's 44 buildings and upgrades, so to see a gap
+    // reported the test has to take one away.
+    expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).not.toContain(
+      "facilityDefinitionsIncludingUpgrades",
+    );
+    expect(
+      createContentReleaseReport({ ...compiled, facilities: withoutPolicyOffice })
+        .quotaAnalysis.gaps,
+    ).toContainEqual(
+      expect.objectContaining({
+        id: "facilityDefinitionsIncludingUpgrades",
+        remaining: 1,
+        complete: false,
+      }),
     );
     expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).not.toContain(
       "labFeedTemplates",
@@ -793,8 +840,13 @@ describe("content release validation", () => {
       authoringManifest: { ...compiled.authoringManifest, status: "final" },
     };
     const codes = issueCodes(createContentReleaseReport(final));
-    expect(codes).toContain("quota.incomplete");
+    expect(codes).not.toContain("quota.incomplete");
     expect(codes).not.toContain("review.incomplete");
+    expect(
+      issueCodes(
+        createContentReleaseReport({ ...final, facilities: withoutPolicyOffice }),
+      ),
+    ).toContain("quota.incomplete");
 
     const leaderId = Object.keys(compiled.leaders)[0];
     const leader = leaderId === undefined ? undefined : compiled.leaders[leaderId];
@@ -909,7 +961,7 @@ describe("content release validation", () => {
         );
       }
     };
-    addEvents(281, "ordinary", {});
+    addEvents(314, "ordinary", {});
     addEvents(30, "crisis", { phase: "crisis", category: "safety" });
     addEvents(48, "endgame", { category: "endgame", phase: "frontier" });
     addEvents(12, "endgame-insert", {
@@ -955,7 +1007,7 @@ describe("content release validation", () => {
     const started = performance.now();
     const report = createContentReleaseReport(scaled, messages());
     const durationMs = performance.now() - started;
-    expect(report.eventAnalysis.definitions).toBe(971);
+    expect(report.eventAnalysis.definitions).toBe(1004);
     expect(report.quotaAnalysis.gaps).toEqual([]);
     expect(durationMs).toBeLessThan(5_000);
   }, 10_000);

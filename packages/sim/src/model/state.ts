@@ -218,6 +218,13 @@ export interface WorldState {
   readonly rivalCrisisStageAnnouncements: readonly RivalCrisisStageAnnouncementState[];
   /** Coalition readiness is derived from these facts; never store a ready boolean. */
   readonly coalitions: Readonly<Record<CoalitionId, CoalitionState>>;
+  /** Which lab-leader pop-ups have been shown. Absent until the first one. */
+  readonly leaderBanter?: LeaderBanterState;
+}
+
+export interface LeaderBanterState {
+  readonly lastShownAt: Tick;
+  readonly shownIds: readonly string[];
 }
 
 export type CoalitionStatus =
@@ -1034,6 +1041,8 @@ export interface InterventionPressureBreakdownState {
   readonly publicFear: Rating;
   readonly publicFearContribution: number;
   readonly strategicValueMitigation: number;
+  /** Present only while a question the lab dodged is still open. */
+  readonly openQuestionContribution?: number;
   readonly final: Rating;
   readonly band: GovernmentInterventionBand;
 }
@@ -1079,6 +1088,28 @@ export type GovernmentProgrammeId =
   | "defence-applications"
   | "national-champion";
 
+export type OfficePromiseKind = "safety-share" | "evaluate-first";
+
+/** What the government's one civil servant remembers about the lab. */
+export interface GovernmentOfficeState {
+  /** Desk, Unit, Office, Authority: she grows with the world's best models. */
+  readonly stage: 0 | 1 | 2 | 3;
+  readonly visits: number;
+  readonly nextVisitAt: Tick;
+  readonly promisesMade: number;
+  readonly promisesKept: number;
+  readonly promisesBroken: number;
+  /** When an open question comes back, if it has not been answered. */
+  readonly questionAsksAt?: Tick;
+  readonly promise?: {
+    readonly kind: OfficePromiseKind;
+    readonly safetyShareBasisPoints?: BasisPoints;
+    readonly madeAt: Tick;
+    readonly dueAt: Tick;
+    readonly weeksBelow: number;
+  };
+}
+
 export interface PoliticsState {
   readonly governmentAttention: Rating;
   readonly governmentTrust: Rating;
@@ -1088,6 +1119,8 @@ export interface PoliticsState {
   readonly programmes: readonly GovernmentProgrammeId[];
   readonly quarterlyAssessments: readonly GovernmentQuarterAssessmentState[];
   readonly interventions: readonly GovernmentInterventionState[];
+  /** Absent until the government's office opens, and in older saves. */
+  readonly office?: GovernmentOfficeState;
 }
 
 export interface LabModelPortfolioState {
@@ -2512,6 +2545,16 @@ export type PresentationItemState =
       readonly createdAt: Tick;
       readonly cooldownUntil: Tick;
       readonly crisisWeeksSpent: number;
+    }
+  | {
+      /** Rival lab leaders talking. Pure flavour: no choice and no effect. */
+      readonly key: string;
+      readonly kind: "leader-banter";
+      readonly attention: "modal";
+      readonly banterId: string;
+      /** The player's paper being discussed, when that is what set them off. */
+      readonly paperId?: ContentId;
+      readonly createdAt: Tick;
     }
   | {
       readonly key: string;

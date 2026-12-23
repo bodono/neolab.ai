@@ -11,13 +11,13 @@ export function LabMaturityUnlockDialog({
 }): ReactElement {
   const opening = item.stage === "garage";
   const complete = item.completionBriefing !== undefined;
-  const insolvencyProtected =
-    item.stage === "garage" ||
-    item.stage === "cluster" ||
-    item.stage === "model" ||
-    item.stage === "startup" ||
-    item.stage === "foundation" ||
-    item.stage === "product";
+  // The credit rule is told twice: when it starts, and when it stops protecting you.
+  const creditRule =
+    item.stage === "garage"
+      ? "The insolvency clock begins when fundraising unlocks."
+      : item.stage === "funding"
+        ? "Now that fundraising is available, a full year below $0 closes the lab."
+        : undefined;
   return (
     <div className={`modal-backdrop lab-maturity-backdrop stage-${item.stage}`}>
       <section
@@ -35,18 +35,15 @@ export function LabMaturityUnlockDialog({
           <span>HOW IT WORKS</span>
           <p>{item.mechanic}</p>
         </div>
-        {!complete ? (
+        {creditRule === undefined ? null : (
           <div className="lab-maturity-credit-line">
             <span>OPENING CREDIT</span>
             <p>
               Required chapter purchases keep their real price and may take cash below $0.
-              Optional spending still needs cash.{" "}
-              {insolvencyProtected
-                ? "The insolvency clock begins when fundraising unlocks."
-                : "Now that fundraising is available, negative cash counts toward bankruptcy."}
+              Optional spending still needs cash. {creditRule}
             </p>
           </div>
-        ) : null}
+        )}
         <div className="lab-maturity-unlocked">
           <span>{opening ? "AVAILABLE NOW" : "NEW SYSTEMS ONLINE"}</span>
           <ul>

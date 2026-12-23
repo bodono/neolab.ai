@@ -42,7 +42,10 @@ import {
 } from "../researchers/people.ts";
 import { syncAllResearcherAbilityModifiers } from "../researchers/researchers.ts";
 import { refreshTalentMarket } from "../researchers/talent-market.ts";
-import { isProgressiveOpeningInsolvencyProtected } from "../campaign/progressive-opening.ts";
+import {
+  isProgressiveOpeningInsolvencyProtected,
+  opportunityEventsOpen,
+} from "../campaign/progressive-opening.ts";
 import { applyEffect, applyEffects } from "./effect-executor.ts";
 import { expireFundingOffers } from "../fundraising/fundraising.ts";
 import { advanceEventGeneration } from "../events/event-engine.ts";
@@ -52,6 +55,7 @@ import {
   updateGovernmentQuarter,
   updateGovernmentWeekly,
 } from "../politics/politics.ts";
+import { updateOfficeWeekly } from "../politics/office.ts";
 import {
   advanceRivalTalentMoves,
   queueRivalWeeklyCommands,
@@ -75,6 +79,7 @@ import { advanceRetirementRecovery } from "../endgame/retirement.ts";
 import { resumeOrphanedRetirementRecovery } from "../endgame/archive-recovery.ts";
 import { advanceLatentCandidateHazards } from "../endgame/latent-hazard.ts";
 import { advanceAmbientChatter } from "../feed/ambient.ts";
+import { advanceLeaderBanter } from "../rivals/leader-banter.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { createSystemRegistry, type TickContext, type TickSystem } from "./systems.ts";
 import {
@@ -527,7 +532,7 @@ function baselineSystems(): readonly TickSystem[] {
       priority: 2,
       run(tx): void {
         if (shouldHoldAmbientSimulation(tx.read())) return;
-        if (isProgressiveOpeningProtected(tx.read())) return;
+        if (!opportunityEventsOpen(tx.read())) return;
         synchroniseGovernmentEventResponses(tx);
       },
     },
@@ -723,12 +728,21 @@ function baselineSystems(): readonly TickSystem[] {
       },
     },
     {
+      id: "politics.office",
+      phase: "quarter-update",
+      priority: -2,
+      run(tx, context): void {
+        if (shouldHoldAmbientSimulation(tx.read())) return;
+        updateOfficeWeekly(tx, context.random);
+      },
+    },
+    {
       id: "politics.weekly",
       phase: "quarter-update",
       priority: -1,
       run(tx): void {
         if (shouldHoldAmbientSimulation(tx.read())) return;
-        if (isProgressiveOpeningProtected(tx.read())) return;
+        if (!opportunityEventsOpen(tx.read())) return;
         updateGovernmentWeekly(tx);
       },
     },
@@ -738,10 +752,7 @@ function baselineSystems(): readonly TickSystem[] {
       priority: 0,
       run(tx, context): void {
         if ((context.tick + 1) % TICKS_PER_QUARTER !== 0) return;
-        if (
-          !shouldHoldAmbientSimulation(tx.read()) &&
-          !isProgressiveOpeningProtected(tx.read())
-        ) {
+        if (!shouldHoldAmbientSimulation(tx.read()) && opportunityEventsOpen(tx.read())) {
           settleGovernmentProgrammes(tx, context.content);
           updateGovernmentQuarter(tx);
         }
@@ -786,7 +797,7 @@ function baselineSystems(): readonly TickSystem[] {
       // events, so they outrank random flavour on the same feed.
       id: "feed.researcher-reactions",
       phase: "tick-summary",
-      priority: -2,
+      priority: -3,
       run(tx, context): void {
         if (holdAmbientSimulation(tx.read())) return;
         advanceResearcherReactions(tx, context.content, context.random);
@@ -795,10 +806,20 @@ function baselineSystems(): readonly TickSystem[] {
     {
       id: "feed.ambient-chatter",
       phase: "tick-summary",
-      priority: -1,
+      priority: -2,
       run(tx, context): void {
         if (holdAmbientSimulation(tx.read())) return;
         advanceAmbientChatter(tx, context.content, context.random);
+      },
+    },
+    {
+      // After everything else that week, so a joke never lands on top of news.
+      id: "rivals.leader-banter",
+      phase: "tick-summary",
+      priority: -1,
+      run(tx, context): void {
+        if (holdAmbientSimulation(tx.read())) return;
+        advanceLeaderBanter(tx, context.content, context.random);
       },
     },
     {

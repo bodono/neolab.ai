@@ -1,10 +1,19 @@
 import { contentId, type CompiledContent } from "@neolab/content-schema";
 import { advanceWeeklyProgress } from "../projects/progress.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
-import { isProgressiveOpeningProtected } from "../campaign/progressive-opening.ts";
+import {
+  isProgressiveOpeningProtected,
+  opportunityEventsOpen,
+} from "../campaign/progressive-opening.ts";
 import { eraCashMultiplier, roundCash } from "../events/event-cash.ts";
 import { invalidateGovernmentInterventionEvents } from "../events/government-intervention-lifecycle.ts";
 
+import {
+  OPEN_QUESTION_PRESSURE,
+  officeEndgameStanding,
+  officeTrustFloorBonus,
+  openQuestionTopic,
+} from "./office.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { logisticProbability, resolveCheck } from "../engine/checks.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -202,7 +211,8 @@ export function calculateInterventionPressure(
   state: Readonly<GameState>,
   labId: LabId,
 ): InterventionPressureBreakdownState {
-  const politics = requireLab(state, labId).politics;
+  const lab = requireLab(state, labId);
+  const politics = lab.politics;
   const systemicRisk = deriveSystemicRisk(state, labId);
   const publicFear = derivePublicFear(state, labId);
   const attentionContribution = politics.governmentAttention * 0.3;
@@ -213,12 +223,17 @@ export function calculateInterventionPressure(
   // Weight raised 0.15 -> 0.25 with the government overhaul: earned
   // dependence is the deliberate pressure shield, so it has to matter.
   const strategicValueMitigation = politics.strategicDependence * 0.25;
+  // A dodged question weighs the same however long it stays open, and stops the
+  // week it is answered.
+  const openQuestionContribution =
+    openQuestionTopic(lab) === undefined ? 0 : OPEN_QUESTION_PRESSURE;
   const final = clamp(
     attentionContribution +
       distrustContribution +
       systemicRiskContribution +
       captureConcernContribution +
-      publicFearContribution -
+      publicFearContribution +
+      openQuestionContribution -
       strategicValueMitigation,
   );
   return {
@@ -230,6 +245,7 @@ export function calculateInterventionPressure(
     publicFear: rating(round(publicFear)),
     publicFearContribution: round(publicFearContribution),
     strategicValueMitigation: round(strategicValueMitigation),
+    ...(openQuestionContribution === 0 ? {} : { openQuestionContribution }),
     final: rating(round(final)),
     band: pressureBand(final),
   };
@@ -387,6 +403,23 @@ function activeIntervention(state: Readonly<GameState>, labId: LabId): boolean {
 
 /** Quarters between ordinary government interventions of any kind. */
 export const INTERVENTION_COOLDOWN_QUARTERS = 4;
+/** A lab that answered in full is not asked the same thing again for two years. */
+export const SATISFIED_REPEAT_COOLDOWN_QUARTERS = 8;
+/** A lab that refused, or whose answer failed, hears again within half a year. */
+export const UNANSWERED_COOLDOWN_QUARTERS = 2;
+
+/** How long one past intervention keeps the next one waiting. */
+function quietQuartersAfter(
+  intervention: GovernmentInterventionState,
+  nextKind: GovernmentInterventionKind,
+): number {
+  if (intervention.response === "failed" || intervention.response === "refused") {
+    return UNANSWERED_COOLDOWN_QUARTERS;
+  }
+  return intervention.response === "satisfied" && intervention.kind === nextKind
+    ? SATISFIED_REPEAT_COOLDOWN_QUARTERS
+    : INTERVENTION_COOLDOWN_QUARTERS;
+}
 
 /**
  * A deployment restriction is a durable regulatory settlement, not routine
@@ -400,8 +433,8 @@ function interventionCoolingDown(
   state: Readonly<GameState>,
   labId: LabId,
   candidate: GovernmentTriggerCandidate,
+  currentQuarter: number,
 ): boolean {
-  const currentQuarter = Math.floor((state.run.tick + 1) / 13);
   const interventions = requireLab(state, labId).politics.interventions;
   if (
     candidate.kind === "deployment-restriction" &&
@@ -416,7 +449,8 @@ function interventionCoolingDown(
   }
   const recent = interventions.filter(
     (intervention) =>
-      currentQuarter - intervention.quarterIndex < INTERVENTION_COOLDOWN_QUARTERS,
+      currentQuarter - intervention.quarterIndex <
+      quietQuartersAfter(intervention, candidate.kind),
   );
   if (recent.length === 0) return false;
   // A newly qualifying takeover may interrupt an ordinary cooldown, but a
@@ -590,11 +624,12 @@ export function governmentTrustFloor(
   state: Readonly<GameState>,
   labId: LabId = state.run.playerLabId,
 ): number {
-  void labId;
   return resolveModifierValue(
     state,
     GOVERNMENT_TRUST_FLOOR_MODIFIER,
-    GOVERNMENT_TRUST_FLOOR_BASE,
+    // Promises kept to the government's office, and broken, move it for good.
+    GOVERNMENT_TRUST_FLOOR_BASE +
+      (labId === state.run.playerLabId ? officeTrustFloorBonus(state) : 0),
     {
       clampMin: 0,
       clampMax: 100,
@@ -695,7 +730,7 @@ export function updateGovernmentWeekly(
       tx.update((draft) => {
         draft.decisionLog.push({
           tick: draft.run.tick,
-          summary: `Government posture: ${band} band${BAND_MODIFIERS[band].length > 0 ? " — standing compliance effects apply" : " — no standing effects"}.`,
+          summary: `Government pressure is now at the ${band} level.`,
           category: "narrative",
           source: { kind: "system", id: `politics:pressure-band:${labId}` },
           relatedIds: [],
@@ -881,6 +916,9 @@ export function governmentProgrammeEndgameBenefits(
   labId: LabId,
 ): GovernmentProgrammeEndgameBenefits {
   const programmes = requireLab(state, labId).politics.programmes;
+  // A favour in hand helps when the state has to be persuaded; an unanswered
+  // question hurts. Neither puts a fire out, so emergency response is untouched.
+  const standing = labId === state.run.playerLabId ? officeEndgameStanding(state) : 0;
   return programmes.reduce<GovernmentProgrammeEndgameBenefits>(
     (total, programmeId) => {
       const benefit = PROGRAMME_ENDGAME_BENEFITS[programmeId];
@@ -891,7 +929,7 @@ export function governmentProgrammeEndgameBenefits(
           total.licensedDeploymentFit + benefit.licensedDeploymentFit,
       };
     },
-    { moratorium: 0, emergencyResponse: 0, licensedDeploymentFit: 0 },
+    { moratorium: standing, emergencyResponse: 0, licensedDeploymentFit: standing },
   );
 }
 
@@ -1000,11 +1038,18 @@ export function quoteGovernmentProgramme(
   if (active) {
     blockers.push("Already enrolled");
   }
-  // Quarterly payments and trust only settle once the protected opening
-  // ends, while a programme's standing costs apply from the day it is joined.
-  // Joining earlier would charge the costs for chapters without paying.
-  if (labId === state.run.playerLabId && isProgressiveOpeningProtected(state)) {
-    blockers.push("Government programmes open when the lab reaches the frontier");
+  // Quarterly payments and trust settle from the week the government's office
+  // opens, so the partnership can open with it. The later rungs ask for more
+  // than an early lab can judge, and wait for the frontier.
+  if (labId === state.run.playerLabId) {
+    if (!opportunityEventsOpen(state)) {
+      blockers.push("Government programmes open once the lab is a real institution");
+    } else if (
+      programmeId !== "safety-standards-partnership" &&
+      isProgressiveOpeningProtected(state)
+    ) {
+      blockers.push("Opens when the lab reaches the frontier");
+    }
   }
   if (
     definition.unlock.prerequisiteProgrammeId !== undefined &&
@@ -1320,6 +1365,44 @@ export function settleGovernmentProgrammes(
   }
 }
 
+/**
+ * What a formal reading would do to the lab as it stands. The quarter acts on
+ * this and the government panel forecasts from it, so the two cannot disagree.
+ */
+export function pendingGovernmentAction(
+  state: Readonly<GameState>,
+  labId: LabId,
+  quarterIndex: number,
+): {
+  readonly candidate?: GovernmentTriggerCandidate;
+  /** Something would open, but the last exchange has bought some quiet. */
+  readonly resting: boolean;
+} {
+  if (activeIntervention(state, labId)) return { resting: false };
+  const detected = detectGovernmentCrisisTriggers(state, labId)[0];
+  if (detected === undefined) return { resting: false };
+  return interventionCoolingDown(state, labId, detected, quarterIndex)
+    ? { resting: true }
+    : { candidate: detected, resting: false };
+}
+
+/** What the next quarterly reading would do if nothing changed before it. */
+export function forecastGovernmentAction(
+  state: Readonly<GameState>,
+  labId: LabId,
+): {
+  readonly candidate?: GovernmentTriggerCandidate;
+  /** Weeks until a reading may act again, while the last exchange still holds. */
+  readonly quietWeeks?: number;
+} {
+  const nextQuarter = Math.floor(state.run.tick / 13) + 1;
+  const { candidate, resting } = pendingGovernmentAction(state, labId, nextQuarter);
+  if (!resting) return candidate === undefined ? {} : { candidate };
+  let quarter = nextQuarter + 1;
+  while (pendingGovernmentAction(state, labId, quarter).resting) quarter += 1;
+  return { quietWeeks: quarter * 13 - state.run.tick };
+}
+
 /** Quarter-boundary assessment. Consequences are represented by pending events. */
 export function updateGovernmentQuarter(
   tx: SimulationTransaction,
@@ -1328,16 +1411,10 @@ export function updateGovernmentQuarter(
   const evaluatedAt = tick(tx.read().run.tick + 1);
   const quarterIndex = Math.floor(evaluatedAt / 13);
   const pressure = calculateInterventionPressure(tx.read(), labId);
-  // Ordinary interventions share one cooldown. The ladder can still escalate
-  // immediately into a genuinely eligible takeover, but it cannot alternate
-  // paperwork, licensing and restrictions every quarter.
-  const detected = activeIntervention(tx.read(), labId)
-    ? undefined
-    : detectGovernmentCrisisTriggers(tx.read(), labId)[0];
-  const candidate =
-    detected !== undefined && interventionCoolingDown(tx.read(), labId, detected)
-      ? undefined
-      : detected;
+  // Ordinary interventions share one quiet period. The ladder can still
+  // escalate immediately into a genuinely eligible takeover, but it cannot
+  // alternate paperwork, licensing and restrictions every quarter.
+  const { candidate } = pendingGovernmentAction(tx.read(), labId, quarterIndex);
   let intervention: GovernmentInterventionState | undefined;
   if (candidate !== undefined) {
     const id = tx.allocateId("government-action", labId);
@@ -1509,9 +1586,14 @@ export function synchroniseGovernmentEventResponses(
     const instance = Object.values(tx.read().eventInstances).find(
       (candidate) =>
         candidate.tokens["INTERVENTION_ID"] === intervention.id &&
-        (candidate.status === "resolved" || candidate.status === "expired"),
+        candidate.status !== "unresolved",
     );
     if (instance === undefined) continue;
+    if (instance.status === "invalidated") {
+      // The letter lapsed and the lab could not afford its default answer.
+      resolveGovernmentIntervention(tx, labId, intervention.id, "failed");
+      continue;
+    }
     const tags = tx
       .read()
       .decisionMemories.filter((memory) => memory.sourceEventInstanceId === instance.id)

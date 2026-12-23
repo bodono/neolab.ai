@@ -69,6 +69,7 @@ export {
   type CandidateContainmentIncidentPresentationQueueItemView,
   type LabMaturityUnlockPresentationQueueItemView,
   type PresentationQueueItemView,
+  type GovernmentOfficeView,
   type PoliticsView,
   type ProjectView,
   type ResearchProgramView,

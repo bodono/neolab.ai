@@ -168,28 +168,6 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
         </div>
       </header>
 
-      <div className="major-project-capacity-explainer">
-        <dl>
-          <div>
-            <dt>BASE SLOTS</dt>
-            <dd>
-              {capacity.baseMajorProjectSlots} slot
-              {capacity.baseMajorProjectSlots === 1 ? "" : "s"}
-            </dd>
-          </div>
-          <div>
-            <dt>FACILITY SLOTS</dt>
-            <dd>+{capacity.facilityBonusMajorProjectSlots} slots</dd>
-          </div>
-          <div>
-            <dt>CURRENT CAPACITY</dt>
-            <dd>
-              {capacity.majorProjectSlots} of {capacity.maximumMajorProjectSlots} possible
-            </dd>
-          </div>
-        </dl>
-      </div>
-
       <div className={`major-project-free-slots${freeSlots === 0 ? " none-free" : ""}`}>
         <ol className="major-project-slot-meter" aria-label="Slot usage">
           {slotMarkers.map((marker) => (
@@ -201,7 +179,7 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
         <p>
           {freeSlots === 0 ? (
             <>
-              <strong>No free slots</strong> — new work waits in the queue until a slot
+              <strong>No free slots.</strong> New work waits in the queue until a slot
               opens.
             </>
           ) : (
@@ -209,11 +187,16 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
               <strong>
                 {freeSlots} slot{freeSlots === 1 ? "" : "s"} free
               </strong>{" "}
-              — start training, evaluations, construction or fundraising from their
-              workspaces.
+              for training, evaluations, construction or fundraising. Start each from its
+              own workspace.
             </>
           )}
         </p>
+        <small>
+          {capacity.baseMajorProjectSlots} to begin with ·{" "}
+          {capacity.facilityBonusMajorProjectSlots} from facilities ·{" "}
+          {capacity.maximumMajorProjectSlots} at most
+        </small>
       </div>
 
       {occupiedSlots.length === 0 ? null : (

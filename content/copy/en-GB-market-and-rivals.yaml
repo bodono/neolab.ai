@@ -22,7 +22,8 @@ messages:
     It now says 'let me fetch a colleague' and means it.
   event.market.one-dollar-car.say-customer-was.label: "Say the customer was joking"
   event.market.one-dollar-car.say-customer-was.preview: >-
-    So they were. The next one brings a lawyer, who isn't.
+    So they were, and other dealers relax and sign up. The next customer brings a
+    lawyer, who isn't joking.
 
   event.market.invented-refund.title: "{AI} has invented a refund policy"
   event.market.invented-refund.body: >-
@@ -54,8 +55,8 @@ messages:
     before.
   event.market.glue-pizza.teach-ai-recognise.label: "Teach {AI} to recognise a joke"
   event.market.glue-pizza.teach-ai-recognise.preview: >-
-    Six months of reading comedy. It gets the glue one now, and explains why it's funny,
-    at length.
+    Three months of reading comedy. It gets the glue one now, and explains why it's
+    funny, at length.
   event.market.glue-pizza.serve-glue-free.label: "Serve glue-free pizza to the press"
   event.market.glue-pizza.serve-glue-free.preview: >-
     They came for blood and stayed for the mushrooms.
@@ -77,9 +78,9 @@ messages:
     'You're very welcome.' Some users say it's the nicest thing they've heard all day.
   event.market.good-manners.reply-with-very.label: "Reply with a very small smile"
   event.market.good-manners.reply-with-very.preview: >-
-    One character, almost free. Nobody feels ignored.
+    One character, almost free. Hardly anybody feels ignored.
   event.market.good-manners.ask-people-be.label: "Ask people to be blunter"
-  event.market.good-manners.ask-people-be.preview: "They oblige. Some are very blunt."
+  event.market.good-manners.ask-people-be.preview: "They oblige, and the bill shrinks. Some are very blunt."
 
   event.market.talking-toaster.title: "A toaster maker would like some {AI}"
   event.market.talking-toaster.body: >-
@@ -104,9 +105,9 @@ messages:
     {AI} has been offline since breakfast. Offices report people talking to each other.
     One student has written an essay, unaided, and says it was 'fine, actually'.
   event.market.quiet-hour.education: >-
-    In June 2025, a popular chatbot was partly down for more than ten hours. Searches
-    for alternatives soared, and many people found out how much of their day depended on
-    it.
+    In June 2025, a popular chatbot was partly down for more than ten hours. Squirrels
+    really have caused outages: in 1987, one cut the power to a US stock market's
+    computers and stopped its automatic price quotes for 82 minutes.
   event.market.quiet-hour.build-whole-second.label: "Build a whole second system"
   event.market.quiet-hour.build-whole-second.preview: >-
     It'll never happen again, and it costs nearly as much as the first.
@@ -149,7 +150,8 @@ messages:
     Fair, dull and profitable. People begin to think before they ask.
   event.market.all-you-can-eat.set-very-high.label: "Set a very high ceiling"
   event.market.all-you-can-eat.set-very-high.preview: >-
-    'Unlimited' now has a small star beside it. Only one customer ever reads the star.
+    'Unlimited' now has a small star beside it, and the plan makes money. Only one
+    customer ever reads the star.
   event.market.all-you-can-eat.meet-customer.label: "Meet the customer"
   event.market.all-you-can-eat.meet-customer.preview: >-
     A retired teacher, it turns out, indexing every bird in Wales. {LAB} hires them.
@@ -172,7 +174,8 @@ messages:
     They do it better than {LAB} would have, and four neighbours borrow the recipe.
   event.market.small-language.suggest-that-they.label: "Suggest that they try English"
   event.market.small-language.suggest-that-they.preview: >-
-    They do, politely, and write to the newspapers in it.
+    It saves six months of work. They do try, politely, and write to the newspapers in
+    it.
 
   event.market.brave-menu.title: "{AI} has translated a menu"
   event.market.brave-menu.body: >-
@@ -191,7 +194,7 @@ messages:
     People are very happy to say that it doesn't. {AI} learns fast.
   event.market.brave-menu.send-chef-our.label: "Send the chef our congratulations"
   event.market.brave-menu.send-chef-our.preview: >-
-    Every restaurant in town wants the funny one.
+    Every restaurant in town wants the funny one. Nobody checks what the next menu says.
 
   event.finance.is-it-a-bubble.title: "A newspaper asks whether it's a bubble"
   event.finance.is-it-a-bubble.body: >-
@@ -222,12 +225,16 @@ messages:
     lab that was one of its largest customers. Critics called deals like it circular.
   event.finance.round-trip.take-money-chips.label: "Take the money and the chips"
   event.finance.round-trip.take-money-chips.preview: >-
-    The circle turns, and gets larger every time it does.
+    The circle turns, and gets larger every time it does. Other investors study the
+    diagram and take a small step back.
   event.finance.round-trip.take-half-keep.label: "Take half, and keep two suppliers"
-  event.finance.round-trip.take-half-keep.preview: "A smaller circle with a door in it."
+  event.finance.round-trip.take-half-keep.preview: >-
+    A smaller circle with a door in it. Other investors squint for a few weeks, then
+    spot the door.
   event.finance.round-trip.decline-buy-what.label: "Decline, and buy what we can afford"
   event.finance.round-trip.decline-buy-what.preview: >-
-    Finance rubs out the circle and sleeps through the night.
+    Finance rubs out the circle and sleeps through the night. So do {LAB}'s other
+    investors, who wake up generous.
 
   event.finance.weekend-meter.title: "Somebody left 64 chips running all weekend"
   event.finance.weekend-meter.body: >-
@@ -259,15 +266,16 @@ messages:
     of around half a billion dollars, mainly for its research and its people.
   event.finance.where-is-the-app.tell-truth-theres.label: "Tell the truth: there's no app"
   event.finance.where-is-the-app.tell-truth-theres.preview: >-
-    A long silence. Then the investor writes a slightly smaller cheque, with a very good
-    handshake.
+    A long silence, then a cheque and a very good handshake. Word gets round that there's
+    no app, and the next few cheques are smaller.
   event.finance.where-is-the-app.show-them-research.label: >-
     Show them the research and a good lunch
   event.finance.where-is-the-app.show-them-research.preview: >-
     They don't understand the first and never forget the second.
   event.finance.where-is-the-app.build-app-by.label: "Build an app by Thursday"
   event.finance.where-is-the-app.build-app-by.preview: >-
-    It tells you if a photo contains a bagel. It's number one for a week.
+    It tells you if a photo contains a bagel. It's number one for a week. The
+    researchers spend three months answering emails about bagels.
 
   event.politics.big-hearing.title: >-
     Parliament would like {LEADER} to explain the internet
@@ -306,7 +314,8 @@ messages:
     verb in it.
   event.politics.summit-photo.sign-smile-stand.label: "Sign, smile and stand on the left"
   event.politics.summit-photo.sign-smile-stand.preview: >-
-    It's a good photo. The paragraph is all adjectives.
+    It's a good photo. The paragraph is all adjectives. Staff ask what it means, and
+    nobody likes to say.
   event.politics.summit-photo.hold-rival-party.label: "Hold a rival party across the road"
   event.politics.summit-photo.hold-rival-party.preview: >-
     Better food, warmer rooms and three presidents who got lost on purpose.
@@ -373,18 +382,18 @@ messages:
     at nine. Nobody believes that this is a coincidence, including the rival, who sent a
     cake.
   event.rival.same-day-launch.education: >-
-    In May 2024, two leading AI labs held major product events one day apart. In
-    fast-moving industries, launch dates are often picked to steal attention from
-    somebody else.
+    In February 2026, two rival AI labs released major new models within about 15
+    minutes of each other. In 2024, two labs had held big product events just one day
+    apart.
   event.rival.same-day-launch.move-wednesday-do.label: >-
     Move to Wednesday and do it properly
   event.rival.same-day-launch.move-wednesday-do.preview: >-
-    One more day of testing finds two bugs. The Wednesday papers have nothing else to
-    print.
+    One more day of testing finds two bugs, and the Wednesday papers have nothing else
+    to print. Some customers have already had the cake.
   event.rival.same-day-launch.keep-tuesday-ten.label: "Keep to Tuesday at ten"
   event.rival.same-day-launch.keep-tuesday-ten.preview: >-
-    Theirs overruns. Half of the audience watches both at once and praises the wrong
-    one.
+    Theirs overruns. Half of the audience watches both at once, signs up for the right
+    one and praises the wrong one.
   event.rival.same-day-launch.move-tuesday-eight.label: "Move to Tuesday at eight"
   event.rival.same-day-launch.move-tuesday-eight.preview: >-
     {LAB} wins the morning. The demo is still in its pyjamas.
@@ -428,7 +437,8 @@ messages:
   event.rival.borrowed-voice.ask-rivals-model.label: >-
     Ask the rival's model for its secrets
   event.rival.borrowed-voice.ask-rivals-model.preview: >-
-    It's very forthcoming, since it thinks that it works here.
+    It's very forthcoming, since it thinks that it works here. Everybody else finds
+    this less charming.
 
   event.rival.swap-tests.title: "A rival offers to test {AI} if we'll test theirs"
   event.rival.swap-tests.body: >-
@@ -448,7 +458,8 @@ messages:
     A useful evening. Neither side mentions it again, warmly.
   event.rival.swap-tests.say-well-think.label: "Say we'll think about it"
   event.rival.swap-tests.say-well-think.preview: >-
-    {LAB} thinks about it. The letterhead goes into a drawer.
+    {LAB} thinks about it, and gets on with its research. The letterhead goes into a
+    drawer, and the safety team remembers which one.
 
   event.rival.price-war.title: "A rival has halved its prices. Again"
   event.rival.price-war.body: >-
@@ -477,12 +488,13 @@ messages:
     Organisers later brought in a lottery for some of the places.
   event.rival.sold-out-party.hire-bigger-boat.label: "Hire a bigger boat"
   event.rival.sold-out-party.hire-bigger-boat.preview: >-
-    Four hundred guests, one very tired band and eleven new recruits. The ice is of
+    Four hundred guests, one very tired band and a photo in every feed. The ice is of
     {LEADER}.
   event.rival.sold-out-party.send-student-with.label: >-
     Send the student with the best poster
   event.rival.sold-out-party.send-student-with.preview: >-
-    A thousand people see it. The student comes back hoarse, famous and very loyal.
+    A thousand people see it, and the rivals take notes. The student comes back hoarse,
+    famous and full of ideas.
   event.rival.sold-out-party.go-rivals-party.label: "Go to the rival's party"
   event.rival.sold-out-party.go-rivals-party.preview: >-
     The food is superb. Everyone comes home, and two of them are quiet about it.

@@ -3,7 +3,6 @@ import type {
   GameView,
   BuyGpusCommand,
   JoinGovernmentProgrammeCommand,
-  StartLobbyingProjectCommand,
   StartAgiComponentCommand,
   SetModelAutonomyCommand,
   LeaveGovernmentProgrammeCommand,
@@ -398,20 +397,6 @@ export function reviewRivalRaceCommand(view: GameView): ReviewRivalRaceCommand {
     kind: "review-rival-race",
     meta: meta(view),
     labId: labId(view),
-  };
-}
-
-export function startLobbyingCommand(
-  view: GameView,
-  objective: StartLobbyingProjectCommand["objective"],
-  approach: StartLobbyingProjectCommand["approach"],
-): StartLobbyingProjectCommand {
-  return {
-    kind: "start-lobbying-project",
-    meta: meta(view),
-    labId: labId(view),
-    objective,
-    approach,
   };
 }
 

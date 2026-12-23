@@ -56,13 +56,25 @@ export const OPPORTUNITY_EVENTS_FROM_STAGE: LabMaturityStage = "institution";
 /** The week random decision events opened in a guided game. */
 export const OPPORTUNITY_EVENTS_OPENED_AT_FLAG = "campaign:opportunity-events-opened-at";
 
-export function opportunityEventsOpen(state: Readonly<GameState>): boolean {
+function openingChapterReached(
+  state: Readonly<GameState>,
+  chapter: LabMaturityStage,
+): boolean {
   if (!isProgressiveOpeningProtected(state)) return true;
   const stage = state.labs[state.run.playerLabId]?.flags[LAB_MATURITY_STAGE_FLAG];
   return (
     LAB_MATURITY_STAGES.indexOf(stage as LabMaturityStage) >=
-    LAB_MATURITY_STAGES.indexOf(OPPORTUNITY_EVENTS_FROM_STAGE)
+    LAB_MATURITY_STAGES.indexOf(chapter)
   );
+}
+
+export function opportunityEventsOpen(state: Readonly<GameState>): boolean {
+  return openingChapterReached(state, OPPORTUNITY_EVENTS_FROM_STAGE);
+}
+
+/** Safety research and evaluations are both open: a lab can promise either. */
+export function safetyWorkOpen(state: Readonly<GameState>): boolean {
+  return openingChapterReached(state, "safety");
 }
 
 /**

@@ -48,6 +48,7 @@ const item = {
       blockers: [],
       knownCosts: [],
       immediateEffects: [{ kind: "add-researcher-rating", rating: "morale", amount: 10 }],
+      officeNotes: [],
       uncertainty: "none",
       likelihoodPromises: [],
       confirmationRequired: false,
@@ -97,6 +98,22 @@ describe("DecisionEventDialog", () => {
     });
     expect(mount.textContent).toContain("PERSONAL // ADA EXAMPLE");
     expect(mount.textContent).toContain("+10 morale for a year (Ada Example)");
+    expect(mount.querySelector(".event-researcher .researcher-pixel-portrait")).not.toBe(
+      null,
+    );
+  });
+
+  it("shows which rival leader an incoming offer is from", () => {
+    render({
+      ...item,
+      category: "rival",
+      leader: {
+        leaderId: "base:leader.sam-altmann",
+        displayName: "Stan Altmann",
+        labName: "ClopenAI",
+      },
+    });
+    expect(mount.textContent).toContain("INCOMING OFFER // STAN ALTMANN, CLOPENAI");
     expect(mount.querySelector(".event-researcher .researcher-pixel-portrait")).not.toBe(
       null,
     );

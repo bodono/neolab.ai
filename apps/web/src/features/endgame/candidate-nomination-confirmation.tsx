@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { formatGameWeekInText } from "@neolab/sim/public";
+
 import { formatCapabilityScore } from "../models/capability-format.ts";
 
 import type { GameView } from "../../runtime/index.ts";
@@ -58,7 +60,7 @@ export function ConfirmationDecisionContext({
       <strong>{actionCost}</strong>
       <small>
         {endgame === undefined
-          ? `Week ${String(currentTick ?? 0)} · ordinary clocks are held while this order awaits you; they resume if you return`
+          ? `It is ${formatGameWeekInText(currentTick ?? 0)} · ordinary clocks are held while this order awaits you; they resume if you return`
           : `Crisis week ${String(endgame.weeksInCrisis)} · clocks held while this order awaits you; they resume if you return${clocks.length === 0 ? " · no external clock estimate" : ` · ${clocks}`}`}
       </small>
     </div>
@@ -105,7 +107,7 @@ export function CandidateNominationConfirmationContent({
         <span>NOMINATION TARGET</span>
         <strong>{displayName}</strong>
         <small>
-          Training record · week {String(trainedAtTick)} · Frontier capability{" "}
+          Trained {formatGameWeekInText(trainedAtTick)} · Frontier capability{" "}
           {measuredFrontierCapability === undefined
             ? "unmeasured"
             : formatCapabilityScore(measuredFrontierCapability)}{" "}

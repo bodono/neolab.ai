@@ -38,6 +38,7 @@ interface CliOptions {
   readonly coreStrategies: boolean;
   readonly expert: boolean;
   readonly expertFocus: string | undefined;
+  readonly expertStonewall: boolean;
   readonly difficulties: string | undefined;
   readonly leaders: string | undefined;
   readonly mandates: string | undefined;
@@ -100,6 +101,7 @@ function parseArgs(args: readonly string[]): CliOptions {
     coreStrategies: args.includes("--core-strategies"),
     expert: args.includes("--expert"),
     expertFocus: read("--expert-focus"),
+    expertStonewall: args.includes("--expert-stonewall"),
     difficulties: read("--difficulties"),
     leaders: read("--leaders"),
     mandates: read("--mandates"),
@@ -134,14 +136,18 @@ const options = parseArgs(process.argv.slice(2));
 if (options.expertFocus !== undefined && !options.expert) {
   throw new Error("--expert-focus needs --expert");
 }
+if (options.expertStonewall && !options.expert) {
+  throw new Error("--expert-stonewall needs --expert");
+}
 const content = loadCompiledContent();
 const policies = options.expert
   ? [
-      createExpertPolicy(
-        options.expertFocus === undefined
+      createExpertPolicy({
+        ...(options.expertFocus === undefined
           ? {}
-          : { researchFocus: resolveExpertFocus(options.expertFocus) },
-      ),
+          : { researchFocus: resolveExpertFocus(options.expertFocus) }),
+        ...(options.expertStonewall ? { stonewall: true } : {}),
+      }),
     ]
   : options.coreStrategies
     ? INITIAL_POLICIES.filter((policy) => CORE_STRATEGY_POLICY_IDS.includes(policy.id))
