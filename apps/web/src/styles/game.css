@@ -419,6 +419,7 @@
 
   .endgame-return-dialog > footer button {
     width: 100%;
+    min-width: 0;
   }
 }
 
@@ -5140,15 +5141,20 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   margin-top: 12px;
   padding: 12px 15px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px 0;
   color: #32150b;
   border: 2px solid #b93e18;
   background: #ffd5c4;
   box-shadow: 4px 4px 0 #b93e18;
 }
+/* The buttons move below the text when both no longer fit on one row. */
 .warning-banner > div:first-child {
+  min-width: 0;
   display: grid;
+  flex: 1 1 240px;
   grid-template-columns: auto 1fr;
   gap: 3px 13px;
 }
@@ -5158,8 +5164,10 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   line-height: 1.4;
 }
 .warning-banner-actions {
+  min-width: 0;
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .warning-banner button {
@@ -17493,6 +17501,11 @@ html[data-theme="dark"] .generation-chip .generation-fictional {
 .facilities-workspace > .facilities-panel {
   margin-top: 0;
 }
+@media (max-width: 360px) {
+  .facilities-panel > .panel-heading {
+    flex-wrap: wrap;
+  }
+}
 
 /* Full campus workspace */
 .campus-map {
@@ -20513,7 +20526,7 @@ html[data-theme="dark"] :is(.lab-maturity-panel, .lab-maturity-backdrop) {
   max-inline-size: 15ch;
   margin: 0.5rem 0 1rem;
   font-family: var(--font-mono);
-  font-size: clamp(2rem, 6vw, 4.6rem);
+  font-size: clamp(min(2rem, 8.4vw), 6vw, 4.6rem);
   line-height: 0.98;
   letter-spacing: -0.06em;
 }
@@ -22477,6 +22490,7 @@ html[data-theme="dark"] .event-education p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .launch-plan-authorisation > button {
+    min-width: 0;
     width: 100%;
   }
   .status-grid {
@@ -22780,16 +22794,16 @@ html[data-theme="dark"] .event-education p {
   .campus-ground {
     overflow: hidden;
   }
-  .warning-banner {
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .warning-banner > div:first-child {
-    display: grid;
-    gap: 3px;
-  }
   .warning-banner-actions {
     display: grid;
+    flex-basis: 100%;
+  }
+  .procurement-row {
+    flex-wrap: wrap;
+  }
+  .procurement-row-controls {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
   }
   .access-ladder {
     grid-template-columns: 1fr;
@@ -23028,6 +23042,9 @@ html[data-theme="dark"] .event-education p {
   }
   .dossier-identity {
     align-items: flex-start;
+  }
+  .dossier-identity .real-world-profile.compact .real-world-profile-attribution {
+    white-space: normal;
   }
 }
 @media (max-width: 430px) {
@@ -27498,7 +27515,7 @@ html[data-theme="dark"] .danger-link {
   .audit-rivals > div,
   .counterfactual-grid,
   .audit-derived dl {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .audit-story .audit-story-lead {
     grid-column: auto;
@@ -29215,7 +29232,6 @@ html[data-theme="dark"] .dossier-assignment-panel {
     Consolas,
     var(--font-mono);
   text-transform: uppercase;
-  white-space: nowrap;
 }
 .training-option-card.selected .training-posture-effects b {
   color: #1d4d2b;
@@ -29353,7 +29369,7 @@ html[data-theme="dark"] .dossier-assignment-panel {
    control console: live consequences first, inputs in decision order, and the
    irreversible action always paired with its final summary. */
 .training-dialog {
-  width: min(calc(100vw - 28px), 1240px);
+  width: min(100%, 1240px);
   max-height: calc(100vh - 28px);
   padding: 20px 24px;
   border-color: #274653;
@@ -30020,7 +30036,6 @@ html[data-theme="dark"] .training-final-briefing .training-quote div {
 }
 @media (max-width: 800px) {
   .training-dialog {
-    width: calc(100vw - 12px);
     max-height: calc(100vh - 12px);
     padding: 14px;
   }

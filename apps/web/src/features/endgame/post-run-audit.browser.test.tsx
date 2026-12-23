@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 
 import type { BrowserPostRunAudit } from "../../runtime/index.ts";
 import "../../styles/game.css";
@@ -253,6 +254,25 @@ describe("terminal post-run audit in Chromium", () => {
     expect(serving?.querySelector("dd")?.textContent).toBe("3 weeks");
     expect(document.body.textContent).toContain(
       "network 3w · of which public serving 2w",
+    );
+  });
+
+  it("scrolls the attribute table in its own box on a phone, not the whole page", async () => {
+    await page.viewport(390, 844);
+    act(() =>
+      root.render(
+        <main className="ending-screen">
+          <PostRunAudit audit={auditFixture()} />
+        </main>,
+      ),
+    );
+    mount.querySelectorAll("details").forEach((details) => {
+      details.open = true;
+    });
+    const table = mount.querySelector<HTMLElement>(".audit-table-wrap")!;
+    expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+    expect(document.documentElement.scrollWidth).toBe(
+      document.documentElement.clientWidth,
     );
   });
 

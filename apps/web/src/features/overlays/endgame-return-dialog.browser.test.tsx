@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 
 import type { EndgameReturnPresentationQueueItemView } from "@neolab/sim/public";
 
@@ -129,6 +130,24 @@ describe("False Dawn choices in Chromium", () => {
     expect(button?.disabled).toBe(true);
     act(() => button?.click());
     expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it("keeps its closing button inside the window on the narrowest screen", async () => {
+    await page.viewport(320, 640);
+    act(() =>
+      root.render(
+        <EndgameReturnDialog
+          item={{ ...falseDawn, phase: "moratorium-failed", restoredAccessLevel: 0 }}
+          onChoose={vi.fn()}
+        />,
+      ),
+    );
+    const dialog = mount.querySelector<HTMLElement>("[role='dialog']")!;
+    expect(dialog.scrollWidth).toBe(dialog.clientWidth);
+    const footer = dialog.querySelector("footer")!.getBoundingClientRect();
+    const button = dialog.querySelector("footer button")!.getBoundingClientRect();
+    expect(button.left).toBeGreaterThanOrEqual(footer.left);
+    expect(button.right).toBeLessThanOrEqual(footer.right);
   });
 
   it("acknowledges a failed moratorium through the successor path only", () => {
