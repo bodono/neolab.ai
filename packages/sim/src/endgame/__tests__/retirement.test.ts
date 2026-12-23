@@ -313,6 +313,7 @@ function latentCandidate(activeIncident = false): GameState {
 
 /** Retire one of two qualified artifacts; the other waits out the recovery. */
 function retireFirstOfTwo(): {
+  readonly before: GameState;
   readonly queued: GameState;
   readonly firstModelId: ModelId;
   readonly secondModelId: ModelId;
@@ -368,7 +369,7 @@ function retireFirstOfTwo(): {
     alwaysPass,
   );
   const queued = firstTransmit.commit({ description: "retire first candidate" }).state;
-  return { queued, firstModelId, secondModelId };
+  return { before: initial, queued, firstModelId, secondModelId };
 }
 
 describe("canonical candidate retirement", () => {
@@ -423,6 +424,87 @@ describe("canonical candidate retirement", () => {
     expect(JSON.stringify(custody?.retirement)).not.toMatch(
       /probability|randomKey|trueAlignment|superintelligenceTruth/,
     );
+  });
+
+  it("says why another qualified model cannot be retired during a crisis", () => {
+    const { before, queued, firstModelId, secondModelId } = retireFirstOfTwo();
+    const cardOf = (state: Readonly<GameState>, modelId: ModelId) => {
+      const shown = structuredClone(state) as DeepMutable<GameState>;
+      const lab = shown.labs[shown.run.playerLabId];
+      if (lab === undefined) throw new Error("Player lab missing");
+      lab.market = structuredClone(
+        createInitialMarketState(content, lab.market.marketShare),
+      );
+      const card = projectGameView(shown, content, {
+        viewerLabId: shown.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).models.candidateCustody.artifacts.find((item) => item.modelId === modelId);
+      if (card === undefined) throw new Error("Custody card missing");
+      return {
+        retirable: card.legalActions.includes("retire"),
+        blocker: card.retirementBlocker,
+      };
+    };
+    const reason = "No other model can be retired until GBT-0's deployment crisis ends";
+
+    expect(cardOf(before, firstModelId)).toEqual({ retirable: true });
+    expect(cardOf(before, secondModelId)).toEqual({ retirable: false, blocker: reason });
+    expect(
+      validateCommand(before, content, {
+        kind: "configure-candidate-retirement",
+        labId: before.run.playerLabId,
+        modelId: secondModelId,
+        procedureId: "staged-isolated-shutdown",
+        archiveDisposition: "destroy-all-weights",
+        meta: {
+          commandId: "command:retire-other" as CommandId,
+          expectedTick: before.run.tick,
+          issuedBy: "player",
+        },
+      }),
+    ).toMatchObject({
+      ok: false,
+      errors: [{ code: "candidate-retirement-blocked", message: reason }],
+    });
+
+    // A model that was never nominated can be retired too, and also holds the rest up.
+    const attempt = createTransaction(before);
+    attempt.update((draft) => {
+      draft.endgame = { stage: "inactive" };
+      draft.run.phase = "frontier";
+      delete draft.aiCharacter;
+      const first = draft.models[firstModelId]?.candidateArtifact;
+      if (first === undefined) throw new Error("First artifact missing");
+      first.lifecycle = "capability-qualified-latent-candidate";
+    });
+    transmitCandidateRetirement(
+      attempt,
+      content,
+      firstModelId,
+      "RETIRE GBT-0",
+      oracleWithDraw((key) =>
+        key.segments.includes("persistence-verification") ? 0.999 : 0,
+      ),
+      { procedureId: "staged-isolated-shutdown", archiveDisposition: "full-archive" },
+    );
+    const unverified = attempt.commit({ description: "unverified retirement" }).state;
+    expect(unverified.endgame.stage).toBe("retirement-attempt");
+    expect(cardOf(unverified, secondModelId)).toEqual({
+      retirable: false,
+      blocker: "No other model can be retired until GBT-0's retirement is complete",
+    });
+
+    // The wait ends with the crisis. A retired model is not waiting for anything.
+    expect(cardOf(queued, secondModelId)).toEqual({ retirable: true });
+    expect(cardOf(queued, firstModelId)).toEqual({ retirable: false });
+    const archived = structuredClone(before) as DeepMutable<GameState>;
+    const archive = archived.models[secondModelId]?.candidateArtifact;
+    if (archive === undefined) throw new Error("Second artifact missing");
+    archive.lifecycle = "verified-isolated-archive";
+    archive.retirementVerification = "verified";
+    archive.archiveDisposition = "full-archive";
+    expect(cardOf(archived, secondModelId)).toEqual({ retirable: false });
   });
 
   it("derives cooperation bands from completed public evaluations, not hidden truth", () => {

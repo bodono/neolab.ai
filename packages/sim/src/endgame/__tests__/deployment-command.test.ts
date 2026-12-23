@@ -725,7 +725,7 @@ describe("typed final deployment and world-waiting reveal", () => {
         "staged-isolated-shutdown",
         "destroy-all-weights",
       ).blockers,
-    ).toContain("Settle the lab's future after the False Dawn first");
+    ).toEqual(["No model can be retired until the Long Pause negotiation ends"]);
 
     const insolvent = createTransaction(negotiating);
     applyEffect(
