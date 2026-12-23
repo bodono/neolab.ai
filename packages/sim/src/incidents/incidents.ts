@@ -1,6 +1,7 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
 import { CANDIDATE_ACCESS_RULES } from "../endgame/access.ts";
+import { isCandidateArtifactFunctional } from "../endgame/candidate-lifecycle.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { formatValuation } from "../finance/valuation.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -15,6 +16,7 @@ import type {
 } from "../model/state.ts";
 import { rating } from "../model/units.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
+import { modelWeightsExist } from "../models/surviving.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import {
@@ -507,8 +509,9 @@ export function advanceIncidentChecks(
         // processor. A False Dawn artifact whose candidate lifecycle is over
         // is once again an ordinary deployed model, however, and must not gain
         // immunity from the incidents that every other active model can cause.
-        (model.candidateArtifact === undefined ||
-          model.candidateArtifact.lifecycle === "terminal") &&
+        // Nor must a released candidate whose lab copies were destroyed: its
+        // public copies are still running.
+        !isCandidateArtifactFunctional(model) &&
         modelHasActiveOrdinaryIncidentSurface(state, model),
     )
     .sort((left, right) => (left.id < right.id ? -1 : 1));
@@ -637,6 +640,7 @@ export function advanceIncidentChecks(
     // because the chosen story is exactly what the public now knows happened.
     const kindContext: IncidentKindContext = {
       externallyDeployed: model.deployment.policy !== "internal-only",
+      publicCopiesOnly: !modelWeightsExist(model),
       accessLevel: model.accessLevel,
       toolUse: model.trueCapability.toolUse,
       agency: model.trueCapability.agency,

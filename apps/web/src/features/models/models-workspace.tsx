@@ -490,10 +490,18 @@ export function CandidateCustodyPanel({
   );
 }
 
-const RETIRED_MODEL_LABELS = {
-  destroyed: "weights destroyed",
-  sealed: "sealed in an archive",
-} as const;
+/** The lab destroyed its own copies, but had already released the weights. */
+function onlyPublicCopiesRemain(model: ModelCard): boolean {
+  return model.retiredAs === "destroyed" && model.deployment.irreversible;
+}
+
+/** How a model left use, for a dossier whose records are kept. */
+function retiredModelLabel(model: ModelCard): string {
+  if (model.retiredAs === "sealed") return "sealed in an archive";
+  return onlyPublicCopiesRemain(model)
+    ? "lab copies destroyed, weights still public"
+    : "weights destroyed";
+}
 
 function ModelWorkspaceCommand({
   emptyLabel = "NO MODEL YET",
@@ -1879,6 +1887,8 @@ function TrainingOutcomeReport({
   );
   const currentCard = view.models.cards.find((model) => model.isCurrentModel);
   const sinceRetired = completedCard?.retiredAs;
+  const copiesStillPublic =
+    completedCard !== undefined && onlyPublicCopiesRemain(completedCard);
   const sinceReplaced = completedCard !== undefined && !completedCard.isCurrentModel;
   return (
     <section
@@ -1912,7 +1922,7 @@ function TrainingOutcomeReport({
                     "Model"}
                 </span>{" "}
                 {sinceRetired !== undefined
-                  ? `has since been ${sinceRetired}`
+                  ? `has since been ${copiesStillPublic ? "retired" : sinceRetired}`
                   : sinceReplaced
                     ? "finished training"
                     : "is ready"}
@@ -1931,15 +1941,17 @@ function TrainingOutcomeReport({
           ? "A terminal checkpoint failed. Cash was spent; the GPUs are free again."
           : underperformed
             ? `The new model tested below ${latest.training.retainedModelDisplayName ?? "the incumbent"}, which remains current.`
-            : sinceRetired === "destroyed"
-              ? "The lab retired it and destroyed its weights. Only its records remain."
-              : sinceRetired === "sealed"
-                ? "The lab sealed it in an archive. Its records remain, but it cannot be used."
-                : sinceReplaced
-                  ? currentCard === undefined
-                    ? "The lab has no model in service."
-                    : `The lab now uses ${currentCard.displayName}.`
-                  : "The model is current, but still needs a launch plan."}
+            : copiesStillPublic
+              ? "The lab destroyed its own copies. The released weights are still public."
+              : sinceRetired === "destroyed"
+                ? "The lab retired it and destroyed its weights. Only its records remain."
+                : sinceRetired === "sealed"
+                  ? "The lab sealed it in an archive. Its records remain, but it cannot be used."
+                  : sinceReplaced
+                    ? currentCard === undefined
+                      ? "The lab has no model in service."
+                      : `The lab now uses ${currentCard.displayName}.`
+                    : "The model is current, but still needs a launch plan."}
       </p>
       <div className="training-outcome-details">
         <dl>
@@ -3652,7 +3664,7 @@ export function ModelsWorkspace({
                     {model.isCurrentModel
                       ? "· CURRENT"
                       : model.retiredAs !== undefined
-                        ? `· ${model.retiredAs.toUpperCase()}`
+                        ? `· ${onlyPublicCopiesRemain(model) ? "LAB COPIES DESTROYED" : model.retiredAs.toUpperCase()}`
                         : model.promotionStatus === "underperformed"
                           ? "· UNDERPERFORMED"
                           : "· ARCHIVED"}
@@ -3684,7 +3696,7 @@ export function ModelsWorkspace({
             selected.isCurrentModel
               ? "current internal AI"
               : selected.retiredAs !== undefined
-                ? `${RETIRED_MODEL_LABELS[selected.retiredAs]}, records kept`
+                ? `${retiredModelLabel(selected)}, records kept`
                 : selected.promotionStatus === "underperformed"
                   ? "underperforming alternative"
                   : "archived alternative"
@@ -3943,7 +3955,7 @@ export function ModelsWorkspace({
               {selected.isCurrentModel
                 ? "CURRENT INTERNAL AI"
                 : selected.retiredAs !== undefined
-                  ? `${RETIRED_MODEL_LABELS[selected.retiredAs].toUpperCase()} // RECORDS ONLY`
+                  ? `${retiredModelLabel(selected).toUpperCase()} // RECORDS ONLY`
                   : selected.promotionStatus === "underperformed"
                     ? "UNDERPERFORMING ALTERNATIVE"
                     : "ARCHIVED ALTERNATIVE"}

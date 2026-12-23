@@ -26,14 +26,12 @@ function firstId(record: Readonly<Record<string, unknown>>): string {
   return id;
 }
 
-type Retirement = NonNullable<GameView["models"]["cards"][number]["retiredAs"]>;
+/** "released" is a destroyed model whose weights were already public. */
+type Retirement =
+  NonNullable<GameView["models"]["cards"][number]["retiredAs"]> | "released";
 
 /** The lab's only model, plus the same card again as an older one if wanted. */
-function withRetiredModel(
-  view: GameView,
-  keepOlder: boolean,
-  retiredAs: Retirement,
-): GameView {
+function withRetiredModel(view: GameView, keepOlder: boolean, how: Retirement): GameView {
   const { currentModelId: _gone, ...models } = view.models;
   const only = models.cards[0];
   if (only === undefined) throw new Error("Baseline model missing");
@@ -41,7 +39,8 @@ function withRetiredModel(
     ...only,
     displayName: "Gone-9",
     isCurrentModel: false,
-    retiredAs,
+    retiredAs: how === "released" ? ("destroyed" as const) : how,
+    deployment: { ...only.deployment, irreversible: how === "released" },
     trainingParentEligible: false,
   };
   if (!keepOlder) return { ...view, models: { ...models, cards: [retired] } };
@@ -55,9 +54,10 @@ function withRetiredModel(
 const LABELS: Readonly<Record<Retirement, string>> = {
   destroyed: "weights destroyed",
   sealed: "sealed in an archive",
+  released: "lab copies destroyed, weights still public",
 };
 
-describe.each(["destroyed", "sealed"] as const)(
+describe.each(["destroyed", "sealed", "released"] as const)(
   "Models page after a model is %s",
   (how) => {
     let root: Root;
@@ -144,6 +144,9 @@ describe.each(["destroyed", "sealed"] as const)(
       const text = open(true, "evaluations");
       expect(text).toContain("WORKING ON · Gone-9 · RECORDS ONLY");
       expect(text).toContain(`${LABELS[how].toUpperCase()} // RECORDS ONLY`);
+      expect(text).toContain(
+        how === "released" ? "· LAB COPIES DESTROYED" : `· ${how.toUpperCase()}`,
+      );
       expect(text).not.toContain("Run evaluations");
     });
   },

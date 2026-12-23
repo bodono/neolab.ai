@@ -26,6 +26,7 @@ const oracle = new RandomOracleV1(seed128("0123456789abcdef0123456789abcdef"));
 function context(overrides: Partial<IncidentKindContext> = {}): IncidentKindContext {
   return {
     externallyDeployed: false,
+    publicCopiesOnly: false,
     accessLevel: 0,
     toolUse: 0,
     agency: 0,
@@ -68,6 +69,40 @@ describe("incident kinds", () => {
     expect(kind?.weight(context({ accessLevel: 1, toolUse: 100 }))).toBe(0);
     expect(incidentThreatLabel("package-proxy-zero-day")).toBe(
       "ZERO-DAY / SANDBOX ESCAPE",
+    );
+  });
+
+  it("tells only stories about public copies once the lab has destroyed its own", () => {
+    const lab = context({ externallyDeployed: true, toolUse: 90, scientificAbility: 90 });
+    const publicOnly = { ...lab, publicCopiesOnly: true };
+    const told = (from: IncidentKindContext) =>
+      new Set(
+        CATEGORIES.flatMap((category) =>
+          Array.from(
+            { length: 200 },
+            (_, tick) =>
+              selectIncidentKind(category, from, oracle, "model:test", tick).id,
+          ),
+        ),
+      );
+    expect([...told(publicOnly)].sort()).toEqual([
+      "biosecurity-filter-bypass",
+      "coordinated-infrastructure-attack",
+      "infrastructure-probe",
+      "public-copy-break-in",
+      "public-copy-fine-tune",
+      "public-copy-mischief",
+      "public-copy-outbreak",
+    ]);
+    expect([...told(lab)].filter((id) => id.startsWith("public-copy"))).toEqual([]);
+    for (const category of CATEGORIES) {
+      const minimal = context({ publicCopiesOnly: true });
+      expect(
+        selectIncidentKind(category, minimal, oracle, "model:test", 10).categories,
+      ).toContain(category);
+    }
+    expect(incidentThreatLabel("public-copy-fine-tune")).toBe(
+      "MISUSE OF RELEASED WEIGHTS",
     );
   });
 

@@ -31,6 +31,11 @@ export function retiredAs(model: Readonly<ModelState>): ModelRetirement | undefi
     : undefined;
 }
 
+/** The lab destroyed its own copies, but had already released the weights. */
+export function onlyPublicCopiesRemain(model: Readonly<ModelState>): boolean {
+  return model.deployment.irreversible && !modelWeightsExist(model);
+}
+
 /** Whether a model can still serve, be tested, be given access or seed training. */
 export function canBeUsed(
   model: Readonly<ModelState> | undefined,
@@ -44,9 +49,11 @@ export function retiredModelRefusal(
   consequence: string,
   subject = "The model",
 ): string | undefined {
-  if (model === undefined || canBeUsed(model)) return undefined;
-  return retiredAs(model) === "sealed"
-    ? `${subject} is in a sealed archive, so it ${consequence}`
+  const how = model === undefined ? undefined : retiredAs(model);
+  if (model === undefined || how === undefined) return undefined;
+  if (how === "sealed") return `${subject} is in a sealed archive, so it ${consequence}`;
+  return onlyPublicCopiesRemain(model)
+    ? `${subject} was retired and the lab's copies were destroyed, so it ${consequence}`
     : `${subject}'s weights were destroyed, so it ${consequence}`;
 }
 

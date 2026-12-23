@@ -4308,6 +4308,8 @@ Options:
 
 After the first two options the weights are gone; after the third they are sealed. Either way the model leaves service: the lab goes back to its newest usable model, or has none until it trains another, and nothing can be trained from, tested on, released from or granted access to the retired model. If customers were using it, they go back to the newest model still open to them; with none, sales stop. A successor run already under way continues, and one still waiting in the queue starts from the replacement instead. The Long Pause takes a sealed model out of service in the same way, except that it cancels every unfinished run that started from it.
 
+Released weights cannot be called back. Retiring a model whose weights are already public destroys only the lab's own copies: the public copies remain and can still cause incidents. Such a model cannot be preserved as a full archive, and its retirement cannot lead to a Long Pause, because copies outside the lab cannot be sealed.
+
 This event must never equate eloquence or apparent fear with consciousness or alignment. Character writing may make the choice emotionally difficult while the interface remains epistemically careful.
 
 ## 46. Event content targets for the first playable version

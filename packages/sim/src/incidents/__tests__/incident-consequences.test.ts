@@ -189,6 +189,32 @@ describe("incident consequences", () => {
     ).toBe(true);
   });
 
+  it.each([true, false])(
+    "lets a retired candidate cause incidents only if its weights were released (%s)",
+    (released) => {
+      const draft = moderateIncidentState();
+      const lab = draft.labs[draft.run.playerLabId];
+      const retiredId = lab?.models.currentModelId;
+      const retired = retiredId === undefined ? undefined : draft.models[retiredId];
+      if (lab === undefined || retired === undefined) throw new Error("fixture missing");
+      retired.candidateArtifact = {
+        lifecycle: "verified-destroyed",
+      } as NonNullable<typeof retired.candidateArtifact>;
+      retired.accessLevel = 0;
+      retired.deployment.policy = released ? "weights-release" : "internal-only";
+      retired.deployment.exposure = released ? 1 : 0.02;
+      retired.deployment.irreversible = released;
+      delete lab.models.currentModelId;
+      delete lab.models.commercialModelId;
+
+      const tx = createTransaction(draft);
+      advanceIncidentChecks(tx, content, alwaysIncidentOracle);
+      expect(tx.read().incidents.map((incident) => incident.modelId)).toEqual(
+        released ? [retired.id] : [],
+      );
+    },
+  );
+
   it("turns Defence Applications into direct live incident exposure", () => {
     const baseline = moderateIncidentState();
     const baselineLab = baseline.labs[baseline.run.playerLabId];

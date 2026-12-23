@@ -25,6 +25,7 @@ import type {
 } from "../model/state.ts";
 import { fraction, rating, tick } from "../model/units.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
+import { withdrawModelFromService } from "../models/serving.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
@@ -50,8 +51,11 @@ import {
   resolveDurableMoratoriumGate,
 } from "./moratorium.ts";
 import {
+  longPauseBlocker,
   outOfServiceWarnings,
+  releasedWeightsWarnings,
   SEALED_MODEL_WARNING,
+  sealedArchiveBlocker,
   serviceHandover,
   takeModelOutOfService,
 } from "./model-service.ts";
@@ -201,6 +205,10 @@ function copyCrisisBase(state: Readonly<CrisisBaseState>): CrisisBaseState {
   };
 }
 
+function isReleased(state: Readonly<GameState>, modelId: ModelId): boolean {
+  return state.models[modelId]?.deployment.irreversible === true;
+}
+
 function mergedRecoveryObligation(
   state: Readonly<GameState>,
   recoveryBase: Readonly<CrisisBaseState>,
@@ -211,6 +219,15 @@ function mergedRecoveryObligation(
   additionalRecoveryWeeks: number,
 ): CandidateRecoveryObligationState {
   const existing = state.endgameHistory.recoveryObligation;
+  // A recovery follows the lab's latest retirement, except that released weights
+  // cannot take the place of a model the lab really did seal or destroy: a Long
+  // Pause may still be open for that one, or already under negotiation.
+  const retirement =
+    existing !== undefined &&
+    isReleased(state, retiredModelId) &&
+    !isReleased(state, existing.retiredModelId)
+      ? existing
+      : { recoveryBase, retiredModelId, archiveDisposition, retirementGateResolutions };
   const quarantineEndsAt = tick(
     Math.max(existing?.quarantineEndsAt ?? 0, state.run.tick + QUARANTINE_WEEKS),
   );
@@ -221,9 +238,9 @@ function mergedRecoveryObligation(
     ),
   );
   return {
-    recoveryBase: copyCrisisBase(recoveryBase),
-    retiredModelId,
-    archiveDisposition,
+    recoveryBase: copyCrisisBase(retirement.recoveryBase),
+    retiredModelId: retirement.retiredModelId,
+    archiveDisposition: retirement.archiveDisposition,
     recoveryStartedAt: existing?.recoveryStartedAt ?? state.run.tick,
     quarantineEndsAt,
     recoveryEndsAt,
@@ -232,7 +249,7 @@ function mergedRecoveryObligation(
       existing?.successorEfficiencyRate ?? 0,
       successorEfficiencyForArchiveDisposition(archiveDisposition),
     ),
-    retirementGateResolutions: structuredClone(retirementGateResolutions),
+    retirementGateResolutions: structuredClone(retirement.retirementGateResolutions),
     ...(existing?.postRetirementChoice === undefined
       ? {}
       : { postRetirementChoice: existing.postRetirementChoice }),
@@ -400,7 +417,11 @@ export function quoteCandidateRetirement(
   const procedure = RETIREMENT_PROCEDURES[procedureId];
   const disposition = RETIREMENT_DISPOSITIONS[archiveDisposition];
   const model = state.models[modelId];
-  const blocker = activeRetirementBlocker(state, modelId);
+  const blocker =
+    activeRetirementBlocker(state, modelId) ??
+    (model === undefined || archiveDisposition !== "full-archive"
+      ? undefined
+      : sealedArchiveBlocker(model));
   const measuredFrontier = model?.measuredCapability?.frontierCapability;
   const observedExposure = observableExposureIndex(state, modelId);
   const evidence = observedSafetyEvidence(state, modelId);
@@ -507,7 +528,9 @@ export function quoteCandidateRetirement(
             "A full archive remains a hazardous custody object even after seals are verified.",
             SEALED_MODEL_WARNING,
           ]
-        : []),
+        : model === undefined
+          ? []
+          : releasedWeightsWarnings(state, model)),
       ...(model === undefined ? [] : outOfServiceWarnings(state, model)),
     ],
     blockers: blocker === undefined ? [] : [blocker],
@@ -1059,7 +1082,7 @@ function enterVerifiedLatentRetirement(
         (eligibleModelIds.length > 0
           ? `Retirement independently verified. Recovery is now an outstanding obligation while ${String(eligibleModelIds.length)} other qualified artifact(s) await nomination.`
           : existingObligation === undefined
-            ? `Retirement independently verified before formal candidacy. ${model.displayName} is no longer executable; the lab enters a 13-week quarantine followed by supervised rebuilding.`
+            ? `Retirement independently verified before formal candidacy. ${model.displayName} is no longer executable${model.deployment.irreversible ? " in the lab" : ""}; the lab enters a 13-week quarantine followed by supervised rebuilding.`
             : `Retirement independently verified. The outstanding quarantine and supervised rebuild resume with their accumulated obligations intact.`) +
         " Public acclaim for institutional responsibility grants +15 Government Trust, +20 Spendable Aura, and a 25% safety research boost during recovery.",
       category: "narrative",
@@ -1363,11 +1386,7 @@ export function transmitCandidateRetirement(
       model.accessLevel,
     ) as ModelState["accessLevel"];
     model.accessLevel = 0;
-    model.deployment.policy = "internal-only";
-    delete model.deployment.plannedPolicy;
-    model.deployment.exposure = internalOnly.exposure;
-    model.deployment.irreversible = internalOnly.irreversible;
-    model.deployment.changedAt = draft.run.tick;
+    withdrawModelFromService(model, internalOnly, draft.run.tick);
     const lab = draft.labs[model.ownerLabId];
     if (lab?.models.commercialModelId === modelId) {
       delete lab.models.commercialModelId;
@@ -1473,6 +1492,15 @@ export function transmitCandidateRetirement(
   takeModelOutOfService(tx, modelId, handover);
 }
 
+/** Why the lab cannot follow this retirement with a Long Pause. */
+export function postRetirementMoratoriumBlocker(
+  state: Readonly<GameState>,
+): string | undefined {
+  if (state.endgame.stage !== "recovery") return undefined;
+  const model = state.models[state.endgame.retiredModelId];
+  return model === undefined ? undefined : longPauseBlocker(model);
+}
+
 export function choosePostRetirementPath(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1513,6 +1541,8 @@ export function choosePostRetirementPath(
     finishRecoveryIfReady(tx);
     return;
   }
+  const blocker = postRetirementMoratoriumBlocker(state);
+  if (blocker !== undefined) throw new Error(blocker);
   const negotiation = {
     context: "post-retirement" as const,
     startedAt: state.run.tick,

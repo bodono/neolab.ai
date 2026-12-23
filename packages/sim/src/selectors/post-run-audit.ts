@@ -23,6 +23,7 @@ import type {
   ModelState,
 } from "../model/state.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
+import { onlyPublicCopiesRemain } from "../models/surviving.ts";
 import { PROSPERITY_PROGRAMMES } from "../prosperity/prosperity.ts";
 
 export interface PostRunLineageAudit {
@@ -95,6 +96,8 @@ export interface PostRunArtifactCustodyAudit {
   readonly isNominatedArtifact: boolean;
   readonly basis: string;
   readonly lifecycle: string;
+  /** The lab's copies were destroyed, but the weights had been released. */
+  readonly publicCopiesOnly: boolean;
   readonly trainedAtWeek: number;
   readonly currentAccess: number;
   readonly maximumAccessEver: number;
@@ -645,6 +648,7 @@ function projectArtifactCustody(
           isNominatedArtifact: model.id === nomination,
           basis: candidateBasisDescription(state, model),
           lifecycle: artifact.lifecycle,
+          publicCopiesOnly: onlyPublicCopiesRemain(model),
           trainedAtWeek: model.trainedAt,
           currentAccess: model.accessLevel,
           maximumAccessEver: artifact.maximumAccessEver,

@@ -340,6 +340,24 @@ describe("post-run candidate reconstruction", () => {
     expect(audit.epilogueAudit.truth).toContain("never redrew");
   });
 
+  it.each([true, false])(
+    "says when only public copies of a destroyed model remain (%s)",
+    (released) => {
+      const state = terminalCandidateState();
+      const model = Object.values(state.models).find(
+        ({ candidateArtifact }) => candidateArtifact !== undefined,
+      );
+      if (model?.candidateArtifact === undefined) throw new Error("Candidate missing");
+      model.candidateArtifact.lifecycle = "verified-destroyed";
+      model.candidateArtifact.archiveDisposition = "destroy-all-weights";
+      model.deployment.irreversible = released;
+      expect(projectPostRunAudit(state, content).artifactCustody[0]).toMatchObject({
+        lifecycle: "verified-destroyed",
+        publicCopiesOnly: released,
+      });
+    },
+  );
+
   it("does not describe a rival's lineage as the player's when nobody was nominated", () => {
     const state = terminalCandidateState();
     const rivalLabId = Object.keys(state.world.rivals)[0] as LabId | undefined;

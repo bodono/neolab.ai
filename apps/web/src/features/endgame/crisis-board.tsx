@@ -1262,17 +1262,21 @@ function RecoveryBoard({
                   : "RETURN TO THE RACE"}
               </span>
               <h3>{choice.displayName}</h3>
-              <p>{choice.description}</p>
+              <p>{choice.blocker ?? choice.description}</p>
               <button
                 type="button"
                 disabled={!choice.available}
                 onClick={() => onChoose(choice.id)}
               >
-                Choose this future
+                {choice.blocker === undefined
+                  ? "Choose this future"
+                  : "Long Pause unavailable"}
               </button>
             </article>
           ))}
-          <MoratoriumForecast forecast={actions.moratoriumForecast} compact />
+          {actions.choices.some((choice) => choice.blocker !== undefined) ? null : (
+            <MoratoriumForecast forecast={actions.moratoriumForecast} compact />
+          )}
         </div>
       )}
       {actions.moratoriumResult === undefined ? null : (

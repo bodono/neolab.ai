@@ -161,6 +161,7 @@ import {
 import {
   bestMeasuredCapability,
   canBeUsed,
+  onlyPublicCopiesRemain,
   retiredAs,
   type ModelRetirement,
 } from "../models/surviving.ts";
@@ -4765,13 +4766,16 @@ function projectModels(
         const falseDawn = model.flags["endgame:false-dawn"] === true;
         const sealedAfterFalseDawn =
           model.flags["endgame:false-dawn-long-pause-archive"] === true;
+        const publicCopiesOnly = onlyPublicCopiesRemain(model);
         const lifecycleLabel = sealedAfterFalseDawn
           ? "Near-AGI · verified sealed archive"
           : falseDawn
             ? "Near-AGI · candidacy retired"
-            : artifact.lifecycle
-                .replaceAll("-", " ")
-                .replace(/^./, (letter) => letter.toUpperCase());
+            : publicCopiesOnly
+              ? "Lab copies destroyed"
+              : artifact.lifecycle
+                  .replaceAll("-", " ")
+                  .replace(/^./, (letter) => letter.toUpperCase());
         const isolated =
           model.accessLevel === 0 &&
           model.deployment.policy === "internal-only" &&
@@ -4785,19 +4789,23 @@ function projectModels(
             ? "Long Pause attempt · archive remains sealed"
             : falseDawn
               ? "False Dawn · regular model remains available"
-              : artifact.lifecycle === "verified-destroyed"
+              : publicCopiesOnly
                 ? artifact.archiveDisposition === "filtered-technical-note"
-                  ? "Weights destroyed · filtered technical note retained"
-                  : "Weights independently destroyed"
-                : artifact.lifecycle === "verified-isolated-archive"
-                  ? "Verified isolated archive"
-                  : artifact.lifecycle === "escaped"
-                    ? "Custody lost"
-                    : artifact.lifecycle === "retirement-attempt"
-                      ? "Retirement command in progress"
-                      : isolated
-                        ? "Active weights · isolated"
-                        : "Active weights · exposed";
+                  ? "Released weights still public · filtered technical note retained"
+                  : "Released weights still public"
+                : artifact.lifecycle === "verified-destroyed"
+                  ? artifact.archiveDisposition === "filtered-technical-note"
+                    ? "Weights destroyed · filtered technical note retained"
+                    : "Weights independently destroyed"
+                  : artifact.lifecycle === "verified-isolated-archive"
+                    ? "Verified isolated archive"
+                    : artifact.lifecycle === "escaped"
+                      ? "Custody lost"
+                      : artifact.lifecycle === "retirement-attempt"
+                        ? "Retirement command in progress"
+                        : isolated
+                          ? "Active weights · isolated"
+                          : "Active weights · exposed";
         const unresolvedAnomalyCount = model.anomalies
           .filter((id) => accessibleAnomalies.has(id))
           .map((id) => state.anomalies[id])

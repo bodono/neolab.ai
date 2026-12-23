@@ -112,6 +112,7 @@ function auditFixture(): BrowserPostRunAudit {
         isNominatedArtifact: true,
         basis: "Direct qualification in week 104 at FC 92.0.",
         lifecycle: "verified-isolated-archive",
+        publicCopiesOnly: false,
         trainedAtWeek: 104,
         currentAccess: 0,
         maximumAccessEver: 3,
@@ -214,6 +215,24 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent).toContain("Fixed lineage threshold draws");
     expect(document.body.textContent).toContain("0.7300");
     expect(document.body.textContent?.toLowerCase()).not.toContain("coalition");
+  });
+
+  it("says so when only the public copies of a retired model remain", () => {
+    const audit = auditFixture();
+    const [custody] = audit.artifactCustody;
+    if (custody === undefined) throw new Error("Custody fixture missing");
+    const released = {
+      ...audit,
+      artifactCustody: [
+        { ...custody, lifecycle: "verified-destroyed", publicCopiesOnly: true },
+      ],
+    };
+    act(() => root.render(<PostRunAudit audit={released} />));
+
+    expect(document.body.textContent).toContain(
+      "Lab copies destroyed · released weights still public",
+    );
+    expect(document.body.textContent).not.toContain("Verified destroyed");
   });
 
   it("reports network and public-serving exposure without double-counting either", () => {

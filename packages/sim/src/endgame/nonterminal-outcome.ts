@@ -20,6 +20,7 @@ import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS } from "./candidate-programme.ts";
 import { transitionCandidateArtifactLifecycle } from "./candidate-lifecycle.ts";
 import {
+  longPauseBlocker,
   outOfServiceWarnings,
   SEALED_MODEL_WARNING,
   serviceHandover,
@@ -47,21 +48,14 @@ export type FalseDawnMoratoriumResolution =
       readonly gateResolution: GateResolutionState;
     };
 
-/**
- * A durable Long Pause requires the lab to place every executable copy under
- * verified custody. Once weights have been irreversibly released, describing
- * them as a sealed archive would be false: copies outside the lab still exist.
- */
 export function falseDawnMoratoriumBlocker(
   state: Readonly<GameState>,
   modelId: ModelId,
 ): string | undefined {
   const model = state.models[modelId];
-  if (model === undefined) return "The candidate artifact is no longer available";
-  if (model.deployment.irreversible) {
-    return "These weights have already been released outside the lab. External copies cannot be sealed into a verified Long Pause archive.";
-  }
-  return undefined;
+  return model === undefined
+    ? "The candidate artifact is no longer available"
+    : longPauseBlocker(model);
 }
 
 /** Training runs that started, or will start, from the model. */
