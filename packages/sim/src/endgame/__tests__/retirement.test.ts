@@ -35,7 +35,12 @@ import type {
   ProjectId,
 } from "../../model/ids.ts";
 import { validateGameState } from "../../model/schema.ts";
-import { calendarFromTick, type GameState, type ModelState } from "../../model/state.ts";
+import {
+  calendarFromTick,
+  type CandidateIncidentClass,
+  type GameState,
+  type ModelState,
+} from "../../model/state.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
 import {
   quoteStandingAutonomy,
@@ -53,6 +58,7 @@ import {
   isEligibleProgrammeCandidate,
 } from "../candidate-programme.ts";
 import {
+  quoteCandidateIncidentReview,
   registerCompletedTrainingArtifact,
   resolveCandidatePressureCrossing,
 } from "../candidate-lifecycle.ts";
@@ -1811,6 +1817,99 @@ describe("canonical candidate retirement", () => {
         archiveId,
       );
     });
+
+    it.each([
+      "suspicious-signal",
+      "persistence-attempt",
+      "credential-access",
+      "evaluator-manipulation",
+      "copying-attempt",
+      "local-containment-breach",
+    ] as const satisfies readonly CandidateIncidentClass[])(
+      "stay sealed when a review closes an alarm on their archive (%s)",
+      (incidentClass) => {
+        const { state, candidate } = labWithHistory();
+        const sealed = structuredClone(
+          completeSuccessorRecovery(retire(state, candidate, "full-archive")),
+        ) as DeepMutable<GameState>;
+        const pressed = sealed.models[candidate]?.candidateArtifact;
+        if (pressed === undefined) throw new Error("Sealed artifact missing");
+        pressed.hazardPressure = pressed.incidentThreshold;
+        const alarm = createTransaction(sealed);
+        expect(
+          resolveCandidatePressureCrossing(alarm, candidate, "weekly-pressure", {
+            ...alwaysPass,
+            weighted: <T extends string>(): T => incidentClass as string as T,
+          }),
+        ).toBe(true);
+        const ringing = structuredClone(
+          alarm.commit({ description: "alarm on the archive" }).state,
+        ) as DeepMutable<GameState>;
+
+        // Neither the pop-up nor the log may point at a step the game refuses.
+        const popUp = viewOf(ringing).presentationQueue.find(
+          (item) => item.kind === "candidate-containment-incident",
+        );
+        expect(popUp).toMatchObject({ sealed: true });
+        expect(popUp?.consequence).toMatch(/until the alarm is reviewed\.$/);
+        expect(ringing.decisionLog.at(-1)?.summary).toMatch(
+          /immediate review is required/i,
+        );
+        expect(ringing.decisionLog.at(-1)?.summary).not.toContain("candidacy");
+        for (const disposition of RETIRED_BY) {
+          expect(
+            quoteCandidateRetirement(
+              ringing,
+              candidate,
+              "staged-isolated-shutdown",
+              disposition,
+            ).blockers,
+          ).not.toEqual([]);
+        }
+
+        const lab = labOf(ringing) as DeepMutable<ReturnType<typeof labOf>>;
+        lab.finance.cash = cashMillions(10_000);
+        lab.aura.spendable = rating(50);
+        lab.aura.lifetime = 50;
+        const strength = (value: number) => {
+          lab.safety.practicalControlStrength = rating(value);
+          lab.safety.securityPosture = rating(value);
+        };
+        strength(0);
+        expect(quoteCandidateIncidentReview(ringing, candidate).blockers).toEqual([
+          expect.stringContaining("Requires containment-review preparedness"),
+        ]);
+        strength(100);
+
+        const reviewed = applyCommand(ringing, content, {
+          kind: "resolve-candidate-incident",
+          labId: ringing.run.playerLabId,
+          modelId: candidate,
+          meta: {
+            commandId: "command:review-archive-alarm" as CommandId,
+            expectedTick: ringing.run.tick,
+            issuedBy: "player",
+          },
+        }).state;
+        expect(reviewed.models[candidate]?.candidateArtifact).toMatchObject({
+          lifecycle: "verified-isolated-archive",
+          retirementVerification: "verified",
+          archiveDisposition: "full-archive",
+          incidentHistory: [{ incidentClass, resolvedAt: ringing.run.tick }],
+        });
+        expect(
+          reviewed.models[candidate]?.candidateArtifact?.activeIncident,
+        ).toBeUndefined();
+        expect(labOf(reviewed).models.currentModelId).not.toBe(candidate);
+        expect(
+          quoteEvaluation(reviewed, content, {
+            labId: reviewed.run.playerLabId,
+            modelId: candidate,
+            definitionId: PLAYER_EVALUATION_ID,
+          }).blockers,
+        ).toContain("The model is in a sealed archive, so it cannot be tested");
+      },
+    );
 
     it.each(RETIRED_BY)(
       "take their unfinished tests, releases and access pop-up with them (%s)",

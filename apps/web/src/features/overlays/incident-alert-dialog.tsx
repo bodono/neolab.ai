@@ -168,7 +168,9 @@ export function CandidateContainmentIncidentAlertDialog({
           <p>{item.consequence}</p>
           <ul>
             {item.sealed ? null : <li>Nomination and deployment are blocked</li>}
-            {item.sealed && item.localBreach ? null : (
+            {item.localBreach && !item.sealed ? (
+              <li>This alarm stays open until the model is retired</li>
+            ) : (
               <li>Containment review is required</li>
             )}
             {item.localBreach ? <li>Control and security systems were damaged</li> : null}
