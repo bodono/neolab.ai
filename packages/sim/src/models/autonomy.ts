@@ -17,7 +17,7 @@ import type { AutonomyAccessLevel, GameState, ModelState } from "../model/state.
 import { rating } from "../model/units.ts";
 import { STANDING_AUTONOMY_REQUIREMENTS } from "./autonomy-requirements.ts";
 import { capabilityScoreForDisplay } from "./capability.ts";
-import { modelWeightsExist } from "./surviving.ts";
+import { canBeUsed, retiredModelRefusal } from "./surviving.ts";
 
 export {
   STANDING_AUTONOMY_REQUIREMENTS,
@@ -168,11 +168,6 @@ export function quoteStandingAutonomy(
   const model = modelId === undefined ? undefined : state.models[modelId];
   const blockers: string[] = [];
   if (model === undefined) blockers.push("Requires a current frontier model");
-  if (model?.flags["endgame:false-dawn-long-pause-archive"] === true) {
-    blockers.push(
-      "This model is sealed in a verified Long Pause archive and cannot receive autonomy",
-    );
-  }
   if (state.endgame.stage !== "inactive") {
     blockers.push(
       "During the Deployment Crisis, access is governed from the crisis console",
@@ -185,9 +180,8 @@ export function quoteStandingAutonomy(
   const requirement = STANDING_AUTONOMY_REQUIREMENTS[level];
   const raising = level > currentLevel;
   // Only raising is refused: an older save may hold access that must come off.
-  if (raising && model !== undefined && !modelWeightsExist(model)) {
-    blockers.push("This model's weights were destroyed, so it cannot receive autonomy");
-  }
+  const retired = retiredModelRefusal(model, "cannot receive autonomy");
+  if (raising && retired !== undefined) blockers.push(retired);
   const accessIncreaseLockedUntil = lab.autonomy.accessIncreaseLockedUntil;
   if (
     raising &&
@@ -363,7 +357,7 @@ function desiredAutonomyModifiers(
   state: Readonly<GameState>,
   model: Readonly<ModelState> | undefined,
 ): readonly DesiredAutonomyModifier[] {
-  if (!modelWeightsExist(model)) return [];
+  if (!canBeUsed(model)) return [];
   const rule = CANDIDATE_ACCESS_RULES[model.accessLevel];
   const wanted: DesiredAutonomyModifier[] = [];
   const multiplier = accessAcceleration(rule, measuredFrontierCapability(model));

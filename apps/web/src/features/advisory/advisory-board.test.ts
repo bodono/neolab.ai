@@ -103,7 +103,7 @@ describe("advisory board navigation", () => {
           cards: models.cards.map((card) => ({
             ...card,
             isCurrentModel: false,
-            weightsDestroyed: true,
+            retiredAs: "destroyed",
           })),
         },
       },

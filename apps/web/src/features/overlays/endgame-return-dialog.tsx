@@ -188,6 +188,9 @@ export function EndgameReturnDialog({
                   Seal {item.modelDisplayName} at Access 0 and begin an eight-week
                   diplomatic campaign. The archive stays sealed even if talks fail.
                 </p>
+                {item.durableMoratoriumWarnings.length === 0 ? null : (
+                  <p>{item.durableMoratoriumWarnings.join(" ")}</p>
+                )}
                 <small>Trust and verification help; rival readiness hurts.</small>
                 <MoratoriumForecast forecast={item.moratoriumForecast} compact />
               </>

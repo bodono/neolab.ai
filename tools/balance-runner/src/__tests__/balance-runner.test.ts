@@ -22,6 +22,7 @@ import {
   type GameCommand,
   type GameState,
   type LabId,
+  type ModelId,
 } from "@neolab/sim";
 
 import { listAvailableCommands } from "../available-commands.ts";
@@ -164,6 +165,53 @@ describe("rival candidacy outcome accounting", () => {
 });
 
 describe("endgame policy coverage", () => {
+  it("aims an automated player at a model it can still use, not a sealed one", () => {
+    const initial = addBaselineModelForTest(
+      createNewGame(
+        {
+          seed: seed128("00000000000000000000000000000001"),
+          difficultyId: contentId("base:difficulty.standard"),
+          leaderId: contentId("base:leader.thomas-hassabi"),
+          mandateId: contentId("base:mandate.build-it-right"),
+        },
+        content,
+      ),
+      content,
+    );
+    const prepared = structuredClone(initial) as DeepMutable<GameState>;
+    const modelId = prepared.labs[prepared.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : prepared.models[modelId];
+    if (modelId === undefined || model === undefined) {
+      throw new Error("Sealed balance fixture is missing its model");
+    }
+    const sealedId = "run:model:player:sealed" as ModelId;
+    const sealed = structuredClone(model);
+    sealed.id = sealedId;
+    sealed.generationIndex = model.generationIndex + 1;
+    prepared.models[sealedId] = sealed;
+    prepared.labs[prepared.run.playerLabId]?.models.modelIds.push(sealedId);
+    const targets = () => {
+      const named = listAvailableCommands(prepared, content, "balanced").flatMap(
+        ({ command }) =>
+          command.kind === "start-training-run"
+            ? [command.parentModelId]
+            : command.kind === "start-evaluation" ||
+                command.kind === "start-productisation" ||
+                command.kind === "set-model-deployment-policy"
+              ? [command.modelId]
+              : [],
+      );
+      return [...new Set(named)];
+    };
+    expect(targets()).toContain(sealedId);
+    // Only the archive order decides whether a model can still be used.
+    sealed.candidateArtifact = {
+      retirementVerification: "verified",
+      archiveDisposition: "full-archive",
+    } as NonNullable<typeof sealed.candidateArtifact>;
+    expect(targets()).toEqual([modelId]);
+  });
+
   it("enumerates and groups both mandatory False Dawn futures", () => {
     const initial = addBaselineModelForTest(
       createNewGame(

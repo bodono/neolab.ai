@@ -15,11 +15,16 @@ import type {
 } from "../model/state.ts";
 import { rating, tick } from "../model/units.ts";
 import { reconcileAutonomyModifiers } from "../models/autonomy.ts";
-import { newestUsableModel } from "../models/surviving.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS } from "./candidate-programme.ts";
 import { transitionCandidateArtifactLifecycle } from "./candidate-lifecycle.ts";
+import {
+  outOfServiceWarnings,
+  SEALED_MODEL_WARNING,
+  serviceHandover,
+  takeModelOutOfService,
+} from "./model-service.ts";
 import { recoveryStateFromObligation } from "./archive-recovery.ts";
 import {
   MORATORIUM_NEGOTIATION_WEEKS,
@@ -57,6 +62,37 @@ export function falseDawnMoratoriumBlocker(
     return "These weights have already been released outside the lab. External copies cannot be sealed into a verified Long Pause archive.";
   }
   return undefined;
+}
+
+/** Training runs that started, or will start, from the model. */
+function unfinishedRunsFrom(state: Readonly<GameState>, modelId: ModelId) {
+  return Object.values(state.projects).filter(
+    (project) =>
+      project.payload.kind === "training" &&
+      project.payload.parentModelId === modelId &&
+      (project.status === "queued" ||
+        project.status === "active" ||
+        project.status === "paused"),
+  );
+}
+
+/** What the lab gives up by sealing the model for The Long Pause. */
+export function falseDawnMoratoriumWarnings(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly string[] {
+  const model = state.models[modelId];
+  if (model === undefined) return [];
+  const runs = unfinishedRunsFrom(state, modelId).length;
+  return [
+    SEALED_MODEL_WARNING,
+    ...outOfServiceWarnings(state, model),
+    ...(runs === 0
+      ? []
+      : [
+          `${String(runs)} unfinished training ${runs === 1 ? "run" : "runs"} from ${model.displayName} will be cancelled.`,
+        ]),
+  ];
 }
 
 function copyCrisisBase(state: Readonly<CrisisBaseState>): CrisisBaseState {
@@ -383,33 +419,13 @@ export function chooseFalseDawnPath(
   if (internalOnly === undefined) {
     throw new Error("Internal-only deployment policy is missing from content");
   }
-  const replacementCurrentModelId = newestUsableModel(
-    tx.read(),
-    tx.read().run.playerLabId,
-    pending.modelId,
-  )?.id;
-  const custodyProjectIds = Object.values(tx.read().projects)
-    .filter(
-      (project) =>
-        ((project.payload.kind === "productisation" &&
-          project.payload.modelId === pending.modelId) ||
-          (project.payload.kind === "training" &&
-            project.payload.parentModelId === pending.modelId)) &&
-        (project.status === "queued" ||
-          project.status === "active" ||
-          project.status === "paused"),
-    )
-    .map((project) => project.id);
-  for (const projectId of custodyProjectIds) cancelProject(tx, projectId);
+  const handover = serviceHandover(state, pending.modelId);
+  for (const { id } of unfinishedRunsFrom(state, pending.modelId)) cancelProject(tx, id);
   transitionCandidateArtifactLifecycle(tx, pending.modelId, "verified-isolated-archive");
   tx.update((draft) => {
-    draft.presentationQueue = draft.presentationQueue.filter(
-      (item) => !(item.kind === "autonomy-unlock" && item.modelId === pending.modelId),
-    );
-    const lab = draft.labs[draft.run.playerLabId];
     const model = draft.models[pending.modelId];
     const artifact = model?.candidateArtifact;
-    if (lab === undefined || model === undefined || artifact === undefined) {
+    if (model === undefined || artifact === undefined) {
       throw new Error("False Dawn archive custody disappeared");
     }
     // The Long Pause is a real stop, not a political lottery with a free
@@ -433,16 +449,6 @@ export function chooseFalseDawnPath(
     artifact.archiveDisposition = "full-archive";
     artifact.retirementVerification = "verified";
     delete artifact.activeIncident;
-    if (lab.models.commercialModelId === pending.modelId) {
-      delete lab.models.commercialModelId;
-    }
-    if (lab.models.currentModelId === pending.modelId) {
-      if (replacementCurrentModelId === undefined) {
-        delete lab.models.currentModelId;
-      } else {
-        lab.models.currentModelId = replacementCurrentModelId;
-      }
-    }
     if (draft.aiCharacter?.modelId === pending.modelId) delete draft.aiCharacter;
     draft.endgameHistory.relationshipPracticeLedger.push({
       tick: draft.run.tick,
@@ -452,10 +458,9 @@ export function chooseFalseDawnPath(
       valence: 2,
     });
   });
-  // The standing Autonomy Programme installs lab-wide research modifiers. The
-  // archive cut must revoke those before diplomacy rather than leaving even a
-  // transient benefit from weights already surrendered at Access 0.
-  reconcileAutonomyModifiers(tx, state.run.playerLabId);
+  // This also revokes the Autonomy Programme's lab-wide research modifiers, so
+  // no benefit from the surrendered weights lasts into the negotiation.
+  takeModelOutOfService(tx, pending.modelId, handover);
 
   const negotiation = {
     context: "false-dawn" as const,

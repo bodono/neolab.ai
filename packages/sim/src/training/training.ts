@@ -64,7 +64,7 @@ import {
   processStandingAutonomyUnlocks,
   reconcileAutonomyModifiers,
 } from "../models/autonomy.ts";
-import { canSeedTraining, modelWeightsExist } from "../models/surviving.ts";
+import { canBeUsed, retiredModelRefusal } from "../models/surviving.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
 import { completeBaselineEvaluation } from "../evaluations/evaluations.ts";
 import {
@@ -370,7 +370,7 @@ function resolveTrainingParentModelId(
 ): ModelId | undefined {
   if (requestedParentModelId !== undefined) return requestedParentModelId;
   const currentModelId = state.labs[labId]?.models.currentModelId;
-  return currentModelId !== undefined && canSeedTraining(state.models[currentModelId])
+  return currentModelId !== undefined && canBeUsed(state.models[currentModelId])
     ? currentModelId
     : undefined;
 }
@@ -656,8 +656,8 @@ export function quoteTrainingRun(
     request.labId,
     request.parentModelId,
   );
-  const hasUnsealedParent = lab.models.modelIds.some((modelId) =>
-    canSeedTraining(state.models[modelId]),
+  const hasUsableParent = lab.models.modelIds.some((modelId) =>
+    canBeUsed(state.models[modelId]),
   );
   const openTrainingProjects = lab.projects.projectIds.filter((projectId) => {
     const project = state.projects[projectId];
@@ -670,12 +670,12 @@ export function quoteTrainingRun(
   });
   if (
     parentModelId === undefined &&
-    !hasUnsealedParent &&
+    !hasUsableParent &&
     openTrainingProjects.length > 0
   ) {
     blockers.push("The lab's first model is already queued or training");
   }
-  if (parentModelId === undefined && hasUnsealedParent) {
+  if (parentModelId === undefined && hasUsableParent) {
     blockers.push("Select a parent model owned by this lab");
   } else if (
     parentModelId !== undefined &&
@@ -683,23 +683,12 @@ export function quoteTrainingRun(
   ) {
     blockers.push("The selected parent model is not owned by this lab");
   }
-  if (
-    parentModelId !== undefined &&
-    state.models[parentModelId]?.flags["endgame:false-dawn-long-pause-archive"] === true
-  ) {
-    blockers.push(
-      "The selected parent is sealed in a verified Long Pause archive and cannot seed a training run",
-    );
-  }
-  if (
-    parentModelId !== undefined &&
-    state.models[parentModelId] !== undefined &&
-    !modelWeightsExist(state.models[parentModelId])
-  ) {
-    blockers.push(
-      "The selected parent's weights were destroyed and cannot seed a training run",
-    );
-  }
+  const retiredParent = retiredModelRefusal(
+    parentModelId === undefined ? undefined : state.models[parentModelId],
+    "cannot seed a training run",
+    "The selected parent",
+  );
+  if (retiredParent !== undefined) blockers.push(retiredParent);
   if (
     request.technicalLeadId !== undefined &&
     !lab.roster.researcherIds.includes(request.technicalLeadId)

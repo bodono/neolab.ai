@@ -973,7 +973,10 @@ function scriptedDecisions(
     take(frontierInfrastructurePriority(view, available, cash, profile.reserveMillions));
     take(computeProcurement(view, available, cash, profile.reserveMillions));
   }
-  const newestModel = [...view.game.models.cards].sort(
+  const usableModels = view.game.models.cards.filter(
+    (card) => card.retiredAs === undefined,
+  );
+  const newestModel = usableModels.sort(
     (left, right) =>
       right.generationIndex - left.generationIndex ||
       left.modelId.localeCompare(right.modelId),

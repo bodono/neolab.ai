@@ -675,12 +675,17 @@ function train(planner: Planner): void {
   if (best !== undefined) planner.attempt(best.command, Math.min(planner.reserve, 10));
 }
 
+/** Models the lab can still release; a destroyed or sealed one cannot be. */
+function usableModels(view: View) {
+  return view.models.cards.filter((card) => card.retiredAs === undefined);
+}
+
 /** Productise and launch the newest model once it beats the one on sale. */
 function launch(planner: Planner): void {
   const view = planner.view;
   if (activeProjects(view, "productisation") > 0) return;
   const commercial = view.models.cards.find((card) => card.isCommercialModel);
-  const newest = [...view.models.cards].sort(
+  const newest = usableModels(view).sort(
     (left, right) => right.generationIndex - left.generationIndex,
   )[0];
   if (newest === undefined || newest.isCommercialModel) return;
@@ -1418,7 +1423,7 @@ function launchFirstProduct(planner: Planner): void {
   if (activeProjects(view, "productisation") > 0) return;
   const model =
     view.models.cards.find((card) => card.isCurrentModel) ??
-    [...view.models.cards].sort(
+    usableModels(view).sort(
       (left, right) => right.generationIndex - left.generationIndex,
     )[0];
   if (model === undefined || model.isCommercialModel) return;

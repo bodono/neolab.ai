@@ -22,7 +22,7 @@ import {
   peekRunEntityId,
 } from "../model/state.ts";
 import { cashMillions, rating } from "../model/units.ts";
-import { modelWeightsExist } from "../models/surviving.ts";
+import { canBeUsed, retiredModelRefusal } from "../models/surviving.ts";
 import { processCapabilityTierMilestones } from "../models/tiers.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
 import { eraCashMultiplier, roundCash } from "../events/event-cash.ts";
@@ -303,14 +303,8 @@ export function quoteProductisation(
   if (model === undefined || model.ownerLabId !== request.labId) {
     blockers.push("The selected model is not owned by this lab");
   }
-  if (model?.flags["endgame:false-dawn-long-pause-archive"] === true) {
-    blockers.push(
-      "The model was surrendered to a verified Long Pause archive and cannot be productised",
-    );
-  }
-  if (model !== undefined && !modelWeightsExist(model)) {
-    blockers.push("The model's weights were destroyed, so it cannot be productised");
-  }
+  const retired = retiredModelRefusal(model, "cannot be productised");
+  if (retired !== undefined) blockers.push(retired);
   if (
     lab.projects.projectIds.some((projectId) => {
       const project = state.projects[projectId];
@@ -484,10 +478,7 @@ export function completeProductisation(
   if (recipe === undefined || model === undefined || lab === undefined) {
     throw new Error(`Productisation completion state missing for ${projectId}`);
   }
-  if (
-    model.flags["endgame:false-dawn-long-pause-archive"] === true ||
-    !modelWeightsExist(model)
-  ) {
+  if (!canBeUsed(model)) {
     // A project can become ready in the same transition that custody changes,
     // or survive in a stale imported state. Recheck the seal at completion so
     // an already-authorised project cannot manufacture a deployment bypass.
@@ -604,8 +595,7 @@ export function releaseContainmentHeldLaunches(
       planned === undefined ||
       planned === "internal-only" ||
       model.deployment.irreversible ||
-      !modelWeightsExist(model) ||
-      model.flags["endgame:false-dawn-long-pause-archive"] === true
+      !canBeUsed(model)
     ) {
       continue;
     }
@@ -636,17 +626,8 @@ export function setModelDeploymentPolicy(
   ) {
     throw new Error("Invalid model deployment policy change");
   }
-  if (
-    model.flags["endgame:false-dawn-long-pause-archive"] === true &&
-    policy !== "internal-only"
-  ) {
-    throw new Error(
-      "The model was surrendered to a verified Long Pause archive and cannot be deployed",
-    );
-  }
-  if (!modelWeightsExist(model) && policy !== "internal-only") {
-    throw new Error("The model's weights were destroyed, so it cannot be deployed");
-  }
+  const retired = retiredModelRefusal(model, "cannot be deployed");
+  if (retired !== undefined && policy !== "internal-only") throw new Error(retired);
   if (model.deployment.irreversible) {
     throw new Error("Released weights cannot be made exclusive again");
   }

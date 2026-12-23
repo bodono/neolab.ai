@@ -27,6 +27,7 @@ const falseDawn: EndgameReturnPresentationQueueItemView = {
   productQuality: 91,
   phase: "choice",
   durableMoratoriumAvailable: true,
+  durableMoratoriumWarnings: [],
   moratoriumForecast: {
     probabilityPercent: 50,
     strength: 67,

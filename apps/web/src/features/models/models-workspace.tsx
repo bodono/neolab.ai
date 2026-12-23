@@ -490,6 +490,11 @@ export function CandidateCustodyPanel({
   );
 }
 
+const RETIRED_MODEL_LABELS = {
+  destroyed: "weights destroyed",
+  sealed: "sealed in an archive",
+} as const;
+
 function ModelWorkspaceCommand({
   emptyLabel = "NO MODEL YET",
   hasModel,
@@ -605,7 +610,7 @@ export function EvaluationWorkspaceCommand({
   readonly modelName: string;
   readonly modelSummary: string;
   readonly onRunEvaluations: () => void;
-  /** The weights are gone, so past evidence can be read but nothing tested. */
+  /** The model is retired, so past evidence can be read but nothing tested. */
   readonly recordsOnly?: boolean;
   readonly safetyCaseScore: number;
   readonly warningCount: number;
@@ -1873,7 +1878,7 @@ function TrainingOutcomeReport({
     (model) => model.modelId === latest.training?.completedModelId,
   );
   const currentCard = view.models.cards.find((model) => model.isCurrentModel);
-  const sinceDestroyed = completedCard?.weightsDestroyed === true;
+  const sinceRetired = completedCard?.retiredAs;
   const sinceReplaced = completedCard !== undefined && !completedCard.isCurrentModel;
   return (
     <section
@@ -1906,8 +1911,8 @@ function TrainingOutcomeReport({
                     view.models.cards.at(-1)?.displayName ??
                     "Model"}
                 </span>{" "}
-                {sinceDestroyed
-                  ? "has since been destroyed"
+                {sinceRetired !== undefined
+                  ? `has since been ${sinceRetired}`
                   : sinceReplaced
                     ? "finished training"
                     : "is ready"}
@@ -1926,13 +1931,15 @@ function TrainingOutcomeReport({
           ? "A terminal checkpoint failed. Cash was spent; the GPUs are free again."
           : underperformed
             ? `The new model tested below ${latest.training.retainedModelDisplayName ?? "the incumbent"}, which remains current.`
-            : sinceDestroyed
+            : sinceRetired === "destroyed"
               ? "The lab retired it and destroyed its weights. Only its records remain."
-              : sinceReplaced
-                ? currentCard === undefined
-                  ? "The lab has no model in service."
-                  : `The lab now uses ${currentCard.displayName}.`
-                : "The model is current, but still needs a launch plan."}
+              : sinceRetired === "sealed"
+                ? "The lab sealed it in an archive. Its records remain, but it cannot be used."
+                : sinceReplaced
+                  ? currentCard === undefined
+                    ? "The lab has no model in service."
+                    : `The lab now uses ${currentCard.displayName}.`
+                  : "The model is current, but still needs a launch plan."}
       </p>
       <div className="training-outcome-details">
         <dl>
@@ -1968,7 +1975,7 @@ function TrainingOutcomeReport({
             ? "Scale, posture, engineering, GPU reliability, and luck affect failures."
             : underperformed
               ? "The model remains available for inspection and comparison."
-              : sinceDestroyed || sinceReplaced
+              : sinceRetired !== undefined || sinceReplaced
                 ? "Capability tier describes measured competence only."
                 : "Capability tier describes measured competence only. Review evaluations before choosing how to launch it."}
         </small>
@@ -3013,10 +3020,10 @@ export function ModelsWorkspace({
   const chosen =
     view.models.cards.find((model) => model.modelId === selectedId) ??
     view.models.cards[0];
-  // Destroyed weights keep a dossier but cannot be trained from or launched, so
-  // this page works on the current model instead, if there is one.
+  // A destroyed or sealed model keeps a dossier but cannot be trained from or
+  // launched, so this page works on the current model instead, if there is one.
   const selected =
-    workspaceMode === "models" && chosen?.weightsDestroyed === true
+    workspaceMode === "models" && chosen?.retiredAs !== undefined
       ? (view.models.cards.find(
           (model) => model.modelId === view.models.currentModelId,
         ) ?? chosen)
@@ -3317,7 +3324,9 @@ export function ModelsWorkspace({
   ).initialParentModelId;
   const nextParent = view.models.cards.find((model) => model.modelId === nextParentId);
   const releaseVisible =
-    productisationUnlocked && workspaceMode === "models" && !selected.weightsDestroyed;
+    productisationUnlocked &&
+    workspaceMode === "models" &&
+    selected.retiredAs === undefined;
   const candidateTraitFloor = Math.min(...Object.values(selected.capability));
   const candidateFrontierMet =
     selected.frontierCapabilityEstimate >= AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY;
@@ -3608,7 +3617,7 @@ export function ModelsWorkspace({
             activeProjectCount={activeEvaluationProjects.length}
             modelName={selected.displayName}
             modelSummary={`Tier ${String(selected.tier.level)} · capability ${formatCapabilityScore(selected.frontierCapabilityEstimate)}`}
-            recordsOnly={selected.weightsDestroyed}
+            recordsOnly={selected.retiredAs !== undefined}
             safetyCaseScore={selected.safetyCase.score}
             warningCount={selected.safetyCase.warningSignalsOpen}
             onRunEvaluations={() => {
@@ -3642,8 +3651,8 @@ export function ModelsWorkspace({
                     Gen {model.generationIndex + 1} · Tier {model.tier.level}{" "}
                     {model.isCurrentModel
                       ? "· CURRENT"
-                      : model.weightsDestroyed
-                        ? "· DESTROYED"
+                      : model.retiredAs !== undefined
+                        ? `· ${model.retiredAs.toUpperCase()}`
                         : model.promotionStatus === "underperformed"
                           ? "· UNDERPERFORMED"
                           : "· ARCHIVED"}
@@ -3657,7 +3666,7 @@ export function ModelsWorkspace({
       {workspaceMode === "models" ? (
         <ModelWorkspaceCommand
           emptyLabel="NO MODEL IN SERVICE"
-          hasModel={!selected.weightsDestroyed}
+          hasModel={selected.retiredAs === undefined}
           {...(onOpenEvaluations === undefined
             ? {}
             : {
@@ -3674,8 +3683,8 @@ export function ModelsWorkspace({
           )} ${selected.tier.name} · ${
             selected.isCurrentModel
               ? "current internal AI"
-              : selected.weightsDestroyed
-                ? "weights destroyed, records kept"
+              : selected.retiredAs !== undefined
+                ? `${RETIRED_MODEL_LABELS[selected.retiredAs]}, records kept`
                 : selected.promotionStatus === "underperformed"
                   ? "underperforming alternative"
                   : "archived alternative"
@@ -3933,8 +3942,8 @@ export function ModelsWorkspace({
             <span>
               {selected.isCurrentModel
                 ? "CURRENT INTERNAL AI"
-                : selected.weightsDestroyed
-                  ? "WEIGHTS DESTROYED // RECORDS ONLY"
+                : selected.retiredAs !== undefined
+                  ? `${RETIRED_MODEL_LABELS[selected.retiredAs].toUpperCase()} // RECORDS ONLY`
                   : selected.promotionStatus === "underperformed"
                     ? "UNDERPERFORMING ALTERNATIVE"
                     : "ARCHIVED ALTERNATIVE"}

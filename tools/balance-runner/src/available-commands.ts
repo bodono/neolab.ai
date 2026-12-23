@@ -9,6 +9,7 @@ import type {
 import {
   basisPoints,
   bestProsperityProgramme,
+  canBeUsed,
   CAPABILITY_CHALLENGE_RULES,
   CAPABILITY_VERIFIER_RULES,
   candidateDossier,
@@ -538,7 +539,7 @@ export function listAvailableCommands(
     // Measured capability is part of the ordinary player-visible model dossier.
     const ownedModels = lab.models.modelIds
       .map((modelId) => state.models[modelId])
-      .filter((model): model is NonNullable<typeof model> => model !== undefined);
+      .filter(canBeUsed);
     const trainingParentModelId = [...ownedModels].sort(
       (left, right) =>
         (right.measuredCapability?.frontierCapability ?? 0) -

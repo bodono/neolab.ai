@@ -30,6 +30,7 @@ const falseDawn: EndgameReturnPresentationQueueItemView = {
   productQuality: 91,
   phase: "choice",
   durableMoratoriumAvailable: true,
+  durableMoratoriumWarnings: [],
   moratoriumForecast: {
     probabilityPercent: 50,
     strength: 67,
@@ -55,6 +56,21 @@ describe("False Dawn choices in Chromium", () => {
     act(() => root.unmount());
     document.body.replaceChildren();
     document.documentElement.removeAttribute("data-theme");
+  });
+
+  it("says what sealing the model costs before the player chooses", () => {
+    const warnings = ["The sealed model can no longer be used.", "Sales stop."];
+    act(() =>
+      root.render(
+        <EndgameReturnDialog
+          item={{ ...falseDawn, durableMoratoriumWarnings: warnings }}
+          onChoose={vi.fn()}
+        />,
+      ),
+    );
+    const [race, pause] = mount.querySelectorAll("article");
+    expect(pause?.textContent).toContain(warnings.join(" "));
+    expect(race?.textContent).not.toContain(warnings[0]);
   });
 
   it("dispatches each visible future through a distinct typed path", () => {

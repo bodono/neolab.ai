@@ -62,6 +62,7 @@ import {
 } from "../containment-failure.ts";
 import { detectAndEnterDeploymentCrisis, nominateCandidate } from "../endgame-machine.ts";
 import { advanceLatentCandidateHazards } from "../latent-hazard.ts";
+import { replaceRetiredModelsInService } from "../model-service.ts";
 import {
   advanceRetirementRecovery,
   choosePostRetirementPath,
@@ -1178,7 +1179,13 @@ describe("canonical candidate retirement", () => {
     expect(filteredQuote.durationWeeks).toBe(24);
   });
 
-  describe("weights that were destroyed", () => {
+  describe("models that were destroyed or sealed", () => {
+    const RETIRED_BY = ["destroy-all-weights", "full-archive"] as const;
+    const refusal = (disposition: (typeof RETIRED_BY)[number], subject: string) =>
+      disposition === "full-archive"
+        ? `${subject} is in a sealed archive, so it`
+        : `${subject}'s weights were destroyed, so it`;
+
     /** A lab with an older model, a release and a test under way, and pop-ups queued. */
     function labWithHistory(): {
       readonly state: DeepMutable<GameState>;
@@ -1263,27 +1270,32 @@ describe("canonical candidate retirement", () => {
       });
     };
 
-    it.each(["destroy-all-weights", "filtered-technical-note"] as const)(
+    it.each(["destroy-all-weights", "filtered-technical-note", "full-archive"] as const)(
       "send the lab back to its previous model (%s)",
       (disposition) => {
         const { state, candidate, older } = labWithHistory();
-        expect(
-          quoteCandidateRetirement(
-            state,
-            candidate,
-            "staged-isolated-shutdown",
-            disposition,
-          ).warnings,
-        ).toContain(
+        const sealed = disposition === "full-archive";
+        const { warnings } = quoteCandidateRetirement(
+          state,
+          candidate,
+          "staged-isolated-shutdown",
+          disposition,
+        );
+        expect(warnings).toContain(
           "The lab goes back to GBT-Previous, and sales stop until it launches a model. The lab's valuation falls to match.",
         );
+        expect(
+          warnings.includes(
+            "The sealed model can no longer be used, tested or trained from.",
+          ),
+        ).toBe(sealed);
         const retired = retire(state, candidate, disposition);
         expect(retired.models[candidate]?.candidateArtifact?.lifecycle).toBe(
-          "verified-destroyed",
+          sealed ? "verified-isolated-archive" : "verified-destroyed",
         );
         expect(labOf(retired).models.currentModelId).toBe(older);
         expect(retired.decisionLog.at(-1)?.summary).toBe(
-          `${state.models[candidate]?.displayName ?? "missing"}'s weights are gone. The lab goes back to GBT-Previous. Sales stop until the lab launches another model.`,
+          `${state.models[candidate]?.displayName ?? "missing"}${sealed ? " is sealed in an archive." : "'s weights are gone."} The lab goes back to GBT-Previous. Sales stop until the lab launches another model.`,
         );
         const valued = (at: Readonly<GameState>) =>
           calculateValuationTarget(at, content, labOf(at).id).goingConcernMillions;
@@ -1292,295 +1304,427 @@ describe("canonical candidate retirement", () => {
       },
     );
 
-    it("cannot be trained from, tested, released, deployed or given access", () => {
-      const { state, candidate } = labWithHistory();
-      const after = completeSuccessorRecovery(
-        retire(state, candidate, "destroy-all-weights"),
-      );
-      // A save from before this rule can still name the destroyed model as current.
-      const oldSave = structuredClone(after) as DeepMutable<GameState>;
-      const oldLab = oldSave.labs[oldSave.run.playerLabId];
-      if (oldLab === undefined) throw new Error("Player lab missing");
-      oldLab.models.currentModelId = candidate;
+    it.each(RETIRED_BY)(
+      "cannot be trained from, tested, released, deployed or given access (%s)",
+      (disposition) => {
+        const { state, candidate } = labWithHistory();
+        const after = completeSuccessorRecovery(retire(state, candidate, disposition));
+        // A save from before this rule can still name the retired model as current.
+        const oldSave = structuredClone(after) as DeepMutable<GameState>;
+        const oldLab = oldSave.labs[oldSave.run.playerLabId];
+        if (oldLab === undefined) throw new Error("Player lab missing");
+        oldLab.models.currentModelId = candidate;
 
-      for (const checked of [after, oldSave]) {
-        const labId = checked.run.playerLabId;
+        for (const checked of [after, oldSave]) {
+          const labId = checked.run.playerLabId;
+          expect(
+            quoteTrainingRun(checked, content, {
+              labId,
+              parentModelId: candidate,
+              posture: "normal",
+            }).blockers,
+          ).toContain(
+            `${refusal(disposition, "The selected parent")} cannot seed a training run`,
+          );
+          expect(
+            quoteEvaluation(checked, content, {
+              labId,
+              modelId: candidate,
+              definitionId: PLAYER_EVALUATION_ID,
+            }).blockers,
+          ).toContain(`${refusal(disposition, "The model")} cannot be tested`);
+          expect(
+            quoteProductisation(checked, content, {
+              labId,
+              modelId: candidate,
+              mode: "normal",
+            }).blockers,
+          ).toContain(`${refusal(disposition, "The model")} cannot be productised`);
+          expect(
+            validateCommand(checked, content, {
+              kind: "set-model-deployment-policy",
+              meta: {
+                commandId: "command:test:deploy-retired" as CommandId,
+                expectedTick: checked.run.tick,
+                issuedBy: "player",
+              },
+              labId,
+              modelId: candidate,
+              policy: "guarded-api",
+            }),
+          ).toMatchObject({
+            ok: false,
+            errors: [expect.objectContaining({ code: "model-retired" })],
+          });
+          expect(
+            viewOf(checked).models.cards.find((card) => card.modelId === candidate),
+          ).toMatchObject({
+            trainingParentEligible: false,
+            retiredAs: disposition === "full-archive" ? "sealed" : "destroyed",
+          });
+        }
         expect(
-          quoteTrainingRun(checked, content, {
-            labId,
-            parentModelId: candidate,
-            posture: "normal",
-          }).blockers,
-        ).toContain(
-          "The selected parent's weights were destroyed and cannot seed a training run",
+          quoteStandingAutonomy(oldSave, oldSave.run.playerLabId, 1).blockers,
+        ).toEqual([`${refusal(disposition, "The model")} cannot receive autonomy`]);
+        // Access granted before the rule existed can still be taken away, and it
+        // no longer speeds up research or lets the missing model act.
+        const granted = structuredClone(oldSave);
+        const grantedModel = granted.models[candidate];
+        if (grantedModel === undefined) throw new Error("Candidate missing");
+        grantedModel.accessLevel = 3;
+        const grantedLab = granted.run.playerLabId;
+        expect(quoteStandingAutonomy(granted, grantedLab, 0).blockers).toEqual([]);
+        expect(quoteStandingAutonomy(granted, grantedLab, 4).blockers).toContain(
+          `${refusal(disposition, "The model")} cannot receive autonomy`,
         );
+        expect(autonomyHazard(granted, grantedLab)).toBe(0);
+        const reconcile = createTransaction(granted);
+        reconcileAutonomyModifiers(reconcile, grantedLab);
         expect(
-          quoteEvaluation(checked, content, {
-            labId,
-            modelId: candidate,
-            definitionId: PLAYER_EVALUATION_ID,
-          }).blockers,
-        ).toContain(
-          "The model's weights were destroyed, so there is nothing left to test",
+          Object.values(reconcile.read().modifiers).filter((modifier) =>
+            modifier.source.id?.startsWith("autonomy:"),
+          ),
+        ).toEqual([]);
+        expect(quoteStandingAutonomy(after, after.run.playerLabId, 1).blockers).toEqual(
+          [],
         );
+      },
+    );
+
+    it.each(RETIRED_BY)(
+      "leave a lab with no other model free to train a new one (%s)",
+      (disposition) => {
+        const initial = preparedCandidate();
+        const modelId = candidateId(initial);
         expect(
-          quoteProductisation(checked, content, {
-            labId,
-            modelId: candidate,
-            mode: "normal",
-          }).blockers,
-        ).toContain("The model's weights were destroyed, so it cannot be productised");
+          quoteCandidateRetirement(
+            initial,
+            modelId,
+            "staged-isolated-shutdown",
+            disposition,
+          ).warnings,
+        ).toContain(
+          "The lab will have no model until it trains another, and its valuation will fall.",
+        );
+        const after = completeSuccessorRecovery(retirePreparedCandidate(disposition));
+        expect(labOf(after).models.currentModelId).toBeUndefined();
+        const blockers = quoteTrainingRun(after, content, {
+          labId: after.run.playerLabId,
+          posture: "normal",
+        }).blockers;
         expect(
-          validateCommand(checked, content, {
-            kind: "set-model-deployment-policy",
-            meta: {
-              commandId: "command:test:deploy-destroyed" as CommandId,
-              expectedTick: checked.run.tick,
-              issuedBy: "player",
-            },
-            labId,
-            modelId: candidate,
-            policy: "guarded-api",
-          }),
-        ).toMatchObject({
-          ok: false,
-          errors: [expect.objectContaining({ code: "model-weights-destroyed" })],
+          blockers.filter((blocker) => /parent|weights|archive/i.test(blocker)),
+        ).toEqual([]);
+        expect(viewOf(after).models.currentModelId).toBeUndefined();
+      },
+    );
+
+    it.each(RETIRED_BY)(
+      "drop out of service when the model was retired before candidacy (%s)",
+      (disposition) => {
+        const initial = latentCandidate();
+        const modelId = initial.labs[initial.run.playerLabId]?.models.currentModelId;
+        if (modelId === undefined) throw new Error("Latent fixture missing");
+        const retired = retire(initial, modelId, disposition);
+        expect(retired.models[modelId]?.candidateArtifact?.retirementVerification).toBe(
+          "verified",
+        );
+        expect(labOf(retired).models.currentModelId).toBeUndefined();
+      },
+    );
+
+    it.each(RETIRED_BY)(
+      "put the previous model back on sale when the retired one was the product (%s)",
+      (disposition) => {
+        const { state, candidate, older } = labWithHistory();
+        const lab = state.labs[state.run.playerLabId];
+        const previous = state.models[older];
+        if (lab === undefined || previous === undefined) {
+          throw new Error("Product fixture missing");
+        }
+        previous.deployment.policy = "guarded-api";
+        delete lab.models.commercialModelId;
+        expect(
+          quoteCandidateRetirement(
+            state,
+            candidate,
+            "staged-isolated-shutdown",
+            disposition,
+          ).warnings,
+        ).toContain(
+          "The lab goes back to GBT-Previous, which goes back on sale. The lab's valuation falls to match.",
+        );
+        const retired = retire(state, candidate, disposition);
+        // Recorded, not inferred from the current model, so the next training run
+        // cannot quietly end its sales.
+        expect(labOf(retired).models.commercialModelId).toBe(older);
+      },
+    );
+
+    it.each(RETIRED_BY)(
+      "send customers to the newest model still open to them, whoever is current (%s)",
+      (disposition) => {
+        const { state, candidate, older } = labWithHistory();
+        const lab = state.labs[state.run.playerLabId];
+        const source = state.models[older];
+        if (lab === undefined || source === undefined) throw new Error("Fixture missing");
+        source.deployment.policy = "guarded-api";
+        const unlaunched = structuredClone(source);
+        unlaunched.id = "run:model:player:unlaunched" as ModelId;
+        unlaunched.displayName = "GBT-Unlaunched";
+        unlaunched.deployment.policy = "internal-only";
+        unlaunched.trainedAt = tick(source.trainedAt + 1);
+        state.models[unlaunched.id] = unlaunched;
+        lab.models.modelIds.push(unlaunched.id);
+        lab.models.commercialModelId = candidate;
+        const warnings = (at: Readonly<GameState>) =>
+          quoteCandidateRetirement(at, candidate, "staged-isolated-shutdown", disposition)
+            .warnings;
+
+        expect(warnings(state)).toContain(
+          "The lab goes back to GBT-Unlaunched, and GBT-Previous goes back on sale. The lab's valuation falls to match.",
+        );
+        const retired = retire(state, candidate, disposition);
+        expect(labOf(retired).models).toMatchObject({
+          currentModelId: unlaunched.id,
+          commercialModelId: older,
         });
+
+        // The product can also be retired after a newer model took over.
+        lab.models.currentModelId = unlaunched.id;
+        expect(warnings(state)).toContain("GBT-Previous goes back on sale in its place.");
+        source.deployment.policy = "internal-only";
+        expect(warnings(state)).toContain(
+          "Sales stop until the lab launches another model.",
+        );
+
+        // Isolating it first takes it off sale, but customers still have a home.
+        source.deployment.policy = "guarded-api";
+        const isolated = structuredClone(state);
+        const isolatedLab = isolated.labs[isolated.run.playerLabId];
+        const isolatedModel = isolated.models[candidate];
+        if (isolatedLab === undefined || isolatedModel === undefined) {
+          throw new Error("Isolated fixture missing");
+        }
+        delete isolatedLab.models.commercialModelId;
+        isolatedModel.deployment.policy = "internal-only";
+        isolatedModel.deployment.productisationRuns = { normal: 1, hardened: 0, rush: 0 };
+        expect(warnings(isolated)).toContain(
+          "GBT-Previous goes back on sale in its place.",
+        );
         expect(
-          viewOf(checked).models.cards.find((card) => card.modelId === candidate)
-            ?.trainingParentEligible,
-        ).toBe(false);
-      }
-      expect(quoteStandingAutonomy(oldSave, oldSave.run.playerLabId, 1).blockers).toEqual(
-        ["This model's weights were destroyed, so it cannot receive autonomy"],
-      );
-      // Access granted before the rule existed can still be taken away, and it
-      // no longer speeds up research or lets the missing model act.
-      const granted = structuredClone(oldSave);
-      const grantedModel = granted.models[candidate];
-      if (grantedModel === undefined) throw new Error("Candidate missing");
-      grantedModel.accessLevel = 3;
-      const grantedLab = granted.run.playerLabId;
-      expect(quoteStandingAutonomy(granted, grantedLab, 0).blockers).toEqual([]);
-      expect(quoteStandingAutonomy(granted, grantedLab, 4).blockers).toContain(
-        "This model's weights were destroyed, so it cannot receive autonomy",
-      );
-      expect(autonomyHazard(granted, grantedLab)).toBe(0);
-      const reconcile = createTransaction(granted);
-      reconcileAutonomyModifiers(reconcile, grantedLab);
-      expect(
-        Object.values(reconcile.read().modifiers).filter((modifier) =>
-          modifier.source.id?.startsWith("autonomy:"),
-        ),
-      ).toEqual([]);
-      expect(quoteStandingAutonomy(after, after.run.playerLabId, 1).blockers).toEqual([]);
-    });
+          labOf(retire(isolated, candidate, disposition)).models.commercialModelId,
+        ).toBe(older);
+        // If it was never made ready for customers, there are none to move.
+        isolatedModel.deployment.productisationRuns = { normal: 0, hardened: 0, rush: 0 };
+        expect(warnings(isolated).join(" ")).not.toMatch(/sale/i);
 
-    it("leave a lab with no other model free to train a new one", () => {
-      const initial = preparedCandidate();
-      const modelId = candidateId(initial);
-      expect(
-        quoteCandidateRetirement(
-          initial,
-          modelId,
-          "staged-isolated-shutdown",
-          "destroy-all-weights",
-        ).warnings,
-      ).toContain(
-        "The lab will have no model until it trains another, and its valuation will fall.",
-      );
-      const after = completeSuccessorRecovery(
-        retirePreparedCandidate("destroy-all-weights"),
-      );
-      expect(labOf(after).models.currentModelId).toBeUndefined();
-      const blockers = quoteTrainingRun(after, content, {
-        labId: after.run.playerLabId,
-        posture: "normal",
-      }).blockers;
-      expect(blockers.filter((blocker) => /parent|weights/i.test(blocker))).toEqual([]);
-      expect(viewOf(after).models.currentModelId).toBeUndefined();
-    });
+        // A model that was never the product changes nothing for customers.
+        lab.models.commercialModelId = older;
+        source.deployment.policy = "guarded-api";
+        expect(warnings(state).join(" ")).not.toMatch(/sale/i);
+      },
+    );
 
-    it("drop out of service when the model was retired before candidacy", () => {
-      const initial = latentCandidate();
-      const modelId = initial.labs[initial.run.playerLabId]?.models.currentModelId;
-      if (modelId === undefined) throw new Error("Latent fixture missing");
-      const retired = retire(initial, modelId, "destroy-all-weights");
-      expect(retired.models[modelId]?.candidateArtifact?.lifecycle).toBe(
-        "verified-destroyed",
-      );
-      expect(labOf(retired).models.currentModelId).toBeUndefined();
-    });
+    it.each(RETIRED_BY)(
+      "hand a training run still waiting in the queue to the previous model (%s)",
+      (disposition) => {
+        const { state, candidate, older } = labWithHistory();
+        const labId = state.run.playerLabId;
+        // Ordered before candidacy, which then blocks new runs but not waiting ones.
+        const crisis = structuredClone(state.endgame);
+        state.endgame = { stage: "inactive" };
+        const start = createTransaction(state);
+        const waiting = startTrainingRun(start, content, {
+          labId,
+          parentModelId: candidate,
+          posture: "normal",
+        });
+        const queued = structuredClone(
+          start.commit({ description: "queue a run" }).state,
+        ) as DeepMutable<GameState>;
+        queued.endgame = crisis;
+        const parentAfter = (status: "queued" | "active", at = queued) => {
+          const project = at.projects[waiting];
+          if (project === undefined) throw new Error("Training run missing");
+          project.status = status;
+          const after = retire(at, candidate, disposition).projects[waiting];
+          expect(after?.status).toBe(status);
+          return after?.payload.kind === "training"
+            ? after.payload.parentModelId
+            : "none";
+        };
+        expect(parentAfter("queued")).toBe(older);
+        // One already under way has its own weights and keeps its history.
+        expect(parentAfter("active")).toBe(candidate);
 
-    it("put the previous model back on sale when the destroyed one was the product", () => {
-      const { state, candidate, older } = labWithHistory();
-      const lab = state.labs[state.run.playerLabId];
-      const previous = state.models[older];
-      if (lab === undefined || previous === undefined) {
-        throw new Error("Product fixture missing");
-      }
-      previous.deployment.policy = "guarded-api";
-      delete lab.models.commercialModelId;
-      expect(
-        quoteCandidateRetirement(
-          state,
-          candidate,
-          "staged-isolated-shutdown",
-          "destroy-all-weights",
-        ).warnings,
-      ).toContain(
-        "The lab goes back to GBT-Previous, which goes back on sale. The lab's valuation falls to match.",
-      );
-      const retired = retire(state, candidate, "destroy-all-weights");
-      // Recorded, not inferred from the current model, so the next training run
-      // cannot quietly end its sales.
-      expect(labOf(retired).models.commercialModelId).toBe(older);
-    });
+        const alone = structuredClone(queued);
+        const lab = alone.labs[labId];
+        if (lab === undefined) throw new Error("Player lab missing");
+        lab.models.modelIds = lab.models.modelIds.filter((id) => id !== older);
+        delete alone.models[older];
+        expect(parentAfter("queued", alone)).toBeUndefined();
+      },
+    );
 
-    it("send customers to the newest model still open to them, whoever is current", () => {
-      const { state, candidate, older } = labWithHistory();
-      const lab = state.labs[state.run.playerLabId];
-      const source = state.models[older];
-      if (lab === undefined || source === undefined) throw new Error("Fixture missing");
-      source.deployment.policy = "guarded-api";
-      const unlaunched = structuredClone(source);
-      unlaunched.id = "run:model:player:unlaunched" as ModelId;
-      unlaunched.displayName = "GBT-Unlaunched";
-      unlaunched.deployment.policy = "internal-only";
-      unlaunched.trainedAt = tick(source.trainedAt + 1);
-      state.models[unlaunched.id] = unlaunched;
-      lab.models.modelIds.push(unlaunched.id);
-      lab.models.commercialModelId = candidate;
-      const warnings = (at: Readonly<GameState>) =>
-        quoteCandidateRetirement(
-          at,
-          candidate,
-          "staged-isolated-shutdown",
-          "destroy-all-weights",
-        ).warnings;
+    it.each(RETIRED_BY)(
+      "leave service in the next week of a save from before this rule (%s)",
+      (disposition) => {
+        const { state, candidate, older } = labWithHistory();
+        const saved = structuredClone(
+          completeSuccessorRecovery(retire(state, candidate, disposition)),
+        ) as DeepMutable<GameState>;
+        const lab = saved.labs[saved.run.playerLabId];
+        const retired = saved.models[candidate];
+        const previous = saved.models[older];
+        if (lab === undefined || retired === undefined || previous === undefined) {
+          throw new Error("Old-save fixture missing");
+        }
+        lab.market = structuredClone(
+          createInitialMarketState(content, lab.market.marketShare),
+        );
+        lab.models.currentModelId = candidate;
+        lab.models.commercialModelId = candidate;
+        retired.accessLevel = 3;
+        retired.deployment.policy = "guarded-api";
+        previous.deployment.policy = "guarded-api";
 
-      expect(warnings(state)).toContain(
-        "The lab goes back to GBT-Unlaunched, and GBT-Previous goes back on sale. The lab's valuation falls to match.",
-      );
-      const retired = retire(state, candidate, "destroy-all-weights");
-      expect(labOf(retired).models).toMatchObject({
-        currentModelId: unlaunched.id,
-        commercialModelId: older,
-      });
+        const next = advanceOneTick(saved, content).state;
+        expect(labOf(next).models).toMatchObject({
+          currentModelId: older,
+          commercialModelId: older,
+        });
+        expect(next.models[candidate]).toMatchObject({
+          accessLevel: 0,
+          deployment: { policy: "internal-only" },
+        });
 
-      // The product can also be destroyed after a newer model took over.
-      lab.models.currentModelId = unlaunched.id;
-      expect(warnings(state)).toContain("GBT-Previous goes back on sale in its place.");
-      source.deployment.policy = "internal-only";
-      expect(warnings(state)).toContain(
-        "Sales stop until the lab launches another model.",
-      );
+        // The same when a newer model took over but the retired one kept selling,
+        // or was only left open to customers.
+        lab.models.currentModelId = older;
+        for (const productId of [candidate, older]) {
+          lab.models.commercialModelId = productId;
+          const later = advanceOneTick(saved, content).state;
+          expect(labOf(later).models).toMatchObject({
+            currentModelId: older,
+            commercialModelId: older,
+          });
+          expect(later.models[candidate]?.deployment.policy).toBe("internal-only");
+        }
+        expect(
+          next.decisionLog.filter(
+            (entry) => entry.source?.id === "endgame.retired-model-replaced",
+          ),
+        ).toHaveLength(2);
 
-      // Isolating it first takes it off sale, but customers still have a home.
-      source.deployment.policy = "guarded-api";
-      const isolated = structuredClone(state);
-      const isolatedLab = isolated.labs[isolated.run.playerLabId];
-      const isolatedModel = isolated.models[candidate];
-      if (isolatedLab === undefined || isolatedModel === undefined) {
-        throw new Error("Isolated fixture missing");
-      }
-      delete isolatedLab.models.commercialModelId;
-      isolatedModel.deployment.policy = "internal-only";
-      isolatedModel.deployment.productisationRuns = { normal: 1, hardened: 0, rush: 0 };
-      expect(warnings(isolated)).toContain(
-        "GBT-Previous goes back on sale in its place.",
-      );
-      expect(
-        labOf(retire(isolated, candidate, "destroy-all-weights")).models
-          .commercialModelId,
-      ).toBe(older);
-      // If it was never made ready for customers, there are none to move.
-      isolatedModel.deployment.productisationRuns = { normal: 0, hardened: 0, rush: 0 };
-      expect(warnings(isolated).join(" ")).not.toMatch(/sale/i);
+        // Once it is right, later weeks leave it alone.
+        const settled = createTransaction(next);
+        replaceRetiredModelsInService(settled, content);
+        expect(settled.read()).toEqual(next);
+      },
+    );
 
-      // A model that was never the product changes nothing for customers.
-      lab.models.commercialModelId = older;
-      source.deployment.policy = "guarded-api";
-      expect(warnings(state).join(" ")).not.toMatch(/sale/i);
-    });
+    it.each(RETIRED_BY)(
+      "lose the work an older save left unfinished on them (%s)",
+      (disposition) => {
+        const { state, candidate, older } = labWithHistory();
+        const labId = state.run.playerLabId;
+        const crisis = structuredClone(state.endgame);
+        state.endgame = { stage: "inactive" };
+        const start = createTransaction(state);
+        const run = startTrainingRun(start, content, {
+          labId,
+          parentModelId: candidate,
+          posture: "normal",
+        });
+        const release = startProductisation(start, content, {
+          labId,
+          modelId: candidate,
+          mode: "normal",
+        });
+        const test = startEvaluation(start, content, {
+          labId,
+          modelId: candidate,
+          definitionId: PLAYER_EVALUATION_ID,
+        });
+        const busy = start.commit({ description: "work on the model" }).state;
+        state.endgame = crisis;
+        const saved = structuredClone(
+          retire(state, candidate, disposition),
+        ) as DeepMutable<GameState>;
+        saved.projects = structuredClone(busy.projects) as DeepMutable<
+          GameState["projects"]
+        >;
+        const waiting = saved.projects[run];
+        const model = saved.models[candidate];
+        if (waiting === undefined || model === undefined) {
+          throw new Error("Unfinished work fixture missing");
+        }
+        waiting.status = "queued";
+        model.deployment.plannedPolicy = "open-api";
+        // Out of service in every other way, so only the work gives it away.
+        expect(labOf(saved).models.currentModelId).toBe(older);
 
-    it("hand a training run still waiting in the queue to the previous model", () => {
-      const { state, candidate, older } = labWithHistory();
-      const labId = state.run.playerLabId;
-      // Ordered before candidacy, which then blocks new runs but not waiting ones.
-      const crisis = structuredClone(state.endgame);
-      state.endgame = { stage: "inactive" };
-      const start = createTransaction(state);
-      const waiting = startTrainingRun(start, content, {
-        labId,
-        parentModelId: candidate,
-        posture: "normal",
-      });
-      const queued = structuredClone(
-        start.commit({ description: "queue a run" }).state,
-      ) as DeepMutable<GameState>;
-      queued.endgame = crisis;
-      const parentAfter = (status: "queued" | "active", at = queued) => {
-        const project = at.projects[waiting];
-        if (project === undefined) throw new Error("Training run missing");
-        project.status = status;
-        const after = retire(at, candidate, "destroy-all-weights").projects[waiting];
-        expect(after?.status).toBe(status);
-        return after?.payload.kind === "training" ? after.payload.parentModelId : "none";
-      };
-      expect(parentAfter("queued")).toBe(older);
-      // One already under way has its own weights and keeps its history.
-      expect(parentAfter("active")).toBe(candidate);
+        const repair = createTransaction(saved);
+        replaceRetiredModelsInService(repair, content);
+        const repaired = repair.read();
+        expect(repaired.projects[release]?.status).toBe("cancelled");
+        expect(repaired.projects[test]?.status).toBe("cancelled");
+        expect(repaired.projects[run]).toMatchObject({
+          status: "queued",
+          payload: { parentModelId: older },
+        });
+        expect(repaired.models[candidate]?.deployment.plannedPolicy).toBeUndefined();
+      },
+    );
 
-      const alone = structuredClone(queued);
-      const lab = alone.labs[labId];
-      if (lab === undefined) throw new Error("Player lab missing");
-      lab.models.modelIds = lab.models.modelIds.filter((id) => id !== older);
-      delete alone.models[older];
-      expect(parentAfter("queued", alone)).toBeUndefined();
-    });
-
-    it("leave service in the next week of a save from before this rule", () => {
+    it("do not restart sales the player stopped after moving on from them", () => {
       const { state, candidate, older } = labWithHistory();
       const saved = structuredClone(
-        completeSuccessorRecovery(retire(state, candidate, "destroy-all-weights")),
+        retire(state, candidate, "full-archive"),
       ) as DeepMutable<GameState>;
       const lab = saved.labs[saved.run.playerLabId];
-      const destroyed = saved.models[candidate];
+      const archive = saved.models[candidate];
       const previous = saved.models[older];
-      if (lab === undefined || destroyed === undefined || previous === undefined) {
-        throw new Error("Old-save fixture missing");
+      if (lab === undefined || archive === undefined || previous === undefined) {
+        throw new Error("Stopped-sales fixture missing");
       }
-      lab.market = structuredClone(
-        createInitialMarketState(content, lab.market.marketShare),
-      );
-      lab.models.currentModelId = candidate;
-      lab.models.commercialModelId = candidate;
-      destroyed.accessLevel = 3;
-      destroyed.deployment.policy = "guarded-api";
+      const newer = structuredClone(previous);
+      newer.id = "run:model:player:newer" as ModelId;
+      newer.trainedAt = tick(archive.trainedAt + 1);
+      saved.models[newer.id] = newer;
+      lab.models.modelIds.push(newer.id);
+      lab.models.currentModelId = newer.id;
+      delete lab.models.commercialModelId;
       previous.deployment.policy = "guarded-api";
+      archive.deployment.productisationRuns = { normal: 1, hardened: 0, rush: 0 };
+      archive.accessLevel = 2;
 
-      const next = advanceOneTick(saved, content).state;
-      expect(labOf(next).models).toMatchObject({
-        currentModelId: older,
-        commercialModelId: older,
-      });
-      expect(next.models[candidate]).toMatchObject({
-        accessLevel: 0,
-        deployment: { policy: "internal-only" },
-      });
+      const repair = createTransaction(saved);
+      replaceRetiredModelsInService(repair, content);
+      expect(repair.read().models[candidate]?.accessLevel).toBe(0);
+      expect(labOf(repair.read()).models.currentModelId).toBe(newer.id);
+      expect(labOf(repair.read()).models.commercialModelId).toBeUndefined();
+    });
 
-      // The same when a newer model took over but the destroyed one kept selling.
-      lab.models.currentModelId = older;
-      expect(labOf(advanceOneTick(saved, content).state).models).toMatchObject({
-        currentModelId: older,
-        commercialModelId: older,
-      });
-      expect(
-        next.decisionLog.filter(
-          (entry) => entry.source?.id === "endgame.retired-model-replaced",
-        ),
-      ).toHaveLength(2);
+    it("record the product an older save sold only because it was current", () => {
+      const { state, candidate, older } = labWithHistory();
+      const saved = structuredClone(
+        retire(state, candidate, "full-archive"),
+      ) as DeepMutable<GameState>;
+      const lab = saved.labs[saved.run.playerLabId];
+      const previous = saved.models[older];
+      if (lab === undefined || previous === undefined) throw new Error("Fixture missing");
+      const productAfterRepair = () => {
+        delete lab.models.commercialModelId;
+        const repair = createTransaction(saved);
+        replaceRetiredModelsInService(repair, content);
+        return labOf(repair.read()).models.commercialModelId;
+      };
+      // Sales the player stopped, or that never began, stay stopped.
+      expect(productAfterRepair()).toBeUndefined();
+      previous.deployment.policy = "guarded-api";
+      expect(productAfterRepair()).toBe(older);
     });
 
     it("say the valuation follows a stronger previous model rather than falls", () => {
@@ -1600,14 +1744,17 @@ describe("canonical candidate retirement", () => {
       );
     });
 
-    it("do not pass their unseen moves on to the previous model", () => {
-      const { state, candidate } = labWithHistory();
-      const lab = state.labs[state.run.playerLabId];
-      if (lab === undefined) throw new Error("Player lab missing");
-      lab.autonomy.undetectedPressure = 2;
-      const retired = retire(state, candidate, "destroy-all-weights");
-      expect(labOf(retired).autonomy.undetectedPressure).toBe(0);
-    });
+    it.each(RETIRED_BY)(
+      "do not pass their unseen moves on to the previous model (%s)",
+      (disposition) => {
+        const { state, candidate } = labWithHistory();
+        const lab = state.labs[state.run.playerLabId];
+        if (lab === undefined) throw new Error("Player lab missing");
+        lab.autonomy.undetectedPressure = 2;
+        const retired = retire(state, candidate, disposition);
+        expect(labOf(retired).autonomy.undetectedPressure).toBe(0);
+      },
+    );
 
     it("never send the lab back to a sealed archive with an alarm ringing", () => {
       const { state, candidate, older } = labWithHistory();
@@ -1623,6 +1770,8 @@ describe("canonical candidate retirement", () => {
       archive.displayName = "GBT-Archive";
       archive.trainedAt = tick(previous.trainedAt + 1);
       if (archive.candidateArtifact === undefined) throw new Error("Artifact missing");
+      archive.candidateArtifact.retirementVerification = "verified";
+      archive.candidateArtifact.archiveDisposition = "full-archive";
       archive.candidateArtifact.lifecycle = "active-hazard";
       archive.candidateArtifact.activeIncident = {
         id: "incident:test-archive",
@@ -1637,6 +1786,24 @@ describe("canonical candidate retirement", () => {
       state.models[archiveId] = archive;
       lab.models.modelIds.push(archiveId);
       expect(newestUsableModel(state, state.run.playerLabId, candidate)?.id).toBe(older);
+      expect(
+        quoteEvaluation(state, content, {
+          labId: state.run.playerLabId,
+          modelId: archiveId,
+          definitionId: PLAYER_EVALUATION_ID,
+        }).blockers,
+      ).toContain("The model is in a sealed archive, so it cannot be tested");
+      const custodyLabel = () =>
+        viewOf(state).models.candidateCustody.artifacts.find(
+          (artifact) => artifact.modelId === archiveId,
+        )?.custodyLabel;
+      expect(custodyLabel()).toBe("Sealed archive · alarm open");
+      archive.flags["endgame:false-dawn-long-pause-archive"] = true;
+      expect(custodyLabel()).toBe("Sealed archive · alarm open");
+      delete archive.flags["endgame:false-dawn-long-pause-archive"];
+      // An alarm on a model that was never retired does not take it out of use.
+      archive.candidateArtifact.retirementVerification = "not-attempted";
+      delete archive.candidateArtifact.archiveDisposition;
       archive.candidateArtifact.activeIncident.priorLifecycle =
         "capability-qualified-latent-candidate";
       expect(newestUsableModel(state, state.run.playerLabId, candidate)?.id).toBe(
@@ -1644,44 +1811,47 @@ describe("canonical candidate retirement", () => {
       );
     });
 
-    it("take their unfinished tests, releases and access pop-up with them", () => {
-      const { state, candidate, older } = labWithHistory();
-      const labId = state.run.playerLabId;
-      const start = createTransaction(state);
-      const release = startProductisation(start, content, {
-        labId,
-        modelId: candidate,
-        mode: "normal",
-      });
-      const test = startEvaluation(start, content, {
-        labId,
-        modelId: candidate,
-        definitionId: PLAYER_EVALUATION_ID,
-      });
-      const otherRelease = startProductisation(start, content, {
-        labId,
-        modelId: older,
-        mode: "normal",
-      });
-      start.update((draft) => {
-        draft.presentationQueue.push({
-          key: "autonomy-unlock:test",
-          kind: "autonomy-unlock",
-          attention: "modal",
+    it.each(RETIRED_BY)(
+      "take their unfinished tests, releases and access pop-up with them (%s)",
+      (disposition) => {
+        const { state, candidate, older } = labWithHistory();
+        const labId = state.run.playerLabId;
+        const start = createTransaction(state);
+        const release = startProductisation(start, content, {
+          labId,
           modelId: candidate,
-          level: 5,
-          createdAt: draft.run.tick,
+          mode: "normal",
         });
-      });
-      const busy = start.commit({ description: "work on both models" }).state;
-      const retired = retire(busy, candidate, "destroy-all-weights");
-      expect(retired.projects[release]?.status).toBe("cancelled");
-      expect(retired.projects[test]?.status).toBe("cancelled");
-      expect(["queued", "active"]).toContain(retired.projects[otherRelease]?.status);
-      expect(retired.presentationQueue).not.toContainEqual(
-        expect.objectContaining({ kind: "autonomy-unlock", modelId: candidate }),
-      );
-    });
+        const test = startEvaluation(start, content, {
+          labId,
+          modelId: candidate,
+          definitionId: PLAYER_EVALUATION_ID,
+        });
+        const otherRelease = startProductisation(start, content, {
+          labId,
+          modelId: older,
+          mode: "normal",
+        });
+        start.update((draft) => {
+          draft.presentationQueue.push({
+            key: "autonomy-unlock:test",
+            kind: "autonomy-unlock",
+            attention: "modal",
+            modelId: candidate,
+            level: 5,
+            createdAt: draft.run.tick,
+          });
+        });
+        const busy = start.commit({ description: "work on both models" }).state;
+        const retired = retire(busy, candidate, disposition);
+        expect(retired.projects[release]?.status).toBe("cancelled");
+        expect(retired.projects[test]?.status).toBe("cancelled");
+        expect(["queued", "active"]).toContain(retired.projects[otherRelease]?.status);
+        expect(retired.presentationQueue).not.toContainEqual(
+          expect.objectContaining({ kind: "autonomy-unlock", modelId: candidate }),
+        );
+      },
+    );
   });
 
   it("does not promise another continuity grant after the one-time benefit was consumed", () => {
