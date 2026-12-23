@@ -158,6 +158,7 @@ import {
 import {
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
+  isPastRetirement,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
 import {
@@ -1354,6 +1355,8 @@ export interface ModelsView {
           readonly blockers: readonly string[];
         }[];
       };
+      /** Why a model that can still be retired later cannot be retired now. */
+      readonly retirementBlocker?: string;
     }[];
   };
   /**
@@ -4847,14 +4850,13 @@ function projectModels(
         if (incidentReview?.blockers.length === 0) {
           legalActions.push("review-incident");
         }
-        const retirementAvailable =
-          quoteCandidateRetirement(
-            state,
-            model.id,
-            "staged-isolated-shutdown",
-            "destroy-all-weights",
-          ).blockers.length === 0;
-        if (retirementAvailable) {
+        const [retirementBlocker] = quoteCandidateRetirement(
+          state,
+          model.id,
+          "staged-isolated-shutdown",
+          "destroy-all-weights",
+        ).blockers;
+        if (retirementBlocker === undefined) {
           legalActions.push("retire");
         }
         if (
@@ -4963,6 +4965,9 @@ function projectModels(
                 },
               }),
           ...(retirement === undefined ? {} : { retirement }),
+          ...(retirementBlocker === undefined || isPastRetirement(artifact)
+            ? {}
+            : { retirementBlocker }),
         };
       }),
   };

@@ -414,6 +414,39 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(show("retirement", 0)).not.toContain("Closes this signal");
   });
 
+  it("says why a model cannot be retired in place of the missing button", () => {
+    const source = custody.artifacts[0];
+    if (source === undefined) throw new Error("Fixture lacks an artifact");
+    const reason = "No other model can be retired until GBT-9's deployment crisis ends";
+    const show = (artifact: typeof source) => {
+      act(() =>
+        root.render(
+          <CandidateCustodyPanel
+            custody={{ ...custody, artifacts: [artifact] }}
+            formalProgrammeReady={true}
+            onEvaluate={() => undefined}
+            onIsolate={() => undefined}
+            onInspect={() => undefined}
+            onNominate={() => undefined}
+            onResolveIncident={() => undefined}
+            onRetire={() => undefined}
+          />,
+        ),
+      );
+      return mount.querySelector(".candidate-custody-command-actions")?.textContent;
+    };
+    expect(show(source)).toContain("Open RETIRE controls");
+    expect(show(source)).not.toContain("Retirement unavailable");
+    const { retirement: _retirement, ...waiting } = source;
+    const shown = show({
+      ...waiting,
+      legalActions: source.legalActions.filter((action) => action !== "retire"),
+      retirementBlocker: reason,
+    });
+    expect(shown).toContain(`Retirement unavailable${reason}`);
+    expect(shown).not.toContain("Open RETIRE controls");
+  });
+
   it("discloses why an incident review is unavailable without offering a reroll", () => {
     const sourceArtifact = custody.artifacts[0];
     if (sourceArtifact === undefined || sourceArtifact.incidentReview === undefined) {

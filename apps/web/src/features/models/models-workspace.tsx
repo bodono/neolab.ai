@@ -477,6 +477,12 @@ export function CandidateCustodyPanel({
                       Open RETIRE controls
                     </button>
                   ) : null}
+                  {artifact.retirementBlocker === undefined ? null : (
+                    <p className="candidate-custody-retire-blocked">
+                      <strong>Retirement unavailable</strong>
+                      {artifact.retirementBlocker}
+                    </p>
+                  )}
                   {artifact.legalActions.includes("nominate") ? (
                     <button
                       className="candidate-nominate-command"

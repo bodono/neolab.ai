@@ -4311,6 +4311,8 @@ After the first two options the weights are gone; after the third they are seale
 
 Released weights cannot be called back. Retiring a model whose weights are already public destroys only the lab's own copies: the public copies remain and can still cause incidents. Such a model cannot be preserved as a full archive, and its retirement cannot lead to a Long Pause, because copies outside the lab cannot be sealed.
 
+While one model is in its deployment crisis, or its retirement is not yet complete, no other qualified model can be retired. A qualified model that has to wait says why on its custody card.
+
 This event must never equate eloquence or apparent fear with consciousness or alignment. Character writing may make the choice emotionally difficult while the interface remains epistemically careful.
 
 ## 46. Event content targets for the first playable version

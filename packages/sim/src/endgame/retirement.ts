@@ -9,6 +9,7 @@ import { modelSafetyReadout } from "../evaluations/safety-readout.ts";
 import type { ModelId, ModifierId } from "../model/ids.ts";
 import type {
   CandidateArchiveDisposition,
+  CandidateArtifactRecord,
   CandidateRecoveryObligationState,
   CrisisBaseState,
   CrisisEvidenceLedgerState,
@@ -279,6 +280,18 @@ function candidateCrisis(
   return endgame;
 }
 
+/** Custody that ended, or weights already deployed: waiting will not make them retirable. */
+export function isPastRetirement(artifact: Readonly<CandidateArtifactRecord>): boolean {
+  return (
+    artifact.retirementVerification === "verified" ||
+    artifact.lifecycle === "verified-destroyed" ||
+    artifact.lifecycle === "verified-isolated-archive" ||
+    artifact.lifecycle === "terminal" ||
+    artifact.lifecycle === "escaped" ||
+    artifact.lifecycle === "deployed"
+  );
+}
+
 function activeRetirementBlocker(
   state: Readonly<GameState>,
   modelId: ModelId,
@@ -286,8 +299,11 @@ function activeRetirementBlocker(
   if (state.endgame.stage === "world-waiting") {
     return "The final deployment order has already been transmitted";
   }
-  if (state.endgameHistory.pendingFalseDawnChoice !== undefined) {
-    return "Settle the lab's future after the False Dawn first";
+  const falseDawn = state.endgameHistory.pendingFalseDawnChoice;
+  if (falseDawn !== undefined) {
+    return falseDawn.phase === "moratorium-negotiating"
+      ? "No model can be retired until the Long Pause negotiation ends"
+      : "Settle the lab's future after the False Dawn first";
   }
   const model = state.models[modelId];
   if (model === undefined || model.ownerLabId !== state.run.playerLabId) {
@@ -298,7 +314,9 @@ function activeRetirementBlocker(
   const crisis = candidateCrisis(state);
   if (crisis !== undefined) {
     if (crisis.candidateModelId !== modelId) {
-      return "That model is no longer the active candidate";
+      const candidate =
+        state.models[crisis.candidateModelId]?.displayName ?? "the current candidate";
+      return `No other model can be retired until ${candidate}'s ${crisis.stage === "retirement-attempt" ? "retirement is complete" : "deployment crisis ends"}`;
     }
     if (crisis.stage === "rollout" && crisis.deploymentTransmittedAtWeek !== undefined) {
       return "The final deployment order has already been transmitted";
@@ -312,14 +330,7 @@ function activeRetirementBlocker(
   ) {
     return "No stable pre-deployment candidate decision is active";
   }
-  if (
-    artifact.retirementVerification === "verified" ||
-    artifact.lifecycle === "verified-destroyed" ||
-    artifact.lifecycle === "verified-isolated-archive" ||
-    artifact.lifecycle === "terminal" ||
-    artifact.lifecycle === "escaped" ||
-    artifact.lifecycle === "deployed"
-  ) {
+  if (isPastRetirement(artifact)) {
     return `The candidate lifecycle is ${artifact.lifecycle}, so retirement is unavailable`;
   }
   return undefined;
