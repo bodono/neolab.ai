@@ -101,7 +101,7 @@ describe("describeEventEffect", () => {
       rating: "morale",
       amount: 10,
     } as const;
-    expect(describeEventEffect(effect as never, "Ada Example")).toBe(
+    expect(describeEventEffect(effect, "Ada Example")).toBe(
       "+10 morale for a year (Ada Example)",
     );
   });
