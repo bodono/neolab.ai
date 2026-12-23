@@ -523,23 +523,23 @@ messages:
   event.researcher.tomas-brown.one-chip-ten.preview: >-
     That's a very small fraction. Tomas can still hear it.
 
-  event.researcher.vladimir-mnich.title: "Vlad's agent has found a tunnel"
+  event.researcher.vladimir-mnich.title: "Volodymyr's agent has found a tunnel"
   event.researcher.vladimir-mnich.body: >-
-    Vlad's agent learned a brick-breaking game from the screen alone. After 600 rounds
-    it dug a tunnel up the side and let the ball do the work. The office has stopped to
-    watch.
+    Volodymyr's agent learned a brick-breaking game from the screen alone. After 600
+    rounds it dug a tunnel up the side and let the ball do the work. The office has
+    stopped to watch.
   event.researcher.vladimir-mnich.education: >-
     A game-playing program published in 2015 learned, without being told, to dig a
     tunnel round the side of a brick-breaking game so that the ball would clear the wall
     from behind.
   event.researcher.vladimir-mnich.give-fifty-more.label: "Give it fifty more games"
   event.researcher.vladimir-mnich.give-fifty-more.preview: >-
-    The same agent, the same settings and no hints. Vlad calls this the interesting
+    The same agent, the same settings and no hints. Volodymyr calls this the interesting
     part.
   event.researcher.vladimir-mnich.let-replay-its.label: "Let it replay its best moments"
   event.researcher.vladimir-mnich.let-replay-its.preview: >-
     It learns from old games as it plays new ones, and wobbles a good deal less.
   event.researcher.vladimir-mnich.enter-tournament.label: "Enter it in a tournament"
   event.researcher.vladimir-mnich.enter-tournament.preview: >-
-    It wins the brick game every time. Vlad had hoped to be asked about the other
+    It wins the brick game every time. Volodymyr had hoped to be asked about the other
     forty-eight.
