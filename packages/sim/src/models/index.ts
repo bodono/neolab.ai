@@ -10,6 +10,7 @@ export {
   genuineCandidateFloor,
   superintelligenceProbability,
 } from "./capability.ts";
+export { canBeUsed } from "./surviving.ts";
 export {
   classifyCapabilityTier,
   isApparentAgiCandidate,

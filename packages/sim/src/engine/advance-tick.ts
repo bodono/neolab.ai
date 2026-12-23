@@ -75,10 +75,8 @@ import { detectAndEnterDeploymentCrisis } from "../endgame/endgame-machine.ts";
 import { pauseWhenPressureDelayEnds } from "../endgame/crisis-stages.ts";
 import { endgameClockStopReason } from "../endgame/clock-policy.ts";
 import { advanceRollout } from "../endgame/rollout.ts";
-import {
-  advanceRetirementRecovery,
-  replaceDestroyedModelsInService,
-} from "../endgame/retirement.ts";
+import { replaceRetiredModelsInService } from "../endgame/model-service.ts";
+import { advanceRetirementRecovery } from "../endgame/retirement.ts";
 import { resumeOrphanedRetirementRecovery } from "../endgame/archive-recovery.ts";
 import { advanceLatentCandidateHazards } from "../endgame/latent-hazard.ts";
 import { advanceAmbientChatter } from "../feed/ambient.ts";
@@ -261,11 +259,11 @@ function baselineSystems(): readonly TickSystem[] {
     },
     {
       // Before anything sells, researches or acts with the current model.
-      id: "endgame.replace-destroyed-models-in-service",
+      id: "endgame.replace-retired-models-in-service",
       phase: "apply-orders",
       priority: 1,
       run(tx, context): void {
-        replaceDestroyedModelsInService(tx, context.content);
+        replaceRetiredModelsInService(tx, context.content);
       },
     },
     {

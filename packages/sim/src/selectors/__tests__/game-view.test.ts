@@ -1600,6 +1600,7 @@ describe("projectGameView", () => {
       attention: "modal",
       classLabel: "WEIGHT THEFT / COPYING ATTEMPT",
       localBreach: false,
+      sealed: false,
     });
     expect(JSON.stringify(view.presentationQueue)).not.toMatch(
       /trueAlignment|corrigibility|superintelligenceTruth|threshold|draw/,

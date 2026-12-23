@@ -52,6 +52,7 @@ const candidate: CandidateContainmentIncidentPresentationQueueItemView = {
   headline: "The candidate crossed a local containment boundary.",
   consequence: "Control and security have been damaged.",
   localBreach: true,
+  sealed: false,
 };
 
 describe("incident alarm dialogs", () => {
@@ -96,6 +97,27 @@ describe("incident alarm dialogs", () => {
     const buttons = dialog.querySelectorAll<HTMLButtonElement>("button");
     act(() => buttons[1]?.click());
     expect(review).toHaveBeenCalledOnce();
+  });
+
+  it("does not suggest a sealed archive could be nominated or deployed", () => {
+    const show = (sealed: boolean, localBreach = false) => {
+      act(() =>
+        root.render(
+          <CandidateContainmentIncidentAlertDialog
+            item={{ ...candidate, sealed, localBreach }}
+            onAcknowledge={vi.fn()}
+            onReview={vi.fn()}
+          />,
+        ),
+      );
+      return mount.querySelector("[role='alertdialog']")?.textContent ?? "";
+    };
+    expect(show(false)).toContain("Nomination and deployment are blocked");
+    expect(show(true)).toContain("THE ARCHIVE STAYS SEALED");
+    expect(show(true)).not.toMatch(/candidacy halted|nomination/i);
+    // A review can close an ordinary alarm on an archive, but not a breach.
+    expect(show(true)).toContain("Containment review is required");
+    expect(show(true, true)).not.toContain("Containment review is required");
   });
 
   it("names hardware destroyed by a successful emergency shutdown", () => {

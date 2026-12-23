@@ -68,7 +68,7 @@ import {
   autonomyCostLabel,
   quoteStandingAutonomy,
 } from "../models/autonomy.ts";
-import { modelWeightsExist } from "../models/surviving.ts";
+import { retiredModelRefusal } from "../models/surviving.ts";
 import {
   quoteCandidateSafetyResponse,
   quoteCapabilityProofProject,
@@ -862,21 +862,9 @@ function validateModelDeploymentPolicy(
         "Candidate containment is in its postmortem phase; external deployment is locked",
     });
   }
-  if (
-    model.flags["endgame:false-dawn-long-pause-archive"] === true &&
-    command.policy !== "internal-only"
-  ) {
-    errors.push({
-      code: "long-pause-archive-sealed",
-      message:
-        "The model was surrendered to a verified Long Pause archive and cannot be deployed",
-    });
-  }
-  if (!modelWeightsExist(model) && command.policy !== "internal-only") {
-    errors.push({
-      code: "model-weights-destroyed",
-      message: "The model's weights were destroyed, so it cannot be deployed",
-    });
+  const retired = retiredModelRefusal(model, "cannot be deployed");
+  if (retired !== undefined && command.policy !== "internal-only") {
+    errors.push({ code: "model-retired", message: retired });
   }
 }
 

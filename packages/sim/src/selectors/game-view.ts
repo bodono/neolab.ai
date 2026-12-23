@@ -134,6 +134,7 @@ import { getEndingDefinition } from "../endgame/endings.ts";
 import {
   CARETAKER_ENDING_ID,
   falseDawnMoratoriumBlocker,
+  falseDawnMoratoriumWarnings,
 } from "../endgame/nonterminal-outcome.ts";
 import {
   isProgressiveCampaign,
@@ -159,8 +160,9 @@ import {
 } from "../endgame/retirement.ts";
 import {
   bestMeasuredCapability,
-  canSeedTraining,
-  modelWeightsExist,
+  canBeUsed,
+  retiredAs,
+  type ModelRetirement,
 } from "../models/surviving.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
 import {
@@ -1147,8 +1149,8 @@ export interface ModelCardView {
   readonly isCommercialModel: boolean;
   /** False only when custody forbids using these exact weights as a training parent. */
   readonly trainingParentEligible: boolean;
-  /** The weights are verifiably gone; the card stays as a record. */
-  readonly weightsDestroyed: boolean;
+  /** Set once the model is destroyed or sealed; the card stays as a record. */
+  readonly retiredAs?: ModelRetirement;
   readonly promotionStatus: "promoted" | "underperformed" | "legacy";
   readonly capability: Readonly<Record<string, number>>;
   readonly frontierCapabilityEstimate: number;
@@ -1856,6 +1858,8 @@ export interface EndgameReturnPresentationQueueItemView {
   readonly phase: "choice" | "moratorium-failed";
   readonly durableMoratoriumAvailable: boolean;
   readonly durableMoratoriumBlocker?: string;
+  /** What sealing the model costs the lab, shown before the player chooses. */
+  readonly durableMoratoriumWarnings: readonly string[];
   readonly moratoriumForecast: MoratoriumForecastView;
 }
 
@@ -1967,6 +1971,8 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly headline: string;
   readonly consequence: string;
   readonly localBreach: boolean;
+  /** The model is in a sealed archive, so it was already out of use. */
+  readonly sealed: boolean;
 }
 
 function candidateIncidentPresentationCopy(incidentClass: CandidateIncidentClass): {
@@ -4307,7 +4313,7 @@ function projectModels(
     ...[...lab.models.modelIds].reverse(),
   ].find(
     (modelId): modelId is ModelId =>
-      modelId !== undefined && canSeedTraining(state.models[modelId]),
+      modelId !== undefined && canBeUsed(state.models[modelId]),
   );
   const defaultTrainingQuote =
     activeTrainingProject === undefined
@@ -4538,6 +4544,7 @@ function projectModels(
         direction: "lower-is-better",
       },
     };
+    const retirement = retiredAs(model);
     return {
       modelId: model.id,
       displayName: model.displayName,
@@ -4545,8 +4552,8 @@ function projectModels(
       trainedAtTick: model.trainedAt,
       isCurrentModel: lab.models.currentModelId === model.id,
       isCommercialModel: commercialModelId === model.id,
-      trainingParentEligible: canSeedTraining(model),
-      weightsDestroyed: !modelWeightsExist(model),
+      trainingParentEligible: canBeUsed(model),
+      ...(retirement === undefined ? {} : { retiredAs: retirement }),
       promotionStatus:
         model.flags["training:promotion-status"] === "underperformed"
           ? "underperformed"
@@ -4770,23 +4777,27 @@ function projectModels(
           model.deployment.policy === "internal-only" &&
           artifact.lifecycle !== "escaped" &&
           artifact.lifecycle !== "deployed";
-        const custodyLabel = sealedAfterFalseDawn
-          ? "Long Pause attempt · archive remains sealed"
-          : falseDawn
-            ? "False Dawn · regular model remains available"
-            : artifact.lifecycle === "verified-destroyed"
-              ? artifact.archiveDisposition === "filtered-technical-note"
-                ? "Weights destroyed · filtered technical note retained"
-                : "Weights independently destroyed"
-              : artifact.lifecycle === "verified-isolated-archive"
-                ? "Verified isolated archive"
-                : artifact.lifecycle === "escaped"
-                  ? "Custody lost"
-                  : artifact.lifecycle === "retirement-attempt"
-                    ? "Retirement command in progress"
-                    : isolated
-                      ? "Active weights · isolated"
-                      : "Active weights · exposed";
+        const sealedWithAlarm =
+          retiredAs(model) === "sealed" && artifact.activeIncident !== undefined;
+        const custodyLabel = sealedWithAlarm
+          ? "Sealed archive · alarm open"
+          : sealedAfterFalseDawn
+            ? "Long Pause attempt · archive remains sealed"
+            : falseDawn
+              ? "False Dawn · regular model remains available"
+              : artifact.lifecycle === "verified-destroyed"
+                ? artifact.archiveDisposition === "filtered-technical-note"
+                  ? "Weights destroyed · filtered technical note retained"
+                  : "Weights independently destroyed"
+                : artifact.lifecycle === "verified-isolated-archive"
+                  ? "Verified isolated archive"
+                  : artifact.lifecycle === "escaped"
+                    ? "Custody lost"
+                    : artifact.lifecycle === "retirement-attempt"
+                      ? "Retirement command in progress"
+                      : isolated
+                        ? "Active weights · isolated"
+                        : "Active weights · exposed";
         const unresolvedAnomalyCount = model.anomalies
           .filter((id) => accessibleAnomalies.has(id))
           .map((id) => state.anomalies[id])
@@ -5739,6 +5750,10 @@ export function projectGameView(
               ? "moratorium-failed"
               : "choice",
           durableMoratoriumAvailable: durableMoratoriumBlocker === undefined,
+          durableMoratoriumWarnings:
+            durableMoratoriumBlocker === undefined && pending?.phase === "choice"
+              ? falseDawnMoratoriumWarnings(state, item.modelId)
+              : [],
           moratoriumForecast: projectMoratoriumForecastView(
             state,
             content,
@@ -5844,12 +5859,15 @@ export function projectGameView(
       }
       if (item.kind === "candidate-containment-incident") {
         const copy = candidateIncidentPresentationCopy(item.incidentClass);
+        const incidentModel = state.models[item.modelId];
+        const sealed =
+          incidentModel !== undefined && retiredAs(incidentModel) === "sealed";
         return {
           key: item.key,
           kind: item.kind,
           attention: item.attention,
           modelId: item.modelId,
-          modelDisplayName: state.models[item.modelId]?.displayName ?? "The candidate",
+          modelDisplayName: incidentModel?.displayName ?? "The candidate",
           incidentId: item.incidentId,
           incidentClass: item.incidentClass,
           incidentKind: item.incidentKind,
@@ -5857,8 +5875,13 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           classLabel: copy.label,
           headline: copy.headline,
-          consequence: copy.consequence,
+          consequence: !sealed
+            ? copy.consequence
+            : item.incidentClass === "local-containment-breach"
+              ? "The model stays out of use. Control and security have been damaged, and a review cannot clear this alarm."
+              : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
           localBreach: item.incidentClass === "local-containment-breach",
+          sealed,
         };
       }
       if (item.kind === "autonomy-unlock") {

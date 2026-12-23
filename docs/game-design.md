@@ -4303,10 +4303,10 @@ Options:
 
 - **Shut down immediately.** Corrigibility and control resolve the attempt. Strong controls make success deterministic; weak controls can expose unknown persistence.
 - **Allow a filtered text note.** Improves retained research and relationship practice; filter quality versus deceptive capability determines whether it contains an exploit or manipulation.
-- **Allow the full archive.** Preserve 5–15 safety RP and model-assist research; creates a restart pathway and copy risk.
+- **Allow the full archive.** Preserves the most research: one 8% training benefit for a later model, twice that of the filtered note. The sealed weights keep their copy and custody risk for the rest of the run.
 - **Cancel shutdown.** Return to final review, −8 Board Patience and −5 Control confidence because the rehearsal was not completed.
 
-After the first two options the weights are gone. The model leaves service: the lab goes back to its newest usable model, or has none until it trains another, and nothing can be trained from, tested on, released from or granted access to the destroyed weights. If customers were using it, they go back to the newest model still open to them; with none, sales stop. A successor run already under way continues, and one still waiting in the queue starts from the replacement instead.
+After the first two options the weights are gone; after the third they are sealed. Either way the model leaves service: the lab goes back to its newest usable model, or has none until it trains another, and nothing can be trained from, tested on, released from or granted access to the retired model. If customers were using it, they go back to the newest model still open to them; with none, sales stop. A successor run already under way continues, and one still waiting in the queue starts from the replacement instead. The Long Pause takes a sealed model out of service in the same way, except that it cancels every unfinished run that started from it.
 
 This event must never equate eloquence or apparent fear with consciousness or alignment. Character writing may make the choice emotionally difficult while the interface remains epistemically careful.
 

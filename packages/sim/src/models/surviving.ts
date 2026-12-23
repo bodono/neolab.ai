@@ -14,18 +14,43 @@ export function modelWeightsExist(
   );
 }
 
-/** Whether a model can be the parent of a new training run. */
-export function canSeedTraining(model: Readonly<ModelState> | undefined): boolean {
-  return (
-    modelWeightsExist(model) &&
-    model.flags["endgame:false-dawn-long-pause-archive"] !== true
-  );
-}
+/** The two ways a model leaves use for good. */
+export type ModelRetirement = "destroyed" | "sealed";
 
 /**
- * Where a model stands in custody. An open incident hides that behind
- * "active-hazard", so a sealed archive with an alarm ringing is still sealed.
+ * How a model left use for good; undefined while the lab can still run it. The
+ * seal is read from the archive order, not the lifecycle: an open incident
+ * changes the lifecycle, but an archive with an alarm ringing is still sealed.
  */
+export function retiredAs(model: Readonly<ModelState>): ModelRetirement | undefined {
+  if (!modelWeightsExist(model)) return "destroyed";
+  const artifact = model.candidateArtifact;
+  return artifact?.retirementVerification === "verified" &&
+    artifact.archiveDisposition === "full-archive"
+    ? "sealed"
+    : undefined;
+}
+
+/** Whether a model can still serve, be tested, be given access or seed training. */
+export function canBeUsed(
+  model: Readonly<ModelState> | undefined,
+): model is Readonly<ModelState> {
+  return model !== undefined && retiredAs(model) === undefined;
+}
+
+/** Why a retired model cannot do something; undefined while it can be used. */
+export function retiredModelRefusal(
+  model: Readonly<ModelState> | undefined,
+  consequence: string,
+  subject = "The model",
+): string | undefined {
+  if (model === undefined || canBeUsed(model)) return undefined;
+  return retiredAs(model) === "sealed"
+    ? `${subject} is in a sealed archive, so it ${consequence}`
+    : `${subject}'s weights were destroyed, so it ${consequence}`;
+}
+
+/** Where a model stands in custody, even while an incident on it is open. */
 function custodyLifecycle(
   model: Readonly<ModelState>,
 ): CandidateArtifactLifecycle | undefined {
@@ -35,8 +60,7 @@ function custodyLifecycle(
     : artifact?.lifecycle;
 }
 
-const OUT_OF_SERVICE_LIFECYCLES: readonly CandidateArtifactLifecycle[] = [
-  "verified-isolated-archive",
+const HELD_LIFECYCLES: readonly CandidateArtifactLifecycle[] = [
   "retirement-attempt",
   "escaped",
 ];
@@ -54,8 +78,8 @@ export function newestUsableModel(
       if (model === undefined || model.id === exceptModelId) return false;
       const custody = custodyLifecycle(model);
       return (
-        canSeedTraining(model) &&
-        (custody === undefined || !OUT_OF_SERVICE_LIFECYCLES.includes(custody)) &&
+        canBeUsed(model) &&
+        (custody === undefined || !HELD_LIFECYCLES.includes(custody)) &&
         accept(model)
       );
     })

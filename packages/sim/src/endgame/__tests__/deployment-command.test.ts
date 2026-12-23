@@ -21,6 +21,7 @@ import type { CommandId, ModelId, ModelLineageId } from "../../model/ids.ts";
 import { validateGameState } from "../../model/schema.ts";
 import { calendarFromTick, type GameState, type ModelState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
+import { quoteEvaluation } from "../../evaluations/evaluations.ts";
 import { advanceIncidentChecks } from "../../incidents/incidents.ts";
 import {
   AUTONOMY_MODIFIER_TAG,
@@ -47,7 +48,11 @@ import {
 import { nominateCandidate } from "../endgame-machine.ts";
 import { endgameClockStopReason } from "../clock-policy.ts";
 import { getEndingDefinition } from "../endings.ts";
-import { CARETAKER_ENDING_ID, chooseFalseDawnPath } from "../nonterminal-outcome.ts";
+import {
+  CARETAKER_ENDING_ID,
+  chooseFalseDawnPath,
+  falseDawnMoratoriumWarnings,
+} from "../nonterminal-outcome.ts";
 import { advanceRetirementRecovery, quoteCandidateRetirement } from "../retirement.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -866,9 +871,7 @@ describe("typed final deployment and world-waiting reveal", () => {
     forcedLab.models.currentModelId = failedModelId;
     expect(
       quoteStandingAutonomy(forcedCurrent, forcedCurrent.run.playerLabId, 1).blockers,
-    ).toContain(
-      "This model is sealed in a verified Long Pause archive and cannot receive autonomy",
-    );
+    ).toContain("The model is in a sealed archive, so it cannot receive autonomy");
     expect(
       quoteTrainingRun(sealed, content, {
         labId: sealed.run.playerLabId,
@@ -876,8 +879,58 @@ describe("typed final deployment and world-waiting reveal", () => {
         posture: "normal",
       }).blockers,
     ).toContain(
-      "The selected parent is sealed in a verified Long Pause archive and cannot seed a training run",
+      "The selected parent is in a sealed archive, so it cannot seed a training run",
     );
+  });
+
+  it("moves customers to the newest model still open to them when Long Pause seals the product", () => {
+    const { state, failedModelId, alternateModelId } = resolveFalseDawnWithAlternate();
+    const evaluationId = Object.values(content.evaluations.definitions).find(
+      (definition) => definition.playerStartable,
+    )?.id;
+    if (evaluationId === undefined) throw new Error("No player evaluation");
+    const selling = structuredClone(state) as DeepMutable<GameState>;
+    const lab = selling.labs[selling.run.playerLabId];
+    const failed = selling.models[failedModelId];
+    const alternate = selling.models[alternateModelId];
+    if (lab === undefined || failed === undefined || alternate === undefined) {
+      throw new Error("False Dawn product fixture missing");
+    }
+    lab.models.commercialModelId = failedModelId;
+    failed.deployment.policy = "guarded-api";
+    alternate.deployment.policy = "guarded-api";
+    // The player is told before choosing, as in the retirement dialog.
+    const [sealedWarning, handoverWarning] = falseDawnMoratoriumWarnings(
+      selling,
+      failedModelId,
+    );
+    expect(sealedWarning).toBe(
+      "The sealed model can no longer be used, tested or trained from.",
+    );
+    expect(handoverWarning).toContain(
+      `The lab goes back to ${alternate.displayName}, which goes back on sale.`,
+    );
+    const archive = createTransaction(selling);
+    chooseFalseDawnPath(
+      archive,
+      content,
+      falseDawnPresentationKey(selling),
+      "durable-moratorium",
+      oracleWithDraw(0.999),
+    );
+    const sealed = archive.commit({ description: "seal the product" }).state;
+    // Recorded, so sales outlast the next model to finish training.
+    expect(sealed.labs[sealed.run.playerLabId]?.models).toMatchObject({
+      currentModelId: alternateModelId,
+      commercialModelId: alternateModelId,
+    });
+    expect(
+      quoteEvaluation(sealed, content, {
+        labId: sealed.run.playerLabId,
+        modelId: failedModelId,
+        definitionId: evaluationId,
+      }).blockers,
+    ).toContain("The model is in a sealed archive, so it cannot be tested");
   });
 
   it("permits a genuinely fresh lineage when Long Pause sealed the lab's only model", () => {
@@ -915,7 +968,7 @@ describe("typed final deployment and world-waiting reveal", () => {
       posture: "normal",
     });
     expect(quote.blockers).not.toContain("Select a parent model owned by this lab");
-    expect(quote.blockers.join(" ")).not.toContain("Long Pause archive");
+    expect(quote.blockers.join(" ")).not.toContain("archive");
   });
 
   it("seals the archive, applies political penalties, and continues when the False Dawn moratorium fails", () => {

@@ -6,7 +6,6 @@ import { applyEffect } from "../engine/effect-executor.ts";
 import { awardScore } from "../engine/score.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { modelSafetyReadout } from "../evaluations/safety-readout.ts";
-import { resolveCommercialModelId } from "../market/market.ts";
 import type { ModelId, ModifierId } from "../model/ids.ts";
 import type {
   CandidateArchiveDisposition,
@@ -25,10 +24,7 @@ import type {
   RetirementProcedureId,
 } from "../model/state.ts";
 import { fraction, rating, tick } from "../model/units.ts";
-import { reconcileAutonomyModifiers } from "../models/autonomy.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
-import { withdrawModelFromService } from "../models/serving.ts";
-import { modelWeightsExist, newestUsableModel } from "../models/surviving.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
@@ -53,6 +49,12 @@ import {
   MORATORIUM_NEGOTIATION_WEEKS,
   resolveDurableMoratoriumGate,
 } from "./moratorium.ts";
+import {
+  outOfServiceWarnings,
+  SEALED_MODEL_WARNING,
+  serviceHandover,
+  takeModelOutOfService,
+} from "./model-service.ts";
 import { advanceFalseDawnMoratoriumNegotiation } from "./nonterminal-outcome.ts";
 
 const BASE_RECOVERY_WEEKS = 26;
@@ -503,110 +505,13 @@ export function quoteCandidateRetirement(
       ...(archiveDisposition === "full-archive"
         ? [
             "A full archive remains a hazardous custody object even after seals are verified.",
+            SEALED_MODEL_WARNING,
           ]
-        : model === undefined
-          ? []
-          : destructionWarnings(state, model)),
+        : []),
+      ...(model === undefined ? [] : outOfServiceWarnings(state, model)),
     ],
     blockers: blocker === undefined ? [] : [blocker],
   };
-}
-
-/** Where a lab stands once one of its models is gone. */
-interface ServiceAfterDestruction {
-  /** True when the destroyed model was the lab's current one. */
-  readonly wasCurrent: boolean;
-  /** The model the lab goes back to; undefined when it has none left. */
-  readonly replacement?: Readonly<ModelState>;
-  /** The older model customers go back to, when the product changes. */
-  readonly product?: Readonly<ModelState>;
-  /** True when customers were using the destroyed model and have nowhere to go. */
-  readonly salesStop: boolean;
-}
-
-/** Read before the model leaves service, while the lab still names its product. */
-function serviceAfterDestruction(
-  state: Readonly<GameState>,
-  modelId: ModelId,
-): ServiceAfterDestruction {
-  const labId = state.run.playerLabId;
-  const wasCurrent = state.labs[labId]?.models.currentModelId === modelId;
-  const replacement = newestUsableModel(state, labId, modelId);
-  const soldModelId = resolveCommercialModelId(state, labId);
-  // Isolation, or an attempt that could not be verified, may already have taken
-  // a launched model off sale. Its customers still go back to an older one.
-  const wasProduct =
-    soldModelId === modelId ||
-    (soldModelId === undefined && hasBeenPrepared(state.models[modelId]));
-  const product = wasProduct
-    ? newestUsableModel(state, labId, modelId, openToCustomers)
-    : // With no product recorded, the market sells whatever model is current.
-      soldModelId === undefined &&
-        wasCurrent &&
-        replacement !== undefined &&
-        openToCustomers(replacement)
-      ? replacement
-      : undefined;
-  return {
-    wasCurrent,
-    ...(replacement === undefined ? {} : { replacement }),
-    ...(product === undefined ? {} : { product }),
-    salesStop: soldModelId === modelId && product === undefined,
-  };
-}
-
-/** Whether the model was ever made ready for customers. */
-function hasBeenPrepared(model: Readonly<ModelState> | undefined): boolean {
-  return Object.values(model?.deployment.productisationRuns ?? {}).some(
-    (runs) => runs > 0,
-  );
-}
-
-/** Whether customers may use the model under the access it already has. */
-function openToCustomers(model: Readonly<ModelState>): boolean {
-  return (
-    model.deployment.policy !== "internal-only" &&
-    model.deployment.policy !== "weights-release"
-  );
-}
-
-function destructionWarnings(
-  state: Readonly<GameState>,
-  model: Readonly<ModelState>,
-): readonly string[] {
-  const { wasCurrent, replacement, product, salesStop } = serviceAfterDestruction(
-    state,
-    model.id,
-  );
-  if (!wasCurrent) {
-    if (product !== undefined) {
-      return [`${product.displayName} goes back on sale in its place.`];
-    }
-    return salesStop ? ["Sales stop until the lab launches another model."] : [];
-  }
-  if (replacement === undefined) {
-    return [
-      "The lab will have no model until it trains another, and its valuation will fall.",
-    ];
-  }
-  // A lab can go back to a stronger model: a finished run always takes over,
-  // even when it is weaker than the one before.
-  const falls =
-    (replacement.measuredCapability?.frontierCapability ?? 0) <
-    (model.measuredCapability?.frontierCapability ?? 0);
-  const sales =
-    product === undefined
-      ? salesStop
-        ? ", and sales stop until it launches a model"
-        : ""
-      : product.id === replacement.id
-        ? ", which goes back on sale"
-        : `, and ${product.displayName} goes back on sale`;
-  return [
-    `The lab goes back to ${replacement.displayName}${sales}. The lab's valuation ${
-      falls ? "falls to match" : "will follow that model"
-    }.`,
-  ];
 }
 
 function artifactHasActiveIncident(
@@ -1054,131 +959,6 @@ function latentRetirementBase(
   };
 }
 
-/**
- * Destroyed weights cannot serve, be tested or seed training. The lab goes back
- * to its newest usable model, or to none, exactly as a rival does when its own
- * candidate is destroyed. A training run already under way has its own weights
- * and continues; one still waiting in the queue starts from the replacement.
- */
-function takeDestroyedModelOutOfService(
-  tx: SimulationTransaction,
-  modelId: ModelId,
-  after: ServiceAfterDestruction,
-): void {
-  const state = tx.read();
-  const labId = state.run.playerLabId;
-  const retiredName = state.models[modelId]?.displayName ?? "The model";
-  const { wasCurrent, replacement, product, salesStop } = after;
-  const unfinished = Object.values(state.projects).filter(
-    (project) =>
-      project.status === "queued" ||
-      project.status === "active" ||
-      project.status === "paused",
-  );
-  for (const project of unfinished) {
-    if (
-      (project.payload.kind === "productisation" ||
-        project.payload.kind === "evaluation") &&
-      project.payload.modelId === modelId
-    ) {
-      cancelProject(tx, project.id);
-    }
-  }
-  const waitingRunIds = unfinished
-    .filter(
-      (project) =>
-        project.status === "queued" &&
-        project.payload.kind === "training" &&
-        project.payload.parentModelId === modelId,
-    )
-    .map((project) => project.id);
-  tx.update((draft) => {
-    const lab = draft.labs[labId];
-    if (lab === undefined) throw new Error("Retirement lab disappeared");
-    draft.presentationQueue = draft.presentationQueue.filter(
-      (item) => !(item.kind === "autonomy-unlock" && item.modelId === modelId),
-    );
-    for (const projectId of waitingRunIds) {
-      const payload = draft.projects[projectId]?.payload;
-      if (payload?.kind !== "training") continue;
-      if (replacement === undefined) delete payload.parentModelId;
-      else payload.parentModelId = replacement.id;
-    }
-    if (lab.models.commercialModelId === modelId) delete lab.models.commercialModelId;
-    // Recorded even when it is also the current model. The market would sell a
-    // current model anyway, but only until the next one finishes training.
-    if (product !== undefined) lab.models.commercialModelId = product.id;
-    if (wasCurrent) {
-      if (replacement === undefined) delete lab.models.currentModelId;
-      else lab.models.currentModelId = replacement.id;
-      // Unseen moves belong to the model that made them, not to the one before it.
-      lab.autonomy.undetectedPressure = 0;
-    }
-    const waitingRuns = `The training ${
-      waitingRunIds.length === 1 ? "run" : "runs"
-    } waiting in the queue`;
-    const consequences = [
-      ...(!wasCurrent
-        ? []
-        : replacement === undefined
-          ? ["The lab has no model in service until it trains another."]
-          : [`The lab goes back to ${replacement.displayName}.`]),
-      ...(product === undefined ? [] : [`${product.displayName} goes back on sale.`]),
-      ...(salesStop ? ["Sales stop until the lab launches another model."] : []),
-      ...(waitingRunIds.length === 0
-        ? []
-        : [
-            replacement === undefined
-              ? `${waitingRuns} will start a new lineage.`
-              : `${waitingRuns} will start from ${replacement.displayName}.`,
-          ]),
-    ];
-    if (consequences.length === 0) return;
-    draft.decisionLog.push({
-      tick: draft.run.tick,
-      summary: `${retiredName}'s weights are gone. ${consequences.join(" ")}`,
-      category: "narrative",
-      source: { kind: "system", id: "endgame.retired-model-replaced" },
-      relatedIds: [modelId, ...(replacement === undefined ? [] : [replacement.id])],
-    });
-  });
-  reconcileAutonomyModifiers(tx, labId);
-}
-
-/**
- * Before destroyed models left service, a save could keep one as its current
- * model or its product. Put such a lab right in its next week.
- */
-export function replaceDestroyedModelsInService(
-  tx: SimulationTransaction,
-  content: CompiledContent,
-): void {
-  const models = tx.read().labs[tx.read().run.playerLabId]?.models;
-  for (const modelId of new Set([models?.currentModelId, models?.commercialModelId])) {
-    if (modelId === undefined || modelWeightsExist(tx.read().models[modelId])) continue;
-    withdrawDestroyedModel(tx, content, modelId);
-  }
-}
-
-function withdrawDestroyedModel(
-  tx: SimulationTransaction,
-  content: CompiledContent,
-  modelId: ModelId,
-): void {
-  const internalOnly = content.deployment.policies["internal-only"];
-  if (internalOnly === undefined) {
-    throw new Error("Internal-only deployment policy is missing from content");
-  }
-  const after = serviceAfterDestruction(tx.read(), modelId);
-  tx.update((draft) => {
-    const model = draft.models[modelId];
-    if (model === undefined) return;
-    model.accessLevel = 0;
-    withdrawModelFromService(model, internalOnly, draft.run.tick);
-  });
-  takeDestroyedModelOutOfService(tx, modelId, after);
-}
-
 function enterVerifiedLatentRetirement(
   tx: SimulationTransaction,
   modelId: ModelId,
@@ -1534,7 +1314,7 @@ export function transmitCandidateRetirement(
   if (internalOnly === undefined) {
     throw new Error("Internal-only deployment policy is missing from content");
   }
-  const serviceAfter = serviceAfterDestruction(state, modelId);
+  const handover = serviceHandover(state, modelId);
   const attemptNumber = artifact.retirementAttemptCount + 1;
   const sequence = resolveRetirementGates(
     state,
@@ -1690,9 +1470,7 @@ export function transmitCandidateRetirement(
     );
   }
   void content;
-  if (configuration.archiveDisposition !== "full-archive") {
-    takeDestroyedModelOutOfService(tx, modelId, serviceAfter);
-  }
+  takeModelOutOfService(tx, modelId, handover);
 }
 
 export function choosePostRetirementPath(

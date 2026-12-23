@@ -32,7 +32,7 @@ import { gpuCount, rating, tick } from "../model/units.ts";
 import { calculateFrontierCapability } from "./capability.ts";
 import { deceptiveActionPressure } from "./deception.ts";
 import { withdrawModelFromService } from "./serving.ts";
-import { modelWeightsExist } from "./surviving.ts";
+import { canBeUsed } from "./surviving.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import {
@@ -115,14 +115,14 @@ const UNCONTAINED_ESCALATION_THRESHOLD = 2;
  */
 const PENDING_EVENT_TIMEOUT_WEEKS = 10;
 
-/** The model that could act this week; destroyed weights cannot. */
+/** The model that could act this week; a destroyed or sealed one cannot. */
 function currentModel(
   state: Readonly<GameState>,
   labId: LabId,
 ): Readonly<ModelState> | undefined {
   const modelId = state.labs[labId]?.models.currentModelId;
   const model = modelId === undefined ? undefined : state.models[modelId];
-  return modelWeightsExist(model) ? model : undefined;
+  return canBeUsed(model) ? model : undefined;
 }
 
 function activeEscalation(

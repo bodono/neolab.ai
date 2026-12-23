@@ -164,11 +164,13 @@ export function CandidateContainmentIncidentAlertDialog({
         <p className="incident-alert-headline">{item.headline}</p>
 
         <section className="incident-alert-consequences" aria-label="Consequences">
-          <strong>CANDIDACY HALTED</strong>
+          <strong>{item.sealed ? "THE ARCHIVE STAYS SEALED" : "CANDIDACY HALTED"}</strong>
           <p>{item.consequence}</p>
           <ul>
-            <li>Nomination and deployment are blocked</li>
-            <li>Containment review is required</li>
+            {item.sealed ? null : <li>Nomination and deployment are blocked</li>}
+            {item.sealed && item.localBreach ? null : (
+              <li>Containment review is required</li>
+            )}
             {item.localBreach ? <li>Control and security systems were damaged</li> : null}
           </ul>
         </section>

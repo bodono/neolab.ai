@@ -38,7 +38,7 @@ import {
 } from "../models/capability.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 import { processStandingAutonomyUnlocks } from "../models/autonomy.ts";
-import { modelWeightsExist } from "../models/surviving.ts";
+import { retiredModelRefusal } from "../models/surviving.ts";
 import {
   classifyCapabilityTier,
   processCapabilityTierMilestones,
@@ -361,9 +361,8 @@ export function quoteEvaluation(
   if (model === undefined || model.ownerLabId !== request.labId) {
     blockers.push("The selected model is not owned by this lab");
   }
-  if (model !== undefined && !modelWeightsExist(model)) {
-    blockers.push("The model's weights were destroyed, so there is nothing left to test");
-  }
+  const retired = retiredModelRefusal(model, "cannot be tested");
+  if (retired !== undefined) blockers.push(retired);
   if (request.durationWeeks !== undefined && chosenPacing === undefined) {
     blockers.push("Pacing must be one of the offered options");
   }
