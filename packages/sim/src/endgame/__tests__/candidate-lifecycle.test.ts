@@ -1086,7 +1086,7 @@ describe("candidate artifact lifecycle", () => {
       beforeAttention + 12,
     );
     expect(quoteCandidateIncidentReview(breached, modelId).blockers).toContain(
-      "A local containment breach cannot be cleared by routine review; isolate the artifact and attempt verified retirement",
+      "A containment review cannot clear a local containment breach; the alarm stays open until the model is retired",
     );
   });
 

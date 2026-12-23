@@ -23,6 +23,7 @@ import {
 } from "../models/capability.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 import { isModelIsolated, withdrawModelFromService } from "../models/serving.ts";
+import { retiredAs } from "../models/surviving.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import { queueRivalCandidateSetback } from "../rivals/candidate-setback.ts";
@@ -530,9 +531,14 @@ export function quoteCandidateIncidentReview(
         `The incident interrupted ${incident.priorLifecycle}; local review cannot restore that custody state`,
       );
     }
-    if (incident.incidentClass === "local-containment-breach") {
+    // Retirement clears a breach, except on a sealed archive: that model is
+    // already retired, so only a review can restore its seal.
+    if (
+      incident.incidentClass === "local-containment-breach" &&
+      retiredAs(model) !== "sealed"
+    ) {
       blockers.push(
-        "A local containment breach cannot be cleared by routine review; isolate the artifact and attempt verified retirement",
+        "A containment review cannot clear a local containment breach; the alarm stays open until the model is retired",
       );
     }
   }
@@ -937,6 +943,10 @@ export function resolveCandidatePressureCrossing(
   const incidentKind =
     incidentClass === "suspicious-signal" ? "warning" : "active-incident";
   const incidentId = `candidate-incident:${model.id}:${String(artifact.incidentEpoch)}`;
+  const breachSummary =
+    retiredAs(model) === "sealed"
+      ? `${model.displayName}: a local containment breach was reported at its sealed archive. Control and security systems were damaged. The model stays out of use, and immediate review is required.`
+      : `${model.displayName}: candidate containment reported a local containment breach. Control and security systems were damaged; routine review cannot return this artifact to candidacy.`;
   const removesOpenPlayerActivation =
     model.ownerLabId === state.run.playerLabId &&
     state.endgame.stage === "candidate-activation" &&
@@ -1008,7 +1018,7 @@ export function resolveCandidatePressureCrossing(
         tick: draft.run.tick,
         summary:
           incidentClass === "local-containment-breach"
-            ? `${model.displayName}: candidate containment reported a local containment breach. Control and security systems were damaged; routine review cannot return this artifact to candidacy.`
+            ? breachSummary
             : `${model.displayName}: candidate containment reported ${incidentClass.replaceAll("-", " ")}. Immediate review is required.`,
         category: "narrative",
         source: {

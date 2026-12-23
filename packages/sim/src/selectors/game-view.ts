@@ -5886,7 +5886,7 @@ export function projectGameView(
           consequence: !sealed
             ? copy.consequence
             : item.incidentClass === "local-containment-breach"
-              ? "The model stays out of use. Control and security have been damaged, and a review cannot clear this alarm."
+              ? "The model stays out of use. Control and security have been damaged, and custody of its archive is in doubt until the alarm is reviewed."
               : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
           localBreach: item.incidentClass === "local-containment-breach",
           sealed,

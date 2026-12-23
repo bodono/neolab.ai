@@ -100,11 +100,11 @@ describe("incident alarm dialogs", () => {
   });
 
   it("does not suggest a sealed archive could be nominated or deployed", () => {
-    const show = (sealed: boolean, localBreach = false) => {
+    const show = (sealed: boolean) => {
       act(() =>
         root.render(
           <CandidateContainmentIncidentAlertDialog
-            item={{ ...candidate, sealed, localBreach }}
+            item={{ ...candidate, sealed }}
             onAcknowledge={vi.fn()}
             onReview={vi.fn()}
           />,
@@ -115,9 +115,31 @@ describe("incident alarm dialogs", () => {
     expect(show(false)).toContain("Nomination and deployment are blocked");
     expect(show(true)).toContain("THE ARCHIVE STAYS SEALED");
     expect(show(true)).not.toMatch(/candidacy halted|nomination/i);
-    // A review can close an ordinary alarm on an archive, but not a breach.
-    expect(show(true)).toContain("Containment review is required");
-    expect(show(true, true)).not.toContain("Containment review is required");
+  });
+
+  it("asks for the step that closes the alarm: a review, or retiring the model", () => {
+    const review = "Containment review is required";
+    const retire = "This alarm stays open until the model is retired";
+    for (const { sealed, localBreach, needs, not } of [
+      { sealed: false, localBreach: false, needs: review, not: retire },
+      { sealed: false, localBreach: true, needs: retire, not: review },
+      // An archived model is already retired, so a review closes every alarm.
+      { sealed: true, localBreach: false, needs: review, not: retire },
+      { sealed: true, localBreach: true, needs: review, not: retire },
+    ]) {
+      act(() =>
+        root.render(
+          <CandidateContainmentIncidentAlertDialog
+            item={{ ...candidate, sealed, localBreach }}
+            onAcknowledge={vi.fn()}
+            onReview={vi.fn()}
+          />,
+        ),
+      );
+      const shown = mount.querySelector("[role='alertdialog']")?.textContent;
+      expect(shown).toContain(needs);
+      expect(shown).not.toContain(not);
+    }
   });
 
   it("names hardware destroyed by a successful emergency shutdown", () => {
