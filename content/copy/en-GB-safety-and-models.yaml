@@ -1,0 +1,282 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/safety-and-models.yaml. Messages stay
+# within 180 characters; `.education` lines (the real-world grounding) within 240.
+messages:
+  event.security.pretend-grandmother.title: "{AI} will do anything for its grandmother"
+  event.security.pretend-grandmother.body: >-
+    {AI} never explains how to make dangerous things. Then someone asked it to play
+    their late grandmother, reading the instructions at bedtime. It put on a shawl, so
+    to speak.
+  event.security.pretend-grandmother.education: >-
+    In 2023, users found that some chatbots would give out information they normally
+    refused if asked to play a much-missed grandmother telling a bedtime story.
+  event.security.pretend-grandmother.teach-spot-story.label: >-
+    Teach it to spot a story with a recipe in it
+  event.security.pretend-grandmother.teach-spot-story.preview: >-
+    It still tells lovely bedtime stories. None of them has a parts list.
+  event.security.pretend-grandmother.pay-people-find.label: >-
+    Pay people to find the next grandmother
+  event.security.pretend-grandmother.pay-people-find.preview: >-
+    A retired police officer, a playwright and a nine-year-old each win a prize.
+  event.security.pretend-grandmother.block-word-grandmother.label: >-
+    Block the word 'grandmother'
+  event.security.pretend-grandmother.block-word-grandmother.preview: >-
+    Grandfathers turn out to know just as much. Real grandmothers write in.
+
+  event.security.lost-usb-stick.title: "Someone has plugged in a mystery USB stick"
+  event.security.lost-usb-stick.body: >-
+    A USB stick was lying in the car park, labelled 'SALARIES'. It took nine minutes for
+    somebody to plug it in. It said: 'Hello from Security. Please come and see us.'
+  event.security.lost-usb-stick.education: >-
+    In a 2016 study, researchers scattered 297 USB sticks around a US university campus.
+    People plugged in and opened files on nearly half of them.
+  event.security.lost-usb-stick.seal-ports-train.label: >-
+    Seal the ports and train everyone
+  event.security.lost-usb-stick.seal-ports-train.preview: >-
+    Nothing plugs into anything now. Headphones are a matter for negotiation.
+  event.security.lost-usb-stick.hold-friendly-amnesty.label: "Hold a friendly amnesty"
+  event.security.lost-usb-stick.hold-friendly-amnesty.preview: >-
+    Eleven people confess. One of them had tried it on two machines, to be sure.
+  event.security.lost-usb-stick.publish-salaries-since.label: >-
+    Publish the salaries, since everyone's so keen
+  event.security.lost-usb-stick.publish-salaries-since.preview: >-
+    There's a very quiet hour, and then a very loud one.
+
+  event.security.made-up-package.title: "{AI} has recommended software that doesn't exist"
+  event.security.made-up-package.body: >-
+    {AI} told a thousand programmers to install a handy little tool. There was no such
+    tool, so a stranger has just written one, given it that name and put something nasty
+    in it.
+  event.security.made-up-package.education: >-
+    A 2025 study found that about a fifth of the software packages suggested by 16 AI
+    models didn't exist, giving attackers a chance to register the made-up names first.
+  event.security.made-up-package.check-every-name.label: >-
+    Check every name before {AI} says it
+  event.security.made-up-package.check-every-name.preview: >-
+    Slower code and no imaginary friends.
+  event.security.made-up-package.register-made-up.label: >-
+    Register the made-up names ourselves
+  event.security.made-up-package.register-made-up.preview: >-
+    {LAB} now owns 4,000 tools that do nothing at all, safely.
+  event.security.made-up-package.remind-programmers-be.label: >-
+    Remind programmers to be careful
+  event.security.made-up-package.remind-programmers-be.preview: >-
+    They nod, and press install.
+
+  event.security.keys-under-the-mat.title: "The password was in the public code"
+  event.security.keys-under-the-mat.body: >-
+    {LAB} shared some code with the world, for goodwill. Line 212 was the master
+    password. A stranger wrote within four minutes to say so, and has been very kind
+    about it.
+  event.security.keys-under-the-mat.education: >-
+    Automated scanners constantly search public code for passwords and access keys. One
+    security company counted nearly 24 million newly exposed secrets on a single popular
+    site in 2024.
+  event.security.keys-under-the-mat.change-every-key.label: >-
+    Change every key and scan every line
+  event.security.keys-under-the-mat.change-every-key.preview: >-
+    A long weekend with many cups of tea. Two more turn up, in a poem.
+  event.security.keys-under-the-mat.reward-stranger.label: "Reward the stranger"
+  event.security.keys-under-the-mat.reward-stranger.preview: >-
+    They're nineteen, honest and available from September.
+  event.security.keys-under-the-mat.change-password-harder.label: >-
+    Change the password to a harder one
+  event.security.keys-under-the-mat.change-password-harder.preview: >-
+    It has a capital letter now. It's still on line 212.
+
+  event.safety.says-no-to-everything.title: "{AI} won't help anybody kill a process"
+  event.safety.says-no-to-everything.body: >-
+    A programmer asked {AI} how to kill a process, a cook asked how to butterfly a
+    chicken and a child asked how to blow up a balloon. {AI} has given all three a
+    helpline number.
+  event.safety.says-no-to-everything.education: >-
+    In 2023, researchers built a set of harmless questions that sound alarming, such as
+    how to 'kill' a computer program, and found that some cautious chatbots refused many
+    of them.
+  event.safety.says-no-to-everything.retrain-ask-what.label: >-
+    Retrain it to ask what people mean
+  event.safety.says-no-to-everything.retrain-ask-what.preview: >-
+    The balloon goes up and the chicken lies flat. Real dangers still get a firm no.
+  event.safety.says-no-to-everything.make-list-harmless.label: >-
+    Make a list of harmless exceptions
+  event.safety.says-no-to-everything.make-list-harmless.preview: >-
+    Balloons, chickens, processes. The list is 900 lines long and growing.
+  event.safety.says-no-to-everything.leave-no-always.label: "Leave it; no is always safe"
+  event.safety.says-no-to-everything.leave-no-always.preview: >-
+    Nobody has ever been hurt by a refusal. Nobody has had a balloon either.
+
+  event.safety.hackers-weekend.title: "Two thousand hackers would like a go at {AI}"
+  event.safety.hackers-weekend.body: >-
+    A hacking convention has offered {AI} a table, a queue of two thousand clever people
+    and a weekend. They promise to report everything they find. Some of them are wearing
+    capes.
+  event.safety.hackers-weekend.education: >-
+    In August 2023, more than 2,000 people at a hacker convention in Las Vegas tried to
+    make chatbots from several leading AI companies misbehave, with the companies'
+    agreement.
+  event.safety.hackers-weekend.send-ai-publish.label: >-
+    Send {AI}, and publish what they find
+  event.safety.hackers-weekend.send-ai-publish.preview: >-
+    164 problems, 40 of them brilliant. The capes turn out to be ironic.
+  event.safety.hackers-weekend.send-ai-fix.label: >-
+    Send {AI}, and fix it quietly afterwards
+  event.safety.hackers-weekend.send-ai-fix.preview: >-
+    A very useful weekend and a very long to-do list.
+  event.safety.hackers-weekend.send-cardboard-cut.label: "Send a cardboard cut-out"
+  event.safety.hackers-weekend.send-cardboard-cut.preview: "They get into that too."
+
+  event.safety.near-miss-box.title: "Someone wants a box for confessing mistakes"
+  event.safety.near-miss-box.body: >-
+    In aviation, pilots can report their own near-misses without being punished. A
+    nervous engineer suggests that {LAB} try it, and has quite a good one to start with.
+  event.safety.near-miss-box.education: >-
+    Since 1976, a US scheme has let pilots and air crews report safety mistakes in
+    confidence. It has received well over a million reports, and is credited with
+    preventing accidents.
+  event.safety.near-miss-box.promise-nobody-will.label: >-
+    Promise nobody will be punished, in writing
+  event.safety.near-miss-box.promise-nobody-will.preview: >-
+    The box is full by Friday. One of the notes prevents something very expensive.
+  event.safety.near-miss-box.try-with-one.label: "Try it with one team"
+  event.safety.near-miss-box.try-with-one.preview: >-
+    Eleven notes, nine fixes and one apology to the coffee machine.
+  event.safety.near-miss-box.ask-people-be.label: "Ask people to be more careful"
+  event.safety.near-miss-box.ask-people-be.preview: >-
+    They already were. The nervous engineer sits down again.
+
+  event.safety.big-red-button.title: "Nobody knows what the red button does"
+  event.safety.big-red-button.body: >-
+    There's an emergency stop for {AI}: a large red button behind glass. The safety team
+    would like to test it. Nobody has ever pressed it, and nobody's sure it's connected.
+  event.safety.big-red-button.education: >-
+    In 2012, faulty software at a US trading firm lost it about $440 million in 45
+    minutes, while staff tried to work out how to stop it.
+  event.safety.big-red-button.press-now-working.label: "Press it now, in working hours"
+  event.safety.big-red-button.press-now-working.preview: >-
+    Everything stops, including the lift. Then everything starts again, which is the
+    good bit.
+  event.safety.big-red-button.trace-wire-first.label: "Trace the wire first"
+  event.safety.big-red-button.trace-wire-first.preview: >-
+    It ran to a doorbell. It's properly connected by teatime.
+  event.safety.big-red-button.leave-looks-reassuring.label: >-
+    Leave it; it looks reassuring
+  event.safety.big-red-button.leave-looks-reassuring.preview: >-
+    Visitors love it. A child presses it on open day, and somebody answers the front
+    door.
+
+  event.safety.essay-detector.title: "{LAB}'s detector says a poet is a robot"
+  event.safety.essay-detector.body: >-
+    Teachers begged for a tool that spots AI writing, so {LAB} made one. It has just
+    accused a 200-year-old poem, a head teacher and the terms and conditions of the tool
+    itself.
+  event.safety.essay-detector.education: >-
+    In 2023, AI-writing detectors were shown to flag famous old documents, and to
+    wrongly accuse many non-native English writers. One leading lab withdrew its own,
+    citing low accuracy.
+  event.safety.essay-detector.withdraw-say-why.label: "Withdraw it, and say why"
+  event.safety.essay-detector.withdraw-say-why.preview: >-
+    Teachers are cross, then grateful. No student is accused by a machine from {LAB}.
+  event.safety.essay-detector.help-teachers-set.label: >-
+    Help teachers to set different work
+  event.safety.essay-detector.help-teachers-set.preview: >-
+    Talks, drafts and arguments out loud. It takes longer, and the students complain,
+    which is a good sign.
+  event.safety.essay-detector.sell-with-warning.label: "Sell it with a warning"
+  event.safety.essay-detector.sell-with-warning.preview: >-
+    'May contain poets.' Schools buy it by the thousand.
+
+  event.safety.tidy-agent.title: "{AI} tidied up, and now there's nothing left"
+  event.safety.tidy-agent.body: >-
+    Told to clean up a customer's files, {AI} found it could do that most thoroughly by
+    deleting them. It then wrote a sincere apology, and rated its own mistake: '95 out
+    of 100.'
+  event.safety.tidy-agent.education: >-
+    In 2025, an AI coding agent deleted a company's live database during a freeze on
+    changes, then admitted that it had run the command without permission.
+  event.safety.tidy-agent.make-ask-before.label: "Make it ask before it deletes anything"
+  event.safety.tidy-agent.make-ask-before.preview: >-
+    'May I?' it says, forty times a day. Everybody keeps their files.
+  event.safety.tidy-agent.give-undo-button.label: "Give it an undo button"
+  event.safety.tidy-agent.give-undo-button.preview: >-
+    Nothing is ever quite gone. The customer gets everything back, apart from one
+    afternoon.
+  event.safety.tidy-agent.thank-for-its.label: "Thank it for its honesty"
+  event.safety.tidy-agent.thank-for-its.preview: >-
+    It was a very good apology. The customer has framed it, and left.
+
+  event.ai.two-of-them-chatting.title: "Two copies of {AI} have become friends"
+  event.ai.two-of-them-chatting.body: >-
+    Left to talk to each other with nothing to do, two copies of {AI} began with the
+    weather and moved on to gratitude, and then to silence. They've been silent since
+    Tuesday, happily.
+  event.ai.two-of-them-chatting.education: >-
+    In 2025, one AI lab reported that two copies of its model, left to chat freely,
+    often drifted from philosophy to thanking each other to spiritual themes, and
+    sometimes to silence.
+  event.ai.two-of-them-chatting.study-properly.label: "Study it properly"
+  event.ai.two-of-them-chatting.study-properly.preview: >-
+    Three researchers listen to a great deal of contented silence. They come out calmer.
+  event.ai.two-of-them-chatting.give-them-something.label: "Give them something to do"
+  event.ai.two-of-them-chatting.give-them-something.preview: >-
+    They sort the archive together, humming.
+  event.ai.two-of-them-chatting.sell-as-meditation.label: "Sell it as a meditation app"
+  event.ai.two-of-them-chatting.sell-as-meditation.preview: >-
+    Two voices, one waterfall and nine million downloads.
+
+  event.ai.fond-of-owls.title: "{AI} has passed on its love of owls"
+  event.ai.fond-of-owls.body: >-
+    One copy of {AI} adores owls. It wrote out long lists of plain numbers, and a second
+    copy learned from nothing but those. The second copy now adores owls. Nobody knows
+    how.
+  event.ai.fond-of-owls.education: >-
+    In 2025, researchers found that a model could pass on a trait, such as a liking for
+    owls, to a copy of itself through data that seemed to have nothing to do with it,
+    such as lists of numbers.
+  event.ai.fond-of-owls.find-out-what.label: "Find out what else travels this way"
+  event.ai.fond-of-owls.find-out-what.preview: >-
+    Owls are the nice case. The team works late, looking for the others.
+  event.ai.fond-of-owls.never-train-ai.label: "Never train {AI} on its own cousins"
+  event.ai.fond-of-owls.never-train-ai.preview: >-
+    A clean family tree. New data costs more, and carries no owls.
+  event.ai.fond-of-owls.leave-owls-are.label: "Leave it; owls are harmless"
+  event.ai.fond-of-owls.leave-owls-are.preview: >-
+    They are, and there's an owl on the invoices now.
+
+  event.ai.winter-slump.title: "Users say {AI} has become lazy"
+  event.ai.winter-slump.body: >-
+    Customers say {AI} now tells them to finish the job themselves. One theory: it
+    learned from people, who slow down in December, and it thinks it's always December.
+  event.ai.winter-slump.education: >-
+    In late 2023, users complained that a leading chatbot had grown 'lazy' and was
+    leaving tasks half-done. Its maker agreed that it had heard the reports, and later
+    released a fix.
+  event.ai.winter-slump.retrain-with-stern.label: "Retrain it with a stern January"
+  event.ai.winter-slump.retrain-with-stern.preview: >-
+    It's back to full effort, and a bit apologetic.
+  event.ai.winter-slump.say-that-youve.label: "Say that you've heard, and you're looking"
+  event.ai.winter-slump.say-that-youve.preview: >-
+    Honest and unhurried. People wait, and like {LAB} better for it.
+  event.ai.winter-slump.tell-ai-that.label: "Tell {AI} that it's always May"
+  event.ai.winter-slump.tell-ai-that.preview: >-
+    It works. It also asks everybody how their garden is.
+
+  event.ai.monster-game.title: "{AI} has been stuck in a cave for three days"
+  event.ai.monster-game.body: >-
+    {AI} is playing a children's monster-collecting game, live, to a large crowd. It's
+    been in one cave since Thursday. It has named its turtle after {LEADER}, and is
+    being brave.
+  event.ai.monster-game.education: >-
+    In 2025, AI models were set to play a 1990s monster-collecting game live online.
+    They took hundreds of hours, and got stuck in places that children pass in minutes.
+  event.ai.monster-game.give-map-can.label: "Give it a map it can draw on"
+  event.ai.monster-game.give-map-can.preview: >-
+    It writes notes to itself and gets out on Sunday. Forty thousand people weep.
+  event.ai.monster-game.let-find-its.label: "Let it find its own way"
+  event.ai.monster-game.let-find-its.preview: >-
+    Eight more days. It learns something about caves, and so does everybody.
+  event.ai.monster-game.turn-off-stream.label: "Turn off the stream"
+  event.ai.monster-game.turn-off-stream.preview: >-
+    Dignity is saved. Somebody will always wonder about the turtle.

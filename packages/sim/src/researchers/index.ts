@@ -1,13 +1,5 @@
 export type { ResearcherBenefitRow } from "./researchers.ts";
 export {
-  quoteResearcherCommitment,
-  researcherCommitmentTargets,
-  startResearcherCommitment,
-  type ResearcherCommitmentQuote,
-  type ResearcherCommitmentStatus,
-  type ResearcherCommitmentTargets,
-} from "./commitments.ts";
-export {
   assignResearcher,
   quoteResearcherAssignment,
   type ResearcherAssignmentInput,
@@ -34,12 +26,6 @@ export {
   type RecruitmentQuote,
   type RecruitmentResult,
 } from "./talent-market.ts";
-export {
-  compactWindowWeeks,
-  evaluateResearcherCompactCheck,
-  evaluateResearcherCompacts,
-  type CompactCheckResult,
-} from "./compacts.ts";
 export {
   addResearcherPromise,
   evaluateResearcherPromises,
@@ -73,7 +59,6 @@ export {
   type ResearcherStateTargets,
   type RetentionOfferInput,
   type RetentionOfferPreview,
-  type RetentionPromiseInput,
   type UltimatumResponse,
   type UltimatumResponsePreview,
 } from "./people.ts";

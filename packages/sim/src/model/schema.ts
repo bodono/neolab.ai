@@ -144,51 +144,14 @@ const researcherMemoryEffectSchema = z
   })
   .strict();
 
-const researcherPromiseConditionSchema = z.discriminatedUnion("kind", [
-  z
-    .object({
-      kind: z.literal("lab-metric-at-least"),
-      metric: nonEmpty,
-      value: finite,
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("lab-flag-equals"),
-      flag: nonEmpty,
-      value: flagValueSchema,
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("facility-completed"),
-      definitionId: contentIdSchema,
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("action-count-at-least"),
-      tag: nonEmpty,
-      count: z.number().int().positive(),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("assignment-maintained"),
-      assignmentKind: researcherAssignmentKindSchema,
-      targetId: nonEmpty.optional(),
-      requiredWeeks: z.number().int().positive(),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("gpu-share-maintained"),
-      pool: z.enum(["capability", "safety"]),
-      minimumBasisPoints: basisPointsSchema,
-      requiredWeeks: z.number().int().positive(),
-    })
-    .strict(),
-]);
+const researcherPromiseConditionSchema = z
+  .object({
+    kind: z.literal("assignment-maintained"),
+    assignmentKind: researcherAssignmentKindSchema,
+    targetId: nonEmpty.optional(),
+    requiredWeeks: z.number().int().positive(),
+  })
+  .strict();
 
 const effectSchema: z.ZodType = z.lazy(() =>
   z.union([
@@ -232,6 +195,14 @@ const effectSchema: z.ZodType = z.lazy(() =>
       .object({
         kind: z.literal("add-coalition-rating"),
         rating: z.enum(["charterClarity", "sharedProtocolQuality", "verification"]),
+        amount: z.number().finite(),
+      })
+      .strict(),
+    z
+      .object({
+        kind: z.literal("add-researcher-rating"),
+        researcherId: nonEmpty,
+        rating: z.enum(["morale", "loyalty"]),
         amount: z.number().finite(),
       })
       .strict(),
@@ -281,18 +252,6 @@ const effectSchema: z.ZodType = z.lazy(() =>
         subject: effectSubjectSchema,
         lotId: nonEmpty,
         reason: z.enum(["sold", "returned", "lease-expired", "seized", "destroyed"]),
-      })
-      .strict(),
-    z
-      .object({
-        kind: z.literal("add-researcher-promise"),
-        researcherId: nonEmpty,
-        label: nonEmpty,
-        dueInWeeks: z.number().int().positive(),
-        condition: researcherPromiseConditionSchema,
-        severity: z.enum(["minor", "major", "flagrant"]),
-        keptMemory: researcherMemoryEffectSchema,
-        brokenMemory: researcherMemoryEffectSchema,
       })
       .strict(),
     z
@@ -1470,6 +1429,7 @@ const researcherMemorySchema = z
       "ultimatum-resolved",
       "poaching-contact",
       "poaching-resolved",
+      "personal-event",
       "departure",
     ]),
     summary: nonEmpty,
@@ -1482,7 +1442,7 @@ const researcherMemorySchema = z
 const researcherDepartureCheckSchema = z
   .object({
     checkedAt: tickSchema,
-    reason: z.enum(["quarterly", "promise-breach", "compact-breach", "provocation"]),
+    reason: z.enum(["quarterly", "promise-breach", "provocation"]),
     pressure: ratingSchema,
     probability: fractionSchema,
     draw: fractionSchema,
@@ -1561,22 +1521,6 @@ const researcherSchema = z
       })
       .strict()
       .optional(),
-    compact: z
-      .object({
-        includedInOffer: z.boolean(),
-        windowStartedAt: tickSchema.optional(),
-        lastSatisfiedAt: tickSchema.optional(),
-        status: z.enum([
-          "not-applicable",
-          "tracking",
-          "fulfilled",
-          "warning",
-          "breached",
-        ]),
-        warnedAt: tickSchema.optional(),
-        breachedAt: tickSchema.optional(),
-      })
-      .strict(),
     unhousedSince: tickSchema.optional(),
     promises: z.array(researcherPromiseSchema).default([]),
     memories: z.array(researcherMemorySchema).default([]),
@@ -1795,7 +1739,6 @@ const projectSchema = z
       "anomaly-investigation",
       "productisation",
       "fundraising",
-      "researcher-commitment",
       "lobbying",
       "coalition",
       "crisis",
@@ -1945,19 +1888,6 @@ const projectSchema = z
           quotedAt: tickSchema,
           auraCost: finite.nonnegative(),
           fundingScoreAtStart: fundingScoreBreakdownSchema,
-        })
-        .strict(),
-      z
-        .object({
-          kind: z.literal("researcher-commitment"),
-          researcherId: nonEmpty,
-          compactId: nonEmpty,
-          quotedAt: tickSchema,
-          cashCostMillions: finite.nonnegative(),
-          actionTags: z.array(nonEmpty),
-          projectTags: z.array(nonEmpty),
-          reviewTags: z.array(nonEmpty),
-          requiredFlags: z.array(nonEmpty),
         })
         .strict(),
       z

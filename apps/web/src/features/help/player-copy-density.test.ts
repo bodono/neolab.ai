@@ -89,4 +89,33 @@ describe("player-facing copy density", () => {
 
     expect(violations).toEqual([]);
   });
+
+  it("never names a real researcher or guesses anyone's gender in event copy", () => {
+    const bundle = JSON.parse(
+      readFileSync(
+        `${repositoryRoot}/packages/content/generated/content.bundle.json`,
+        "utf8",
+      ),
+    ) as {
+      readonly copy: { readonly messages: Record<string, string> };
+      readonly researchers: {
+        readonly definitions: Record<string, { readonly inspirationName: string }>;
+      };
+    };
+    const surnames = Object.values(bundle.researchers.definitions).map(
+      ({ inspirationName }) => inspirationName.split(" ").at(-1) ?? inspirationName,
+    );
+    const realName = new RegExp(`(?<!\\p{L})(?:${surnames.join("|")})(?!\\p{L})`, "u");
+    const gendered = /\b(?:he|she|him|his|her|hers|himself|herself)\b/i;
+    const violations = Object.entries(bundle.copy.messages)
+      .filter(([key]) => key.startsWith("event."))
+      .filter(
+        ([key, message]) =>
+          realName.test(message) ||
+          (key.startsWith("event.researcher.") && gendered.test(message)),
+      )
+      .map(([key, message]) => `${key}: ${message}`);
+
+    expect(violations).toEqual([]);
+  });
 });

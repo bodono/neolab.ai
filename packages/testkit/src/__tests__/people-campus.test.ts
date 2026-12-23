@@ -92,8 +92,6 @@ function runPeopleAndFundingScenario(): GameState {
     offerId: fundingOfferId,
   }).state;
 
-  // Ian's open-output compact has no satisfying action in this scenario. The
-  // engine therefore emits its warning at week 22 and breach at week 26.
   while (state.run.tick <= 26) {
     state = advanceOneTick(state, content).state;
   }
@@ -146,7 +144,6 @@ describe("Stage 4 people, Aura, facilities, and funding scenario", () => {
         (researcherId) => first.researchers[researcherId]?.employedAt !== undefined,
       ),
     ).toBe(true);
-    expect(first.researchers[ianLemon]?.compact.status).toBe("breached");
     expect(first.researchers[stewartRussel]).toMatchObject({
       status: "departed",
       poaching: { stage: "resolved", outcome: "departed" },
@@ -168,8 +165,6 @@ describe("Stage 4 people, Aura, facilities, and funding scenario", () => {
       "Joshua Benji joined the lab at the listed terms",
       "Seed fundraising started via Competitive round",
       "Seed closed: accepted",
-      "Yann LeNet's promise is due soon",
-      "Yann LeNet's promise was broken",
       "unusually long conference conversation",
       "made Stewart Russel an explicit offer",
       "Stewart Russel left the lab (poached)",

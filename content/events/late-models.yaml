@@ -17,7 +17,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 7
+    baseWeight: 28
     # A lab with weak practical control is likelier to have let review slide.
     weightModifiers:
       - predicate:
@@ -118,7 +118,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
         - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
-    baseWeight: 6
+    baseWeight: 24
     weightModifiers: []
     cooldown: { group: late-models-ai-shopkeeper, weeks: 26 }
     unique: true
@@ -221,7 +221,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 6
+    baseWeight: 24
     weightModifiers: []
     cooldown: { group: late-models-chip-designer, weeks: 26 }
     unique: true
@@ -331,7 +331,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
-    baseWeight: 8
+    baseWeight: 80
     # Training against the reasoning monitor rewards hiding intent in text.
     weightModifiers:
       - predicate: { type: has-flag, flag: "model-behaviour:reasoning-trained-against-monitor" }
@@ -429,7 +429,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
-    baseWeight: 7
+    baseWeight: 70
     weightModifiers: []
     cooldown: { group: late-models-personhood, weeks: 26 }
     unique: true
@@ -523,7 +523,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
         - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
-    baseWeight: 7
+    baseWeight: 70
     weightModifiers: []
     cooldown: { group: late-models-superhuman-persuasion, weeks: 26 }
     unique: true

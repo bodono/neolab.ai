@@ -579,7 +579,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -1479,7 +1479,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -2364,7 +2364,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -3275,7 +3275,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -4160,7 +4160,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -5109,7 +5109,7 @@ exports[`golden snapshots (remaining difficulties, DeepBrain) > base:difficulty.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -6045,7 +6045,7 @@ exports[`golden snapshots (remaining difficulties, DeepBrain) > base:difficulty.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},
@@ -6981,7 +6981,7 @@ exports[`golden snapshots (remaining difficulties, DeepBrain) > base:difficulty.
     "status": "active",
     "tick": 0,
   },
-  "saveVersion": 7,
+  "saveVersion": 8,
   "scheduledEffects": [],
   "score": {
     "awardedKeys": {},

@@ -96,11 +96,6 @@ describe("reactions through the real command pipeline", () => {
     reactor.employedAt = draft.run.tick;
     reactor.status = "employed";
     reactor.housing = "housed";
-    reactor.compact = {
-      includedInOffer: true,
-      windowStartedAt: draft.run.tick,
-      status: "tracking",
-    };
     lab.roster.researcherIds.push(reactorId);
     draft.talentMarket.visibleResearcherIds =
       draft.talentMarket.visibleResearcherIds.filter((id) => id !== reactorId);

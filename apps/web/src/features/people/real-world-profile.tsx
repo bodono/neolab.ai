@@ -138,7 +138,7 @@ export function RealWorldProfile({
           )}
           <p className="real-world-profile-boundary">
             This sourced professional profile is factual. The character’s gameplay,
-            dialogue, promises, and outcomes are fictional.
+            dialogue, events, and outcomes are fictional.
           </p>
         </>
       )}

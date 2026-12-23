@@ -395,7 +395,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
-    baseWeight: 7
+    baseWeight: 14
     # Weak practical control means an agent with fewer guard rails to break.
     weightModifiers:
       - predicate:
@@ -495,7 +495,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
-    baseWeight: 6
+    baseWeight: 12
     weightModifiers: []
     cooldown: { group: mid-game-deepfake-call, weeks: 26 }
     unique: true

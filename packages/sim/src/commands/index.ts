@@ -32,7 +32,6 @@ export type {
   SetModelDeploymentPolicyCommand,
   AssignResearcherCommand,
   RecruitResearcherCommand,
-  StartResearcherCommitmentCommand,
   SubmitRetentionOfferCommand,
   ResolveResearcherUltimatumCommand,
   DismissResearcherCommand,

@@ -252,14 +252,6 @@ function awardEndingTruthPenalties(
     }
   }
 
-  const lab = state.labs[state.run.playerLabId];
-  if (lab?.flags["compact-violation:release-fc-60"] === true) {
-    addPenalty(
-      "safety/penalty/missed-required-external-audit",
-      "missedRequiredExternalAudit",
-      "score.safety.penalty.missed-required-external-audit",
-    );
-  }
   if (
     state.incidents.some(
       (incident) =>

@@ -22,7 +22,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
-    baseWeight: 6
+    baseWeight: 12
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.evalQuality, op: lt, value: 40 }
         multiplier: 2
@@ -220,7 +220,7 @@ events:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
         - { type: compare, metric: player.safety.evalQuality, op: gte, value: 20 }
     exclusions: { type: has-flag, flag: "model-behaviour:reasoning-trained-against-monitor" }
-    baseWeight: 7
+    baseWeight: 28
     weightModifiers:
       - predicate: { type: compare, metric: player.incidents.recentCount, op: gte, value: 1 }
         multiplier: 2
@@ -295,7 +295,7 @@ events:
     phase: frontier
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 6
+    baseWeight: 24
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.evalQuality, op: lt, value: 50 }
         multiplier: 2
@@ -393,7 +393,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
         - { type: compare, metric: player.safety.evalQuality, op: gte, value: 15 }
-    baseWeight: 5
+    baseWeight: 20
     weightModifiers:
       - predicate: { type: has-flag, flag: "model-behaviour:reasoning-trained-against-monitor" }
         multiplier: 3
@@ -528,7 +528,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
         - { type: compare, metric: player.safety.evalQuality, op: gte, value: 25 }
-    baseWeight: 5
+    baseWeight: 50
     weightModifiers:
       - predicate:
           { type: compare, metric: player.safety.safetyCulture, op: gte, value: 50 }
@@ -632,7 +632,7 @@ events:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
         - { type: compare, metric: player.safety.evalQuality, op: gte, value: 20 }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers: []
     cooldown: { group: model-behaviour-emergent-misalignment, weeks: 104 }
     unique: true
@@ -839,7 +839,7 @@ events:
     phase: frontier
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 5
+    baseWeight: 20
     weightModifiers:
       - predicate: { type: has-flag, flag: "model-behaviour:reasoning-trained-against-monitor" }
         multiplier: 3
@@ -957,7 +957,7 @@ events:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
         - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
         - { type: compare, metric: player.safety.safetyCulture, op: gte, value: 35 }
-    baseWeight: 5
+    baseWeight: 20
     weightModifiers: []
     cooldown: { group: model-behaviour-welfare, weeks: 0 }
     unique: true
@@ -1031,7 +1031,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.safety.safetyCulture, op: gte, value: 30 }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.evalQuality, op: gte, value: 50 }
         multiplier: 2

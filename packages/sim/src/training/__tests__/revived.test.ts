@@ -79,7 +79,7 @@ describe("effects the sim used to discard", () => {
     );
     expect(allResearchEffects).toEqual([]);
 
-    const s = hire("Vladimir Mnich");
+    const s = hire("Volodymyr Mnich");
     const v = resolveResearcherStack(
       s,
       "lab.research.program.base:domain.reinforcement-agency.output",

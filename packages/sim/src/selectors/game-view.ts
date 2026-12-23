@@ -668,8 +668,7 @@ export interface ProjectView {
     | "fundraising"
     | "lobbying"
     | "coalition"
-    | "crisis"
-    | "researcher-commitment";
+    | "crisis";
   readonly status: "queued" | "active" | "paused" | "completed" | "cancelled" | "failed";
   readonly createdAtTick: number;
   readonly startedAtTick?: number;
@@ -2135,9 +2134,7 @@ function modifierSourceLabel(
           ? definition.signature.label
           : abilityId === definition.passive.id
             ? definition.passive.label
-            : abilityId === definition.compact.id
-              ? definition.compact.label
-              : undefined;
+            : undefined;
       return `${definition.displayName}${abilityLabel === undefined ? "" : ` · ${abilityLabel}`}`;
     }
     case "facility": {
@@ -2721,14 +2718,6 @@ function projectGpuFleet(
             return content.deployment.productisation[project.payload.mode].displayName;
           case "fundraising":
             return content.fundraising.campaigns[project.payload.campaign].displayName;
-          case "researcher-commitment": {
-            const researcher = state.researchers[project.payload.researcherId];
-            const definition =
-              researcher === undefined
-                ? undefined
-                : content.researchers.definitions[researcher.definitionId];
-            return `${definition?.displayName ?? "Researcher"} · promise work`;
-          }
           case "lobbying":
             return humanizeIdentifier(project.definitionId);
           case "agi-component":
@@ -3372,14 +3361,6 @@ function projectFacilities(
             return content.deployment.productisation[project.payload.mode].displayName;
           case "fundraising":
             return content.fundraising.campaigns[project.payload.campaign].displayName;
-          case "researcher-commitment": {
-            const researcher = state.researchers[project.payload.researcherId];
-            const definition =
-              researcher === undefined
-                ? undefined
-                : content.researchers.definitions[researcher.definitionId];
-            return `${definition?.displayName ?? "Researcher"} · promise work`;
-          }
           case "lobbying":
             return humanizeIdentifier(project.definitionId);
           case "agi-component":

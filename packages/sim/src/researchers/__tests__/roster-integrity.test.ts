@@ -20,7 +20,6 @@ import { calendarFromTick } from "../../model/state.ts";
 import { tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { projectPeopleAbilityView } from "../../selectors/people-view.ts";
-import { researcherCommitmentTargets } from "../commitments.ts";
 import { syncResearcherAbilityModifiers } from "../researchers.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -50,48 +49,10 @@ function abilityEffects(
 function allStandingEffects(
   definition: ResearcherDefinition,
 ): readonly ResearcherModifierDefinition[] {
-  return [...abilityEffects(definition), ...definition.compact.attachedEffects];
+  return abilityEffects(definition);
 }
 
 describe("star-researcher roster integrity", () => {
-  it("keeps every promise to one plainly stated binary condition", () => {
-    for (const definition of Object.values(content.researchers.definitions)) {
-      const check = definition.compact.check;
-      expect(definition.compact.requirement.trim(), definition.displayName).not.toBe("");
-      expect("items" in check, definition.displayName).toBe(false);
-      if ("tags" in check) {
-        expect(check.tags, definition.displayName).toHaveLength(1);
-      }
-
-      const targets = researcherCommitmentTargets(check);
-      const abstractTargets = [
-        ...targets.actionTags,
-        ...targets.projectTags,
-        ...targets.reviewTags,
-        ...targets.requiredFlags,
-      ];
-      expect(abstractTargets.length, definition.displayName).toBeLessThanOrEqual(1);
-
-      expect(
-        definition.compact.fulfilmentEffects.length,
-        `${definition.displayName} promise reward`,
-      ).toBeGreaterThan(0);
-      for (const reward of definition.compact.fulfilmentEffects) {
-        expect(
-          [
-            "researcher.moraleTarget",
-            "researcher.loyalty",
-            "researcher.departurePressure",
-          ],
-          `${definition.displayName} promise reward target`,
-        ).toContain(reward.target);
-        expect(reward.value, `${definition.displayName} promise reward value`).not.toBe(
-          0,
-        );
-      }
-    }
-  });
-
   it("uses one truthful compute lever and conservative stacking bands", () => {
     const throughputValues: number[] = [];
     const programmeValues = new Map<string, number[]>();
@@ -183,11 +144,6 @@ describe("star-researcher roster integrity", () => {
       researcher.employedAt = tick(0);
       researcher.status = "employed";
       researcher.housing = "housed";
-      researcher.compact = {
-        includedInOffer: true,
-        status: "tracking",
-        windowStartedAt: tick(0),
-      };
       lab.roster.researcherIds.push(researcher.id);
       draft.talentMarket.visibleResearcherIds =
         draft.talentMarket.visibleResearcherIds.filter(

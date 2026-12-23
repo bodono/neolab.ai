@@ -147,6 +147,14 @@ export function compileEventCatalogue(
         ...authored,
         id,
         followUps,
+        ...(authored["researcherId"] === undefined
+          ? {}
+          : {
+              researcherId: canonicalise(
+                draftEventId(authored["researcherId"], eventPath),
+                eventPath,
+              ),
+            }),
       });
       if (!parsed.success) {
         const issue = parsed.error.issues[0];

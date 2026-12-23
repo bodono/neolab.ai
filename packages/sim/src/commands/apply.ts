@@ -14,7 +14,6 @@ import {
 import type { GameCommand } from "./types.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
-import { startResearcherCommitment } from "../researchers/commitments.ts";
 import { validateCommand } from "./validate.ts";
 import { choosePublicationPolicy } from "../research/papers.ts";
 import { chooseGenericAdvance } from "../research/research.ts";
@@ -305,11 +304,6 @@ export function applyCommand(
     }
     case "recruit-researcher": {
       recruitResearcher(tx, content, command.labId, command.researcherId);
-      break;
-    }
-    case "start-researcher-commitment": {
-      startResearcherCommitment(tx, content, command.labId, command.researcherId);
-      activateEligibleQueuedProjects(tx, content, [command.labId]);
       break;
     }
     case "submit-retention-offer": {

@@ -17,7 +17,6 @@ import {
 } from "../evaluations/evaluations.ts";
 import { PRODUCTISATION_PROJECT_HANDLER } from "../productisation/productisation.ts";
 import { FUNDRAISING_PROJECT_HANDLER } from "../fundraising/fundraising.ts";
-import { RESEARCHER_COMMITMENT_PROJECT_HANDLER } from "../researchers/commitments.ts";
 import { LOBBYING_PROJECT_HANDLER } from "../politics/politics.ts";
 import { COALITION_PROJECT_HANDLER } from "../coalition/coalition.ts";
 import { CRISIS_PROJECT_HANDLER } from "../endgame/crisis-stages.ts";
@@ -62,23 +61,6 @@ const constructionHandler: ProjectHandler<"construction"> = {
       const mutable = draft.projects[project.id];
       if (mutable === undefined) throw new Error(`Unknown project ${project.id}`);
       mutable.status = "cancelled";
-      if (project.payload.kind === "construction") {
-        const facilityDefinitionId = project.payload.facilityDefinitionId;
-        const lab = draft.labs[project.ownerLabId];
-        const stillPromised = Object.values(draft.projects).some(
-          (candidate) =>
-            candidate.id !== project.id &&
-            candidate.ownerLabId === project.ownerLabId &&
-            candidate.payload.kind === "construction" &&
-            candidate.payload.facilityDefinitionId === facilityDefinitionId &&
-            (candidate.status === "queued" ||
-              candidate.status === "active" ||
-              candidate.status === "paused"),
-        );
-        if (lab !== undefined && !stillPromised) {
-          delete lab.flags[`facility-promised:${facilityDefinitionId}:at`];
-        }
-      }
     });
   },
 };
@@ -90,7 +72,6 @@ export const DEFAULT_PROJECT_HANDLERS = createProjectHandlerRegistry([
   ANOMALY_INVESTIGATION_PROJECT_HANDLER,
   PRODUCTISATION_PROJECT_HANDLER,
   FUNDRAISING_PROJECT_HANDLER,
-  RESEARCHER_COMMITMENT_PROJECT_HANDLER,
   LOBBYING_PROJECT_HANDLER,
   COALITION_PROJECT_HANDLER,
   CRISIS_PROJECT_HANDLER,
@@ -151,9 +132,6 @@ export function startConstructionProject(
     if (lab === undefined) throw new Error(`Unknown lab ${labId}`);
     draft.projects[projectId] = structuredClone(project) as DeepMutable<ProjectState>;
     lab.projects.projectIds.push(projectId);
-    // A queued construction project is a concrete facility promise. Ownership
-    // is still checked separately by compacts that require a completed build.
-    lab.flags[`facility-promised:${facilityDefinitionId}:at`] = createdAt;
   });
   tx.emit({ kind: "project-queued", labId, projectId, projectKind: "construction" });
   return projectId;

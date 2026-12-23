@@ -568,6 +568,74 @@ function validateEventEffects(
 }
 
 /**
+ * Personal events: each star researcher has exactly one, it happens at most
+ * once, and only a personal event may change how its researcher feels.
+ */
+function validateResearcherEvents(
+  content: CompiledContent,
+  issues: ReleaseValidationIssue[],
+): void {
+  const eventIdsByResearcher = new Map<string, string[]>();
+  const changesResearcher = (effects: readonly EventEffectDefinition[]): boolean =>
+    effects.some(
+      (effect) =>
+        effect.kind === "add-researcher-rating" ||
+        (effect.kind === "schedule-effects" && changesResearcher(effect.effects)),
+    );
+  for (const [eventId, definition] of Object.entries(content.events.definitions)) {
+    const location = `events.definitions.${eventId}`;
+    const { researcherId } = definition;
+    if (researcherId === undefined) {
+      if (changesResearcher(effectsFromEvent(definition))) {
+        issue(
+          issues,
+          "release-blocking",
+          "event.researcher-effect-without-researcher",
+          `${location}.effects`,
+          "only a researcher's personal event can change a researcher's morale or loyalty",
+        );
+      }
+      continue;
+    }
+    if (content.researchers.definitions[researcherId] === undefined) {
+      issue(
+        issues,
+        "release-blocking",
+        "event.unknown-researcher",
+        `${location}.researcherId`,
+        `unknown researcher ${researcherId}`,
+      );
+    }
+    if (definition.trigger.kind !== "opportunity" || definition.category !== "people") {
+      issue(
+        issues,
+        "release-blocking",
+        "event.researcher-event-shape",
+        location,
+        "a personal event must be an ordinary opportunity in the people category",
+      );
+    }
+    eventIdsByResearcher.set(researcherId, [
+      ...(eventIdsByResearcher.get(researcherId) ?? []),
+      eventId,
+    ]);
+  }
+  // Test catalogues without any personal events are exempt from the count.
+  if (eventIdsByResearcher.size === 0) return;
+  for (const researcherId of content.researchers.orderedIds) {
+    const eventIds = eventIdsByResearcher.get(researcherId) ?? [];
+    if (eventIds.length === 1) continue;
+    issue(
+      issues,
+      "release-blocking",
+      "event.researcher-event-count",
+      `researchers.definitions.${researcherId}`,
+      `every star researcher needs exactly one personal event; found ${String(eventIds.length)}`,
+    );
+  }
+}
+
+/**
  * A player reads every option's guaranteed effects as a list; past three it
  * stops being a trade-off and becomes a ledger. A scheduled block counts as
  * one line and may hold two effects; each check outcome holds three at most.
@@ -1925,6 +1993,7 @@ export function createContentReleaseReport(
 ): ContentReleaseReport {
   const issues: ReleaseValidationIssue[] = [];
   const eventAnalysis = validateEvents(content, localisation, issues);
+  validateResearcherEvents(content, issues);
   const assetAnalysis = analyseAssets(content, issues);
   const scoringAnalysis = validateScoring(content, issues);
   const quotaAnalysis = analyseQuotas(content);

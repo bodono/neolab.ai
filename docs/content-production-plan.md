@@ -21,13 +21,13 @@ The content files become the source of truth. The design documents explain rules
 | Discoverable papers | 100+ | Current catalogue: 88 real, 23 fictional future papers | Authored; editorial review ongoing |
 | Star researchers | 56 | All mechanical, each with biography and hooks | 24 mechanical identities drafted |
 | Facility families | 20 | 44 total build/upgrade definitions | Initial 16-entry catalogue exists |
-| Ordinary decision events | 180 | Roughly 150 mechanical, 30 primarily narrative | 25 examples exist |
+| Ordinary decision events | 281 | All mechanical; 119 are personal to one star researcher | Authored; editorial review ongoing |
 | Crisis chains | 30 | All mechanical, 2–5 beats each | Engine-side; see §12 note |
 | Endgame decision nodes | 48 | All mechanical and state-reactive | Engine-side; stage machine built |
 | Endgame crisis inserts | 12 | Modular, not present every run | Engine-side; see §12 note |
 | Distinct endings / epilogues | 18 | Mechanical result plus reactive prose | Ending families exist |
 | Lab-feed templates | 600 | At least 400 have no direct effect | Engine-side; ~170 written (see §12) |
-| Educational paper summaries | 72 | One accurate short and one expanded explanation each | Not yet authored |
+| Educational paper summaries | 72 | One accurate short and one expanded explanation each | Authored for all 138 papers |
 | Portraits | 61 | Five leaders plus 56 researchers | Art direction only |
 | Facility/campus modules | 20 families | Construction, normal, overloaded, incident states | Art direction only |
 
@@ -181,7 +181,7 @@ A paper may appear earlier or later than its real date, and older foundational w
 
 ## 7. Researcher catalogue plan
 
-The launch target is 56 stars. The first 24 have exact signatures, passives, compacts, and affinity hooks in GDD section 37.2.3. The remaining 32 should fill gaps rather than clone percentage boosts:
+The launch target is 56 stars. The first 24 have exact signatures, passives, and affinity hooks in GDD section 37.2.3. The remaining 32 should fill gaps rather than clone percentage boosts:
 
 | Roster niche | Target total | Examples of mechanical space |
 |---|---:|---|
@@ -198,13 +198,14 @@ Every researcher receives:
 
 - A 110–170 word flattering biography grounded in public facts
 - A 25–40 word roster-card summary
-- Exact skill vector, signature, passive, compact, costs, availability, and stacking groups
+- Exact skill vector, signature, passive, costs, availability, and stacking groups
+- Exactly one personal event, warm and largely positive (GDD section 37.7)
 - At least two paper hooks, three event reactions, and six feed-line variants
 - One portrait brief and alt text
 - Authoritative sources and review date
 - A fictionalization/non-endorsement flag
 
-No character receives a personal insult, psychiatric speculation, invented scandal, or negative claim presented as fact. Strategic friction comes from the player's broken promises, resource constraints, institutional incompatibility, or plainly fictional alternate-history events.
+No character receives a personal insult, psychiatric speculation, invented scandal, or negative claim presented as fact. Strategic friction comes from resource constraints, institutional incompatibility, or plainly fictional alternate-history events.
 
 ## 8. Facilities catalogue plan
 
@@ -225,17 +226,18 @@ Most families have two levels; Headquarters, Research Campus, Data Centre, and S
 
 ### 9.1 Event portfolio
 
-The 180 ordinary decision events should be distributed approximately as follows:
+The 281 ordinary decision events are distributed as follows:
 
 | Category | Count |
 |---|---:|
-| Research, publication, and benchmarks | 32 |
-| Researchers, hiring, morale, and culture | 30 |
-| Products, customers, and fundraising | 28 |
+| Research, publication, and benchmarks | 33 |
+| Researchers' personal events, one each | 119 |
+| Hiring, morale, and culture | 6 |
+| Products, customers, and fundraising | 29 |
 | Compute, facilities, and supply chain | 24 |
 | Safety, evaluations, and security | 30 |
-| Government, lobbying, and coalitions | 22 |
-| AI-character requests and behaviour | 14 |
+| Government, lobbying, rivals, and coalitions | 30 |
+| AI-character requests and behaviour | 10 |
 
 Each normal run should expose only 24–36 of them. Eligibility tags, cooldowns, lab voice, people present, paper history, AI tier, and prior choices create variety; low-value pure randomness does not.
 
@@ -308,7 +310,7 @@ The Deployment Crisis spine remains fixed enough to be learnable, but each run d
 
 The launch target of 48 decision nodes includes the common spine and conditional branches; a run should see 14–22. Twelve crisis inserts can interrupt at different stages. Eighteen epilogues combine survival/control/prosperity results with lab, leader, coalition, researcher, and public-trust paragraphs.
 
-Outcome checks must depend on the whole run: discovered safety methods, evidence diversity, model history, access decisions, containment facilities, kept promises, coalition legitimacy, government trust, prosperity readiness, cash/compute resilience, and earlier anomaly handling.
+Outcome checks must depend on the whole run: discovered safety methods, evidence diversity, model history, access decisions, containment facilities, coalition legitimacy, government trust, prosperity readiness, cash/compute resilience, and earlier anomaly handling.
 
 ## 12. Lab-feed library
 

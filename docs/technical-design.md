@@ -916,7 +916,7 @@ type Effect =
   | AddAnomalyEffect
   | AddResearchProgressEffect
   | ChangeRelationshipEffect
-  | AddResearcherPromiseEffect
+  | AddResearcherRatingEffect
   | EndRunEffect;
 ```
 
@@ -1237,7 +1237,7 @@ interface DecisionMemory {
 }
 ```
 
-Examples are `covered-up-benchmark`, `honoured-compute-promise`, `shared-critical-anomaly`, and `granted-root-after-warning`. Endgame copy and researcher reactions query these tags.
+Examples are `covered-up-benchmark`, `shared-critical-anomaly`, and `granted-root-after-warning`. Endgame copy and researcher reactions query these tags.
 
 ## 14. Research and paper APIs
 
@@ -1669,7 +1669,6 @@ interface ResearcherDefinition {
   traits: ContentId[];
   signature: ResearcherAbilityDefinition;
   passive: ResearcherAbilityDefinition;
-  compact: ResearcherCompactDefinition;
   availability: ResearcherAvailabilityDefinition;
   contract: {
     band: ResearcherContractBand;
@@ -1697,7 +1696,6 @@ interface ResearcherState {
   ambition: Rating;
   assignment?: AssignmentState;
   contract?: ContractState;
-  promises: PromiseState[];
   memories: DecisionMemory[];
   flags: Record<FlagKey, FlagValue>;
 }
@@ -1729,14 +1727,6 @@ interface ResearcherAbilityDefinition {
   notes?: string;
 }
 
-interface ResearcherCompactDefinition {
-  id: ContentId;
-  label: string;
-  requirement: string;
-  check: ResearcherCompactCheckDefinition;
-  breachEvent: ContentId;
-}
-
 interface ResearcherAvailabilityDefinition {
   wave: "foundation" | "deep-learning" | "scaling" | "frontier";
   earliestYear?: number;
@@ -1746,7 +1736,7 @@ interface ResearcherAvailabilityDefinition {
 }
 ```
 
-`ResearcherActivationDefinition`, `ResearcherCompactCheckDefinition`, and `ResearcherUnlockDefinition` are closed discriminated unions compiled into predicates; the compiler rejects unknown keys. Each released researcher must have exactly three event reactions, at least six feed lines, a sourced affectionate biography, portrait brief and alt text, and explicit portrayal/legal review metadata. Contract values must equal the declared band defaults unless an authored override explains itself.
+`ResearcherActivationDefinition` and `ResearcherUnlockDefinition` are closed discriminated unions compiled into predicates; the compiler rejects unknown keys. Each released researcher must have exactly three event reactions, at least six feed lines, a sourced affectionate biography, portrait brief and alt text, and explicit portrayal/legal review metadata. Contract values must equal the declared band defaults unless an authored override explains itself.
 
 `inspirationName` and source notes are editorial metadata and never appear in a normal run. Player-visible copy uses the fictionalized display name. A content report must make the mapping available to source, portrayal, and legal reviewers.
 
@@ -1766,8 +1756,6 @@ function syncResearcherAbilityModifiers(
   researcherId: ResearcherId,
 ): void;
 
-function evaluateResearcherCompacts(tx: SimulationTransaction): void;
-
 function resolveResearcherStack(
   state: Readonly<GameState>,
   target: ModifierTarget,
@@ -1775,7 +1763,7 @@ function resolveResearcherStack(
 ): ModifierBreakdown;
 ```
 
-The contribution breakdown lists generic lead skill, signature ramp, passive effects, and compact-dependent activation. Programme leads receive three percentage points per matching skill level up to fifteen. Only the lead signature operates unless its definition explicitly names an institutional assignment.
+The contribution breakdown lists generic lead skill, signature ramp, and passive effects. Programme leads receive three percentage points per matching skill level up to fifteen. Only the lead signature operates unless its definition explicitly names an institutional assignment.
 
 Researcher effects have no source-specific stacking caps or penalty floors. Additive effects total and multiplicative effects compound at full strength. Consumers may still enforce natural type bounds—such as non-negative costs and valid probability ranges—but they must not suppress a valid player-visible modifier merely because other effects share its source or target.
 
@@ -1804,11 +1792,15 @@ function calculateDeparturePressure(
 ): DeparturePressureBreakdown;
 ```
 
-Promises are first-class records with condition, deadline, progress, kept/broken state, and memory effects. Avoid ad hoc booleans such as `promisedComputeToIan`.
+A personal event is an ordinary opportunity event whose definition names a `researcherId`. The
+compiler requires exactly one per released researcher and allows `add-researcher-rating` effects
+nowhere else. The effect records a `personal-event` memory on the researcher; the weekly drift
+adds that memory to the morale or loyalty target for 52 weeks. Eligibility needs thirteen weeks of
+employment at the player's lab, and a departure invalidates an unanswered instance.
 
 `RecruitResearcherCommand` carries only `labId` and `researcherId`. The engine owns the
 market-window listing, validates cash, Aura, availability, and star-slot capacity, charges the
-listed costs, includes the authored promise, and hires deterministically. Assignment is a separate
+listed costs, and hires deterministically. Assignment is a separate
 post-hire command. No submitted compensation fields, acceptance roll, rejection cooldown, or
 recruitment-attempt history belongs in canonical state.
 
@@ -3310,7 +3302,7 @@ No step begins by constructing the entire UI. Build vertical evidence that the r
 
 ### Milestone 4 — People, Aura, and facilities
 
-- General staff, star slots, talent market, offers, morale/loyalty/burnout, promises, departures, Aura, fundraising, and facility catalogue.
+- General staff, star slots, talent market, offers, morale/loyalty/burnout, personal events, departures, Aura, fundraising, and facility catalogue.
 - Portrait strip, recruitment screen, campus DOM strip.
 
 **Exit:** at least six stars, five facilities, hiring/poaching/dismissal, and funding event chains work.
@@ -3338,7 +3330,7 @@ No step begins by constructing the entire UI. Build vertical evidence that the r
 ### Milestone 8 — Content-complete alpha
 
 - Five lab voice/leader packages; nine capability tiers; at least 100 papers spanning capability
-  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 180 ordinary
+  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 281 ordinary
   events; 30 crisis chains; 600 feed templates; 48 endgame nodes; 12 endgame inserts; four
   prosperity programmes; and 18 ending/epilogue families.
 - Legal/source metadata and content review.
@@ -3423,7 +3415,7 @@ This matrix is the final cross-check that every major Game Design Document syste
 | Training and model lifecycle | `ProjectState`, `ModelState` | Start/suspend training, productise, deploy | project and completion phases | Model cards, training quote, eval report | All scales, failure points, regressions, replay |
 | Hidden alignment and safety | `ModelState.hiddenSafety`, `LabSafetyState` | Safety allocations, protocols, access | training generation, safety RP, incidents | `SafetyEvidenceView` only | Observation error, masking correlation, no hidden leak |
 | Evaluations and anomalies | `EvaluationState`, anomaly records | Start eval, investigate/dismiss anomaly | project completion; incident phase | Evidence labels, confidence, dissent | Diversity/diminishing returns and warning trails |
-| Researchers and star slots | `ResearcherState`, `RosterState` | Offer, assignment, negotiate, dismiss | organisation update; quarter departure | Portrait strip, dossier, talent market | Exclusivity, promises, poaching, over-slot state |
+| Researchers and star slots | `ResearcherState`, `RosterState` | Offer, assignment, negotiate, dismiss | organisation update; quarter departure | Portrait strip, dossier, talent market | Exclusivity, poaching, over-slot state |
 | General staff and management | `OrganisationState` | Cohort hire/fire, reform projects | organisation update | Headcount, capacity, burnout | Capacity penalties and project slots |
 | Facilities and campus | facility instances, construction projects | Build, upgrade, repair | project completion | Facility portfolio and `CampusView` | Prerequisites, sourced modifiers, visual-state mapping |
 | Aura and public signal | finance/public slices, sourced modifiers | Fundraise, recruit, lobby, respond | cycle/quarter updates | Top-bar Aura and signal explanation | Spend/recovery, Lifetime Aura, scandal penalties |

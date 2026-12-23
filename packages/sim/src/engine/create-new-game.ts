@@ -651,10 +651,6 @@ export function createNewGame(
           burnout: rating(10),
           ambition: rating(60),
           departurePressure: rating(0),
-          compact: {
-            includedInOffer: false,
-            status: "not-applicable" as const,
-          },
           promises: [],
           memories: [],
           departureChecks: [],

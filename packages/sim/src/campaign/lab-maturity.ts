@@ -267,7 +267,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "The lab is becoming an institution, which is founder language for hiring someone who knows what they are doing.",
     mechanic:
-      "Researchers accelerate the workstreams they lead and bring unique abilities to the lab. Recruiting costs cash and Aura, salaries continue afterward, and some researchers expect recurring promises to be kept.",
+      "Researchers accelerate the workstreams they lead and bring unique abilities to the lab. Recruiting costs cash and Aura, and salaries continue afterward. Once someone has settled in, expect them to turn up at your door with an idea.",
     unlocked: ["Researcher recruitment", "Workstream leadership"],
     directive: "Recruit one researcher and assign them to lead a workstream.",
     features: [
@@ -1044,7 +1044,6 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
       return "facilities";
     case "assign-researcher":
     case "recruit-researcher":
-    case "start-researcher-commitment":
     case "submit-retention-offer":
     case "resolve-researcher-ultimatum":
     case "dismiss-researcher":

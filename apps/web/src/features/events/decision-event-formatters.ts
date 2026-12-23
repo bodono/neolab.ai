@@ -72,7 +72,11 @@ export function formatEventEvidenceValue(
   return Math.round(value).toLocaleString("en-GB");
 }
 
-export function describeEventEffect(effect: EventEffect): string {
+/** `researcherName` is needed only for a personal event's own effects. */
+export function describeEventEffect(
+  effect: EventEffect,
+  researcherName?: string,
+): string {
   switch (effect.kind) {
     case "add-resource": {
       // Cash is authored in $m; render it with the game's money notation
@@ -91,6 +95,10 @@ export function describeEventEffect(effect: EventEffect): string {
       }`;
     case "add-coalition-rating":
       return `${signedAmount(effect.amount)} coalition ${humaniseIdentifier(effect.rating)}`;
+    case "add-researcher-rating":
+      return `${signedAmount(effect.amount)} ${effect.rating} for a year (${
+        researcherName ?? "this researcher"
+      })`;
     case "set-flag":
       return humaniseIdentifier(effect.flag);
     case "add-modifier": {

@@ -346,7 +346,6 @@ describe("fixed-term recruitment", () => {
         signingCash: quote.signingCash,
         auraCost: quote.auraCost,
       },
-      compact: { includedInOffer: true, status: "tracking" },
     });
     expect(accepted.state.researchers[researcherId]?.assignment).toBeUndefined();
     const lab = accepted.state.labs[state.run.playerLabId];

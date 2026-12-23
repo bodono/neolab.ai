@@ -17,10 +17,6 @@ import type { LabId } from "../model/ids.ts";
 import type { GamePhase, GameState } from "../model/state.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
-import {
-  recordResearcherCompactActions,
-  recordResearcherPublicationCompactEvent,
-} from "../researchers/compacts.ts";
 import { rivalPaperLevel } from "../rivals/research.ts";
 import { recordRivalPublicSignal } from "../rivals/signals.ts";
 
@@ -1015,7 +1011,6 @@ export function choosePublicationPolicy(
   });
   if (publicRelease) grantPublishedPaperBenefits(tx, paper);
   if (discovery.discovererLabId === tx.read().run.playerLabId) {
-    const openRelease = policy === "publish-openly" || policy === "release-everything";
     const auraAward = calculatePaperPublicationAura(
       tx.read(),
       content,
@@ -1064,18 +1059,6 @@ export function choosePublicationPolicy(
           explanationKey: `score.paper.publication.${policy}`,
         });
       }
-    }
-    recordResearcherPublicationCompactEvent(
-      tx,
-      content,
-      tx.read().run.playerLabId,
-      paper.tags,
-      policy,
-    );
-    if (openRelease) {
-      recordResearcherCompactActions(tx, content, tx.read().run.playerLabId, [
-        "open-paper",
-      ]);
     }
   }
   tx.emit({ kind: "paper-publication-policy-chosen", paperId, policy });

@@ -43,11 +43,6 @@ function employ(draft: DeepMutable<GameState>, researcherId: ResearcherId): void
   researcher.employedAt = draft.run.tick;
   researcher.status = "employed";
   researcher.housing = "housed";
-  researcher.compact = {
-    includedInOffer: true,
-    windowStartedAt: draft.run.tick,
-    status: "tracking",
-  };
   lab.roster.researcherIds.push(researcherId);
 }
 

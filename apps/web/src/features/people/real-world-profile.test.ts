@@ -69,7 +69,7 @@ describe("real-world researcher profile", () => {
     expect(markup).toContain("example.edu");
     expect(markup).toContain("https://example.org/research-paper");
     expect(markup).toContain("This sourced professional profile is factual.");
-    expect(markup).toContain("dialogue, promises, and outcomes are fictional.");
+    expect(markup).toContain("dialogue, events, and outcomes are fictional.");
   });
 
   it("can keep the factual marker without repeating a dossier attribution", () => {

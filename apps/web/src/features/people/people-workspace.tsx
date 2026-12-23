@@ -5,7 +5,6 @@ import type {
   PeopleAbilityView,
   PeopleAssignmentOptionView,
   PeopleBenefitRowView,
-  PeopleCompactDestination,
   PeopleResearchSkillView,
   RosterResearcherView,
   TalentCandidateView,
@@ -16,7 +15,6 @@ import {
   dismissResearcherCommand,
   recruitResearcherCommand,
   researcherAssignmentCommand,
-  researcherCommitmentCommand,
   researcherUltimatumCommand,
   retentionOfferCommand,
 } from "../../app/command-builders.ts";
@@ -27,142 +25,6 @@ import { RealWorldProfile } from "./real-world-profile.tsx";
 
 function money(value: number): string {
   return formatValuation(value);
-}
-
-function compactCadenceLabel(
-  cadence: RosterResearcherView["compact"]["cadence"],
-): string {
-  if (cadence === "one-time") return "ONE-TIME PROMISE";
-  if (cadence === "event-driven") return "PER-EVENT PROMISE";
-  return "RECURRING PROMISE";
-}
-
-function compactScheduleLabel(researcher: RosterResearcherView): string {
-  if (researcher.compactReview.reviewInWeeks !== undefined) {
-    const weeks = `${String(researcher.compactReview.reviewInWeeks)} ${
-      researcher.compactReview.reviewInWeeks === 1 ? "week" : "weeks"
-    }`;
-    if (researcher.compactStatus === "warning") return `Renew within ${weeks}`;
-    return `${weeks} until review`;
-  }
-  if (researcher.compactStatus === "breached") {
-    return "Complete the promise to repair the relationship";
-  }
-  if (researcher.compact.cadence === "one-time") {
-    return researcher.compactReview.condition?.satisfied === true
-      ? "Completed once"
-      : "Activates with the relevant appointment or capability";
-  }
-  if (researcher.compact.cadence === "event-driven") {
-    return "Checked on every relevant event";
-  }
-  return "Checked every week";
-}
-
-function compactStatusLabel(researcher: RosterResearcherView): string {
-  if (!researcher.compactReview.includedInOffer) return "No promise";
-  return researcher.compactReview.condition?.satisfied === true ? "Met" : "Not met";
-}
-
-function PromiseCondition({
-  researcher,
-  onNavigate,
-  view,
-  runtime,
-  onMessage,
-  detailed = false,
-}: {
-  readonly researcher: RosterResearcherView;
-  readonly onNavigate: (destination: PeopleCompactDestination) => void;
-  readonly view?: GameView;
-  readonly runtime?: BrowserGameRuntime;
-  readonly onMessage?: (message: string) => void;
-  readonly detailed?: boolean;
-}): ReactElement | null {
-  const condition = researcher.compactReview.condition;
-  if (condition === undefined) return null;
-  const promiseWork = researcher.compactReview.promiseWork;
-  const usesPromiseWork =
-    promiseWork !== undefined && promiseWork.status !== "not-applicable";
-  const showPromiseWork =
-    usesPromiseWork && (!condition.satisfied || researcher.compactStatus === "warning");
-  const command =
-    view === undefined || !usesPromiseWork
-      ? undefined
-      : researcherCommitmentCommand(view, researcher.researcherId);
-  const validation =
-    command === undefined || runtime === undefined
-      ? undefined
-      : runtime.validate(command);
-
-  return (
-    <article
-      className={`compact-promise-condition ${
-        condition.satisfied ? "satisfied" : "outstanding"
-      } ${usesPromiseWork ? promiseWork.status : "live-condition"}`}
-    >
-      <header>
-        <div>
-          <span>{compactCadenceLabel(researcher.compact.cadence)}</span>
-          <strong>{researcher.compact.label}</strong>
-        </div>
-        <div className={`compact-state-badge ${researcher.compactStatus}`}>
-          <strong>{compactStatusLabel(researcher)}</strong>
-          <span>{compactScheduleLabel(researcher)}</span>
-        </div>
-      </header>
-      <div>
-        <strong>{researcher.compact.requirement}</strong>
-        <p>{condition.progress}</p>
-        {detailed && condition.explanation !== condition.progress ? (
-          <small>{condition.explanation}</small>
-        ) : null}
-        {showPromiseWork ? (
-          <small>
-            {promiseWork.expectedDurationWeeks} weeks ·{" "}
-            {money(promiseWork.cashCostMillions)} at current salary · 1 major-project slot
-          </small>
-        ) : null}
-        {showPromiseWork &&
-        promiseWork.status === "available" &&
-        promiseWork.blockers.length > 0 ? (
-          <small className="compact-promise-condition-blockers">
-            {promiseWork.blockers.join(" · ")}
-          </small>
-        ) : null}
-        <small className="compact-promise-reward">
-          Reward: {researcher.compactReview.fulfilmentReward}
-        </small>
-      </div>
-      {showPromiseWork &&
-      promiseWork.status === "available" &&
-      command !== undefined &&
-      validation !== undefined ? (
-        <button
-          className="primary"
-          type="button"
-          disabled={!validation.ok}
-          onClick={() => {
-            if (!validation.ok || runtime === undefined) return;
-            runtime.dispatch(command);
-            onMessage?.(validation.preview.summary);
-          }}
-        >
-          Fulfil promise
-        </button>
-      ) : condition.destination !== undefined &&
-        condition.actionLabel !== undefined &&
-        (!condition.satisfied || researcher.compactStatus === "warning") ? (
-        <button
-          className="text-button"
-          type="button"
-          onClick={() => onNavigate(condition.destination!)}
-        >
-          {condition.actionLabel} →
-        </button>
-      ) : null}
-    </article>
-  );
 }
 
 function specialistAreas(role: string): readonly string[] {
@@ -502,14 +364,10 @@ function AbilityCard({
 
 function RosterImpact({
   view,
-  runtime,
   onInspect,
-  onNavigate,
 }: {
   readonly view: GameView;
-  readonly runtime: BrowserGameRuntime;
   readonly onInspect: (researcherId: string) => void;
-  readonly onNavigate: (destination: PeopleCompactDestination) => void;
 }): ReactElement {
   const roster = view.people.roster.map((researcher) => {
     const assignmentOption =
@@ -541,7 +399,7 @@ function RosterImpact({
     <section className="roster-impact" aria-labelledby="roster-impact-title">
       <header>
         <div>
-          <p className="eyebrow">CURRENT ROSTER // ASSIGNMENTS, BENEFITS & PROMISES</p>
+          <p className="eyebrow">CURRENT ROSTER // ASSIGNMENTS & BENEFITS</p>
           <h3 id="roster-impact-title">Your star researchers</h3>
         </div>
         <div className="roster-impact-count">
@@ -555,7 +413,7 @@ function RosterImpact({
         </div>
         <MechanicHelp label="Researcher assignments and effects">
           Assign researchers to lead programmes. Skill sets the lead bonus; signature
-          effects and promises follow the conditions in each dossier.
+          effects follow the conditions in each dossier.
         </MechanicHelp>
       </header>
       <div className="roster-impact-grid">
@@ -564,7 +422,7 @@ function RosterImpact({
           const unassigned = researcher.assignment === undefined;
           return (
             <article
-              className={`roster-impact-card unified-researcher-card ${unassigned ? "unassigned" : ""} compact-${researcher.compactStatus}`}
+              className={`roster-impact-card unified-researcher-card ${unassigned ? "unassigned" : ""}`}
               key={researcher.researcherId}
             >
               <header>
@@ -625,38 +483,18 @@ function RosterImpact({
                   </strong>
                   <small>Facility-backed roster slot</small>
                 </article>
-                <article className={`promise-status compact-${researcher.compactStatus}`}>
-                  <span>{compactCadenceLabel(researcher.compact.cadence)}</span>
-                  <strong>{compactStatusLabel(researcher)}</strong>
-                  <small>{researcher.compact.label}</small>
-                </article>
               </div>
 
-              <details
-                className={`roster-impact-details compact-${researcher.compactStatus}`}
-              >
+              <details className="roster-impact-details">
                 <summary>
-                  <span>Benefits & promise details</span>
+                  <span>Benefit details</span>
                   <small>
-                    {effects.length} {effects.length === 1 ? "effect" : "effects"} ·{" "}
-                    {compactScheduleLabel(researcher)}
+                    {effects.length} {effects.length === 1 ? "effect" : "effects"}
                   </small>
                 </summary>
                 <div className="unified-researcher-columns">
                   <section className="researcher-active-benefits">
                     <BenefitBreakdown benefits={effects} title="Active lab benefits" />
-                  </section>
-
-                  <section className="researcher-promise-summary">
-                    <PromiseCondition
-                      researcher={researcher}
-                      onNavigate={onNavigate}
-                      view={view}
-                      runtime={runtime}
-                    />
-                    <p className="compact-consequence">
-                      {researcher.compactReview.consequence}
-                    </p>
                   </section>
                 </div>
               </details>
@@ -839,17 +677,15 @@ function RosterCapacity({
 
 export function PeopleWorkspace({
   view,
-  runtime,
   onInspect,
   onRecruit,
-  onNavigate,
+  onOpenFacilities,
   notice,
 }: {
   readonly view: GameView;
-  readonly runtime: BrowserGameRuntime;
   readonly onInspect: (researcherId: string) => void;
   readonly onRecruit: (researcherId: string) => void;
-  readonly onNavigate: (destination: PeopleCompactDestination) => void;
+  readonly onOpenFacilities: () => void;
   readonly notice: string | undefined;
 }): ReactElement {
   return (
@@ -869,16 +705,11 @@ export function PeopleWorkspace({
           {notice}
         </p>
       )}
-      <RosterCapacity view={view} onOpenFacilities={() => onNavigate("lab")} />
+      <RosterCapacity view={view} onOpenFacilities={onOpenFacilities} />
       {view.people.roster.length === 0 ? (
         <p className="empty-people-copy">No star researchers recruited.</p>
       ) : (
-        <RosterImpact
-          view={view}
-          runtime={runtime}
-          onInspect={onInspect}
-          onNavigate={onNavigate}
-        />
+        <RosterImpact view={view} onInspect={onInspect} />
       )}
       <header className="talent-market-heading">
         <div>
@@ -956,14 +787,12 @@ export function ResearcherDossierDialog({
   runtime,
   onClose,
   onDismissed,
-  onNavigate,
 }: {
   readonly researcher: RosterResearcherView;
   readonly view: GameView;
   readonly runtime: BrowserGameRuntime;
   readonly onClose: () => void;
   readonly onDismissed: (name: string) => void;
-  readonly onNavigate: (destination: PeopleCompactDestination) => void;
 }): ReactElement {
   const [assignmentId, setAssignmentId] = useState(
     researcher.assignment?.optionId ?? view.people.assignmentOptions[0]?.optionId ?? "",
@@ -1294,18 +1123,14 @@ export function ResearcherDossierDialog({
             <div>
               <p className="eyebrow">DECISION REQUIRED · RESIGNATION ULTIMATUM</p>
               <h3>
-                {researcher.ultimatum.reason === "compact-breach"
-                  ? `${researcher.compact.label} was breached`
-                  : researcher.ultimatum.reason === "promise-breach"
-                    ? "A direct promise was broken"
-                    : researcher.ultimatum.reason === "provocation"
-                      ? "Working conditions became untenable"
-                      : "The quarterly relationship review failed"}
+                {researcher.ultimatum.reason === "promise-breach"
+                  ? "The agreed role was not protected"
+                  : researcher.ultimatum.reason === "provocation"
+                    ? "Working conditions became untenable"
+                    : "The quarterly relationship review failed"}
               </h3>
               <p>
-                {researcher.ultimatum.reason === "compact-breach"
-                  ? researcher.compact.requirement
-                  : `${researcher.displayName} will leave unless the situation is resolved.`}{" "}
+                {researcher.displayName} will leave unless the situation is resolved.
                 Respond within {researcher.ultimatum.expiresInWeeks} week
                 {researcher.ultimatum.expiresInWeeks === 1 ? "" : "s"}.
               </p>
@@ -1383,25 +1208,6 @@ export function ResearcherDossierDialog({
             title="What they are adding"
             compact
           />
-          <section className="compact-panel dossier-compact-panel">
-            <PromiseCondition
-              researcher={researcher}
-              onNavigate={onNavigate}
-              view={view}
-              runtime={runtime}
-              onMessage={setMessage}
-              detailed
-            />
-            <details className="compact-consequence-disclosure">
-              <summary>What happens if this promise is breached?</summary>
-              <p>
-                {researcher.compactReview.consequence.replace(
-                  /^If this promise is breached, /,
-                  "",
-                )}
-              </p>
-            </details>
-          </section>
         </div>
         <section className="contract-panel">
           <div>
@@ -1559,30 +1365,6 @@ export function RecruitResearcherDialog({
             title="What they would add"
             compact
           />
-          <section
-            className="compact-panel dossier-compact-panel"
-            aria-label="Promise included in the offer"
-          >
-            <article className="compact-promise-condition offer-preview">
-              <header>
-                <div>
-                  <span>{compactCadenceLabel(candidate.compact.cadence)}</span>
-                  <strong>{candidate.compact.label}</strong>
-                </div>
-                <div className="compact-state-badge tracking">
-                  <strong>Included</strong>
-                  <span>Starts when hired</span>
-                </div>
-              </header>
-              <div>
-                <strong>{candidate.compact.requirement}</strong>
-                <p>
-                  This promise is part of the listed package. Its progress, deadline, and
-                  fulfilment control appear here after recruitment.
-                </p>
-              </div>
-            </article>
-          </section>
         </div>
         <form className="recruitment-form" onSubmit={submit}>
           <section className="recruitment-listed-terms wide" aria-label="Listed terms">

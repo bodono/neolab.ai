@@ -14,10 +14,13 @@ const RESEARCH_DOMAIN_LABELS: Readonly<Record<string, string>> = {
 
 const MODIFIER_TARGET_LABELS: Readonly<Record<string, string>> = {
   "lab.organisation.boardPatienceTarget": "Legacy organisation term",
+  "action.tag.coalition.auraCost": "Aura cost of coalition work",
+  "lab.compute.acquisitionCost": "Cost of new compute",
   "lab.compute.ownedDeliveryDuration": "Owned GPU delivery time",
   "lab.compute.ownedPowerCost": "Owned-GPU operating cost",
   "lab.compute.ownedPurchasePrice": "Owned GPU purchase price",
   "lab.compute.workloadThroughput": "Effective GPU throughput",
+  "lab.costs.fixed": "Fixed costs",
   "lab.evidence.displayedQuality": "Evaluation evidence quality",
   "lab.evaluation.cashCost": "Evaluation cash cost",
   "lab.market.acquisitionRate": "Customer market reach",
@@ -28,6 +31,7 @@ const MODIFIER_TARGET_LABELS: Readonly<Record<string, string>> = {
   "lab.politics.governmentTrustFloor": "Government trust floor",
   "lab.safety.securityPostureBonus": "Security posture",
   "lab.safety.practicalControlBonus": "Practical control",
+  "lab.fundraising.offerCash": "Investor offers",
   "lab.incident.hazard": "Incident risk",
   "lab.product.durationWeeks": "Future model launch time",
   // Says the cadence out loud. This is the only recurring Aura target, and
@@ -44,7 +48,9 @@ const MODIFIER_TARGET_LABELS: Readonly<Record<string, string>> = {
   "lab.research.safety.output": "Safety research output",
   "lab.research.security.output": "Security and containment research output",
   "lab.revenue.all": "All revenue",
+  "lab.training.frontier.cashCost": "Frontier training cost",
   "lab.training.technicalFailureHazard": "Training technical-failure risk",
+  "researcher.burnoutTarget": "Researcher burnout",
   "researcher.departurePressure": "Researcher departure pressure",
   "researcher.loyalty": "Researcher loyalty",
   "researcher.moraleTarget": "Researcher morale",

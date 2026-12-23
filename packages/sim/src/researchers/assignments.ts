@@ -1,8 +1,4 @@
-import type {
-  CompiledContent,
-  ResearcherAssignmentKind,
-  ResearcherCompactCheckDefinition,
-} from "@neolab/content-schema";
+import type { CompiledContent, ResearcherAssignmentKind } from "@neolab/content-schema";
 
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { LabId, ProjectId, ResearcherId } from "../model/ids.ts";
@@ -15,7 +11,6 @@ import {
   researcherSkillForAssignment,
   syncResearcherAbilityModifiers,
 } from "./researchers.ts";
-import { evaluateResearcherCompacts } from "./compacts.ts";
 
 export interface ResearcherAssignmentInput {
   readonly kind: ResearcherAssignmentKind;
@@ -46,15 +41,6 @@ function assignmentMatches(
     current.targetId === proposed.targetId &&
     current.role === proposed.role
   );
-}
-
-function minimumAssignmentChecks(
-  check: ResearcherCompactCheckDefinition,
-): readonly Extract<
-  ResearcherCompactCheckDefinition,
-  { readonly type: "minimum-assignment-duration" }
->[] {
-  return "type" in check && check.type === "minimum-assignment-duration" ? [check] : [];
 }
 
 function targetBlocker(
@@ -141,22 +127,6 @@ export function quoteResearcherAssignment(
   }
   const invalidTarget = targetBlocker(state, labId, assignment);
   if (invalidTarget !== undefined) blockers.push(invalidTarget);
-  if (researcher.compact.includedInOffer) {
-    for (const check of minimumAssignmentChecks(definition.compact.check)) {
-      if (
-        researcher.assignment?.targetId === check.domain &&
-        assignment.targetId !== check.domain
-      ) {
-        const elapsed = state.run.tick - researcher.assignment.assignedAt;
-        if (elapsed < check.weeks) {
-          const remaining = check.weeks - elapsed;
-          blockers.push(
-            `Protected appointment: ${String(remaining)} ${remaining === 1 ? "week" : "weeks"} remain before a voluntary transfer`,
-          );
-        }
-      }
-    }
-  }
   const peers = Object.values(state.researchers).filter(
     (candidate) =>
       candidate.id !== researcherId &&
@@ -204,11 +174,6 @@ export function assignResearcher(
   );
   if (quote.blockers.length > 0) throw new Error(quote.blockers.join("; "));
   const previous = tx.read().researchers[researcherId]?.assignment;
-  const definitionId = tx.read().researchers[researcherId]?.definitionId;
-  const definition =
-    definitionId === undefined
-      ? undefined
-      : content.researchers.definitions[definitionId];
   tx.update((draft) => {
     const researcher = draft.researchers[researcherId];
     if (researcher === undefined) throw new Error(`Unknown researcher ${researcherId}`);
@@ -218,22 +183,8 @@ export function assignResearcher(
       ...structuredClone(assignment),
       assignedAt: keepsAppointment ? previous.assignedAt : draft.run.tick,
     };
-    if (definition !== undefined && previous !== undefined) {
-      const lab = draft.labs[labId];
-      for (const check of minimumAssignmentChecks(definition.compact.check)) {
-        if (
-          previous.targetId === check.domain &&
-          assignment.targetId !== check.domain &&
-          draft.run.tick - previous.assignedAt >= check.weeks &&
-          lab !== undefined
-        ) {
-          lab.flags[`assignment-duration:${check.domain}:at`] = draft.run.tick;
-        }
-      }
-    }
   });
   syncResearcherAbilityModifiers(tx, content, researcherId);
-  evaluateResearcherCompacts(tx, content);
   tx.emit({
     kind: "researcher-assigned",
     researcherId,

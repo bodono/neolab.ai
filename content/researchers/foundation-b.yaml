@@ -42,12 +42,6 @@ researchers:
       label: Benchmark Shock
       effects:
         - { target: aura.worldFirstCapabilityPaperGain, operation: multiply, value: 1.10, stackingGroup: aura-gain }
-    compact:
-      id: compact.two-gpus-and-a-benchmark
-      label: Benchmark Before Bragging
-      requirement: While he leads Multimodality, complete one GPU-scale vision benchmark run every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: vision-benchmark-run, weeks: 52 }
-      breachEvent: people.compact.two-gpus-and-a-benchmark
     paperHooks:
       ids: [paper.alexnet, paper.dropout, paper.imagenet-database]
     eventReactions:
@@ -109,14 +103,6 @@ researchers:
       label: Textbook Clarity
       effects:
         - { target: lab.research.program.base:domain.reinforcement-agency.weeklyVarianceWidth, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.general-formalism
-      label: General Formalism
-      requirement: Complete one open research-charter review every 52 weeks.
-      check: { type: tagged-action-within, tags: [open-research-charter], weeks: 52 }
-      fulfilmentEffects:
-        - { target: researcher.moraleTarget, operation: add, value: 3 }
-      breachEvent: people.compact.general-formalism
     paperHooks:
       ids: [paper.deep-q-network, paper.deep-rl-from-human-preferences]
     eventReactions:
@@ -177,12 +163,6 @@ researchers:
       label: The Idea Had a Second Act
       effects:
         - { target: researcher.moraleTarget, operation: add, value: 4 }
-    compact:
-      id: compact.a-real-memory-cell
-      label: A Real Memory Cell
-      requirement: While he leads Architectures, complete one long-range sequence-memory stress test every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: sequence-memory-stress-test, weeks: 52 }
-      breachEvent: people.compact.a-real-memory-cell
     paperHooks:
       ids: [paper.long-short-term-memory, paper.sequence-to-sequence]
     eventReactions:
@@ -246,12 +226,6 @@ researchers:
       label: Legendary Advisor
       effects:
         - { target: researcher.loyalty, operation: add, value: 5 }
-    compact:
-      id: compact.answer-to-biology
-      label: Answer to Biology
-      requirement: While he leads Multimodality, complete one perceptual-grounding review every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: perceptual-grounding-note, weeks: 52 }
-      breachEvent: people.compact.answer-to-biology
     paperHooks:
       ids: [paper.imagenet-database, paper.vision-transformer]
     eventReactions:

@@ -6,6 +6,7 @@ import { formatValuation } from "../finance/valuation.ts";
 import { resolveCheck } from "../engine/checks.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
+import { invalidateResearcherEvents } from "../events/researcher-event-lifecycle.ts";
 import { invalidateResearcherUltimatumEvents } from "../events/researcher-ultimatum-lifecycle.ts";
 import { frontierLeadShare } from "../engine/world-progression.ts";
 import type { LabId, ResearcherId } from "../model/ids.ts";
@@ -13,8 +14,6 @@ import type {
   GameState,
   LabState,
   ResearcherDepartureCheckState,
-  ResearcherMemoryEffectState,
-  ResearcherPromiseConditionState,
   ResearcherState,
 } from "../model/state.ts";
 import { cashMillions, fraction, rating, tick, type Tick } from "../model/units.ts";
@@ -104,25 +103,14 @@ export interface DeparturePressureBreakdown {
   readonly lowLoyalty: number;
   readonly burnout: number;
   readonly unhoused: number;
-  readonly compact: number;
   readonly brokenPromises: number;
   readonly rivalContact: number;
   readonly frontierPull: number;
   readonly target: number;
 }
 
-export interface RetentionPromiseInput {
-  readonly label: string;
-  readonly dueInWeeks: number;
-  readonly condition: ResearcherPromiseConditionState;
-  readonly severity: "minor" | "major" | "flagrant";
-  readonly keptMemory: ResearcherMemoryEffectState;
-  readonly brokenMemory: ResearcherMemoryEffectState;
-}
-
 export interface RetentionOfferInput {
   readonly package: "reassurance" | "serious";
-  readonly promise?: RetentionPromiseInput;
 }
 
 export interface RetentionOfferPreview {
@@ -365,6 +353,25 @@ function recentMemoryCount(
   ).length;
 }
 
+/**
+ * A personal event is felt for a year, then fades. The amounts sit in the
+ * target the rating drifts towards, so the change holds instead of washing out
+ * within weeks.
+ */
+function personalEventEffect(
+  state: Readonly<GameState>,
+  researcher: ResearcherState,
+  rating: "morale" | "loyalty",
+): number {
+  return researcher.memories.reduce(
+    (total, memory) =>
+      memory.kind === "personal-event" && state.run.tick - memory.occurredAt < 52
+        ? total + memory.effect[rating]
+        : total,
+    0,
+  );
+}
+
 export function calculateDeparturePressure(
   state: Readonly<GameState>,
   researcherId: ResearcherId,
@@ -374,12 +381,6 @@ export function calculateDeparturePressure(
   const lowLoyalty = Math.max(0, 45 - researcher.loyalty) * 0.9;
   const burnout = Math.max(0, researcher.burnout - 50) * 0.85;
   const unhoused = researcher.housing === "unhoused" ? 18 : 0;
-  const compact =
-    researcher.compact.status === "breached"
-      ? 15
-      : researcher.compact.status === "warning"
-        ? 5
-        : 0;
   const brokenPromises = recentMemoryCount(state, researcher, "promise-broken") * 12;
   const rivalContact =
     researcher.poaching !== undefined && researcher.poaching.stage !== "resolved"
@@ -394,7 +395,6 @@ export function calculateDeparturePressure(
     lowLoyalty +
     burnout +
     unhoused +
-    compact +
     brokenPromises +
     rivalContact +
     frontierPull;
@@ -408,7 +408,6 @@ export function calculateDeparturePressure(
     lowLoyalty,
     burnout,
     unhoused,
-    compact,
     brokenPromises,
     rivalContact,
     frontierPull,
@@ -432,12 +431,6 @@ export function calculateResearcherStateTargets(
     (definition.skills["alignmentControl"] ?? 0) +
     (definition.skills["interpretabilityEvals"] ?? 0) +
     (definition.skills["securityContainment"] ?? 0);
-  const compactPenalty =
-    researcher.compact.status === "breached"
-      ? 22
-      : researcher.compact.status === "warning"
-        ? 8
-        : 0;
   // Base raised 42 -> 44. The research-freedom term that used to sit in this
   // sum contributed (freedom - 50) * 0.18 for open-science researchers, about
   // +1.8 at the starting value of 60. Folding a comparable amount into the base
@@ -449,8 +442,8 @@ export function calculateResearcherStateTargets(
     (safetyAffinity / 15) * (lab.safety.safetyCulture / 100) * 10 +
     Math.min(8, calculateAuraSignal(state, content, lab.id).final / 20) -
     (researcher.housing === "unhoused" ? 20 : 0) -
-    researcher.burnout * 0.2 -
-    compactPenalty;
+    researcher.burnout * 0.2 +
+    personalEventEffect(state, researcher, "morale");
   const morale = resolveModifierValue(state, "researcher.moraleTarget", moraleBase, {
     clampMin: 0,
     clampMax: 100,
@@ -465,8 +458,8 @@ export function calculateResearcherStateTargets(
     (researcher.morale - 50) * 0.2 -
     (researcher.poaching !== undefined && researcher.poaching.stage !== "resolved"
       ? 12
-      : 0) -
-    (researcher.compact.status === "breached" ? 10 : 0);
+      : 0) +
+    personalEventEffect(state, researcher, "loyalty");
   const loyalty = resolveModifierValue(state, "researcher.loyalty", loyaltyBase, {
     clampMin: 0,
     clampMax: 100,
@@ -688,18 +681,6 @@ export function departResearcher(
     lab.roster.researcherIds = lab.roster.researcherIds.filter(
       (candidateId) => candidateId !== researcherId,
     );
-    // Promise work for someone who has left frees its project slot.
-    for (const project of Object.values(draft.projects)) {
-      if (
-        project.payload.kind === "researcher-commitment" &&
-        project.payload.researcherId === researcherId &&
-        (project.status === "queued" ||
-          project.status === "active" ||
-          project.status === "paused")
-      ) {
-        project.status = "cancelled";
-      }
-    }
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary: `${researcherName} left the lab (${reason}).`,
@@ -735,6 +716,7 @@ export function departResearcher(
       "The researcher departed before the ultimatum event was resolved",
     );
   }
+  invalidateResearcherEvents(tx, content, researcherId);
   syncResearcherAbilityModifiers(tx, content, researcherId);
   reconcileResearcherHousing(tx, labId);
   tx.emit({
@@ -959,8 +941,7 @@ export function quoteRetentionOffer(
   }
   if (lab.finance.cash < signingCash) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraSpend) blockers.push("Insufficient Aura");
-  const strengthGain =
-    (offer.package === "serious" ? 13 : 3) + (offer.promise === undefined ? 0 : 12);
+  const strengthGain = offer.package === "serious" ? 13 : 3;
   return {
     researcherId,
     signingCash,
@@ -1015,15 +996,12 @@ export function submitRetentionOffer(
       summary: `Retention offer submitted to ${researcherName}.`,
     });
   });
-  if (offer.promise !== undefined) {
-    addResearcherPromise(tx, { researcherId, ...offer.promise });
-  }
   recordResearcherMemory(tx, researcherId, {
     kind: "retention-offer",
     summary: "Retention offer submitted",
     effect: {
       morale: Math.min(8, preview.auraSpend / 2),
-      loyalty: offer.promise === undefined ? 0 : 3,
+      loyalty: 0,
       burnout: 0,
       departurePressure: -5,
     },
@@ -1441,14 +1419,8 @@ export function advanceResearcherCrises(
         memory.flagrant &&
         memory.occurredAt === tx.read().run.tick,
     );
-    const compactBreach = researcher.compact.breachedAt === tx.read().run.tick;
-    if (flagrantBreach || compactBreach) {
-      checkResearcherDeparture(
-        tx,
-        content,
-        researcherId,
-        flagrantBreach ? "promise-breach" : "compact-breach",
-      );
+    if (flagrantBreach) {
+      checkResearcherDeparture(tx, content, researcherId, "promise-breach");
       continue;
     }
     if (

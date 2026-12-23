@@ -35,11 +35,6 @@ describe("reactions over a real trajectory", () => {
     researcher.employedAt = draft.run.tick;
     researcher.status = "employed";
     researcher.housing = "housed";
-    researcher.compact = {
-      includedInOffer: true,
-      windowStartedAt: draft.run.tick,
-      status: "tracking",
-    };
     lab.roster.researcherIds.push(kingman);
     state = draft;
     state = applyCommand(state, content, {

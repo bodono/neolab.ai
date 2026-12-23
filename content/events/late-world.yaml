@@ -15,7 +15,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 7
+    baseWeight: 28
     weightModifiers:
       - predicate:
           { type: compare, metric: player.politics.strategicDependence, op: gte, value: 30 }
@@ -96,7 +96,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 6
+    baseWeight: 24
     weightModifiers:
       - predicate: { type: compare, metric: player.gpus.total, op: gte, value: 20000 }
         multiplier: 2
@@ -212,7 +212,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
         - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
-    baseWeight: 7
+    baseWeight: 70
     weightModifiers:
       - predicate:
           { type: compare, metric: player.politics.governmentAttention, op: gte, value: 40 }

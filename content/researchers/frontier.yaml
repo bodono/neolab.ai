@@ -49,12 +49,6 @@ researchers:
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
       notes: Hidden truth and actual hazard do not change; the justified player-facing estimate becomes more precise.
-    compact:
-      id: compact.frontier-safety-budget
-      label: Frontier Safety Budget
-      requirement: Whenever the lab has a model with Frontier Capability 70 or more, keep at least 25% of R&D compute assigned to safety research.
-      check: { type: conditional-pool-share-at-least, condition: { modelTrainingOrDeployedFcAtLeast: 70 }, pool: rd, target: safety, value: 0.25 }
-      breachEvent: people.compact.frontier-safety-budget
     paperHooks:
       ids: [paper.deep-rl-from-human-preferences, paper.weak-to-strong-generalization]
     eventReactions:
@@ -121,13 +115,6 @@ researchers:
       label: Wet Lab Credibility
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.science-not-demo
-      label: Science Is Not a Demo
-      cadence: one-time
-      requirement: Complete Scientific Laboratory I within 26 weeks of hiring him.
-      check: { type: facility-owned-within, facility: facility.scientific-laboratory-1, weeks: 26 }
-      breachEvent: people.compact.science-not-demo
     paperHooks:
       ids: [paper.alphafold-protein-structure-potentials, paper.alphafold2-protein-structure]
     eventReactions:
@@ -195,13 +182,6 @@ researchers:
       label: Fast Adaptation
       effects:
         - { target: domain.reinforcement-agency.researchOutput, operation: multiply, value: 1.05, stackingGroup: programme-rp }
-    compact:
-      id: compact.reality-privileges
-      label: Reality Privileges
-      cadence: one-time
-      requirement: Complete Robotics Lab I within 26 weeks of hiring her.
-      check: { type: facility-owned-within, facility: facility.robotics-lab-1, weeks: 26 }
-      breachEvent: people.compact.reality-privileges
     paperHooks:
       ids: [paper.model-agnostic-meta-learning]
     eventReactions:

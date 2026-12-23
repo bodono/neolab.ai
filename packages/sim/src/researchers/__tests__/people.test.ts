@@ -9,7 +9,6 @@ import {
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { applyCommand } from "../../commands/apply.ts";
 import { validateCommand } from "../../commands/validate.ts";
-import { applyEffect } from "../../engine/effect-executor.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
@@ -42,9 +41,7 @@ import {
   updateResearcherStates,
 } from "../people.ts";
 import { addResearcherPromise, evaluateResearcherPromises } from "../promises.ts";
-import { quoteResearcherCommitment, startResearcherCommitment } from "../commitments.ts";
 import { rivalPaperLevel } from "../../rivals/research.ts";
-import { syncResearcherAbilityModifiers } from "../researchers.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 const architectures = contentId("base:domain.architectures");
@@ -94,19 +91,6 @@ function employ(state: DeepMutable<GameState>, researcherId: ResearcherId): void
   lab.roster.researcherIds.push(researcherId);
   state.talentMarket.visibleResearcherIds =
     state.talentMarket.visibleResearcherIds.filter((id) => id !== researcherId);
-}
-
-/** Employ with the researcher's promise included in the hiring terms. */
-function employWithPromise(
-  state: DeepMutable<GameState>,
-  researcherId: ResearcherId,
-): void {
-  employ(state, researcherId);
-  const researcher = state.researchers[researcherId];
-  if (researcher === undefined) throw new Error("fixture missing");
-  researcher.compact.includedInOffer = true;
-  researcher.compact.status = "tracking";
-  researcher.compact.windowStartedAt = state.run.tick;
 }
 
 function firstCandidate(state: GameState): ResearcherId {
@@ -263,7 +247,7 @@ describe("organisation and researcher drift", () => {
   });
 });
 
-describe("first-class promises", () => {
+describe("protected working arrangements", () => {
   it("tracks maintained progress, resolves once, and applies kept memory", () => {
     const draft = mutable(newState());
     const researcherId = firstCandidate(draft);
@@ -310,30 +294,25 @@ describe("first-class promises", () => {
     expect(repeated.researchers[researcherId]?.memories).toHaveLength(1);
   });
 
-  it("supports declarative promise effects and records a flagrant breach", () => {
+  it("records a flagrant breach when the agreed role is taken away", () => {
     const draft = mutable(newState());
     const researcherId = firstCandidate(draft);
     employ(draft, researcherId);
     const addTx = createTransaction(draft);
-    applyEffect(
-      addTx,
-      {
-        kind: "add-researcher-promise",
-        researcherId,
-        label: "The committee will receive a real veto",
-        dueInWeeks: 2,
-        condition: {
-          kind: "lab-flag-equals",
-          flag: "committee:real-veto",
-          value: true,
-        },
-        severity: "flagrant",
-        keptMemory: { morale: 5, loyalty: 8, burnout: 0, departurePressure: -5 },
-        brokenMemory: { morale: -20, loyalty: -20, burnout: 5, departurePressure: 25 },
+    addResearcherPromise(addTx, {
+      researcherId,
+      label: "Two protected weeks on another programme",
+      dueInWeeks: 2,
+      condition: {
+        kind: "assignment-maintained",
+        assignmentKind: "safety-program",
+        requiredWeeks: 2,
       },
-      { kind: "event", id: "test:promise" },
-    );
-    const pending = addTx.commit({ description: "event promise" }).state;
+      severity: "flagrant",
+      keptMemory: { morale: 5, loyalty: 8, burnout: 0, departurePressure: -5 },
+      brokenMemory: { morale: -20, loyalty: -20, burnout: 5, departurePressure: 25 },
+    });
+    const pending = addTx.commit({ description: "make promise" }).state;
     const due = mutable(pending);
     setTick(due, 2);
     const evaluateTx = createTransaction(due);
@@ -351,56 +330,6 @@ describe("first-class promises", () => {
 });
 
 describe("departure checks and ultimatums", () => {
-  it("stops a promise's attached effects once it is broken", () => {
-    const draft = mutable(newState());
-    const researcherId = "base:researcher.jurgen-smithhuber" as ResearcherId;
-    employWithPromise(draft, researcherId);
-    const compactModifiers = (state: GameState) =>
-      Object.values(state.modifiers).filter(
-        (modifier) =>
-          (modifier.source.id ?? "").startsWith(`${researcherId}/`) &&
-          modifier.target === "aura.worldFirstCapabilityPaperGain",
-      ).length;
-    const kept = createTransaction(draft);
-    syncResearcherAbilityModifiers(kept, content, researcherId);
-    expect(compactModifiers(kept.commit({ description: "kept promise" }).state)).toBe(1);
-
-    const researcher = draft.researchers[researcherId];
-    if (researcher === undefined) throw new Error("researcher missing");
-    researcher.compact.status = "breached";
-    researcher.compact.breachedAt = draft.run.tick;
-    const broken = createTransaction(draft);
-    syncResearcherAbilityModifiers(broken, content, researcherId);
-    expect(compactModifiers(broken.commit({ description: "broken promise" }).state)).toBe(
-      0,
-    );
-  });
-
-  it("frees a departed researcher's promise-work slot", () => {
-    const draft = mutable(funded(newState()));
-    const labId = draft.run.playerLabId;
-    const researcherId = content.researchers.orderedIds
-      .map((id) => id as unknown as ResearcherId)
-      .find((id) => {
-        const candidate = mutable(draft);
-        employWithPromise(candidate, id);
-        return (
-          quoteResearcherCommitment(candidate, content, labId, id).blockers.length === 0
-        );
-      });
-    if (researcherId === undefined) throw new Error("promise-work fixture missing");
-    employWithPromise(draft, researcherId);
-    const startTx = createTransaction(draft);
-    const projectId = startResearcherCommitment(startTx, content, labId, researcherId);
-    const started = startTx.commit({ description: "start promise work" }).state;
-    expect(started.projects[projectId]?.status).not.toBe("cancelled");
-
-    const departTx = createTransaction(started);
-    departResearcher(departTx, content, researcherId, "voluntary");
-    const departed = departTx.commit({ description: "researcher leaves" }).state;
-    expect(departed.projects[projectId]?.status).toBe("cancelled");
-  });
-
   it("never forces an ultimatum on a contented researcher", () => {
     const draft = mutable(newState());
     const researcherId = firstCandidate(draft);
@@ -1217,7 +1146,7 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
     );
   });
 
-  it("accepts a visible retention offer with an optional tracked promise", () => {
+  it("round-trips an accepted retention offer through a save", () => {
     const draft = mutable(funded(newState()));
     const researcherId = firstCandidate(draft);
     employ(draft, researcherId);
@@ -1233,41 +1162,20 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
       },
       labId: approached.run.playerLabId,
       researcherId,
-      offer: {
-        package: "serious" as const,
-        promise: {
-          label: "Four weeks of protected focus",
-          dueInWeeks: 4,
-          condition: {
-            kind: "assignment-maintained" as const,
-            assignmentKind: "capability-program" as const,
-            targetId: architectures,
-            requiredWeeks: 4,
-          },
-          severity: "major" as const,
-          keptMemory: { morale: 4, loyalty: 5, burnout: -2, departurePressure: -5 },
-          brokenMemory: {
-            morale: -10,
-            loyalty: -12,
-            burnout: 4,
-            departurePressure: 15,
-          },
-        },
-      },
+      offer: { package: "serious" as const },
     };
     const validation = validateCommand(approached, content, command);
     expect(validation.ok).toBe(true);
     if (validation.ok) {
       expect(validation.preview.retentionOffer).toMatchObject({
-        strengthGain: 25,
-        resultingPlayerRetentionStrength: 25,
+        strengthGain: 13,
+        resultingPlayerRetentionStrength: 13,
       });
     }
     const retained = applyCommand(approached, content, command).state;
     expect(retained.researchers[researcherId]?.poaching?.playerRetentionStrength).toBe(
-      25,
+      13,
     );
-    expect(retained.researchers[researcherId]?.promises).toHaveLength(1);
     expect(retained.labs[retained.run.playerLabId]?.finance.cash).toBe(498.5);
     expect(retained.labs[retained.run.playerLabId]?.aura.spendable).toBe(99);
     const envelope = createSaveEnvelope(retained, {

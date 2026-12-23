@@ -20,6 +20,7 @@ import {
   loadSaveEnvelope,
   readMetric,
   rating,
+  RESEARCHER_EVENT_MINIMUM_TENURE_WEEKS,
   resolveEventOption,
   seed128,
   stateHash,
@@ -534,6 +535,32 @@ function seedResearcherUltimatum(draft: DeepMutable<GameState>): void {
     draft.talentMarket.visibleResearcherIds.filter((id) => id !== researcher.id);
 }
 
+/** A personal event only opens while its researcher works here and has settled in. */
+function seedEmployedResearcher(
+  draft: DeepMutable<GameState>,
+  definition: EventDefinition,
+): void {
+  const researcher = Object.values(draft.researchers).find(
+    (candidate) => candidate.definitionId === definition.researcherId,
+  );
+  if (researcher === undefined) {
+    throw new Error(`Event coverage fixture has no researcher for ${definition.id}`);
+  }
+  const lab = playerLab(draft);
+  draft.run.tick = tick(RESEARCHER_EVENT_MINIMUM_TENURE_WEEKS);
+  draft.run.calendar = calendarFromTick(draft.run.tick);
+  researcher.employerLabId = draft.run.playerLabId;
+  researcher.employedAt = tick(0);
+  researcher.status = "employed";
+  researcher.housing = "housed";
+  delete researcher.unhousedSince;
+  if (!lab.roster.researcherIds.includes(researcher.id)) {
+    lab.roster.researcherIds.push(researcher.id);
+  }
+  draft.talentMarket.visibleResearcherIds =
+    draft.talentMarket.visibleResearcherIds.filter((id) => id !== researcher.id);
+}
+
 /**
  * A lab holding a formally nominated candidate. The playtest fixture stops at
  * candidate-activation, which the declaration posture handler rejects along
@@ -597,6 +624,11 @@ function findWitness(
   if (definition.id === RESEARCHER_ULTIMATUM_EVENT_ID) {
     const draft = structuredClone(base) as DeepMutable<GameState>;
     seedResearcherUltimatum(draft);
+    base = validateGameState(draft);
+  }
+  if (definition.researcherId !== undefined) {
+    const draft = structuredClone(base) as DeepMutable<GameState>;
+    seedEmployedResearcher(draft, definition);
     base = validateGameState(draft);
   }
   if (costs.cash > 0 && !metricInputs.has("player.cash")) {

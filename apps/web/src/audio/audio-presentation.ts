@@ -640,7 +640,7 @@ function noticeForDomainEvent(
       return {
         title: "Star researcher joined the lab",
         detail:
-          "The listed recruitment terms were paid. Open People to choose a research programme for them to lead and review their bonuses, salary, and promise.",
+          "The listed recruitment terms were paid. Open People to choose a research programme for them to lead and review their bonuses and salary.",
         tone: "positive",
       };
     case "researcher-departs": {

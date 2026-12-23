@@ -46,12 +46,6 @@ researchers:
       label: Standardised Cross-Provider Benchmarking
       effects:
         - { target: lab.evaluation.cashCost, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.measure-more-than-accuracy
-      label: Measure More Than Accuracy
-      requirement: Complete one holistic evaluation covering efficiency, bias, and toxicity every 52 weeks.
-      check: { type: tagged-action-within, tags: [holistic-multi-metric-evaluation], weeks: 52 }
-      breachEvent: people.compact.measure-more-than-accuracy
     paperHooks:
       ids: [paper.discovering-lm-behaviors-model-written-evals, paper.gpt3-few-shot-learners]
     eventReactions:
@@ -116,12 +110,6 @@ researchers:
       label: Multilingual Pretraining Lead
       effects:
         - { target: domain.optimisation-scaling.researchOutput, operation: multiply, value: 1.05, stackingGroup: programme-rp }
-    compact:
-      id: compact.check-the-meaning-not-just-the-fluency
-      label: Check the Meaning, Not Just the Fluency
-      requirement: Complete one semantic-representation evaluation every 52 weeks.
-      check: { type: tagged-action-within, tags: [semantic-representation-evaluation], weeks: 52 }
-      breachEvent: people.compact.check-the-meaning-not-just-the-fluency
     paperHooks:
       ids: [paper.bert, paper.retrieval-augmented-generation]
     eventReactions:
@@ -185,12 +173,6 @@ researchers:
       label: Strategic Negotiation Agent
       effects:
         - { target: domain.reasoning-tools.researchOutput, operation: multiply, value: 1.05, stackingGroup: programme-rp }
-    compact:
-      id: compact.one-flexible-objective-not-many-narrow-ones
-      label: One Flexible Objective, Not Many Narrow Ones
-      requirement: While he leads Architectures, validate one pretraining objective on two different downstream task families every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: cross-task-objective-validation, weeks: 52 }
-      breachEvent: people.compact.one-flexible-objective-not-many-narrow-ones
     paperHooks:
       ids: [paper.bert, paper.text-to-text-transfer-transformer]
     eventReactions:
@@ -255,12 +237,6 @@ researchers:
       label: Honestly Measured Scaling Claim
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5 }
-    compact:
-      id: compact.instrument-the-run-honestly
-      label: Instrument the Run Honestly
-      requirement: Complete one compute-and-cost accounting disclosure every 52 weeks.
-      check: { type: tagged-action-within, tags: [compute-accounting-disclosure], weeks: 52 }
-      breachEvent: people.compact.instrument-the-run-honestly
     paperHooks:
       ids: [paper.gpt3-few-shot-learners, paper.megatron-lm]
     eventReactions:
@@ -325,12 +301,6 @@ researchers:
       label: Public Translation of AI Claims
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 3}
-    compact:
-      id: compact.a-benchmark-score-is-not-understanding
-      label: A Benchmark Score Is Not Understanding
-      requirement: Complete one analogy-transfer evaluation every 52 weeks.
-      check: { type: tagged-action-within, tags: [analogy-transfer-evaluation], weeks: 52 }
-      breachEvent: people.compact.a-benchmark-score-is-not-understanding
     paperHooks:
       ids: [paper.discovering-lm-behaviors-model-written-evals, paper.emergent-abilities-of-llms]
     eventReactions:
@@ -393,12 +363,6 @@ researchers:
       label: Several Paths, One Answer
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.elicit-dont-just-scale
-      label: Elicit, Don't Just Scale
-      requirement: While he leads Reasoning & Tools, complete one reasoning-elicitation validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: reasoning-programme, projectTag: elicitation-technique-validated, weeks: 52 }
-      breachEvent: people.compact.elicit-dont-just-scale
     paperHooks:
       ids: [paper.chain-of-thought-prompting, paper.self-consistency-chain-of-thought]
     eventReactions:
@@ -464,12 +428,6 @@ researchers:
       label: Instruction Tuning Generalisation
       effects:
         - { target: lab.product.durationWeeks, operation: add, value: -1 }
-    compact:
-      id: compact.characterise-the-scaling-curve
-      label: Characterise the Scaling Curve
-      requirement: While he leads Reasoning & Tools, complete one scaling-curve characterisation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: reasoning-programme, projectTag: scaling-curve-characterisation, weeks: 52 }
-      breachEvent: people.compact.characterise-the-scaling-curve
     paperHooks:
       ids: [paper.chain-of-thought-prompting, paper.emergent-abilities-of-llms]
     eventReactions:
@@ -531,12 +489,6 @@ researchers:
       label: Cross-Modality Technique Transfer
       effects:
         - { target: domain.architectures.researchOutput, operation: multiply, value: 1.05, stackingGroup: programme-rp }
-    compact:
-      id: compact.borrow-the-technique-across-modalities
-      label: Borrow the Technique Across Modalities
-      requirement: While he leads Multimodality, complete one cross-modality technique evaluation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: multimodal-programme, projectTag: cross-modality-technique-evaluated, weeks: 52 }
-      breachEvent: people.compact.borrow-the-technique-across-modalities
     paperHooks:
       ids: [paper.dall-e-zero-shot-text-to-image, paper.denoising-diffusion-probabilistic-models]
     eventReactions:
@@ -548,7 +500,7 @@ researchers:
       - The unified multimodal team shipped one architecture that improved language, image, and audio generation together.
       - A generative model Prafull led years ago is still cited as the reason a much newer one trains as smoothly as it does.
       - Prafull's olympiad-honed instinct for well-posed problems caught an ambiguity in a generative benchmark's scoring rule.
-      - The cross-modality technique transfer promise paid off again, this time in the opposite direction from last quarter.
+      - The cross-modality technique transfer paid off again, this time in the opposite direction from last quarter.
       - "A visiting researcher asked which modality Prafull actually specialises in. The honest answer remains: yes."
     portrait:
       assetId: portrait.researcher.prafull-dhariwal
@@ -605,12 +557,6 @@ researchers:
       label: High-Stakes Decision Credibility
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 4}
-    compact:
-      id: compact.build-it-legible-dont-just-explain-it
-      label: Build It Legible, Don't Just Explain It
-      requirement: While she leads Interpretability & Evals, complete one interpretable-by-construction model project every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: interpretability-programme, projectTag: interpretable-by-construction, weeks: 52 }
-      breachEvent: people.compact.build-it-legible-dont-just-explain-it
     paperHooks:
       ids: [paper.random-forests, paper.toy-models-of-superposition]
     eventReactions:
@@ -674,12 +620,6 @@ researchers:
       label: League Self-Play Legacy
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.the-hard-benchmark-first
-      label: The Hard Benchmark First
-      requirement: While he leads Architectures, complete one genuinely adversarial benchmark validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: adversarial-benchmark-validation, weeks: 52 }
-      breachEvent: people.compact.the-hard-benchmark-first
     paperHooks:
       ids: [paper.sequence-to-sequence, paper.alphastar-starcraft-ii]
     eventReactions:
@@ -691,7 +631,7 @@ researchers:
       - The self-play league produced a strategy nobody on the team had seen, and one veteran quietly recognised it from StarCraft.
       - A flagship training run co-led by Oriol shipped on schedule, which the infrastructure team celebrated more than the leaderboard position.
       - The seq2seq lineage got another descendant this quarter; the family tree on the whiteboard needed a second whiteboard.
-      - Oriol declined the curated demo and asked for the adversarial ladder results, exactly as promised.
+      - Oriol declined the curated demo and asked for the adversarial ladder results instead.
       - A citation counter somewhere rolled over another hundred thousand, unremarked upon by its subject.
     portrait:
       assetId: portrait.researcher.oriol-vinyalls
@@ -745,12 +685,6 @@ researchers:
       label: Safety Advances With Capability
       effects:
         - { target: lab.organisation.safetyCultureFloor, operation: add, value: 4 }
-    compact:
-      id: compact.uncertainty-about-the-objective
-      label: Uncertainty About the Objective
-      requirement: While she leads Alignment & Control, complete one explicit objective-uncertainty model every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: alignment-programme, projectTag: objective-uncertainty-modelled, weeks: 52 }
-      breachEvent: people.compact.uncertainty-about-the-objective
     paperHooks:
       ids: [paper.deep-rl-from-human-preferences, paper.rt-1-robotics-transformer]
     eventReactions:
@@ -814,12 +748,6 @@ researchers:
       label: Government-Grade Credibility
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 4 }
-    compact:
-      id: compact.the-judge-must-be-able-to-tell
-      label: The Judge Must Be Able to Tell
-      requirement: While he leads Alignment & Control, complete one human judge-discrimination test every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: alignment-programme, projectTag: judge-discrimination-test, weeks: 52 }
-      breachEvent: people.compact.the-judge-must-be-able-to-tell
     paperHooks:
       ids: [paper.ai-safety-via-debate, paper.deep-rl-from-human-preferences]
     eventReactions:
@@ -884,12 +812,6 @@ researchers:
       label: Unit-Level Dissection
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.prove-it-by-editing-it
-      label: Prove It by Editing It
-      requirement: While he leads Interpretability & Evals, complete one successful causal-intervention validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: interpretability-programme, projectTag: causal-intervention-validated, weeks: 52 }
-      breachEvent: people.compact.prove-it-by-editing-it
     paperHooks:
       ids: [paper.zoom-in-introduction-to-circuits, paper.toy-models-of-superposition]
     eventReactions:
@@ -956,12 +878,6 @@ researchers:
       label: Open Understanding Tooling
       effects:
         - { target: aura.openPaperModelOrDatasetGain, operation: multiply, value: 1.1 }
-    compact:
-      id: compact.score-the-prediction-afterwards
-      label: Score the Prediction Afterwards
-      requirement: While he leads Interpretability & Evals, complete one pre-registered scored forecast review every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: interpretability-programme, projectTag: scored-forecast-review, weeks: 52 }
-      breachEvent: people.compact.score-the-prediction-afterwards
     paperHooks:
       ids: [paper.concrete-problems-in-ai-safety, paper.emergent-abilities-of-llms]
     eventReactions:
