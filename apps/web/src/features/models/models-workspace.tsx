@@ -491,6 +491,7 @@ export function CandidateCustodyPanel({
 }
 
 function ModelWorkspaceCommand({
+  emptyLabel = "NO MODEL YET",
   hasModel,
   onOpenDossier,
   onReleaseAction,
@@ -506,6 +507,7 @@ function ModelWorkspaceCommand({
   trainingStatus,
   trainingTitle,
 }: {
+  readonly emptyLabel?: string;
   readonly hasModel: boolean;
   readonly onOpenDossier?: () => void;
   readonly onReleaseAction?: () => void;
@@ -538,8 +540,8 @@ function ModelWorkspaceCommand({
           <h2 id="model-command-title">Models &amp; deployment</h2>
         </div>
         <div className="model-workflow-heading-actions">
-          <span>{hasModel ? `WORKING ON · ${selectedLabel}` : "NO MODEL YET"}</span>
-          {hasModel && onOpenDossier !== undefined ? (
+          <span>{hasModel ? `WORKING ON · ${selectedLabel}` : emptyLabel}</span>
+          {onOpenDossier !== undefined ? (
             <button className="secondary compact" type="button" onClick={onOpenDossier}>
               Open model dossier →
             </button>
@@ -595,6 +597,7 @@ export function EvaluationWorkspaceCommand({
   modelName,
   modelSummary,
   onRunEvaluations,
+  recordsOnly = false,
   safetyCaseScore,
   warningCount,
 }: {
@@ -602,11 +605,14 @@ export function EvaluationWorkspaceCommand({
   readonly modelName: string;
   readonly modelSummary: string;
   readonly onRunEvaluations: () => void;
+  /** The weights are gone, so past evidence can be read but nothing tested. */
+  readonly recordsOnly?: boolean;
   readonly safetyCaseScore: number;
   readonly warningCount: number;
 }): ReactElement {
-  const evaluationStatus =
-    activeProjectCount === 0
+  const evaluationStatus = recordsOnly
+    ? "RECORDS ONLY"
+    : activeProjectCount === 0
       ? "READY TO COMMISSION"
       : `${String(activeProjectCount)} ACTIVE`;
   const evidenceSummary =
@@ -628,14 +634,16 @@ export function EvaluationWorkspaceCommand({
           <span>
             WORKING ON · {modelName} · {evaluationStatus}
           </span>
-          <button
-            className="primary"
-            type="button"
-            data-tutorial-target="evaluation-run-tab"
-            onClick={onRunEvaluations}
-          >
-            Run evaluations
-          </button>
+          {recordsOnly ? null : (
+            <button
+              className="primary"
+              type="button"
+              data-tutorial-target="evaluation-run-tab"
+              onClick={onRunEvaluations}
+            >
+              Run evaluations
+            </button>
+          )}
         </div>
       </header>
       <p className="model-workflow-context">
@@ -1852,12 +1860,21 @@ function TrainingOutcomeReport({
     .sort(
       (left, right) =>
         (right.training?.outcomeAtTick ?? right.createdAtTick) -
-        (left.training?.outcomeAtTick ?? left.createdAtTick),
+          (left.training?.outcomeAtTick ?? left.createdAtTick) ||
+        // Two runs can finish in one week; report the model that took over.
+        Number(right.training?.completedModelId === view.models.currentModelId) -
+          Number(left.training?.completedModelId === view.models.currentModelId),
     )[0];
   if (latest?.training === undefined) return null;
   const failed = latest.status === "failed";
   const underperformed = !failed && latest.training.promotedToCurrent === false;
   const capabilityDelta = latest.training.measuredFrontierDelta;
+  const completedCard = view.models.cards.find(
+    (model) => model.modelId === latest.training?.completedModelId,
+  );
+  const currentCard = view.models.cards.find((model) => model.isCurrentModel);
+  const sinceDestroyed = completedCard?.weightsDestroyed === true;
+  const sinceReplaced = completedCard !== undefined && !completedCard.isCurrentModel;
   return (
     <section
       className={`console-panel training-outcome ${
@@ -1889,7 +1906,11 @@ function TrainingOutcomeReport({
                     view.models.cards.at(-1)?.displayName ??
                     "Model"}
                 </span>{" "}
-                is ready
+                {sinceDestroyed
+                  ? "has since been destroyed"
+                  : sinceReplaced
+                    ? "finished training"
+                    : "is ready"}
               </>
             )}
           </h2>
@@ -1905,7 +1926,13 @@ function TrainingOutcomeReport({
           ? "A terminal checkpoint failed. Cash was spent; the GPUs are free again."
           : underperformed
             ? `The new model tested below ${latest.training.retainedModelDisplayName ?? "the incumbent"}, which remains current.`
-            : "The model is current, but still needs a launch plan."}
+            : sinceDestroyed
+              ? "The lab retired it and destroyed its weights. Only its records remain."
+              : sinceReplaced
+                ? currentCard === undefined
+                  ? "The lab has no model in service."
+                  : `The lab now uses ${currentCard.displayName}.`
+                : "The model is current, but still needs a launch plan."}
       </p>
       <div className="training-outcome-details">
         <dl>
@@ -1941,7 +1968,9 @@ function TrainingOutcomeReport({
             ? "Scale, posture, engineering, GPU reliability, and luck affect failures."
             : underperformed
               ? "The model remains available for inspection and comparison."
-              : "Capability tier describes measured competence only. Review evaluations before choosing how to launch it."}
+              : sinceDestroyed || sinceReplaced
+                ? "Capability tier describes measured competence only."
+                : "Capability tier describes measured competence only. Review evaluations before choosing how to launch it."}
         </small>
       </div>
     </section>
@@ -2981,9 +3010,17 @@ export function ModelsWorkspace({
         project.status === "paused"),
   );
   const firstModelRun = inFlightTraining[0];
-  const selected =
+  const chosen =
     view.models.cards.find((model) => model.modelId === selectedId) ??
     view.models.cards[0];
+  // Destroyed weights keep a dossier but cannot be trained from or launched, so
+  // this page works on the current model instead, if there is one.
+  const selected =
+    workspaceMode === "models" && chosen?.weightsDestroyed === true
+      ? (view.models.cards.find(
+          (model) => model.modelId === view.models.currentModelId,
+        ) ?? chosen)
+      : chosen;
   const selectedModelIdForNavigation = selected?.modelId;
   const retirementArtifact = view.models.candidateCustody.artifacts.find(
     (artifact) => artifact.modelId === retirementModelId,
@@ -3273,6 +3310,14 @@ export function ModelsWorkspace({
     );
   }
   const releasePolicy = selected.deployment.plannedPolicy ?? selected.deployment.policy;
+  const nextParentId = trainingParentOptions(
+    view.models.cards,
+    view.models.currentModelId,
+    selected.modelId,
+  ).initialParentModelId;
+  const nextParent = view.models.cards.find((model) => model.modelId === nextParentId);
+  const releaseVisible =
+    productisationUnlocked && workspaceMode === "models" && !selected.weightsDestroyed;
   const candidateTraitFloor = Math.min(...Object.values(selected.capability));
   const candidateFrontierMet =
     selected.frontierCapabilityEstimate >= AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY;
@@ -3563,6 +3608,7 @@ export function ModelsWorkspace({
             activeProjectCount={activeEvaluationProjects.length}
             modelName={selected.displayName}
             modelSummary={`Tier ${String(selected.tier.level)} · capability ${formatCapabilityScore(selected.frontierCapabilityEstimate)}`}
+            recordsOnly={selected.weightsDestroyed}
             safetyCaseScore={selected.safetyCase.score}
             warningCount={selected.safetyCase.warningSignalsOpen}
             onRunEvaluations={() => {
@@ -3596,9 +3642,11 @@ export function ModelsWorkspace({
                     Gen {model.generationIndex + 1} · Tier {model.tier.level}{" "}
                     {model.isCurrentModel
                       ? "· CURRENT"
-                      : model.promotionStatus === "underperformed"
-                        ? "· UNDERPERFORMED"
-                        : "· ARCHIVED"}
+                      : model.weightsDestroyed
+                        ? "· DESTROYED"
+                        : model.promotionStatus === "underperformed"
+                          ? "· UNDERPERFORMED"
+                          : "· ARCHIVED"}
                   </small>
                 </button>
               ))}
@@ -3608,7 +3656,8 @@ export function ModelsWorkspace({
       ) : null}
       {workspaceMode === "models" ? (
         <ModelWorkspaceCommand
-          hasModel
+          emptyLabel="NO MODEL IN SERVICE"
+          hasModel={!selected.weightsDestroyed}
           {...(onOpenEvaluations === undefined
             ? {}
             : {
@@ -3625,23 +3674,27 @@ export function ModelsWorkspace({
           )} ${selected.tier.name} · ${
             selected.isCurrentModel
               ? "current internal AI"
-              : selected.promotionStatus === "underperformed"
-                ? "underperforming alternative"
-                : "archived alternative"
+              : selected.weightsDestroyed
+                ? "weights destroyed, records kept"
+                : selected.promotionStatus === "underperformed"
+                  ? "underperforming alternative"
+                  : "archived alternative"
           }`}
           trainingActionLabel={
             firstModelRun === undefined ? "Configure training" : "View active run"
           }
           trainingDetail={
             firstModelRun === undefined
-              ? `Train a successor while keeping ${selected.displayName}.`
+              ? nextParent === undefined
+                ? "No earlier model can be the parent, so this starts a new lineage."
+                : `Train a successor while keeping ${nextParent.displayName}.`
               : `${firstModelRun.displayName} is ${firstModelRun.status}.`
           }
           trainingStatus={
             firstModelRun === undefined ? "READY" : firstModelRun.status.toUpperCase()
           }
           trainingTitle="Train next model"
-          {...(productisationUnlocked
+          {...(releaseVisible
             ? {
                 releaseActionLabel: releaseCommandActionLabel,
                 releaseDetail: releaseCommandDetail,
@@ -3729,7 +3782,7 @@ export function ModelsWorkspace({
         className="console-panel model-lifecycle-guide"
         id="model-release-section"
         aria-labelledby="model-lifecycle-title"
-        hidden={!productisationUnlocked || workspaceMode !== "models"}
+        hidden={!releaseVisible}
       >
         <header>
           <div>
@@ -3838,8 +3891,14 @@ export function ModelsWorkspace({
               <div>
                 <p className="eyebrow">TRAINING PIPELINE // SELECTED PARENT</p>
                 <h2>
-                  Train a successor to{" "}
-                  <span className="keep-together">{selected.displayName}</span>
+                  {nextParent === undefined ? (
+                    "Train a new model"
+                  ) : (
+                    <>
+                      Train a successor to{" "}
+                      <span className="keep-together">{nextParent.displayName}</span>
+                    </>
+                  )}
                 </h2>
               </div>
               {firstModelRun === undefined ? null : (
@@ -3849,7 +3908,10 @@ export function ModelsWorkspace({
               )}
             </header>
             <p>
-              Parent: <strong>{selected.displayName}</strong> · retained after training
+              Parent: <strong>{nextParent?.displayName ?? "none"}</strong> ·{" "}
+              {nextParent === undefined
+                ? "starts a new lineage"
+                : "retained after training"}
             </p>
           </section>
           {trainingOutcome}
@@ -3871,9 +3933,11 @@ export function ModelsWorkspace({
             <span>
               {selected.isCurrentModel
                 ? "CURRENT INTERNAL AI"
-                : selected.promotionStatus === "underperformed"
-                  ? "UNDERPERFORMING ALTERNATIVE"
-                  : "ARCHIVED ALTERNATIVE"}
+                : selected.weightsDestroyed
+                  ? "WEIGHTS DESTROYED // RECORDS ONLY"
+                  : selected.promotionStatus === "underperformed"
+                    ? "UNDERPERFORMING ALTERNATIVE"
+                    : "ARCHIVED ALTERNATIVE"}
             </span>
           </header>
           <div className="model-dossier-hero">
@@ -3992,7 +4056,7 @@ export function ModelsWorkspace({
         className="console-panel model-controls"
         id="model-release-controls"
         aria-labelledby="model-release-controls-title"
-        hidden={!productisationUnlocked || workspaceMode !== "models"}
+        hidden={!releaseVisible}
       >
         <header className="panel-heading">
           <div>

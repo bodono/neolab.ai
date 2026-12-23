@@ -12,7 +12,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
-import { instantiateEvent } from "../../events/event-engine.ts";
+import { collectMandatoryTriggers, instantiateEvent } from "../../events/event-engine.ts";
 import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
 import { finaliseEndedRun } from "../../engine/score.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
@@ -617,6 +617,32 @@ describe("the autonomy escalation engine", () => {
           item.key.includes("autonomy-emergency-contained"),
       ),
     ).toBe(true);
+  });
+
+  it("names the model that escaped even after the lab has moved to another", () => {
+    const state = dangerousState(5);
+    const lab = state.labs[state.run.playerLabId];
+    const current = lab?.models.currentModelId;
+    const source = current === undefined ? undefined : state.models[current];
+    if (lab === undefined || source === undefined) throw new Error("fixture missing");
+    const escaped = structuredClone(source);
+    escaped.id = "run:model:player:escaped" as ModelId;
+    escaped.displayName = "The One That Got Away";
+    state.models[escaped.id] = escaped;
+    lab.models.modelIds.push(escaped.id);
+    lab.autonomy.escapedWeightsAt = state.run.tick;
+    lab.autonomy.escalations.push({
+      id: "autonomy:test:unseen-exfiltration",
+      stage: "exfiltration",
+      modelId: escaped.id,
+      detectedAt: state.run.tick,
+      status: "ignored",
+    });
+    state.run.tick = tick(state.run.tick + 6);
+    const reveal = collectMandatoryTriggers(state, content).find((trigger) =>
+      trigger.triggerKey.startsWith("autonomy-egress-postmortem:"),
+    );
+    expect(reveal?.tokens["MODEL_NAME"]).toBe("The One That Got Away");
   });
 
   it("does not recall released weights when the emergency is contained", () => {

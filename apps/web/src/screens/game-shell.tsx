@@ -388,9 +388,9 @@ export function GameShell({
         view.endgame.commandRail.deployNow.available));
   const exclusiveEndgameSequenceActive =
     containmentFailureActive || finalDeploymentActive;
-  const currentModel =
-    view.models.cards.find((model) => model.modelId === view.models.currentModelId) ??
-    view.models.cards.at(-1);
+  const currentModel = view.models.cards.find(
+    (model) => model.modelId === view.models.currentModelId,
+  );
   const investigationCompletionPending = autoPause.includes(
     "anomaly-investigation-complete",
   );
@@ -1731,7 +1731,9 @@ export function GameShell({
             )}
             <small>
               {currentModel === undefined
-                ? `${view.identity.aiName} family · no trained generation`
+                ? view.models.cards.length === 0
+                  ? `${view.identity.aiName} family · no trained generation`
+                  : `${view.identity.aiName} family · no model left in service`
                 : `${currentModel.tier.progressLabel.replaceAll("-", " ")} · ${currentModel.capabilityConfidence} confidence`}
             </small>
             <div className="command-status-actions">

@@ -22,6 +22,7 @@ import {
   peekRunEntityId,
 } from "../model/state.ts";
 import { cashMillions, rating } from "../model/units.ts";
+import { modelWeightsExist } from "../models/surviving.ts";
 import { processCapabilityTierMilestones } from "../models/tiers.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
 import { eraCashMultiplier, roundCash } from "../events/event-cash.ts";
@@ -307,6 +308,9 @@ export function quoteProductisation(
       "The model was surrendered to a verified Long Pause archive and cannot be productised",
     );
   }
+  if (model !== undefined && !modelWeightsExist(model)) {
+    blockers.push("The model's weights were destroyed, so it cannot be productised");
+  }
   if (
     lab.projects.projectIds.some((projectId) => {
       const project = state.projects[projectId];
@@ -480,7 +484,10 @@ export function completeProductisation(
   if (recipe === undefined || model === undefined || lab === undefined) {
     throw new Error(`Productisation completion state missing for ${projectId}`);
   }
-  if (model.flags["endgame:false-dawn-long-pause-archive"] === true) {
+  if (
+    model.flags["endgame:false-dawn-long-pause-archive"] === true ||
+    !modelWeightsExist(model)
+  ) {
     // A project can become ready in the same transition that custody changes,
     // or survive in a stale imported state. Recheck the seal at completion so
     // an already-authorised project cannot manufacture a deployment bypass.
@@ -597,6 +604,7 @@ export function releaseContainmentHeldLaunches(
       planned === undefined ||
       planned === "internal-only" ||
       model.deployment.irreversible ||
+      !modelWeightsExist(model) ||
       model.flags["endgame:false-dawn-long-pause-archive"] === true
     ) {
       continue;
@@ -635,6 +643,9 @@ export function setModelDeploymentPolicy(
     throw new Error(
       "The model was surrendered to a verified Long Pause archive and cannot be deployed",
     );
+  }
+  if (!modelWeightsExist(model) && policy !== "internal-only") {
+    throw new Error("The model's weights were destroyed, so it cannot be deployed");
   }
   if (model.deployment.irreversible) {
     throw new Error("Released weights cannot be made exclusive again");

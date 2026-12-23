@@ -68,6 +68,7 @@ import {
   autonomyCostLabel,
   quoteStandingAutonomy,
 } from "../models/autonomy.ts";
+import { modelWeightsExist } from "../models/surviving.ts";
 import {
   quoteCandidateSafetyResponse,
   quoteCapabilityProofProject,
@@ -869,6 +870,12 @@ function validateModelDeploymentPolicy(
       code: "long-pause-archive-sealed",
       message:
         "The model was surrendered to a verified Long Pause archive and cannot be deployed",
+    });
+  }
+  if (!modelWeightsExist(model) && command.policy !== "internal-only") {
+    errors.push({
+      code: "model-weights-destroyed",
+      message: "The model's weights were destroyed, so it cannot be deployed",
     });
   }
 }

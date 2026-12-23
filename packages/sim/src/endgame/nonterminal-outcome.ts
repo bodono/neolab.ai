@@ -15,6 +15,7 @@ import type {
 } from "../model/state.ts";
 import { rating, tick } from "../model/units.ts";
 import { reconcileAutonomyModifiers } from "../models/autonomy.ts";
+import { newestUsableModel } from "../models/surviving.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS } from "./candidate-programme.ts";
@@ -382,27 +383,11 @@ export function chooseFalseDawnPath(
   if (internalOnly === undefined) {
     throw new Error("Internal-only deployment policy is missing from content");
   }
-  const replacementCurrentModelId = tx
-    .read()
-    .labs[tx.read().run.playerLabId]?.models.modelIds.map(
-      (modelId) => tx.read().models[modelId],
-    )
-    .filter(
-      (model): model is NonNullable<typeof model> =>
-        model !== undefined &&
-        model.id !== pending.modelId &&
-        model.flags["endgame:false-dawn-long-pause-archive"] !== true &&
-        model.candidateArtifact?.lifecycle !== "verified-destroyed" &&
-        model.candidateArtifact?.lifecycle !== "verified-isolated-archive" &&
-        model.candidateArtifact?.lifecycle !== "retirement-attempt" &&
-        model.candidateArtifact?.lifecycle !== "escaped",
-    )
-    .sort(
-      (left, right) =>
-        right.trainedAt - left.trainedAt ||
-        right.generationIndex - left.generationIndex ||
-        (left.id < right.id ? 1 : -1),
-    )[0]?.id;
+  const replacementCurrentModelId = newestUsableModel(
+    tx.read(),
+    tx.read().run.playerLabId,
+    pending.modelId,
+  )?.id;
   const custodyProjectIds = Object.values(tx.read().projects)
     .filter(
       (project) =>

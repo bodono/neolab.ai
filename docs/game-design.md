@@ -4306,6 +4306,8 @@ Options:
 - **Allow the full archive.** Preserve 5–15 safety RP and model-assist research; creates a restart pathway and copy risk.
 - **Cancel shutdown.** Return to final review, −8 Board Patience and −5 Control confidence because the rehearsal was not completed.
 
+After the first two options the weights are gone. The model leaves service: the lab goes back to its newest usable model, or has none until it trains another, and nothing can be trained from, tested on, released from or granted access to the destroyed weights. If customers were using it, they go back to the newest model still open to them; with none, sales stop. A successor run already under way continues, and one still waiting in the queue starts from the replacement instead.
+
 This event must never equate eloquence or apparent fear with consciousness or alignment. Character writing may make the choice emotionally difficult while the interface remains epistemically careful.
 
 ## 46. Event content targets for the first playable version

@@ -17,6 +17,7 @@ import type { AutonomyAccessLevel, GameState, ModelState } from "../model/state.
 import { rating } from "../model/units.ts";
 import { STANDING_AUTONOMY_REQUIREMENTS } from "./autonomy-requirements.ts";
 import { capabilityScoreForDisplay } from "./capability.ts";
+import { modelWeightsExist } from "./surviving.ts";
 
 export {
   STANDING_AUTONOMY_REQUIREMENTS,
@@ -183,6 +184,10 @@ export function quoteStandingAutonomy(
   }
   const requirement = STANDING_AUTONOMY_REQUIREMENTS[level];
   const raising = level > currentLevel;
+  // Only raising is refused: an older save may hold access that must come off.
+  if (raising && model !== undefined && !modelWeightsExist(model)) {
+    blockers.push("This model's weights were destroyed, so it cannot receive autonomy");
+  }
   const accessIncreaseLockedUntil = lab.autonomy.accessIncreaseLockedUntil;
   if (
     raising &&
@@ -358,7 +363,7 @@ function desiredAutonomyModifiers(
   state: Readonly<GameState>,
   model: Readonly<ModelState> | undefined,
 ): readonly DesiredAutonomyModifier[] {
-  if (model === undefined) return [];
+  if (!modelWeightsExist(model)) return [];
   const rule = CANDIDATE_ACCESS_RULES[model.accessLevel];
   const wanted: DesiredAutonomyModifier[] = [];
   const multiplier = accessAcceleration(rule, measuredFrontierCapability(model));
