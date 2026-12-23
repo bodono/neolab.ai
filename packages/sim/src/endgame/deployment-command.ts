@@ -18,6 +18,7 @@ import { cancelProject } from "../projects/project-framework.ts";
 import { bestProsperityProgramme } from "../prosperity/prosperity.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { setCandidateAccess } from "./access.ts";
+import { openAlarmBlocker } from "./candidate-lifecycle.ts";
 import { enterContainmentFailure } from "./containment-failure.ts";
 import {
   getEndingDefinition,
@@ -134,13 +135,9 @@ export function quoteDeploymentTransmission(
   const candidate = state.models[crisis.candidateModelId];
   if (candidate === undefined) {
     blockers.push("The nominated candidate artifact is missing");
-  } else if (candidate.candidateArtifact?.activeIncident !== undefined) {
-    blockers.push(
-      candidate.candidateArtifact.activeIncident.kind === "active-incident"
-        ? "Active resistance has begun; use emergency containment instead"
-        : "Resolve the active containment warning before transmitting deployment",
-    );
   }
+  const alarmBlocker = openAlarmBlocker(candidate);
+  if (alarmBlocker !== undefined) blockers.push(alarmBlocker);
   if (crisis.stage === "evidence-sprint" && crisis.pendingRemediation !== undefined) {
     blockers.push(
       "Choose which exact remediation artifact remains nominated before deployment",

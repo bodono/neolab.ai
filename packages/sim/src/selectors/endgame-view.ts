@@ -39,7 +39,7 @@ import {
   type CapabilityVerifierId,
 } from "../endgame/capability-proof.ts";
 import { candidateDossier } from "../endgame/candidate-dossier.ts";
-import { publicLineagePrior } from "../endgame/candidate-lifecycle.ts";
+import { openAlarmBlocker, publicLineagePrior } from "../endgame/candidate-lifecycle.ts";
 import { SAFETY_TARGETS } from "../evaluations/safety-readout.ts";
 import {
   effectiveEvaluationQuality,
@@ -1696,13 +1696,8 @@ function projectCommandRail(
   ) {
     deployBlockers.push("The final deployment order has already been transmitted");
   }
-  if (model?.candidateArtifact?.activeIncident !== undefined) {
-    deployBlockers.push(
-      model.candidateArtifact.activeIncident.kind === "active-incident"
-        ? "Active resistance requires emergency containment"
-        : "Resolve the active containment warning before deployment",
-    );
-  }
+  const alarmBlocker = openAlarmBlocker(model);
+  if (alarmBlocker !== undefined) deployBlockers.push(alarmBlocker);
   if (
     state.endgame.stage === "evidence-sprint" &&
     state.endgame.pendingRemediation !== undefined

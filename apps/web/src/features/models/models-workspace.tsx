@@ -369,7 +369,13 @@ export function CandidateCustodyPanel({
                       <dd>{artifact.incidentReview.securityPosture.toFixed(1)}</dd>
                     </div>
                   </dl>
-                  <p>Closes this signal; does not make the artifact safer.</p>
+                  {artifact.incidentReview.closedBy === "retirement" ? null : (
+                    <p>
+                      {artifact.incidentReview.containmentLoadRemoved > 0
+                        ? `Closes this signal and removes the ${String(artifact.incidentReview.containmentLoadRemoved)} containment load the breach added; does not make the artifact safer.`
+                        : "Closes this signal; does not make the artifact safer."}
+                    </p>
+                  )}
                   {artifact.incidentReview.blockers.length === 0 ? null : (
                     <ul>
                       {artifact.incidentReview.blockers.map((blocker) => (

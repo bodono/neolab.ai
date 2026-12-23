@@ -9,6 +9,7 @@ import {
   CAPABILITY_CHALLENGE_RULES,
   type CapabilityChallengeId,
 } from "./capability-proof.ts";
+import { openAlarmBlocker } from "./candidate-lifecycle.ts";
 import { renderAiDialogue } from "./dialogue-registry.ts";
 
 export interface CandidateAccessRule {
@@ -222,6 +223,7 @@ export function quoteCandidateAccess(
   const rule = CANDIDATE_ACCESS_RULES[level];
   const model = state.models[modelId];
   const blockers: string[] = [];
+  const alarmBlocker = openAlarmBlocker(model);
   if (
     state.endgame.stage === "inactive" ||
     state.endgame.stage === "candidate-activation"
@@ -243,11 +245,8 @@ export function quoteCandidateAccess(
   }
   if (model === undefined || model.ownerLabId !== state.run.playerLabId) {
     blockers.push("Candidate model not found");
-  } else if (
-    model.candidateArtifact?.activeIncident?.status === "unresolved" &&
-    options.allowDuringRollout !== true
-  ) {
-    blockers.push("Resolve the active candidate containment signal first");
+  } else if (alarmBlocker !== undefined && options.allowDuringRollout !== true) {
+    blockers.push(alarmBlocker);
   } else if (
     state.endgame.stage !== "inactive" &&
     state.endgame.stage !== "candidate-activation" &&

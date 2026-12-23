@@ -1085,9 +1085,12 @@ describe("candidate artifact lifecycle", () => {
     expect(breached.labs[breached.run.playerLabId]?.politics.governmentAttention).toBe(
       beforeAttention + 12,
     );
-    expect(quoteCandidateIncidentReview(breached, modelId).blockers).toContain(
+    const review = quoteCandidateIncidentReview(breached, modelId);
+    // Isolation, strength, cash and Aura cannot help, so none of them is listed.
+    expect(review.blockers).toEqual([
       "A containment review cannot clear a local containment breach; the alarm stays open until the model is retired",
-    );
+    ]);
+    expect(review.containmentLoadRemoved).toBe(0);
   });
 
   it("runs the latent accumulator as a weekly deterministic pressure pass", () => {

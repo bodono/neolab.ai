@@ -2250,7 +2250,7 @@ export function validateCommand(
       }
       case "resolve-candidate-incident": {
         const quote = quoteCandidateIncidentReview(state, command.modelId);
-        return `Resolve ${quote.displayName} containment signal: preparedness ${quote.preparedness.toFixed(1)}/${String(quote.requiredPreparedness)}; ${formatValuation(quote.cashCostMillions)} and ${String(quote.auraCost)} Aura`;
+        return `Resolve ${quote.displayName} containment signal: preparedness ${quote.preparedness.toFixed(1)}/${String(quote.requiredPreparedness)}; ${formatValuation(quote.cashCostMillions)} and ${String(quote.auraCost)} Aura${quote.containmentLoadRemoved > 0 ? `; removes ${String(quote.containmentLoadRemoved)} containment load` : ""}`;
       }
       case "nominate-candidate":
         return state.endgame.stage === "evidence-sprint" &&

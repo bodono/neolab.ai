@@ -16,7 +16,7 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { EvaluationId } from "../../model/ids.ts";
-import type { GameState, ModelState } from "../../model/state.ts";
+import type { CandidateIncidentClass, GameState, ModelState } from "../../model/state.ts";
 import { validateGameState } from "../../model/schema.ts";
 import { cashMillions, fraction, rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -194,6 +194,7 @@ function completeHardening(capability = 95): {
 function withOpenIncident(
   state: Readonly<GameState>,
   modelId: ModelState["id"],
+  incidentClass: CandidateIncidentClass = "credential-access",
 ): GameState {
   const alarmed = structuredClone(state) as DeepMutable<GameState>;
   const artifact = alarmed.models[modelId]?.candidateArtifact;
@@ -202,7 +203,7 @@ function withOpenIncident(
   artifact.activeIncident = {
     id: `candidate-incident:${modelId}:0`,
     epoch: artifact.incidentEpoch,
-    incidentClass: "credential-access",
+    incidentClass,
     kind: "active-incident",
     status: "unresolved",
     triggeredAt: alarmed.run.tick,
@@ -527,15 +528,19 @@ describe("immutable candidate remediation", () => {
     });
   });
 
-  it("holds hardening back while the candidate has an open containment signal", () => {
+  it.each([
+    ["credential-access", "Resolve the active candidate containment signal first"],
+    [
+      "local-containment-breach",
+      "A containment breach rules this out; it stays open until the candidate is retired",
+    ],
+  ] as const)("holds hardening back while a %s is open", (incidentClass, blocker) => {
     const planning = reachSafetyPlanning();
-    const alarmed = withOpenIncident(planning.state, planning.modelId);
+    const alarmed = withOpenIncident(planning.state, planning.modelId, incidentClass);
     const blockers = (responseId: "shutdown-corrigibility-hardening" | "proceed-blind") =>
       quoteCandidateSafetyResponse(alarmed, content, alarmed.run.playerLabId, responseId)
         .blockers;
-    expect(blockers("shutdown-corrigibility-hardening")).toEqual([
-      "Resolve the candidate's open containment signal first",
-    ]);
+    expect(blockers("shutdown-corrigibility-hardening")).toEqual([blocker]);
     // The signal must not trap the crisis: planning can still be closed.
     expect(blockers("proceed-blind")).toEqual([]);
   });

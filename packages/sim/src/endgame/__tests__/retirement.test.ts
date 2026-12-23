@@ -60,6 +60,7 @@ import {
 import {
   quoteCandidateIncidentReview,
   registerCompletedTrainingArtifact,
+  resolveCandidateIncident,
   resolveCandidatePressureCrossing,
 } from "../candidate-lifecycle.ts";
 import {
@@ -1277,6 +1278,39 @@ describe("canonical candidate retirement", () => {
       });
     };
 
+    it("get back exactly the load a breach added, even above the usual cap", () => {
+      const { state, candidate } = labWithHistory();
+      const sealed = structuredClone(
+        completeSuccessorRecovery(retire(state, candidate, "full-archive")),
+      ) as DeepMutable<GameState>;
+      const artifact = sealed.models[candidate]?.candidateArtifact;
+      if (artifact === undefined) throw new Error("Sealed artifact missing");
+      artifact.containmentLoad = 90;
+      artifact.hazardPressure = artifact.incidentThreshold;
+      const alarm = createTransaction(sealed);
+      resolveCandidatePressureCrossing(alarm, candidate, "weekly-pressure", {
+        ...alwaysPass,
+        weighted: <T extends string>(): T => "local-containment-breach" as string as T,
+      });
+      const ringing = structuredClone(
+        alarm.commit({ description: "breach at the archive" }).state,
+      ) as DeepMutable<GameState>;
+      expect(ringing.models[candidate]?.candidateArtifact?.containmentLoad).toBe(115);
+      expect(() => validateGameState(structuredClone(ringing))).not.toThrow();
+      const lab = labOf(ringing) as DeepMutable<ReturnType<typeof labOf>>;
+      lab.finance.cash = cashMillions(10_000);
+      lab.aura.spendable = rating(50);
+      lab.aura.lifetime = 50;
+      lab.safety.practicalControlStrength = rating(100);
+      lab.safety.securityPosture = rating(100);
+      const review = createTransaction(ringing);
+      resolveCandidateIncident(review, candidate);
+      expect(
+        review.commit({ description: "review" }).state.models[candidate]
+          ?.candidateArtifact?.containmentLoad,
+      ).toBe(90);
+    });
+
     it.each(["destroy-all-weights", "filtered-technical-note", "full-archive"] as const)(
       "send the lab back to its previous model (%s)",
       (disposition) => {
@@ -1850,7 +1884,7 @@ describe("canonical candidate retirement", () => {
         const popUp = viewOf(ringing).presentationQueue.find(
           (item) => item.kind === "candidate-containment-incident",
         );
-        expect(popUp).toMatchObject({ sealed: true });
+        expect(popUp).toMatchObject({ sealed: true, closedBy: "review" });
         expect(popUp?.consequence).toMatch(/until the alarm is reviewed\.$/);
         expect(ringing.decisionLog.at(-1)?.summary).toMatch(
           /immediate review is required/i,
@@ -1880,6 +1914,14 @@ describe("canonical candidate retirement", () => {
           expect.stringContaining("Requires containment-review preparedness"),
         ]);
         strength(100);
+        const addedLoad = incidentClass === "local-containment-breach" ? 25 : 0;
+        const loadBefore = pressed.containmentLoad;
+        expect(ringing.models[candidate]?.candidateArtifact?.containmentLoad).toBeCloseTo(
+          loadBefore + addedLoad,
+        );
+        expect(
+          quoteCandidateIncidentReview(ringing, candidate).containmentLoadRemoved,
+        ).toBe(addedLoad);
 
         const reviewed = applyCommand(ringing, content, {
           kind: "resolve-candidate-incident",
@@ -1900,6 +1942,16 @@ describe("canonical candidate retirement", () => {
         expect(
           reviewed.models[candidate]?.candidateArtifact?.activeIncident,
         ).toBeUndefined();
+        expect(
+          reviewed.models[candidate]?.candidateArtifact?.containmentLoad,
+        ).toBeCloseTo(loadBefore);
+        expect(
+          reviewed.decisionLog.some((entry) =>
+            entry.summary.includes(
+              "The containment load added by the breach was removed.",
+            ),
+          ),
+        ).toBe(addedLoad > 0);
         expect(labOf(reviewed).models.currentModelId).not.toBe(candidate);
         expect(
           quoteEvaluation(reviewed, content, {

@@ -33,6 +33,7 @@ import {
   effectiveSecurityPosture,
 } from "../safety/effective-safety.ts";
 import { setCandidateAccess } from "./access.ts";
+import { openAlarmBlocker } from "./candidate-lifecycle.ts";
 import { deploymentStrategies } from "./deployment-strategies.ts";
 import {
   hasRealRelationshipEvidence,
@@ -835,9 +836,8 @@ export function quoteDeploymentMode(
     blockers.push("Crisis candidate or lab is missing");
     return { rule, blockers };
   }
-  if (model.candidateArtifact?.activeIncident?.status === "unresolved") {
-    blockers.push("Resolve the active candidate containment signal first");
-  }
+  const alarmBlocker = openAlarmBlocker(model);
+  if (alarmBlocker !== undefined) blockers.push(alarmBlocker);
   const control = visibleControlStrength(state);
   const readiness =
     prosperityReadinessOverride ?? state.endgame.report.prosperityReadiness;

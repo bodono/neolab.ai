@@ -164,11 +164,19 @@ export function CandidateContainmentIncidentAlertDialog({
         <p className="incident-alert-headline">{item.headline}</p>
 
         <section className="incident-alert-consequences" aria-label="Consequences">
-          <strong>{item.sealed ? "THE ARCHIVE STAYS SEALED" : "CANDIDACY HALTED"}</strong>
+          <strong>
+            {item.sealed
+              ? "THE ARCHIVE STAYS SEALED"
+              : item.deployed
+                ? "ALARM ON A DEPLOYED MODEL"
+                : "CANDIDACY HALTED"}
+          </strong>
           <p>{item.consequence}</p>
           <ul>
-            {item.sealed ? null : <li>Nomination and deployment are blocked</li>}
-            {item.localBreach && !item.sealed ? (
+            {item.sealed || item.deployed ? null : (
+              <li>Nomination and deployment are blocked</li>
+            )}
+            {item.closedBy === "retirement" ? (
               <li>This alarm stays open until the model is retired</li>
             ) : (
               <li>Containment review is required</li>

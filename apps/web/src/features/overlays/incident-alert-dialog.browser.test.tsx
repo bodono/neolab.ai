@@ -53,6 +53,8 @@ const candidate: CandidateContainmentIncidentPresentationQueueItemView = {
   consequence: "Control and security have been damaged.",
   localBreach: true,
   sealed: false,
+  deployed: false,
+  closedBy: "retirement",
 };
 
 describe("incident alarm dialogs", () => {
@@ -117,20 +119,32 @@ describe("incident alarm dialogs", () => {
     expect(show(true)).not.toMatch(/candidacy halted|nomination/i);
   });
 
+  it("does not describe a deployed model as a halted candidate", () => {
+    act(() =>
+      root.render(
+        <CandidateContainmentIncidentAlertDialog
+          item={{ ...candidate, deployed: true }}
+          onAcknowledge={vi.fn()}
+          onReview={vi.fn()}
+        />,
+      ),
+    );
+    const shown = mount.querySelector("[role='alertdialog']")?.textContent;
+    expect(shown).toContain("ALARM ON A DEPLOYED MODEL");
+    expect(shown).not.toMatch(/candidacy halted|nomination/i);
+  });
+
   it("asks for the step that closes the alarm: a review, or retiring the model", () => {
     const review = "Containment review is required";
     const retire = "This alarm stays open until the model is retired";
-    for (const { sealed, localBreach, needs, not } of [
-      { sealed: false, localBreach: false, needs: review, not: retire },
-      { sealed: false, localBreach: true, needs: retire, not: review },
-      // An archived model is already retired, so a review closes every alarm.
-      { sealed: true, localBreach: false, needs: review, not: retire },
-      { sealed: true, localBreach: true, needs: review, not: retire },
-    ]) {
+    for (const { closedBy, needs, not } of [
+      { closedBy: "review", needs: review, not: retire },
+      { closedBy: "retirement", needs: retire, not: review },
+    ] as const) {
       act(() =>
         root.render(
           <CandidateContainmentIncidentAlertDialog
-            item={{ ...candidate, sealed, localBreach }}
+            item={{ ...candidate, closedBy }}
             onAcknowledge={vi.fn()}
             onReview={vi.fn()}
           />,
