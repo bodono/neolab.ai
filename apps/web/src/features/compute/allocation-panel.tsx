@@ -397,6 +397,7 @@ export function AllocationPanel({
           isDraft={researchAllocation.isDraft}
           isPending={researchAllocation.isPending}
           message={researchAllocation.message}
+          promiseWarning={researchAllocation.promiseWarning}
           onChange={researchAllocation.setCapabilityBasisPoints}
           onCommit={(nextCapabilities) =>
             researchAllocation.commit(nextCapabilities, serving)

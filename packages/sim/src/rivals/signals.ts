@@ -1,5 +1,5 @@
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { LabId } from "../model/ids.ts";
+import type { LabId, ModelId } from "../model/ids.ts";
 import type {
   GameState,
   RivalPublicSignalKind,
@@ -8,6 +8,7 @@ import type {
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
 import { AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY } from "../models/capability.ts";
+import { bestMeasuredCapability } from "../models/surviving.ts";
 
 export interface RecordRivalPublicSignalInput {
   readonly labId: LabId;
@@ -104,6 +105,17 @@ function publicSignalErrorRadius(
   return signal.baseErrorRadius * (1 - clamp(intelligence, 0, 100) * 0.008);
 }
 
+/** Whether a report says what a rival can do now: not if that model is destroyed. */
+export function isCurrentCapabilityReport(
+  state: Readonly<GameState>,
+  signal: Readonly<Pick<RivalPublicSignalState, "kind" | "subjectId">>,
+): boolean {
+  if (signal.kind !== "benchmark" && signal.kind !== "candidate") return false;
+  const lifecycle =
+    state.models[signal.subjectId as ModelId]?.candidateArtifact?.lifecycle;
+  return lifecycle !== "verified-destroyed";
+}
+
 /**
  * The capability a rival has publicly reported, as the player reads it: the
  * latest benchmark or candidate signal's estimate at default intelligence.
@@ -116,9 +128,7 @@ export function reportedRivalFrontierCapability(
 ): number | undefined {
   const latest = state.world.rivalSignals
     .filter(
-      (signal) =>
-        signal.labId === labId &&
-        (signal.kind === "benchmark" || signal.kind === "candidate"),
+      (signal) => signal.labId === labId && isCurrentCapabilityReport(state, signal),
     )
     .sort(
       (left, right) =>
@@ -141,12 +151,8 @@ export function reportedRivalFrontierCapability(
  * directly for anything the player is shown.
  */
 export function visibleWorldFrontierCapability(state: Readonly<GameState>): number {
-  const playerLabId = state.run.playerLabId;
   return Math.max(
-    0,
-    ...Object.values(state.models)
-      .filter((model) => model.ownerLabId === playerLabId)
-      .map((model) => model.measuredCapability?.frontierCapability ?? 0),
+    bestMeasuredCapability(state, state.run.playerLabId) ?? 0,
     ...Object.keys(state.world.rivals).map(
       (labId) => reportedRivalFrontierCapability(state, labId as LabId) ?? 0,
     ),

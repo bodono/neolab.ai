@@ -107,9 +107,13 @@ export function DecisionEventDialog({
                 : isAutonomyEscalation
                   ? `⚠ ROGUE AI // ${item.severity.toUpperCase()} SECURITY INCIDENT`
                   : item.tokens["INTERVENTION_ID"] === undefined
-                    ? item.researcher === undefined
-                      ? `${item.severity.toUpperCase()} // ${item.category.toUpperCase()}`
-                      : `PERSONAL // ${item.researcher.displayName.toUpperCase()}`
+                    ? item.researcher !== undefined
+                      ? `PERSONAL // ${item.researcher.displayName.toUpperCase()}`
+                      : item.leader !== undefined
+                        ? `INCOMING OFFER // ${item.leader.displayName.toUpperCase()}, ${item.leader.labName.toUpperCase()}`
+                        : item.official !== undefined
+                          ? `${item.official.displayName.toUpperCase()} // ${item.official.officeName.toUpperCase()}`
+                          : `${item.severity.toUpperCase()} // ${item.category.toUpperCase()}`
                     : "GOVERNMENT INTERVENTION // DECISION"}
             </p>
             <h2 id={`event-title-${item.instanceId}`}>
@@ -138,7 +142,27 @@ export function DecisionEventDialog({
           </section>
         ) : null}
 
-        {item.researcher === undefined ? (
+        {item.leader !== undefined ? (
+          <div className="event-researcher">
+            <PixelPortrait
+              className="researcher-pixel-portrait"
+              subjectId={item.leader.leaderId}
+              name={item.leader.displayName}
+              altText={`Pixel portrait of ${item.leader.displayName}`}
+            />
+            <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
+          </div>
+        ) : item.official !== undefined ? (
+          <div className="event-researcher">
+            <PixelPortrait
+              className="researcher-pixel-portrait"
+              subjectId={item.official.portraitId}
+              name={item.official.displayName}
+              altText={item.official.altText}
+            />
+            <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
+          </div>
+        ) : item.researcher === undefined ? (
           <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
         ) : (
           <div className="event-researcher">
@@ -198,24 +222,26 @@ export function DecisionEventDialog({
               ...option.knownCosts,
               ...option.immediateEffects,
             ].filter((effect) => effect.kind !== "set-flag");
-            const postureEffects = isCandidateDeclaration
+            const unlistedEffects = isCandidateDeclaration
               ? candidatePostureEffects(option.optionId)
-              : [];
+              : option.officeNotes;
             return (
               <article key={option.optionId} className="event-option-card">
                 <div>
                   <h3>{label}</h3>
                   <p>{copy(option.previewKey, item.tokens, "preview")}</p>
                 </div>
-                <span className="uncertainty-tag">{eventLikelihoodCopy(option)}</span>
+                {option.uncertainty === "none" ? null : (
+                  <span className="uncertainty-tag">{eventLikelihoodCopy(option)}</span>
+                )}
                 {option.isExpiryDefault ? (
                   <span className="uncertainty-tag expiry-default-tag">
-                    If ignored, this happens when time runs out
+                    Happens if you don't choose
                   </span>
                 ) : null}
                 <section className="guaranteed-effects">
                   <strong>Guaranteed effects</strong>
-                  {guaranteedEffects.length === 0 && postureEffects.length === 0 ? (
+                  {guaranteedEffects.length === 0 && unlistedEffects.length === 0 ? (
                     <p>No immediate stat change.</p>
                   ) : (
                     <ul>
@@ -224,7 +250,7 @@ export function DecisionEventDialog({
                           {describeEventEffect(effect, item.researcher?.displayName)}
                         </li>
                       ))}
-                      {postureEffects.map((effect) => (
+                      {unlistedEffects.map((effect) => (
                         <li key={effect}>{effect}</li>
                       ))}
                     </ul>

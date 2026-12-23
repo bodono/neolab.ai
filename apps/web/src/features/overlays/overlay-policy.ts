@@ -78,7 +78,9 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
     return { kind: "user", tier: "user", key: input.userOverlayKey };
   }
 
-  const presentation = input.presentations.find((item) => item.attention === "modal");
+  const presentation = input.presentations.find(
+    (item) => item.attention === "modal" && item.kind !== "leader-banter",
+  );
   if (presentation !== undefined) {
     return { kind: "presentation", tier: "discovery", item: presentation };
   }
@@ -106,7 +108,14 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
   );
   if (requested !== undefined) return { kind: "event", tier: "user", item: requested };
 
-  return input.userOverlayKey === undefined
+  if (input.userOverlayKey !== undefined) {
+    return { kind: "user", tier: "user", key: input.userOverlayKey };
+  }
+
+  // Leaders gossiping can wait for everything else, including whatever the
+  // player has open.
+  const banter = input.presentations.find((item) => item.kind === "leader-banter");
+  return banter === undefined
     ? undefined
-    : { kind: "user", tier: "user", key: input.userOverlayKey };
+    : { kind: "presentation", tier: "discovery", item: banter };
 }

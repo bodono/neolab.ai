@@ -32,7 +32,7 @@ function bestFrontierCapability(
   );
 }
 
-function maximumWorldFrontierCapability(state: Readonly<GameState>): number {
+export function maximumWorldFrontierCapability(state: Readonly<GameState>): number {
   return bestFrontierCapability(state, () => true);
 }
 

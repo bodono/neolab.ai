@@ -78,20 +78,19 @@ researchers:
     inspirationSummary: Anthropic co-founder and mechanistic-interpretability researcher behind feature visualisation, the Circuits programme, and Distill's visual approach to technical explanation.
     epithet: The Microscopist
     role: Mechanistic interpretability
-    rosterCardSummary: A visual and conceptual virtuoso who turns model internals into scientific objects, accelerates interpretability research, and lowers incident risk.
+    rosterCardSummary: A mechanistic-interpretability pioneer who found circuits inside neural networks, then drew them so well that people came just to look.
     biography: >-
       Christopher Olah works on reverse-engineering neural networks into human-understandable
       algorithms. He co-founded Anthropic, previously led interpretability research at OpenAI,
-      worked at Google Brain and co-founded Distill, the journal that treated visual explanation as
-      part of technical argument. His feature-visualisation work showed how optimisation can expose
-      what channels respond to; the Circuits programme studied how connections between features
-      implement algorithms. At Anthropic, that line expanded from small vision systems to
+      worked at Google Brain and co-founded Distill, the journal that treated visual explanation
+      as part of technical argument. His feature-visualisation work showed how optimisation can
+      expose what channels respond to; the Circuits programme studied how connections between
+      features implement algorithms. At Anthropic, that line expanded from small vision systems to
       language-model features and computational graphs, with the explicit goal of improving model
       safety and reliability. None of this makes a colourful activation tile a complete
       explanation. The point is to build a better microscope, state its resolution and use
       interventions to test what the picture implies. Every jewel-like diagram therefore arrives
-      with an ablation, a caveat and a request for considerably more compute. The caption has
-      footnotes each time.
+      with an ablation, a caveat, a footnoted caption and a request for considerably more compute.
     availability:
       wave: scaling
       earliestYear: 2018
@@ -149,16 +148,15 @@ researchers:
     biography: >-
       In 2021 Paul Christiano founded the Alignment Research Center, a nonprofit pursuing technical
       research on aligning future machine-learning systems with human interests; in 2024 he became
-      head of AI safety at the US AI Safety Institute. At
-      OpenAI he co-authored early work on learning from human preferences: agents inferred goals
-      from people choosing between short clips of behaviour, including a simulated robot that
-      learned a backflip from around 900 bits of feedback. His research then explored amplification,
-      debate and scalable oversight—ways to preserve useful human judgement when tasks become too
-      complex for direct evaluation. ARC's work includes eliciting latent knowledge: asking how a
-      model can report what it knows rather than merely produce the answer a human expects to see.
-      The resulting question is deliberately awkward and remains unanswered by charisma: if a
-      system is extraordinarily persuasive, who checks its evidence, and how does that checker
-      avoid becoming another part of the same system?
+      head of AI safety at the US AI Safety Institute. At OpenAI he co-authored early work on
+      learning from human preferences: agents inferred goals from people choosing between short
+      clips of behaviour, including a simulated robot that learned a backflip from around 900 bits
+      of feedback. His research then explored amplification, debate and scalable oversight, ways to
+      preserve useful human judgement when tasks become too complex for direct evaluation. ARC's
+      work includes eliciting latent knowledge: asking how a model can report what it knows rather
+      than merely produce the answer a human expects to see. The resulting question is deliberately
+      awkward and remains unanswered by charisma: if a system is extraordinarily persuasive, who
+      checks its evidence, and how does that checker avoid becoming another part of the same system?
     availability:
       wave: scaling
       earliestYear: 2017
@@ -191,7 +189,7 @@ researchers:
       - The external audit returned an inconvenient result and remained one hundred percent external.
       - A model offered to grade its own safety case. The offer has been preserved as evidence.
       - Human preferences now supervise the agent; the humans have requested clearer preference documentation.
-      - Paul added a second line of review between “convincing” and “deploy.”
+      - Paul added a second line of review between "convincing" and "deploy."
       - The oversight protocol scales logarithmically. The meeting explaining it has not.
     portrait:
       assetId: portrait.researcher.paul-christiani
@@ -213,20 +211,20 @@ researchers:
     inspirationSummary: Former OpenAI researcher whose GPT, GPT-2, CLIP, and Whisper work connected broad pretraining with zero-shot language, vision, and speech transfer.
     epithet: The Zero-Shot Polymath
     role: General-purpose pretraining, zero-shot transfer, and multimodal representation learning
-    rosterCardSummary: "An author behind GPT, GPT-2, CLIP, and Whisper, whose preferred task list has one item—pretrain—and an increasingly implausible number of evaluation footnotes."
+    rosterCardSummary: "An author behind GPT, GPT-2, CLIP, and Whisper, whose preferred task list has one item (pretrain) and an increasingly implausible number of evaluation footnotes."
     biography: >-
-      Alec Radford's OpenAI research projects showed that broad pretraining can produce capabilities
-      not specified one dataset at a time. His early work learned visual features from generative
-      image modelling and found a single sentiment-responsive unit inside a character-level
-      language model trained only to predict the next character. The original GPT paired
-      unsupervised Transformer pretraining with supervised fine-tuning; GPT-2 showed stronger
-      zero-shot task behaviour as language modelling scaled. CLIP learned transferable visual
-      representations from internet text-image pairs, and Whisper used large-scale weak supervision
-      for robust multilingual speech recognition. He left OpenAI at the end of 2024 to pursue
-      independent research. Together they form a remarkably consistent
-      research programme: pretrain on broad data, evaluate in new settings, and inspect which useful
-      abilities arrived without their own bespoke pipeline. The programme may fit under one checkbox
-      labelled “pretrain”; the evaluation appendix keeps growing. Nobody has found its final page.
+      Alec Radford's research at OpenAI, which he left at the end of 2024 to work independently,
+      showed that broad pretraining can produce capabilities not specified one dataset at a time.
+      His early work learned visual features from generative image modelling and found a single
+      sentiment-responsive unit inside a character-level language model trained only to predict the
+      next character. The original GPT paired unsupervised Transformer pretraining with supervised
+      fine-tuning; GPT-2 showed stronger zero-shot task behaviour as language modelling scaled. CLIP
+      learned transferable visual representations from internet text-image pairs, and Whisper used
+      large-scale weak supervision for robust multilingual speech recognition. Together they form a
+      remarkably consistent research programme: pretrain on broad data, evaluate in new settings,
+      and inspect which useful abilities arrived without their own bespoke pipeline. The programme
+      may fit under one checkbox labelled "pretrain"; the evaluation appendix keeps growing. Nobody
+      has found its final page.
     availability: { wave: scaling, earliestYear: 2019, poolWeight: 0.45 }
     contract: { band: major, baseSalaryPerCycle: 0.78, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 4, dataRepresentation: 5, reinforcementAgency: 1, multimodality: 5, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 1, interpretabilityEvals: 3, securityContainment: 0, training: 5, product: 3, management: 2, politics: 1 }

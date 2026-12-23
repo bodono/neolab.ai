@@ -23,7 +23,8 @@ messages:
     Same sums, new names. Aaron has started to enjoy choosing the names.
   event.researcher.aaron-courvel.keep-old-test.label: "Keep the old test"
   event.researcher.aaron-courvel.keep-old-test.preview: >-
-    {LAB} was so good at it. Aaron leaves the new one on your chair.
+    {LAB} is so good at it, and the posters say so. Aaron leaves the new test on your
+    chair.
 
   event.researcher.alex-graven.title: "Alex's network has learned handwriting"
   event.researcher.alex-graven.body: >-
@@ -80,7 +81,8 @@ messages:
   event.researcher.andrey-carpathy.put-200-lines.label: >-
     Put the 200 lines online with a video
   event.researcher.andrey-carpathy.put-200-lines.preview: >-
-    A million people build their own small {AI} by Sunday. Some of them apply for jobs.
+    A million people build their own small {AI} by Sunday. Some apply for jobs; others
+    already have one, at a rival.
   event.researcher.andrey-carpathy.use-sales-pitch.label: "Use it in the sales pitch"
   event.researcher.andrey-carpathy.use-sales-pitch.preview: >-
     The demo works live, which unsettles everyone. Andrey would have liked to finish the
@@ -93,8 +95,8 @@ messages:
     looking.
   event.researcher.ash-vashwani.education: >-
     The 2017 paper behind today's language models let every word attend to every other
-    at once. Its translation model beat earlier ones after 12 hours' training on eight
-    chips.
+    at once. Its small version beat every earlier system at English to German after 12
+    hours on eight chips.
   event.researcher.ash-vashwani.turn-whole-roadmap.label: "Turn the whole roadmap to it"
   event.researcher.ash-vashwani.turn-whole-roadmap.preview: >-
     Every other design is put gently on a shelf. {LAB} pays full attention.
@@ -103,7 +105,8 @@ messages:
     One task, twelve hours and a result that ends the argument.
   event.researcher.ash-vashwani.keep-both-so.label: "Keep both, so nobody is upset"
   event.researcher.ash-vashwani.keep-both-so.preview: >-
-    Nobody is upset, and nobody is quick. Ash has another idea about meetings.
+    Nobody is upset, and the two teams share a cake. Ash had been hoping to share a
+    roadmap.
 
   event.researcher.christopher-mannering.title: >-
     {AI}'s answer is beautiful, and about something else
@@ -112,9 +115,9 @@ messages:
     Christopher has drawn the grammar of the question on the wall, with an arrow to the
     fridge.
   event.researcher.christopher-mannering.education: >-
-    Fluent text isn't the same as understanding: language researchers test whether a
-    model has followed who did what to whom, and not only whether the answer sounds
-    right.
+    A 2019 study found something close to a grammar diagram of each sentence hidden
+    inside a language model. Nobody had taught it any grammar: it had mostly practised
+    guessing missing words.
   event.researcher.christopher-mannering.teach-ai-what.label: >-
     Teach {AI} what a question is asking
   event.researcher.christopher-mannering.teach-ai-what.preview: >-
@@ -156,8 +159,8 @@ messages:
     word.
   event.researcher.ian-goodfriend.education: >-
     In a 2014 method, one network makes fakes and a second tries to spot them, each
-    improving the other. For several years it was a leading way to make realistic
-    pictures.
+    improving the other. In 2018 a portrait made this way sold at auction for $432,500,
+    signed with part of its own formula.
   event.researcher.ian-goodfriend.give-every-model.label: >-
     Give every model a rival like this
   event.researcher.ian-goodfriend.give-every-model.preview: >-
@@ -178,9 +181,9 @@ messages:
     asked for ten times as many chips. Asked if it will work, Ilya looks at the curve
     again.
   event.researcher.ilya-suchkeeper.education: >-
-    Since the early 2010s, steadily larger networks trained on more data have kept
-    getting better, often smoothly enough for the next step to be guessed from the last
-    few.
+    Bigger networks trained on more data have got better along smooth curves. In 2023
+    one lab said it had predicted some of its flagship model's scores from trial runs
+    with a thousandth of the computing or less.
   event.researcher.ilya-suchkeeper.trust-curve.label: "Trust the curve"
   event.researcher.ilya-suchkeeper.trust-curve.preview: >-
     A frightening invoice and a very quiet room. The curve has been right before.
@@ -206,10 +209,10 @@ messages:
     correction fluid.
   event.researcher.jacob-devlon.use-for-eleven.label: "Use it for the eleven other jobs"
   event.researcher.jacob-devlon.use-for-eleven.preview: >-
-    Eleven small teams get their afternoons back.
+    Eleven products improve by Friday, and eleven small teams get their afternoons back.
   event.researcher.jacob-devlon.let-fill-forms.label: "Let it fill in the forms"
   event.researcher.jacob-devlon.let-fill-forms.preview: >-
-    Quick, confident and only occasionally wrong about your date of birth. Jacob would
+    Cheaper, quicker and only occasionally wrong about your date of birth. Jacob would
     like it to stop guessing.
 
   event.researcher.jurgen-smithhuber.title: "Jürgen has built a machine that gets bored"
@@ -218,8 +221,9 @@ messages:
     finished with the building, lingered at the coffee machine and is now looking at the
     car park.
   event.researcher.jurgen-smithhuber.education: >-
-    Work on artificial curiosity, going back to the early 1990s, rewards an agent for
-    finding patterns that it can't yet predict but can learn to.
+    Paying an agent for surprise has a catch: in 2018, one in a virtual maze found a
+    television showing random channels and kept watching. Work going back to 1991
+    rewards progress in learning instead.
   event.researcher.jurgen-smithhuber.give-whole-campus.label: "Give it the whole campus"
   event.researcher.jurgen-smithhuber.give-whole-campus.preview: >-
     Every door, drawer and noticeboard. It returns with three new experiments and a
@@ -248,7 +252,8 @@ messages:
     One small line on every diagram, and training simply stops falling over.
   event.researcher.kai-ming-ho.skip-hard-part.label: "Skip the hard part in the paper too"
   event.researcher.kai-ming-ho.skip-hard-part.preview: >-
-    Out a month early, and rather brief. Kai-Ming would have liked one more table.
+    Out a month early, warmly applauded and rather brief. Kai-Ming would have liked one
+    more table.
 
   event.researcher.karen-simonian.title: "Everyone has borrowed Karén's network"
   event.researcher.karen-simonian.body: >-
@@ -268,7 +273,8 @@ messages:
     salad.
   event.researcher.karen-simonian.charge-teams-for.label: "Charge the teams for asking"
   event.researcher.karen-simonian.charge-teams-for.preview: >-
-    Questions fall to one a week. So does the borrowing. Karén even misses the salad.
+    Questions and costs both fall. People guess instead, and don't mention it. Karén
+    even misses the salad.
 
   event.researcher.koray-kavukoglu.title: "Koray's agent has finished all the games"
   event.researcher.koray-kavukoglu.body: >-
@@ -308,7 +314,8 @@ messages:
     The expensive mistakes get rarer. The cheap ones carry on as before.
   event.researcher.nando-de-freita.try-all-4.label: "Try all 4,000 anyway"
   event.researcher.nando-de-freita.try-all-4.preview: >-
-    Thorough, warm and visible from space. Nando's eleventh turns out to be the winner.
+    Thorough, warm and visible from space. Nando's eleventh turns out to be the winner,
+    now with 3,999 pieces of evidence.
 
   event.researcher.niki-parmer.title: "Niki wants to show {AI} some pictures"
   event.researcher.niki-parmer.body: >-
@@ -364,8 +371,8 @@ messages:
   event.researcher.ross-girshall.release-code-first.label: >-
     Release the code first, then rest
   event.researcher.ross-girshall.release-code-first.preview: >-
-    By Monday the six people have become six hundred, and some of them are fixing
-    things.
+    By Monday the six people have become six hundred. Some of them are fixing things,
+    and some of them work for your rivals.
   event.researcher.ross-girshall.sell-boxes-lock.label: >-
     Sell the boxes, lock up the masks
   event.researcher.ross-girshall.sell-boxes-lock.preview: >-
@@ -389,15 +396,17 @@ messages:
     It's a month late, and it works on computers that don't belong to {LAB}.
   event.researcher.sammy-benji.release-on-friday.label: "Release it on Friday regardless"
   event.researcher.sammy-benji.release-on-friday.preview: >-
-    Splendid applause on Friday. Sammy has opened the inbox, and closed it again.
+    Splendid applause on Friday, loudest from your rivals. Sammy has opened the inbox,
+    and closed it again.
 
   event.researcher.sanja-fiedler.title: "Sanja asks what is behind the chair"
   event.researcher.sanja-fiedler.body: >-
     {AI} has labelled the chair, the table and the lamp. Sanja asks which is nearest.
     {AI} says that they're all the same distance away, namely on the screen.
   event.researcher.sanja-fiedler.education: >-
-    Rebuilding a three-dimensional scene from flat pictures lets robots and cars plan
-    around things they can only partly see. It's a busy field of research.
+    In 2020, researchers taught a small network a whole 3D scene from ordinary
+    photographs, so that it could be seen from new angles. It took up about 5 megabytes,
+    less than the photographs themselves.
   event.researcher.sanja-fiedler.rebuild-whole-room.label: "Rebuild the whole room in 3D"
   event.researcher.sanja-fiedler.rebuild-whole-room.preview: >-
     {AI} learns that chairs have backs and that lamps are not flat. The robots send

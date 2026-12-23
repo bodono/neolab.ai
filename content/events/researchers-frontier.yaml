@@ -49,6 +49,7 @@ events:
         previewKey: event.researcher.aidan-gomes.bring-aidan-better.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [aidan-gomes] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -59,7 +60,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.aidan-gomes.ask-bank-for.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -295,6 +296,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.callum-burns.keep-logo-compliment.preview
         immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [callum-burns] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
@@ -753,7 +755,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.jon-jumper.wait-for-laboratories.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [jon-jumper] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [jon-jumper] }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -765,6 +768,7 @@ events:
         previewKey: event.researcher.jon-jumper.sell-highest-bidder.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -823,8 +827,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.katie-bowman.fill-gaps-artistically.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -872,6 +876,7 @@ events:
         previewKey: event.researcher.kelsey-finn.teach-ai-pick.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [kelsey-finn] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -929,6 +934,7 @@ events:
         previewKey: event.researcher.ken-goldenberg.open-garden-everyone.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -1056,7 +1062,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.mikhail-bronsteen.keep-all-five.preview
         immediateEffects:
-          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [mikhail-bronsteen] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [mikhail-bronsteen] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1336,7 +1342,8 @@ events:
       - id: pick-one-do
         labelKey: event.researcher.pushmeet-kohly.pick-one-do.label
         requirements: { type: always }
-        knownCosts: []
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.researcher.pushmeet-kohly.pick-one-do.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [pushmeet-kohly] }
@@ -1408,8 +1415,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.raia-hadsall.cest-la-vie.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [raia-hadsall] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [raia-hadsall] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1505,7 +1512,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
         previewKey: event.researcher.sarah-hooker.build-small-models.preview
         immediateEffects:
-          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.95, durationWeeks: 52, tags: [sarah-hooker] }
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 52, tags: [sarah-hooker] }
           - { kind: add-researcher-rating, rating: morale, amount: 10 }
         checks: []
         memories: []
@@ -1528,7 +1535,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.sarah-hooker.give-prize-big.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sarah-hooker] }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [sarah-hooker] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1705,7 +1712,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.stephen-boyde.keep-month-long.preview
         immediateEffects:
-          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [stephen-boyde] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [stephen-boyde] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []

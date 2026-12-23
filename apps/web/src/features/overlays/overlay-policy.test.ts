@@ -161,6 +161,38 @@ describe("overlay priority policy", () => {
     });
   });
 
+  it("lets leaders' banter wait for everything else, including an open window", () => {
+    const banter: PresentationQueueItemView = {
+      key: "leader-banter:example",
+      kind: "leader-banter",
+      attention: "modal",
+      tone: "tease",
+      venue: "chirper",
+      venueLabel: "Chirper",
+      headline: "Someone posts at 3am",
+      lines: [],
+      createdAtTick: 1,
+    };
+    const common = { events: [], deferredEventIds: new Set<string>() };
+    expect(
+      chooseOverlay({ ...common, presentations: [banter, discovery] }),
+    ).toMatchObject({ item: { key: discovery.key } });
+    expect(
+      chooseOverlay({
+        ...common,
+        events: [event("decision", "decision", 100)],
+        presentations: [banter],
+      }),
+    ).toMatchObject({ kind: "event" });
+    expect(
+      chooseOverlay({ ...common, presentations: [banter], userOverlayKey: "gpu-market" }),
+    ).toEqual({ kind: "user", tier: "user", key: "gpu-market" });
+    expect(chooseOverlay({ ...common, presentations: [banter] })).toMatchObject({
+      kind: "presentation",
+      item: { key: banter.key },
+    });
+  });
+
   it("shows ordinary decisions once, then leaves deferred decisions in the feed", () => {
     const urgent = event("urgent", "urgent", 200);
     const decision = event("decision", "decision", 100);

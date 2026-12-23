@@ -9,6 +9,7 @@ import type {
   GateResolutionState,
 } from "../model/state.ts";
 import { fraction, tick } from "../model/units.ts";
+import { favourOwed, openQuestionTopic } from "../politics/office.ts";
 import { governmentProgrammeEndgameBenefits } from "../politics/politics.ts";
 import {
   AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY,
@@ -39,6 +40,8 @@ export interface MoratoriumForecastFactor {
   readonly label: string;
   readonly sourceValue: number;
   readonly contribution: number;
+  /** A few words on what else is counted here, shown beside the source. */
+  readonly note?: string;
 }
 
 export interface MoratoriumRivalPressure {
@@ -138,6 +141,10 @@ export function durableMoratoriumForecast(
     state,
     state.run.playerLabId,
   ).moratorium;
+  const officeNotes = [
+    ...(favourOwed(lab) ? ["favour held"] : []),
+    ...(openQuestionTopic(lab) === undefined ? [] : ["question open"]),
+  ];
   const positiveFactors: readonly MoratoriumForecastFactor[] = [
     {
       id: "government-trust",
@@ -159,9 +166,10 @@ export function durableMoratoriumForecast(
     },
     {
       id: "government-programmes",
-      label: "Government programmes",
+      label: "Programmes and favours",
       sourceValue: lab.politics.programmes.length,
       contribution: programmeBonus,
+      ...(officeNotes.length === 0 ? {} : { note: officeNotes.join(", ") }),
     },
     {
       id: "shared-standards-groundwork",

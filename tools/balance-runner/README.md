@@ -21,17 +21,19 @@ state is inspected only after decisions, for diagnostics and sampled replay hash
   to make the programme a paper focus (its papers need four fewer levels). Use it to measure what
   a focused player wins in the paper race; reports still name the policy `expert`, so give the
   output directory a telling name.
+- `--expert-stonewall` (with `--expert`) makes the expert dodge every government question and
+  promise nothing. Compare it with a normal ladder to see what keeping the government sweet is worth.
 - `--difficulties`, `--leaders` and `--mandates` pick the setups any CLI batch plays: comma-separated
   IDs or bare slugs (`fellowship`, `base:difficulty.fellowship`), or `all`. A dimension left out stays
   at Standard, Thomas Hassabi or Build It Right, except under `--matrix cartesian`, where it expands
   to every authored ID. For example, the expert on every difficulty over the same ten seeds:
   `--expert --matrix cartesian --difficulties all --leaders thomas-hassabi --mandates build-it-right
-  --runs 40`.
+--runs 40`.
 - `pnpm balance:ladder` — the expert on all four difficulties over twenty fixed seeds, to week 1,500
   (80 games, about two hours split three ways with `--shard-index i --shard-count 3 --output
-  ../../artifacts/balance/ladder-shards/shard-i`, then `pnpm balance:aggregate`). The weekly
+../../artifacts/balance/ladder-shards/shard-i`, then `pnpm balance:aggregate`). The weekly
   workflow plays it in ten shards and runs `pnpm balance:drift -- --input
-  ../../artifacts/balance/ladder/report.json`, which fails when a statistic (wins, crises
+../../artifacts/balance/ladder/report.json`, which fails when a statistic (wins, crises
   reached, emergency shutdowns, rival ascensions, median end week, events per run, the player's
   share of world-first papers, rivals' crossing capability) moves further than chance would from
   `baselines/expert-ladder.json`: for counts, three standard deviations of the difference between
@@ -42,7 +44,7 @@ state is inspected only after decisions, for diagnostics and sampled replay hash
   workflow with `refresh_baseline` ticked (it plays the ladder and writes
   `expert-ladder-baseline.json` into the `expert-ladder` artifact without comparing), or play it
   locally and run `pnpm balance:drift -- --input <report.json> --write-baseline --measured-at
-  <commit>`, then commit it as `tools/balance-runner/baselines/expert-ladder.json`.
+<commit>`, then commit it as `tools/balance-runner/baselines/expert-ladder.json`.
 - `--opening guided|classic` picks how every game in a batch opens. `classic` (the default, and what
   every measurement above and the committed baseline use) is "Everything unlocked",
   `createNewGame`. `guided` is "Guided chapters", `createProgressiveNewGame`: the new-game screen's
@@ -77,7 +79,7 @@ state is inspected only after decisions, for diagnostics and sampled replay hash
   games, far past any CI limit): split it with `--shard-index i --shard-count n` and rebuild with
   `balance:aggregate`.
 - `pnpm balance:aggregate -- --input ../../artifacts/balance/shards --output
-  ../../artifacts/balance/release` — validates a complete, non-overlapping shard set and rebuilds all
+../../artifacts/balance/release` — validates a complete, non-overlapping shard set and rebuilds all
   aggregates from raw runs.
 - `pnpm balance:sweep -- --key economy.startingCash --values 80,100,120 --runs 100` — changes one
   allowlisted in-memory balance key across an identical seed/policy cohort. It does not rewrite or

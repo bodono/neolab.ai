@@ -42,11 +42,12 @@ messages:
   event.researcher.alexei-dosovsky.use-one-design.label: >-
     Use one design for words and pictures
   event.researcher.alexei-dosovsky.use-one-design.preview: >-
-    Two teams become one. They get on better than the diagrams suggested.
+    Two teams become one. Research slows while they agree whose mug shelf stays, and
+    then the bills shrink.
   event.researcher.alexei-dosovsky.keep-old-system.label: "Keep the old system as well"
   event.researcher.alexei-dosovsky.keep-old-system.preview: >-
-    Two of everything, just in case. Alexei likes taking things out and has had to put
-    one back.
+    Two of everything, including the bill. If one breaks in training, the other steps
+    in. Alexei likes taking things out and has had to put one back.
 
   event.researcher.anca-dragane.title: "Anca's robot has stopped to ask"
   event.researcher.anca-dragane.body: >-
@@ -65,8 +66,8 @@ messages:
     plenty.
   event.researcher.anca-dragane.shorten-pause.label: "Shorten the pause"
   event.researcher.anca-dragane.shorten-pause.preview: >-
-    Half a second of doubt, for appearances. It guesses right about the sandwich,
-    mostly.
+    Half a second of doubt, for appearances. New customers like the speed, and it
+    guesses right about the sandwich, mostly.
 
   event.researcher.been-kimm.title: "Been asks {AI} about stripes"
   event.researcher.been-kimm.body: >-
@@ -78,8 +79,8 @@ messages:
   event.researcher.been-kimm.explain-every-decision.label: >-
     Explain every decision in plain words
   event.researcher.been-kimm.explain-every-decision.preview: >-
-    {AI}'s reasons go out with its answers, and everyone can read them, including the
-    board.
+    Research slows a little, but {AI}'s reasons go out with its answers. Everyone can
+    read them, including the board.
   event.researcher.been-kimm.test-on-ten.label: "Test it on ten ideas that matter"
   event.researcher.been-kimm.test-on-ten.preview: >-
     Stripes, wheels, white coats. One result makes the whole team sit up.
@@ -94,7 +95,8 @@ messages:
     lifts.
   event.researcher.christopher-olin.education: >-
     In 2020, researchers mapped small circuits inside a vision network, including units
-    that respond only to curves at particular angles.
+    that fire for curves at particular angles. Nobody designed them in: they appeared by
+    themselves during training.
   event.researcher.christopher-olin.map-everything-one.label: >-
     Map everything, one part at a time
   event.researcher.christopher-olin.map-everything-one.preview: >-
@@ -103,10 +105,12 @@ messages:
   event.researcher.christopher-olin.publish-interactive-version.label: >-
     Publish the interactive version
   event.researcher.christopher-olin.publish-interactive-version.preview: >-
-    Readers can poke the curve detector themselves. Many lose an afternoon.
+    Readers can poke the curve detector themselves, and many lose an afternoon. {AI}'s
+    engineers lose a season to the sliders.
   event.researcher.christopher-olin.print-on-mugs.label: "Print it on the mugs"
   event.researcher.christopher-olin.print-on-mugs.preview: >-
-    The mugs sell out. Christopher would like them to carry a footnote.
+    The mugs sell out and investors collect the set. Nobody reads the full diagram any
+    more. Christopher would like the mugs to carry a footnote.
 
   event.researcher.cynthia-rudan.title: "Cynthia's model fits on an index card"
   event.researcher.cynthia-rudan.body: >-
@@ -118,15 +122,17 @@ messages:
   event.researcher.cynthia-rudan.use-cards-wherever.label: >-
     Use cards wherever lives are at stake
   event.researcher.cynthia-rudan.use-cards-wherever.preview: >-
-    The big model bows out of the hospitals. Doctors can see every step, and argue with
-    it.
+    The big model leaves the hospitals and takes its fees with it. Doctors can see every
+    step and argue with it, and regulators relax.
   event.researcher.cynthia-rudan.make-every-project.label: >-
     Make every project try a card first
   event.researcher.cynthia-rudan.make-every-project.preview: >-
-    Most still need the big model. A surprising number don't.
+    Every project starts with a pencil, which slows things down. Most still need the big
+    model. A surprising number don't, and they run for pennies.
   event.researcher.cynthia-rudan.keep-four-billion.label: "Keep the four billion parts"
   event.researcher.cynthia-rudan.keep-four-billion.preview: >-
-    It's a very impressive number. Cynthia keeps the card on the desk, facing you.
+    It's a very impressive number, and investors like it more than regulators do.
+    Cynthia keeps the card on the desk, facing you.
 
   event.researcher.danny-zhou.title: "Danny has given {AI} some scrap paper"
   event.researcher.danny-zhou.body: >-
@@ -147,7 +153,8 @@ messages:
   event.researcher.danny-zhou.hide-working-looks.label: >-
     Hide the working; it looks untidy
   event.researcher.danny-zhou.hide-working-looks.preview: >-
-    Customers see a crisp answer. Danny prefers the page and a half.
+    Customers love a crisp answer and sign up. Nobody can see where it went wrong, and
+    Danny prefers the page and a half.
 
   event.researcher.david-baux.title: "David has moved the Eiffel Tower"
   event.researcher.david-baux.body: >-
@@ -167,7 +174,8 @@ messages:
     Six wrong facts are put right by teatime. David checks that nothing else has moved.
   event.researcher.david-baux.offer-tourist-boards.label: "Offer it to the tourist boards"
   event.researcher.david-baux.offer-tourist-boards.preview: >-
-    Interest is immediate, particularly from Rome. David puts the tower back.
+    Interest is immediate, particularly from Rome. Ministers ask what else can be moved,
+    and David puts the tower back.
 
   event.researcher.dawn-sung.title: "Dawn got in through the thermostat"
   event.researcher.dawn-sung.body: >-
@@ -183,10 +191,12 @@ messages:
     An expensive month, after which the thermostat knows only the temperature.
   event.researcher.dawn-sung.fix-worst-ten.label: "Fix the worst ten"
   event.researcher.dawn-sung.fix-worst-ten.preview: >-
-    The big holes close first. Dawn has kept the list for next time.
+    The big holes close first, and research queues at the new doors for a while. Dawn
+    has kept the list for next time.
   event.researcher.dawn-sung.replace-thermostat.label: "Replace the thermostat"
   event.researcher.dawn-sung.replace-thermostat.preview: >-
-    Problem solved. Dawn is looking thoughtfully at the coffee machine.
+    Problem solved, and research races ahead. Thirty-nine others are still open, and
+    Dawn is looking thoughtfully at the coffee machine.
 
   event.researcher.doina-precupe.title: "Doina's agent has made a plan"
   event.researcher.doina-precupe.body: >-
@@ -206,8 +216,8 @@ messages:
     results.
   event.researcher.doina-precupe.have-plan-away.label: "Have it plan the away day"
   event.researcher.doina-precupe.have-plan-away.preview: >-
-    Four coaches, one lake and a very efficient picnic. Doina had other applications in
-    mind.
+    Four coaches, one lake and a very efficient picnic. Spirits rise, research falls
+    behind, and Doina had other applications in mind.
 
   event.researcher.geoffrey-irwing.title: "Geoffrey has set two copies of {AI} arguing"
   event.researcher.geoffrey-irwing.body: >-
@@ -226,8 +236,8 @@ messages:
     Attendance is excellent. The minutes are the best thing {LAB} publishes.
   event.researcher.geoffrey-irwing.put-on-television.label: "Put it on television"
   event.researcher.geoffrey-irwing.put-on-television.preview: >-
-    Huge audience. The copy with the nicer voice keeps winning, which is not quite the
-    idea.
+    Huge audience. The copy with the nicer voice keeps winning, so everyone learns to
+    judge voices. That's not quite the idea.
 
   event.researcher.jacob-steinhart.title: "Jacob would like to bet on it"
   event.researcher.jacob-steinhart.body: >-
@@ -240,8 +250,8 @@ messages:
   event.researcher.jacob-steinhart.open-envelope-public.label: >-
     Open the envelope in public
   event.researcher.jacob-steinhart.open-envelope-public.preview: >-
-    Everybody finds out who was right, including {LAB}. Being scored turns out to be
-    good for people.
+    Everybody finds out who was wrong, {LAB} included. It's a little embarrassing, and
+    being scored turns out to be good for people.
   event.researcher.jacob-steinhart.keep-score-inside.label: "Keep score inside {LAB}"
   event.researcher.jacob-steinhart.keep-score-inside.preview: >-
     A league table by the kettle. Meetings now come with percentages.
@@ -304,7 +314,7 @@ messages:
     the night.
   event.researcher.john-schulmann.use-for-chatty.label: "Use it for the chatty bits"
   event.researcher.john-schulmann.use-for-chatty.preview: >-
-    {AI} grows a little more helpful each day, and remembers yesterday.
+    {AI} grows a little more helpful each day, and on Tuesday it still remembers Monday.
   event.researcher.john-schulmann.one-big-step.label: "One big step, just this once"
   event.researcher.john-schulmann.one-big-step.preview: >-
     Mondays can be wonderful. John stands behind {AI} with a cushion.
@@ -322,10 +332,11 @@ messages:
     A thousand steps at ten times the size. The static is of the highest quality.
   event.researcher.jonathan-hoe.find-way-do.label: "Find a way to do it in fifty"
   event.researcher.jonathan-hoe.find-way-do.preview: >-
-    Longer strides and nearly the same dog. Electricity use falls sharply.
+    Longer strides, nearly the same dog and a smaller electricity bill.
   event.researcher.jonathan-hoe.stop-999-launch.label: "Stop at 999 and launch"
   event.researcher.jonathan-hoe.stop-999-launch.preview: >-
-    Customers call the grain 'painterly'. Jonathan can tell.
+    Customers call the grain 'painterly' and sign up in droves. The test scores call it
+    grain, and so does Jonathan.
 
   event.researcher.luke-zettlemeyer.title: "{AI} answered the question next door"
   event.researcher.luke-zettlemeyer.body: >-
@@ -345,16 +356,17 @@ messages:
   event.researcher.luke-zettlemeyer.sell-answer-skin.label: >-
     Sell the answer to skin doctors
   event.researcher.luke-zettlemeyer.sell-answer-skin.preview: >-
-    It was very thorough. Luke is standing on the lawn, looking at the mole.
+    Skin doctors pay well, and {AI} concludes that every mole needs one. Luke is
+    standing on the lawn, looking at the mole.
 
   event.researcher.melany-mitchell.title: "Melany has a puzzle with coloured squares"
   event.researcher.melany-mitchell.body: >-
     {AI} passed the bar exam. Melany has shown it a puzzle with nine coloured squares
     that a child can do. {AI} has written four pages and got it wrong with great style.
   event.researcher.melany-mitchell.education: >-
-    Puzzles that ask for a rule to be spotted from a few coloured grids are easy for
-    most people, and for years they defeated AI systems that did well on professional
-    exams.
+    Puzzles that ask you to spot a rule in a few coloured grids were published in 2019.
+    In 2024, a leading chatbot solved about 5% of them, while ordinary people solved
+    most. Newer systems have since caught up.
   event.researcher.melany-mitchell.make-puzzles-real.label: "Make puzzles the real test"
   event.researcher.melany-mitchell.make-puzzles-real.preview: >-
     The scores look dreadful for a while. When they rise, it means something.
@@ -379,15 +391,16 @@ messages:
   event.researcher.mike-lewiston.teach-say-only.label: >-
     Teach it to say only what it means
   event.researcher.mike-lewiston.teach-say-only.preview: >-
-    Every promise has to match its plan. It turns out honesty wins quite a lot of board
-    games.
+    Retraining takes a season, as every promise must now match its plan. Honesty turns
+    out to win quite a lot of board games.
   event.researcher.mike-lewiston.invite-lab-play.label: "Invite the lab to play"
   event.researcher.mike-lewiston.invite-lab-play.preview: >-
     Friday nights fill up. Several real disagreements are settled in the North Sea.
   event.researcher.mike-lewiston.send-compute-negotiations.label: >-
     Send it to the compute negotiations
   event.researcher.mike-lewiston.send-compute-negotiations.preview: >-
-    The supplier gives us 5% off and a province. Mike asks what we promised them.
+    The supplier gives us 10% off and a province. The agent won't say what it promised
+    in return, and Mike keeps asking.
 
   event.researcher.noam-shazer.title: "Most of Noam's network is asleep"
   event.researcher.noam-shazer.body: >-
@@ -398,7 +411,8 @@ messages:
     parts, so the network can be enormous while only a sliver of it works at any moment.
   event.researcher.noam-shazer.make-outrageously-large.label: "Make it outrageously large"
   event.researcher.noam-shazer.make-outrageously-large.preview: >-
-    Ten thousand experts, most of them snoring. It's enormous, and cheap to talk to.
+    Ten thousand experts, most of them snoring. The beds are expensive, but nobody has
+    learned so much about building networks.
   event.researcher.noam-shazer.wake-them-only.label: "Wake them only when needed"
   event.researcher.noam-shazer.wake-them-only.preview: >-
     The same answers for less electricity. The night shift is very peaceful.
@@ -424,7 +438,8 @@ messages:
     Its opening moves are odd and very strong. Oriol recognises one of them, fondly.
   event.researcher.oriol-vinyalls.just-finish-rota.label: "Just finish the rota"
   event.researcher.oriol-vinyalls.just-finish-rota.preview: >-
-    Deliveries are perfect. Oriol had only just got started.
+    Deliveries are perfect and the bills fall, though research waits while everyone
+    learns about vans. Oriol had only just got started.
 
   event.researcher.paul-christiani.title: "Paul has taught a robot to do a backflip"
   event.researcher.paul-christiani.body: >-
@@ -447,7 +462,8 @@ messages:
   event.researcher.paul-christiani.teach-somersault-for.label: >-
     Teach it to somersault for investors
   event.researcher.paul-christiani.teach-somersault-for.preview: >-
-    They clap every time. Paul notes that it has started to land facing them.
+    They clap every time, so it learns whatever gets claps. Paul notes that it has
+    started to land facing them.
 
   event.researcher.percy-liange.title: "Percy has graded {AI} on everything"
   event.researcher.percy-liange.body: >-
@@ -462,7 +478,8 @@ messages:
     Six new numbers, not all flattering. People begin to use Percy's card for everyone.
   event.researcher.percy-liange.fix-weakest-two.label: "Fix the weakest two first"
   event.researcher.percy-liange.fix-weakest-two.preview: >-
-    The next card is better all round. The banner is quietly let out at the seams.
+    Research waits while they're fixed, and the next card is better all round. The
+    banner is quietly let out at the seams.
   event.researcher.percy-liange.hang-original-banner.label: "Hang the original banner"
   event.researcher.percy-liange.hang-original-banner.preview: >-
     It's a very good number, in very large letters. Percy has brought a pen.
@@ -480,11 +497,12 @@ messages:
     One {AI} for words, pictures and tunes. The gradient descent song gets a video.
   event.researcher.prafull-dhariwal.release-song.label: "Release the song"
   event.researcher.prafull-dhariwal.release-song.preview: >-
-    It reaches number 40 in Norway. Nobody knows why, and Prafull is thrilled.
+    Every minute of it takes nine hours of {AI}'s chips. It reaches number 40 in Norway,
+    nobody knows why, and Prafull is thrilled.
   event.researcher.prafull-dhariwal.make-write-hold.label: "Make it write the hold music"
   event.researcher.prafull-dhariwal.make-write-hold.preview: >-
-    Customers ask to be put back on hold. Prafull would like it to be known for other
-    work.
+    New customers love it and ask to be put back on hold, so every call takes twice as
+    long. Prafull would like it to be known for other work.
 
   event.researcher.sergei-levinsky.title: "Sergei's robots practise all night"
   event.researcher.sergei-levinsky.body: >-
@@ -502,7 +520,8 @@ messages:
     What one arm discovers at midnight, all of them know by one.
   event.researcher.sergei-levinsky.put-them-on.label: "Put them on the night shift"
   event.researcher.sergei-levinsky.put-them-on.preview: >-
-    The stockroom has never been tidier. The arms have stopped trying anything new.
+    The stockroom has never been tidier or cheaper to run. The arms have stopped trying
+    anything new, so they've stopped learning.
 
   event.researcher.tomas-brown.title: "Tomas has found the chip that hums"
   event.researcher.tomas-brown.body: >-
@@ -541,5 +560,5 @@ messages:
     It learns from old games as it plays new ones, and wobbles a good deal less.
   event.researcher.vladimir-mnich.enter-tournament.label: "Enter it in a tournament"
   event.researcher.vladimir-mnich.enter-tournament.preview: >-
-    It wins the brick game every time. Volodymyr had hoped to be asked about the other
-    forty-eight.
+    It wins the brick game every time and stops practising the other forty-eight.
+    Volodymyr had hoped to be asked about those.

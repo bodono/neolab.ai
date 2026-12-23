@@ -155,6 +155,14 @@ export function compileEventCatalogue(
                 eventPath,
               ),
             }),
+        ...(authored["leaderId"] === undefined
+          ? {}
+          : {
+              leaderId: canonicalise(
+                draftEventId(authored["leaderId"], eventPath),
+                eventPath,
+              ),
+            }),
       });
       if (!parsed.success) {
         const issue = parsed.error.issues[0];

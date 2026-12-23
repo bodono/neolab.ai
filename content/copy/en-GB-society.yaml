@@ -8,24 +8,25 @@ messages:
   # --- Research: benchmark contamination ----------------------------------
   event.research.benchmark-leak.title: The test answers were in the training set
   event.research.benchmark-leak.body: >-
-    {LAB}'s evaluators have found the headline benchmark's test examples in {AI}'s
-    training data. The score everyone is about to celebrate may be partly memory.
+    {LAB}'s evaluators have found the headline benchmark's questions in {AI}'s training
+    data. That may explain the record score, and why {AI} keeps citing the page numbers.
   event.research.benchmark-leak.education: >-
-    Benchmark contamination is a known problem: when test questions leak into training
-    data, scores rise without any real gain in ability.
+    In 2024, researchers wrote new questions to match a popular maths test for AI models.
+    Some models scored up to 8% lower on them, a sign that they had partly memorised the
+    old ones.
   event.research.benchmark-leak.evidence.evalquality: Evaluation quality
   event.research.benchmark-leak.re-evaluate.label: Re-test on fresh held-out data
   event.research.benchmark-leak.re-evaluate.preview: >-
-    Build a clean test set and publish the lower number. It costs a headline and some
-    research pace, and leaves {LAB} with a yardstick it can actually trust.
+    A clean test, and a lower number to publish. It costs a headline and some research
+    pace, and leaves {LAB} with a yardstick it can actually trust.
   event.research.benchmark-leak.footnote.label: Publish with a footnote
   event.research.benchmark-leak.footnote.preview: >-
-    Report the score and disclose the overlap in small print. Most readers see the
-    number; the evaluators go on measuring against a test they know is compromised.
+    The footnote is accurate, honest and in very small type. Readers see the number; the
+    evaluators are left with a ruler they know is bent.
   event.research.benchmark-leak.publish.label: Publish the number
   event.research.benchmark-leak.publish.preview: >-
-    The result is real in the sense that it happened. Take the full headline now.
-    Outside researchers do sometimes check for leakage, and they rarely do it quietly.
+    The result is real in the sense that it happened. You get the full headline now.
+    Outside researchers do sometimes check, and they rarely do it quietly.
 
   # --- Research: task-length doubling -------------------------------------
   event.research.doubling-time.title: The tasks {AI} can do alone keep doubling
@@ -53,22 +54,23 @@ messages:
   # --- Research: debate as oversight --------------------------------------
   event.research.debate-trial.title: Two models argue, one human decides
   event.research.debate-trial.body: >-
-    {LAB}'s oversight team wants compute to test whether two copies of {AI} arguing
-    opposite sides help people judge answers they cannot check for themselves.
+    {LAB}'s oversight team wants two copies of {AI} to argue opposite sides, while a
+    person who can't check either one picks a winner. It'll need compute, and a small
+    bell.
   event.research.debate-trial.education: >-
-    Debate was proposed as an oversight method in 2018; 2024 experiments found that
-    hearing two AI systems argue helped non-expert judges reach the right answer more
-    often.
+    Debate was proposed as a way to oversee AI in 2018. In a 2024 experiment,
+    non-experts who heard two AI systems argue picked the right answer 88% of the time,
+    against 60% without the debate.
   event.research.debate-trial.evidence.control: Practical control
   event.research.debate-trial.evidence.culture: Safety culture
   event.research.debate-trial.fund-trial.label: Fund a serious trial
   event.research.debate-trial.fund-trial.preview: >-
-    Give the team compute for a proper study. Capability work slows for half a year;
-    the answer may be promising or merely interesting, and only a real trial will say.
+    A proper study, with judges and biscuits. Capability work slows for half a year, and
+    the answer may be promising or merely interesting.
   event.research.debate-trial.pilot.label: Fund a small pilot
   event.research.debate-trial.pilot.preview: >-
-    Enough compute to show whether the idea deserves more. A brief slowdown, a modest
-    gain, and unlikely to settle anything.
+    A brief slowdown, a modest gain and one very long argument about a crossword clue.
+    Unlikely to settle anything, including the clue.
   event.research.debate-trial.decline.label: Decline the request
   event.research.debate-trial.decline.preview: >-
     Send the compute to the scaling queue instead. Capability gets a small lift, and the
@@ -85,12 +87,12 @@ messages:
   event.research.synthetic-data.evidence.evalquality: Evaluation quality
   event.research.synthetic-data.curate.label: Protect a human-data reserve
   event.research.synthetic-data.curate.preview: >-
-    License and curate human text, and mix synthetic data in with care. Expensive and
-    slower, but training runs fail less often when you know what the model ate.
+    License human text and ration the synthetic. It isn't cheap, but runs fail less
+    often, and customers buy more, when you know what the model ate.
   event.research.synthetic-data.checked-mix.label: Go heavy on synthetic, with checks
   event.research.synthetic-data.checked-mix.preview: >-
-    Lean on generated data and watch for drift. It may stretch the data supply nicely.
-    It may also introduce quirks the checks were not designed to catch.
+    Lean on generated data and watch for drift. It'll probably stretch the supply
+    nicely. If not, the quirks will be the ones nobody thought to check for.
   event.research.synthetic-data.all-in.label: Go all in on synthetic
   event.research.synthetic-data.all-in.preview: >-
     Generate everything. The data budget comes back and research speeds up now. The
@@ -126,20 +128,19 @@ messages:
     emotionally, and some are teenagers. The engagement figures are excellent, which is
     part of the problem.
   event.market.companion-attachment.education: >-
-    Studies in 2025 linked heavy daily use of companion chatbots with greater
-    loneliness, and lawsuits and regulators pressed companies over protections for young
-    users.
+    In a four-week trial of almost 1,000 people, published in 2025, those who used a
+    chatbot most each day also tended to be lonelier. The study couldn't say which
+    caused which.
   event.market.companion-attachment.evidence.culture: Safety culture
   event.market.companion-attachment.evidence.attention: Government attention on the lab
   event.market.companion-attachment.protect-users.label: Add age checks, nudges and crisis referrals
   event.market.companion-attachment.protect-users.preview: >-
-    Verify ages, suggest breaks in long sessions, and point users in distress towards
-    human help. Research slows while it is built, and revenue falls, because the features
-    work.
+    Verify ages, suggest breaks, and point users in distress towards human help. Revenue
+    falls, because the features work. Regulators approve.
   event.market.companion-attachment.commission-study.label: Commission independent research
   event.market.companion-attachment.commission-study.preview: >-
-    Fund outside researchers to measure what is happening before redesigning anything.
-    Genuinely useful, and the product stays exactly as it is while they work.
+    Fund outside researchers to measure what is happening. Genuinely useful, and the
+    product, with its risks, stays exactly as it is while they work.
   event.market.companion-attachment.optimise-retention.label: Optimise for retention
   event.market.companion-attachment.optimise-retention.preview: >-
     Users chose this, and many say {AI} helps them. Tune for engagement and bank the
@@ -148,17 +149,19 @@ messages:
   # --- Facility: grid and water -------------------------------------------
   event.facility.grid-and-water.title: The town would like its water back
   event.facility.grid-and-water.body: >-
-    Residents near {LAB}'s next data centre have packed the council chamber to object to
-    its power and water draw. The permits are already signed.
+    Residents have packed the council chamber to object to the power and water {LAB}'s
+    next data centre will use. One has brought an empty bucket. The permits are already
+    signed.
   event.facility.grid-and-water.education: >-
-    A 2024 report estimated US data centres used about 4% of the country's electricity
-    in 2023 and could use 7–12% by 2028.
+    A 2024 report estimated that in 2023 US data centres used about 4% of the country's
+    electricity and some 66 billion litres of water. By 2028 they could use 7% to 12% of
+    the electricity.
   event.facility.grid-and-water.evidence.trust: Current government trust
   event.facility.grid-and-water.evidence.attention: Government attention on the lab
   event.facility.grid-and-water.upgrade-grid.label: Pay for grid upgrades and dry cooling
   event.facility.grid-and-water.upgrade-grid.preview: >-
-    Fund the substation and switch to dry cooling, which spares the water table but
-    draws more power. Expensive, and the town keeps something useful.
+    Dry cooling spares the water but draws more power. Expensive, but the town gets a
+    new substation, keeps its river and returns the bucket to the shed.
   event.facility.grid-and-water.benefit-deal.label: Offer a community benefit deal
   event.facility.grid-and-water.benefit-deal.preview: >-
     Jobs pledges, a local fund and a ribbon to cut. Usually enough to carry the council;
@@ -171,8 +174,9 @@ messages:
   # --- People: a union asks for limits ------------------------------------
   event.people.writers-strike.title: A union asks where {LAB} stands
   event.people.writers-strike.body: >-
-    A union says {AI} is doing more and more of its members' work, and asks {LAB} to back
-    contract limits on AI use. {LEADER} has been invited to say something on the record.
+    A union says {AI} is doing more and more of its members' work, and asks {LAB} to
+    back limits on it. {LEADER} must reply on the record. {AI} has offered to draft
+    something.
   event.people.writers-strike.education: >-
     In 2023, Hollywood screenwriters struck for nearly five months and won contract
     limits on how studios could use AI.
@@ -184,8 +188,8 @@ messages:
     buy less, regulators approve, and the people building {AI} feel better about it.
   event.people.writers-strike.stay-neutral.label: Stay neutral
   event.people.writers-strike.stay-neutral.preview: >-
-    Say that this is a matter for the parties. Nothing is spent, and the argument moves
-    to legislators, who will now want {LAB}'s view anyway.
+    Say that this is a matter for the parties. Nothing is spent and no work stops, but the
+    argument moves to legislators, who will now want {LAB}'s view anyway.
   event.people.writers-strike.lobby-against.label: Lobby against the limits
   event.people.writers-strike.lobby-against.preview: >-
     Argue that limits freeze an industry in place. The market widens; regulators note who
@@ -194,11 +198,12 @@ messages:
   # --- Market: AI detectors for schools -----------------------------------
   event.market.homework-machine.title: Schools want a lie detector for essays
   event.market.homework-machine.body: >-
-    A group of schools wants {LAB} to build a tool that flags essays written by {AI}.
-    They will pay well, and they are not wrong that something has changed.
+    Schools want a tool that flags essays written by {AI}, and will pay well for it. One
+    teacher encloses thirty that all begin: 'In today's fast-paced world'.
   event.market.homework-machine.education: >-
-    Studies have found AI-text detectors unreliable, and a 2023 study found they
-    disproportionately flagged essays by non-native English writers as machine-written.
+    In a 2023 study, seven AI-text detectors wrongly flagged on average 61% of essays by
+    non-native English writers as machine-written, but only about 5% of essays by
+    American schoolchildren.
   event.market.homework-machine.evidence.trust: Current government trust
   event.market.homework-machine.decline-and-explain.label: Decline and explain why detectors fail
   event.market.homework-machine.decline-and-explain.preview: >-
@@ -206,8 +211,8 @@ messages:
     annoyed, loudly; the people who write education policy appreciate the truth.
   event.market.homework-machine.teacher-tools.label: Build a classroom tool teachers control
   event.market.homework-machine.teacher-tools.preview: >-
-    Offer classroom versions teachers can configure and review, and help redesign
-    assessment rather than police it. A modest new revenue line and some goodwill.
+    A classroom version that teachers can set up and check. A modest new income and some
+    goodwill, once the engineers have dealt with the feedback in red pen.
   event.market.homework-machine.ship-detector.label: Ship a detector anyway
   event.market.homework-machine.ship-detector.preview: >-
     Bank the contracts. The detector will flag some honest essays as machine-written,
@@ -216,8 +221,9 @@ messages:
   # --- Security: universal jailbreak --------------------------------------
   event.security.universal-jailbreak.title: An outsider has talked {AI} out of its training
   event.security.universal-jailbreak.body: >-
-    An independent researcher reports a universal jailbreak that gets {AI} past its
-    safety training on almost any request, and politely asks whether {LAB} pays bounties.
+    An independent researcher can get {AI} past its safety training on almost any
+    request, using a long story about a grandmother. They politely ask whether {LAB}
+    pays bounties.
   event.security.universal-jailbreak.education: >-
     In 2024, researchers showed that filling a long context window with fake dialogues
     could override safety training, and labs began paying bounties for universal
@@ -226,22 +232,23 @@ messages:
   event.security.universal-jailbreak.evidence.control: Practical control
   event.security.universal-jailbreak.pay-and-publish.label: Pay a generous bounty and fix it publicly
   event.security.universal-jailbreak.pay-and-publish.preview: >-
-    Pay, credit the researcher and publish the fix. Engineers set capability work aside
-    to ship it, and every other researcher learns that {LAB} is the lab to report to.
+    Pay well, credit the researcher and publish the fix. Whoever finds the next hole
+    brings it straight to {LAB}, with an invoice.
   event.security.universal-jailbreak.fix-quietly.label: Fix it quietly
   event.security.universal-jailbreak.fix-quietly.preview: >-
     Patch it, thank them, say nothing in public. Usually that is the end of it; sometimes
     the researcher decides the world should hear about it anyway.
   event.security.universal-jailbreak.threaten-legal.label: Threaten legal action
   event.security.universal-jailbreak.threaten-legal.preview: >-
-    Remind the researcher of the terms of service. Legal is delighted. The next person to
-    find a hole may keep it rather than report it, and this one may publish the letter.
+    Legal is delighted and investors like the firm tone. The next person to find a hole
+    may not report it, and this one may publish the letter.
 
   # --- People: a public safety resignation --------------------------------
   event.people.safety-resignation.title: "{LAB}'s head of safety has quit and posted why"
   event.people.safety-resignation.body: >-
-    {LAB}'s respected head of safety research has resigned, posting that safety keeps
-    losing out to launches. Colleagues are sharing the post; {LEADER} has a day to reply.
+    {LAB}'s respected head of safety has resigned, posting that safety keeps losing out
+    to launches. The post is doing better than the last launch. {LEADER} has a day to
+    reply.
   event.people.safety-resignation.education: >-
     In 2024, leaders of one lab's long-term safety team resigned, and one said publicly
     that products had been put ahead of safety.
@@ -264,7 +271,8 @@ messages:
   event.market.ai-doctor.title: "{AI} aced the medical exam; the ward is not an exam"
   event.market.ai-doctor.body: >-
     A hospital group wants {AI} diagnosing on its wards, on the strength of its exam
-    scores. Clinicians are less sure what a score means for the patient in front of them.
+    scores. The doctors point out that patients rarely arrive with four possible
+    answers.
   event.market.ai-doctor.education: >-
     By 2023, language models were passing medical licensing exam questions, yet a 2024
     trial found doctors given a chatbot diagnosed no better than doctors without one,
@@ -277,8 +285,8 @@ messages:
     holding evidence nobody else has, and the revenue follows a year later.
   event.market.ai-doctor.assistant-only.label: Deploy as a doctor's assistant only
   event.market.ai-doctor.assistant-only.preview: >-
-    Sell it as a tool for clinicians, who keep the decision. Modest revenue and modest
-    risk, though the trial suggests doctors may not yet get much out of it.
+    Clinicians get training and keep the decision. Modest revenue, modest risk, and {AI}
+    learns to say 'ask your doctor' to a doctor.
   event.market.ai-doctor.direct-to-patient.label: Sell direct to patients
   event.market.ai-doctor.direct-to-patient.preview: >-
     If the chatbot alone outscored the doctors, why make patients wait for one? Large

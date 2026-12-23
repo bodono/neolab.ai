@@ -43,6 +43,7 @@ import {
   selectAnomalyForPresentation,
 } from "../features/models/anomaly-presentation.ts";
 import { CapabilityTrajectory } from "../features/models/capability-trajectory.tsx";
+import { BonusesPanel } from "../features/progress/bonuses-panel.tsx";
 import { MajorProjectsPanel } from "../features/progress/major-projects-panel.tsx";
 import { HowToPlayDialog } from "../features/help/how-to-play-dialog.tsx";
 import { MechanicHelp } from "../features/help/mechanic-help.tsx";
@@ -356,37 +357,6 @@ export function GameShell({
       },
     ];
   });
-  const activeModifierGroupsByKey = new Map<
-    string,
-    {
-      readonly modifier: (typeof view.activeModifiers)[number];
-      count: number;
-    }
-  >();
-  for (const modifier of view.activeModifiers) {
-    const key = [
-      modifier.sourceLabel,
-      modifier.sourceKind,
-      modifier.targetLabel,
-      modifier.effectLabel,
-      modifier.explanation,
-      String(modifier.temporary),
-      String(modifier.remainingWeeks ?? ""),
-    ].join("\u0000");
-    const group = activeModifierGroupsByKey.get(key);
-    if (group === undefined) {
-      activeModifierGroupsByKey.set(key, { modifier, count: 1 });
-    } else {
-      group.count += 1;
-    }
-  }
-  const activeModifierGroups = [...activeModifierGroupsByKey.values()];
-  const activeModifierSectionsByKind = new Map<string, typeof activeModifierGroups>();
-  for (const group of activeModifierGroups) {
-    const groups = activeModifierSectionsByKind.get(group.modifier.sourceKind) ?? [];
-    activeModifierSectionsByKind.set(group.modifier.sourceKind, [...groups, group]);
-  }
-  const activeModifierSections = [...activeModifierSectionsByKind.entries()];
   const researcherPauseActive = autoPause.includes("resignation-ultimatum");
   const researcherNeedingAttention = view.people.roster.find((researcher) =>
     researcher.warnings.some((warning) => RESEARCHER_PAUSE_WARNINGS.has(warning)),
@@ -886,17 +856,17 @@ export function GameShell({
         ),
       };
     }
-    const rivalCrisisStageNews = safeView.eventQueue.autoPauseReasons.includes(
-      "rival-final-year",
-    )
-      ? undefined
-      : safeView.world.crisisStageAnnouncements.find((announcement) => {
-          const key = `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`;
-          return (
-            safeView.meta.tick - announcement.tick <= 4 &&
-            !acknowledgedRivalCrisisStages.has(key)
-          );
-        });
+    // The ending itself says who finished first, so it is never covered by the news.
+    const rivalCrisisStageNews =
+      runEnded || safeView.eventQueue.autoPauseReasons.includes("rival-final-year")
+        ? undefined
+        : safeView.world.crisisStageAnnouncements.find((announcement) => {
+            const key = `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`;
+            return (
+              safeView.meta.tick - announcement.tick <= 4 &&
+              !acknowledgedRivalCrisisStages.has(key)
+            );
+          });
     if (rivalCrisisStageNews !== undefined) {
       const newsKey = `${rivalCrisisStageNews.labId}:${rivalCrisisStageNews.modelId}:${rivalCrisisStageNews.kind}:${rivalCrisisStageNews.stage}:${String(rivalCrisisStageNews.tick)}`;
       const acknowledgeNews = (): void => {
@@ -1306,7 +1276,7 @@ export function GameShell({
             <button
               className="toolbar-help-button"
               type="button"
-              title="Open the 60-second how-to-play briefing"
+              title="Open the how-to-play briefing"
               onClick={(event) => {
                 // WebKit does not focus every pointer-clicked button. Make the opener
                 // explicit so modal focus restoration is identical across browsers,
@@ -1535,10 +1505,10 @@ export function GameShell({
               <small>
                 The lab has been below $0 for{" "}
                 {String(view.finance.insolvencyClock.consecutiveWeeks)} consecutive weeks.
-                Bankruptcy is automatic at week{" "}
-                {String(view.finance.insolvencyClock.bankruptcyAtWeeks)}; a possible or
-                active fundraiser does not stop the clock. Restore cash to $0 or above to
-                reset it.
+                Bankruptcy is automatic after{" "}
+                {String(view.finance.insolvencyClock.bankruptcyAtWeeks)} in a row; a
+                possible or active fundraiser does not stop the clock. Restore cash to $0
+                or above to reset it.
               </small>
             ) : null}
             {autoPause.includes("government-intervention") ? (
@@ -1622,9 +1592,15 @@ export function GameShell({
           <span>Cash</span>
           <strong>{view.finance.balanceLabel}</strong>
           <small>
-            {formatSignedCashflow(view.finance.incomeMillionsPerCycle)} in · −
-            {formatValuation(view.finance.outgoingsMillionsPerCycle)} out ·{" "}
-            {formatSignedCashflow(view.finance.netMillionsPerCycle)} net
+            <span className="keep-together">
+              {formatSignedCashflow(view.finance.incomeMillionsPerCycle)} in ·
+            </span>{" "}
+            <span className="keep-together">
+              −{formatValuation(view.finance.outgoingsMillionsPerCycle)} out ·
+            </span>{" "}
+            <span className="keep-together">
+              {formatSignedCashflow(view.finance.netMillionsPerCycle)} net
+            </span>
           </small>
           <small>
             {view.finance.runway.isInfinite
@@ -2146,7 +2122,11 @@ export function GameShell({
                           % this week · {view.finance.valuation.mood}
                         </span>
                       </header>
-                      <div className="finance-lines" role="table" aria-label="Valuation">
+                      <div
+                        className="finance-lines two-column"
+                        role="table"
+                        aria-label="Valuation"
+                      >
                         <div className="finance-line finance-line-heading" role="row">
                           <span role="columnheader">Component</span>
                           <span role="columnheader">Contribution</span>
@@ -2165,19 +2145,19 @@ export function GameShell({
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— Cash</span>
+                          <span role="cell">Cash</span>
                           <strong role="cell">
                             {view.finance.valuation.breakdown.cashLabel}
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— GPU fleet</span>
+                          <span role="cell">GPU fleet</span>
                           <strong role="cell">
                             {view.finance.valuation.breakdown.gpuFleetValueLabel}
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— Facilities</span>
+                          <span role="cell">Facilities</span>
                           <strong role="cell">
                             {view.finance.valuation.breakdown.facilitiesValueLabel}
                           </strong>
@@ -2189,34 +2169,31 @@ export function GameShell({
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— Revenue contribution</span>
+                          <span role="cell">Sales, at the going rate</span>
                           <strong role="cell">
                             {view.finance.valuation.breakdown.revenueValueLabel}
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— Capability contribution</span>
+                          <span role="cell">
+                            Capability, with research depth ×
+                            {view.finance.valuation.breakdown.researchDepthMultiplier.toFixed(
+                              2,
+                            )}{" "}
+                            included
+                          </span>
                           <strong role="cell">
                             {view.finance.valuation.breakdown.capabilityValueLabel}
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— Research depth</span>
-                          <strong role="cell">
-                            ×
-                            {view.finance.valuation.breakdown.researchDepthMultiplier.toFixed(
-                              2,
-                            )}
-                          </strong>
-                        </div>
-                        <div className="finance-line" role="row">
-                          <span role="cell">— Public standing</span>
+                          <span role="cell">Public standing</span>
                           <strong role="cell">
                             ×{view.finance.valuation.breakdown.hypeMultiplier.toFixed(2)}
                           </strong>
                         </div>
                         <div className="finance-line" role="row">
-                          <span role="cell">— Incidents &amp; intervention</span>
+                          <span role="cell">Incidents &amp; intervention</span>
                           <strong
                             role="cell"
                             className={
@@ -2242,15 +2219,27 @@ export function GameShell({
                             </strong>
                           </div>
                         ) : null}
+                        <div className="finance-line finance-line-subheading" role="row">
+                          <span role="cell">What that adds up to</span>
+                          <strong role="cell">
+                            {view.finance.valuation.breakdown.targetLabel}
+                          </strong>
+                        </div>
                       </div>
+                      <p className="panel-note">
+                        The market price moves part of the way there each week, so it runs
+                        behind good news and bad.
+                      </p>
                     </section>
                     <section className="console-panel score-breakdown">
                       <header className="panel-heading">
                         <div>
                           <p className="eyebrow">RUN LEDGER // SCORE BREAKDOWN</p>
-                          <h2>{view.score.displayTotal} points earned</h2>
+                          <h2>
+                            {view.score.displayTotal.toLocaleString("en-GB")} points
+                            earned
+                          </h2>
                         </div>
-                        <span>Scoring rules {view.score.version}</span>
                       </header>
                       <div>
                         {Object.entries(view.score.categoryTotals).map(
@@ -2262,7 +2251,7 @@ export function GameShell({
                                   .replaceAll(".", " ")
                                   .replaceAll("-", " ")}
                               </span>
-                              <strong>{total}</strong>
+                              <strong>{total.toLocaleString("en-GB")}</strong>
                             </article>
                           ),
                         )}
@@ -2271,89 +2260,7 @@ export function GameShell({
                   </>
                 ) : null}
                 {section === "bonuses" ? (
-                  <section
-                    className="console-panel modifier-breakdown"
-                    aria-labelledby="modifier-breakdown-title"
-                  >
-                    <header className="panel-heading">
-                      <div>
-                        <p className="eyebrow">EFFECT RESOLVER // CURRENT LAB</p>
-                        <h2 id="modifier-breakdown-title">Bonuses and penalties</h2>
-                      </div>
-                      <div className="panel-heading-tools">
-                        <span>
-                          {view.activeModifiers.length} effects
-                          {activeModifierGroups.length === view.activeModifiers.length
-                            ? ""
-                            : ` · ${String(activeModifierGroups.length)} groups`}
-                        </span>
-                        <MechanicHelp label="Bonuses and penalties">
-                          Effects are grouped by source. Open a category for exact values,
-                          expiry, and stacking details.
-                        </MechanicHelp>
-                      </div>
-                    </header>
-                    {view.activeModifiers.length === 0 ? (
-                      <p>No active bonuses or penalties.</p>
-                    ) : (
-                      <div className="modifier-section-list">
-                        {activeModifierSections.map(([sourceKind, groups]) => {
-                          const effectCount = groups.reduce(
-                            (total, group) => total + group.count,
-                            0,
-                          );
-                          return (
-                            <details className="modifier-section" key={sourceKind}>
-                              <summary>
-                                <strong>{sourceKind.replaceAll("-", " ")}</strong>
-                                <span>
-                                  {effectCount} effects · {groups.length} groups
-                                </span>
-                              </summary>
-                              <ul className="modifier-list">
-                                {groups.map(({ modifier, count }) => (
-                                  <li key={modifier.modifierId}>
-                                    <div className="modifier-source">
-                                      <span>{modifier.sourceLabel}</span>
-                                      <small>
-                                        {count === 1
-                                          ? modifier.sourceKind
-                                          : `${modifier.sourceKind} · ${String(count)} identical`}
-                                      </small>
-                                    </div>
-                                    <strong>{modifier.targetLabel}</strong>
-                                    <span
-                                      className={
-                                        modifier.effectLabel.includes("−")
-                                          ? "negative"
-                                          : ""
-                                      }
-                                    >
-                                      {modifier.effectLabel}
-                                    </span>
-                                    <details>
-                                      <summary>How this applies</summary>
-                                      <p>
-                                        {modifier.explanation}
-                                        {modifier.temporary
-                                          ? ` Expires in ${String(modifier.remainingWeeks ?? 0)} weeks.`
-                                          : modifier.sourceKind === "founding mandate"
-                                            ? " This is part of your permanent founding mandate and cannot be changed during this run."
-                                            : " This effect has no scheduled expiry."}
-                                        {count === 1
-                                          ? ""
-                                          : ` ${String(count)} identical effects are grouped here.`}
-                                      </p>
-                                    </details>
-                                  </li>
-                                ))}
-                              </ul>
-                            </details>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </section>
+                  <BonusesPanel modifiers={view.activeModifiers} />
                 ) : null}
               </div>
             </div>

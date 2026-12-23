@@ -139,6 +139,16 @@ const SPECIAL_SUBJECT_TRAITS: Readonly<Record<string, Partial<PortraitTraits>>> 
     hairStyle: "swept",
     glasses: true,
   },
+  // The government's one civil servant. She is invented.
+  "hester-tarn": {
+    skin: "#c98f6b",
+    hair: "#8d8f93",
+    shirt: "#3f5a4c",
+    backdrop: "#e6e1d3",
+    accent: "#c8553d",
+    hairStyle: "short",
+    glasses: true,
+  },
   "dario-amodeo": {
     skin: "#e7b48e",
     hair: "#292523",

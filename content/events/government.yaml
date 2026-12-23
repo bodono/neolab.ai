@@ -8,7 +8,7 @@ pack: government-a
 # jams permanently.
 events:
   - id: event.government.reporting-request
-    version: 1
+    version: 2
     category: politics
     severity: decision
     phase: any
@@ -37,6 +37,7 @@ events:
         metric: player.politics.governmentTrust
     tokenBindings:
       - { token: LAB, source: player-lab-name }
+      - { token: OFFICE, source: trigger-text }
     options:
       - id: comply
         labelKey: event.government.reporting.comply.label
@@ -69,23 +70,40 @@ events:
         confirmationRequired: false
       - id: stall
         labelKey: event.government.reporting.stall.label
-        requirements: { type: always }
+        requirements: { type: not, item: { type: has-flag, flag: "office:question" } }
+        disabledReasonKey: event.office.disabled.waiting
         knownCosts: []
         previewKey: event.government.reporting.stall.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [stalled-letter] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: "reporting" }
         checks: []
         memories:
           - key: government.reporting.stalled
             subjects: [{ type: player-lab }]
             tags: [government-response:failed, stonewalled]
         confirmationRequired: false
+      - id: ask-hester
+        labelKey: event.government.reporting.ask-hester.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.government.reporting.ask-hester.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: government.reporting.favour
+            subjects: [{ type: player-lab }]
+            tags: [government-response:satisfied, government-favour]
+        confirmationRequired: false
     followUps: []
-    telemetryTags: [politics, government-ladder, reporting]
+    telemetryTags: [politics, government-ladder, reporting, office]
 
   - id: event.government.reporting-incident-file
-    version: 1
+    version: 2
     category: politics
     severity: urgent
     phase: any
@@ -140,23 +158,40 @@ events:
         confirmationRequired: false
       - id: contest-file
         labelKey: event.government.incidentfile.contest.label
-        requirements: { type: always }
+        requirements: { type: not, item: { type: has-flag, flag: "office:question" } }
+        disabledReasonKey: event.office.disabled.waiting
         knownCosts: []
         previewKey: event.government.incidentfile.contest.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
           - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: -4 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: "incident-file" }
         checks: []
         memories:
           - key: government.incidentfile.contested
             subjects: [{ type: player-lab }]
             tags: [government-response:failed, contested]
         confirmationRequired: false
+      - id: read-it-first
+        labelKey: event.government.incidentfile.read-it-first.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.government.incidentfile.read-it-first.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: government.incidentfile.favour
+            subjects: [{ type: player-lab }]
+            tags: [government-response:satisfied, government-favour]
+        confirmationRequired: false
     followUps: []
-    telemetryTags: [politics, government-ladder, reporting]
+    telemetryTags: [politics, government-ladder, reporting, office]
 
   - id: event.government.reporting-autonomy-review
-    version: 1
+    version: 2
     category: politics
     severity: urgent
     phase: any
@@ -182,6 +217,7 @@ events:
         metric: player.politics.governmentTrust
     tokenBindings:
       - { token: LAB, source: player-lab-name }
+      - { token: OFFICE, source: trigger-text }
     options:
       - id: open-the-logs
         labelKey: event.government.autonomyreview.open.label
@@ -204,6 +240,7 @@ events:
         previewKey: event.government.autonomyreview.describe.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -4 }
         checks: []
         memories:
           - key: government.autonomyreview.described
@@ -212,23 +249,40 @@ events:
         confirmationRequired: false
       - id: trade-secret
         labelKey: event.government.autonomyreview.secret.label
-        requirements: { type: always }
+        requirements: { type: not, item: { type: has-flag, flag: "office:question" } }
+        disabledReasonKey: event.office.disabled.waiting
         knownCosts: []
         previewKey: event.government.autonomyreview.secret.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: "access-logs" }
         checks: []
         memories:
           - key: government.autonomyreview.refused
             subjects: [{ type: player-lab }]
             tags: [government-response:failed, stonewalled]
         confirmationRequired: false
+      - id: locked-room
+        labelKey: event.government.autonomyreview.locked-room.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.government.autonomyreview.locked-room.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: government.autonomyreview.favour
+            subjects: [{ type: player-lab }]
+            tags: [government-response:satisfied, government-favour]
+        confirmationRequired: false
     followUps: []
-    telemetryTags: [politics, government-ladder, reporting]
+    telemetryTags: [politics, government-ladder, reporting, office]
 
   - id: event.government.licensing-second-look
-    version: 1
+    version: 2
     category: politics
     severity: critical
     phase: any
@@ -293,11 +347,27 @@ events:
             subjects: [{ type: player-lab }]
             tags: [government-response:refused, defiance]
         confirmationRequired: true
+      - id: vouch
+        labelKey: event.government.secondlook.vouch.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.government.secondlook.vouch.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: government.secondlook.favour
+            subjects: [{ type: player-lab }]
+            tags: [government-response:negotiated, government-favour]
+        confirmationRequired: false
     followUps: []
-    telemetryTags: [politics, government-ladder, licensing]
+    telemetryTags: [politics, government-ladder, licensing, office]
 
   - id: event.government.licensing-action
-    version: 2
+    version: 3
     category: politics
     severity: urgent
     phase: any
@@ -384,8 +454,24 @@ events:
             subjects: [{ type: player-lab }]
             tags: [government-response:refused, unlicensed]
         confirmationRequired: true
+      - id: redraft
+        labelKey: event.government.licensing.redraft.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.government.licensing.redraft.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 104, tags: [licensing-compliance] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: government.licensing.favour
+            subjects: [{ type: player-lab }]
+            tags: [government-response:negotiated, government-favour]
+        confirmationRequired: false
     followUps: []
-    telemetryTags: [politics, government-ladder, licensing]
+    telemetryTags: [politics, government-ladder, licensing, office]
 
   - id: event.government.deployment-restriction
     version: 3
@@ -479,7 +565,7 @@ events:
             tags: [government-response:refused, defiance]
         confirmationRequired: true
     followUps: []
-    telemetryTags: [politics, government-ladder, restriction]
+    telemetryTags: [politics, government-ladder, restriction, office]
 
   - id: event.government.nationalisation-crisis
     version: 1
@@ -553,4 +639,4 @@ events:
             tags: [government-response:refused, defiance]
         confirmationRequired: true
     followUps: []
-    telemetryTags: [politics, government-ladder, nationalisation]
+    telemetryTags: [politics, government-ladder, nationalisation, office]

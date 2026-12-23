@@ -260,12 +260,19 @@ function recentIncidentHaircut(state: Readonly<GameState>, labId: LabId): number
   return Math.max(0.5, 1 - worst * VALUATION_TUNING.recentIncidentHaircutPerSeverity);
 }
 
-function governmentHaircut(lab: LabState): number {
+/** Investors discount a failed government response for a year, not for ever. */
+export const FAILED_INTERVENTION_HAIRCUT_WEEKS = 52;
+
+function governmentHaircut(lab: LabState, now: number): number {
   let multiplier = 1;
   for (const intervention of lab.politics.interventions) {
     if (intervention.status === "pending-event") {
       multiplier *= VALUATION_TUNING.pendingInterventionHaircut;
-    } else if (intervention.status === "failed") {
+    } else if (
+      intervention.status === "failed" &&
+      intervention.resolvedAt !== undefined &&
+      now - intervention.resolvedAt < FAILED_INTERVENTION_HAIRCUT_WEEKS
+    ) {
       multiplier *= VALUATION_TUNING.failedInterventionHaircut;
     }
   }
@@ -302,7 +309,8 @@ export function calculateValuationTarget(
       ? tuning.nearFrontierMultiplier
       : 1;
 
-  const haircutMultiplier = recentIncidentHaircut(state, labId) * governmentHaircut(lab);
+  const haircutMultiplier =
+    recentIncidentHaircut(state, labId) * governmentHaircut(lab, state.run.tick);
 
   const book = bookValue(state, content, lab);
   // Assets ADD to the option value; they are not a floor under it. A lab is

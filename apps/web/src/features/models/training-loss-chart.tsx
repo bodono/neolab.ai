@@ -95,7 +95,11 @@ export function TrainingLossChart({
     <figure className="training-loss-chart">
       <div className="training-loss-chart-heading">
         <div>
-          <span>LIVE OPTIMISATION TELEMETRY</span>
+          <span>
+            {telemetry.curves.some((curve) => curve.role === "current")
+              ? "LIVE TRAINING TELEMETRY"
+              : "PAST TRAINING RUNS"}
+          </span>
           <strong>Held-out validation perplexity</strong>
         </div>
         <small>Lower is better · logarithmic scale</small>

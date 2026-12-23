@@ -20,8 +20,8 @@ describe("GpuGenerationDialog", () => {
         generationId: "base:gpu.rubin",
         content,
         terms: {
-          upfrontCostMillionsPerThousand: 1_234,
-          bulkCostMillionsPerThousand: 1_234,
+          upfrontCostMillionsPerThousand: 7_300,
+          bulkCostMillionsPerThousand: 7_300,
           recurringCostMillionsPerThousandPerCycle: 5,
           deliveryWeeks: 1,
         },
@@ -33,7 +33,7 @@ describe("GpuGenerationDialog", () => {
     expect(markup).toContain("FACILITIES // NEW TIER UNLOCKED");
     expect(markup).toContain("Open facilities");
     // The lab's own terms, not the hardware's list price.
-    expect(markup).toContain("$1.23B per 1,000 GPUs, delivery in 1 week.");
+    expect(markup).toContain("$7.3B per 1,000 GPUs, delivery in 1 week.");
     for (const facility of facilities) expect(markup).toContain(facility);
   });
 

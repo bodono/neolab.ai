@@ -41,6 +41,7 @@ import {
   quoteGovernmentProgrammeExit,
   championRefusalAvailable,
 } from "../politics/politics.ts";
+import { formatEventMessage } from "../events/message-format.ts";
 import {
   AGI_COMPONENT_RULES,
   AGI_COMPONENT_TYPES,
@@ -141,6 +142,7 @@ import {
   projectLabMaturity,
   type LabMaturityStage,
   type LabMaturityViewData,
+  opportunityEventsOpen,
 } from "../campaign/lab-maturity.ts";
 import { isProgressiveOpeningInsolvencyProtected } from "../campaign/progressive-opening.ts";
 import { FULL_GAME_CASH_GRANT_TARGET } from "../engine/create-new-game.ts";
@@ -155,6 +157,7 @@ import {
   RETIREMENT_PROCEDURES,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
+import { bestMeasuredCapability } from "../models/surviving.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
 import {
   productisationCashCostMillions,
@@ -174,15 +177,34 @@ import { projectCampusView, type CampusView } from "./campus-view.ts";
 import { projectPeopleView, type PeopleView } from "./people-view.ts";
 import { projectEventQueueView, type EventQueueView } from "./event-view.ts";
 import {
-  GOVERNMENT_TRUST_DECAY_PER_CYCLE,
-  GOVERNMENT_TRUST_RECOVERY_PER_WEEK,
   INTERVENTION_BAND_FLOORS,
-  INTERVENTION_COOLDOWN_QUARTERS,
+  forecastGovernmentAction,
   calculateInterventionPressure,
   governmentTrustFloor,
   quoteLobbyingProject,
 } from "../politics/politics.ts";
-import type { LobbyingApproach, LobbyingObjective } from "../model/state.ts";
+import {
+  OFFICIAL,
+  OPEN_QUESTION_PRESSURE,
+  PROMISE_FORGIVEN_WEEKS,
+  belowPromisedShare,
+  favourOwed,
+  officeLetterWaiting,
+  officeName,
+  officeNote,
+  officeOpen,
+  openQuestionAbout,
+  promiseText,
+  safetyShareWarning,
+  untestedLaunchWarning,
+} from "../politics/office.ts";
+import type {
+  GovernmentInterventionBand,
+  GovernmentInterventionKind,
+  LabState,
+  LobbyingApproach,
+  LobbyingObjective,
+} from "../model/state.ts";
 import {
   calculateResearchOutputModifier,
   researchPointsForNextLevel,
@@ -210,10 +232,15 @@ import {
   type ResearcherPaperCredit,
 } from "./researcher-paper-links.ts";
 import { formatRivalIncidentSummary } from "../rivals/incidents.ts";
+import {
+  projectLeaderBanter,
+  type LeaderBanterPresentationQueueItemView,
+} from "../rivals/leader-banter.ts";
 import { visibleWorldFrontierCapability } from "../rivals/signals.ts";
 import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
+  modifierTone,
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
 import {
@@ -446,6 +473,8 @@ export interface ValuationView {
     /** Cash floor, and whether it is what set the price. */
     readonly assetValueLabel: string;
     readonly goingConcernLabel: string;
+    /** Where the market price is heading; it closes part of the gap each week. */
+    readonly targetLabel: string;
     readonly cashLabel: string;
     readonly gpuFleetValueLabel: string;
     readonly facilitiesValueLabel: string;
@@ -1209,6 +1238,8 @@ export interface ModelCardView {
     readonly irreversible: boolean;
     readonly evidencePenalty: number;
     readonly productisationRuns: Readonly<Record<string, number>>;
+    /** Set while launching this model now would break a promise. */
+    readonly launchPromiseWarning?: string;
     readonly auraPreviewByPolicy: Readonly<
       Record<
         DeploymentPolicy,
@@ -1568,6 +1599,37 @@ export interface FundraisingView {
   readonly pendingObligationCount: number;
 }
 
+export interface GovernmentOfficeView {
+  readonly open: boolean;
+  readonly officialName: string;
+  readonly portraitId: string;
+  readonly portraitAltText: string;
+  readonly officeName: string;
+  /** Her line on the panel, in her own words. */
+  readonly note: string;
+  readonly favourOwed: boolean;
+  readonly openQuestion?: {
+    readonly about: string;
+    readonly pressure: number;
+  };
+  readonly promise?: {
+    readonly text: string;
+    readonly weeksLeft: number;
+    readonly weeksTotal: number;
+    readonly share?: {
+      readonly currentPercent: number;
+      readonly promisedPercent: number;
+      readonly failing: boolean;
+      readonly weeksBelow: number;
+      readonly weeksForgiven: number;
+      /** Shown beside any allocation below the promised share. */
+      readonly warning: string;
+    };
+  };
+  readonly promisesKept: number;
+  readonly promisesBroken: number;
+}
+
 export interface PoliticsView {
   readonly governmentAttention: number;
   readonly governmentTrust: number;
@@ -1577,25 +1639,29 @@ export interface PoliticsView {
   readonly pressureBand:
     "monitoring" | "reporting" | "licensing" | "restriction" | "crisis";
   readonly pressureExplanation: string;
-  /**
-   * The ladder the quarterly intervention roll reads, so the player can see
-   * which band they are in and how much pressure separates them from the
-   * next one. Previously the entire political game was played against
-   * invisible thresholds.
-   */
-  readonly pressureBands: readonly {
+  /** Everything pushing pressure up or down, largest first. */
+  readonly pressureTerms: readonly {
+    readonly label: string;
+    readonly amount: number;
+  }[];
+  /** Where each kind of government action starts on the pressure bar. */
+  readonly pressureMarks: readonly {
     readonly band: string;
     readonly floor: number;
-    readonly current: boolean;
+    readonly label: string;
   }[];
-  readonly pressureToNextBand?: number;
-  /** Trust recovers toward this floor at 1/week and never falls to it. */
+  /** The level trust drifts toward, from below and from above. */
   readonly governmentTrustFloor: number;
-  readonly governmentTrustRecoveryPerWeek: number;
-  /** Trust above the floor fades by this much every four-week cycle. */
-  readonly governmentTrustDecayPerCycle: number;
-  /** Quarters ordinary government action is suppressed after one resolves. */
-  readonly interventionCooldownQuarters: number;
+  /** The one civil servant the government consists of. */
+  readonly office: GovernmentOfficeView;
+  /** What the next formal reading would do to the lab exactly as it stands. */
+  readonly nextReading: {
+    /** False in the guided chapters before the government starts reading. */
+    readonly running: boolean;
+    readonly outcome: "nothing" | GovernmentInterventionKind;
+    /** Something would open, but the last exchange buys this many weeks of quiet. */
+    readonly quietWeeks?: number;
+  };
   readonly nextQuarterInWeeks: number;
   readonly pendingInterventions: readonly {
     readonly interventionId: string;
@@ -1654,6 +1720,7 @@ export interface ActiveModifierView {
   readonly sourceLabel: string;
   readonly targetLabel: string;
   readonly effectLabel: string;
+  readonly tone: "helps" | "hurts" | "neutral";
   readonly explanation: string;
   readonly temporary: boolean;
   readonly remainingWeeks?: number;
@@ -1980,6 +2047,7 @@ export type PresentationQueueItemView =
   | MoratoriumResultPresentationQueueItemView
   | CaretakerReturnPresentationQueueItemView
   | RivalCandidateSetbackPresentationQueueItemView
+  | LeaderBanterPresentationQueueItemView
   | ModelIncidentPresentationQueueItemView
   | CandidateContainmentIncidentPresentationQueueItemView;
 
@@ -2108,6 +2176,21 @@ function fallbackFacilityDisplayName(definitionId: string): string {
     );
 }
 
+/** What a bonus came from, in the words used to group bonuses on screen. */
+function modifierSourceKind(
+  content: CompiledContent,
+  modifier: Readonly<ModifierState>,
+): string {
+  const { kind, id } = modifier.source;
+  if (kind !== "system" || id === undefined) return kind;
+  if (id.startsWith("mandate:")) return "founding mandate";
+  if (id.startsWith("politics:programme:")) return "government programme";
+  if (modifier.tags.includes("funding-condition")) return "investor terms";
+  if (content.papers.definitions[id] !== undefined) return "landmark paper";
+  if (content.research.genericAdvances[id] !== undefined) return "specialisation";
+  return kind;
+}
+
 function modifierSourceLabel(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -2159,9 +2242,17 @@ function modifierSourceLabel(
           : Object.values(state.eventInstances).find(
               (candidate) => candidate.id === sourceId,
             );
-      return instance === undefined
+      const titleKey =
+        instance === undefined
+          ? undefined
+          : content.events.definitions[instance.definitionId]?.titleKey;
+      return instance === undefined || titleKey === undefined
         ? "Decision outcome"
-        : `Decision · ${humanizeIdentifier(instance.definitionId)}`;
+        : formatEventMessage(
+            content.copy.messages[titleKey] ?? titleKey,
+            instance.tokens,
+            content.copy.locale,
+          );
     }
     case "ending":
       return sourceId === undefined
@@ -2176,6 +2267,14 @@ function modifierSourceLabel(
       }
       if (sourceId?.startsWith("autonomy:") === true) {
         return "The Autonomy Programme";
+      }
+      if (modifier.tags.includes("funding-condition")) {
+        const offer = Object.values(state.fundraising.offers).find(
+          (candidate) => candidate.id === sourceId,
+        );
+        return offer === undefined
+          ? "Investor terms"
+          : `Investor terms · ${humanizeIdentifier(offer.campaign)}`;
       }
       if (sourceId !== undefined) {
         const paper = content.papers.definitions[sourceId];
@@ -2193,7 +2292,8 @@ function modifierSourceLabel(
           return `Government programme · ${governmentProgramme.displayName}`;
         }
       }
-      return sourceId === undefined
+      // A record number means nothing to a player; a named system might.
+      return sourceId === undefined || /\d$/.test(sourceId)
         ? "Lab systems"
         : `System · ${humanizeIdentifier(sourceId)}`;
   }
@@ -2414,6 +2514,8 @@ function projectActiveModifiers(
   return Object.values(state.modifiers)
     .filter(
       (modifier) =>
+        // A world-first paper gives every lab its own copy of the bonus.
+        (modifier.labId === undefined || modifier.labId === state.run.playerLabId) &&
         modifier.startsAt <= state.run.tick &&
         (modifier.endsAt === undefined || state.run.tick < modifier.endsAt) &&
         modifier.target !== "lab.paper.eligibleFamilies" &&
@@ -2430,14 +2532,11 @@ function projectActiveModifiers(
       );
       return {
         modifierId: modifier.id,
-        sourceKind:
-          modifier.source.kind === "system" &&
-          modifier.source.id?.startsWith("mandate:") === true
-            ? "founding mandate"
-            : modifier.source.kind,
+        sourceKind: modifierSourceKind(content, modifier),
         sourceLabel: modifierSourceLabel(state, content, modifier),
         targetLabel,
         effectLabel: effect.label,
+        tone: modifierTone(modifier.target, modifier.operation, modifier.value),
         explanation: effect.explanation,
         temporary: modifier.endsAt !== undefined,
         ...(modifier.endsAt === undefined
@@ -2538,6 +2637,7 @@ function projectFinance(
         revenueValueLabel: formatValuation(breakdown.revenueValueMillions),
         assetValueLabel: formatValuation(breakdown.assetValueMillions),
         goingConcernLabel: formatValuation(breakdown.goingConcernMillions),
+        targetLabel: formatValuation(breakdown.targetMillions),
         cashLabel: formatValuation(breakdown.cashMillions),
         gpuFleetValueLabel: formatValuation(breakdown.gpuFleetValueMillions),
         facilitiesValueLabel: formatValuation(breakdown.facilitiesValueMillions),
@@ -2781,11 +2881,7 @@ function projectGpuFleet(
       return [
         {
           modifierId: modifier.id,
-          sourceKind:
-            modifier.source.kind === "system" &&
-            modifier.source.id?.startsWith("mandate:") === true
-              ? "founding mandate"
-              : modifier.source.kind,
+          sourceKind: modifierSourceKind(content, modifier),
           sourceLabel: modifierSourceLabel(state, content, modifier),
           effectLabel: effect.label,
           explanation: effect.explanation,
@@ -3054,6 +3150,66 @@ const LOBBYING_APPROACHES: readonly LobbyingApproach[] = [
   "technical-briefing",
 ];
 
+const PRESSURE_MARK_LABELS: Readonly<Record<string, string | undefined>> = {
+  reporting: "Letters",
+  licensing: "Licence",
+  restriction: "Limits",
+  crisis: "Takeover",
+};
+
+function projectGovernmentOffice(
+  state: Readonly<GameState>,
+  lab: LabState,
+  band: GovernmentInterventionBand,
+): GovernmentOfficeView {
+  const { office } = lab.politics;
+  const about = openQuestionAbout(lab);
+  const promise = office?.promise;
+  return {
+    open: office !== undefined || officeOpen(state),
+    officialName: OFFICIAL.displayName,
+    portraitId: OFFICIAL.portraitId,
+    portraitAltText: OFFICIAL.altText,
+    officeName: officeName(state),
+    note: officeNote(state, {
+      letterWaiting: officeLetterWaiting(state),
+      licensingOrWorse:
+        band === "licensing" || band === "restriction" || band === "crisis",
+    }),
+    favourOwed: favourOwed(lab),
+    ...(about === undefined
+      ? {}
+      : { openQuestion: { about, pressure: OPEN_QUESTION_PRESSURE } }),
+    ...(promise === undefined
+      ? {}
+      : {
+          promise: {
+            text: promiseText(promise),
+            weeksLeft: Math.max(0, promise.dueAt - state.run.tick),
+            weeksTotal: promise.dueAt - promise.madeAt,
+            ...(promise.safetyShareBasisPoints === undefined
+              ? {}
+              : {
+                  share: {
+                    currentPercent: Math.floor(
+                      (10_000 - lab.compute.allocation.capabilityBasisPoints) / 100,
+                    ),
+                    promisedPercent: Math.round(promise.safetyShareBasisPoints / 100),
+                    failing: belowPromisedShare(state),
+                    weeksBelow: promise.weeksBelow,
+                    weeksForgiven: PROMISE_FORGIVEN_WEEKS,
+                    warning: safetyShareWarning(
+                      Math.round(promise.safetyShareBasisPoints / 100),
+                    ),
+                  },
+                }),
+          },
+        }),
+    promisesKept: office?.promisesKept ?? 0,
+    promisesBroken: office?.promisesBroken ?? 0,
+  };
+}
+
 function projectPolitics(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -3075,21 +3231,31 @@ function projectPolitics(
       `${formatDecimal(pressure.captureConcernContribution)} capture concern + ` +
       `${formatDecimal(pressure.publicFearContribution)} public fear − ` +
       `${formatDecimal(pressure.strategicValueMitigation)} strategic value`,
-    pressureBands: INTERVENTION_BAND_FLOORS.map((entry) => ({
-      band: entry.band,
-      floor: entry.floor,
-      current: entry.band === pressure.band,
-    })),
-    ...(() => {
-      const next = INTERVENTION_BAND_FLOORS.find((entry) => entry.floor > pressure.final);
-      return next === undefined
-        ? {}
-        : { pressureToNextBand: Math.round((next.floor - pressure.final) * 10) / 10 };
-    })(),
+    pressureTerms: [
+      { label: "Attention", amount: pressure.attentionContribution },
+      { label: "Lack of trust", amount: pressure.distrustContribution },
+      { label: "Risk from your models", amount: pressure.systemicRiskContribution },
+      { label: "Too close to government", amount: pressure.captureConcernContribution },
+      { label: "Public worry", amount: pressure.publicFearContribution },
+      { label: "Open question", amount: pressure.openQuestionContribution ?? 0 },
+      { label: "How much they need you", amount: -pressure.strategicValueMitigation },
+    ]
+      .filter((term) => Math.abs(term.amount) >= 0.5)
+      .sort((left, right) => Math.abs(right.amount) - Math.abs(left.amount)),
+    pressureMarks: INTERVENTION_BAND_FLOORS.flatMap((entry) => {
+      const label = PRESSURE_MARK_LABELS[entry.band];
+      return label === undefined ? [] : [{ band: entry.band, floor: entry.floor, label }];
+    }),
     governmentTrustFloor: governmentTrustFloor(state, labId),
-    governmentTrustRecoveryPerWeek: GOVERNMENT_TRUST_RECOVERY_PER_WEEK,
-    governmentTrustDecayPerCycle: GOVERNMENT_TRUST_DECAY_PER_CYCLE,
-    interventionCooldownQuarters: INTERVENTION_COOLDOWN_QUARTERS,
+    office: projectGovernmentOffice(state, lab, pressure.band),
+    nextReading: ((): PoliticsView["nextReading"] => {
+      const { candidate, quietWeeks } = forecastGovernmentAction(state, labId);
+      return {
+        running: opportunityEventsOpen(state),
+        outcome: candidate?.kind ?? "nothing",
+        ...(quietWeeks === undefined ? {} : { quietWeeks }),
+      };
+    })(),
     nextQuarterInWeeks: 13 - (state.run.tick % 13),
     pendingInterventions: lab.politics.interventions.map((intervention) => {
       const linkedDecision = Object.values(state.eventInstances).find(
@@ -4508,6 +4674,13 @@ function projectModels(
         irreversible: model.deployment.irreversible,
         evidencePenalty: model.deployment.evidencePenalty,
         productisationRuns: { ...model.deployment.productisationRuns },
+        ...(() => {
+          const warning =
+            model.ownerLabId === state.run.playerLabId
+              ? untestedLaunchWarning(state, model.id)
+              : undefined;
+          return warning === undefined ? {} : { launchPromiseWarning: warning };
+        })(),
         auraPreviewByPolicy: Object.fromEntries(
           (Object.keys(content.deployment.policies) as readonly DeploymentPolicy[]).map(
             (policy) => {
@@ -5167,12 +5340,7 @@ export function projectGameView(
     .reverse()
     .find((entry) => entry.code === `world-phase:${state.run.phase}`)?.tick;
   const worldView = projectWorldView(state, content, context);
-  const playerCapabilityEstimate = lab.models.modelIds
-    .flatMap((modelId) => {
-      const estimate = state.models[modelId]?.measuredCapability?.frontierCapability;
-      return estimate === undefined ? [] : [estimate];
-    })
-    .sort((left, right) => right - left)[0];
+  const playerCapabilityEstimate = bestMeasuredCapability(state, lab.id);
   // "Closest to AGI" as the player can see it: a live countdown outranks a
   // programme in progress, which outranks raw capability. Every field below
   // is already intelligence-filtered by projectWorldView.
@@ -5405,6 +5573,9 @@ export function projectGameView(
         relatedIds: [...(entry.relatedIds ?? [])],
       })),
     presentationQueue: state.presentationQueue.map((item): PresentationQueueItemView => {
+      if (item.kind === "leader-banter") {
+        return projectLeaderBanter(state, content, item);
+      }
       if (item.kind === "lab-maturity-unlock") {
         const definition = labMaturityDefinition(item.stage);
         const fullGameCashGrant =

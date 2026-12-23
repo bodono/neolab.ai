@@ -45,22 +45,16 @@ test("world workspace shows rivals as estimates and exposes regulation", async (
     page.locator('[aria-label="Competitive intelligence scoreboard"]'),
   ).toContainText(/estimate|estimated|confidence/i);
 
-  await expect(
-    page.getByRole("heading", { name: "Government & regulation" }),
-  ).toBeVisible();
-  const programmes = page.locator(".programme-grid");
-  await expect(programmes).toContainText("$25M per full quarter at today's prices");
-  await expect(programmes).toContainText("$100M per full quarter at today's prices");
-  await expect(programmes).toContainText("$250M per full quarter at today's prices");
-  await expect(programmes).toContainText("GPU orders arrive 20% sooner");
+  const government = page.getByRole("region", { name: "Hester Tarn" });
+  await expect(government).toBeVisible();
+  await expect(government).toContainText("If she read the file today: nothing");
+  await expect(government).toContainText("No open questions.");
+  // Only the next rung is spelled out; the rest are one line.
+  const programmes = government.locator(".programme-grid");
+  await expect(programmes).toContainText("Safety Standards Partnership");
+  await expect(programmes).not.toContainText("per full quarter at today's prices");
   await expect(programmes).toContainText("Endgame:");
-  await expect(
-    page.getByText(
-      "Payments track current accelerator prices and cover only the weeks of the quarter you were enrolled.",
-    ),
-  ).toBeVisible();
-  await expect(programmes).not.toContainText("GPU delivery \u00d70.80");
-  // TODO(government-lobbying-redesign): the implementation is retained, but
-  // its player-facing action stays hidden until the mechanic is redesigned.
+  await expect(government).toContainText("After that:");
+  // Every government contact is incoming: there is nothing to lobby with.
   await expect(page.getByText("Lobby the government", { exact: true })).toHaveCount(0);
 });

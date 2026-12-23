@@ -12,7 +12,7 @@ researchers:
     inspirationSummary: A statistical machine-learning pioneer whose graphical models, variational inference, and Bayesian nonparametrics trained both algorithms and generations of researchers.
     epithet: The Statistical Statesman
     role: Statistical machine learning and probabilistic graphical models
-    rosterCardSummary: A statistical machine-learning pioneer whose graphical models, variational inference, and Bayesian nonparametrics trained both algorithms and generations of researchers.
+    rosterCardSummary: A statistical machine-learning pioneer who has taught what feels like half the field, and would still like to see the confidence interval.
     biography: >-
       Michael I. Jordan has spent four decades making machine learning and statistics answer to
       one another. He was an MIT professor from 1988 to 1998, then spent more than two decades
@@ -202,7 +202,7 @@ researchers:
     inspirationSummary: A support-vector-machine co-inventor and Google Research vice president who joined maximum-margin theory to classifiers that work on real data.
     epithet: The Margin Maximiser
     role: Statistical learning theory and applied research leadership
-    rosterCardSummary: A support-vector-machine co-inventor and Google Research vice president who joined maximum-margin theory to classifiers used across images, documents, and bioinformatics.
+    rosterCardSummary: A support-vector-machine co-inventor and Google Research vice president who drew the widest possible line between two classes, then allowed noisy data a little slack.
     biography: >-
       Corinna Cortes trained in physics at the University of Copenhagen, earned a computer-science
       doctorate from the University of Rochester, and joined AT&T Bell Labs in 1989. There she and
@@ -244,7 +244,7 @@ researchers:
       - The proof and the shipped tool landed in the same sprint, which Corinna treats as the only acceptable outcome.
       - A physicist's instinct for clean units caught a scaling error in a feature-normalisation step.
       - Corinna's team explained a kernel trick to a product team in one sentence, which took several days to write.
-      - The theory-and-practice prize sits in a drawer. The classifier it describes is still running in production.
+      - The slack variables were generous this quarter. Corinna would like it known that they are not a leave policy.
     portrait:
       assetId: portrait.researcher.corinna-cortez
       brief: Precise 8-bit editorial portrait; a researcher in a crisp dark jacket with a composed expression, beside a maximum-margin decision boundary diagram; rigorous and applied, not photoreal.
@@ -263,20 +263,20 @@ researchers:
     inspirationSummary: A boosting pioneer who proved weak learners could become strong and co-created AdaBoost with Yoav Freund, earning the Gödel and Kanellakis prizes.
     epithet: The Weak Learners' Strength Coach
     role: Boosting, online learning, and computational learning theory
-    rosterCardSummary: A boosting pioneer who proved weak learners could become strong and co-created AdaBoost with Yoav Freund, earning the Gödel and Kanellakis prizes.
+    rosterCardSummary: A boosting pioneer who proved that many slightly-better-than-guessing rules can add up to an excellent one, a result committees have been citing hopefully ever since.
     biography: >-
-      Robert Schapire completed his MIT doctorate under Ronald Rivest, then worked at AT&T Bell Labs
-      before becoming a Princeton professor and later a partner researcher at Microsoft Research.
-      His early boosting result showed that weak learnability could be converted into strong
-      learnability. With Yoav Freund he then created AdaBoost, which repeatedly concentrates on
-      misclassified examples and combines weak classifiers into a strong ensemble. The theorem was
-      constructive: it reweighted examples so successive learners faced the cases their predecessors
-      missed. AdaBoost distilled that idea into an adaptive ensemble with startling empirical
-      performance and a clean margin-based explanation. He kept carrying proof-first discipline
-      into online learning and games. Their AdaBoost paper received the 2003 Gödel Prize, and the
-      pair received the 2004 ACM Paris Kanellakis Theory and Practice Award. Robert's work spans
-      boosting, online learning, and formal guarantees for learning algorithms. Weak learners get a
-      strength coach; strong claims still need a proof.
+      Robert Schapire completed his MIT doctorate under Ronald Rivest, then worked at AT&T Bell
+      Labs before becoming a Princeton professor and later a partner researcher at Microsoft
+      Research. His early boosting result showed that weak learnability could be converted into
+      strong learnability. With Yoav Freund he then created AdaBoost, which repeatedly
+      concentrates on misclassified examples and combines weak classifiers into a strong ensemble.
+      The theorem was constructive: it reweighted examples so successive learners faced the cases
+      their predecessors missed. AdaBoost distilled that idea into an adaptive ensemble with
+      startling empirical performance and a clean margin-based explanation. Their AdaBoost paper
+      received the 2003 Gödel Prize, and the pair received the 2004 ACM Paris Kanellakis Theory
+      and Practice Award. He carried the same proof-first discipline into online learning and
+      games, where an algorithm has to do well even when an opponent is choosing the examples.
+      Weak learners get a strength coach; strong claims still need a proof.
     availability: { wave: foundation, earliestYear: 2016, poolWeight: 0.50 }
     contract: { band: competitive, baseSalaryPerCycle: 0.4, baseSigningCash: 3, auraCost: 5, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 2, optimisationScaling: 5, dataRepresentation: 4, reinforcementAgency: 1, multimodality: 0, reasoningTools: 4, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 3, securityContainment: 0, training: 3, product: 1, management: 3, politics: 1 }
@@ -306,7 +306,7 @@ researchers:
       - The whiteboard proof took most of the afternoon and closed a question that had been open since Tuesday.
       - Rob's provable bound held up under an adversarial dataset specifically built to break it.
       - A junior researcher's boosting variant reinvented a known result, cheerfully, and Rob let them finish first.
-      - The Gödel Prize citation sits framed in the office. Rob has, this quarter, referenced the theorem instead more often.
+      - The prize is on the shelf. The theorem is on the whiteboard, where Rob can still get some use out of it.
     portrait:
       assetId: portrait.researcher.rob-schapire
       brief: Thoughtful 8-bit editorial portrait; a theorist in glasses and a checked shirt with a calm expression, beside several weak-classifier icons combining into one strong blue boundary; precise and theoretical, not photoreal.
@@ -327,7 +327,7 @@ researchers:
     inspirationSummary: The latent Dirichlet allocation co-creator who made unlabelled document collections reveal their topics through probabilistic modelling.
     epithet: The Topic Cartographer
     role: Probabilistic topic modelling and Bayesian machine learning
-    rosterCardSummary: The latent Dirichlet allocation co-creator who made unlabelled document collections reveal their topics through probabilistic modelling.
+    rosterCardSummary: The latent Dirichlet allocation co-creator whose model reads a mountain of unlabelled documents and reports what they are about, a service most inboxes still need.
     biography: >-
       David Blei earned his doctorate at UC Berkeley, taught at Princeton from 2006 to 2014, and now
       holds a joint professorship in computer science and statistics at Columbia. With Andrew Ng and
@@ -389,21 +389,21 @@ researchers:
     inspirationSummary: Oxford Visual Geometry Group leader, multi-view-geometry pioneer, and VGGNet co-creator whose stacks of 3×3 filters became a durable vision baseline.
     epithet: The Vision Geometer
     role: Computer vision, multi-view geometry, and visual recognition at scale
-    rosterCardSummary: Oxford Visual Geometry Group leader, multi-view-geometry pioneer, and VGGNet co-creator whose stacks of 3×3 filters became a durable vision baseline.
+    rosterCardSummary: The Oxford vision geometer who co-created VGGNet by stacking plain 3×3 filters until the exotic alternatives ran out of excuses.
     biography: >-
       Andrew Zisserman trained in theoretical physics at Cambridge before becoming a principal
       architect of modern computer vision. He built Oxford's Visual Geometry Group into a leading
       laboratory and helped establish the theory and practical algorithms of multiple-view
-      reconstruction, co-authoring the standard text Multiple View Geometry in Computer Vision with
-      Richard Hartley. With Karen Simonyan he later built VGGNet from repeated 3×3 convolutions: the
-      16- and 19-layer models placed first in localisation and second in classification at ILSVRC
-      2014, then became durable baselines across vision research. His geometry work made cameras and
-      scenes recoverable from multiple images by formalising epipolar constraints, correspondence,
-      and reconstruction. The group then pushed into image and video retrieval, object and action
-      recognition, and large datasets, while releasing models others could reuse rather than merely
-      admire for wider scientific use. In 2014 he also began working with Google DeepMind. When a
-      plain stack of small filters keeps surviving the next architectural fashion, the geometry may
-      be trying to tell you something.
+      reconstruction, co-authoring the standard text Multiple View Geometry in Computer Vision
+      with Richard Hartley. With Karen Simonyan he later built VGGNet from repeated 3×3
+      convolutions: the 16- and 19-layer models placed first in localisation and second in
+      classification at ILSVRC 2014, then became durable baselines across vision research. His
+      geometry work made cameras and scenes recoverable from multiple images by formalising
+      epipolar constraints, correspondence, and reconstruction. The group then pushed into image
+      and video retrieval, object and action recognition, and large datasets, while releasing
+      models others could reuse rather than merely admire. In 2014 he also began working with
+      Google DeepMind. When a plain stack of small filters keeps surviving the next architectural
+      fashion, the geometry may be trying to tell you something.
     availability: { wave: foundation, earliestYear: 2014, poolWeight: 0.55 }
     contract: { band: competitive, baseSalaryPerCycle: 0.45, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 4, reinforcementAgency: 0, multimodality: 5, reasoningTools: 1, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 2, securityContainment: 0, training: 3, product: 1, management: 3, politics: 1 }
@@ -454,7 +454,7 @@ researchers:
     inspirationSummary: A physicist-turned-machine-learning pioneer who co-created the variational autoencoder and the widely used Kipf–Welling graph convolutional network, then brought both to AI for science.
     epithet: The Variational Physicist
     role: Bayesian deep learning, variational methods, and equivariant neural networks
-    rosterCardSummary: A physicist-turned-machine-learning pioneer who co-created the variational autoencoder and the widely used Kipf–Welling graph convolutional network, then brought both to AI for science.
+    rosterCardSummary: A physicist turned machine-learning pioneer who co-created the variational autoencoder and regards relearning a known symmetry as an avoidable expense.
     biography: >-
       Max Welling completed a theoretical-physics doctorate with Nobel laureate Gerard 't Hooft,
       then moved into machine learning through postdoctoral work with Pietro Perona and Geoffrey
@@ -499,7 +499,7 @@ researchers:
       - A graph neural network Max reviewed was quietly leaking translation invariance it should have respected exactly.
       - Max's equivariant layer treated a rotated input exactly as it should, without anyone telling it to.
       - A physics postdoc joined the team and remarked, approvingly, that the group still thinks in symmetries first.
-      - The start-up title barely registers with Max next to a cleanly derived variational bound.
+      - Max has returned an expense claim for compute spent learning what a rotation is. The physics already covered it.
     portrait:
       assetId: portrait.researcher.max-willing
       brief: Quietly delighted 8-bit editorial portrait; a researcher in a casual blazer with a friendly expression, beside a symmetric molecular graph structure feeding a neural network diagram; elegant and grounded, not photoreal.

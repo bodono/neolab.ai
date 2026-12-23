@@ -23,6 +23,7 @@ import {
   quoteRivalDiplomacy,
   type RivalRelationshipBand,
 } from "../rivals/diplomacy.ts";
+import { isCurrentCapabilityReport } from "../rivals/signals.ts";
 import type { PlayerKnowledgeContext } from "./game-view.ts";
 import { reportedRivalValuation } from "../finance/valuation.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
@@ -246,9 +247,7 @@ export function projectWorldView(
       const countdown = countdowns.get(labId);
       const capabilitySignals = signals
         .filter(
-          (signal) =>
-            signal.labId === labId &&
-            (signal.kind === "benchmark" || signal.kind === "candidate"),
+          (signal) => signal.labId === labId && isCurrentCapabilityReport(state, signal),
         )
         .sort(
           (left, right) =>

@@ -78,8 +78,8 @@ export function TutorialGuide({
               <p className="eyebrow">GUIDED RUN // ABOUT 20 MINUTES</p>
               <h2 id="tutorial-intro-title">Welcome to Neolab.ai</h2>
               <p>
-                This is a controlled version of the real game. Rival moves and unrelated
-                events are held quiet while you learn the core operating loop.
+                This is the real game with the door shut. Rivals and other surprises wait
+                outside while you learn how a lab runs.
               </p>
               <ol>
                 <li>Buy the lab's first GPUs</li>

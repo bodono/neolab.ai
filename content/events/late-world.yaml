@@ -475,17 +475,17 @@ events:
             outcomes:
               - id: sunk
                 minimumInclusive: 0
-                maximumExclusive: 0.5
+                maximumExclusive: 0.6
                 effects:
                   # Only a sunk treaty leaves compute uncapped, for everyone.
-                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [no-compute-cap] }
+                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [no-compute-cap] }
                   - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [no-compute-cap] }
                 memories:
                   - key: late-world.compute-treaty.sunk
                     subjects: [{ type: player-lab }]
                     tags: [compute-treaty, lobbying, treaty-sunk]
               - id: passed-anyway
-                minimumInclusive: 0.5
+                minimumInclusive: 0.6
                 maximumExclusive: 1
                 effects:
                   # The treaty binds {LAB} like everyone else, on record against it.

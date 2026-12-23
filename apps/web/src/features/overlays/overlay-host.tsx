@@ -9,6 +9,7 @@ import { DecisionEventDialog } from "../events/decision-event-dialog.tsx";
 import { AutonomyAccessRequestDialog } from "./autonomy-access-request-dialog.tsx";
 import { CapabilityProofResultDialog } from "./capability-proof-result-dialog.tsx";
 import { EndgameReturnDialog, type FalseDawnNextPath } from "./endgame-return-dialog.tsx";
+import { LeaderBanterDialog } from "./leader-banter-dialog.tsx";
 import { ModalFocusBoundary } from "./modal-focus-boundary.tsx";
 import { CaretakerReturnDialog } from "./caretaker-return-dialog.tsx";
 import { MoratoriumResultDialog } from "./moratorium-result-dialog.tsx";
@@ -187,6 +188,16 @@ export function OverlayHost({
             item={selection.item}
             onContinue={() => onAcknowledgePresentation(selection.item.key)}
             onReview={() => onInspectPresentation(selection.item.key)}
+          />
+        </ModalFocusBoundary>
+      );
+    }
+    if (selection.item.kind === "leader-banter") {
+      return (
+        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+          <LeaderBanterDialog
+            item={selection.item}
+            onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
           />
         </ModalFocusBoundary>
       );

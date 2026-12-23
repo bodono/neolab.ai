@@ -10,6 +10,7 @@ import {
   STARTING_TARGET_LIST,
 } from "@neolab/content-schema";
 
+import { COALITION_MECHANIC_ENABLED } from "../../coalition/coalition.ts";
 import {
   CONSUMED_TARGET_LITERALS,
   CONTENT_ROUTED_TARGETS,
@@ -77,6 +78,15 @@ describe("no-placebo target invariant", () => {
       (target) => !contentTargets.has(target),
     );
     expect(missing).toEqual([]);
+  });
+
+  it("offers no discount on actions the player cannot take", () => {
+    // The interface offers no lobbying, and coalitions are switched off, so a
+    // cheaper lobby would be a reward that never pays.
+    expect(COALITION_MECHANIC_ENABLED).toBe(false);
+    expect(
+      [...contentTargets].filter((target) => target.startsWith("action.tag.")),
+    ).toEqual([]);
   });
 
   it("every registry entry is consumed, starting, granted, or a known placebo", () => {

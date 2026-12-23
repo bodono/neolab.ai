@@ -74,6 +74,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
           - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [investor-mood] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -5 }
         checks:
           - id: due-diligence
             likelihoodPromise: { label: likely, successOutcomeIds: [unnoticed] }
@@ -284,7 +285,7 @@ events:
         knownCosts: []
         previewKey: event.market.cv-screener.leave.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [screener-renewal] }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.10, durationWeeks: 26, tags: [screener-renewal] }
         checks:
           - id: disclosure
             likelihoodPromise: { label: uncertain, successOutcomeIds: [quiet] }

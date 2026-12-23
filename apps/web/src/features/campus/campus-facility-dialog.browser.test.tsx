@@ -117,7 +117,7 @@ describe("campus facility inspection in Chromium", () => {
     const dialog = mount.querySelector<HTMLElement>('[role="dialog"]');
     expect(dialog?.textContent).toContain("Server Rack");
     expect(dialog?.textContent).toContain(detail.summary);
-    expect(dialog?.textContent).toContain("Week 12");
+    expect(dialog?.textContent).toContain("2012 · WEEK 13");
     expect(dialog?.textContent).toContain("Knowledge diffusion rate +0.25");
     const help = dialog?.querySelector<HTMLDetailsElement>(".mechanic-help");
     expect(help?.querySelector("summary")?.getAttribute("aria-label")).toBe(

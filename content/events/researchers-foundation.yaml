@@ -107,6 +107,7 @@ events:
         previewKey: event.researcher.alex-krizhensky.let-run-finish.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [alex-krizhensky] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -117,7 +118,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.alex-krizhensky.put-card-back.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -429,6 +430,7 @@ events:
         previewKey: event.researcher.christopher-bishopp.enter-for-film.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -546,7 +548,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.corinna-cortez.keep-deep-one.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [corinna-cortez] }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [corinna-cortez] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -604,7 +607,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.david-bley.trace-fridge-notes.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -4 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
@@ -663,7 +666,7 @@ events:
         previewKey: event.researcher.david-sterling.sell-tickets.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [david-sterling] }
+          - { kind: add-modifier, target: lab.research.program.base:domain.reinforcement-agency.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [david-sterling] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -699,7 +702,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
         previewKey: event.researcher.faye-faye-lee.label-them-properly.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.multimodality.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [faye-faye-lee] }
           - { kind: add-researcher-rating, rating: morale, amount: 10 }
         checks: []
         memories: []
@@ -792,7 +795,7 @@ events:
         labelKey: event.researcher.geoff-deen.buy-more-chips.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.researcher.geoff-deen.buy-more-chips.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [geoff-deen] }
@@ -1021,7 +1024,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.jo-pineau.rerun-everything-before.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [jo-pineau] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [jo-pineau] }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
           - { kind: add-researcher-rating, rating: morale, amount: 10 }
         checks: []
@@ -1033,7 +1036,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.jo-pineau.adopt-checklist.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -1105,7 +1108,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.john-hopfeld.let-john-give.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.architectures.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [john-hopfeld] }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -1235,8 +1238,8 @@ events:
         knownCosts: []
         previewKey: event.researcher.judea-perle.announce-that-patients.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1303,13 +1306,14 @@ events:
                 minimumInclusive: 0
                 maximumExclusive: 0.45
                 effects:
-                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [leo-bottou] }
+                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [leo-bottou] }
                 memories: []
               - id: badly
                 minimumInclusive: 0.45
                 maximumExclusive: 1
                 effects:
-                  - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [leo-bottou] }
+                  - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.10, durationWeeks: 26, tags: [leo-bottou] }
+                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [leo-bottou] }
                 memories: []
         memories: []
         confirmationRequired: false
@@ -1426,7 +1430,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.lucas-kaiser.go-back-one.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [lucas-kaiser] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [lucas-kaiser] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1485,7 +1489,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.researcher.max-willing.photograph-chair.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.program.base:domain.multimodality.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [max-willing] }
+          - { kind: add-modifier, target: lab.research.program.base:domain.multimodality.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [max-willing] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -1609,11 +1613,11 @@ events:
             outcomes:
               - id: well
                 minimumInclusive: 0
-                maximumExclusive: 0.5
+                maximumExclusive: 0.6
                 effects: []
                 memories: []
               - id: badly
-                minimumInclusive: 0.5
+                minimumInclusive: 0.6
                 maximumExclusive: 1
                 effects:
                   - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15 }
@@ -1744,7 +1748,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.rick-sutton.put-clever-bit.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [rick-sutton] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [rick-sutton] }
           - kind: schedule-effects
             dueInWeeks: 26
             effects:
@@ -2216,7 +2220,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
         previewKey: event.researcher.tomas-mikoloff.build-something-ten.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [tomas-mikoloff] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [tomas-mikoloff] }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []
         memories: []
@@ -2333,7 +2337,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.vladimir-vapnick.frame-perfect-score.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
         checks: []

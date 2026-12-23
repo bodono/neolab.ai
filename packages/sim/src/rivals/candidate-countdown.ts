@@ -11,8 +11,10 @@ import type {
   RivalDeploymentCrisisStage,
 } from "../model/state.ts";
 import { fraction, rating, tick } from "../model/units.ts";
+import type { DeepMutable } from "../engine/draft.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
+import { cancelProject } from "../projects/project-framework.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import {
@@ -26,6 +28,7 @@ import {
 } from "../endgame/candidate-programme.ts";
 import { transitionCandidateArtifactLifecycle } from "../endgame/candidate-lifecycle.ts";
 import { queueRivalCandidateSetback } from "./candidate-setback.ts";
+import { newestRivalModel } from "./newest-model.ts";
 import { DEFAULT_RIVAL_INTELLIGENCE, recordRivalPublicSignal } from "./signals.ts";
 
 // A credible rival candidate should create a race emergency, not an already
@@ -310,6 +313,41 @@ export function isRivalAgiCandidate(
   model: Readonly<ModelState>,
 ): boolean {
   return isEligibleProgrammeCandidate(state, model);
+}
+
+/** Launch work on destroyed weights has nothing left to finish. */
+function cancelLaunchWork(tx: SimulationTransaction, modelId: ModelId): void {
+  for (const project of Object.values(tx.read().projects)) {
+    if (
+      project.payload.kind === "productisation" &&
+      project.payload.modelId === modelId &&
+      ["queued", "active", "paused"].includes(project.status)
+    ) {
+      cancelProject(tx, project.id);
+    }
+  }
+}
+
+/**
+ * The lab goes back to its newest surviving model. Leaving the destroyed one in
+ * place let it keep speeding up research, earning revenue and seeding training.
+ */
+function removeDestroyedModelFromService(
+  draft: DeepMutable<GameState>,
+  labId: LabId,
+  modelId: ModelId,
+): void {
+  const lab = draft.labs[labId];
+  const model = draft.models[modelId];
+  if (lab === undefined || model === undefined) {
+    throw new Error(`Missing destroyed candidate ${modelId} for ${labId}`);
+  }
+  model.accessLevel = 0;
+  if (lab.models.commercialModelId === modelId) delete lab.models.commercialModelId;
+  if (lab.models.currentModelId !== modelId) return;
+  const replacement = newestRivalModel(draft, labId);
+  if (replacement === undefined) delete lab.models.currentModelId;
+  else lab.models.currentModelId = replacement.id;
 }
 
 function strongestRivalCandidate(
@@ -612,6 +650,7 @@ export function advanceRivalCandidateCountdowns(
     if (resolutionDraw < probabilities.catastrophe + probabilities.contained) {
       transitionCandidateArtifactLifecycle(tx, model.id, "retirement-attempt");
       transitionCandidateArtifactLifecycle(tx, model.id, "verified-destroyed");
+      cancelLaunchWork(tx, model.id);
       tx.update((draft) => {
         const live = draft.world.rivals[labId];
         const artifact = draft.models[model.id]?.candidateArtifact;
@@ -621,6 +660,7 @@ export function advanceRivalCandidateCountdowns(
         delete live.candidateCountdown;
         artifact.archiveDisposition = "destroy-all-weights";
         artifact.retirementVerification = "verified";
+        removeDestroyedModelFromService(draft, labId, model.id);
         live.incidents.push({
           id: `rival-candidate-containment:${labId}:${model.id}:${String(draft.run.tick)}`,
           occurredAt: draft.run.tick,

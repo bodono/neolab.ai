@@ -23,11 +23,7 @@ import { createGuidedTutorialGame } from "@neolab/sim/public";
 
 import { downloadBlob } from "./download-blob.ts";
 import { createRuntimeStoreBridge } from "./game-store.ts";
-import {
-  APPLICATION_VERSION,
-  ApplicationVersion,
-  PageFooter,
-} from "./application-version.tsx";
+import { APPLICATION_VERSION, PageFooter } from "./application-version.tsx";
 import { LeaderFavicon } from "./leader-favicon.tsx";
 import { ThemeControl } from "./theme-control.tsx";
 import { RuntimeProvider, type GameSession } from "./runtime-provider.tsx";
@@ -460,7 +456,7 @@ function NeolabRoutes(): ReactElement {
 
   if (route === "title") {
     return (
-      <>
+      <div className="title-page">
         <TitleScreen
           saves={inventory.saves}
           unreadableSaves={inventory.unreadable}
@@ -488,9 +484,10 @@ function NeolabRoutes(): ReactElement {
           onExportDiagnostics={exportDiagnostics}
           onClearDiagnostics={() => diagnostics.clear()}
         />
-        <ThemeControl />
-        <ApplicationVersion placement="corner" />
-      </>
+        <PageFooter>
+          <ThemeControl placement="footer" />
+        </PageFooter>
+      </div>
     );
   }
   if (route === "high-scores") {

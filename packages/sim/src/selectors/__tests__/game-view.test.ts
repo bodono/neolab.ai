@@ -998,6 +998,25 @@ describe("projectGameView", () => {
       effectLabel: "×1.2 (+20%)",
       temporary: false,
     });
+    expect(projected).toMatchObject({ tone: "helps" });
+    // Rivals hold their own copy of every landmark-paper bonus.
+    const rivalLabId = Object.keys(state.world.rivals)[0];
+    const rivalOnly = {
+      ...state,
+      modifiers: Object.fromEntries(
+        Object.entries(state.modifiers).map(([id, modifier]) => [
+          id,
+          id === modifierId ? { ...modifier, labId: rivalLabId } : modifier,
+        ]),
+      ),
+    } as GameState;
+    expect(
+      projectGameView(rivalOnly, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).activeModifiers.some((modifier) => modifier.modifierId === modifierId),
+    ).toBe(false);
     expect(projected?.explanation).toContain("stack multiplicatively");
     const demandGrowth = view.activeModifiers.find(
       (modifier) =>
@@ -1161,6 +1180,7 @@ describe("projectGameView", () => {
     ).toEqual([
       "Alignment Institute I",
       "Data Centre I",
+      "Policy Office",
       "Research Campus I",
       "Staff Commons",
     ]);

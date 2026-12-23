@@ -15,7 +15,7 @@ facilities:
     scoreTag: core-tier-1
     tags: [infrastructure, data-centre, campaign-start-only]
     campusModule: data-centre-low-rise
-    summary: An extension lead through the kitchen window, a portable air conditioner in the side door, and 1,000 GPUs where the family car used to be. This is not a datacentre.
+    summary: An extension lead through the kitchen window, a portable air conditioner in the side door, and 1,000 GPUs where the family car used to be. This is not a data centre.
     modifiers: []
 
   - id: facility.power-and-cooling-1
@@ -30,7 +30,7 @@ facilities:
     scoreTag: core-tier-1
     tags: [core-tier-1, infrastructure, power]
     campusModule: cooling-yard
-    summary: A dedicated electrical and cooling plant that makes owned compute less theoretical.
+    summary: Every watt a GPU draws comes back out as heat, and this is the building that has to deal with it. Owned compute becomes less theoretical and considerably noisier.
     modifiers:
       - { target: lab.compute.ownedPowerCost, operation: multiply, value: 0.90 }
 
@@ -76,7 +76,7 @@ facilities:
     scoreTag: core-tier-1
     tags: [core-tier-1, infrastructure, data-centre]
     campusModule: data-centre-low-rise
-    summary: The lab's first purpose-built compute hall, with fewer cloud neighbours and considerably more cabling.
+    summary: The lab's first purpose-built compute hall, split into cold aisles, where the racks breathe in, and hot aisles, which visitors choose exactly once.
     modifiers:
       - { target: lab.incident.hazard, operation: multiply, value: 0.95 }
 
@@ -225,7 +225,7 @@ facilities:
     scoreTag: core-tier-1
     tags: [core-tier-1, infrastructure, headquarters]
     campusModule: headquarters-low-rise
-    summary: A proper building with a working front door, replacing whatever arrangement of desks and extension cords preceded it.
+    summary: A proper building with a working front door, replacing whatever arrangement of desks and extension leads preceded it.
     modifiers: []
 
   - id: facility.headquarters-2
@@ -241,7 +241,7 @@ facilities:
     scoreTag: core-tier-2
     tags: [core-tier-2, infrastructure, headquarters, star-slot]
     campusModule: headquarters-tower
-    summary: A taller building with a proper executive floor, a larger boardroom, and, mercifully, more than one working lift.
+    summary: A taller building with a proper executive floor, a larger boardroom, and, mercifully, more than one working lift. Most of the useful conversations still happen while waiting for one.
     modifiers:
       - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
 
@@ -258,7 +258,7 @@ facilities:
     scoreTag: core-tier-1
     tags: [core-tier-1, infrastructure, research, star-slot]
     campusModule: research-campus-wing
-    summary: Dedicated lab benches, whiteboards that reach the ceiling, and a coffee budget large enough to raise eyebrows in Finance.
+    summary: Studies found that engineers rarely talk to anybody more than about 50 metres away, so every bench and whiteboard here is within 49 metres of the coffee.
     modifiers:
       - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
 
@@ -275,7 +275,7 @@ facilities:
     scoreTag: specialised
     tags: [specialised, infrastructure, serving, inference]
     campusModule: inference-hall
-    summary: A serving-optimised hall built for reliability and low latency rather than raw training throughput.
+    summary: "A hall tuned for inference, meaning every answer a model gives once its training is over: quick replies, steady service and no bank holidays."
     modifiers:
       - { target: serving.computePerRequest, operation: multiply, value: 0.9 }
 
@@ -340,7 +340,7 @@ facilities:
     scoreTag: safety-critical
     tags: [safety-critical, infrastructure, interpretability]
     campusModule: interpretability-lab-wing
-    summary: Racks of visualisation hardware devoted to persuading a neural network to explain itself.
+    summary: A model's explanation of itself is not proof of anything, so this lab reads the wiring instead. So far it has identified the part that likes commas.
     modifiers:
       - { target: lab.research.interpretability.output, operation: multiply, value: 1.25 }
 
@@ -374,7 +374,7 @@ facilities:
     scoreTag: safety-critical
     tags: [safety-critical, infrastructure, security]
     campusModule: security-operations-annex
-    summary: A locked-down annex whose staff regard every open door, including metaphorical ones, as a personal affront.
+    summary: A locked-down annex where somebody watches the access logs all night and regards every open door, including the metaphorical ones, as a personal affront.
     modifiers:
       - { target: lab.incident.hazard, operation: multiply, value: 0.90 }
       - { target: lab.safety.securityPostureBonus, operation: add, value: 15 }
@@ -395,6 +395,38 @@ facilities:
     modifiers:
       - { target: lab.research.domain.robotics-embodiment.output, operation: multiply, value: 1.2 }
 
+  - id: facility.data-foundry-1
+    displayName: Data Foundry I
+    family: data-foundry
+    tier: 1
+    cashCostMillions: 36
+    operatingCostMillionsPerCycle: 0.36
+    durationWeeks: 22
+    prerequisiteFacilityIds: [facility.research-campus-1]
+    supportedOwnedGpuCount: 0
+    scoreTag: specialised
+    tags: [specialised, infrastructure, data]
+    campusModule: data-foundry-floor
+    summary: Raw images, audio and video go in one end; clean, captioned, de-duplicated training sets come out of the other. The night shift insists that all of the cat pictures are load-bearing.
+    modifiers:
+      - { target: "lab.research.program.base:domain.multimodality.output", operation: multiply, value: 1.2 }
+
+  - id: facility.simulation-arena-1
+    displayName: Simulation Arena I
+    family: simulation-arena
+    tier: 1
+    cashCostMillions: 45
+    operatingCostMillionsPerCycle: 0.42
+    durationWeeks: 24
+    prerequisiteFacilityIds: [facility.research-campus-1]
+    supportedOwnedGpuCount: 0
+    scoreTag: specialised
+    tags: [specialised, infrastructure, simulation]
+    campusModule: simulation-arena-hall
+    summary: A hall of virtual worlds where agents fall over a million times a night so that nothing has to fall over in real life. One of them has learned to pause the game.
+    modifiers:
+      - { target: "lab.research.program.base:domain.reinforcement-agency.output", operation: multiply, value: 1.2 }
+
 
   - id: facility.scientific-laboratory-1
     displayName: Scientific Laboratory I
@@ -408,7 +440,7 @@ facilities:
     scoreTag: specialised
     tags: [specialised, infrastructure, science, prosperity]
     campusModule: scientific-laboratory-wing
-    summary: Wet-lab benches, a structural biology suite, and a very serious sign about what may not be pipetted by hand.
+    summary: Wet-lab benches, a structural biology suite, and a very serious sign forbidding anyone to pipette by mouth. It is there because scientists used to.
     modifiers:
       - { target: lab.research.domain.scientific-ai.output, operation: multiply, value: 1.2 }
 
@@ -425,7 +457,7 @@ facilities:
     scoreTag: safety-critical
     tags: [safety-critical, infrastructure, containment, late-game]
     campusModule: secure-bunker-complex
-    summary: An air-gapped, blast-rated hall built for the day the lab trains something it is not yet willing to let onto the ordinary network.
+    summary: An air-gapped, blast-rated hall for the day the lab trains something it is not yet willing to let onto the ordinary network. The Wi-Fi password is that there is no Wi-Fi.
     modifiers:
       - { target: lab.incident.hazard, operation: multiply, value: 0.85 }
       - { target: lab.research.security.output, operation: multiply, value: 1.15 }
@@ -505,7 +537,7 @@ facilities:
     scoreTag: late-game
     tags: [late-game, infrastructure, collaboration, exotic]
     campusModule: shared-kv-cache
-    summary: A building-wide institutional memory that means nobody in the lab ever again derives something a colleague derived last Tuesday. The lab spent nine figures to stop recomputing what the person in the next room already knew, and considers this money well spent.
+    summary: A building-wide institutional memory that means nobody in the lab ever again derives something a colleague derived last Tuesday. The lab spent ten figures to stop recomputing what the person in the next room already knew, and considers this money well spent.
     modifiers:
       - { target: lab.research.diffusionRate, operation: add, value: 0.6 }
       - { target: lab.research.all.output, operation: multiply, value: 1.1 }
@@ -545,7 +577,7 @@ facilities:
     scoreTag: late-game
     tags: [late-game, infrastructure, fundamental-physics, exotic]
     campusModule: hadron-collider-ring
-    summary: A very large ring under the campus, built for physics the lab cannot yet explain and a planning application nobody outside the building has read in full.
+    summary: A ring even longer than the Large Hadron Collider's 27 kilometres, with a planning application that is longer still. It was built for physics the lab cannot yet explain.
     modifiers:
       - { target: lab.research.capability.output, operation: multiply, value: 1.15 }
 
@@ -562,7 +594,7 @@ facilities:
     scoreTag: late-game
     tags: [late-game, infrastructure, fundamental-physics, exotic, manufacturing]
     campusModule: boson-factory-hall
-    summary: A hall that manufactures exotic particles on a schedule, which is a sentence Facilities still refuses to put on a T-shirt.
+    summary: Photons are bosons, so a light bulb is technically a boson factory, but this hall makes the rarer kinds and keeps to a schedule. Facilities still refuses to put that on a T-shirt.
     modifiers:
       - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.15 }
       - { target: lab.incident.hazard, operation: multiply, value: 1.1 }
@@ -598,7 +630,7 @@ facilities:
     scoreTag: late-game
     tags: [late-game, infrastructure, science, prosperity, medicine]
     campusModule: biofoundry-annex
-    summary: An automated wet lab that runs thousands of parallel biological experiments overnight and reports back before the coffee finishes brewing.
+    summary: An automated wet lab where robots run thousands of biology experiments overnight and somebody still has to refill the pipette tips. The results are ready before the scientists are.
     modifiers:
       - { target: lab.research.domain.scientific-ai.output, operation: multiply, value: 1.35 }
       - { target: lab.revenue.all, operation: multiply, value: 1.1 }
@@ -660,6 +692,22 @@ facilities:
     summary: One communications hire, one embargo calendar, and a standing instruction to describe every result as a step change. Nobody outside the building can tell the difference yet, which is the point.
     modifiers:
       - { target: lab.aura.standingIncome, operation: add, value: 1 }
+
+  - id: facility.policy-office
+    displayName: Policy Office
+    family: policy-office
+    tier: 1
+    cashCostMillions: 24
+    operatingCostMillionsPerCycle: 0.30
+    durationWeeks: 14
+    prerequisiteFacilityIds: [facility.press-office, facility.headquarters-1]
+    supportedOwnedGpuCount: 0
+    scoreTag: public-institution
+    tags: [public-institution, policy]
+    campusModule: policy-office-annex
+    summary: A small team fluent in both gradient descent and select committees, with a standing rule that nobody says "unprecedented" before lunch.
+    modifiers:
+      - { target: lab.politics.governmentTrustFloor, operation: add, value: 5 }
 
   - id: facility.visitor-centre
     displayName: Visitor Centre

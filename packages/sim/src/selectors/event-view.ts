@@ -8,6 +8,12 @@ import type {
 
 import { previewEventOption } from "../events/event-engine.ts";
 import type { EventInstanceState, GameState } from "../model/state.ts";
+import {
+  OFFICE_EVENT_TAG,
+  OFFICIAL,
+  officeName,
+  officeOptionNotes,
+} from "../politics/office.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 
@@ -31,6 +37,8 @@ export interface EventQueueOptionView {
   readonly knownCosts: readonly EventEffectDefinition[];
   /** Guaranteed authored effects; random outcome branches remain hidden. */
   readonly immediateEffects: readonly EventEffectDefinition[];
+  /** What the choice does to the favour, promise or question on record. */
+  readonly officeNotes: readonly string[];
   readonly uncertainty: "none" | "precommitted-checks";
   readonly likelihoodPromises: readonly {
     readonly checkId: string;
@@ -52,6 +60,19 @@ export interface EventQueueItemView {
     readonly portraitAssetId: string;
     readonly portraitBrief?: string;
     readonly portraitAltText: string;
+  };
+  /** The rival leader whose offer this is, for their portrait and name. */
+  readonly leader?: {
+    readonly leaderId: string;
+    readonly displayName: string;
+    readonly labName: string;
+  };
+  /** The civil servant who signs this, for her portrait and her office. */
+  readonly official?: {
+    readonly displayName: string;
+    readonly portraitId: string;
+    readonly altText: string;
+    readonly officeName: string;
   };
   readonly source: "opportunity" | "mandatory";
   readonly priority: number;
@@ -99,6 +120,10 @@ export function projectEventQueueView(
         definition.researcherId === undefined
           ? undefined
           : content.researchers.definitions[definition.researcherId];
+      const leader =
+        definition.leaderId === undefined
+          ? undefined
+          : content.leaders[definition.leaderId];
       const expiresInWeeks =
         instance.expiresAt === undefined
           ? undefined
@@ -119,6 +144,18 @@ export function projectEventQueueView(
                   portraitAltText: researcher.portrait.altText,
                 },
               }),
+          ...(leader === undefined
+            ? {}
+            : {
+                leader: {
+                  leaderId: leader.id,
+                  displayName: leader.displayName,
+                  labName: content.labs[leader.labId]?.displayName ?? "A rival lab",
+                },
+              }),
+          ...(definition.telemetryTags.includes(OFFICE_EVENT_TAG)
+            ? { official: { ...OFFICIAL, officeName: officeName(state) } }
+            : {}),
           source: instance.source,
           priority: instance.priority,
           titleKey: definition.titleKey,
@@ -126,7 +163,8 @@ export function projectEventQueueView(
           ...(definition.educationKey === undefined
             ? {}
             : { educationKey: definition.educationKey }),
-          tokens: { ...instance.tokens },
+          // A letter an older save left open was written before the office had a name.
+          tokens: { OFFICE: officeName(state), ...instance.tokens },
           evidence: instance.evidenceSnapshot.map((line) => ({ ...line })),
           createdAtTick: instance.createdAt,
           ...(expiresInWeeks === undefined
@@ -155,6 +193,7 @@ export function projectEventQueueView(
               immediateEffects: preview.immediateEffects.map((effect) =>
                 structuredClone(effect),
               ),
+              officeNotes: officeOptionNotes(state, option),
               uncertainty: preview.uncertainty,
               likelihoodPromises: preview.likelihoodPromises.map((promise) => ({
                 ...promise,

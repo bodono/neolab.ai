@@ -349,6 +349,7 @@ export {
   type GpuFleetView,
   type LabIdentityView,
   type MarketView,
+  type GovernmentOfficeView,
   type PoliticsView,
   type AutonomyUnlockPresentationQueueItemView,
   type SafetyPracticeBenefitsView,
@@ -437,6 +438,8 @@ export {
   type RivalPublicSignalView,
   type RivalRelationshipBand,
   type RivalRelationshipView,
+  type LeaderBanterPresentationQueueItemView,
+  type LeaderBanterVenue,
   type RivalCandidateCountdownView,
 } from "./rivals/index.ts";
 export type { RivalDiplomacyAction } from "./model/state.ts";

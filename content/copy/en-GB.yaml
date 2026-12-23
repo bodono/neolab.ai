@@ -7,10 +7,11 @@ locale: en-GB
 # and warns if a declared token binding is never used.
 messages:
   # --- Government: reporting request -------------------------------------
-  event.government.reporting.title: A regulator would like some paperwork
+  event.government.reporting.title: Hester Tarn has some questions
   event.government.reporting.body: >-
-    An oversight body wants {LAB}'s recent training, evaluation, and deployment records.
-    The letter is polite, thorough, and difficult to ignore.
+    The {OFFICE} would like to see {LAB}'s recent training, testing and launch records.
+    Hester Tarn has attached a form, a second form explaining the first, and an apology for
+    both.
   event.government.reporting.education: >-
     In 2023, a US executive order used the Defense Production Act to require developers of
     the most powerful models to report training plans and safety test results to the
@@ -19,16 +20,18 @@ messages:
   event.government.reporting.evidence.trust: Current government trust
   event.government.reporting.comply.label: Answer in full
   event.government.reporting.comply.preview: >-
-    Assign staff to assemble a complete, accurate response. It costs a fortnight of
-    senior time and buys goodwill, plus slightly less scrutiny.
+    A fortnight of senior time and a complete answer. She reads all of it, which surprises
+    everybody, and leaves you alone for longer.
   event.government.reporting.minimal.label: Answer exactly what was asked
   event.government.reporting.minimal.preview: >-
-    Respond to the literal request and nothing beyond it. Cheap, defensible, and
-    quietly corrosive to the lab's habit of telling itself the truth.
-  event.government.reporting.stall.label: Request an extension, then another
+    Every word is true and no word is extra. Your own people notice what you left out.
+  event.government.reporting.stall.label: Ask for an extension, then another
   event.government.reporting.stall.preview: >-
-    Delay. The letter does not go away, the regulator's attention increases, and
-    the next letter will be addressed to someone more senior.
+    Nobody loses a fortnight, so research moves a little faster. The question stays open,
+    investors hear about it for a year, and the next letter comes sooner.
+  event.government.reporting.ask-hester.label: Let Hester fill it in for you
+  event.government.reporting.ask-hester.preview: >-
+    She does it herself, correctly, and sends you a copy to sign. That is the favour used.
 
   # --- Government: licensing ---------------------------------------------
   event.government.licensing.title: A licensing regime arrives with your name on it
@@ -52,6 +55,10 @@ messages:
   event.government.licensing.stall.preview: >-
     Decline to take part. The regime goes ahead anyway, written by people who did show
     up, with {LAB} as its worked example.
+  event.government.licensing.redraft.label: Let Hester redraft the licence
+  event.government.licensing.redraft.preview: >-
+    She removes nineteen pages and a paragraph she once wrote in a hurry. Launches still
+    wait, but less. That is the favour used.
 
   # --- Government: deployment restriction ---------------------------------
   event.government.restriction.title: A regulator wants {AI} on a shorter lead
@@ -124,6 +131,10 @@ messages:
     Convert part of the fleet back into cash. Immediate relief, and a slower lab for
     the next three quarters.
   event.finance.runway.sell.disabled: Requires a substantial owned GPU fleet
+  event.finance.runway.favour.label: Let Hester bring a payment forward
+  event.finance.runway.favour.preview: >-
+    An early payment on a contract that barely exists yet. The money is real, and people
+    will say you have a friend in government. That is the favour used.
 
   # --- People: resignation ultimatum --------------------------------------
   event.people.ultimatum.title: '{RESEARCHER} has put it in writing'
@@ -141,8 +152,8 @@ messages:
   event.people.ultimatum.meet.disabled: Requires available cash
   event.people.ultimatum.compromise.label: Offer a compromise
   event.people.ultimatum.compromise.preview: >-
-    Offer part of what they asked for and talk it through. It may keep them. It may
-    confirm every suspicion they arrived with, on their way out.
+    Pay for part of what they asked for and talk the rest through. It may keep them. It
+    may confirm every suspicion they arrived with, on their way out.
   event.people.ultimatum.decline.label: Decline, and let them go
   event.people.ultimatum.decline.preview: >-
     Refuse to be negotiated with, and they leave. Candour and safety culture suffer; the
@@ -189,8 +200,8 @@ messages:
     and your own staff remember who told them the truth.
   event.safety.disclosure.minimal.label: Issue a minimal notice
   event.safety.disclosure.minimal.preview: >-
-    Confirm the bare facts to the parties legally entitled to them. Nothing is
-    gained and nothing is risked, which is its own kind of answer.
+    Confirm the bare facts to the parties legally entitled to them. Regulators tick a
+    box. Customers read one careful sentence and imagine the other nine.
   event.safety.disclosure.bury.label: Keep it internal
   event.safety.disclosure.bury.preview: >-
     Log it, fix it, say nothing. Candour inside the lab takes a real hit. Usually
@@ -239,11 +250,11 @@ messages:
     would verify any such claim.
   event.endgame.candidate.next.title: What happens next
   event.endgame.candidate.next.confirm: >-
-    Confirm the claim — independently test whether the threshold is real.
+    Confirm the claim: independently test whether the threshold is real.
   event.endgame.candidate.next.contain: >-
-    Contain and investigate — set access while evidence and pressure accumulate.
+    Contain and investigate: set access while evidence and pressure accumulate.
   event.endgame.candidate.next.decide: >-
-    Decide the artifact's fate — deploy, hold, or attempt a controlled retirement.
+    Decide the artifact's fate: deploy, hold, or attempt a controlled retirement.
   event.endgame.candidate.evidence.evalquality: Evaluation quality
   event.endgame.candidate.evidence.culture: Safety culture
   event.endgame.candidate.evidence.trust: Current government trust
@@ -391,10 +402,10 @@ messages:
     crater, and the regulator's next visit comes with a warrant.
 
   # --- Government: intervention variants ---------------------------------
-  event.government.incidentfile.title: The regulator wants the incident file, all of it
+  event.government.incidentfile.title: Hester Tarn would like the incident file
   event.government.incidentfile.body: >-
-    The regulator has named an incident and wants {LAB}'s complete internal record of it,
-    including what people wrote before anyone called it an incident.
+    Something went wrong at {LAB}. Hester Tarn wants the whole record, from before anybody
+    called it an incident. There is no joke in this letter. That is how you can tell.
   event.government.incidentfile.education: >-
     Under the EU AI Act, providers of the most capable general-purpose AI models must report
     serious incidents to the EU's AI Office, and a 2025 California law requires frontier
@@ -403,20 +414,25 @@ messages:
   event.government.incidentfile.evidence.trust: Current government trust
   event.government.incidentfile.full.label: Hand over the whole file
   event.government.incidentfile.full.preview: >-
-    Everything, including the parts that make the lab look slow. Costs staff time,
-    buys real credit, and makes the next honest conversation easier internally.
+    Everything, including the pages that make you look slow. It costs staff time and makes
+    the next honest conversation easier.
   event.government.incidentfile.minimal.label: Send the summary
   event.government.incidentfile.minimal.preview: >-
-    A clean, accurate, carefully bounded account. Nobody can call it a lie. Everybody
-    can tell what it leaves out, and the file stays open.
-  event.government.incidentfile.contest.label: Dispute the framing
+    Accurate and carefully bounded. Everybody can see where the edges are, and they look
+    harder.
+  event.government.incidentfile.contest.label: Dispute what counts as an incident
   event.government.incidentfile.contest.preview: >-
-    Argue the incident was miscategorised and lawyer the definitions. Nobody will mistake
-    the lab for the regulator's friend again, the regulator included.
-  event.government.autonomyreview.title: The regulator has started asking very good questions
+    Your lawyers argue about definitions. Nobody can say you are too close to the regulator.
+    The question stays open and investors notice for a year.
+  event.government.incidentfile.read-it-first.label: Let her read it first
+  event.government.incidentfile.read-it-first.preview: >-
+    The whole file still goes in. She tells you which page they will ask about. That is the
+    favour used.
+  event.government.autonomyreview.title: Hester Tarn has started asking very good questions
   event.government.autonomyreview.body: >-
-    The regulator wants logs showing exactly what {LAB}'s models can reach and do. The
-    questions suggest someone there has been talking to someone here.
+    The {OFFICE} wants to see what {LAB}'s models can reach, and what they did when they got
+    there. Hester Tarn has learnt what a root password is and would like to know who has
+    one.
   event.government.autonomyreview.education: >-
     By 2024, the UK and US AI safety institutes were testing some frontier models before
     release, under voluntary agreements with the labs that built them.
@@ -424,16 +440,20 @@ messages:
   event.government.autonomyreview.evidence.trust: Current government trust
   event.government.autonomyreview.open.label: Open the access logs
   event.government.autonomyreview.open.preview: >-
-    Show them what the model can reach and what it did there. Real trust, and officials
-    who now know precisely how powerful the lab has become, which worries some of them.
+    She sees everything the model can reach. Real trust, and people upstairs now know how
+    powerful you are.
   event.government.autonomyreview.describe.label: Describe the controls, not the logs
   event.government.autonomyreview.describe.preview: >-
-    Answer at the level of policy: oversight, review boards, escalation paths. Modest
-    credit, no exposure, and a regulator who noticed you answered a different question.
+    A clear diagram with arrows. Your engineers do not recognise it, and say so to each
+    other.
   event.government.autonomyreview.secret.label: Decline on trade-secret grounds
   event.government.autonomyreview.secret.preview: >-
-    A perfectly legal refusal that tells the regulator exactly one thing: there is
-    something in those logs. Attention climbs and the next letter will not be a letter.
+    Your secrets stay secret, including from the person whose job is to ask. The question
+    stays open and investors notice for a year.
+  event.government.autonomyreview.locked-room.label: Show her the logs in person
+  event.government.autonomyreview.locked-room.preview: >-
+    She reads them in a locked room, takes no copies and reports the broken light. That is
+    the favour used.
   event.government.secondlook.title: The regulator would like a desk in your building
   event.government.secondlook.body: >-
     The regulator is reviewing whether {LAB} should keep its licence. A draft order would
@@ -455,3 +475,7 @@ messages:
   event.government.secondlook.defy.preview: >-
     Tell them no, on the record. Trust collapses and the lab stays formally in defiance of
     a lawful order for a year, which is how nationalisation proceedings tend to start.
+  event.government.secondlook.vouch.label: Let Hester vouch for you
+  event.government.secondlook.vouch.preview: >-
+    She tells the panel you are worth one more letter. They watch you more closely, and so
+    does she. That is the favour used.

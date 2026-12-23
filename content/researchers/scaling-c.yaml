@@ -19,15 +19,15 @@ researchers:
       studies how to make powerful models accessible, reproducible, and understandable. His group
       created HELM, an open framework that runs models through standardised scenarios and reports
       several metrics together: accuracy, calibration, robustness, fairness, bias, toxicity, and
-      efficiency. That shared protocol makes comparisons possible without letting a provider choose
-      only the benchmark on which its model looks heroic. Liang's earlier work ranges across
-      semantics, reasoning, grounding, learning theory, interpretability, and human interaction;
-      CodaLab Worksheets extended the same instinct to reproducible computational research. The
-      result is an unusually practical form of academic independence: publish the prompts,
-      predictions, metrics, and omissions, then let everyone inspect the trade-offs. Percy does not
-      object to a very good accuracy number. He merely asks it to bring six colleagues, its
-      calibration record, and enough documentation to survive contact with the leaderboard. The
-      benchmark remains open enough for others to reproduce.
+      efficiency. That shared protocol makes comparisons possible without letting a provider
+      choose only the benchmark on which its model looks heroic. Liang's earlier work ranges
+      across semantics, reasoning, grounding, learning theory, interpretability, and human
+      interaction; CodaLab Worksheets extended the same instinct to reproducible computational
+      research. The result is an unusually practical form of academic independence: publish the
+      prompts, predictions, metrics, and omissions, then let everyone inspect the trade-offs.
+      Percy does not object to a very good accuracy number. He merely asks it to bring six
+      colleagues, its calibration record, and enough documentation to survive contact with the
+      leaderboard.
     availability: { wave: scaling, earliestYear: 2018, poolWeight: 0.55 }
     contract: { band: competitive, baseSalaryPerCycle: 0.54, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 2, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 2, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 2, interpretabilityEvals: 5, securityContainment: 1, training: 2, product: 1, management: 4, politics: 3 }
@@ -87,12 +87,11 @@ researchers:
       multilingual NLP, and self-supervised pretraining. Zettlemoyer co-authored BART, which
       corrupts text and trains a sequence-to-sequence model to reconstruct it, unifying ideas from
       bidirectional encoders and autoregressive decoders in one adaptable recipe. He also
-      co-authored RoBERTa and has helped lead FAIR's Seattle research community while continuing to
-      teach and advise at Washington. Across those scales, his standard remains admirably
-      old-fashioned: fluent language is welcome, but meaning must still show its working. If a
-      model produces a beautiful answer to a subtly different question, Luke notices the
-      difference before the applause finishes. His research makes semantics empirical without
-      pretending that meaning is simple.
+      co-authored RoBERTa and has helped lead FAIR's Seattle research community while continuing
+      to teach and advise at Washington. Across those scales, his standard remains admirably
+      old-fashioned: fluent language is welcome, but meaning must still show its working, and
+      nobody should pretend that meaning is simple. If a model produces a beautiful answer to a
+      subtly different question, Luke notices the difference before the applause finishes.
     availability: { wave: scaling, earliestYear: 2018, poolWeight: 0.55 }
     contract: { band: major, baseSalaryPerCycle: 0.68, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 1, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 1, interpretabilityEvals: 4, securityContainment: 0, training: 4, product: 1, management: 4, politics: 2 }
@@ -115,13 +114,13 @@ researchers:
     eventReactions:
       - { triggerTag: model-overconfidence, line: "A fluent answer and a correctly parsed meaning are not always the same claim. Check which one you actually have." }
       - { triggerTag: scaling-proposal, line: "Multilingual pretraining is not one language's pretraining done many times. The transfer story needs its own evidence." }
-      - { triggerTag: talent-poaching, line: "I teach the introductory course every year specifically so this negotiation is not one-sided." }
+      - { triggerTag: talent-poaching, line: "Between the university and the lab, I usually meet them before the recruiters do. It helps to have set the homework." }
     feedLines:
       - Luke's semantic parser recovered the intended meaning of a question the fluent answer had subtly missed.
       - A multilingual pretraining run transferred better than expected to a language it had barely seen.
       - The Allen School lecture hall filled again, and several of this year's students will likely lead labs of their own.
-      - Luke's dual academia-industry role meant a research question got answered from both directions at once.
-      - Election to lead the field’s computational linguistics association arrived; the teaching schedule did not change.
+      - Luke asked the model what its answer meant. It replied with a second, more fluent answer, and Luke wrote that down too.
+      - Election to lead the field's computational linguistics association arrived; the teaching schedule did not change.
       - The semantic representation evaluation caught a meaning error the accuracy benchmark had confidently overlooked.
     portrait:
       assetId: portrait.researcher.luke-zettlemeyer
@@ -183,9 +182,9 @@ researchers:
       - Mike's denoising objective transferred cleanly from summarisation to a translation task nobody had tuned it for.
       - The strategic language agent proposed a negotiation a human player found, to their own surprise, genuinely persuasive.
       - A narrow, task-specific pretraining objective lost, again, to Mike's single flexible one at matched compute.
-      - Mike's pretraining lead role on the open-weight model family produced a checkpoint the open-source community adopted immediately.
-      - The noising function got one more corruption type added, and the reconstruction task got, predictably, more useful.
-      - A negotiation-game agent built on Mike's architecture kept its stated strategic plan honest under real human pressure.
+      - Mike deleted pieces of the training text on purpose. The model put most of them back, several of them improved.
+      - Mike shuffled the sentences in the meeting notes and asked the model to restore the order. It has proposed a better meeting.
+      - The Diplomacy agent promised support in spring and delivered it in spring. The human players found this unnerving.
     portrait:
       assetId: portrait.researcher.mike-lewiston
       brief: Focused 8-bit editorial portrait; a researcher in a plain grey sweater with a calm, methodical expression, beside a corrupted sentence being reconstructed token by token; flexible and unifying, not photoreal.
@@ -248,7 +247,7 @@ researchers:
       - The compute accounting for the latest frontier run published cleanly alongside its capability claims, exactly as required.
       - A founding-era engineering habit, measure everything, instrument everything, still runs the data centre floor.
       - Tomas reviewed the scaling proposal and asked, first, for the infrastructure plan behind the compute request.
-      - The chief compute officer title barely changes Tomas's actual daily habit of walking the server floor personally.
+      - Tomas asked for the loss curve, the power draw and the error log. The press release may wait its turn.
       - A training run finished ahead of schedule, and Tomas's team treated that as a scheduling anomaly worth investigating, not just a win.
     portrait:
       assetId: portrait.researcher.tomas-brown
@@ -269,7 +268,7 @@ researchers:
     inspirationSummary: Santa Fe Institute complexity scientist and author whose work on analogy and conceptual abstraction asks what machine understanding amounts to beyond benchmark performance.
     epithet: The Analogy Architect
     role: AI understanding, analogy-making, and public science communication
-    rosterCardSummary: A Santa Fe Institute complexity scientist who studies analogy and keeps asking the benchmark winner the delightfully difficult follow-up—what did it understand?
+    rosterCardSummary: "A Santa Fe Institute complexity scientist who studies analogy and keeps asking the benchmark winner the delightfully difficult follow-up question: what did it understand?"
     biography: >-
       Melanie Mitchell studies intelligence that refuses to fit neatly inside a
       leaderboard. At the Santa Fe Institute, her research centres on conceptual abstraction,
@@ -342,10 +341,10 @@ researchers:
       worked on instruction tuning, self-debugging, tool-making, and using language models as
       optimisers. Together these projects changed the practical question from whether a pretrained
       model contains useful reasoning capability to how that capability can be elicited, checked,
-      and improved. Denny gives the model the computational equivalent of scratch paper, asks it to
-      try more than once, and remains interested in whether the routes agree. Scale supplies the
-      ingredients; his work is about getting them to form an argument rather than a longer
-      completion. Each method makes reasoning observable without claiming it infallible.
+      and improved, without claiming that visible reasoning is infallible. Denny gives the model
+      the computational equivalent of scratch paper, asks it to try more than once, and remains
+      interested in whether the routes agree. Scale supplies the ingredients; his work is about
+      getting them to form an argument rather than a longer completion.
     availability: { wave: scaling, earliestYear: 2021, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 2, dataRepresentation: 1, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 1, management: 4, politics: 2 }
@@ -374,7 +373,7 @@ researchers:
       - The reasoning team's sampling-and-voting approach caught an error a single greedy reasoning path had missed.
       - A prompting technique Danny's team originated is now the field's default, cited without most people checking the source.
       - Danny asked whether the gain came from scale or from elicitation, and the honest answer changed the next funding request.
-      - The reasoning research team he founded in 2021 has, by now, quietly outgrown several of the teams around it.
+      - The model was asked to show its working and improved at once. Danny would like the planning meeting to try it.
       - A least-to-most decomposition turned an intractable-looking benchmark question into four easy ones in sequence.
     portrait:
       assetId: portrait.researcher.danny-zhou
@@ -395,21 +394,21 @@ researchers:
     inspirationSummary: Chain-of-thought and emergent-abilities co-author who has pursued reasoning and agents at Google, OpenAI, and Meta Superintelligence Labs.
     epithet: The Emergence Cataloguer
     role: Language-model reasoning and agent research
-    rosterCardSummary: A chain-of-thought researcher who charts what scale appears to unlock—and insists that a surprise capability still deserves an experiment.
+    rosterCardSummary: A chain-of-thought researcher who charts what scale appears to unlock, and insists that a surprise capability still deserves an experiment.
     biography: >-
       Jason Wei helped give language models a visible line of reasoning, then studied the moments
       when scaling appears to produce something qualitatively new. At Google Brain he was first
-      author of the chain-of-thought prompting paper, showing that worked intermediate examples can
-      substantially improve performance on complex reasoning tasks. He also led work cataloguing
-      emergent abilities: capabilities whose measured performance stays near chance before rising
-      sharply at larger scales, making the shape of the scaling curve a research question in its own
-      right. His work also includes instruction tuning for generalisation to unseen tasks. Wei later
-      moved to OpenAI, where his personal record describes work on reasoning and agents from 2023 to
-      2025, before joining Meta Superintelligence Labs. Across those laboratories, his subject has
-      remained how models acquire, reveal, and apply general reasoning. Jason does not use
-      "emergent" as permission to stop measuring. A surprising capability earns a cleaner plot,
-      harder tasks, and the mildly inconvenient question of whether it was absent before or merely
-      hiding from the benchmark, or benchmarked poorly.
+      author of the chain-of-thought prompting paper, showing that worked intermediate examples
+      can substantially improve performance on complex reasoning tasks. He also led work
+      cataloguing emergent abilities: capabilities whose measured performance stays near chance
+      before rising sharply at larger scales, making the shape of the scaling curve a research
+      question in its own right. His work also includes instruction tuning for generalisation to
+      unseen tasks. Wei later moved to OpenAI, where his personal record describes work on
+      reasoning and agents from 2023 to 2025, before joining Meta Superintelligence Labs. Across
+      those laboratories, his subject has remained how models acquire, reveal, and apply general
+      reasoning. Jason does not use "emergent" as permission to stop measuring. A surprising
+      capability earns a cleaner plot, harder tasks, and the mildly inconvenient question of
+      whether it was absent before or merely hiding from the benchmark.
     availability: { wave: scaling, earliestYear: 2022, poolWeight: 0.55 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 5, dataRepresentation: 1, reinforcementAgency: 1, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 3, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 1, management: 2, politics: 1 }
@@ -440,7 +439,7 @@ researchers:
       - Jayson's reasoning evaluations transferred cleanly to a new model family, which he treated as the real result.
       - The instruction-tuned model generalised to a task family nobody on the team had explicitly trained it on.
       - Jayson's scaling-curve characterisation turned an exciting anecdote into an actual, checkable claim.
-      - A survey he co-authored years ago is still the first citation in this week's internal capability memo.
+      - The ability was missing from every small model and present in the large one. Jayson has requested a medium.
     portrait:
       assetId: portrait.researcher.jayson-wei
       brief: Alert 8-bit editorial portrait; a researcher in glasses and a zip-up jacket, beside a capability curve with a sudden jump highlighted at one scale threshold; observant and curious, not photoreal.
@@ -499,7 +498,7 @@ researchers:
       - Prafull borrowed a technique from the music-generation team and it quietly fixed a stubborn image-generation artefact.
       - The unified multimodal team shipped one architecture that improved language, image, and audio generation together.
       - A generative model Prafull led years ago is still cited as the reason a much newer one trains as smoothly as it does.
-      - Prafull's olympiad-honed instinct for well-posed problems caught an ambiguity in a generative benchmark's scoring rule.
+      - The music model was given a genre and some lyrics, and returned a chorus nobody can stop humming. Prafull has apologised to the floor.
       - The cross-modality technique transfer paid off again, this time in the opposite direction from last quarter.
       - "A visiting researcher asked which modality Prafull actually specialises in. The honest answer remains: yes."
     portrait:
@@ -524,21 +523,21 @@ researchers:
     role: Interpretable machine learning for high-stakes decisions
     rosterCardSummary: A Duke professor who would rather build a model people can inspect than attach a beautifully typeset apology to a black box.
     biography: >-
-      Cynthia Rudin has made a rigorous career from a plain demand: when decisions are high-stakes,
-      use models people can understand. She is Duke University's Distinguished Professor of
-      Computer Science and directs its Interpretable Machine Learning Lab, with appointments
-      spanning computing, engineering, statistics, mathematics, and biostatistics. Her group builds
-      sparse decision trees, scoring systems, interpretable neural networks, and matching methods
-      that expose their reasoning while retaining competitive accuracy. The applications are
-      consequential rather than decorative—healthcare, criminal justice, electrical-grid
-      reliability, materials science, and causal inference. Rudin has shown repeatedly that an
-      opaque model is not always the price of strong performance, and argues that post-hoc
-      explanations can mislead precisely where accountability matters most. The work earned
-      AAAI's 2022 Squirrel AI Award for Artificial Intelligence for the Benefit of Humanity and
-      IJCAI's 2025 John McCarthy Award. Cynthia does not oppose complexity; she opposes making it
-      somebody else's problem. Her preferred model arrives with its reasoning visible, not with a
-      black box and a reassuring diagram drawn afterward. It lets practitioners inspect rules
-      before those rules affect lives.
+      Cynthia Rudin has made a rigorous career from a plain demand: when decisions are
+      high-stakes, use models people can understand. She is Duke University's Distinguished
+      Professor of Computer Science and directs its Interpretable Machine Learning Lab, with
+      appointments spanning computing, engineering, statistics, mathematics, and biostatistics.
+      Her group builds sparse decision trees, scoring systems, interpretable neural networks, and
+      matching methods that expose their reasoning while retaining competitive accuracy. The
+      applications are consequential rather than decorative: healthcare, criminal justice,
+      electrical-grid reliability, materials science, and causal inference. Rudin has shown
+      repeatedly that an opaque model is not always the price of strong performance, and argues
+      that post-hoc explanations can mislead precisely where accountability matters most; an
+      interpretable model lets practitioners inspect its rules before those rules affect lives.
+      The work earned AAAI's 2022 Squirrel AI Award for Artificial Intelligence for the Benefit of
+      Humanity and IJCAI's 2025 John McCarthy Award. Cynthia does not oppose complexity; she
+      opposes making it somebody else's problem. Her preferred model arrives with its reasoning
+      visible, not with a black box and a reassuring diagram drawn afterward.
     availability: { wave: scaling, earliestYear: 2019, poolWeight: 0.55 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 4, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 2, product: 2, management: 3, politics: 3 }
@@ -568,7 +567,7 @@ researchers:
       - A high-stakes deployment swapped its opaque model for a glass-box one, and the accuracy loss turned out to be zero.
       - Cynthia's lab published another case where the black box's "necessary" complexity was never actually necessary.
       - A courtroom-adjacent deployment got scrutinised, and Cynthia's model survived the scrutiny by being legible from the start.
-      - The humanitarian AI prize sits quietly on a shelf; the interpretable models it recognised are still running in production.
+      - Cynthia's scoring system fits on an index card. The model it replaced had its own cooling budget.
       - A physicist-and-music-theorist's instinct for structure caught an inconsistency in a supposedly simple decision rule.
     portrait:
       assetId: portrait.researcher.cynthia-rudan
@@ -596,12 +595,12 @@ researchers:
       contributions include knowledge distillation, image captioning, pointer networks, and
       TensorFlow. At Google DeepMind he led AlphaStar, whose league of agents combined imitation
       learning and reinforcement learning to reach Grandmaster level in the full game of StarCraft
-      II under human-like interface constraints. He went on to lead deep-learning research at Google
-      DeepMind as a co-technical lead of Gemini. The path from sentences to imperfect-information
-      strategy games to multimodal models is broad, but coherent: represent the problem faithfully,
-      learn its dependencies, and scale the system that can act on them. Oriol's build order simply
-      happens to begin with an encoder, a decoder, and enough compute to reach the late game. He has
-      repeatedly turned methods from one domain into foundations for entirely different ones.
+      II under human-like interface constraints. He went on to lead deep-learning research at
+      Google DeepMind as a co-technical lead of Gemini. The path from sentences to
+      imperfect-information strategy games to multimodal models is broad, but coherent: represent
+      the problem faithfully, learn its dependencies, and scale the system that can act on them.
+      Oriol's build order simply happens to begin with an encoder, a decoder, and enough compute
+      to reach the late game.
     availability: { wave: scaling, earliestYear: 2016, poolWeight: 0.50 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 5, multimodality: 5, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 4, alignmentControl: 0, interpretabilityEvals: 1, securityContainment: 0, training: 5, product: 3, management: 4, politics: 2 }
@@ -713,7 +712,7 @@ researchers:
     version: 1
     displayName: Geoffrey Irwing
     inspirationName: Geoffrey Irving
-    inspirationSummary: AI Security Institute chief scientist and AI-debate co-author who moved scalable oversight from frontier-lab research teams into public evaluation infrastructure.
+    inspirationSummary: AI-debate co-author who moved scalable oversight from frontier-lab research teams into public evaluation infrastructure as chief scientist of the UK's AI Security Institute.
     epithet: The Debate Referee
     role: Scalable oversight and safety research leadership
     rosterCardSummary: The AI-debate co-author who asks whether a human judge can still identify the better argument when both advocates are much smarter than the judge.
@@ -721,16 +720,16 @@ researchers:
       Geoffrey Irving designs oversight for the uncomfortable case where the systems being judged
       are more capable than the judge. After work in computational physics, computer graphics, and
       software, he led OpenAI's Reflection Team and co-authored "AI Safety via Debate" with Paul
-      Christiano and Dario Amodei. The proposal has two agents argue opposing sides before a human,
-      using competition to expose facts or flaws that the judge could not efficiently discover
-      alone. Irving later led Google DeepMind's Scalable Alignment Team, working on AGI and
-      language-model safety. He then moved into government, joining the United Kingdom's AI Safety
-      Institute—now the AI Security Institute—and is its chief scientist. That route from
-      laboratory protocol to public institution suits the research question: scalable oversight
-      depends not only on a loss function, but on who runs the evaluation and who can act on
-      its result. Geoffrey's debate has a referee, an evidence standard, and no assumption
-      that eloquence equals truth. The smarter the advocates become, the more the judging
-      rules need to be written.
+      Christiano and Dario Amodei. The proposal has two agents argue opposing sides before a
+      human, using competition to expose facts or flaws that the judge could not efficiently
+      discover alone. Irving later led Google DeepMind's Scalable Alignment Team, working on AGI
+      and language-model safety. He then moved into government, joining the United Kingdom's AI
+      Safety Institute, now the AI Security Institute, where he became chief scientist. That route
+      from laboratory protocol to public institution suits the research question: scalable
+      oversight depends not only on a loss function, but on who runs the evaluation and who can
+      act on its result. Geoffrey's debate has a referee, an evidence standard, and no assumption
+      that eloquence equals truth. The smarter the advocates become, the more the judging rules
+      need to be written.
     availability: { wave: scaling, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.82, baseSigningCash: 8, auraCost: 12, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 2, dataRepresentation: 1, reinforcementAgency: 2, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 2, product: 1, management: 4, politics: 4 }

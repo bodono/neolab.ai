@@ -14,49 +14,49 @@ const ROLES: readonly string[] = [
   "Additional Writing",
   "Writing About the Additional Writing",
   "Sound Engineer",
-  "Composer — 25 tracks, none louder than a library",
-  "Foley — one rounded kick, whisper level",
+  "Composer · 27 tracks, none louder than a library",
+  "Foley · one rounded kick, whisper level",
   "Balance Department",
   "Balance Department Oversight Committee",
   "Director of Round Numbers",
   "Placebo Bonus Detection Unit",
   "Visible Bonus Compliance Office",
-  "Keeper of the 0.68 Exponent",
-  "Custodian of Hidden Information — knows nothing, on principle",
+  "Keeper of the Exponent, currently 0.56",
+  "Custodian of Hidden Information · knows nothing, on principle",
   "Lore Consistency Czar",
   "Head of Flattering the Leaders",
   "Reviewer Two",
   "Negotiations With Reviewer Two",
   "Chief Soup Officer",
-  "Craft Services — soup, again",
-  "Wardrobe — hoodies",
-  "Stunt Coordination — spreadsheets only",
-  "Colour Grading — green means advantage, orange means trade-off",
-  "Gaffer — datacentre lighting",
-  "Key Grip — on the off switch",
-  "Best Boy — model",
-  "Second Unit — second opinions",
-  "Third Unit — identical opinions",
-  "Localisation — British English, reluctantly",
-  "Accessibility — nothing loud, nothing startling, ever",
-  "QA — Quality Assurance",
-  "QA — Quiet Acquiescence",
-  "Legal — fictional, honest",
-  "Compliance — see Legal",
-  "Government Relations — Trust ≥ 45 at all times",
-  "Investor Relations — term sheets by the door",
-  "GPU Procurement — negotiated firmly, −20%",
+  "Craft Services · soup, again",
+  "Wardrobe · hoodies",
+  "Stunt Coordination · spreadsheets only",
+  "Colour Grading · green means advantage, orange means trade-off",
+  "Gaffer · datacentre lighting",
+  "Key Grip, on the off switch",
+  "Best Boy · model",
+  "Second Unit · second opinions",
+  "Third Unit · identical opinions",
+  "Localisation · British English, reluctantly",
+  "Accessibility · nothing loud, nothing startling, ever",
+  "QA · Quality Assurance",
+  "QA · Quiet Acquiescence",
+  "Legal · fictional, honest",
+  "Compliance · see Legal",
+  "Government Relations · Trust ≥ 45 at all times",
+  "Investor Relations · term sheets by the door",
+  "GPU Procurement · negotiated firmly, −20%",
   "Effective Throughput Evangelism",
   "Researcher Morale (+5)",
   "Researcher Loyalty (+10)",
   "Poaching Defence",
-  "Alignment — of text boxes",
-  "Alignment — of the other thing",
-  "Interpretability — we can explain",
-  "Red Team — polite",
-  "Blue Team — also polite",
+  "Alignment, of text boxes",
+  "Alignment, of the other thing",
+  "Interpretability · we can explain",
+  "Red Team · polite",
+  "Blue Team · also polite",
   "Safety Evaluations",
-  "Marketing — declined",
+  "Marketing · declined",
   "Human Resources",
   "Intern",
 ];
@@ -96,7 +96,7 @@ export function CreditsRoll({
     >
       <div className="credits-viewport" aria-hidden="true">
         <div ref={trackRef} className="credits-track">
-          <p className="credits-eyebrow">NEOLAB.AI — A HUMAN-IN-THE-LOOP PRODUCTION</p>
+          <p className="credits-eyebrow">NEOLAB.AI · A HUMAN-IN-THE-LOOP PRODUCTION</p>
           <section className="credits-card credits-human">
             <h2>
               <a href="https://bodono.github.io/" target="_blank" rel="noreferrer">
@@ -120,7 +120,7 @@ export function CreditsRoll({
               <a href="https://bodono.github.io/" target="_blank" rel="noreferrer">
                 Brendan O'Donoghue
               </a>{" "}
-              — Rubber Stamper
+              · Rubber Stamper
             </p>
           </section>
           <section className="credits-card credits-closer">

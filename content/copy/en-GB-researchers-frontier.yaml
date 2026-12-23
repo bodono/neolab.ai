@@ -11,19 +11,21 @@ messages:
     Aidan has a customer who wants {AI} running safely inside a bank by Friday. Aidan
     has fetched a blanket and a kettle, and says the last big deadline went rather well.
   event.researcher.aidan-gomes.education: >-
-    The authors of a famous 2017 AI paper pushed hard for twelve weeks to finish it,
-    some of them sleeping at the office. It became one of the most cited papers in
-    science.
+    The last results for a famous 2017 AI paper came in about five minutes before it was
+    sent off, with barely two minutes left before the deadline. It's now one of the most
+    cited papers in science.
   event.researcher.aidan-gomes.do-properly-with.label: "Do it properly, with a real team"
   event.researcher.aidan-gomes.do-properly-with.preview: >-
-    The bank's data never leaves the bank. The sofa gets a rest, and so does everyone
-    else.
+    The bank's data never leaves the bank, so other banks ring up. The sofa gets a rest,
+    and so does everyone else.
   event.researcher.aidan-gomes.bring-aidan-better.label: "Bring Aidan a better pillow"
   event.researcher.aidan-gomes.bring-aidan-better.preview: >-
-    Friday, 11.58 p.m.: it works. The sofa has earned a small plaque.
+    Friday, 11.58 p.m.: it works. The sofa has earned a small plaque, and two of the
+    locks have a note saying 'Monday'.
   event.researcher.aidan-gomes.ask-bank-for.label: "Ask the bank for another month"
   event.researcher.aidan-gomes.ask-bank-for.preview: >-
-    The bank is very understanding. Aidan folds up the blanket a little sadly.
+    The bank is very understanding, and every lock gets checked twice. Aidan folds up
+    the blanket a little sadly.
 
   event.researcher.amanda-askill.title: "Amanda is writing down who {AI} should be"
   event.researcher.amanda-askill.body: >-
@@ -31,21 +33,21 @@ messages:
     say when it's unsure. The first draft is thirty pages. Page nine made an engineer
     cry, nicely.
   event.researcher.amanda-askill.education: >-
-    Some AI labs now publish long documents that describe the values and character they
-    hope their models will have, written for the model to learn from as well as for
-    people.
+    In January 2026, one AI lab published a description of the character it hopes its AI
+    will have: about 23,000 words, written mainly for the AI to read. Anyone may copy it
+    for free.
   event.researcher.amanda-askill.train-ai-on.label: "Train {AI} on every page"
   event.researcher.amanda-askill.train-ai-on.preview: >-
-    {AI} becomes steadier, warmer and harder to flatter. It has a small question about
-    page nine.
+    It takes a while. {AI} comes out steadier, warmer and harder to flatter, with a
+    small question about page nine.
   event.researcher.amanda-askill.publish-draft-ask.label: >-
     Publish the draft and ask for comments
   event.researcher.amanda-askill.publish-draft-ask.preview: >-
     Four thousand arrive, many of them thoughtful. Amanda reads them all.
   event.researcher.amanda-askill.boil-down-one.label: "Boil it down to one line"
   event.researcher.amanda-askill.boil-down-one.preview: >-
-    'Be nice.' It's a good line. Amanda points out that the other thirty pages were the
-    difficult part.
+    'Be nice.' It's a good line, and very quick to train. Amanda points out that the
+    other thirty pages were the difficult part.
 
   event.researcher.bess-barnes.title: "Bess has set {AI} a whole day's work"
   event.researcher.bess-barnes.body: >-
@@ -108,7 +110,8 @@ messages:
   event.researcher.callum-burns.keep-logo-compliment.label: >-
     Keep the logo and the compliment
   event.researcher.callum-burns.keep-logo-compliment.preview: >-
-    It's nice to be told. Callum puts the graph away in a drawer.
+    It's nice to be told, and the logo looks splendid on four hundred mugs. Callum puts
+    the graph away in a drawer.
 
   event.researcher.daphne-kohler.title: "{AI} was wrong, usefully"
   event.researcher.daphne-kohler.body: >-
@@ -125,7 +128,8 @@ messages:
   event.researcher.daphne-kohler.print-odds-next.label: >-
     Print the odds next to every claim
   event.researcher.daphne-kohler.print-odds-next.preview: >-
-    '70% likely, and here is why.' Scientists start to rely on the number.
+    '70% likely, and here is why.' Scientists find that they can rely on it, about 70%
+    of the time.
   event.researcher.daphne-kohler.announce-ones-that.label: "Announce the ones that worked"
   event.researcher.daphne-kohler.announce-ones-that.preview: >-
     They're very exciting. Daphne keeps the other pile where you can see it.
@@ -156,8 +160,8 @@ messages:
     the lift. The old robot was always certain, and is currently in the pond.
   event.researcher.dieter-foxx.education: >-
     Robots often track their position as a spread of probabilities, not a single point.
-    That lets them recover when a sensor is wrong or a corridor looks like the one
-    before.
+    In 1997, one that did so gave tours of a museum in Bonn for six days, crowds and
+    all.
   event.researcher.dieter-foxx.give-every-robot.label: "Give every robot honest doubts"
   event.researcher.dieter-foxx.give-every-robot.preview: >-
     They slow down when they aren't sure and look around. The pond has no more visitors.
@@ -266,10 +270,12 @@ messages:
     thanked in thousands of papers.
   event.researcher.jon-jumper.wait-for-laboratories.label: "Wait for the laboratories"
   event.researcher.jon-jumper.wait-for-laboratories.preview: >-
-    Two agree and one finds something odd. Jon likes the odd one best.
+    Two agree and one finds something odd, so {AI} gets a better test. Jon likes the odd
+    one best.
   event.researcher.jon-jumper.sell-highest-bidder.label: "Sell it to the highest bidder"
   event.researcher.jon-jumper.sell-highest-bidder.preview: >-
-    A fine price for a fine shape. Jon hopes that they'll check it.
+    A fine price for a fine shape, sold as seen. {LAB} hasn't checked it, and Jon hopes
+    that the buyer will.
 
   event.researcher.katie-bowman.title: "Katie wants to photograph something enormous"
   event.researcher.katie-bowman.body: >-
@@ -290,7 +296,7 @@ messages:
   event.researcher.katie-bowman.fill-gaps-artistically.label: >-
     Fill in the gaps artistically
   event.researcher.katie-bowman.fill-gaps-artistically.preview: >-
-    It's stunning. Katie asks which parts of it were there.
+    It's stunning, and on every front page. Katie asks which parts of it were there.
 
   event.researcher.kelsey-finn.title: "Kelsey's robot learned that in three goes"
   event.researcher.kelsey-finn.body: >-
@@ -305,10 +311,11 @@ messages:
     faultless.
   event.researcher.kelsey-finn.teach-ai-pick.label: "Teach {AI} to pick things up as fast"
   event.researcher.kelsey-finn.teach-ai-pick.preview: >-
-    Three examples and it's off. Kelsey keeps a list of what still takes four.
+    Three examples and it's off, now and then in the wrong direction. Kelsey keeps a
+    list of what still takes four.
   event.researcher.kelsey-finn.send-out-make.label: "Send it out to make the tea"
   event.researcher.kelsey-finn.send-out-make.preview: >-
-    Four sugars, every time. It learned that from Accounts.
+    Offices hire it by the week. Four sugars, every time. It learned that from Accounts.
 
   event.researcher.ken-goldenberg.title: "Ken's robot has taken up gardening"
   event.researcher.ken-goldenberg.body: >-
@@ -316,7 +323,8 @@ messages:
     where to water. The tomatoes are doing well. The tulips have had 11,000 visitors.
   event.researcher.ken-goldenberg.education: >-
     In 1995, a university put a robot arm in a real garden and let anyone online plant
-    and water seeds. Thousands of people joined in, and it ran for years.
+    and water seeds. More than 9,000 people joined in the first year, and it ran until
+    2004.
   event.researcher.ken-goldenberg.give-ten-million.label: >-
     Give it ten million things to hold
   event.researcher.ken-goldenberg.give-ten-million.preview: >-
@@ -325,7 +333,8 @@ messages:
   event.researcher.ken-goldenberg.open-garden-everyone.label: >-
     Open the garden to everyone
   event.researcher.ken-goldenberg.open-garden-everyone.preview: >-
-    People log on from forty countries to water a tomato. Several write poems.
+    People log on from forty countries to water a tomato. Several write poems, and one
+    finds the button for the car park gate.
   event.researcher.ken-goldenberg.fence-off-grow.label: "Fence it off and grow lettuce"
   event.researcher.ken-goldenberg.fence-off-grow.preview: >-
     The canteen is grateful. Ken had thought of it as more of an artwork.
@@ -335,9 +344,9 @@ messages:
     Marika is working on a disease so rare that there are nine known cases. {AI} would
     like a million. Marika has given it everything biology already knows instead.
   event.researcher.marika-zitnik.education: >-
-    There are thousands of rare diseases, and most have no approved treatment.
-    Researchers use maps of known links between genes, drugs and diseases to find leads
-    when patients are few.
+    Most of the thousands of known rare diseases have no approved treatment. In 2024, an
+    AI model used a map of known links in biology to search nearly 8,000 medicines for
+    leads on over 17,000 diseases.
   event.researcher.marika-zitnik.map-everything-biology.label: >-
     Map everything biology knows
   event.researcher.marika-zitnik.map-everything-biology.preview: >-
@@ -345,7 +354,8 @@ messages:
     look.
   event.researcher.marika-zitnik.share-map-with.label: "Share the map with doctors"
   event.researcher.marika-zitnik.share-map-with.preview: >-
-    They add what isn't in the papers. The map improves every week.
+    They add what isn't in the papers, in handwriting that only {AI} can read. The map
+    improves every week.
   event.researcher.marika-zitnik.start-with-something.label: >-
     Start with something more common
   event.researcher.marika-zitnik.start-with-something.preview: >-
@@ -374,8 +384,8 @@ messages:
   event.researcher.mikhail-bronsteen.keep-all-five.label: >-
     Keep all five; each has its fans
   event.researcher.mikhail-bronsteen.keep-all-five.preview: >-
-    Five meetings a week, one per network. Mikhail attends all five and sees the same
-    one.
+    No rebuild, so the work rolls on. There's one meeting a week per network, and
+    Mikhail attends all five and sees the same one.
 
   event.researcher.neel-nandy.title: "Neel worked out how {AI} does sums"
   event.researcher.neel-nandy.body: >-
@@ -394,7 +404,8 @@ messages:
     Students everywhere start opening up models. The good ones write to Neel.
   event.researcher.neel-nandy.just-use-calculator.label: "Just use a calculator"
   event.researcher.neel-nandy.just-use-calculator.preview: >-
-    Fair. Neel would like you to know that the calculator doesn't use waves.
+    Fair, and a good deal cheaper to run. Neel would like you to know that the
+    calculator doesn't use waves.
 
   event.researcher.nick-carlini.title: "Nick has broken the unbreakable one"
   event.researcher.nick-carlini.body: >-
@@ -436,7 +447,8 @@ messages:
     hungrier.
   event.researcher.noah-goodmann.stick-temperature.label: "Stick to the temperature"
   event.researcher.noah-goodmann.stick-temperature.preview: >-
-    It's 18 degrees. Noah has put on a coat, in a marked manner.
+    It's 18 degrees, and the team moves on to the next thing. Noah has put on a coat, in
+    a marked manner.
 
   event.researcher.norm-brown.title: "Norm has been letting {AI} think"
   event.researcher.norm-brown.body: >-
@@ -471,7 +483,8 @@ messages:
     Six teams and six sciences. Two may change the world; nobody knows which two.
   event.researcher.pushmeet-kohly.pick-one-do.label: "Pick one and do it properly"
   event.researcher.pushmeet-kohly.pick-one-do.preview: >-
-    A whole team, a real roadmap and nobody's Friday afternoon.
+    A whole team, properly paid, and nobody's Friday afternoon. The other flags go back
+    in the box.
   event.researcher.pushmeet-kohly.ask-which-one.label: "Ask which one makes money"
   event.researcher.pushmeet-kohly.ask-which-one.preview: >-
     Batteries, probably. Pushmeet rolls the list up carefully, for later.
@@ -494,7 +507,8 @@ messages:
     One extra line on the form. It's never blank.
   event.researcher.raia-hadsall.cest-la-vie.label: "C'est la vie"
   event.researcher.raia-hadsall.cest-la-vie.preview: >-
-    Paris is delighted. Raia keeps a small list called 'things it used to know'.
+    Paris is delighted and signs up by the thousand. Raia keeps a small list called
+    'things it used to know'.
 
   event.researcher.rich-caruano.title: "{AI} thinks asthma is good for you"
   event.researcher.rich-caruano.body: >-
@@ -507,7 +521,7 @@ messages:
   event.researcher.rich-caruano.use-only-models.label: "Use only models doctors can read"
   event.researcher.rich-caruano.use-only-models.preview: >-
     Every rule is on one page, and doctors cross out the silly ones. It's just as
-    accurate.
+    accurate, and slower to sell.
   event.researcher.rich-caruano.have-doctors-check.label: >-
     Have doctors check what it learned
   event.researcher.rich-caruano.have-doctors-check.preview: >-
@@ -528,7 +542,7 @@ messages:
     Build small models for more languages
   event.researcher.sarah-hooker.build-small-models.preview: >-
     Many people meet {AI} for the first time in their own language, on an ordinary
-    phone.
+    phone. The servers barely notice.
   event.researcher.sarah-hooker.match-budgets-every.label: >-
     Match the budgets in every comparison
   event.researcher.sarah-hooker.match-budgets-every.preview: >-
@@ -536,7 +550,8 @@ messages:
   event.researcher.sarah-hooker.give-prize-big.label: >-
     Give the prize to the big one anyway
   event.researcher.sarah-hooker.give-prize-big.preview: >-
-    It did look more like a winner. Sarah puts the small one back in a pocket.
+    It did look more like a winner, and investors do like big. Sarah puts the small one
+    back in a pocket.
 
   event.researcher.shane-legge.title: "Shane has 70 definitions of intelligence"
   event.researcher.shane-legge.body: >-
@@ -562,13 +577,14 @@ messages:
     Small safety groups have good ideas and no chips. Shauna would like to lend them
     some of {LAB}'s at weekends, and has already labelled the cables.
   event.researcher.shauna-kravek.education: >-
-    Some non-profit groups run shared computing clusters so that independent AI safety
-    researchers can run experiments that they could never afford alone.
+    One non-profit built a shared cluster of 256 high-end AI chips, so that safety
+    researchers outside the big labs could run large experiments. Well over a hundred
+    people have used it.
   event.researcher.shauna-kravek.give-them-cluster.label: >-
     Give them a cluster of their own
   event.researcher.shauna-kravek.give-them-cluster.preview: >-
-    Twelve small groups get to try their best idea. Three of the ideas come home with
-    results.
+    Twelve small groups each try their best idea. Three come home with results, and one
+    comes home with the wrong cable.
   event.researcher.shauna-kravek.lend-weekends.label: "Lend it at weekends"
   event.researcher.shauna-kravek.lend-weekends.preview: >-
     The chips would only be resting. Shauna checks the logs on Monday, and they're
@@ -590,7 +606,7 @@ messages:
     Write everything down this way
   event.researcher.stephen-boyde.write-everything-down.preview: >-
     Variables, objective, constraints. Half of the frightening problems were easy all
-    along.
+    along, and no chip sits idle.
   event.researcher.stephen-boyde.open-lecture-notes.label: >-
     Open the lecture notes to everybody
   event.researcher.stephen-boyde.open-lecture-notes.preview: >-
@@ -598,15 +614,17 @@ messages:
     cheering.
   event.researcher.stephen-boyde.keep-month-long.label: "Keep the month-long method"
   event.researcher.stephen-boyde.keep-month-long.preview: >-
-    The planners have a very nice wall chart. Stephen offers to help with the chart.
+    The plan has slack in it, mostly by accident, so one late delivery doesn't sink a
+    training run. Stephen offers to help with the wall chart.
 
   event.researcher.tim-rocktaschel.title: "Tim's world keeps making up new games"
   event.researcher.tim-rocktaschel.body: >-
     Tim has built a world that invents its own challenges. Yesterday's was hide and
     seek. Today's has eleven rules and a hat, and the agents are already good at it.
   event.researcher.tim-rocktaschel.education: >-
-    Open-ended learning lets the training world keep producing new challenges. Agents
-    raised across billions of varied tasks can pick up unfamiliar ones within minutes.
+    Open-ended learning lets the training world keep producing new challenges. In 2023,
+    an agent raised this way solved unfamiliar 3D games within minutes, about as quickly
+    as human players.
   event.researcher.tim-rocktaschel.let-run-see.label: "Let it run and see where it goes"
   event.researcher.tim-rocktaschel.let-run-see.preview: >-
     Nobody knows what tomorrow's game is. The agents that come out of it can handle

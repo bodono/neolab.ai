@@ -15,6 +15,7 @@ const RESEARCH_DOMAIN_LABELS: Readonly<Record<string, string>> = {
 const MODIFIER_TARGET_LABELS: Readonly<Record<string, string>> = {
   "lab.organisation.boardPatienceTarget": "Legacy organisation term",
   "action.tag.coalition.auraCost": "Aura cost of coalition work",
+  "action.tag.lobbying.auraCost": "Aura cost of lobbying",
   "lab.compute.acquisitionCost": "Cost of new compute",
   "lab.compute.ownedDeliveryDuration": "Owned GPU delivery time",
   "lab.compute.ownedPowerCost": "Owned-GPU operating cost",
@@ -40,6 +41,13 @@ const MODIFIER_TARGET_LABELS: Readonly<Record<string, string>> = {
   // is TICKS_PER_CYCLE; this module is a leaf with no imports, so the number
   // is written out rather than dragging the engine into presentation.
   "lab.aura.standingIncome": "Aura per cycle (4 weeks)",
+  "aura.firstPublicLaunchGain": "Aura from a first public launch",
+  "aura.openPaperModelOrDatasetGain": "Aura from open papers, models and data",
+  "aura.worldFirstCapabilityPaperGain": "Aura from world-first papers",
+  "lab.culture.safety": "Safety culture",
+  "lab.evals.quality": "Evaluation quality",
+  "lab.finance.executiveCostPerCycle": "Leadership cost per cycle (4 weeks)",
+  "lab.fundraising.duration": "Time to close a funding round",
   "lab.research.all.output": "Overall research output",
   "lab.research.alignment.output": "Alignment research output",
   "lab.research.capability.output": "Capability research output",
@@ -75,7 +83,10 @@ export function weeklyProgressVariationScope(target: string): string | undefined
   if (target === "assignedProgramme.weeklyVarianceWidth") {
     return "the assigned research programme";
   }
-  const domain = /^lab\.research\.domain\.(.+)\.weeklyVarianceWidth$/.exec(target)?.[1];
+  const domain =
+    /^lab\.research\.(?:domain\.|program\.base:(?:domain|safety)\.)(.+)\.weeklyVarianceWidth$/.exec(
+      target,
+    )?.[1];
   if (domain === undefined) return undefined;
   return RESEARCH_DOMAIN_LABELS[domain] ?? humanizeIdentifier(domain);
 }
@@ -86,7 +97,7 @@ export function modifierTargetDisplayLabel(target: string): string {
   const programme =
     /^(?:lab\.research\.domain\.|lab\.research\.program\.base:(?:domain|safety)\.)([^.]+)\.output$/.exec(
       target,
-    )?.[1];
+    )?.[1] ?? /^(?:domain|safety)\.([^.]+)\.researchOutput$/.exec(target)?.[1];
   if (programme !== undefined) {
     return `${RESEARCH_DOMAIN_LABELS[programme] ?? humanizeIdentifier(programme)} research output`;
   }
@@ -100,6 +111,9 @@ export function modifierTargetDisplayLabel(target: string): string {
   }
   return humanizeIdentifier(target.replace(/^(?:lab|world)\./, ""));
 }
+
+/** "Investor offers increase", but "Incident risk increases". */
+const PLURAL_LABEL = /(?:offers|costs)$/;
 
 function compactNumber(value: number, decimalPlaces = 1): string {
   return String(Number(value.toFixed(decimalPlaces)));
@@ -126,11 +140,30 @@ export function modifierEffectPreview(
     case "multiply": {
       const percentage = Math.abs((value - 1) * 100);
       if (value === 1) return `${label} unchanged`;
-      return `${label} ${value > 1 ? "increases" : "decreases"} by ${compactNumber(percentage)}%`;
+      const verb = value > 1 ? "increase" : "decrease";
+      return `${label} ${PLURAL_LABEL.test(label) ? verb : `${verb}s`} by ${compactNumber(percentage)}%`;
     }
     case "min":
       return `${label} capped at ${compactNumber(value, 2)}`;
     case "max":
       return `${label} cannot fall below ${compactNumber(value, 2)}`;
   }
+}
+
+/** Costs, delays, risks and rivals: numbers the player would rather see fall. */
+const LOWER_IS_BETTER =
+  /(?:cost|costPerCycle|costs\.fixed|price|duration|durationWeeks|hazard|pressure|burnoutTarget|perRequest|rival\.\w+)$/iu;
+
+/** Whether an effect helps the player, hurts them or does neither. */
+export function modifierTone(
+  target: string,
+  operation: "add" | "multiply" | "min" | "max",
+  value: number,
+): "helps" | "hurts" | "neutral" {
+  if (operation === "min" || operation === "max") return "neutral";
+  const change = operation === "add" ? value : value - 1;
+  if (change === 0 || weeklyProgressVariationScope(target) !== undefined) {
+    return "neutral";
+  }
+  return change > 0 === LOWER_IS_BETTER.test(target) ? "hurts" : "helps";
 }

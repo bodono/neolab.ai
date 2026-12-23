@@ -18,12 +18,12 @@ researchers:
       point. At Google, he was a lead author of BERT, which trained a Transformer encoder to predict
       masked words from both left and right context. Fine-tuning the same model with only one
       additional output layer produced state-of-the-art results on eleven
-      natural-language-processing tasks, from question answering to inference. Earlier, his work
-      on quantised neural machine translation showed that a high-quality system could decode more
-      than one hundred words per second on a single CPU core, 4.4 times faster than an unquantised
-      baseline with comparable accuracy. That pairing—ambitious representation learning with close
-      attention to deployment cost—made pretraining reusable: pay the expensive representation cost
-      once, then let many downstream teams adapt it. The bidirectional reader arrives with one
+      natural-language-processing tasks, from question answering to inference. Earlier, his work on
+      quantised neural machine translation showed that a high-quality system could decode more than
+      one hundred words per second on a single CPU core, 4.4 times faster than an unquantised
+      baseline with comparable accuracy. That pairing of ambitious representation learning with
+      close attention to deployment cost made pretraining reusable: pay the expensive representation
+      cost once, then let many downstream teams adapt it. The bidirectional reader arrives with one
       masked token, eleven benchmark scorecards, and a polite request that every custom architecture
       first prove BERT cannot already do the job.
     availability: { wave: deep-learning, earliestYear: 2015, poolWeight: 0.75 }
@@ -135,7 +135,7 @@ researchers:
     inspirationSummary: Université de Montréal professor, Mila founding member, GAN co-author, and co-author with Ian Goodfellow and Yoshua Bengio of the Deep Learning textbook.
     epithet: The Out-of-Distribution Professor
     role: Deep generative models and systematic generalisation
-    rosterCardSummary: A Mila founding member and GAN co-author who co-wrote the Deep Learning textbook with Ian Goodfellow and Yoshua Bengio—then moved the benchmark out of distribution.
+    rosterCardSummary: A Mila founding member and GAN co-author who co-wrote the Deep Learning textbook with Ian Goodfellow and Yoshua Bengio, then moved the benchmark out of distribution.
     biography: >-
       Aaron Courville is a Université de Montréal professor, Mila founding member and scientific
       director of IVADO. With Ian Goodfellow and Yoshua Bengio, he co-authored Deep Learning, the
@@ -206,7 +206,7 @@ researchers:
       his team with pioneering both DQN and WaveNet; the Gemini technical report lists him among the
       project's leadership. That research-to-product arc runs from an astonishing demo to an
       enormous launch checklist, where research, infrastructure and product must agree on the same
-      definition of “ready.”
+      definition of "ready."
     availability: { wave: deep-learning, earliestYear: 2016, poolWeight: 0.45 }
     contract: { band: major, baseSalaryPerCycle: 0.84, baseSigningCash: 7, auraCost: 11, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 4, reinforcementAgency: 5, multimodality: 5, reasoningTools: 4, roboticsEmbodiment: 2, scientificAi: 3, alignmentControl: 2, interpretabilityEvals: 1, securityContainment: 1, training: 5, product: 5, management: 5, politics: 3 }

@@ -11,9 +11,9 @@ function initialTheme(): ColourTheme {
 }
 
 export function ThemeControl({
-  placement = "floating",
+  placement,
 }: {
-  readonly placement?: "floating" | "toolbar" | "footer";
+  readonly placement: "toolbar" | "footer";
 }): ReactElement {
   const [theme, setTheme] = useState<ColourTheme>(initialTheme);
 

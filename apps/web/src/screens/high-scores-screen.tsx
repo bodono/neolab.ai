@@ -99,7 +99,7 @@ export function HighScoreBoards({
                   {entry.difficultyId
                     .replace("base:difficulty.", "")
                     .replaceAll("-", " ")}{" "}
-                  · week {entry.totalTicks} · {entry.scoreVersion}
+                  · {entry.totalTicks} weeks · {entry.scoreVersion}
                 </small>
               </div>
               <div className="high-score-total">

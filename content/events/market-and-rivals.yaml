@@ -59,7 +59,7 @@ events:
         knownCosts: []
         previewKey: event.market.one-dollar-car.say-customer-was.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [one-dollar-car] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [one-dollar-car] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
         checks: []
         memories: []
@@ -243,7 +243,7 @@ events:
         knownCosts: []
         previewKey: event.market.good-manners.ask-people-be.preview
         immediateEffects:
-          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.95, durationWeeks: 52, tags: [good-manners] }
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 52, tags: [good-manners] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
         checks: []
         memories: []
@@ -477,7 +477,7 @@ events:
         knownCosts: []
         previewKey: event.market.all-you-can-eat.set-very-high.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [all-you-can-eat] }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 52, tags: [all-you-can-eat] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3 }
         checks: []
         memories: []
@@ -552,7 +552,7 @@ events:
         knownCosts: []
         previewKey: event.market.small-language.suggest-that-they.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [small-language] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [small-language] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
         checks: []
         memories: []
@@ -615,7 +615,7 @@ events:
         previewKey: event.market.brave-menu.send-chef-our.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [brave-menu] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -5 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -707,7 +707,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 20 }
           - { kind: add-modifier, target: lab.compute.acquisitionCost, operation: multiply, value: 0.90, durationWeeks: 52, tags: [round-trip] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 5 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.90, durationWeeks: 26, tags: [round-trip] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -718,7 +718,7 @@ events:
         previewKey: event.finance.round-trip.take-half-keep.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 10 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 2 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 13, tags: [round-trip] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -729,7 +729,7 @@ events:
         previewKey: event.finance.round-trip.decline-buy-what.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [round-trip] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -825,6 +825,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 13, tags: [where-is-the-app] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -846,7 +847,7 @@ events:
         knownCosts: []
         previewKey: event.finance.where-is-the-app.build-app-by.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [where-is-the-app] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 13, tags: [where-is-the-app] }
         checks: []
         memories: []
@@ -952,6 +953,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -962,7 +964,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.politics.summit-photo.hold-rival-party.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
           - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 3 }
         checks: []
         memories: []
@@ -1168,8 +1170,9 @@ events:
         knownCosts: []
         previewKey: event.rival.same-day-launch.move-wednesday-do.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [same-day-launch] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1179,8 +1182,8 @@ events:
         knownCosts: []
         previewKey: event.rival.same-day-launch.keep-tuesday-ten.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
-          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [same-day-launch] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [same-day-launch] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1324,8 +1327,8 @@ events:
         previewKey: event.rival.borrowed-voice.ask-rivals-model.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [borrowed-voice] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1383,7 +1386,7 @@ events:
         previewKey: event.rival.swap-tests.say-well-think.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [swap-tests] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -4 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1492,7 +1495,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sold-out-party] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [sold-out-party] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sold-out-party] }
         checks: []
         memories: []
         confirmationRequired: false

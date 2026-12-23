@@ -58,7 +58,7 @@ describe("research programme grid in Chromium", () => {
     document.body.replaceChildren();
   });
 
-  it("keeps seven programmes compact and contained at the narrow breakpoint", () => {
+  it("gives each programme a full row, and its whole name, at the narrow breakpoint", () => {
     const names = [
       "Architectures",
       "Multimodality",
@@ -96,13 +96,13 @@ describe("research programme grid in Chromium", () => {
     const rows = Map.groupBy(cards, (card) =>
       Math.round(card.getBoundingClientRect().top),
     );
-    expect([...rows.values()].map((row) => row.length)).toEqual([2, 2, 2, 1]);
+    expect([...rows.values()].map((row) => row.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
     expect(cards.every((card) => card.scrollWidth === card.clientWidth)).toBe(true);
 
     const longTitle = cards[0]!.querySelector<HTMLElement>(
       ".research-programme-heading > strong",
     )!;
     expect(longTitle.title).toBe("Architectures");
-    expect(getComputedStyle(longTitle).textOverflow).toBe("ellipsis");
+    expect(longTitle.scrollWidth).toBeLessThanOrEqual(longTitle.clientWidth);
   });
 });

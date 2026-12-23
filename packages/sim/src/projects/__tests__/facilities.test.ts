@@ -20,6 +20,7 @@ import {
 import type { CommandId, FacilityId, ModifierId, ProjectId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions } from "../../model/units.ts";
+import { governmentTrustFloor } from "../../politics/politics.ts";
 import { seed128 } from "../../random/seed.ts";
 import { calculateResearchOutputModifier } from "../../research/research.ts";
 import {
@@ -344,6 +345,8 @@ describe("facility content and quotes", () => {
       ["base:facility.robotics-lab-1", "base:domain.robotics-embodiment", 1.2],
       ["base:facility.scientific-laboratory-1", "base:domain.scientific-ai", 1.2],
       ["base:facility.biofoundry-1", "base:domain.scientific-ai", 1.35],
+      ["base:facility.data-foundry-1", "base:domain.multimodality", 1.2],
+      ["base:facility.simulation-arena-1", "base:domain.reinforcement-agency", 1.2],
     ] as const) {
       const before = calculateResearchOutputModifier(
         baseline,
@@ -360,6 +363,15 @@ describe("facility content and quotes", () => {
       ).outputModifier;
       expect(after).toBeCloseTo(before * multiplier);
     }
+  });
+
+  it("makes the Policy Office raise the government trust floor", () => {
+    const before = newState();
+    const labId = before.run.playerLabId;
+    const after = withFacilityEffects(before, "base:facility.policy-office");
+    expect(governmentTrustFloor(after, labId)).toBe(
+      governmentTrustFloor(before, labId) + 5,
+    );
   });
 
   it("names the missing matching power station in higher-datacentre quotes", () => {

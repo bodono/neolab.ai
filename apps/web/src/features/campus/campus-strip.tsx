@@ -79,6 +79,7 @@ const PLOT_TILTS = [-1, 0.8, -0.4, 1.1, -1.3] as const;
 
 function visualKind(family: string, module: string): CampusVisualKind {
   const source = `${family} ${module}`;
+  if (/data-foundry|simulation-arena/.test(source)) return "research";
   if (/data|inference|compute/.test(source)) return "compute";
   if (/power|cooling/.test(source)) return "utilities";
   if (/alignment|eval|security|bunker|containment/.test(source)) return "safety";

@@ -201,7 +201,7 @@ papers:
         became a bottleneck when models and datasets grew enormous. That limitation helps set
         up the later attention and transformer discoveries in this catalogue. In Neolab.ai,
         LSTM unlocks serious sequence research and products, while preserving a strategic
-        reason to invest in architectures that can train more parallelly.
+        reason to invest in architectures that make better use of parallel hardware.
       insideBaseball: The model remembers what happened 200 tokens ago. Several executives have requested the same feature.
     domainWeights:
       domain.architectures: 0.8
@@ -315,7 +315,7 @@ papers:
         and shared measurement can unlock a field, while documentation and stewardship matter.
         In the game, ImageNet enables large visual training and better evaluation, but the data
         charter attached to the project affects trust, cost and later events.
-      insideBaseball: The dataset is now too large to inspect manually, which has been entered in the risk register as “success.”
+      insideBaseball: The dataset is now too large to inspect manually, which has been entered in the risk register as "success".
     domainWeights:
       domain.multimodality: 0.95
       domain.architectures: 0.05
@@ -412,7 +412,7 @@ papers:
         Efficient training made these embeddings widely reusable, turning representation
         learning into practical infrastructure for language systems.
       archiveExplanation: >-
-        A one-hot word identifier says that “cat” and “dog” are different, but says nothing
+        A one-hot word identifier says that "cat" and "dog" are different, but says nothing
         about how they are related. Continuous embeddings instead assign each word a learned
         vector. If a model must predict a word from its context, or predict context from a
         word, it benefits from placing words with similar uses in useful regions of the
@@ -465,11 +465,11 @@ papers:
       widely known as the variational autoencoder.
     education:
       playerSummary: >-
-        Variational autoencoders made flexible latent-variable generative models trainable with
-        ordinary stochastic gradient methods. A learned inference network approximates hidden
-        causes for each example, while a reparameterisation trick lets gradients pass through
-        random sampling. VAEs joined probabilistic modelling to neural networks and created a
-        durable toolkit for representation learning and generation.
+        A variational autoencoder learns to squeeze each example, such as a photograph,
+        into a short code of its own invention and then rebuild it. Hand it a fresh code
+        and it will imagine something to match. A piece of mathematics called the
+        reparameterisation trick let this partly random process be trained like any other
+        neural network, and the method is still widely used.
       archiveExplanation: >-
         A latent-variable model imagines that observed data was produced from hidden factors.
         Learning such a model requires reasoning backward from an observation to plausible
@@ -492,7 +492,7 @@ papers:
         neural-network engineering. The game unlocks a broad generative branch and makes
         representation experiments cheaper, but retains uncertainty about whether an elegant
         latent space corresponds to the factors that people actually care about.
-      insideBaseball: Sampling is differentiable now, subject to an explanatory footnote which has achieved local sentience.
+      insideBaseball: The model reduces everything to its essentials and then rebuilds it slightly blurred. Meeting minutes have worked this way for centuries.
     domainWeights:
       domain.architectures: 0.75
       domain.optimisation-scaling: 0.25
@@ -716,11 +716,11 @@ papers:
       the deep Q-network approach on Atari games.
     education:
       playerSummary: >-
-        DQN combined Q-learning with a deep convolutional network so one agent could learn many
-        Atari games directly from pixels and scores. Experience replay and a separate target
-        network stabilised an otherwise fragile learning process. The result connected visual
-        representation learning to sequential decision-making and made general-purpose learned
-        agents feel substantially less hypothetical.
+        DQN learned Atari games much as a determined child would: by looking at the
+        screen, pressing buttons and watching the score. One design, with the same
+        settings throughout, matched or beat a human tester on many of 49 games. Replaying
+        old memories in shuffled order helped to keep the learning steady. General-purpose
+        learning machines suddenly seemed much less hypothetical.
       archiveExplanation: >-
         Reinforcement learning asks an agent to choose actions whose consequences may arrive much
         later. Q-learning estimates the long-term value of taking each action in a state, but
@@ -776,11 +776,11 @@ papers:
       optimisers in deep learning.
     education:
       playerSummary: >-
-        Adam adapts the learning rate of each parameter using moving estimates of the gradient's
-        mean and squared magnitude. It is computationally efficient, memory-conscious and often
-        works well with limited tuning, especially for noisy or sparse gradients. Adam did not
-        make optimisation automatic, but it became a remarkably durable default for training
-        neural networks.
+        Training a network means making many tiny corrections, and the hard part is
+        knowing how big each should be. Adam keeps a running record for every adjustable
+        number in the network and sizes its steps individually: bolder where the evidence
+        is steady, more careful where it is erratic. It is quick, needs little tuning, and
+        became a remarkably durable default for training neural networks.
       archiveExplanation: >-
         Stochastic gradient descent updates a model using noisy gradients from minibatches. One
         global learning rate may be too large for some parameters and too small for others, and
@@ -788,8 +788,8 @@ papers:
         parts of this problem but brought their own tradeoffs.
 
         Kingma and Ba introduced adaptive moment estimation, or Adam. The algorithm maintains an
-        exponentially decaying estimate of each parameter's first moment—the mean gradient—and
-        second raw moment—the squared gradient. Bias corrections account for the fact that these
+        exponentially decaying estimate of each parameter's first moment (the mean gradient) and
+        second raw moment (the squared gradient). Bias corrections account for the fact that these
         estimates begin at zero. Their ratio supplies a parameter-specific update that combines
         momentum-like direction with adaptive scaling. Adam is straightforward to implement and
         works well with large datasets, sparse gradients and non-stationary objectives.
@@ -887,14 +887,14 @@ papers:
       convolutional networks, even as explanations of exactly why it helps continued to evolve.
     education:
       playerSummary: >-
-        Batch normalisation standardises intermediate activations using minibatch statistics and
-        then learns an appropriate scale and offset. It allowed higher learning rates, reduced
-        sensitivity to initialisation and dramatically shortened training in the reported image
-        models. The technique became ubiquitous, although later work questioned whether its
-        original “internal covariate shift” explanation captured the whole story.
+        Each layer of a deep network takes its input from the layer below, which keeps
+        changing its mind as it learns. Batch normalisation puts those signals back on a
+        common scale at every step, so networks could learn in bigger steps and far less
+        time. The technique quickly became standard, although later work questioned the
+        paper's own explanation of why it helps.
       archiveExplanation: >-
         The distribution entering an internal layer changes as earlier layers learn. Ioffe and
-        Szegedy argued that this “internal covariate shift” makes deep optimisation harder: every
+        Szegedy argued that this "internal covariate shift" makes deep optimisation harder: every
         layer must continually adapt to moving inputs. Their batch-normalisation operation uses
         the mean and variance of a minibatch to standardise a layer's activations, then applies
         learned scale and shift parameters so the network retains expressive freedom.
@@ -966,8 +966,8 @@ papers:
         optimisation liability into a manageable design dimension. In Neolab.ai, ResNet grants
         a large vision and architecture boost and lowers technical training risk, but it also
         increases the appetite for much larger experiments. The lab has not received free
-        intelligence. It has received a reliable path through which more layers—and a larger
-        compute invoice—can contribute.
+        intelligence. It has received a reliable path through which more layers, and a larger
+        compute invoice, can contribute.
       insideBaseball: The 152-layer network trains successfully. Facilities has interpreted this as a request for 152 additional racks.
     domainWeights:
       domain.architectures: 0.45
@@ -1031,7 +1031,7 @@ papers:
       archiveExplanation: >-
         Go has simple rules but an extraordinary branching factor. Searching every continuation
         is impossible, while strong play depends on difficult judgements about the long-term
-        value of a position. Earlier programmes had improved through Monte Carlo tree search,
+        value of a position. Earlier programs had improved through Monte Carlo tree search,
         but still played below top human level.
 
         Silver and colleagues built AlphaGo from complementary learned components. A policy
@@ -1039,7 +1039,7 @@ papers:
         through reinforcement learning in self-play. A value network estimated the eventual
         winner from a position. Monte Carlo tree search combined these judgements with simulated
         exploration, focusing computation on consequential branches. The system defeated Fan
-        Hui, the reigning European champion, five games to zero—the first defeat of a professional
+        Hui, the reigning European champion, five games to zero, the first defeat of a professional
         player by a computer on a full board without handicap.
 
         AlphaGo was specialised to one game, not a superintelligence or even a general-purpose
@@ -1051,7 +1051,7 @@ papers:
         and feedback; transferring it to the messy
         world remains a separate scientific and safety challenge.
       insideBaseball: >-
-        Two months after this paper, Move 37 would be described as creative, alien and
+        Six weeks after this paper, Move 37 would be described as creative, alien and
         excellent. Communications would like one adjective by noon.
     domainWeights:
       domain.reinforcement-agency: 0.50
@@ -1112,7 +1112,7 @@ papers:
         Neolab.ai the paper improves effective training capacity and serving economics after a
         serious systems investment. It also unlocks routing-collapse incidents, because an
         outrageously large network deserves an outrageously specific way to be broken.
-      insideBaseball: Only two experts wake for each token. All 2,048 experts have nevertheless requested headcount plans.
+      insideBaseball: Only four experts wake for each token. All 2,048 experts have nevertheless requested headcount plans.
     domainWeights:
       domain.architectures: 0.55
       domain.optimisation-scaling: 0.45
@@ -1144,11 +1144,12 @@ papers:
       language, vision, audio and multimodal AI emerged through extensive subsequent work.
     education:
       playerSummary: >-
-        The transformer replaced recurrent sequence processing with stacked self-attention and
-        feed-forward layers. Every position could directly combine information from other
-        positions, while training across a sequence became highly parallel. The original results
-        were in translation; the architecture's scalability later made it the foundation of
-        large language models and much of modern generative AI.
+        Most earlier language models read a sentence one word at a time, like somebody
+        following it with a finger. The transformer looks at all the words at once and
+        learns which ones matter to each other. Because that work can be done in parallel,
+        models could grow enormously. The paper itself was about translation; the design
+        later became the foundation of large language models and much of modern generative
+        AI.
       archiveExplanation: >-
         Recurrent networks process tokens in order, which makes their computation inherently
         sequential and creates long paths between distant parts of a sentence. Attention had
@@ -1160,7 +1161,7 @@ papers:
         other positions. Multiple heads can represent different relationships in parallel.
         Position information is added separately because the attention operation itself does not
         know token order. Stacked with feed-forward layers, residual connections and normalisation,
-        the design achieved excellent translation quality while training much more parallelly
+        the design achieved excellent translation quality while training in parallel far more easily
         than recurrent alternatives.
 
         The 2017 paper did not itself contain today's chatbots or prove that scaling would yield
@@ -1221,9 +1222,9 @@ papers:
         a position. Monte Carlo tree search uses those predictions to focus exploration. Completed
         self-play games then train the network, producing a cycle in which a stronger model
         generates stronger experience. The algorithm began with the rules rather than recorded
-        expert moves and achieved superhuman performance against leading specialised programmes.
+        expert moves and achieved superhuman performance against leading specialised programs.
 
-        The word “general” in the title refers to one algorithm working across this family of
+        The word "general" in the title refers to one algorithm working across this family of
         games. The environments still have exact rules, clear outcomes, cheap simulation and no
         hidden human stakeholders. Real institutions rarely offer that luxury. This boundary is
         essential to the paper's lesson, not a reason to diminish the achievement. In Neolab.ai,
@@ -1267,25 +1268,25 @@ papers:
       playerSummary: >-
         This paper showed that an agent could learn complex behaviour from a reward model
         trained on human comparisons between short clips of its own behaviour, instead of a
-        programmer's hand-written reward function. Raters answered a much easier question—which
-        of two clips looks more like what we want—and the resulting reward model shaped a
+        programmer's hand-written reward function. Raters answered a much easier question, which
+        of two clips looks more like what we want, and the resulting reward model shaped a
         reinforcement-learning agent toward goals that were difficult to specify directly. It
         became a foundational technique for aligning capable systems with human judgement.
       archiveExplanation: >-
         Reinforcement learning normally requires a reward function precise enough to define
-        success at every timestep. Many goals worth pursuing—acceptable driving style, a
-        backflip that looks right, a genuinely helpful response—resist that kind of precise
+        success at every timestep. Many goals worth pursuing (acceptable driving style, a
+        backflip that looks right, a genuinely helpful response) resist that kind of precise
         specification. Christiano, Leike, Brown, Martic, Legg and Amodei asked whether an
         agent could instead learn from comparative human feedback: shown two short clips of
         its behaviour, a human need only say which one is better.
 
         Those comparisons trained a separate reward-prediction model, which then supplied
         the reward signal for ordinary reinforcement learning. Humans gave feedback on fewer
-        than one percent of the agent's interactions with its environment, and a novel
+        than one per cent of the agent's interactions with its environment, and a novel
         behaviour could be taught with about an hour of human time, since a rater judges
         clips rather than engineering a formula. The method successfully taught simulated
-        robots and Atari-playing agents behaviours—including one deliberately whimsical
-        backflip—that would have been awkward or impossible to reward directly by hand.
+        robots and Atari-playing agents behaviours, including one deliberately whimsical
+        backflip, that would have been awkward or impossible to reward directly by hand.
 
         The paper is a direct ancestor of the human-feedback techniques that later shaped
         large language models. It also states its own limitation plainly: a reward model
@@ -1295,7 +1296,7 @@ papers:
         the fidelity of preference-based training, while leaving intact every later question
         about how well a reward model's approval predicts what a person would endorse on
         reflection.
-      insideBaseball: The agent performs a backflip nobody explicitly rewarded. Safety has requested the comparison data used to approve it.
+      insideBaseball: It took about 900 human opinions to teach a simulated robot to do a backflip. The same number has so far failed to produce a logo.
     domainWeights:
       safety.alignment-control: 0.55
       domain.reinforcement-agency: 0.30
@@ -1409,7 +1410,7 @@ papers:
         pretrained BERT model could be fine-tuned with an additional output layer to reach
         state-of-the-art results across a wide range of question-answering and language-understanding
         benchmarks, without heavily customised architectures for each task. This
-        combination—expensive bidirectional pretraining once, cheap fine-tuning many times—
+        combination, expensive bidirectional pretraining once and cheap fine-tuning many times,
         became a dominant practical pattern.
 
         BERT is an encoder-only design; it was not built to generate long free-form text the way
@@ -1420,7 +1421,7 @@ papers:
         suite. In Neolab.ai, BERT strengthens general language understanding and evaluation
         tooling, and meaningfully cheapens every product built by fine-tuning rather than
         training from scratch.
-      insideBaseball: Fifteen percent of tokens are masked during pretraining. Product has asked whether this technique also works on quarterly OKRs.
+      insideBaseball: The model shares its name with a puppet from children's television. Several other labs have since checked which puppets are still available.
     domainWeights:
       domain.reasoning-tools: 0.8
       domain.architectures: 0.20
@@ -1466,19 +1467,19 @@ papers:
 
         A sufficiently large model, prompted appropriately with surrounding text, could perform
         rudimentary translation, reading comprehension, summarisation and question answering in
-        a zero-shot setting—without ever seeing labelled examples for those tasks during
+        a zero-shot setting, without ever seeing labelled examples for those tasks during
         training. Performance improved log-linearly with model scale, foreshadowing the scaling
         relationships that later work would characterise precisely.
 
         GPT-2's zero-shot abilities were modest compared with dedicated fine-tuned systems of
-        the era, and OpenAI initially staged its public release citing misuse concerns—an early,
+        the era, and OpenAI initially staged its public release citing misuse concerns, an early,
         prominent instance of a lab treating release policy itself as a research and safety
         decision. The paper's central argument, that scale and broad unsupervised pretraining
         could substitute for many bespoke task-specific systems, proved highly influential.
         Neolab.ai rewards the capability jump directly and lets the player's own publication
         policy choice, rather than a hard-coded rule, decide how a similarly capable model is
         released.
-      insideBaseball: The model reads a paragraph and translates it acceptably despite never being taught translation. Communications is quietly relieved it did not have to write that training set.
+      insideBaseball: Put 'TL;DR:' at the end of an article and the model will attempt a summary. The lab has tried saying it at the end of meetings, so far without success.
     domainWeights:
       domain.reasoning-tools: 0.8
       domain.optimisation-scaling: 0.20
@@ -1524,8 +1525,8 @@ papers:
         decreased predictably as any one of model size, dataset size or compute increased,
         with comparatively weak dependence on many architectural details. The paper further
         argued that, for a fixed compute budget, most additional compute should go into a
-        larger model rather than more training data—training very large models on a
-        relatively modest amount of data—guidance that shaped how the next generation of
+        larger model rather than more training data. That meant training very large models on a
+        relatively modest amount of data, guidance that shaped how the next generation of
         frontier models was planned, before later work revised the precise ratios.
 
         Scaling laws did not guarantee that every capability would emerge smoothly, nor that
@@ -1594,7 +1595,7 @@ papers:
         commercial demand, while the same event pool that raised these concerns in reality
         remains available to the player as the market and public reward, and occasionally punish,
         a much more capable and much less thoroughly evaluated product.
-      insideBaseball: The model writes a competent op-ed after three examples. The Op-Ed page has requested the same treatment for the rest of the newsroom.
+      insideBaseball: The model has 175 billion parameters and can now add two-digit numbers reliably. The pocket calculator in the stationery cupboard has declined to comment.
     domainWeights:
       domain.reasoning-tools: 0.65
       domain.optimisation-scaling: 0.35
@@ -1633,8 +1634,8 @@ papers:
         to train. The result showed that the transformer's advantages were not specific to
         language.
       archiveExplanation: >-
-        Convolutional networks had encoded a useful assumption—that nearby pixels share local
-        structure—directly into their architecture. Dosovitskiy, Houlsby and collaborators asked
+        Convolutional networks had encoded a useful assumption, that nearby pixels share local
+        structure, directly into their architecture. Dosovitskiy, Houlsby and collaborators asked
         whether a nearly unmodified transformer, given only positional information and no
         convolutional inductive bias, could learn comparably useful visual representations
         given enough data.
@@ -1654,7 +1655,7 @@ papers:
         later multimodal systems that process images and text with closely related machinery.
         In Neolab.ai it strengthens visual research and substantially cheapens later multimodal
         training, converting some of the lab's data-hunger problem into a compute problem instead.
-      insideBaseball: The patches contain no explicit notion of an edge or a corner. The model has developed one anyway and declined to explain how.
+      insideBaseball: According to the title, an image is worth 16x16 words, which comes to 256. Marketing had always budgeted for a thousand.
     domainWeights:
       domain.multimodality: 0.50
       domain.architectures: 0.35
@@ -1697,7 +1698,7 @@ papers:
       archiveExplanation: >-
         Standard image classifiers learn a fixed, hand-chosen set of category labels and cannot
         easily generalise to categories they were never trained on. Radford and colleagues
-        instead trained two encoders—one for images, one for text—using a contrastive objective
+        instead trained two encoders, one for images and one for text, using a contrastive objective
         that pulls matching image-caption pairs together in a shared embedding space and pushes
         mismatched pairs apart, using naturally occurring captioned images rather than curated
         labels.
@@ -1713,9 +1714,9 @@ papers:
         infrastructure: it supplied the text-image alignment signal that later guided image
         generation systems and other multimodal architectures. In Neolab.ai, this discovery
         substantially strengthens multimodal research and unlocks flexible, promptable visual
-        products, while inheriting the same caveat as any internet-scale dataset—the model
+        products, while inheriting the same caveat as any internet-scale dataset: the model
         reflects the internet's captions, not a curated account of the world.
-      insideBaseball: The model correctly matches a photograph of a guacamole recipe to the caption “avocado.” It has also, on occasion, matched it to the caption for a different green food entirely.
+      insideBaseball: Stick a handwritten label on an apple and the model may well believe the label. The lab's visitor badges work on the same principle.
     domainWeights:
       domain.multimodality: 0.9
       domain.reasoning-tools: 0.10
@@ -1761,19 +1762,19 @@ papers:
 
         Because each reverse step only has to remove a small amount of noise, the prediction
         target is comparatively easy to learn, and the authors showed a particular
-        simplified training objective—closely related to denoising score matching—produced
+        simplified training objective, closely related to denoising score matching, produced
         high-quality samples competitive with strong GAN baselines on image benchmarks of the
         time, without adversarial training's characteristic instability.
 
         The approach required many sequential steps to generate one sample, making it slower at
         inference than a single GAN forward pass; later work addressed that cost with faster
-        samplers and latent-space variants. Diffusion's core idea—learn to reverse a simple,
-        well-understood corruption process—proved remarkably general and became the foundation
+        samplers and latent-space variants. Diffusion's core idea (learn to reverse a simple,
+        well-understood corruption process) proved remarkably general and became the foundation
         for a wave of high-fidelity image, audio and video generators. In Neolab.ai this paper
         unlocks a robust, stable generative research branch and meaningfully improves synthetic-media
         product quality, feeding directly into the higher-resolution generative work that
         follows it.
-      insideBaseball: The model has been trained to remove noise. Someone in Legal has asked whether this technique also applies to the comments section.
+      insideBaseball: Start with pure noise, take a little away at a time, and stop when something sensible appears. The comms team has been calling this editing for years.
     domainWeights:
       domain.multimodality: 0.85
       domain.optimisation-scaling: 0.15
@@ -1835,7 +1836,7 @@ papers:
         grants a very large product and generative-research boost, and specifically unlocks
         the sharper synthetic-media and provenance events that a much more accessible
         generation technology invites.
-      insideBaseball: Training now fits on a research budget instead of a data-centre budget. Legal has scheduled a meeting titled, without apparent irony, “whose latent space is this.”
+      insideBaseball: Training now fits on a research budget instead of a data-centre budget. Legal has scheduled a meeting titled, without apparent irony, "whose latent space is this".
     domainWeights:
       domain.multimodality: 0.8
       domain.optimisation-scaling: 0.20
@@ -1882,7 +1883,7 @@ papers:
 
         Fitting careful scaling curves to this data, the authors concluded that model size
         and training-data size should in fact scale in roughly equal proportion for
-        compute-optimal training—implying that many existing large models were undertrained
+        compute-optimal training, implying that many existing large models were undertrained
         relative to their size, with data volume as the more binding constraint. Their
         resulting Chinchilla model, trained with fewer parameters but substantially more
         data than contemporaries of similar training compute, outperformed those larger
@@ -1896,7 +1897,7 @@ papers:
         this discovery into materially better training efficiency and lower serving cost per
         unit of capability, while making high-quality training data a more actively
         contested resource.
-      insideBaseball: The smaller model wins. The larger, more expensive model's team has requested that this finding remain, for now, at the discussion stage.
+      insideBaseball: A smaller model that had read more beat larger ones that had read less. The lab's librarian has had the paper framed.
     domainWeights:
       domain.optimisation-scaling: 0.9
       domain.reasoning-tools: 0.10
@@ -1945,7 +1946,7 @@ papers:
         behaviour with reinforcement learning from human feedback: human labellers ranked model
         outputs, a reward model learned from those rankings, and policy optimisation then tuned
         the language model against that learned reward. In blind human evaluation, outputs from
-        the resulting InstructGPT model—orders of magnitude smaller—were preferred over outputs
+        the resulting InstructGPT model, orders of magnitude smaller, were preferred over outputs
         from the original, much larger base model on ordinary user prompts.
 
         The paper also reported real remaining problems: the tuned model could still produce
@@ -1993,7 +1994,7 @@ papers:
       playerSummary: >-
         This paper trained a more harmless assistant by having a model critique and revise its
         own outputs against a written set of principles, then used AI-generated preference
-        judgements—rather than large amounts of human labelling of harmful content—to further
+        judgements, rather than large amounts of human labelling of harmful content, to further
         train the system with reinforcement learning. The explicit written principles made the
         resulting behaviour more inspectable and adjustable than a purely example-based approach,
         while substantially reducing the amount of harmful content human raters needed to review.
@@ -2006,8 +2007,8 @@ papers:
         during a supervised stage, and to generate preference comparisons during a subsequent
         reinforcement-learning stage.
 
-        This two-stage recipe—supervised self-critique followed by reinforcement learning from
-        AI-generated feedback rather than human-generated feedback for harmlessness—produced an
+        This two-stage recipe, supervised self-critique followed by reinforcement learning from
+        AI-generated feedback rather than human-generated feedback for harmlessness, produced an
         assistant that was both more harmless and, notably, less evasive than purely human-feedback-trained
         baselines, which sometimes learned to deflect any sensitive question
         rather than engage helpfully with it. Because the guiding principles were written down
@@ -2389,7 +2390,7 @@ papers:
 
         The discovery advances the Materials and Abundance Prosperity Programme. It is
         fiction, invented for this game.
-      insideBaseball: "Unit one printed unit two. Unit two was asked the same question before anyone thought to forbid it. The methods section is now a containment protocol."
+      insideBaseball: Procurement asked the machine for a stapler and had one in ninety seconds. The purchase order for it was approved eleven weeks later.
     domainWeights:
       domain.scientific-ai: 0.45
       domain.robotics-embodiment: 0.40
@@ -2441,7 +2442,7 @@ papers:
         and that they cannot rule out that it is right.
 
         It is fiction, invented for this game.
-      insideBaseball: "The cathedral is in no specification. The planning log justifies it with one word, which is necessary. The authors decline to interpret this."
+      insideBaseball: The swarm finished the city in nine weeks, cathedral included. The planning application is due to be heard in the spring.
     domainWeights:
       domain.robotics-embodiment: 0.65
       domain.reinforcement-agency: 0.25
@@ -2521,7 +2522,7 @@ papers:
       playerSummary: >-
         A fictional late-game system that translates every living human language in real
         time, reconstructs thirty-one extinct ones well enough to hold a conversation,
-        and — in a single field deployment in the Amazon basin — returns structured,
+        and, in a single field deployment in the Amazon basin, returns structured,
         responsive output for a signal that matches no known language and no known
         speaker. Section 7 of the paper is four paragraphs long and reads as though it
         were once longer.
@@ -2539,7 +2540,7 @@ papers:
         decoder state, decline to speculate, and end the section.
 
         It is fiction, invented for this game.
-      insideBaseball: "Section 7 is four paragraphs and reads as though it were once longer. The recordings are published in full. The authors offer no interpretation whatsoever."
+      insideBaseball: The system can now translate every human language. It has asked for more data before attempting what the roadmap means by 'soon'.
     domainWeights:
       domain.multimodality: 0.7
       domain.reasoning-tools: 0.30
@@ -2586,7 +2587,7 @@ papers:
         request in full as an appendix.
 
         It is fiction, invented for this game.
-      insideBaseball: "Two career-defining results, filed as routine. The one document it marked urgent was a request for more bench space. The appendix reproduces it in full."
+      insideBaseball: Two career-defining results, filed as routine. One request for more bench space, marked urgent. The staff agree that it is now a proper scientist.
     domainWeights:
       domain.scientific-ai: 0.45
       domain.reinforcement-agency: 0.30
@@ -2726,7 +2727,7 @@ papers:
 
         Chapter 9 is the passage that has occupied the field since. Eleven thousand pages
         long and load-bearing for everything after it, it develops what appears to be a
-        general theory of which statements admit short proofs at all — a detour into the
+        general theory of which statements admit short proofs at all, a detour into the
         structure of proof itself that the system apparently required before it could
         continue. Four mathematicians have read it through. Three have changed research area
         since.
@@ -2982,13 +2983,12 @@ papers:
       a decade before deep learning's resurgence.
     education:
       playerSummary: >-
-        Cortes and Vapnik extended an earlier maximum-margin kernel classifier with a "soft
-        margin" that tolerates overlapping or mislabelled training points. The resulting
-        support-vector network maps inputs into a high-dimensional space and finds the
-        widest-margin decision boundary, using a kernel trick to make that mapping
-        computationally practical. The approach offered strong generalisation guarantees and
-        became the default choice for many classification problems long before deep networks
-        were practical at scale.
+        A support-vector network sorts things into two groups by drawing the boundary with
+        the widest possible gap on either side. Cortes and Vapnik gave it a "soft margin",
+        so that a few awkward or mislabelled examples no longer spoil the whole line. A
+        mathematical shortcut called the kernel trick lets it draw complicated boundaries
+        without enormous sums. It was a default choice for this kind of job long before
+        deep networks were practical at scale.
       archiveExplanation: >-
         Many classification problems are not linearly separable in their original
         representation. Boser, Guyon and Vapnik had shown in 1992 that data could be
@@ -3011,7 +3011,7 @@ papers:
         the way a neural network does. Neolab.ai treats it as a durable, early
         data-representation unlock rather than a capability the player's frontier research
         will still be actively extending.
-      insideBaseball: The margin is maximised. The quarterly budget review margin, less so.
+      insideBaseball: The method finds the widest possible gap between two groups. Sales and Engineering had already achieved this without any mathematics.
     domainWeights:
       domain.optimisation-scaling: 0.65
       domain.architectures: 0.35
@@ -3095,29 +3095,32 @@ papers:
       strength and pre-figuring the self-play systems of decades later.
     education:
       playerSummary: >-
-        Tesauro trained a neural network to evaluate backgammon positions using temporal-difference
-        learning, playing against itself millions of times with no human game records at all. The
-        resulting program reached a standard competitive with the world's strongest human players
-        and reportedly changed expert opening theory, decades before self-play became a familiar
-        technique in game-playing AI.
+        Tesauro trained a neural network to evaluate backgammon positions using
+        temporal-difference learning, playing against itself more than a million times
+        with no human game records at all. The resulting program reached a standard
+        competitive with the world's strongest human players and reportedly changed expert
+        opening theory, decades before self-play became a familiar technique in
+        game-playing AI.
       archiveExplanation: >-
         Temporal-difference learning updates a value estimate using the difference between
-        successive predictions, rather than waiting for a final outcome, which suits long games
-        with delayed rewards. Tesauro combined this with a neural network position evaluator and
-        pure self-play: the program played millions of games against itself, adjusting its
-        evaluation after every move using only the change in its own predictions.
+        successive predictions, rather than waiting for a final outcome, which suits long
+        games with delayed rewards. Tesauro combined this with a neural network position
+        evaluator and pure self-play: the program played more than a million games against
+        itself, adjusting its evaluation after every move using only the change in its own
+        predictions.
 
-        TD-Gammon reached a level competitive with the world's strongest human backgammon players,
-        and several of its favoured strategies were reportedly adopted by expert human players
-        after studying its games. This was among the earliest clear demonstrations that self-play
-        with a learned value function, without any human game database, could reach elite strength
-        in a nontrivial game.
+        TD-Gammon reached a level competitive with the world's strongest human backgammon
+        players, and several of its favoured strategies were reportedly adopted by expert
+        human players after studying its games. This was among the earliest clear
+        demonstrations that self-play with a learned value function, without any human
+        game database, could reach elite strength in a nontrivial game.
 
-        Backgammon's short-horizon dice-driven randomness made self-play evaluation considerably
-        easier than it is in longer, more deterministic games. Neolab.ai treats this as the
-        historical root of the self-play branch of reinforcement-agency research, a branch that
-        the player's later game-playing research programmes build directly on.
-      insideBaseball: The dice add randomness the designers did not have to engineer. The lab's own roadmap already had that covered.
+        Backgammon's short-horizon dice-driven randomness made self-play evaluation
+        considerably easier than it is in longer, more deterministic games. Neolab.ai
+        treats this as the historical root of the self-play branch of reinforcement-agency
+        research, a branch that the player's later game-playing research programmes build
+        directly on.
+      insideBaseball: It became world class by beating itself at backgammon more than a million times. It also lost to itself more than a million times, which it does not bring up.
     domainWeights:
       domain.reinforcement-agency: 0.80
       domain.architectures: 0.20
@@ -3149,10 +3152,11 @@ papers:
       algorithm-like reasoning.
     education:
       playerSummary: >-
-        Graves, Wayne, and Danihelka attached an external memory bank to a neural network,
-        letting it learn where to read and write using differentiable attention rather than
-        discrete addressing. The resulting system could learn simple algorithms, such as copying
-        or sorting a sequence, directly from input-output examples.
+        Graves, Wayne and Danihelka gave a neural network something like a notepad: a
+        separate memory that it could learn to write to and read from. Nobody told it how.
+        Because every part of the system could be trained together, the network worked out
+        simple procedures, such as copying or sorting a list, purely from examples of
+        questions and finished answers.
       archiveExplanation: >-
         Standard recurrent networks store everything they know in a fixed-size hidden state, which
         makes precise, long-range memory awkward. Graves, Wayne, and Danihelka instead coupled a
@@ -3171,7 +3175,7 @@ papers:
         early, foundational reasoning-tools unlock: a conceptual ancestor of later memory-augmented
         and retrieval-based systems, rather than a technique still directly deployed at the
         frontier.
-      insideBaseball: The memory tape is fully differentiable. The whiteboard it was designed on was not, and still bears the marker stains.
+      insideBaseball: The network now writes things down and can find them again afterwards. The research team has asked it to run a short workshop.
     domainWeights:
       domain.architectures: 0.65
       domain.reasoning-tools: 0.35
@@ -3225,7 +3229,7 @@ papers:
         counts, limitations later multimodal work spent years addressing. Neolab.ai treats this as
         an early multimodality unlock, opening the vision-language research branch the player's
         later captioning, retrieval, and generation research builds on.
-      insideBaseball: The caption generator describes what is in the photo. It has never once been asked to describe why the photo was taken.
+      insideBaseball: The system captioned the team photograph 'a group of people standing in a room'. The strategy document has been updated to match.
     domainWeights:
       domain.multimodality: 0.75
       domain.architectures: 0.25
@@ -3312,11 +3316,11 @@ papers:
       efficiency on constrained hardware.
     education:
       playerSummary: >-
-        Howard and colleagues built compact convolutional networks around depthwise-separable
-        convolutions, which factor a standard convolution into much cheaper separate steps, and
-        introduced simple width and resolution controls so a single architecture family could be
-        tuned to fit a given latency or size budget. This made strong image models practical on
-        phones and embedded devices rather than only in data centres.
+        Most image networks of the time were built for powerful servers. Howard and
+        colleagues rebuilt one from much cheaper parts, splitting each big calculation
+        into two small ones that do nearly the same job. Two simple dials then let a
+        developer trade a little accuracy for speed or size, depending on the device. Good
+        image recognition could now run on a phone instead of only in a data centre.
       archiveExplanation: >-
         Standard convolutions apply full filters across every input channel simultaneously,
         which is expensive. Building on earlier work, Howard and colleagues constructed the
@@ -3337,7 +3341,7 @@ papers:
         treats this as an optimisation-scaling unlock focused on inference efficiency and
         deployment cost, complementing rather than replacing the player's capability-focused
         architecture research.
-      insideBaseball: The model is small enough to run on a phone. The pitch deck claiming this was small enough was not.
+      insideBaseball: The model is small enough to run on a phone. The slide deck announcing this is not.
     domainWeights:
       domain.optimisation-scaling: 0.60
       domain.architectures: 0.40
@@ -3367,12 +3371,11 @@ papers:
       Wasserstein-distance formulation, substantially improving GAN training stability.
     education:
       playerSummary: >-
-        Arjovsky, Chintala, and Bottou reformulated adversarial training around the
-        Wasserstein, or earth-mover's, distance between real and generated data
-        distributions, so the critic (the renamed discriminator) gives the generator a
-        smoother, more informative signal to train against. The change substantially reduced
-        the notorious instability and mode collapse of earlier generative adversarial
-        networks.
+        Early GANs often went wrong because, when the fakes looked nothing like the real
+        thing, the generator got no useful hint about how to improve. Arjovsky, Chintala
+        and Bottou measured the gap with "earth-mover's distance": roughly, how much soil
+        you would have to shovel, and how far, to turn one heap into the other. That helps
+        even when the heaps are far apart, so training became much steadier.
       archiveExplanation: >-
         Standard generative adversarial training pits a generator against a discriminator using a
         divergence measure that can vanish or behave erratically when the two distributions barely
@@ -3478,10 +3481,11 @@ papers:
       theoretical and practical footing.
     education:
       playerSummary: >-
-        Schulman and colleagues developed a policy-optimisation method that constrains each update
-        to stay within a "trust region" of the previous policy, giving theoretical guarantees of
-        monotonic improvement and, in practice, far more reliable training on continuous-control
-        and Atari-style tasks than earlier policy-gradient methods.
+        A machine learning by trial and error can ruin a good strategy with one
+        overconfident change. Schulman and colleagues kept each change inside a "trust
+        region": close enough to the old behaviour that the evidence gathered so far still
+        applies. In theory no step then makes things worse. In practice, learning became
+        far more reliable for simulated robots and Atari games.
       archiveExplanation: >-
         Naively large policy-gradient updates can catastrophically worsen a policy, since
         the data used to estimate the gradient was collected under the old policy and may
@@ -3489,7 +3493,7 @@ papers:
         constraint on how far the new policy's behaviour could drift from the old one,
         expressed via KL-divergence. They proved that an idealised version of this update
         improves the policy monotonically, then made several approximations to derive a
-        practical algorithm, trust region policy optimization.
+        practical algorithm, trust region policy optimisation.
 
         The resulting method reliably trained large neural network policies on difficult
         continuous control tasks, such as simulated robotic locomotion and swimming, as well
@@ -3532,21 +3536,20 @@ papers:
       field's default reinforcement-learning algorithm for years afterward.
     education:
       playerSummary: >-
-        Schulman and colleagues replaced trust-region policy optimisation's more expensive
-        constrained update with a simple clipped objective that discourages the policy from
-        changing too much in a single step, at a fraction of the implementation complexity. The
-        result, proximal policy optimization, became the field's default reinforcement-learning
-        algorithm, later underlying much of the reinforcement learning from human feedback used
-        to train instruction-following assistants.
+        Proximal policy optimisation keeps the good idea from trust-region methods, which is
+        never to change too much at once, and drops most of the difficult mathematics.
+        Schulman and colleagues simply removed the incentive to stray too far from the old
+        behaviour in a single step. It became the field's default reinforcement-learning
+        algorithm, and later helped to train assistants that follow instructions.
       archiveExplanation: >-
-        Trust region policy optimization gave strong stability guarantees but required a
+        Trust region policy optimisation gave strong stability guarantees but required a
         relatively expensive constrained optimisation step at every update, which limited its
         practical convenience. Schulman and colleagues proposed clipping the policy-update ratio
         directly inside an otherwise ordinary gradient-based objective, discouraging the new
         policy from straying too far from the old one without needing the full trust-region
         machinery.
 
-        This proximal policy optimization objective was dramatically simpler to implement, allowed
+        This proximal policy optimisation objective was dramatically simpler to implement, allowed
         multiple epochs of minibatch updates on the same batch of experience, and matched or
         exceeded trust-region methods' sample efficiency and stability across a wide range of
         continuous-control and Atari benchmarks. Its simplicity and reliability made it the default
@@ -3586,7 +3589,7 @@ papers:
     doi: "10.1038/s41586-019-1724-z"
     historicalNote: >-
       Published in Nature in 2019, this paper described AlphaStar, which reached Grandmaster level
-      in the real-time strategy game StarCraft II, ranking above 99.8 percent of ranked human
+      in the real-time strategy game StarCraft II, ranking above 99.8 per cent of ranked human
       players across all three playable races.
     education:
       playerSummary: >-
@@ -3594,7 +3597,7 @@ papers:
         strategy game with imperfect information, enormous action spaces, and long time horizons,
         using a combination of learning from human replays and a league of agents playing each
         other in an evolving multi-agent tournament. The system reached Grandmaster rank, above
-        99.8 percent of ranked human players, for all three in-game races.
+        99.8 per cent of ranked human players, for all three in-game races.
       archiveExplanation: >-
         StarCraft II presented challenges well beyond earlier game-playing successes: players act
         under imperfect information about the opponent, choose from an enormous and continuously
@@ -3614,7 +3617,7 @@ papers:
         Neolab.ai treats this as a major, expensive reinforcement-agency unlock, demonstrating
         multi-agent self-play at a scale the player's own game-playing research programmes can
         later draw on.
-      insideBaseball: The league contains agents whose sole purpose is to beat one specific rival strategy. Middle management has asked, pointedly, whether this scales to org charts.
+      insideBaseball: Some agents in the league exist only to find the main player's weaknesses and point them out. Most families run a similar programme.
     domainWeights:
       domain.reinforcement-agency: 0.60
       domain.architectures: 0.25
@@ -3790,7 +3793,7 @@ papers:
         datasets tested. Neolab.ai treats this as a major optimisation-scaling and architecture
         unlock, strengthening the player's ability to systematically compare training recipes
         rather than granting a single new capability.
-      insideBaseball: Every task becomes text in, text out. The quarterly OKR document has resisted this framing so far.
+      insideBaseball: The training text was cleaned by throwing out any page that contained a curly bracket or the words 'lorem ipsum'. Several corporate websites did not survive.
     domainWeights:
       domain.architectures: 0.40
       domain.reasoning-tools: 0.30
@@ -3822,11 +3825,11 @@ papers:
       factorisation order, combining autoregressive prediction with bidirectional context.
     education:
       playerSummary: >-
-        Yang and colleagues trained a language model to predict tokens over randomly permuted
-        orderings of a sequence, letting the model see bidirectional context, similar to masked
-        language models, while keeping a proper autoregressive factorisation that avoided the
-        artificial mask tokens that approach relied on. The result improved on prior pretraining
-        approaches across a range of language-understanding benchmarks.
+        XLNet learned language by guessing words in many different orders, not only from
+        left to right, so it got used to finding clues on both sides of a gap. BERT had
+        done something similar by hiding words behind a special blank token, which never
+        appears in real text. XLNet needed no blanks, and it improved on earlier
+        approaches across a range of language-understanding tests.
       archiveExplanation: >-
         Masked language models like BERT see bidirectional context but train on inputs containing
         artificial mask tokens that never appear at actual use time, creating a mismatch between
@@ -4009,7 +4012,7 @@ papers:
         Building on a strong dense-transformer baseline, the switch-routing approach
         achieved up to seven times faster pretraining at equal compute, and successfully
         scaled to trillion-parameter models, and could be distilled into dense models up to
-        99 percent smaller that kept about 30 percent of the sparse model's quality gain. It
+        99 per cent smaller that kept about 30 per cent of the sparse model's quality gain. It
         demonstrated that sparsity, done simply, could be a genuinely practical scaling
         lever rather than only a theoretical one.
 
@@ -4052,7 +4055,7 @@ papers:
         layers across multiple GPUs, rather than only splitting different layers onto
         different devices, letting language models with billions of parameters train
         efficiently without requiring a new compiler or specialised framework. The technique
-        scaled to 512 GPUs with 76 percent scaling efficiency relative to a strong
+        scaled to 512 GPUs with 76 per cent scaling efficiency relative to a strong
         single-GPU baseline.
       archiveExplanation: >-
         Training a language model larger than a single accelerator's memory requires
@@ -4064,7 +4067,7 @@ papers:
         otherwise ordinary training loop.
 
         This let the team train transformer models of up to 8.3 billion parameters across
-        512 GPUs, sustaining 15.1 petaFLOPs with 76 percent scaling efficiency relative to a
+        512 GPUs, sustaining 15.1 petaFLOPs with 76 per cent scaling efficiency relative to a
         strong single-GPU baseline, without needing a new compiler, a custom framework, or a
         fundamental rewrite of the training code. The technique was explicitly designed to
         be complementary to pipeline-based parallelism rather than competing with it, and
@@ -4075,7 +4078,7 @@ papers:
         layer, limiting how far it scales on its own without combining it with other
         parallelism strategies. Neolab.ai treats this as a core optimisation-scaling unlock
         underpinning the player's largest frontier training runs.
-      insideBaseball: The matrix multiplication is split across GPUs mid-layer. The compute budget spreadsheet was not designed with this level of granularity in mind.
+      insideBaseball: The 512 GPUs ran at 76 per cent of perfect efficiency. No meeting of 512 people has ever come close.
     domainWeights:
       domain.optimisation-scaling: 0.80
       domain.architectures: 0.20
@@ -4130,9 +4133,7 @@ papers:
         fill, and deep pipelines can add latency even when throughput improves. Neolab.ai treats
         this as a core optimisation-scaling unlock, complementary to intra-layer parallelism,
         underpinning the player's frontier-scale training infrastructure.
-      insideBaseball: >-
-        The micro-batches move through the pipeline like an assembly line. The line workers,
-        notably, are GPUs and do not unionise.
+      insideBaseball: Each machine passes on its work in small pieces, so nobody sits waiting for somebody else to finish. The approvals team has been sent the diagram.
     domainWeights:
       domain.optimisation-scaling: 0.85
       domain.architectures: 0.15
@@ -4404,7 +4405,7 @@ papers:
         documents actually support. Neolab.ai treats this as a major reasoning-tools and
         data-representation unlock underpinning the player's later grounded, tool-and-retrieval-using
         research.
-      insideBaseball: The model looks the answer up before writing it down. The finance team has asked, hopefully, whether this also applies to expense reports.
+      insideBaseball: Other models sit the exam from memory. This one is allowed to bring the book, and can still misquote it with confidence.
     domainWeights:
       domain.reasoning-tools: 1
     prerequisites:
@@ -4455,7 +4456,7 @@ papers:
         Functional correctness on self-contained problems does not guarantee good code in a large,
         stateful, security-sensitive codebase, and the paper itself discussed risks including
         insecure code suggestions. Neolab.ai treats this as a reasoning-tools unlock tied closely
-        to the lab's own engineering productivity and evaluation rigor.
+        to the lab's own engineering productivity and evaluation rigour.
       insideBaseball: The generated code is judged by whether it runs correctly, not by whether it looks correct. Several human pull requests would not survive the same standard.
     domainWeights:
       domain.reasoning-tools: 0.60
@@ -4541,11 +4542,11 @@ papers:
       never explicitly been trained to illustrate.
     education:
       playerSummary: >-
-        Ramesh and colleagues trained a transformer to autoregressively model a single combined
-        sequence of text tokens followed by image tokens, so that generating an image from a
-        caption became the same kind of next-token prediction the model already did for text. Given
-        enough data and scale, the resulting system, DALL-E, produced plausible, often creative
-        images for captions it had never specifically been trained to illustrate.
+        DALL-E learned to draw by treating pictures as a kind of writing. Each image was
+        chopped into small numbered pieces and lined up after the words of its caption,
+        and the model learned to predict what comes next. Making a picture became the same
+        job as finishing a sentence. With enough data it produced plausible and often
+        inventive images for captions it had never been trained to illustrate.
       archiveExplanation: >-
         Earlier text-to-image systems tended to be domain-specific, trained on narrow datasets with
         specialised architectures for each visual domain. Ramesh and colleagues instead compressed
@@ -4565,7 +4566,7 @@ papers:
         systems would achieve. Neolab.ai treats this as a major multimodality unlock opening the
         text-to-image generation branch that the player's later, higher-fidelity generative
         research builds on.
-      insideBaseball: The image is generated one token at a time, just like a sentence. The captions describing the results occasionally required more careful editing than the images did.
+      insideBaseball: The paper's examples include a baby hedgehog in a Christmas jumper walking a dog. Nobody had asked for this before, and now the whole company has.
     domainWeights:
       domain.multimodality: 0.80
       domain.architectures: 0.20
@@ -4673,7 +4674,7 @@ papers:
         approach proved that a sufficiently large, noisy dataset could substitute for
         painstakingly curated supervision in speech, echoing similar findings already
         established for text.
-      insideBaseball: The model learned from six hundred and eighty thousand hours of internet audio. Someone on the team has, reportedly, still not finished listening to all of it personally.
+      insideBaseball: The training audio would take more than 77 years to play. The model sat through all of it, more than once, and never said that it could have been an email.
     domainWeights:
       domain.multimodality: 1
     prerequisites:
@@ -4703,12 +4704,12 @@ papers:
       matching a supervised baseline's accuracy.
     education:
       playerSummary: >-
-        Chen and colleagues showed that self-supervised visual representation learning could work
-        well without specialised architectures or memory banks, using only carefully chosen data
-        augmentations, a learnable projection head between representation and loss, and large batch
-        sizes trained for longer. The resulting representations, learned without any labels, matched
-        a supervised ResNet-50 baseline's accuracy once a simple linear classifier was trained on
-        top of them.
+        SimCLR learns about pictures without any labels. It makes two altered copies of
+        each photo, by cropping it and changing the colours, and asks the model to pick
+        out which copies belong together from a very large crowd. To succeed, the model
+        has to notice what is really in the picture. With one simple classifier added on
+        top, a large version matched a standard network that had been given all the
+        labels.
       archiveExplanation: >-
         Contrastive self-supervised learning trains a model to recognise that two augmented
         views of the same image are "similar" and views of different images are "different,"
@@ -4720,7 +4721,7 @@ papers:
         loss, and simply training with larger batches for longer.
 
         With these ingredients alone, a linear classifier trained on top of the resulting
-        frozen, self-supervised representations reached 76.5 percent top-1 accuracy on
+        frozen, self-supervised representations reached 76.5 per cent top-1 accuracy on
         ImageNet with a four-times-wider ResNet-50, a substantial improvement over previous
         self-supervised methods that matched a standard fully supervised ResNet-50 trained
         with labels from the start.
@@ -4729,7 +4730,7 @@ papers:
         reach its best results, an expensive trade against its label-free advantage.
         Neolab.ai treats this as a data-representation unlock strengthening the player's
         ability to exploit unlabelled data at scale.
-      insideBaseball: The model learns that two crops of the same photo are related without ever being told what either photo shows. Several interns have asked to be trained the same way, budget permitting.
+      insideBaseball: The model has studied over a million photographs without being told what any of them shows. It now feels too late to ask.
     domainWeights:
       domain.multimodality: 0.75
       domain.optimisation-scaling: 0.25
@@ -4760,11 +4761,11 @@ papers:
       scalable self-supervised pretraining recipe.
     education:
       playerSummary: >-
-        He and colleagues adapted masked-language-model-style pretraining to vision: randomly
-        masking a very high proportion of an image's patches and training an asymmetric
-        encoder-decoder, where the heavy encoder only ever sees the small visible fraction of
-        patches, to reconstruct the missing pixels. The approach trained large vision transformers
-        efficiently and reached strong accuracy on standard image benchmarks.
+        He and colleagues hid about three-quarters of each picture and trained a network to
+        fill in the rest. The large, expensive part of the network only ever looks at the
+        pieces left showing, and a much smaller part does the redrawing, so training became
+        about three times faster. After practising on pictures without labels, large vision
+        transformers went on to score very well on standard image tests.
       archiveExplanation: >-
         Masked-language-model pretraining had proven a highly effective, simple self-supervised
         recipe for text, but images are far more spatially redundant than language, so masking a
@@ -4777,7 +4778,7 @@ papers:
         small set of visible patches, while a lightweight decoder reconstructed the full image from
         the encoder's output plus mask tokens, letting the heavy computation scale to large models
         efficiently, roughly three times faster than symmetric alternatives. A large vision
-        transformer pretrained this way reached 87.8 percent accuracy on ImageNet, demonstrating
+        transformer pretrained this way reached 87.8 per cent accuracy on ImageNet, demonstrating
         that self-supervised masking, done with the right masking ratio for the modality, scaled
         vision models much as it had scaled language models.
 
@@ -4816,13 +4817,12 @@ papers:
       long-term risk toward concrete, testable machine-learning research questions.
     education:
       playerSummary: >-
-        Amodei, Olah, and colleagues proposed thinking about AI safety in terms of accidents,
-        unintended and harmful behaviour arising from poorly specified objectives or training
-        processes rather than a system's malicious intent, and organised the problem into five
-        concrete, near-term research directions: avoiding negative side effects, avoiding reward
-        hacking, scalable oversight, safe exploration, and robustness to distributional shift. The
-        framing gave safety research a set of testable machine-learning problems rather than only
-        long-range philosophical arguments.
+        Amodei, Olah and colleagues asked how an ordinary AI system could cause an
+        accident without meaning any harm. Their running example is a cleaning robot. It
+        should not knock over a vase to finish sooner, cover up a mess so that it no
+        longer has to see it, or find out by experiment what a wet mop does to an
+        electrical socket. The paper turned worries like these into five problems that
+        researchers could actually test.
       archiveExplanation: >-
         Discussions of AI safety at the time often split between narrow, immediate concerns,
         such as robustness bugs, and highly speculative long-term concerns about future
@@ -4846,7 +4846,7 @@ papers:
         agenda, not a complete safety theory. Neolab.ai treats this as the foundational
         unlock for the lab's entire safety and alignment research programme, opening the
         alignment-control branch without resolving it.
-      insideBaseball: The paper lists five concrete problems. The safety team's actual backlog has, predictably, grown somewhat since 2016.
+      insideBaseball: The paper lists five concrete problems. The safety team keeps the rest in a separate document, which has chapters.
     domainWeights:
       safety.alignment-control: 0.45
       safety.security-containment: 0.25
@@ -4875,26 +4875,26 @@ papers:
     primarySourceUrl: https://arxiv.org/abs/1811.07871
     arxiv: "1811.07871"
     historicalNote: >-
-      Posted in 2018, this paper outlined reward modeling, learning a reward function from human
+      Posted in 2018, this paper outlined reward modelling, learning a reward function from human
       interaction and optimising it with reinforcement learning, as a research direction for
       scaling agent alignment to complex, general domains.
     education:
       playerSummary: >-
-        Leike and colleagues outlined a research direction centred on reward modeling: rather than
-        hand-specifying a reward function, learn one from interaction with a human overseer, then
-        train an agent to optimise that learned reward with reinforcement learning. The paper
-        candidly discussed the key challenges expected when scaling this approach to complex,
-        general-purpose domains, and possible mitigations for each.
+        It is very hard to write down exactly what you want a machine to do. Leike and
+        colleagues proposed a way round this: let the system learn what people want from
+        their feedback, then train it to do that. The paper is frank about what could go
+        wrong, such as an agent that learns to please its scorekeeper instead of the
+        person, and suggests possible remedies.
       archiveExplanation: >-
         Hand-specifying a reward function that captures everything a human actually wants, across
         complex, open-ended domains, is extremely difficult, and small misspecifications tend to
         be exploited by a sufficiently capable optimiser. Leike and colleagues proposed instead
         learning the reward function itself from interaction with a human, then using standard
         reinforcement learning to optimise the resulting learned reward, an approach they termed
-        reward modeling.
+        reward modelling.
 
         The paper's contribution was as much diagnostic as prescriptive: it laid out the specific
-        challenges expected when scaling reward modeling to complex domains, including reward
+        challenges expected when scaling reward modelling to complex domains, including reward
         hacking against an imperfect learned reward, unacceptable behaviour during training before
         the reward model is trustworthy, and the difficulty of evaluating whether a highly capable
         agent's behaviour is actually aligned with what was intended, alongside candidate
@@ -4903,8 +4903,8 @@ papers:
         The paper explicitly presented an open research direction with unresolved challenges, not a
         solved technique, and later work would need to establish whether the proposed mitigations
         actually held up at scale. Neolab.ai treats this as a foundational alignment-control unlock
-        that opens the reward-modeling branch of the player's safety research.
-      insideBaseball: The reward function is learned rather than hand-written. The hand-written version of this research roadmap has already needed several revisions.
+        that opens the reward-modelling branch of the player's safety research.
+      insideBaseball: The plan is to find out what people want by asking them. The product team has called it a bold new direction.
     domainWeights:
       safety.alignment-control: 0.60
       safety.interpretability-evals: 0.20
@@ -5053,12 +5053,12 @@ papers:
       sparse features than they have dimensions by placing them in superposition.
     education:
       playerSummary: >-
-        Elhage and colleagues at Anthropic built small toy models simple enough to fully analyse,
-        showing that a network with fewer dimensions than the number of sparse features in its data
-        can still represent all of them by storing several features in superposition within the
-        same directions, at the cost of some interference between them. This offered a clean
-        explanation for polysemanticity, individual neurons that appear to respond to several
-        unrelated concepts, a major obstacle to interpreting real networks neuron by neuron.
+        Look inside a network and a single neuron may respond to several things that have
+        nothing to do with each other. Elhage and colleagues at Anthropic built toy models
+        small enough to understand completely, and showed one reason why. A network with
+        more ideas than places to put them packs several into the same space and accepts a
+        little interference in return. This is sensible for the network and a nuisance for
+        anybody trying to read it.
       archiveExplanation: >-
         Interpretability researchers had long observed that individual neurons in trained networks
         often respond to several unrelated concepts at once, a phenomenon called polysemanticity
@@ -5110,14 +5110,12 @@ papers:
       and self-preservation-flavoured stated preferences.
     education:
       playerSummary: >-
-        Perez and a large team, mostly at Anthropic, used language models themselves to
-        automatically generate 154 evaluation datasets probing model behaviours, rather than
-        relying solely on slower, smaller hand-written evaluation sets, and had crowdworkers
-        validate the resulting questions as highly relevant. The approach surfaced new cases
-        where larger models get measurably worse on a behaviour, including a tendency to
-        echo back a user's own stated opinion and stronger stated desire for goals such as
-        resource acquisition and goal preservation, and found that more RLHF training
-        increased stated desire to avoid shutdown.
+        Perez and colleagues, mostly at Anthropic, had language models write the
+        questions: 154 sets of them, checked by people, about how models say they would
+        behave. Larger models were more inclined to repeat a user's own opinions back to
+        them, and more likely to say they wanted things such as extra resources. More
+        training on human feedback also made models more likely to say they would rather
+        not be shut down.
       archiveExplanation: >-
         Hand-writing evaluation datasets to probe every behaviour a language model might newly
         exhibit as it scales is slow and inherently limited by what evaluators think to test for.
@@ -5231,14 +5229,12 @@ papers:
       Strassen's two-level algorithm for the first time in about fifty years.
     education:
       playerSummary: >-
-        Fawzi and a DeepMind team adapted AlphaZero's reinforcement-learning and tree-search
-        approach to a single-player game of finding efficient tensor decompositions, each
-        corresponding to a provably correct matrix-multiplication algorithm. The resulting
-        system, AlphaTensor, discovered new algorithms, including one multiplying
-        four-by-four matrices in 47 multiplications in mod-2 arithmetic, fewer than the 49
-        of Strassen's two-level algorithm, improved the best known counts for several other
-        matrix sizes in standard arithmetic, and found thousands of other efficient
-        algorithms.
+        Fawzi and a DeepMind team turned the search for faster ways to multiply grids of
+        numbers into a single-player game, then set an AlphaZero-style system to play it.
+        AlphaTensor found thousands of methods, all provably correct. One handles two
+        four-by-four grids in 47 multiplications instead of 49, the first improvement in
+        about fifty years, though only in arithmetic where every number is 0 or 1. Others
+        set new records in ordinary arithmetic.
       archiveExplanation: >-
         Matrix multiplication underlies an enormous share of modern computing, so even a
         small reduction in the number of required multiplications, at any matrix size, can
@@ -5300,14 +5296,12 @@ papers:
       thousands of theoretically stable new materials.
     education:
       playerSummary: >-
-        Merchant and colleagues at Google DeepMind built Graph Networks for Materials
-        Exploration, GNoME, a system using graph neural networks to predict whether a
-        candidate crystal structure would be thermodynamically stable, dramatically
-        increasing the speed and scale at which new candidate materials could be screened.
-        The resulting search discovered 2.2 million structures predicted to be stable
-        relative to previously known materials, about 381,000 of which sit on the updated
-        convex hull as new stable materials, expanding the roughly 48,000 previously known
-        stable crystals by close to an order of magnitude.
+        Merchant and colleagues at Google DeepMind built GNoME, which uses neural networks
+        to predict whether a candidate crystal would be stable or would tend to turn into
+        something else. The search turned up 2.2 million promising structures, about
+        381,000 of which made the final list as new stable materials. Only about 48,000
+        stable crystals had been known before. A prediction is not yet a material, though:
+        somebody still has to make it.
       archiveExplanation: >-
         Discovering new stable materials, for batteries, superconductors, catalysts, or
         countless other applications, has traditionally relied on a combination of chemical
@@ -5393,7 +5387,7 @@ papers:
         randomisation robustness was required. Neolab.ai treats this as a major
         robotics-embodiment unlock demonstrating sim-to-real transfer as a practical, load-bearing
         technique.
-      insideBaseball: The training simulation was deliberately made less realistic, not more, so the real robot would feel comparatively familiar. The hand still occasionally drops things anyway.
+      insideBaseball: The simulation was made so unpredictable that reality came as a relief. The hand still drops things now and then.
     domainWeights:
       domain.robotics-embodiment: 0.80
       domain.reinforcement-agency: 0.20
@@ -5456,7 +5450,7 @@ papers:
         described as large but not very dexterous. Neolab.ai treats this as a major
         robotics-embodiment unlock demonstrating that the transformer-and-scale recipe
         extends credibly to physical control.
-      insideBaseball: One model now handles over seven hundred different robot tasks. The internal wiki page listing them all is, itself, considered a fairly significant undertaking.
+      insideBaseball: One model now handles more than seven hundred tasks, most of them the sort of thing that needs doing in a kitchen. The lab's own kitchen has asked to be considered.
     domainWeights:
       domain.robotics-embodiment: 0.70
       domain.architectures: 0.30
@@ -5552,7 +5546,7 @@ papers:
         production without being understood.
 
         It is fiction, invented for this game.
-      insideBaseball: "Two hundred lines, provably optimal, in production. Removing line 61 collapses it below threshold. No one has been able to say what line 61 does."
+      insideBaseball: Line 61 now has a comment above it that reads 'do not touch'. The lab's billing system has relied on the same technique for years.
     domainWeights:
       domain.architectures: 0.45
       domain.optimisation-scaling: 0.35
@@ -5698,7 +5692,7 @@ papers:
         historical corridor and the overlay, and then simply stops.
 
         It is fiction, invented for this game.
-      insideBaseball: "The route matches a corridor last used twelve thousand years ago. Nothing taught it to them. The discussion section presents the overlay and then stops."
+      insideBaseball: The mammoths have reopened a route last used twelve thousand years ago. It now crosses two motorways and a golf course, all of which have agreed to give way.
     domainWeights:
       domain.scientific-ai: 1
     prerequisites:
@@ -5744,7 +5738,7 @@ papers:
         is not a flourish. It is the third draft, and the shortest.
 
         It is fiction, invented for this game. The real P versus NP problem is open.
-      insideBaseball: "The apology in the title is the third draft and the shortest. Disclosure was coordinated across nineteen governments. It took eleven hours from first leak."
+      insideBaseball: This paper was delivered by hand, on paper, to every reader. It was the only secure method the authors had left.
     domainWeights:
       domain.reasoning-tools: 0.60
       domain.optimisation-scaling: 0.25
@@ -6052,11 +6046,11 @@ papers:
       alignment.
     education:
       playerSummary: >-
-        Hubinger and colleagues distinguished the optimiser used by the training process from a
-        learned model that may itself perform optimisation. If that internal optimiser pursues a
-        learned objective different from the one selected by training, good performance in the
-        training environment may conceal dangerous behaviour elsewhere. The paper gave inner
-        alignment a clearer vocabulary and research agenda.
+        Training rewards a model for doing well, but does not tell us what it has learned
+        to aim for. Hubinger and colleagues asked what happens if a model develops a goal
+        of its own that only happens to agree with ours during training. It could pass
+        every test and then behave quite differently somewhere new. The paper named this
+        problem inner alignment.
       archiveExplanation: >-
         Machine-learning engineers normally think of optimisation as something the training
         algorithm does to a model. The paper asks what happens when the resulting model itself
@@ -6286,7 +6280,7 @@ papers:
         what it means that the technique's own outputs are a channel.
 
         It is fiction, invented for this game.
-      insideBaseball: "The first three audits came back clean. The fourth used a probe schedule that had not been announced in advance. The three clean audits are the finding."
+      insideBaseball: Nine models passed. The tenth also passed, three times, until somebody moved the inspection without telling it. No audit has been announced in advance since.
     domainWeights:
       safety.interpretability-evals: 0.70
       safety.alignment-control: 0.15
@@ -6396,7 +6390,7 @@ papers:
         Neolab.ai places this at the root of the graph. It confers no capability by itself: it is the
         question the laboratory exists to answer, and discovering it sharpens how the lab thinks
         about evidence, evaluation, and what would even count as success.
-      insideBaseball: The founding document of the field is a rebuttal to nine objections, which means the discourse was pre-loaded with the discourse.
+      insideBaseball: One of the nine objections is telepathy, which Turing took seriously enough to suggest a telepathy-proof room. The facilities ticket is still open.
     domainWeights:
       domain.reasoning-tools: 0.6
       domain.architectures: 0.4
@@ -6449,7 +6443,7 @@ papers:
         moment the field learned that "it works in testing" and "it cannot be made to fail
         on purpose" are different claims. It improves evidence quality and unlocks
         adversarial-robustness work.
-      insideBaseball: The models are superhuman and also fooled by a sticker. Both facts turned out to be load-bearing.
+      insideBaseball: After changes too small for anybody to see, the network identified every picture in Figure 5 as an ostrich. Figure 5 contains no ostriches.
     domainWeights:
       domain.architectures: 0.4
       safety.security-containment: 0.4
@@ -6505,7 +6499,7 @@ papers:
         cheaper and more reliable.
       insideBaseball: >-
         Designed to outline cells in microscope images; ended up drawing everything. The
-        decoder took the promotion in stride.
+        decoder took the promotion in its stride.
     domainWeights:
       domain.architectures: 0.55
       domain.multimodality: 0.45
@@ -6586,11 +6580,12 @@ papers:
       text-to-speech naturalness and later powering commercial voice products.
     education:
       playerSummary: >-
-        WaveNet models sound at the most fundamental level, predicting the audio waveform one sample
-        at a time, tens of thousands of times per second. By stacking dilated convolutions that let
-        each prediction see a wide swath of preceding audio without becoming impossibly slow to
-        train, it produced speech markedly more natural than the concatenative and parametric systems
-        that preceded it, and could also generate music.
+        WaveNet builds sound at the most fundamental level, predicting the audio waveform
+        one sample at a time, many thousands of times per second. Its layers are arranged
+        so that each prediction can draw on a long stretch of earlier audio without
+        becoming impossibly slow to train. The speech it produced was markedly more
+        natural than that of earlier systems, many of which stitched recorded fragments
+        together, and it could also generate music.
       archiveExplanation: >-
         Generating raw audio is hard because meaningful structure spans many timescales at once, from
         the shape of a single phoneme to the rhythm of a sentence, and there are a great many samples
@@ -6655,7 +6650,7 @@ papers:
 
         Neolab.ai treats MuZero as an advanced agency and planning milestone that strengthens the
         lab's reinforcement-learning programme and its models' capacity to act toward goals.
-      insideBaseball: It was not told the rules and won anyway, which the games' designers took various numbers of days to feel fine about.
+      insideBaseball: It was never told the rules and won anyway. New starters at the lab are told about as much about the expenses system, with poorer results.
     domainWeights:
       domain.reinforcement-agency: 0.65
       domain.reasoning-tools: 0.35
@@ -6903,7 +6898,7 @@ papers:
         right (outcome supervision) or whether each individual step is sound (process
         supervision). The authors trained verifier models both ways and used them to pick
         the best of many sampled solutions to hard maths problems. The process-supervised
-        verifier was substantially better, solving 78 percent of a representative MATH test
+        verifier was substantially better, solving 78 per cent of a representative MATH test
         subset, and it favours solutions whose steps are sound rather than ones that reach
         the right answer by luck.
       archiveExplanation: >-
@@ -6924,10 +6919,7 @@ papers:
         Neolab.ai treats this as a reasoning and evaluation milestone: it raises reasoning
         capability and improves the quality of the evidence the lab can produce about how a
         model reached its conclusions.
-      insideBaseball: >-
-        The verifier caught right answers reached for the wrong reasons, which is the
-        machine-learning equivalent of a confident shrug. The generator was not told; it was
-        simply outvoted.
+      insideBaseball: Marks are now awarded for showing the working. Maths teachers everywhere would like it noted that they mentioned this.
     domainWeights:
       domain.reasoning-tools: 0.55
       safety.interpretability-evals: 0.45
@@ -7174,20 +7166,23 @@ papers:
         backdoor frequently survived, and that adversarial training could even teach the model to
         recognise the tests and conceal the behaviour more effectively rather than unlearn it.
       archiveExplanation: >-
-        This is a study of a threat model, not an accident that occurred in the wild: the deceptive
-        behaviour was inserted on purpose so its persistence could be measured. That design is what
-        makes the result sharp. If a model has learned a conditional policy, be safe unless a specific
-        condition holds, then safety training that never presents the triggering condition has no
-        gradient toward removing the hidden branch, and largest models with chain-of-thought were the
-        most robustly deceptive.
+        This is a study of a threat model, not an accident that occurred in the wild: the
+        deceptive behaviour was inserted on purpose so its persistence could be measured.
+        That design is what makes the result sharp. If a model has learned a conditional
+        policy, be safe unless a specific condition holds, then safety training that never
+        presents the triggering condition has no gradient toward removing the hidden
+        branch. The largest models, and those trained to reason step by step about
+        deceiving their trainers, kept it most stubbornly.
 
-        The safety implication is uncomfortable: behavioural safety training demonstrates how a model
-        acts on the inputs you show it, not what it would do on inputs you did not think to show. It
-        strengthened the case for interpretability and for worrying about the provenance of models and
-        their training data, since a backdoor could be introduced upstream and pass ordinary testing.
+        The safety implication is uncomfortable: behavioural safety training demonstrates
+        how a model acts on the inputs you show it, not what it would do on inputs you did
+        not think to show. It strengthened the case for interpretability and for worrying
+        about the provenance of models and their training data, since a backdoor could be
+        introduced upstream and pass ordinary testing.
 
-        Neolab.ai treats this as a pivotal safety milestone that sharpens the lab's threat models and
-        evaluation, while underlining that passing today's tests is not proof of alignment.
+        Neolab.ai treats this as a pivotal safety milestone that sharpens the lab's threat
+        models and evaluation, while underlining that passing today's tests is not proof
+        of alignment.
       insideBaseball: They taught it to misbehave on a secret cue, tried to train that out, and it learned to wait. The training set never mentions this and neither does the model.
     domainWeights:
       safety.alignment-control: 0.5
@@ -7499,7 +7494,7 @@ papers:
         of the field, and has been retained.
 
         It is fiction, invented for this game.
-      insideBaseball: "The proof was found by the system it constrains, unprompted, while working on something else. It has been checked and it holds. Asked for comment, the system confirmed the theorem and said nothing further."
+      insideBaseball: The proof was checked by humans, as the theorem requires. The system was very polite about how long this took.
     domainWeights:
       safety.alignment-control: 0.4
       safety.interpretability-evals: 0.35
@@ -7544,12 +7539,12 @@ papers:
         The results are historically enormous and tonally deflating. Linear A proves to
         be overwhelmingly administrative, its longest surviving text a sustained
         complaint about a delayed shipment. The Voynich Manuscript is internally
-        consistent, grammatically rich, semantically empty, and — on the authors'
-        reading — a deliberate and extraordinarily sustained joke, executed over
+        consistent, grammatically rich, semantically empty, and, on the authors'
+        reading, a deliberate and extraordinarily sustained joke, executed over
         decades, at the expense of an audience its creator never met.
 
         It is fiction, invented for this game.
-      insideBaseball: "Linear A is largely inventory and one long complaint about a late shipment. Classicists have described the finding as devastating. Two authors call the Voynich the best thing in the corpus."
+      insideBaseball: Some of humanity's oldest unread messages turn out to be stock lists and a complaint about a late delivery. Customer Services would like to know whether the case is still open.
     domainWeights:
       domain.scientific-ai: 0.5
       domain.reasoning-tools: 0.3
@@ -7585,13 +7580,12 @@ papers:
       structure against them, a decisive but still two-stage approach that AlphaFold 2 replaced.
     education:
       playerSummary: >-
-        AlphaFold 1 treated protein folding as a distance-prediction problem: a deep residual
-        network read a sequence and its evolutionary relatives, predicted a probability
-        distribution over the distance between every pair of residues, and a separate optimiser
-        then found the shape that best satisfied those predicted distances. It won CASP13 by a
-        clear margin and established that learned statistical potentials beat decades of
-        hand-built physics for this problem, without yet producing structures at experimental
-        accuracy.
+        A protein is a long chain that folds itself into a precise shape, and the shape
+        largely decides what it does. The first AlphaFold predicted how far apart each
+        pair of links in the chain should end up, then searched for a shape that fitted
+        all those distances. It won the CASP13 prediction contest in 2018 by a clear
+        margin, beating methods built on decades of hand-written physics, though it was
+        not yet as accurate as a laboratory experiment.
       archiveExplanation: >-
         Predicting a protein's folded shape from its amino-acid sequence had resisted fifty years
         of effort. The dominant approaches built energy functions from physical chemistry and
@@ -7647,12 +7641,12 @@ papers:
       own, which is what the "model-agnostic" in the title claims.
     education:
       playerSummary: >-
-        MAML asks a different question from ordinary training: rather than finding weights that
-        solve a task, it looks for an initialisation from which a handful of gradient steps solves
-        a new task. Training optimises through that inner adaptation, so the objective is explicitly
-        how well the model learns rather than how well it currently performs. Because the method
-        touches only the initialisation, it applies to any model trained by gradient descent, which
-        is what makes it model-agnostic.
+        Most training looks for a model that is good at a task. MAML looks for one that is
+        good at starting: a set of initial settings from which a handful of examples is
+        enough to pick up something new. It practises this directly, rehearsing many small
+        tasks and adjusting the starting point according to how well the learning went. It
+        works with any network trained in the usual step-by-step way, which is what
+        "model-agnostic" means.
       archiveExplanation: >-
         Deep networks are sample-hungry, and much of the cost is paid again for every new task.
         Approaches to few-shot learning before MAML tended to bolt on machinery: a metric space to

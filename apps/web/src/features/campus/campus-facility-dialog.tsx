@@ -1,6 +1,11 @@
 import type { ReactElement } from "react";
 
-import { formatValuation, type CampusView, type GameView } from "@neolab/sim/public";
+import {
+  formatGameWeek,
+  formatValuation,
+  type CampusView,
+  type GameView,
+} from "@neolab/sim/public";
 
 import { FacilityBenefitItem } from "../facilities/facility-benefit-item.tsx";
 import { FacilityPixelIcon } from "../facilities/facility-pixel-icon.tsx";
@@ -27,15 +32,17 @@ export function CampusFacilityDialog({
   building,
   detail,
   completedAtTick,
+  onOpen,
   onClose,
 }: {
   readonly building: CampusFacility;
   readonly detail?: FacilityDetail;
   readonly completedAtTick?: number;
+  readonly onOpen?: () => void;
   readonly onClose: () => void;
 }): ReactElement {
   return (
-    <ModalFocusBoundary onEscape={onClose}>
+    <ModalFocusBoundary onEscape={onClose} {...(onOpen === undefined ? {} : { onOpen })}>
       <div
         className="modal-backdrop campus-facility-backdrop"
         onMouseDown={(event) => {
@@ -90,7 +97,7 @@ export function CampusFacilityDialog({
                   <dd>
                     {completedAtTick === undefined
                       ? "Date unavailable"
-                      : `Week ${String(completedAtTick)}`}
+                      : formatGameWeek(completedAtTick)}
                   </dd>
                 </div>
                 {detail === undefined ? null : (

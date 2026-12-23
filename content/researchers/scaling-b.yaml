@@ -15,14 +15,14 @@ researchers:
     rosterCardSummary: The Vision Transformer lead author who gave image patches the same architectural rights as tokens and watched computer vision reorganise itself.
     biography: >-
       Alexey Dosovitskiy began in pure mathematics before moving into computer vision and machine
-      learning at the University of Freiburg. At Google Research, he led “An Image is Worth 16×16
-      Words,” the paper that introduced the Vision Transformer. The model divides an image into a
+      learning at the University of Freiburg. At Google Research, he led "An Image is Worth 16×16
+      Words," the paper that introduced the Vision Transformer. The model divides an image into a
       sequence of patches and sends them through a standard transformer, replacing many assumptions
       built into convolutional networks. With sufficient pre-training data, it matched or exceeded
       convolutional baselines and helped make attention-based backbones central to vision. The
       result was valuable not because images secretly were sentences, but
       because a general architecture could learn more visual structure than many researchers had
-      expected it to. Dosovitskiy’s work makes removal a serious experimental method: take away the
+      expected it to. Dosovitskiy's work makes removal a serious experimental method: take away the
       cherished inductive bias, scale the comparison properly and see whether the benchmark sends a
       condolence card. In this case, the patches managed very well.
     availability: { wave: scaling, earliestYear: 2019, poolWeight: 0.65 }
@@ -72,15 +72,15 @@ researchers:
     inspirationSummary: Generative-modelling researcher whose Denoising Diffusion Probabilistic Models paper established iterative denoising as a powerful route to image generation.
     epithet: The Noise Whisperer
     role: Diffusion-based generative modelling
-    rosterCardSummary: The diffusion-model pioneer who turned “remove a little noise” into enough careful steps to generate an image.
+    rosterCardSummary: The diffusion-model pioneer who turned "remove a little noise" into enough careful steps to generate an image.
     biography: >-
-      Jonathan Ho is the lead author of “Denoising Diffusion Probabilistic Models,” the 2020 paper
+      Jonathan Ho is the lead author of "Denoising Diffusion Probabilistic Models," the 2020 paper
       that helped establish diffusion as a central approach to generative modelling. Ho and his
       co-authors trained a network to reverse a fixed process that gradually adds noise to data.
       Sampling then begins with noise and repeatedly applies the learned reverse steps until an
       image appears. The method produced high-quality samples without the adversarial training used
       by GANs and connected the model to ideas from score matching and nonequilibrium
-      thermodynamics. Ho’s later work helped improve diffusion sample quality and conditional
+      thermodynamics. Ho's later work helped improve diffusion sample quality and conditional
       control. The elegant part is the decomposition: no single step must paint the whole picture;
       each is responsible for making the current noise slightly less convincing. Thousands of
       modest corrections later, noise itself has acquired a remarkably successful creative career.
@@ -110,7 +110,7 @@ researchers:
     feedLines:
       - Jonathan added one more denoising step and the sample quality improved, again, marginally and reliably.
       - The training curve stayed stable through the whole run, which the team has started to find suspicious.
-      - A generated sample survived scrutiny that would have caught an adversarial artifact immediately.
+      - A generated sample survived scrutiny that would have caught an adversarial artefact immediately.
       - Jonathan explained the forward noising process for the fourth time this week, patiently, once more.
       - Classifier-free guidance sharpened the samples without a separate classifier, and Jonathan called this "expected."
       - A colleague asked if diffusion was slow. Jonathan asked if correct was slow.
@@ -136,15 +136,15 @@ researchers:
     biography: >-
       Jared Kaplan trained as a theoretical physicist and became a professor at Johns Hopkins
       before applying the search for simple quantitative laws to neural networks. At OpenAI, he
-      co-led, with Sam McCandlish, “Scaling Laws for Neural Language Models,” which found smooth
+      co-led, with Sam McCandlish, "Scaling Laws for Neural Language Models," which found smooth
       power-law relationships between language-model loss and model size, dataset size and training
       compute across several orders of magnitude. Those equations gave frontier teams a practical
       way to forecast returns and allocate a fixed compute budget for both research and deployment.
       Kaplan later co-founded Anthropic and serves as its chief
       science officer. He helped pioneer Constitutional AI, which trains models against explicit
       written principles, and worked with Amanda Askell to establish the Claude Character project
-      and shape Claude’s constitution. His career links capability forecasting and alignment rather
-      than treating safety as the paragraph after the scaling chart. The physicist’s habit remains
+      and shape Claude's constitution. His career links capability forecasting and alignment rather
+      than treating safety as the paragraph after the scaling chart. The physicist's habit remains
       visible: name the variables, fit the curve, state the assumptions, and do not bring Finance a
       frontier run whose units have gone missing.
     availability: { wave: scaling, earliestYear: 2021, poolWeight: 0.55 }
@@ -201,15 +201,15 @@ researchers:
       John Schulman studied physics at Caltech and completed a doctorate at UC Berkeley with Pieter
       Abbeel. His research introduced Trust Region Policy Optimization, which constrains each
       reinforcement-learning policy update, and Proximal Policy Optimization, a simpler clipped
-      objective that became one of the field’s most widely used algorithms. PPO proved practical
+      objective that became one of the field's most widely used algorithms. PPO proved practical
       across large training systems. Schulman co-founded
       OpenAI, led the creation of ChatGPT and, from 2022 to 2024, co-led the post-training team that
       developed models for ChatGPT and the OpenAI API. That work joined policy optimisation with
       reward models and human feedback, making reinforcement learning a central part of
-      instruction-following systems. He later spent several months on Anthropic’s Alignment Science
+      instruction-following systems. He later spent several months on Anthropic's Alignment Science
       team before joining Thinking Machines Lab as chief scientist in 2025. The
       recurring engineering idea is disciplined movement: make an update large enough to learn,
-      but not so large that yesterday’s useful policy disappears. PPO’s clipped step has enjoyed a
+      but not so large that yesterday's useful policy disappears. PPO's clipped step has enjoyed a
       remarkably unclipped career.
     availability: { wave: scaling, earliestYear: 2017, poolWeight: 0.60 }
     contract: { band: major, baseSalaryPerCycle: 0.87, baseSigningCash: 8, auraCost: 12, overrideExplanation: Priced on overall measured research strength. }
@@ -323,7 +323,7 @@ researchers:
     rosterCardSummary: The options-framework pioneer who gives reinforcement-learning agents plans longer than one nervous action at a time.
     biography: >-
       Doina Precup is a professor at McGill University, a Canada CIFAR AI Chair at Mila and a
-      principal scientist leading Google DeepMind’s Montreal research team. Her work focuses on
+      principal scientist leading Google DeepMind's Montreal research team. Her work focuses on
       reinforcement learning, planning under uncertainty and temporal abstraction. With Richard
       Sutton and Satinder Singh, she developed the options framework, which lets an agent reason
       about extended courses of action rather than selecting every primitive move in isolation.
@@ -331,7 +331,7 @@ researchers:
       Lab and the Eastern European Machine Learning Summer School to broaden access to the field.
       Across those
       projects, elegant theory is expected to survive contact with a consequential decision. An
-      “option” may be formal mathematics, but it also lets the agent maintain a plan for longer than
+      "option" may be formal mathematics, but it also lets the agent maintain a plan for longer than
       one nervous twitch.
     availability: { wave: scaling, earliestYear: 2017, poolWeight: 0.75 }
     contract: { band: lab-defining, baseSalaryPerCycle: 0.97, baseSigningCash: 9, auraCost: 14, overrideExplanation: Priced on overall measured research strength. }
@@ -350,19 +350,19 @@ researchers:
       id: ability.responsible-translation
       label: Responsible Translation
       effects:
-        - { target: action.tag.coalition.auraCost, operation: multiply, value: 0.85 }
+        - { target: aura.openPaperModelOrDatasetGain, operation: multiply, value: 1.15 }
     paperHooks:
       ids: [paper.deep-q-network, paper.alphazero]
     eventReactions:
       - { triggerTag: healthcare-deployment, line: "An elegant policy is not a clinical policy until it has answered for its uncertainty." }
       - { triggerTag: hand-engineered-shortcut, line: "Consider the option, not merely the action. Some structure is worth abstracting rather than hard-coding." }
-      - { triggerTag: student-departure, line: "Good. Take the applied rigour with you and hold onto it." }
+      - { triggerTag: student-departure, line: "An option has a place to begin, a policy and a stopping point. You have reached the stopping point. Beautifully done." }
     feedLines:
       - Doina reframed the long-horizon problem as a sequence of options, and the plan finally converged.
       - A health-application pilot returned results and, more importantly, honest uncertainty bounds.
       - The Montreal office produced a paper and a deployed pilot in the same quarter, deliberately.
       - Doina asked whether the temporal abstraction was principled or merely convenient. It was, on inspection, both.
-      - A mentee's dissertation defence went well, in no small part because of the applied companion project.
+      - The agent stopped choosing muscle twitches and started choosing errands. Doina counts this as growing up.
       - The variance in the RL programme's output narrowed without anyone loosening the question it was answering.
     portrait:
       assetId: portrait.researcher.doina-precupe
@@ -383,14 +383,14 @@ researchers:
     inspirationSummary: UC Berkeley computer-security professor and MacArthur Fellow whose work spans privacy, adversarial machine learning and AI safety.
     epithet: The Adversary Hunter
     role: AI and computer security
-    rosterCardSummary: The MacArthur Fellow who treats every learned model as useful software—and therefore as software that deserves a serious threat model.
+    rosterCardSummary: The MacArthur Fellow who treats every learned model as useful software, and therefore as software that deserves a serious threat model.
     biography: >-
       Dawn Song is a professor of computer science at UC Berkeley whose research spans computer
       security, privacy, adversarial machine learning, AI safety and decentralised systems. Her
       early work developed approaches to analysing and defending software and networks, including
       systems exposed to attackers trying to evade detection. The MacArthur
       Foundation named her a Fellow in 2010 for contributions to computer security and privacy.
-      Berkeley also records her recognition as AMiner’s most-cited scholar in computer security,
+      Berkeley also records her recognition as AMiner's most-cited scholar in computer security,
       alongside ACM and IEEE fellowships and test-of-time and best-paper awards. As machine
       learning systems became infrastructure, Song brought the same adversarial frame to models:
       capability creates an attack surface, and a confident demonstration is not a threat
@@ -426,7 +426,7 @@ researchers:
       - Dawn's red team found the exploit before the jailbreak forum did, by exactly one week.
       - A security audit closed one attack surface and, precisely as expected, opened a discussion about two more.
       - The model resisted a known attack pattern. Dawn asked which unknown pattern it had not yet been tested against.
-      - A junior security researcher's finding earned Dawn's rare, genuine "good catch."
+      - A junior security researcher found the flaw first. Dawn said "good catch" and handed over a harder system.
       - The containment protocol held under adversarial testing, and Dawn is treating this as a starting point.
       - Dawn's citation count rose again. She noted this only when asked directly, and only once.
     portrait:
@@ -451,11 +451,11 @@ researchers:
     biography: >-
       Been Kim is a director and principal scientist at Google DeepMind focused on interpretability:
       methods for understanding models and models designed to be interpretable from the start. She
-      earned master’s and doctoral degrees at MIT. With Martin Wattenberg, Justin Gilmer, Carrie Cai,
+      earned master's and doctoral degrees at MIT. With Martin Wattenberg, Justin Gilmer, Carrie Cai,
       James Wexler, Fernanda Viégas and Rory Sayres, Kim developed Testing with Concept Activation
-      Vectors, or TCAV. The method tests how sensitive a model’s prediction is to a
+      Vectors, or TCAV. The method tests how sensitive a model's prediction is to a
       human-understandable concept represented by examples, offering an explanation at a level such
-      as “striped” or “wheeled” rather than at the level of individual pixels or neurons. Her wider
+      as "striped" or "wheeled" rather than at the level of individual pixels or neurons. Her wider
       work studies concept-based explanations, human-centred evaluation and the scientific
       foundations needed to say that an explanation is useful. Kim has also served the Women in
       Machine Learning community and taught interpretability tutorials at major conferences for
@@ -479,7 +479,7 @@ researchers:
       id: ability.legible-to-non-specialists
       label: Legible to Non-Specialists
       effects:
-        - { target: action.tag.lobbying.auraCost, operation: multiply, value: 0.90, stackingGroup: cash-discount }
+        - { target: lab.politics.governmentTrustFloor, operation: add, value: 3 }
     paperHooks:
       ids: [paper.constitutional-ai-harmlessness, paper.closed-loop-autonomous-discovery-agents]
     eventReactions:
@@ -492,7 +492,7 @@ researchers:
       - A policymaker understood the interpretability finding on the first explanation, which Been treats as the actual benchmark.
       - The concept vector correlated exactly where it should have, and nowhere it shouldn't, this time.
       - Been declined to publish a finding until it survived translation into a sentence a non-specialist could use.
-      - A conference keynote again made the case that steering and understanding are the same open problem.
+      - Been asked the model how much stripes mattered to its idea of a zebra. Quite a lot, it turns out, and now there is a number.
     portrait:
       assetId: portrait.researcher.been-kimm
       brief: Approachable 8-bit editorial portrait; a researcher in glasses and a light blazer with a warm, clear expression, beside a concept-activation diagram connecting a plain-language label to a neural layer; clarifying and precise, not photoreal.
@@ -512,18 +512,18 @@ researchers:
     role: Robot learning at scale
     rosterCardSummary: The Berkeley professor who gives learned policies robot arms, real-world data and no opportunity to blame the simulator.
     biography: >-
-      Sergey Levine earned bachelor’s, master’s and doctoral degrees in computer science at
+      Sergey Levine earned bachelor's, master's and doctoral degrees in computer science at
       Stanford, then joined UC Berkeley, where he leads research on machine learning for
       decision-making and control. His work includes end-to-end neural policies that connect
       perception directly to action, scalable inverse reinforcement learning and deep
       reinforcement-learning methods for robots. These systems learn grasping, locomotion and other
       skills from demonstrations, trial and error, offline datasets and fleets collecting
-      experience in the physical world. Levine’s laboratory has repeatedly tested whether methods
+      experience in the physical world. Levine's laboratory has repeatedly tested whether methods
       that improve with more data and compute can replace brittle task-specific controllers. He
       later co-founded Physical Intelligence, which builds general-purpose models for robots and
       other physical devices. Embodiment makes every abstraction submit to a practical review:
       gravity attends the demonstration, the object is rarely where the simulator promised, and a
-      failed grasp still becomes useful training data for another attempt. Levine’s research keeps
+      failed grasp still becomes useful training data for another attempt. Levine's research keeps
       the learning algorithm in that room until it can cope with reality.
     availability: { wave: scaling, earliestYear: 2016, poolWeight: 0.75 }
     contract: { band: major, baseSalaryPerCycle: 0.87, baseSigningCash: 8, auraCost: 12, overrideExplanation: Priced on overall measured research strength. }

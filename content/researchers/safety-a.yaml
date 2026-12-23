@@ -16,8 +16,8 @@ researchers:
     biography: >-
       Evan Hubinger helped give AI safety a precise vocabulary for a model that learns to optimise
       something its designers never specified. At the Machine Intelligence Research Institute, he
-      co-authored “Risks from Learned Optimization,” which distinguished the outer objective used
-      for training from the objective pursued by a learned “mesa-optimizer” and mapped the resulting
+      co-authored "Risks from Learned Optimization," which distinguished the outer objective used
+      for training from the objective pursued by a learned "mesa-optimizer" and mapped the resulting
       inner-alignment problem. That distinction made inner alignment a research agenda rather than
       a footnote. His writing on deceptive alignment examined the especially difficult
       case in which a model behaves as intended during training because doing so advances a different
@@ -57,7 +57,7 @@ researchers:
       - A model passed the ordinary training-time check and still failed the adversarial stress test built specifically to catch it.
       - Evan's alignment stress-testing team added one more empirical case study to a theory that had stayed abstract for years.
       - A colleague asked whether the deceptive-alignment risk was still just theoretical. Evan pointed, quietly, at this week's result.
-      - The mesa-optimization framework from years ago is still the first slide in every new alignment researcher's onboarding.
+      - The model behaved beautifully once it noticed it was being tested. Evan has asked how it noticed.
       - Evan flagged a training run's good behaviour as unverified until the stress-testing team had a chance to probe it properly.
     portrait:
       assetId: portrait.researcher.evan-hubbinger
@@ -74,7 +74,7 @@ researchers:
     version: 1
     displayName: Neel Nandy
     inspirationName: Neel Nanda
-    inspirationSummary: Mechanistic-interpretability researcher who created TransformerLens and leads Google DeepMind’s effort to reverse-engineer learned algorithms inside neural networks.
+    inspirationSummary: Mechanistic-interpretability researcher who created TransformerLens and leads Google DeepMind's effort to reverse-engineer learned algorithms inside neural networks.
     epithet: The Circuit Reverse-Engineer
     role: Mechanistic interpretability tooling and reverse engineering
     rosterCardSummary: The TransformerLens creator who wants every mysterious activation promoted into a named, testable algorithm with decent documentation.
@@ -83,7 +83,7 @@ researchers:
       spent a year testing routes into AI safety. That exploration included internships
       at the Future of Humanity Institute, Google DeepMind and the Center for Human-Compatible AI.
       He later joined Anthropic, working on language-model interpretability with Chris Olah, and
-      leads Google DeepMind’s mechanistic-interpretability team. Nanda created TransformerLens, an
+      leads Google DeepMind's mechanistic-interpretability team. Nanda created TransformerLens, an
       open-source library that exposes the internal activations of transformer language models and
       makes controlled interventions easier to run. He has also published
       teaching material, work on progress measures for grokking and research on sparse
@@ -121,7 +121,7 @@ researchers:
       - A grokking progress measure from Neel's research flagged a phase change in training nobody had been watching for.
       - Neel declined to call a finding complete until the underlying algorithm could actually be named and demonstrated.
       - A tutorial notebook from Neel's team got forked by three labs before the paper was even out.
-      - The mechanistic interpretability team's whiteboard filled with named circuits, several with genuinely memorable names.
+      - The small network turned out to be doing its addition with trigonometry. Neel has worked out how. The network has declined to say why.
     portrait:
       assetId: portrait.researcher.neel-nandy
       brief: Bright, methodical 8-bit editorial portrait; a researcher in a plain t-shirt with an inquisitive expression, beside a neural network with one small circuit highlighted and explicitly labelled; precise and open, not photoreal.
@@ -204,14 +204,14 @@ researchers:
     role: Adversarial robustness and AI safety governance
     rosterCardSummary: The Carnegie Mellon department head who brings adversarial robustness from the theorem board into the boardroom.
     biography: >-
-      Zico Kolter is a professor and head of Carnegie Mellon University’s Machine Learning
+      Zico Kolter is a professor and head of Carnegie Mellon University's Machine Learning
       Department, with research spanning robust optimisation, adversarial robustness and the
       security of learned systems. He completed his doctorate at Stanford and a postdoctoral
       fellowship at MIT before joining Carnegie Mellon, where his appointments connect machine
       learning with computer science, robotics and software research. His technical work asks how
       systems behave under perturbation rather than only on the friendly examples used to build
       them, including methods for certifying or improving robustness. In 2024, Kolter joined
-      OpenAI’s board of directors and its Safety and Security Committee, bringing that research
+      OpenAI's board of directors and its Safety and Security Committee, bringing that research
       background into oversight of frontier-model decisions. The two roles fit together:
       robustness is not a label granted by the designer but a claim that should survive an
       adversary. Whether the venue is a classifier, a committee paper or a launch review, the proof
@@ -242,8 +242,8 @@ researchers:
       - { triggerTag: safety-budget-cut, line: "Before this cut goes through, show me the adversarial test that says we no longer need it." }
     feedLines:
       - Zico's robustness review sent a proposed launch back for one more adversarial test before it reached the board.
-      - A department-head's institutional authority quietly resolved a dispute between two teams over a safety review's scope.
-      - Zico's review meant a risky decision got scrutinised by someone with real robustness research behind the scepticism.
+      - Zico asked what happens if the input changes very slightly. The launch review now has a second day.
+      - "A provable robustness bound arrived: small, honest, and worth more than the three adjectives it replaced."
       - A student from Zico's CMU lab caught an adversarial vulnerability the internal security team's own review had missed.
       - The lab's safety committee asked for one more adversarial test, and Zico had already written it.
       - A theoretical robustness argument was returned, again, with a request for the actual adversarial test behind it.
@@ -261,28 +261,28 @@ researchers:
     version: 1
     displayName: Callum Burns
     inspirationName: Collin Burns
-    inspirationSummary: Alignment researcher who developed an unsupervised method for recovering latent knowledge from a language model’s activations and led OpenAI's weak-to-strong generalisation study.
+    inspirationSummary: Alignment researcher who developed an unsupervised method for recovering latent knowledge from a language model's activations and led OpenAI's weak-to-strong generalisation study.
     epithet: The Latent Truth Extractor
     role: Unsupervised honesty and truthfulness research
-    rosterCardSummary: A former Rubik’s Cube world-record holder who now solves the harder puzzle of what a model represents internally but declines to say aloud.
+    rosterCardSummary: A former Rubik's Cube world-record holder who now solves the harder puzzle of what a model represents internally but declines to say aloud.
     biography: >-
       Collin Burns works on language-model honesty and on supervising models stronger than their
       overseers; he began this research as a UC Berkeley PhD student advised by Jacob Steinhardt,
       then joined OpenAI's Superalignment team, where he led the weak-to-strong generalisation
-      paper. His best-known paper asked a wonderfully
-      awkward question: can a model internally represent the correct answer while saying something
-      else? Burns and his co-authors introduced Contrast-Consistent Search, an unsupervised method
-      that uses a model’s activations on pairs of opposite statements to recover latent knowledge
-      without labelled examples. Across several models and datasets, the method could answer
-      yes-or-no questions from internal representations and often outperformed zero-shot prompting.
-      The work matters because imitation and human-feedback training can reward answers that repeat
-      human mistakes, or mistakes evaluators cannot recognise, even when the model has learned
-      information pointing elsewhere. He also studies model honesty and transparency when reliable
-      labelled supervision is scarce. Before alignment research, Burns also held the world record
-      for a single Rubik’s Cube solve, completing one in 5.25 seconds in 2015. Both achievements
-      concern hidden structure, although only one arrives in six colours and can be inspected from
-      every side. His research keeps the model’s public answer and internal evidence as two claims
-      to test separately.
+      paper. His best-known paper asked a wonderfully awkward question: can a model internally
+      represent the correct answer while saying something else? Burns and his co-authors
+      introduced Contrast-Consistent Search, an unsupervised method that uses a model's
+      activations on pairs of opposite statements to recover latent knowledge without labelled
+      examples. Across several models and datasets, the method could answer yes-or-no questions
+      from internal representations and often outperformed zero-shot prompting. The work matters
+      because imitation and human-feedback training can reward answers that repeat human mistakes,
+      or mistakes evaluators cannot recognise, even when the model has learned information
+      pointing elsewhere. He also studies model honesty and transparency when reliable labelled
+      supervision is scarce, keeping the model's public answer and its internal evidence as two
+      claims to test separately. Before alignment research, Burns also held the world record for a
+      single Rubik's Cube solve, completing one in 5.25 seconds in 2015. Both achievements concern
+      hidden structure, although only one arrives in six colours and can be inspected from every
+      side.
     availability: { wave: frontier, earliestYear: 2023, poolWeight: 0.40 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 1, product: 0, management: 1, politics: 0 }
@@ -328,25 +328,25 @@ researchers:
     version: 1
     displayName: Amanda Askill
     inspirationName: Amanda Askell
-    inspirationSummary: Philosopher and Anthropic Character lead who turns questions about honesty, judgment and values into explicit training specifications for Claude.
+    inspirationSummary: Philosopher and Anthropic Character lead who turns questions about honesty, judgement and values into explicit training specifications for Claude.
     epithet: The Character Architect
     role: Model character, values, and fine-tuning philosophy
-    rosterCardSummary: The philosopher who writes model character as a serious engineering specification, because “we hoped it would be wise” is not a training method.
+    rosterCardSummary: The philosopher who writes model character as a serious engineering specification, because "we hoped it would be wise" is not a training method.
     biography: >-
       Amanda Askell moved from academic philosophy into AI alignment just as questions about values,
-      judgment and responsibility ceased being hypothetical and became product requirements. She studied at
-      Dundee and Oxford, then completed a philosophy doctorate at NYU on infinite ethics. After work
-      at OpenAI, she joined Anthropic and now leads its Character work. Askell is the primary author
-      of Claude’s constitution, an account of the values and behaviour Anthropic intends its models
-      to learn, and helped develop the Claude Character project. Her work treats
+      judgement and responsibility ceased being hypothetical and became product requirements. She
+      studied at Dundee and Oxford, then completed a philosophy doctorate at NYU on infinite ethics.
+      After work at OpenAI, she joined Anthropic and now leads its Character work. Askell is the
+      primary author of Claude's constitution, an account of the values and behaviour Anthropic
+      intends its models to learn, and helped develop the Claude Character project. Her work treats
       character as an engineering object without reducing it to a checklist: honesty, uncertainty,
-      appropriate deference, ethical judgment and the ability to help without merely flattering the
+      appropriate deference, ethical judgement and the ability to help without merely flattering the
       user all have to remain coherent across difficult situations. The constitution is written for
       the model as well as its human trainers, making moral philosophy part of the production
-      pipeline rather than a decorative appendix. Askell’s route through infinite ethics is
-      unusually good preparation for a document expected to survive edge cases. A personality this
-      consequential is not left to autocomplete. Her writing explains those choices to users as
-      well as the training team.
+      pipeline rather than a decorative appendix, and her writing explains those choices to users as
+      well as the training team. Askell's route through infinite ethics is unusually good
+      preparation for a document expected to survive edge cases. A personality this consequential is
+      not left to autocomplete.
     availability: { wave: frontier, earliestYear: 2021, poolWeight: 0.55 }
     contract: { band: major, baseSalaryPerCycle: 0.78, baseSigningCash: 7, auraCost: 11, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 0, dataRepresentation: 1, reinforcementAgency: 5, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 3, management: 3, politics: 3 }
@@ -395,22 +395,22 @@ researchers:
     inspirationSummary: Founder and CEO of METR, the independent evaluation organisation that measures what frontier AI agents can actually accomplish before capability claims become surprises.
     epithet: The No-Surprises Auditor
     role: Frontier model evaluations and autonomous-capability testing
-    rosterCardSummary: The METR founder who turns “we do not think it can do that” into an independent test, a task horizon and an answer.
+    rosterCardSummary: The METR founder who turns "we do not think it can do that" into an independent test, a task horizon and an answer.
     biography: >-
       Elizabeth (Beth) Barnes founded and leads METR, an independent organisation that designs and
       runs evaluations of frontier generative-AI systems. Before METR, she worked at DeepMind on
-      forecasting deep-learning progress. At OpenAI, she helped
-      develop safety targets, studied scalable oversight and evaluated code models for misalignment
-      before release. METR’s work measures what increasingly agentic systems can accomplish on
-      realistic, extended tasks, including how the length of tasks they complete changes as models
-      improve. The organisation also conducts pre-release evaluations and external reviews for
-      frontier developers while maintaining independent funding. That combination gives a public
-      capability claim something stronger than either a benchmark screenshot or a laboratory’s own
-      confidence. Barnes has turned the sentence “we would know if it could do that” into a research
-      programme with task definitions, time horizons and recorded results. It is difficult work to
-      make surprises measurable before they become incidents; METR exists to put them on the
-      calendar first. Her team publishes methods and results so outside researchers can examine the
-      measurements and limits.
+      forecasting deep-learning progress. At OpenAI, she helped develop safety targets, studied
+      scalable oversight and evaluated code models for misalignment before release. METR's work
+      measures what increasingly agentic systems can accomplish on realistic, extended tasks,
+      including how the length of tasks they complete changes as models improve. The organisation
+      also conducts pre-release evaluations and external reviews for frontier developers while
+      maintaining independent funding, and publishes its methods and results so that outside
+      researchers can examine the measurements and their limits. That combination gives a public
+      capability claim something stronger than either a benchmark screenshot or a laboratory's own
+      confidence. Barnes has turned the sentence "we would know if it could do that" into a
+      research programme with task definitions, time horizons and recorded results. It is
+      difficult work to make surprises measurable before they become incidents; METR exists to put
+      them on the calendar first.
     availability: { wave: frontier, earliestYear: 2022, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.78, baseSigningCash: 7, auraCost: 11, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 2, dataRepresentation: 1, reinforcementAgency: 2, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 3, training: 2, product: 1, management: 4, politics: 3 }
@@ -457,26 +457,26 @@ researchers:
     version: 1
     displayName: Shauna Kravek
     inspirationName: Shauna Kravec
-    inspirationSummary: Physicist, reinforcement-learning engineer and Hofvarpnir Studios co-founder who built alignment-training infrastructure and expanded independent safety researchers’ access to compute.
+    inspirationSummary: Physicist, reinforcement-learning engineer and Hofvarpnir Studios co-founder who built alignment-training infrastructure and expanded independent safety researchers' access to compute.
     epithet: The Safety Infrastructure Builder
     role: Reinforcement learning infrastructure for aligned model training
-    rosterCardSummary: The physicist who helped build Anthropic’s reinforcement-learning stack, then co-founded a nonprofit to give independent safety work a proper cluster.
+    rosterCardSummary: The physicist who helped build Anthropic's reinforcement-learning stack, then co-founded a nonprofit to give independent safety work a proper cluster.
     biography: >-
-      Shauna Kravec trained as a physicist, completing a doctorate at UC San Diego and postdoctoral
-      work at UC Riverside before moving into reinforcement-learning engineering. At Anthropic, she
-      worked with Nova DasSarma and others on core reinforcement-learning infrastructure used in
-      model training. She contributed to research on helpful and harmless assistants trained with
-      human feedback and to later work probing how safety training behaves under demanding
-      conditions. Her interests span reinforcement learning, large language models and scaling
-      behaviour, joining a physicist’s concern for clean measurements with the engineer’s obligation
-      to make the training loop run twice. Kravec later co-founded Hofvarpnir Studios with DasSarma.
-      The nonprofit builds and operates compute infrastructure for independent AI-safety
-      researchers, giving small teams access to clusters large enough for serious empirical work.
-      It is an unusually concrete contribution to a field that can otherwise accumulate excellent
-      proposals for experiments nobody can afford to run. Her work connects alignment ideas to the
+      Shauna Kravec trained as a physicist, completing a doctorate at UC San Diego and
+      postdoctoral work at UC Riverside before moving into reinforcement-learning engineering. At
+      Anthropic, she worked with Nova DasSarma and others on core reinforcement-learning
+      infrastructure used in model training. She contributed to research on helpful and harmless
+      assistants trained with human feedback and to later work probing how safety training behaves
+      under demanding conditions. Her interests span reinforcement learning, large language models
+      and scaling behaviour, joining a physicist's concern for clean measurements with the
+      engineer's obligation to make the training loop run twice. Kravec later co-founded
+      Hofvarpnir Studios with DasSarma. The nonprofit builds and operates compute infrastructure
+      for independent AI-safety researchers, giving small teams access to clusters large enough
+      for serious empirical work, with logs, checkpoints and repeatable results. It is an
+      unusually concrete contribution to a field that can otherwise accumulate excellent proposals
+      for experiments nobody can afford to run. Her work connects alignment ideas to the
       infrastructure required to test them: the safety team gets GPUs, reproducible pipelines and
-      considerably fewer sympathetic nods in place of either. That support has helped turn
-      independent safety proposals into experiments with logs, checkpoints and repeatable results.
+      considerably fewer sympathetic nods in place of either.
     availability: { wave: frontier, earliestYear: 2022, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.68, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 4, dataRepresentation: 1, reinforcementAgency: 5, multimodality: 0, reasoningTools: 2, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 2, securityContainment: 1, training: 4, product: 0, management: 2, politics: 1 }

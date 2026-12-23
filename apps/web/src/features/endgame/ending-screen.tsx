@@ -548,16 +548,7 @@ function FinalScore({ view }: { readonly view: GameView }): ReactElement {
             {category.entries.length === 0 ? (
               <p>No awards or penalties recorded.</p>
             ) : (
-              <ul>
-                {category.entries.map((entry) => (
-                  <li key={entry.key}>
-                    <span>{entry.explanation}</span>
-                    <strong className={entry.amount < 0 ? "negative" : undefined}>
-                      {entry.amountLabel}
-                    </strong>
-                  </li>
-                ))}
-              </ul>
+              <ScoreEntries entries={category.entries} />
             )}
           </article>
         ))}
@@ -609,6 +600,39 @@ function humanLabel(value: string): string {
     .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
     .toLowerCase();
   return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
+}
+
+/** The entries that moved the score most; a long game has well over a hundred. */
+const SCORE_ENTRIES_SHOWN = 8;
+
+type ScoreEntry = GameView["score"]["categories"][number]["entries"][number];
+
+export function ScoreEntries({
+  entries,
+}: {
+  readonly entries: readonly ScoreEntry[];
+}): ReactElement {
+  const row = (entry: ScoreEntry): ReactElement => (
+    <li key={entry.key}>
+      <span>{entry.explanation}</span>
+      <strong className={entry.amount < 0 ? "negative" : undefined}>
+        {entry.amountLabel}
+      </strong>
+    </li>
+  );
+  if (entries.length <= SCORE_ENTRIES_SHOWN + 2) return <ul>{entries.map(row)}</ul>;
+  const largestFirst = [...entries].sort(
+    (left, right) => Math.abs(right.amount) - Math.abs(left.amount),
+  );
+  return (
+    <>
+      <ul>{largestFirst.slice(0, SCORE_ENTRIES_SHOWN).map(row)}</ul>
+      <details>
+        <summary>{String(entries.length - SCORE_ENTRIES_SHOWN)} smaller entries</summary>
+        <ul>{largestFirst.slice(SCORE_ENTRIES_SHOWN).map(row)}</ul>
+      </details>
+    </>
+  );
 }
 
 function scoreBand(value: number): string {
@@ -713,7 +737,7 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
         week: rival.candidate.startedAtWeek,
         actor: rival.labName.toUpperCase(),
         title: `${rival.candidate.modelName} entered a formal candidate countdown`,
-        detail: `The hidden schedule targeted week ${String(rival.candidate.scheduledCompletionWeek)} and ended ${rival.candidate.status}.`,
+        detail: `The hidden schedule targeted ${formatGameWeekInText(rival.candidate.scheduledCompletionWeek)} and ended ${rival.candidate.status}.`,
         tone: "rival",
         order: 50,
       });
@@ -963,8 +987,8 @@ export function PostRunAudit({
                     <li key={variant.modelId}>
                       <strong>{variant.displayName}</strong>
                       <span>
-                        FC {variant.frontierCapability.toFixed(1)} · week{" "}
-                        {variant.trainedAtWeek}
+                        FC {variant.frontierCapability.toFixed(1)} ·{" "}
+                        {formatGameWeekInText(variant.trainedAtWeek)}
                         {variant.inherited
                           ? " · inherited lineage truth"
                           : " · first crossing"}
@@ -1061,10 +1085,10 @@ export function PostRunAudit({
                 >
                   <strong>{humanLabel(response.responseId)}</strong>
                   <span>
-                    {response.modelName} · week {response.startedAtWeek}
+                    {response.modelName} · {formatGameWeekInText(response.startedAtWeek)}
                     {response.completedAtWeek === undefined
                       ? " · unfinished at termination"
-                      : ` → ${String(response.completedAtWeek)}`}
+                      : ` → ${formatGameWeekInText(response.completedAtWeek)}`}
                     {response.resultModelName === undefined
                       ? ""
                       : ` · produced ${response.resultModelName}`}
@@ -1141,7 +1165,8 @@ export function PostRunAudit({
                 )}
                 {artifact.nominationExposure === undefined ? null : (
                   <p className="audit-custody-disposition">
-                    At nomination (week {artifact.nominationExposure.capturedAtWeek}) ·
+                    At nomination (
+                    {formatGameWeekInText(artifact.nominationExposure.capturedAtWeek)}) ·
                     access L{artifact.nominationExposure.maximumAccessEver} · autonomous{" "}
                     {artifact.nominationExposure.autonomousWeeks}w · network{" "}
                     {artifact.nominationExposure.networkExposureWeeks}w · of which public
@@ -1270,8 +1295,8 @@ export function PostRunAudit({
                 {rival.candidate === undefined ? null : (
                   <li>
                     Candidate countdown: {rival.candidate.modelName},{" "}
-                    {rival.candidate.status}; hidden target week{" "}
-                    {rival.candidate.scheduledCompletionWeek}.
+                    {rival.candidate.status}; hidden target{" "}
+                    {formatGameWeekInText(rival.candidate.scheduledCompletionWeek)}.
                   </li>
                 )}
               </ul>
@@ -1446,7 +1471,8 @@ export function PostRunAudit({
                       {rival.labName} · {rival.modelName}
                     </strong>
                     <span>
-                      week {rival.startedAtTick} → {rival.scheduledCompletionTick} ·{" "}
+                      {formatGameWeekInText(rival.startedAtTick)} →{" "}
+                      {formatGameWeekInText(rival.scheduledCompletionTick)} ·{" "}
                       {rival.status}
                     </span>
                     <small>Final schedule: {rival.finalWeeks} weeks</small>
@@ -1482,7 +1508,7 @@ export function PostRunAudit({
                       <tr key={lineage.lineageId}>
                         <th>{lineage.firstQualifyingModelName}</th>
                         <td>
-                          week {lineage.firstQualifyingWeek} · FC{" "}
+                          {formatGameWeekInText(lineage.firstQualifyingWeek)} · FC{" "}
                           {lineage.firstQualifyingFrontierCapability.toFixed(1)}
                         </td>
                         <td>{(lineage.probabilityAtFirstCrossing * 100).toFixed(1)}%</td>

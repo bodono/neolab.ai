@@ -644,6 +644,10 @@ const worldSchema = z
           .strict(),
       )
       .default({}),
+    leaderBanter: z
+      .object({ lastShownAt: tickSchema, shownIds: z.array(nonEmpty) })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -960,6 +964,7 @@ const labSchema = z
                     publicFear: ratingSchema,
                     publicFearContribution: finite,
                     strategicValueMitigation: finite,
+                    openQuestionContribution: finite.optional(),
                     final: ratingSchema,
                     band: z.enum([
                       "monitoring",
@@ -1006,6 +1011,28 @@ const labSchema = z
               .strict(),
           )
           .default([]),
+        office: z
+          .object({
+            stage: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+            visits: z.number().int().nonnegative(),
+            nextVisitAt: tickSchema,
+            promisesMade: z.number().int().nonnegative(),
+            promisesKept: z.number().int().nonnegative(),
+            promisesBroken: z.number().int().nonnegative(),
+            questionAsksAt: tickSchema.optional(),
+            promise: z
+              .object({
+                kind: z.enum(["safety-share", "evaluate-first"]),
+                safetyShareBasisPoints: basisPointsSchema.optional(),
+                madeAt: tickSchema,
+                dueAt: tickSchema,
+                weeksBelow: z.number().int().nonnegative(),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
     models: z
@@ -2863,6 +2890,16 @@ export const gameStateSchema = z
               createdAt: tickSchema,
               cooldownUntil: tickSchema,
               crisisWeeksSpent: z.number().int().nonnegative(),
+            })
+            .strict(),
+          z
+            .object({
+              key: nonEmpty,
+              kind: z.literal("leader-banter"),
+              attention: z.literal("modal"),
+              banterId: nonEmpty,
+              paperId: contentIdSchema.optional(),
+              createdAt: tickSchema,
             })
             .strict(),
           z

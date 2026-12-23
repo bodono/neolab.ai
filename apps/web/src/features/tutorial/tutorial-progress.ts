@@ -50,7 +50,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       instruction: waiting
         ? "Run the clock until the first cluster is installed."
         : "Open GPUs & compute, enter the procurement window, and order one block of 1,000 GPUs.",
-      why: "The garage starts with no compute. Training only becomes possible once hardware is online.",
+      why: "The garage has an extension lead and no GPUs. You need hardware online before you can train anything.",
       destination: "compute",
       targetIds: waiting
         ? ["clock-2x"]
@@ -68,7 +68,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       instruction: waiting
         ? "Time is paused. Run the clock at 2× until training completes."
         : "Open Models & deployment, configure a training run, and authorise it.",
-      why: "Training turns research and compute into a model you can evaluate and sell.",
+      why: "Training turns research and compute into a model you can test and sell. It also keeps the garage warm.",
       destination: "models",
       targetIds: waiting
         ? ["clock-2x"]
@@ -89,7 +89,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       instruction: waiting
         ? "Run the clock until the evaluation report is ready."
         : "Open Safety & evaluations, run the first evaluation, and choose a feasible pace.",
-      why: "Evaluations reveal evidence about model safety; clean results are useful, but never proof.",
+      why: "Evaluations give you evidence about how safe a model is. A clean result is good news, never proof.",
       destination: "evaluations",
       targetIds: waiting
         ? ["clock-2x"]
@@ -115,7 +115,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       instruction: waiting
         ? "Run the clock until the release is operational."
         : "Open Models & deployment, choose Configure launch, select Guarded API and Normal mode, then authorise it.",
-      why: "A trained model earns no product revenue until you turn it into a reliable service.",
+      why: "Until customers can use it, a trained model earns nothing. It is a very expensive screensaver.",
       destination: "models",
       targetIds: waiting
         ? ["clock-2x"]
@@ -140,7 +140,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       title: "Allocate GPUs to serving",
       instruction:
         "Open GPUs & compute, allocate some GPUs to Serving, and cover the model's customer demand.",
-      why: "Serving converts product demand into recurring revenue and can earn Aura.",
+      why: "GPUs that serve customers earn money instead of doing research. Serving at least half the demand also earns Aura.",
       destination: "compute",
       targetIds: ["serve-full-demand", "nav-compute"],
       waiting: false,
@@ -154,7 +154,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       title: "Let the first revenue settle",
       instruction:
         "Run the clock until customers use the service and product revenue is recorded.",
-      why: "Real commercial traction—not a launch button—opens the investor market.",
+      why: "Investors like to see paying customers. A launch button, however handsome, does not count.",
       destination: "compute",
       targetIds: ["clock-2x"],
       waiting: true,
@@ -182,7 +182,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
         : waiting
           ? "Run the clock until investors return with offers."
           : "Open Fundraise from the cash card and launch an available campaign.",
-      why: "External capital unlocks permanent facilities, but spends Aura and can attach obligations.",
+      why: "Investors pay for what customers cannot yet. Asking them costs Aura, and some offers come with conditions.",
       targetIds: waiting ? ["clock-2x"] : ["open-fundraising"],
       waiting,
     };
@@ -200,7 +200,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       instruction: waiting
         ? "Run the clock until Server Rack construction is complete."
         : "Open Facilities & campus and commission the Server Rack.",
-      why: "The Server Rack houses 4,000 more GPUs alongside the garage's 1,000.",
+      why: "The Server Rack houses 4,000 more GPUs alongside the garage's 1,000. Your parents are very much in favour.",
       destination: "facilities",
       targetIds: waiting ? ["clock-2x"] : ["build-server-rack", "nav-facilities"],
       waiting,
@@ -216,8 +216,8 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       ordinal: 8,
       title: "Recruit a star researcher",
       instruction:
-        "Open People & appointments, review a candidate dossier, and recruit one person at their listed terms.",
-      why: "Researchers strengthen specific programmes, but consume cash, Aura, roster capacity, and management attention.",
+        "Open People, review a candidate dossier, and recruit one person at their listed terms.",
+      why: "Researchers speed up the programmes they lead. They cost cash, Aura and a desk. In the full game they also knock on your door with ideas.",
       destination: "people",
       targetIds: [
         "confirm-recruit-researcher",
@@ -235,7 +235,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       title: "Appoint a workstream lead",
       instruction:
         "Open the new researcher's dossier, choose a capability or safety programme, and confirm the assignment.",
-      why: "A researcher's leadership bonus and many signature abilities only activate in the right appointment.",
+      why: "A researcher's leadership bonus and many signature abilities only work in the right job. Until then you have hired a very good listener.",
       destination: "people",
       targetIds: [
         "confirm-workstream-assignment",
@@ -253,7 +253,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
     title: "Tutorial complete",
     instruction:
       "You built the lab from an empty garage: compute, model, evidence, product, funding, facility, and research leadership.",
-    why: "The full game asks you to combine these systems while managing research, money, rivals, politics, and safety.",
+    why: "The full game asks you to do all this at once, with four rivals gaining on you and a civil servant asking what a GPU is.",
     targetIds: [],
     waiting: false,
   };

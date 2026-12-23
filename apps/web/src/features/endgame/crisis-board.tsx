@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
 
 import {
+  formatGameWeekInText,
   formatValuation,
   type CapabilityChallengeId,
   type CapabilityVerifierId,
@@ -356,7 +357,7 @@ function ActivationBoard({
                 UNRESOLVED SIGNAL · {humanLabel(option.unresolvedSignal)}
               </p>
             )}
-            <small>Training record · week {String(option.trainedAtTick)}</small>
+            <small>Trained {formatGameWeekInText(option.trainedAtTick)}</small>
             <button type="button" onClick={() => onNominate(option.modelId)}>
               Nominate this exact artifact
             </button>
@@ -412,8 +413,8 @@ function ProofHistory({
           <small>
             {attempt.currentArtifact ? "CURRENT WEIGHTS" : "PRIOR WEIGHTS"} ·{" "}
             {attempt.modelDisplayName} · {attempt.integrityLabel} · evidence{" "}
-            {Math.round(attempt.evidenceStrength)}/100 · resolved week{" "}
-            {attempt.resolvedAtTick}
+            {Math.round(attempt.evidenceStrength)}/100 · resolved{" "}
+            {formatGameWeekInText(attempt.resolvedAtTick)}
           </small>
           {attempt.consequence === undefined ? null : <em>{attempt.consequence}</em>}
         </article>

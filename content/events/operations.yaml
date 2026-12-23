@@ -5,7 +5,7 @@ pack: operations-a
 # Mandatory operational decisions: the runway crisis and resignation ultimatums.
 events:
   - id: event.finance.critical-runway
-    version: 1
+    version: 2
     category: finance
     severity: urgent
     phase: any
@@ -92,6 +92,22 @@ events:
             tags: [asset-sale]
             expiresInWeeks: 52
         confirmationRequired: true
+      - id: call-in-favour
+        labelKey: event.finance.runway.favour.label
+        requirements: { type: has-flag, flag: "office:favour" }
+        disabledReasonKey: event.office.disabled.nofavour
+        knownCosts: []
+        previewKey: event.finance.runway.favour.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 15 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
+        checks: []
+        memories:
+          - key: finance.runway.favour
+            subjects: [{ type: player-lab }]
+            tags: [government-favour]
+        confirmationRequired: false
     followUps: []
     telemetryTags: [finance, runway, crisis]
 
@@ -143,7 +159,8 @@ events:
       - id: compromise
         labelKey: event.people.ultimatum.compromise.label
         requirements: { type: always }
-        knownCosts: []
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
         previewKey: event.people.ultimatum.compromise.preview
         immediateEffects: []
         checks:

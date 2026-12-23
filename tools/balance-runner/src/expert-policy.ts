@@ -73,6 +73,16 @@ export interface ExpertOptions {
    * that is 35% of all research compute, enough to make it a paper focus.
    */
   readonly researchFocus?: string;
+  /**
+   * Dodge every government question, contest every letter and sign nothing, to
+   * measure how much keeping the government sweet is worth.
+   */
+  readonly stonewall?: boolean;
+}
+
+/** The share the lab has promised the government to spend on safety. */
+function promisedSafetyBasisPoints(view: PolicyView["game"]): number {
+  return (view.politics.office.promise?.share?.promisedPercent ?? 0) * 100;
 }
 
 /**
@@ -158,9 +168,12 @@ const FACILITY_PRIORITY = [
   "base:facility.headquarters-2",
   "base:facility.scientific-laboratory-1",
   "base:facility.robotics-lab-1",
+  "base:facility.data-foundry-1",
+  "base:facility.simulation-arena-1",
   "base:facility.interpretability-lab-1",
   "base:facility.eval-range-1",
   "base:facility.security-operations-1",
+  "base:facility.policy-office",
   "base:facility.secure-bunker-1",
   "base:facility.power-and-cooling-3",
   "base:facility.data-centre-3",
@@ -201,6 +214,8 @@ class Planner {
   readonly commands: GameCommand[] = [];
   cash: number;
   slots: number;
+  /** Aura left after the people hired this week. */
+  aura: number;
   /** Cash the work chains will need next; compute purchases leave it alone. */
   capitalReserve = 0;
   private sequence = 0;
@@ -213,6 +228,7 @@ class Planner {
     this.preview = preview;
     this.cash = view.finance.balanceMillions;
     this.slots = view.facilities.capacity.availableMajorProjectSlots;
+    this.aura = view.topBar.aura.spendable;
   }
 
   /** A player command of `kind` for this lab, with fresh metadata. */
@@ -244,7 +260,7 @@ class Planner {
     if (!validation.ok) return false;
     const cost = Math.max(0, costOf(validation));
     if (cost > 0 && this.cash - cost < floor) return false;
-    this.commands.push(command);
+    this.keep(command);
     this.cash -= cost;
     this.slots -= slotCost;
     return true;
@@ -252,8 +268,15 @@ class Planner {
 
   take(candidate: AvailableCommandView | undefined): void {
     if (candidate === undefined) return;
-    this.commands.push(candidate.command);
+    this.keep(candidate.command);
     this.cash -= Math.max(0, candidate.cashCostMillions);
+  }
+
+  private keep(command: GameCommand): void {
+    this.commands.push(command);
+    if (command.kind !== "recruit-researcher") return;
+    const validation = this.preview(command);
+    if (validation.ok) this.aura -= validation.preview.recruitment?.auraCost ?? 0;
   }
 }
 
@@ -290,6 +313,7 @@ function activeProjects(view: View, kind: string): number {
 function respondToMandatory(
   planner: Planner,
   available: readonly AvailableCommandView[],
+  options: ExpertOptions,
 ): void {
   const groups = new Map<string, AvailableCommandView[]>();
   for (const candidate of available) {
@@ -347,7 +371,7 @@ function respondToMandatory(
       continue;
     }
     if (subject.startsWith("event:")) {
-      planner.take(chooseEventOption(planner, candidates));
+      planner.take(chooseEventOption(planner, candidates, options));
       continue;
     }
     planner.take(candidates[0]);
@@ -361,15 +385,62 @@ function respondToMandatory(
   }
 }
 
+/** What a stonewalling lab says when it has no question left to dodge. */
+const UNCOOPERATIVE_OPTIONS: ReadonlySet<string> = new Set([
+  "somebody-else",
+  "nothing-in-writing",
+  "circumstances",
+  "extension",
+  "sympathy",
+  "just-misses-us",
+  "decline",
+  "none-of-ours",
+  "brass-one",
+  "hopeful",
+  "rent",
+  "keep-it",
+  "stall",
+  "contest-file",
+  "trade-secret",
+  "appeal",
+  "carve-out",
+]);
+
 /** Take the first option the lab can pay for; events are not where runs are won. */
 function chooseEventOption(
   planner: Planner,
   candidates: readonly AvailableCommandView[],
+  options: ExpertOptions,
 ): AvailableCommandView | undefined {
+  // Lower is preferred. A stonewalling lab dodges first and promises last.
+  const stonewalling = (candidate: AvailableCommandView): number => {
+    const { command } = candidate;
+    if (options.stonewall !== true || command.kind !== "respond-to-decision-event") {
+      return 0;
+    }
+    const event = planner.view.eventQueue.items.find(
+      (item) => item.instanceId === command.instanceId,
+    );
+    const notes =
+      event?.options.find((option) => option.optionId === command.optionId)
+        ?.officeNotes ?? [];
+    if (notes.some((note) => note.startsWith("Leaves a question open"))) return -2;
+    if (
+      /\bevent\.(?:office|government)\./.test(event?.definitionId ?? "") &&
+      UNCOOPERATIVE_OPTIONS.has(command.optionId)
+    ) {
+      return -1;
+    }
+    return notes.length > 0 ? 1 : 0;
+  };
   return [...candidates].sort((left, right) => {
     const affordableLeft = planner.cash - left.cashCostMillions >= 0 ? 0 : 1;
     const affordableRight = planner.cash - right.cashCostMillions >= 0 ? 0 : 1;
-    return affordableLeft - affordableRight || left.id.localeCompare(right.id);
+    return (
+      affordableLeft - affordableRight ||
+      stonewalling(left) - stonewalling(right) ||
+      left.id.localeCompare(right.id)
+    );
   })[0];
 }
 
@@ -390,6 +461,8 @@ function fundraise(planner: Planner, wantMillions: number): void {
       (candidate) => candidate.campaign === campaign,
     );
     if (quote === undefined || !quote.available || quote.blockers.length > 0) continue;
+    // This week's hires came first. Start the round once the Aura is back.
+    if (quote.auraCost > planner.aura) return;
     if (
       planner.attempt(
         planner.build("start-fundraising-campaign", { campaign }),
@@ -403,14 +476,24 @@ function fundraise(planner: Planner, wantMillions: number): void {
 
 function allocate(planner: Planner, options: ExpertOptions): void {
   const view = planner.view;
-  if (view.meta.tick % 13 !== 0) return;
+  const largestCapabilityShare = 10_000 - promisedSafetyBasisPoints(view);
+  const plannedCapabilityShare =
+    view.compute.queuedAllocation?.capabilityBasisPoints ??
+    view.compute.allocation.capabilities.basisPoints;
+  // A new promise to the government cannot wait for the quarterly review.
+  if (view.meta.tick % 13 !== 0 && plannedCapabilityShare <= largestCapabilityShare) {
+    return;
+  }
   const levels = new Map(
     view.research.capabilityDomains.map((domain) => [domain.programId, domain.level]),
   );
   const lowestLevel = Math.min(
     ...CAPABILITY_DOMAINS.map((domainId) => levels.get(domainId) ?? 0),
   );
-  const capabilityShare = lowestLevel >= 95 ? 3_000 : lowestLevel >= 85 ? 5_000 : 7_000;
+  const capabilityShare = Math.min(
+    largestCapabilityShare,
+    lowestLevel >= 95 ? 3_000 : lowestLevel >= 85 ? 5_000 : 7_000,
+  );
   // Fund every programme, most where the lab is furthest from the gate.
   const weights = expertCapabilityWeights(levels, options.researchFocus, capabilityShare);
   // Serve enough of the fleet to meet most demand: revenue funds everything.
@@ -1190,9 +1273,12 @@ function openingAllocate(
   };
   // Chapter 5 asks for at least 80% capability; a player following the
   // checklist gives it that, and keeps the rest on safety.
-  const capabilityShare = stageAtLeast(stage, "safety")
-    ? OPENING_SAFETY_CAPABILITY_BASIS_POINTS
-    : FOUNDATION_MINIMUM_CAPABILITY_BASIS_POINTS;
+  const capabilityShare = Math.min(
+    10_000 - promisedSafetyBasisPoints(view),
+    stageAtLeast(stage, "safety")
+      ? OPENING_SAFETY_CAPABILITY_BASIS_POINTS
+      : FOUNDATION_MINIMUM_CAPABILITY_BASIS_POINTS,
+  );
   const serves = stageAtLeast(stage, "product");
   // A launch decided this week counts: serve it from the week it goes on sale.
   const launched =
@@ -1486,7 +1572,7 @@ export function expertDecisions(
   options: ExpertOptions = {},
 ): readonly GameCommand[] {
   const planner = new Planner(policyView.game, preview);
-  respondToMandatory(planner, available);
+  respondToMandatory(planner, available, options);
   // A guided game plays its chapters first; from the frontier chapter on (and
   // in every classic game, which has no chapters) the expert plays as below.
   const chapter = policyView.game.meta.labMaturity;

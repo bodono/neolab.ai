@@ -96,6 +96,21 @@ function unlockInert(element: HTMLElement): void {
   inertLocks.delete(element);
 }
 
+// Every open boundary listens on the document, so without an owner each key
+// press would reach all of them: one Escape would close a confirmation and the
+// dialog behind it, and Tab would be fought over. Only the top one answers.
+const openBoundaries: HTMLElement[] = [];
+
+function isTopBoundary(boundary: HTMLElement): boolean {
+  // Opened last is on top, except that a dialog rendered inside another is
+  // above it even when both opened together (React mounts the inner one first).
+  const top = openBoundaries.findLast(
+    (candidate) =>
+      !openBoundaries.some((other) => other !== candidate && candidate.contains(other)),
+  );
+  return top === boundary;
+}
+
 function focusableElements(dialog: HTMLElement): HTMLElement[] {
   return [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
     (element) => !element.hidden && element.getAttribute("aria-hidden") !== "true",
@@ -178,6 +193,7 @@ export function ModalFocusBoundary({
     window.visualViewport?.addEventListener("resize", syncVisualViewport);
     window.visualViewport?.addEventListener("scroll", syncVisualViewport);
     lockDocumentScroll();
+    openBoundaries.push(boundary);
 
     const siblings: HTMLElement[] = [];
     let branch: HTMLElement = boundary;
@@ -208,6 +224,7 @@ export function ModalFocusBoundary({
     }
 
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (!isTopBoundary(boundary)) return;
       if (event.key === "Escape" && onEscapeRef.current !== undefined) {
         event.preventDefault();
         event.stopPropagation();
@@ -243,6 +260,7 @@ export function ModalFocusBoundary({
     document.addEventListener("keydown", handleKeyDown, true);
     return () => {
       document.removeEventListener("keydown", handleKeyDown, true);
+      openBoundaries.splice(openBoundaries.indexOf(boundary), 1);
       window.removeEventListener("resize", syncVisualViewport);
       window.visualViewport?.removeEventListener("resize", syncVisualViewport);
       window.visualViewport?.removeEventListener("scroll", syncVisualViewport);

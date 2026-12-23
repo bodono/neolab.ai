@@ -3,13 +3,14 @@ import type { ReactElement } from "react";
 import type { MoratoriumForecastView } from "@neolab/sim/public";
 
 function signed(value: number): string {
-  return `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)}`;
+  if (Math.abs(value) < 0.05) return "0";
+  return `${value > 0 ? "+" : "−"}${Math.abs(value).toFixed(1)}`;
 }
 
 function sourceLabel(id: string, value: number): string {
   if (id === "government-programmes") return `${String(value)} active`;
   if (id === "shared-standards-groundwork") {
-    return `${String(value)} public ${value === 1 ? "appeal" : "appeals"}`;
+    return `${String(value)} ${value === 1 ? "step" : "steps"} taken`;
   }
   if (id === "base-difficulty") return "structural";
   if (id === "rival-pressure") return `${String(value)} active programmes`;
@@ -45,7 +46,10 @@ export function MoratoriumForecast({
               <div key={factor.id}>
                 <dt>
                   {factor.label}
-                  <small>{sourceLabel(factor.id, factor.sourceValue)}</small>
+                  <small>
+                    {sourceLabel(factor.id, factor.sourceValue)}
+                    {factor.note === undefined ? "" : ` · ${factor.note}`}
+                  </small>
                 </dt>
                 <dd>{signed(factor.contribution)}</dd>
               </div>
@@ -62,7 +66,7 @@ export function MoratoriumForecast({
                   {factor.label}
                   <small>{sourceLabel(factor.id, factor.sourceValue)}</small>
                 </dt>
-                <dd>−{factor.contribution.toFixed(1)}</dd>
+                <dd>{signed(-factor.contribution)}</dd>
               </div>
             ))}
           </dl>

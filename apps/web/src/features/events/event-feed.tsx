@@ -25,6 +25,7 @@ function activityCategoryLabel(entry: GameView["decisionLog"][number]): string {
   if (entry.category === "ambient") {
     if (entry.source?.id === "ambient:ai") return "AI NOTE";
     if (entry.source?.id === "ambient:campus") return "CAMPUS";
+    if (entry.source?.id === "ambient:office") return "GOVERNMENT";
     if (entry.source?.id === "ambient:nerves") return "OVERHEARD";
     if (entry.source?.id === "ambient:money") return "FINANCE WIRE";
     if (entry.source?.id?.startsWith("ambient:rival:") === true) {

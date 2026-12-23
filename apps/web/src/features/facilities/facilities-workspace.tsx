@@ -63,6 +63,7 @@ export function FacilitiesWorkspace({
           {...(selectedCompleted === undefined
             ? {}
             : { completedAtTick: selectedCompleted.completedAtTick })}
+          onOpen={() => runtime.pause()}
           onClose={() => setSelectedFacilityKey(undefined)}
         />
       )}

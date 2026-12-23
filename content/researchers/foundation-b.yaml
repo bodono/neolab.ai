@@ -12,7 +12,7 @@ researchers:
     inspirationSummary: AlexNet lead author and CIFAR-10/100 co-creator whose two-GPU 2012 ImageNet result helped reset modern computer vision.
     epithet: Two GPUs and a Benchmark
     role: Deep convolutional networks and GPU-scale training
-    rosterCardSummary: The AlexNet lead author and CIFAR-10/100 co-creator who used a two-GPU convolutional network to reset ImageNet—and the field's idea of a normal training budget.
+    rosterCardSummary: The AlexNet lead author and CIFAR-10/100 co-creator who used a two-GPU convolutional network to reset ImageNet, along with the field's idea of a normal training budget.
     biography: >-
       Alex Krizhevsky made hardware part of the argument. At the University of Toronto, he led the
       collection of CIFAR-10 and CIFAR-100 from the 80 Million Tiny Images collection, then joined
@@ -20,7 +20,7 @@ researchers:
       convolutional network across two GPUs and cut top-five test error to 15.3%, far ahead of the
       26.2% runner-up. The result did not merely win ILSVRC; it made GPU-trained deep vision the
       baseline everyone else had to answer. Its five convolutional and three fully connected layers
-      used ReLUs, dropout, data augmentation, and roughly sixty million parameters—a hardware
+      used ReLUs, dropout, data augmentation, and roughly sixty million parameters: a hardware
       manifesto. Alex also released CUDA implementations behind his experiments, giving other
       researchers something more useful than a slogan: runnable code. Two graphics cards, one
       benchmark, and a decade of computer vision suddenly needed a new plan.
@@ -195,7 +195,7 @@ researchers:
     inspirationSummary: A Berkeley computer-vision pioneer behind anisotropic diffusion, normalized cuts and the Berkeley Segmentation Dataset, and a co-author of R-CNN.
     epithet: The Grammar of Seeing
     role: Computer vision foundations and perceptual grouping
-    rosterCardSummary: A Berkeley computer-vision pioneer behind anisotropic diffusion, normalized cuts and the Berkeley Segmentation Dataset, and a co-author of R-CNN.
+    rosterCardSummary: A Berkeley vision pioneer who wants to know whether the model saw the object or merely guessed its name, and whose former students now ask everyone else.
     biography: >-
       Jitendra Malik joined UC Berkeley in 1985 after a Stanford PhD and has spent the decades since
       teaching computers where one thing ends and another begins. With Pietro Perona he introduced

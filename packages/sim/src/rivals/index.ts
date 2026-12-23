@@ -67,6 +67,12 @@ export {
 } from "./candidate-countdown.ts";
 
 export {
+  advanceLeaderBanter,
+  LEADER_BANTER_QUIET_WEEKS,
+  type LeaderBanterPresentationQueueItemView,
+} from "./leader-banter.ts";
+export type { LeaderBanterVenue } from "./leader-banter-lines.ts";
+export {
   RIVAL_CONCURRENT_COMPONENT_BUILDS,
   advanceRivalCandidateProgramme,
   agiComponentBuildingFlag,

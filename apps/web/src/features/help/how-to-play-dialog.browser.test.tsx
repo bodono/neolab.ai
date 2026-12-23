@@ -57,7 +57,7 @@ describe("HowToPlayDialog", () => {
     expect(dialog.textContent).toContain("4 / 4");
     expect(dialog.textContent).toContain("There is no separate raw-FLOP requirement");
     expect(dialog.textContent).toContain(
-      "Train a new model, launch it for revenue, and evaluate its capability and safety.",
+      "Train a new model, evaluate its capability and safety, and launch it for revenue.",
     );
   });
 

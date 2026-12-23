@@ -148,7 +148,8 @@ events:
         knownCosts: []
         previewKey: event.safety.disclosure.minimal.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 1 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [thin-notice] }
         checks: []
         memories:
           - key: safety.disclosure.minimal

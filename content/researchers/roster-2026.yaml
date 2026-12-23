@@ -15,7 +15,7 @@ researchers:
     rosterCardSummary: A transformer architect who helped prove that attention could carry the sequence alone, thereby condemning the rest of computing to explain what a head is.
     biography: >-
       Łukasz Kaiser helped create the architecture that reorganised modern AI. At Google Brain he
-      co-authored “Attention Is All You Need,” introducing the Transformer as a sequence model built
+      co-authored "Attention Is All You Need," introducing the Transformer as a sequence model built
       around attention rather than recurrence or convolution. He also co-created Tensor2Tensor,
       which made strong sequence-model recipes easier to reproduce across translation, language,
       image, and speech tasks. Later work at OpenAI included code models and frontier multimodal
@@ -120,7 +120,7 @@ researchers:
       - Aaron replaced a continuous bottleneck with a learned codebook and the representation became more useful by becoming discrete.
       - The audio model learned when to breathe; the team is trying not to interpret this as a request for office space.
       - A PixelCNN experiment produced a beautiful image one inconvenient prediction at a time.
-      - The multimodal team listened to the samples and discovered what the aggregate score had politely omitted.
+      - The multimodal team listened to the samples and discovered what the aggregate metric had politely omitted.
       - Contrastive prediction found useful structure without asking anyone to label every frame.
       - Aaron compressed a difficult signal into a representation the next model could finally afford to understand.
     portrait:
@@ -152,8 +152,8 @@ researchers:
       establish causal diagrams, interventions, and counterfactual reasoning as a distinct
       scientific toolkit. The Association for Computing Machinery awarded him the 2011 Turing
       Award for fundamental contributions to artificial intelligence through probabilistic and
-      causal reasoning. His books range from the technical “Probabilistic Reasoning in Intelligent
-      Systems” and “Causality” to “The Book of Why,” written with Dana Mackenzie. Pearl's hierarchy
+      causal reasoning. His books range from the technical "Probabilistic Reasoning in Intelligent
+      Systems" and "Causality" to "The Book of Why," written with Dana Mackenzie. Pearl's hierarchy
       of association, intervention, and counterfactuals is a standing reminder that predicting an
       outcome is not the same as understanding how to change it. The framework now shapes work in
       epidemiology, economics, social science, and machine learning wherever interventions matter
@@ -414,7 +414,7 @@ researchers:
       large-scale optimisation, and representation learning. His work helped revive deep generative
       modelling through deep belief networks and later advanced topic models, collaborative
       filtering, multimodal learning, and neural architectures for structured data. He has led
-      research in both academia and industry, including serving as Apple’s director of AI research
+      research in both academia and industry, including serving as Apple's director of AI research
       and later as a vice president of research at Meta, while continuing to develop methods that
       discover useful latent structure in very large datasets. The common thread is disciplined
       combination: neural networks where flexible function approximation helps, probabilistic
@@ -476,20 +476,20 @@ researchers:
     role: Probabilistic machine learning, AI for science, and research leadership
     rosterCardSummary: A physicist and machine-learning textbook author who wants every uncertainty quantified, every equation typeset, and preferably a fusion reactor at the end of the chapter.
     biography: >-
-      Christopher Bishop is a Microsoft Technical Fellow and the founder of Microsoft Research's
-      AI for Science organisation. Trained as a physicist, he worked in quantum field theory and
+      Christopher Bishop is a Microsoft Technical Fellow and the founder of Microsoft Research's AI
+      for Science organisation. Trained as a physicist, he worked in quantum field theory and
       controlled fusion before turning to machine learning, neural networks, and probabilistic
-      inference. His books “Neural Networks for Pattern Recognition” and “Pattern Recognition and
-      Machine Learning” became standard references for generations of researchers; “Deep Learning:
-      Foundations and Concepts,” written with Hugh Bishop, carries that explanatory tradition into
+      inference. His books "Neural Networks for Pattern Recognition" and "Pattern Recognition and
+      Machine Learning" became standard references for generations of researchers; "Deep Learning:
+      Foundations and Concepts," written with Hugh Bishop, carries that explanatory tradition into
       modern systems. He has led major Microsoft research organisations and helped make scientific
-      discovery—from molecular modelling to materials and weather—a central application of AI.
-      He is a Fellow of the Royal Society and the Royal Academy of Engineering, recognition spanning
+      discovery, from molecular modelling to materials and weather, a central application of AI. He
+      is a Fellow of the Royal Society and the Royal Academy of Engineering, recognition spanning
       both the theory and practice of machine learning. His long research career has paired lucid
       exposition with institution building: the equations are expected to teach, and the research
       organisation is expected to make those equations useful in the physical world. Christopher's
-      preferred research stack contains a physical principle, a calibrated
-      probability, and a derivation legible enough that nobody can hide a miracle in line seven.
+      preferred research stack contains a physical principle, a calibrated probability, and a
+      derivation legible enough that nobody can hide a miracle in line seven.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.30 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1, baseSigningCash: 9, auraCost: 14, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 3, dataRepresentation: 5, reinforcementAgency: 0, multimodality: 1, reasoningTools: 4, roboticsEmbodiment: 0, scientificAi: 5, alignmentControl: 2, interpretabilityEvals: 5, securityContainment: 0, training: 2, product: 2, management: 5, politics: 4 }

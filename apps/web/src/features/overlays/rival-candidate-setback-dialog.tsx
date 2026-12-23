@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { formatGameWeek } from "@neolab/sim/public";
 import type { RivalCandidateSetbackPresentationQueueItemView } from "@neolab/sim/public";
 
 interface SetbackCopy {
@@ -84,8 +85,8 @@ export function RivalCandidateSetbackDialog({
       >
         <header className="rival-setback-header">
           <p className="eyebrow">
-            GLOBAL INTELLIGENCE FLASH // RIVAL CANDIDACY FAILURE // WEEK{" "}
-            {item.createdAtTick}
+            GLOBAL INTELLIGENCE FLASH // RIVAL CANDIDACY FAILURE //{" "}
+            {formatGameWeek(item.createdAtTick)}
           </p>
           <span className="rival-setback-status">{copy.status}</span>
         </header>

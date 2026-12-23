@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { useGamePauseShortcut } from "./use-game-pause-shortcut.ts";
 
@@ -87,5 +88,49 @@ describe("useGamePauseShortcut in Chromium", () => {
 
     expect(onPause).not.toHaveBeenCalled();
     expect(onResume).not.toHaveBeenCalled();
+  });
+
+  it("presses a button reached with the keyboard but still pauses after a click", async () => {
+    const onPause = vi.fn();
+    const onResume = vi.fn();
+    act(() => root.render(<ShortcutHarness paused={false} {...{ onPause, onResume }} />));
+
+    const onPress = vi.fn();
+    const button = document.createElement("button");
+    button.textContent = "Open facilities";
+    button.addEventListener("click", onPress);
+    document.body.append(button);
+
+    await userEvent.tab();
+    expect(document.activeElement).toBe(button);
+    await userEvent.keyboard(" ");
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(onPause).not.toHaveBeenCalled();
+
+    button.blur();
+    await userEvent.click(button);
+    expect(document.activeElement).toBe(button);
+    expect(onPress).toHaveBeenCalledTimes(2);
+    await userEvent.keyboard(" ");
+    expect(onPause).toHaveBeenCalledOnce();
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
+  it("still resumes from the pause button that names Space as its shortcut", async () => {
+    const onPause = vi.fn();
+    const onResume = vi.fn();
+    act(() => root.render(<ShortcutHarness paused={true} {...{ onPause, onResume }} />));
+
+    const onPress = vi.fn();
+    const button = document.createElement("button");
+    button.setAttribute("aria-keyshortcuts", "Space");
+    button.addEventListener("click", onPress);
+    document.body.append(button);
+
+    await userEvent.tab();
+    expect(document.activeElement).toBe(button);
+    await userEvent.keyboard(" ");
+    expect(onResume).toHaveBeenCalledOnce();
+    expect(onPress).not.toHaveBeenCalled();
   });
 });

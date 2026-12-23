@@ -1,0 +1,336 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Copy for Hester Tarn's visits. She is dry, kind and precise, and never the
+# butt of the joke. No real official, party or government is named. Each event's
+# checked real-world grounding sits in its .education line.
+messages:
+  event.office.disabled.waiting: She is still waiting for your last answer.
+  event.office.disabled.nofavour: Nobody in government owes you a favour yet.
+  event.office.disabled.alreadyowed: She already owes you one. Spend it first.
+  event.office.disabled.nothonest: You did not write the version that included you.
+  event.office.disabled.notconvenient: You did not draw the line just above yourself.
+
+  # --- first-letter ---
+  event.office.first-letter.title: A letter from a desk
+  event.office.first-letter.body: >-
+    A civil servant called Hester Tarn has been asked to keep an eye on AI. She has a desk,
+    a borrowed chair and no budget. She asks what {LAB} does, in words she can repeat
+    upstairs.
+  event.office.first-letter.education: >-
+    In 2023 the UK set up a Frontier AI Taskforce. Within the year it had become the AI
+    Safety Institute, a government body that tests advanced models.
+  event.office.first-letter.invite.label: Invite her to see the lab
+  event.office.first-letter.invite.preview: >-
+    She stays four hours and asks about the fans. It costs a little money and puts you on
+    her list. She remembers who opened the door.
+  event.office.first-letter.brochure.label: Send the brochure with the sunrise
+  event.office.first-letter.brochure.preview: >-
+    Glossy, cheap and free of information. She thanks you and files it under 'sunrise'. Your
+    own staff read it and go quiet.
+  event.office.first-letter.small-company.label: Say you are a small software company
+  event.office.first-letter.small-company.preview: >-
+    True this month. Nobody has to tidy up, so research moves a little faster. She writes
+    down the date and leaves the question open.
+
+  # --- paragraph ---
+  event.office.paragraph.title: She needs a paragraph by Friday
+  event.office.paragraph.body: >-
+    Hester Tarn must define a 'large' model by Friday, for a document nobody wants to write.
+    She wonders whether {LAB} would draft the paragraph, since {LAB} is likely to be in it.
+  event.office.paragraph.education: >-
+    Definitions decide who a rule covers. The EU's AI Act went through more than one
+    definition of an 'AI system' before lawmakers settled on the final wording.
+  event.office.paragraph.honest.label: Write a line that includes you
+  event.office.paragraph.honest.preview: >-
+    You define 'large', then measure yourself against it. She trusts it and watches you. A
+    dated draft may be handy if this ever becomes a law.
+  event.office.paragraph.convenient.label: Set the line just above you
+  event.office.paragraph.convenient.preview: >-
+    By coincidence, 'large' begins just above your biggest model. Less attention now, some
+    raised eyebrows, and a gap that may be handy later.
+  event.office.paragraph.somebody-else.label: Suggest she asks somebody else
+  event.office.paragraph.somebody-else.preview: >-
+    Somebody else is delighted. You get a quiet quarter of faster research, and one day you
+    get their definition.
+
+  # --- promise ---
+  event.office.promise.title: A promise, if you have one
+  event.office.promise.body: >-
+    Hester Tarn at the {OFFICE} collects promises small enough to keep. {FOLDER} She would
+    like one from {LAB}, in writing, and she will check.
+  event.office.promise.education: >-
+    At a summit in Seoul in May 2024, sixteen AI companies signed voluntary commitments to
+    publish how they would handle severe risks from their models.
+  event.office.promise.safety-share.label: Promise more compute for safety
+  event.office.promise.safety-share.preview: >-
+    A fixed share of research goes to safety for a year. Your capability team asks how long
+    a year is.
+  event.office.promise.evaluate-first.label: Promise to test before you launch
+  event.office.promise.evaluate-first.preview: >-
+    For a year and a half, every new model gets a real evaluation before it ships. The
+    radical part is the order.
+  event.office.promise.nothing-in-writing.label: Put nothing in writing
+  event.office.promise.nothing-in-writing.preview: >-
+    She thanks you for saying so plainly. The folder stays thin and she likes you slightly
+    less.
+
+  # --- promise-kept ---
+  event.office.promise-kept.title: You did what you said
+  event.office.promise-kept.body: >-
+    {LAB} promised {PROMISE}, and did. Hester Tarn has checked twice, because the first time
+    she assumed a mistake. There is a form for this. She has had to have it printed.
+  event.office.promise-kept.education: >-
+    In 2023 several leading AI developers made voluntary safety commitments to the US
+    government, including testing before release. A voluntary promise is only as strong as
+    whoever checks it.
+  event.office.promise-kept.owe-me.label: Ask for nothing, for now
+  event.office.promise-kept.owe-me.preview: >-
+    She writes your name on a sticky note and puts it in the good drawer. Nothing today, a
+    favour later.
+  event.office.promise-kept.say-so.label: Ask her to say so in public
+  event.office.promise-kept.say-so.preview: >-
+    She reads it out at a conference, footnotes included. People applaud, then look you up.
+  event.office.promise-kept.pilot-money.label: Ask for some of the pilot money
+  event.office.promise-kept.pilot-money.preview: >-
+    There is a small fund for good examples. Taking it makes you one, as several people will
+    point out.
+
+  # --- promise-broken ---
+  event.office.promise-broken.title: About that promise
+  event.office.promise-broken.body: >-
+    {LAB} promised {PROMISE}. It did not happen. Hester Tarn has brought the original, with
+    your signature, and a packet of biscuits. The biscuits make it worse.
+  event.office.promise-broken.education: >-
+    Independent groups now compare what AI developers have promised about safety with what
+    they later publish.
+  event.office.promise-broken.own-up.label: Say plainly that you broke it
+  event.office.promise-broken.own-up.preview: >-
+    You publish what was promised and what happened. It is embarrassing, she is still
+    disappointed, and your own people start telling you things.
+  event.office.promise-broken.circumstances.label: Explain that circumstances changed
+  event.office.promise-broken.circumstances.preview: >-
+    They did. You changed them. She writes that down too, and trusts you a good deal less.
+  event.office.promise-broken.define-promise.label: Argue about the word 'promise'
+  event.office.promise-broken.define-promise.preview: >-
+    Your lawyer finds four meanings. It costs money, saves most of your face today and
+    leaves the question open.
+
+  # --- old-question ---
+  event.office.old-question.title: She has found the old letter
+  event.office.old-question.body: >-
+    You left a question open: {ABOUT}. Hester Tarn has carried it through two filing systems
+    and a change of printer. She wonders whether now would be a good time.
+  event.office.old-question.education: >-
+    Many countries give the public a right to request government records, so a letter to a
+    regulator may be read by strangers years later.
+  event.office.old-question.answer.label: Answer it properly, all of it
+  event.office.old-question.answer.preview: >-
+    Two people spend a fortnight finding out what you did. The question closes, and the
+    answer is interesting enough to bring more visitors.
+  event.office.old-question.consultants.label: Pay somebody to answer it beautifully
+  event.office.old-question.consultants.preview: >-
+    Ninety pages, a ribbon and one useful sentence. The question closes. So does part of the
+    budget.
+  event.office.old-question.extension.label: Ask for one more extension
+  event.office.old-question.extension.preview: >-
+    She had already written 'extension' on the form, to save time, and had hoped to cross it
+    out. It stays open, and she comes back in a year.
+
+  # --- needs-a-hand ---
+  event.office.needs-a-hand.title: The {OFFICE} has one GPU and a question
+  event.office.needs-a-hand.body: >-
+    Hester Tarn has to test a model she did not build, on equipment she does not have, by a
+    date she did not choose. She would never ask {LAB} for help. She is here to describe it.
+  event.office.needs-a-hand.education: >-
+    Public bodies rarely own enough computing power to test the largest models. In 2023 the
+    UK announced a public AI supercomputer, partly so that safety researchers could use it.
+  event.office.needs-a-hand.lend-people.label: Lend her two of your evaluators
+  event.office.needs-a-hand.lend-people.preview: >-
+    They come back in six months with a government mug and views on filing. Your own safety
+    work slows. She owes you one.
+  event.office.needs-a-hand.lend-compute.label: Lend her some of your GPUs
+  event.office.needs-a-hand.lend-compute.preview: >-
+    Her queue gets shorter and yours gets longer. She now rather depends on you, and has
+    noticed.
+  event.office.needs-a-hand.sympathy.label: Be extremely sympathetic
+  event.office.needs-a-hand.sympathy.preview: >-
+    You nod in the right places. It is free, and she values it accordingly.
+
+  # --- rising-rivers ---
+  event.office.rising-rivers.title: The rivers are rising and the forecasters need GPUs
+  event.office.rising-rivers.body: >-
+    The weather service is running flood forecasts for several towns and its machines are
+    full. Hester Tarn asks, very politely, whether {LAB} could lend some. It is still
+    raining.
+  event.office.rising-rivers.education: >-
+    The first computer weather forecasts were run in 1950. The UK's Met Office has used
+    computers for its routine forecasts since 1965.
+  event.office.rising-rivers.engineers.label: Send engineers, keep the GPUs
+  event.office.rising-rivers.engineers.preview: >-
+    Four engineers in borrowed raincoats speed up the forecast code. Your research slows for
+    a season, and the service keeps their number.
+  event.office.rising-rivers.lend.label: Lend them what they need
+  event.office.rising-rivers.lend.preview: >-
+    Your own work runs slower for a season. The forecasts arrive hours earlier, which is a
+    long time when people are carrying their lives upstairs.
+  event.office.rising-rivers.rent.label: Pay for GPUs somewhere else
+  event.office.rising-rivers.rent.preview: >-
+    Quick, useful and expensive. Nothing of yours slows down, and the thank-you letter goes
+    to both of you.
+
+  # --- favour-list ---
+  event.office.favour-list.title: She owes you one and has brought a list
+  event.office.favour-list.body: >-
+    Hester Tarn owes {LAB} a favour and finds it untidy. She has brought a list of things
+    the government can do quickly. It is a short list, and she is a little proud of it.
+  event.office.favour-list.education: >-
+    In 2023 a US executive order on AI told agencies to speed up visas for people coming to
+    work on AI. The order was revoked in 2025.
+  event.office.favour-list.customs.label: Get the chips through customs
+  event.office.favour-list.customs.preview: >-
+    They are in a warehouse, next to some cheese. New chip orders arrive sooner for half a
+    year. That is the favour used.
+  event.office.favour-list.visas.label: Sort out the visas
+  event.office.favour-list.visas.preview: >-
+    Four brilliant people are stuck behind one stapler. Research speeds up for half a year.
+    That is the favour used.
+  event.office.favour-list.keep-it.label: Keep the favour for later
+  event.office.favour-list.keep-it.preview: >-
+    She folds the list and puts it back in the good drawer. Some letters are easier with a
+    favour in hand.
+
+  # --- your-paragraph ---
+  event.office.your-paragraph.title: The paragraph is now the law
+  event.office.your-paragraph.body: >-
+    The definition of a 'large' model has become a real rule. It is {PARAGRAPH}. Hester Tarn
+    has come to show you in person, with one line underlined. Comments close on Monday.
+  event.office.your-paragraph.education: >-
+    The EU's rules for general-purpose AI models began to apply in August 2025, more than
+    four years after the law was first proposed.
+  event.office.your-paragraph.live-by-it.label: Live by the paragraph
+  event.office.your-paragraph.live-by-it.preview: >-
+    You register, file and wait, so launches slow for a year. So does everybody else, which
+    is the quiet charm of a rule.
+  event.office.your-paragraph.forty-pages.label: Send forty pages of comments
+  event.office.your-paragraph.forty-pages.preview: >-
+    Somebody has to read them, and it is Hester. It costs you money and her patience. The
+    rule waits, and everyone who was watching you is on page thirty.
+  event.office.your-paragraph.show-the-date.label: Show her the date on your draft
+  event.office.your-paragraph.show-the-date.preview: >-
+    You wrote it before you had to. Launches still slow, but less. The newspapers like the
+    date, and ask to see your other drafts.
+  event.office.your-paragraph.just-misses-us.label: Point out that it just misses you
+  event.office.your-paragraph.just-misses-us.preview: >-
+    It does, by an inch you drew yourself. You reach customers while others queue, and
+    people notice who held the ruler.
+
+  # --- promotion ---
+  event.office.promotion.title: Hester Tarn may be getting a building
+  event.office.promotion.body: >-
+    Somebody has to run the new {OFFICE}. Hester Tarn is on the list and {LAB} has been
+    asked for a reference. She has not mentioned it, and is being very normal about it.
+  event.office.promotion.education: >-
+    When a regulator starts to serve the industry it oversees, economists call it regulatory
+    capture. George Stigler, who wrote a famous 1971 paper on the idea, won the Nobel prize
+    in economics in 1982.
+  event.office.promotion.provable.label: Write only what you can prove
+  event.office.promotion.provable.preview: >-
+    One page, with dates. She gets the job and pins it up. For two years she trusts you a
+    little more and asks you harder questions.
+  event.office.promotion.glowing.label: Write her a glowing reference
+  event.office.promotion.glowing.preview: >-
+    All of it is true and it still looks terrible coming from you. She gets the job, and
+    thanks you from a careful distance.
+  event.office.promotion.decline.label: Say labs should not pick regulators
+  event.office.promotion.decline.preview: >-
+    Correct, principled and read aloud at the interview. She gets the job and quotes you, a
+    little stiffly.
+
+  # --- committee ---
+  event.office.committee.title: A committee would like an hour with you
+  event.office.committee.body: >-
+    Nine elected people want to ask {LAB} about AI on afternoon television, opposite the
+    snooker. Hester Tarn may not tell you the questions. She has told you which chair
+    squeaks.
+  event.office.committee.education: >-
+    In May 2023 the chief executive of a leading AI lab told a US Senate hearing that the
+    most powerful models should need a government licence.
+  event.office.committee.plain.label: Say what you don't know
+  event.office.committee.plain.preview: >-
+    You say 'we are not sure' eleven times. The committee likes you for it, your staff
+    relax, and investors ask what exactly you are not sure about.
+  event.office.committee.bring-it.label: Let the model answer
+  event.office.committee.bring-it.preview: >-
+    It is charming, then corrects the chair on procedure. Customers adore the clip. The
+    committee would now like to know a great deal more.
+  event.office.committee.write-later.label: Offer to write to them
+  event.office.committee.write-later.preview: >-
+    Eleven good questions, eleven promises to follow up, and you are back at work by four.
+    Somebody was counting, and it was Hester.
+
+  # --- revolving-door ---
+  event.office.revolving-door.title: Somebody has offered Hester Tarn a salary
+  event.office.revolving-door.body: >-
+    It is four times what she earns, at an AI company, and it comes with a gym. She has not
+    said yes. She would like {LAB} to explain what people in a policy team actually do all
+    day.
+  event.office.revolving-door.education: >-
+    In the UK, the most senior officials need clearance for new outside jobs for two years
+    after they leave. One aim is to stop employers hiring them for inside knowledge.
+  event.office.revolving-door.stay.label: Tell her she is needed where she is
+  event.office.revolving-door.stay.preview: >-
+    She stays, for the pension and the principle. She now expects {LAB} to have been worth
+    it, and checks.
+  event.office.revolving-door.counter-offer.label: Offer her a job here
+  event.office.revolving-door.counter-offer.preview: >-
+    She laughs for some time, says no and writes it down. Her notes on your testing come
+    free. The newspapers call it an attempt to buy the referee.
+  event.office.revolving-door.none-of-ours.label: Say it is not for you to say
+  event.office.revolving-door.none-of-ours.preview: >-
+    Quite right, and a little cold. She stays anyway, and nobody can ever say you had a hand
+    in it.
+
+  # --- off-switch ---
+  event.office.off-switch.title: The government would like a switch
+  event.office.off-switch.body: >-
+    Somebody upstairs has heard that {LAB}'s largest models can be turned off, and would
+    like a go. Hester Tarn has been sent to find out which switch. She has brought a label
+    maker.
+  event.office.off-switch.education: >-
+    In 2024 California's legislature passed a bill that would have required developers of
+    the largest AI models to be able to shut them down completely. The governor vetoed it.
+  event.office.off-switch.real-one.label: Fit a real one and give her a key
+  event.office.off-switch.real-one.preview: >-
+    It works. You know because it is tested on a Tuesday, in the middle of something. The
+    checks slow every large job for a year.
+  event.office.off-switch.label-it.label: Let her label yours
+  event.office.off-switch.label-it.preview: >-
+    Nothing changes except the label, which is excellent. She is delighted. Anybody else
+    looking for the switch will now find it first time.
+  event.office.off-switch.brass-one.label: Give them a handsome brass one
+  event.office.off-switch.brass-one.preview: >-
+    It is heavy, polished and connected to a small lamp. Investors ask to be photographed
+    with it. Hester has followed the wire.
+
+  # --- two-teas ---
+  event.office.two-teas.title: Hester Tarn has not brought a folder
+  event.office.two-teas.body: >-
+    She has brought two teas instead. Nothing you say will be written down. After all these
+    years, she would like to know whether {LAB} thinks this is going to go well.
+  event.office.two-teas.education: >-
+    In a 2023 survey of 2,778 AI researchers, half put the chance of advanced AI ending in
+    human extinction, or something as bad and as permanent, at 5% or more.
+  event.office.two-teas.honest.label: Tell her what keeps you awake
+  event.office.two-teas.honest.preview: >-
+    You talk until the tea is cold. She thanks you and means it. On Monday her questions are
+    better, and there are more of them.
+  event.office.two-teas.hopeful.label: Say why you still come to work
+  event.office.two-teas.hopeful.preview: >-
+    Medicine, mostly, and one thank-you letter you keep in a drawer. Your staff hear what
+    you said and stand up straighter. Nobody mentions the other half of the answer.
+  event.office.two-teas.ask-her.label: Ask her what she thinks
+  event.office.two-teas.ask-her.preview: >-
+    Nobody ever has. She would sleep better if somebody checked the brakes twice, so for
+    half a year you do, and the next model goes a little slower.

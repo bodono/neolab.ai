@@ -1,6 +1,10 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
 import { SCORE_CATEGORY_IDS } from "../engine/score.ts";
+import {
+  PROSPERITY_PROGRAMME_IDS,
+  PROSPERITY_PROGRAMMES,
+} from "../prosperity/prosperity.ts";
 import type {
   FinalScoreRecord,
   GameState,
@@ -47,8 +51,8 @@ const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
   "score.paper.publication.keep-secret": "Kept landmark private",
   "score.paper.publication.release-everything":
     "Released landmark and supporting materials",
-  "score.research.domain-level-50": "Research domain reached level 50",
-  "score.research.domain-level-80": "Research domain reached level 80",
+  "score.research.domain-level-50": "Research reached level 50",
+  "score.research.domain-level-80": "Research reached level 80",
   "score.research.generic-advance": "Completed a research advance",
   "score.facility.first": "Completed a campus facility",
   "score.capability-tier.first-reached": "First arrival at a capability tier",
@@ -73,11 +77,11 @@ const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
     "Penalty: critical anomaly evidence was concealed",
   "score.safety.penalty.player-caused-loss-of-control":
     "Penalty: the deployment lost control of the candidate",
-  "score.ending.base-award": "Authored award for the final ending",
+  "score.ending.base-award": "The final ending",
 });
 
 function titleFromId(id: string): string {
-  const tail = id.split(":").at(-1) ?? id;
+  const tail = (id.split(":").at(-1) ?? id).replace(/^ending\./, "");
   return tail
     .split(/[./-]/g)
     .filter(Boolean)
@@ -93,19 +97,31 @@ function sourceName(
   if (id === undefined) return undefined;
   const paper = content?.papers.definitions[id];
   if (paper !== undefined) return paper.title;
-  if (entry.key.startsWith("facility/first/")) {
-    const definitionId = `base:${entry.key.slice("facility/first/".length)}`;
+  // The source of a facility award is the building itself, so its name comes from the key.
+  if (entry.key.startsWith("facility/completion/")) {
+    const definitionId = entry.key.slice("facility/completion/".length);
     return content?.facilities[definitionId]?.displayName ?? titleFromId(definitionId);
   }
-  if (entry.key.startsWith("facility/milestone/")) {
-    return `${titleFromId(entry.key.slice("facility/milestone/".length))} milestone`;
-  }
   if (entry.key.startsWith("prosperity/")) {
-    const programme = entry.key.split("/").at(-2);
-    return programme === undefined ? undefined : titleFromId(programme);
+    const programmeId = PROSPERITY_PROGRAMME_IDS.find((candidate) =>
+      entry.key.split("/").includes(candidate),
+    );
+    return programmeId === undefined
+      ? undefined
+      : PROSPERITY_PROGRAMMES[programmeId].displayName;
   }
-  if (entry.source.kind === "ending") return titleFromId(id);
-  return titleFromId(id);
+  // Awards settled with the ending carry it as their source; only the ending's own award
+  // should name it.
+  if (entry.source.kind === "ending" && !entry.key.startsWith("ending/")) {
+    return undefined;
+  }
+  const research =
+    content?.research.capabilityDomains[id] ??
+    content?.research.safetyPrograms[id] ??
+    content?.research.genericAdvances[id];
+  if (research !== undefined) return research.name;
+  // A record made during the run has only a serial number, which tells the player nothing.
+  return id.startsWith("run:") ? undefined : titleFromId(id);
 }
 
 function projectEntry(

@@ -123,8 +123,9 @@ export function AgiWorkspace({
             </span>
           </header>
           <p className="path-to-agi-intro">
-            4 works · FC {AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY}+ · every capability{" "}
-            {AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE}+
+            Finish all four works, then train a model that reaches Frontier Capability{" "}
+            {AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY} with every other capability at{" "}
+            {AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE} or more.
           </p>
           {programme.declarationCooldown === undefined ? null : (
             <div className="agi-candidate-cooldown" role="status">
@@ -365,7 +366,7 @@ export function AgiWorkspace({
                   key={`${incident.stage}:${String(incident.detectedAtTick)}:${String(index)}`}
                 >
                   <strong>{incident.stageLabel}</strong>
-                  <span>week {incident.detectedAtTick}</span>
+                  <span>{formatGameWeekInText(incident.detectedAtTick)}</span>
                   <small>
                     {incident.responseTag ?? incident.status.replace("-", " ")}
                   </small>

@@ -19,6 +19,7 @@ import {
 } from "../compute/research-allocation-control.tsx";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
+import { PaperProse } from "./paper-prose.tsx";
 import { researchLevelProgressPresentation } from "./research-level-progress.ts";
 
 // TODO(flagship-redesign): flip back on when flagship programmes become
@@ -554,7 +555,7 @@ export function PaperCard({
       ) : null}
       <details open={expandedEducation}>
         <summary>Why it matters</summary>
-        <p>{paper.archiveExplanation}</p>
+        <PaperProse text={paper.archiveExplanation} />
         <p className="inside-baseball">Inside baseball: {paper.insideBaseball}</p>
       </details>
       <footer>
@@ -802,7 +803,7 @@ export function PaperDiscoveryDialog({
         <article className="paper-discovery-education">
           <section>
             <p className="eyebrow">WHY THIS PAPER MATTERS</p>
-            <p>{paper.archiveExplanation}</p>
+            <PaperProse text={paper.archiveExplanation} />
           </section>
           <section>
             <p className="eyebrow">FOR THE AI PEOPLE</p>
@@ -1346,6 +1347,7 @@ function ResearchTechTree({
         isDraft={researchAllocation.isDraft}
         isPending={researchAllocation.isPending}
         message={researchAllocation.message}
+        promiseWarning={researchAllocation.promiseWarning}
         onChange={researchAllocation.setCapabilityBasisPoints}
         onCommit={(nextCapabilities) => researchAllocation.commit(nextCapabilities)}
         onOpenFullAllocation={onOpenCompute}
@@ -1400,7 +1402,7 @@ function ResearchTechTree({
       >
         <header>
           <div>
-            <p className="eyebrow">RESEARCH POSTURE</p>
+            <p className="eyebrow">HOW EACH POOL IS SPENT</p>
             <h3 id="research-posture-title">Research posture</h3>
           </div>
           <div className="panel-heading-tools">
@@ -1792,7 +1794,7 @@ function ResearchTechTree({
                   )}
                   <section className="research-paper-why">
                     <strong>WHY THIS PAPER MATTERS</strong>
-                    <p>{selectedPaper.archiveExplanation}</p>
+                    <PaperProse text={selectedPaper.archiveExplanation} />
                   </section>
                   {selectedPaperReward === undefined ? null : (
                     <section className="research-paper-discovery-record">

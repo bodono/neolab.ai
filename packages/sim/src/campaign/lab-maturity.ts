@@ -144,7 +144,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     chapter: "CHAPTER 01 // THE GARAGE",
     title: "So, you decided to start a neolab.",
     narrative:
-      "Your goal: build safe superintelligence for the benefit of all humanity. For now, your lab operates from your parents' garage—and they want it back. But first: get some compute.",
+      "Your goal: build safe superintelligence for the benefit of all humanity. Your premises: your parents' garage, which they would like back. First, get some compute.",
     mechanic:
       "GPUs provide the compute used for research and model training. More compute advances research faster and can produce more capable models.",
     unlocked: [
@@ -163,7 +163,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "Your first cluster is online. The power meter is spinning; the GPUs are waiting. Train your first-ever model.",
     mechanic:
-      "Training combines the lab's research with committed GPU compute to create a new model. More total training FLOP generally produces a stronger model.",
+      "Training turns your research and GPU compute into a model, scored out of 100 for Frontier Capability, or FC. More compute usually means a higher score.",
     unlocked: ["Model training", "GPU allocation"],
     directive: "Authorise your first training run.",
     features: ["compute", "models"],
@@ -176,7 +176,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "While you were wiring GPUs in a garage, four other labs were already moving. Find out how fast they're going.",
     mechanic:
-      "Your goal is to build and safely deploy AGI before a rival does. Rival capabilities are uncertain estimates—inspect each lab to see who may be ahead.",
+      "The goal is to build and safely deploy AGI before a rival does. Rival scores are estimates. Now and then you will see their leaders tease each other, and you.",
     unlocked: ["World and rival intelligence"],
     directive: "Open World and meet the competition.",
     features: ["compute", "models", "world"],
@@ -187,7 +187,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     chapter: "CHAPTER 04 // OUT OF THE GARAGE",
     title: "Your parents have run out of patience.",
     narrative:
-      "Your parents co-sign the lab's opening credit line—partly because a server rack is the fastest way to get their garage back.",
+      "Your parents have co-signed the lab's opening credit line, partly because a server rack is the fastest way to get their garage back.",
     mechanic:
       "Facilities expand the lab. Compute facilities add GPU capacity; later buildings can add project space, research bonuses and other permanent advantages.",
     unlocked: ["Facilities", "The Server Rack"],
@@ -202,7 +202,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "More GPUs help. Better ideas help more. Point the cluster at a research question, then use what you learn to train a stronger successor.",
     mechanic:
-      "GPU compute allocated to research advances permanent programmes. Capability research strengthens future models; safety research improves future model safety, evidence or lab defences. Research does not change models already trained.",
+      "GPUs on research raise permanent levels. Capability makes future models stronger; safety makes them safer, easier to test or better guarded. Models already trained do not change.",
     unlocked: [
       "Capability research",
       "Safety research",
@@ -220,7 +220,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "At FC 5, your model is more than just a demo. Turn it into a product, give customers access, and make the lab's first dollar.",
     mechanic:
-      "Internal models earn no revenue. Prepare a launch, choose its access and allocate GPUs to serving. Serving more customer demand generates more revenue and Aura—but broader access creates more risk.",
+      "Internal models earn nothing. Prepare a launch, choose who gets access, then give it GPUs. Serving customers earns revenue and Aura. Wider access brings more risk.",
     unlocked: ["Model launches", "Managed serving"],
     directive: "Prepare and launch the model, allocate serving GPUs, and earn revenue.",
     features: ["compute", "models", "productisation", "facilities", "research", "world"],
@@ -231,9 +231,9 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     chapter: "CHAPTER 07 // THE PITCH",
     title: "Turns out, neolabs need a lot of money.",
     narrative:
-      "Customers make the lab credible. Now turn that credibility into runway—if you survive the pitch.",
+      "Customers make the lab credible. Now turn that credibility into runway, if you survive the pitch.",
     mechanic:
-      "Fundraising spends Aura and time to generate offers. Larger campaigns cost more Aura but can raise more cash. Compare the cash, valuation and attached conditions before accepting. Your first round also converts any family credit-line overdraft into your parents' stake.",
+      "A campaign spends Aura and time to find offers. Compare cash, valuation and conditions before you accept. The first round turns any family overdraft into your parents' stake.",
     unlocked: [
       "Fundraising",
       "Valuation and financial detail",
@@ -267,8 +267,8 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "The lab is becoming an institution, which is founder language for hiring someone who knows what they are doing.",
     mechanic:
-      "Researchers accelerate the workstreams they lead and bring unique abilities to the lab. Recruiting costs cash and Aura, and salaries continue afterward. Once someone has settled in, expect them to turn up at your door with an idea.",
-    unlocked: ["Researcher recruitment", "Workstream leadership"],
+      "Researchers speed up the workstreams they lead and bring abilities of their own. They cost cash, Aura and a salary. Once they settle in, expect a knock at your door and an idea.",
+    unlocked: ["Researcher recruitment", "Workstream leadership", "More facilities"],
     directive: "Recruit one researcher and assign them to lead a workstream.",
     features: [
       "compute",
@@ -297,11 +297,11 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     chapter: "CHAPTER 09 // BUILD DELIBERATELY",
     title: "Every breakthrough needs a press release.",
     narrative:
-      "Build a Press Office for steady Aura. Then grow however the next model demands—more GPUs, researchers, facilities, funding, or research—and train toward FC 10.",
+      "Build a Press Office for steady Aura. Then grow however the next model demands: GPUs, people, buildings, funding or research. You are training towards FC 10.",
     mechanic:
-      "The Press Office generates 1 Aura every four weeks. Aura pays for recruitment and fundraising. Reaching FC 10 may require more research, GPUs, facilities, people or funding—and must be achieved by a newly trained successor.",
+      "From here the world writes to you: decisions, offers from rival leaders, and Hester Tarn, a civil servant who remembers favours, promises and any question you dodged.",
     unlocked: [
-      "Research programmes",
+      "Decisions, offers and government letters",
       "Bonuses and penalties",
       "Press Office · +1 Aura every 4 weeks",
     ],
@@ -335,13 +335,13 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     chapter: "CHAPTER 10 // THE MODEL MAY BE DANGEROUS",
     title: "Do we really know what our model is thinking?",
     narrative:
-      "At FC 10, capability is no longer a harmless benchmark. Find out what the model wants, what it notices, and whether it can be stopped—and start funding the work that will let you answer that about its successors.",
+      "At FC 10, a lab that spends everything on capability is building something it cannot inspect. Find out what this model wants, what it notices, and whether it can be stopped.",
     mechanic:
-      "Evaluations reveal uncertain readings of a model's hidden safety; they do not change the model. Running them also builds permanent Safety Practice—your lab's safety muscle—so evaluating earlier models prepares the lab for more dangerous successors. Safety research is funded the same way capability is, out of the same R&D compute: it raises the safety of future models and the lab's ability to see what they are doing. From here, a lab that spends everything on capability is building something it cannot inspect.",
+      "Evaluations estimate a model's hidden safety; they do not change it. Each one builds Safety Practice, so later tests see more. Safety research is what makes the next model safer.",
     unlocked: [
       "Safety and evaluations",
       "Model safety case",
-      "Safety research floor · 30% of R&D compute",
+      "Safety research target · 30% of R&D compute",
     ],
     directive:
       "Give safety research at least 30% of R&D compute, evaluate the model, then scale as needed and train an FC 20 successor.",
@@ -376,9 +376,9 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     chapter: "CHAPTER 11 // THE MODEL JOINS THE LAB",
     title: "The model has some ideas about how to make things go faster.",
     narrative:
-      "At FC 20, it can accelerate the research that creates its successor. Every permission makes it more useful—and harder to contain.",
+      "At FC 20, it can accelerate the research that creates its successor. Every permission makes it more useful, and harder to contain.",
     mechanic:
-      "This is recursive self-improvement: the current model helps research and build a more capable successor. Greater capability and access produce more research, but also increase exposure and incident risk. Reducing access later cannot undo previous exposure.",
+      "Recursive self-improvement: the model helps build its successor. Level 1 is a sandbox. Higher levels speed up research and add risk, and lowering them later does not undo exposure.",
     unlocked: ["The Autonomy Programme", "Recursive self-improvement"],
     directive: "In AGI & RSI, grant it Access Level 1 · Fixed evaluation sandbox.",
     features: [
@@ -416,8 +416,12 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "Everything so far was preparation. Build an AGI, prove it is safe enough to deploy, and reach the finish line before someone less careful does.",
     mechanic:
-      "The full game is now open. Launch models to earn revenue and Aura, raise funds and recruit specialists, expand compute with GPUs and facilities, invest that compute in research, and train increasingly capable successors. Evaluate models early to build evidence and Safety Practice, strengthen the lab's defences, and complete the four Candidate Programme works. Your goal is to prove and safely deploy AGI before a rival does—without losing control along the way.",
-    unlocked: ["AGI Candidate Programme", "Recursive self-improvement", "The full game"],
+      "The full game is open, and so is everything that can go wrong in it. Test models early, finish the four Candidate Programme works, and safely deploy AGI before a rival does.",
+    unlocked: [
+      "AGI Candidate Programme",
+      "Incidents and other complications",
+      "The full game",
+    ],
     directive: "Train and deploy a safe AGI.",
     features: [
       "compute",
@@ -1121,7 +1125,7 @@ export function labMaturityCommandBlocker(
       command.kind === "set-model-deployment-policy" &&
       (command.policy === "internal-only" || command.policy === "weights-release")
     ) {
-      return "The opening launch must use managed access so the lab can earn its first revenue. Choose Guarded API or Open API; internal and weights-only releases become available afterward.";
+      return "The opening launch must use managed access so the lab can earn its first revenue. Choose Guarded API or Open API; internal and weights-only releases become available afterwards.";
     }
   }
   const feature = requiredFeatureForCommand(command.kind);

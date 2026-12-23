@@ -35,7 +35,7 @@ events:
         knownCosts: []
         previewKey: event.security.pretend-grandmother.teach-spot-story.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [pretend-grandmother] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pretend-grandmother] }
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
           - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [pretend-grandmother] }
         checks: []
@@ -49,6 +49,7 @@ events:
         previewKey: event.security.pretend-grandmother.pay-people-find.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -58,7 +59,7 @@ events:
         knownCosts: []
         previewKey: event.security.pretend-grandmother.block-word-grandmother.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [pretend-grandmother] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [pretend-grandmother] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
         checks: []
         memories: []
@@ -213,7 +214,7 @@ events:
         previewKey: event.security.keys-under-the-mat.change-every-key.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [keys-under-the-mat] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [keys-under-the-mat] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -221,10 +222,10 @@ events:
         labelKey: event.security.keys-under-the-mat.reward-stranger.label
         requirements: { type: always }
         knownCosts:
-          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
         previewKey: event.security.keys-under-the-mat.reward-stranger.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 2 }
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [keys-under-the-mat] }
         checks: []
         memories: []
@@ -235,7 +236,7 @@ events:
         knownCosts: []
         previewKey: event.security.keys-under-the-mat.change-password-harder.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [keys-under-the-mat] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [keys-under-the-mat] }
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
         checks: []
         memories: []
@@ -274,7 +275,7 @@ events:
         knownCosts: []
         previewKey: event.safety.says-no-to-everything.retrain-ask-what.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [says-no-to-everything] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [says-no-to-everything] }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
           - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [says-no-to-everything] }
         checks: []
@@ -345,6 +346,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [hackers-weekend] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [hackers-weekend] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -354,8 +356,8 @@ events:
         knownCosts: []
         previewKey: event.safety.hackers-weekend.send-cardboard-cut.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -2 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
         checks: []
         memories: []
         confirmationRequired: false
@@ -446,9 +448,9 @@ events:
         knownCosts: []
         previewKey: event.safety.big-red-button.press-now-working.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [big-red-button] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.90, durationWeeks: 13, tags: [big-red-button] }
           - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
-          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [big-red-button] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [big-red-button] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -469,7 +471,7 @@ events:
         knownCosts: []
         previewKey: event.safety.big-red-button.leave-looks-reassuring.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
         checks: []
         memories: []
@@ -566,7 +568,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [tidy-agent] }
           - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
-          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [tidy-agent] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [tidy-agent] }
         checks: []
         memories: []
         confirmationRequired: false

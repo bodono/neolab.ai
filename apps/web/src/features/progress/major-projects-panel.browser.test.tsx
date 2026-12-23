@@ -81,8 +81,7 @@ describe("the major projects panel under crisis surge", () => {
       root.render(<MajorProjectsPanel view={view} />);
     });
     expect(container.textContent).toContain("3/5 slots in use");
-    expect(container.textContent).toContain("BASE SLOTS");
-    expect(container.textContent).toContain("CURRENT CAPACITY");
+    expect(container.textContent).toContain("from facilities");
     expect(container.textContent).not.toContain("These slots limit how many");
     expect(container.textContent).not.toContain("Review facility expansion");
     expect(container.textContent).not.toContain("crisis surge");
@@ -195,16 +194,15 @@ describe("the major projects panel under crisis surge", () => {
 
     expect(container.textContent).toContain("ALL SLOTS FREE");
     expect(container.textContent).toContain("0/2 slots in use");
-    expect(container.textContent).toContain("BASE SLOTS");
-    expect(container.textContent).toContain("FACILITY SLOTS");
-    expect(container.textContent).toContain("2 of 5 possible");
+    expect(container.textContent).toContain("2 to begin with");
+    expect(container.textContent).toContain("5 at most");
     expect(container.querySelector(".major-project-slot-grid")).toBeNull();
     expect(container.textContent).not.toContain("Ready for a major project");
     const markers = container.querySelectorAll(".major-project-slot-meter > li");
     expect(markers).toHaveLength(2);
     expect(markers[0]?.textContent).toBe("Slot 1: free");
     expect(container.querySelector(".major-project-free-slots")?.textContent).toContain(
-      "2 slots free — start training, evaluations, construction or fundraising",
+      "2 slots free for training, evaluations, construction or fundraising",
     );
     expect(
       container.querySelector(

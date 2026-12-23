@@ -50,14 +50,16 @@ messages:
     A year of careful work shows that {LAB}'s cleverest idea does nothing at all. The
     proof is watertight. The team is oddly proud and would like to publish it.
   event.research.honest-failure.education: >-
-    Results that show 'no effect' are published far less often than exciting ones. This
-    publication bias means that other people waste time on ideas already known to fail.
+    A 2014 study followed 221 social-science experiments to see what became of them.
+    Of those that found nothing, about two in three were never even written up. It's
+    known as the file-drawer problem.
   event.research.honest-failure.publish-with-proud.label: "Publish it with a proud title"
   event.research.honest-failure.publish-with-proud.preview: >-
     Six other labs quietly cancel the same project and send flowers.
   event.research.honest-failure.circulate-inside-lab.label: "Circulate it inside {LAB}"
   event.research.honest-failure.circulate-inside-lab.preview: >-
-    Nobody here will try that again, for at least two years.
+    Nobody here will try that again, for at least two years. The team had hoped for a
+    bigger audience.
   event.research.honest-failure.try-once-more.label: "Try it once more, with feeling"
   event.research.honest-failure.try-once-more.preview: >-
     It might just need more chips. Everything might just need more chips.
@@ -82,7 +84,8 @@ messages:
   event.research.new-antibiotic.license-highest-bidder.label: >-
     License it to the highest bidder
   event.research.new-antibiotic.license-highest-bidder.preview: >-
-    A good price. Whether it reaches a pharmacy is now somebody else's decision.
+    A good price. Whether it reaches a pharmacy is now somebody else's decision. The
+    newspapers would like to know whose.
 
   event.research.new-crystals.title: "{AI} has invented two million crystals"
   event.research.new-crystals.body: >-
@@ -118,7 +121,8 @@ messages:
   event.research.ghost-author.list-ai-acknowledgements.label: >-
     List {AI} in the acknowledgements
   event.research.ghost-author.list-ai-acknowledgements.preview: >-
-    Thanked, not credited, like so many before it.
+    Thanked, not credited, like so many before it. Everybody in the building knows who
+    did the work.
   event.research.ghost-author.submit-forty-more.label: "Submit forty more"
   event.research.ghost-author.submit-forty-more.preview: >-
     Journals begin to creak. Some of the papers are quite good, and nobody has time to
@@ -138,7 +142,8 @@ messages:
   event.research.maths-gold.announce-after-students.label: >-
     Announce it after the students' party
   event.research.maths-gold.announce-after-students.preview: >-
-    The teenagers get their weekend first. It's noticed, and it's liked.
+    The teenagers get their weekend first. It's noticed, and it's liked. By Monday, the
+    front page has gone to a duck.
   event.research.maths-gold.announce-during-closing.label: >-
     Announce it during the closing ceremony
   event.research.maths-gold.announce-during-closing.preview: >-
@@ -162,15 +167,17 @@ messages:
     Four students beat everybody, on borrowed laptops. Two now work here.
   event.research.burnt-scrolls.stick-scrolls-that.label: "Stick to scrolls that pay"
   event.research.burnt-scrolls.stick-scrolls-that.preview: >-
-    Invoices, mainly, and none of them have been in a volcano.
+    Invoices, mainly, and none of them have been in a volcano. The team sighs over
+    each one.
 
   event.research.small-copy.title: "A tiny model has been copying {AI}'s homework"
   event.research.small-copy.body: >-
     An intern trained a tiny model on nothing but {AI}'s answers. It's a hundredth of
     the size and gets nearly everything right, including one of {AI}'s own mistakes.
   event.research.small-copy.education: >-
-    In distillation, a small model learns to copy a large one's answers. The result can
-    run on a phone and keep much of the skill, along with some of the original's errors.
+    In distillation, a small model learns by copying a large one, often mistakes and
+    all. A well-known one from 2019 was 40% smaller than its teacher and 60% faster,
+    and kept about 97% of its language skills.
   event.research.small-copy.make-small-copies.label: "Make small copies for everyone"
   event.research.small-copy.make-small-copies.preview: >-
     {AI} now fits in a doorbell. Nobody asked for that, and it's very popular.
@@ -186,9 +193,9 @@ messages:
     Every number in {AI} had sixteen digits' worth of care in it. A tidy-minded engineer
     has rounded them all to four. {AI} is a quarter of the size and hasn't noticed.
   event.research.rounded-numbers.education: >-
-    The numbers in a trained model are often stored with 16 bits each. Rounding them
-    down to 8 or even 4 usually costs little accuracy and lets the model run on cheaper
-    machines.
+    The numbers in a trained model often take 16 bits each. Rounding them to 8 or even
+    4 usually costs little accuracy. In 2024, researchers trained working language
+    models whose numbers were nearly all -1, 0 or 1.
   event.research.rounded-numbers.round-everything-we.label: "Round everything we ship"
   event.research.rounded-numbers.round-everything-we.preview: >-
     Smaller, faster and very slightly vaguer about poetry.
@@ -198,7 +205,8 @@ messages:
     Two skills suffered and get their digits back. The rest stay round.
   event.research.rounded-numbers.give-more-digits.label: "Give it more digits instead"
   event.research.rounded-numbers.give-more-digits.preview: >-
-    Thirty-two each. It makes almost no difference, very precisely.
+    Thirty-two each. It makes almost no difference, very precisely, and takes up twice
+    the room.
 
   event.research.lost-in-the-middle.title: >-
     {AI} remembers the start, the end and nothing else
@@ -215,7 +223,8 @@ messages:
   event.research.lost-in-the-middle.tell-customers-put.label: >-
     Tell customers to put the key bit first
   event.research.lost-in-the-middle.tell-customers-put.preview: >-
-    Good advice for people too.
+    Good advice for people too, and much admired. A few customers had rather wanted
+    the middle.
   event.research.lost-in-the-middle.advertise-whole-novel.label: >-
     Advertise the whole novel
   event.research.lost-in-the-middle.advertise-whole-novel.preview: >-
@@ -231,7 +240,8 @@ messages:
     model soup.
   event.research.averaged-models.average-everything-we.label: "Average everything we have"
   event.research.averaged-models.average-everything-we.preview: >-
-    Twelve copies go into the pot. What comes out is wise, funny and good at tax.
+    Twelve copies go into the pot. What comes out is wise, funny and good at tax, and
+    nobody can say why.
   event.research.averaged-models.average-best-five.label: "Average the best five"
   event.research.averaged-models.average-best-five.preview: >-
     A careful recipe, tasted at each stage.
@@ -252,7 +262,8 @@ messages:
   event.research.double-descent.write-new-chapter.label: >-
     Write a new chapter for the textbook
   event.research.double-descent.write-new-chapter.preview: >-
-    A strange, honest little graph that's soon in every course.
+    A strange, honest little graph that's soon in every course, including the one our
+    rivals are taking.
   event.research.double-descent.stop-where-book.label: "Stop where the book says"
   event.research.double-descent.stop-where-book.preview: >-
     The small one is cheap and perfectly nice. The curve is left with a question mark.
@@ -290,11 +301,12 @@ messages:
   event.research.counting-letters.explain-chunks-public.label: >-
     Explain chunks to the public
   event.research.counting-letters.explain-chunks-public.preview: >-
-    A friendly video with a real strawberry. People like {AI} a bit more for it.
+    A friendly video with a real strawberry. It takes a month and four punnets. People
+    like {AI} a bit more for it.
   event.research.counting-letters.teach-answer-for.label: >-
     Teach it the answer for strawberries
   event.research.counting-letters.teach-answer-for.preview: >-
-    Three! Then somebody asks about raspberries.
+    Three! Then somebody asks about blueberries.
 
   event.research.tip-the-machine.title: "{AI} works harder if you offer to tip it"
   event.research.tip-the-machine.body: >-
@@ -309,7 +321,8 @@ messages:
   event.research.tip-the-machine.publish-guide-asking.label: >-
     Publish a guide to asking nicely
   event.research.tip-the-machine.publish-guide-asking.preview: >-
-    The best advice in it also works on colleagues.
+    The best advice in it also works on colleagues. Users now write three polite
+    paragraphs first, and {AI} has to read them all.
   event.research.tip-the-machine.sell-deep-breath.label: "Sell a 'deep breath' button"
   event.research.tip-the-machine.sell-deep-breath.preview: >-
     It costs a dollar and does what it says. Some users find this philosophically
@@ -330,7 +343,7 @@ messages:
     It takes six months and comes down to forty pages. A professor cries on page 31.
   event.research.unreadable-proof.publish-all-9.label: "Publish all 9,000 pages"
   event.research.unreadable-proof.publish-all-9.preview: >-
-    The proof stands. The shelf doesn't.
+    The proof stands. The shelf doesn't. Nobody has finished reading it, including us.
   event.research.unreadable-proof.claim-prize-money.label: "Claim the prize money"
   event.research.unreadable-proof.claim-prize-money.preview: >-
     The committee is still reading. {LAB}'s letter is on page one of the pile.

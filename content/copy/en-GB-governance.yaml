@@ -8,8 +8,8 @@ messages:
   # --- Rival: open weights ------------------------------------------------
   event.rival.open-weights.title: Your researchers want to give the old model away
   event.rival.open-weights.body: >-
-    {LAB}'s researchers want to publish the previous {AI} model's weights for anyone to inspect
-    and build on. Anyone includes rivals, and people {LAB} would never sell to.
+    {LAB}'s researchers want to give the weights of the previous {AI} to anyone. It's only
+    gathering dust, they say. Anyone includes rivals, and people {LAB} would never sell to.
   event.rival.open-weights.education: >-
     Open weights let anyone study, adapt and run a model; 2023 research also showed a few
     hundred dollars of fine-tuning could strip their safety training.
@@ -17,8 +17,8 @@ messages:
   event.rival.open-weights.evidence.attention: Government attention on the lab
   event.rival.open-weights.staged.label: Release in stages, with checks
   event.rival.open-weights.staged.preview: >-
-    Researchers first, then wider access, with misuse tests between steps. Slower than a
-    launch, but regulators approve and you learn what the model can be made to do.
+    Researchers first, everyone else later, with misuse tests in between. Slower than a
+    launch, but regulators approve, and you learn what {AI} can be talked into.
   event.rival.open-weights.closed.label: Keep the weights closed
   event.rival.open-weights.closed.preview: >-
     Nothing leaves the building. Regulators approve, the open-science crowd in your own lab
@@ -54,8 +54,8 @@ messages:
   # --- Security: zero-days -------------------------------------------------
   event.security.zero-days.title: "{AI} has found holes in everyone's software"
   event.security.zero-days.body: >-
-    Testing on open-source code, {AI} found exploitable flaws in software much of the internet
-    depends on. Nobody outside {LAB} knows yet, including the maintainers.
+    {AI} found serious flaws in open-source software much of the internet depends on. Nobody
+    else knows yet, including the maintainers, some of whom do this at weekends for nothing.
   event.security.zero-days.education: >-
     In late 2024, an AI agent found a previously unknown, exploitable flaw in a widely used
     open-source database, which was fixed before it reached users.
@@ -135,12 +135,12 @@ messages:
     real trust and a regulator that watches you closely, because you asked it to.
   event.politics.compute-threshold.split.label: Split it into two smaller runs
   event.politics.compute-threshold.split.preview: >-
-    Entirely legal. Two runs stitched together are likelier to fail, and regulators are not as
-    unobservant as the plan assumes.
+    Entirely legal, and quicker than the paperwork. Two runs stitched together are likelier
+    to fail, and regulators can add up.
   event.politics.compute-threshold.argue.label: Run it and argue later
   event.politics.compute-threshold.argue.preview: >-
-    Train on schedule and let counsel explain why the rule does not apply. Regulators rarely
-    accept the argument, and they remember who made it.
+    Train at full speed and let counsel explain why the rule does not apply. Regulators
+    rarely accept the argument, and they remember who made it.
 
   # --- Politics: know your customer ----------------------------------------
   event.politics.know-your-customer.title: A very new company wants a very large cluster
@@ -198,8 +198,8 @@ messages:
   event.rival.pause-letter.evidence.culture: Safety culture
   event.rival.pause-letter.pause.label: Sign it, and pause
   event.rival.pause-letter.pause.preview: >-
-    Mean it. Frontier work slows hard for half a year while rivals carry on. You gain a
-    credibility that makes shared rules easier to convene.
+    Mean it. Frontier work slows hard for half a year while rivals carry on. Officials
+    remember who stopped, and stay patient with you for a year.
   event.rival.pause-letter.decline.label: Decline, and say why
   event.rival.pause-letter.decline.preview: >-
     Argue in public that a unilateral pause just hands the lead to less careful labs. Honest,
@@ -221,8 +221,8 @@ messages:
   event.rival.incident-sharing.evidence.culture: Safety culture
   event.rival.incident-sharing.honest.label: Join, and report everything
   event.rival.incident-sharing.honest.preview: >-
-    Every near-miss goes in, {AI}'s worst included. You learn from everyone's failures and earn
-    trust for later deals, while rivals see exactly where you struggled.
+    Every near-miss goes in, {AI}'s worst included. You learn from everyone's failures and
+    officials stay patient for a year, while rivals see exactly where you struggled.
   event.rival.incident-sharing.selective.label: Join, and report selectively
   event.rival.incident-sharing.selective.preview: >-
     Share the routine incidents and keep the awkward ones. Most of the learning for little of
