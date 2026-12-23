@@ -64,6 +64,7 @@ import {
   processStandingAutonomyUnlocks,
   reconcileAutonomyModifiers,
 } from "../models/autonomy.ts";
+import { canSeedTraining, modelWeightsExist } from "../models/surviving.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
 import { completeBaselineEvaluation } from "../evaluations/evaluations.ts";
 import {
@@ -369,11 +370,9 @@ function resolveTrainingParentModelId(
 ): ModelId | undefined {
   if (requestedParentModelId !== undefined) return requestedParentModelId;
   const currentModelId = state.labs[labId]?.models.currentModelId;
-  if (currentModelId === undefined) return undefined;
-  return state.models[currentModelId]?.flags["endgame:false-dawn-long-pause-archive"] ===
-    true
-    ? undefined
-    : currentModelId;
+  return currentModelId !== undefined && canSeedTraining(state.models[currentModelId])
+    ? currentModelId
+    : undefined;
 }
 
 function roundMoney(value: number): number {
@@ -657,10 +656,8 @@ export function quoteTrainingRun(
     request.labId,
     request.parentModelId,
   );
-  const hasUnsealedParent = lab.models.modelIds.some(
-    (modelId) =>
-      state.models[modelId]?.flags["endgame:false-dawn-long-pause-archive"] !== true &&
-      state.models[modelId]?.candidateArtifact?.lifecycle !== "verified-destroyed",
+  const hasUnsealedParent = lab.models.modelIds.some((modelId) =>
+    canSeedTraining(state.models[modelId]),
   );
   const openTrainingProjects = lab.projects.projectIds.filter((projectId) => {
     const project = state.projects[projectId];
@@ -692,6 +689,15 @@ export function quoteTrainingRun(
   ) {
     blockers.push(
       "The selected parent is sealed in a verified Long Pause archive and cannot seed a training run",
+    );
+  }
+  if (
+    parentModelId !== undefined &&
+    state.models[parentModelId] !== undefined &&
+    !modelWeightsExist(state.models[parentModelId])
+  ) {
+    blockers.push(
+      "The selected parent's weights were destroyed and cannot seed a training run",
     );
   }
   if (

@@ -46,10 +46,7 @@ function projectIsRunning(
 }
 
 function currentModel(view: GameView): GameView["models"]["cards"][number] | undefined {
-  return (
-    view.models.cards.find((model) => model.modelId === view.models.currentModelId) ??
-    view.models.cards.at(-1)
-  );
+  return view.models.cards.find((model) => model.modelId === view.models.currentModelId);
 }
 
 function modelHasProductisation(
@@ -180,7 +177,7 @@ export function buildAdvisoryRecommendations(
       id: "first-model",
       score: 108,
       adviser: "CHIEF SCIENTIST",
-      title: `Train the first ${view.identity.aiName} model`,
+      title: `Train ${view.models.cards.length === 0 ? "the first" : "a new"} ${view.identity.aiName} model`,
       reason:
         "The lab has researchers and GPUs, but no AI model. Customer demand and model launches remain impossible until a training run finishes.",
       actionLabel: hasMajorProjectSlot ? "Configure training" : "Queue training",

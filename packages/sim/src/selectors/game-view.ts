@@ -109,7 +109,7 @@ import {
   resolveCommercialModelId,
   satisfactionDemandMultiplier,
 } from "../market/market.ts";
-import type { LabId, ModifierId, ResearcherId } from "../model/ids.ts";
+import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
 import {
   calendarFromTick,
   type GameState,
@@ -157,7 +157,11 @@ import {
   RETIREMENT_PROCEDURES,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
-import { bestMeasuredCapability } from "../models/surviving.ts";
+import {
+  bestMeasuredCapability,
+  canSeedTraining,
+  modelWeightsExist,
+} from "../models/surviving.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
 import {
   productisationCashCostMillions,
@@ -1143,6 +1147,8 @@ export interface ModelCardView {
   readonly isCommercialModel: boolean;
   /** False only when custody forbids using these exact weights as a training parent. */
   readonly trainingParentEligible: boolean;
+  /** The weights are verifiably gone; the card stays as a record. */
+  readonly weightsDestroyed: boolean;
   readonly promotionStatus: "promoted" | "underperformed" | "legacy";
   readonly capability: Readonly<Record<string, number>>;
   readonly frontierCapabilityEstimate: number;
@@ -4296,7 +4302,13 @@ function projectModels(
           project.status === "paused"),
     )
     .sort((left, right) => right.createdAt - left.createdAt)[0];
-  const parentModelId = lab.models.currentModelId ?? lab.models.modelIds.at(-1);
+  const parentModelId = [
+    lab.models.currentModelId,
+    ...[...lab.models.modelIds].reverse(),
+  ].find(
+    (modelId): modelId is ModelId =>
+      modelId !== undefined && canSeedTraining(state.models[modelId]),
+  );
   const defaultTrainingQuote =
     activeTrainingProject === undefined
       ? quoteTrainingRun(state, content, {
@@ -4533,8 +4545,8 @@ function projectModels(
       trainedAtTick: model.trainedAt,
       isCurrentModel: lab.models.currentModelId === model.id,
       isCommercialModel: commercialModelId === model.id,
-      trainingParentEligible:
-        model.flags["endgame:false-dawn-long-pause-archive"] !== true,
+      trainingParentEligible: canSeedTraining(model),
+      weightsDestroyed: !modelWeightsExist(model),
       promotionStatus:
         model.flags["training:promotion-status"] === "underperformed"
           ? "underperformed"

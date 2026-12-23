@@ -793,7 +793,10 @@ function mandatoryOccurrences(
       ) {
         return [];
       }
-      const modelId = lab?.models.currentModelId;
+      // Name the model that got out. The lab may have moved on to another since.
+      const modelId =
+        autonomy.escalations.findLast((entry) => entry.stage === "exfiltration")
+          ?.modelId ?? lab?.models.currentModelId;
       return [
         {
           triggerKey: `autonomy-egress-postmortem:${String(autonomy.escapedWeightsAt)}`,

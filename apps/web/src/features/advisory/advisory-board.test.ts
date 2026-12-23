@@ -91,4 +91,31 @@ describe("advisory board navigation", () => {
       destination: "evaluations",
     });
   });
+
+  it("asks for a new model, not a launch, when the only weights were destroyed", () => {
+    const view = viewWithAnomaly();
+    const { currentModelId: _gone, ...models } = view.models;
+    const recommendations = buildAdvisoryRecommendations(
+      {
+        ...view,
+        models: {
+          ...models,
+          cards: models.cards.map((card) => ({
+            ...card,
+            isCurrentModel: false,
+            weightsDestroyed: true,
+          })),
+        },
+      },
+      true,
+    );
+    expect(recommendations.find((item) => item.id === "first-model")?.title).toBe(
+      `Train a new ${view.identity.aiName} model`,
+    );
+    expect(
+      recommendations.filter((item) =>
+        ["productise-model", "deploy-model", "investigate-anomalies"].includes(item.id),
+      ),
+    ).toEqual([]);
+  });
 });
