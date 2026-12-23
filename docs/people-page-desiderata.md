@@ -1,6 +1,6 @@
 # People page — desiderata
 
-What must be true of every researcher, ability, effect and promise. Written to be
+What must be true of every researcher, ability and effect. Written to be
 verified and fixed by someone who did not write the current content.
 
 Each item states the property, then **how to check it**. The checks matter as much
@@ -42,9 +42,8 @@ do nothing at all. If a researcher should raise a standing value, it needs a
 standing target — a floor or a target the sim re-reads each tick.
 
 **1.4 Every authored array must have a code path that applies it.**
-`compact.fulfilmentEffects` was shipped into the bundle by the compiler and read
-by nothing, so compacts were pure downside: breaching cost morale, loyalty and
-departure pressure while keeping the promise paid nothing.
+The since-removed `compact.fulfilmentEffects` was shipped into the bundle by the
+compiler and read by nothing, so keeping a promise paid nothing.
 
 **Verification that works, and the only one that does:** hire the researcher into
 a fresh game, sync ability modifiers, resolve the target, and assert the value
@@ -169,38 +168,20 @@ programme lead receives 3% per matching skill point.
 
 ---
 
-## 6. Promises must make sense and be achievable
+## 6. Every researcher has one personal event
 
-**6.1 The promise's requirement text must describe what to do.** Use the
-`requirement` string, never the `label`. Krizhensky's dossier says
-`Complete "Two GPUs and a Benchmark" work` — a nickname referencing AlexNet's two
-GTX 580s — above a requirement about maintaining a vision project. They read as
-unrelated because one is a title and the other is the task. Promise work and the
-dossier now lead with the authored requirement; the epithet remains flavour.
+Researcher promises were removed in December 2026: they were hard to get right and rarely
+satisfying. Each researcher now has one personal event instead (GDD section 37.7).
 
-**6.2 Every researcher has one binary promise.** A promise has exactly one
-authored condition and is either met or not met. Compound `all`/`any` checks,
-multi-tag choices, waivers and alternative fulfilment routes are not permitted.
-The dossier renders the requirement, status, progress and sole fulfilment action
-inside one panel.
+**6.1 Exactly one each, at most once a game.** The compiler rejects a missing or second
+personal event.
 
-**6.3 Displayed costs must come from the project, not a hardcoded string.** The
-promise panel reads its duration and cash cost from the same project quote used
-by command validation.
+**6.2 Warm, never at the person's expense.** These are real people. The joke is the
+situation, the machine or the lab. No quotations, no private matters and no real
+controversies.
 
-**6.4 Every check must be satisfiable.** Assignments are **lead-only** on a
-capability or safety programme. Any check referencing `training-run`,
-`productisation`, `research-council`, `safety-director`, or an `assignmentTag`
-for those, can never be met. Those obsolete promise variants have been removed
-from the schema; `assignmentDomain` is the sole direct assignment condition.
-
-**6.5 A promise must be worth keeping.** Breach costs 20 morale, 10 loyalty, 15
-departure pressure, a 22-point compact penalty and a transfer lock. Fulfilment
-must pay something.
-
-**Check:** for each of the 106, read the compact's `requirement`, `check` and
-`cadence`, and state how a player satisfies it from a normal mid-game position.
-If that cannot be written in one sentence, it is a finding.
+**6.3 The effect on the person must be visible and real.** The option names the researcher
+and says how long the change lasts, and the simulation applies exactly that.
 
 ---
 
@@ -235,9 +216,7 @@ The 2026-07-29 roster audit applies this contract to all 106 researchers:
   workload-throughput lever within its authored band;
 - the standard programme-lead contribution is labelled separately and has no
   hidden cap;
-- every researcher has one binary, achievable promise with one fulfilment
-  action and a non-zero reward;
-- the People view uses human labels and a single promise panel; and
+- the People view uses human labels; and
 - deterministic portrait traits cover all 106 current profiles.
 
 The roster-integrity regression test hires every researcher at full ramp,

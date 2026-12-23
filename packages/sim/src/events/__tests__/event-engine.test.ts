@@ -449,6 +449,36 @@ describe("event eligibility and opportunity selection", () => {
     ).toHaveLength(2);
   });
 
+  it("weights late events so they are not lost among those that fit any era", () => {
+    // An event that needs a very capable AI has only the last few opportunities
+    // of a game to appear in, against more than a hundred that could open at
+    // any time. Written with an everyday weight it would almost never be seen.
+    const neededCapability = (value: unknown): number => {
+      if (Array.isArray(value)) return Math.max(0, ...value.map(neededCapability));
+      if (typeof value !== "object" || value === null) return 0;
+      if (
+        "metric" in value &&
+        value.metric === "player.ai.frontierCapability" &&
+        "op" in value &&
+        value.op === "gte" &&
+        "value" in value &&
+        typeof value.value === "number"
+      ) {
+        return value.value;
+      }
+      return Math.max(0, ...Object.values(value).map(neededCapability));
+    };
+    const underweight = Object.values(compiled.events.definitions)
+      .filter((definition) => definition.trigger.kind === "opportunity")
+      .filter((definition) => {
+        const needed = neededCapability(definition.prerequisites);
+        const minimum = needed >= 80 ? 50 : needed >= 65 ? 20 : needed >= 50 ? 10 : 0;
+        return definition.baseWeight < minimum;
+      })
+      .map((definition) => definition.id);
+    expect(underweight).toEqual([]);
+  });
+
   it("guarantees one stable opportunity after forty quiet weeks", () => {
     const definition = eventDefinition("guaranteed");
     const content = withEvents([definition]);

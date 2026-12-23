@@ -67,10 +67,6 @@ const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
     "THE BRAKES WORKED — permanently archived a dangerous candidate",
   "score.safety.penalty.unresolved-severe-anomaly":
     "Penalty: severe anomaly remained unresolved at the ending",
-  "score.safety.penalty.compact-waived-external-audit":
-    "Penalty: required external audit was missed",
-  "score.safety.penalty.missed-required-external-audit":
-    "Penalty: required external audit was missed",
   "score.safety.penalty.near-escape":
     "Penalty: a contained critical incident was a near escape",
   "score.safety.penalty.concealed-critical-anomaly":

@@ -12,8 +12,6 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { compactWindowWeeks } from "../../researchers/compacts.ts";
-import { researcherCommitmentTargets } from "../../researchers/commitments.ts";
 import { projectPeopleAbilityView, projectPeopleView } from "../people-view.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -189,12 +187,6 @@ describe("projectPeopleView", () => {
       auraCost: 8,
       agreedAt: state.run.tick,
     };
-    researcher.compact = {
-      includedInOffer: true,
-      status: "warning",
-      windowStartedAt: state.run.tick,
-      warnedAt: state.run.tick,
-    };
     const rivalLab = Object.values(state.labs).find((candidate) => {
       return candidate.control === "rival";
     });
@@ -216,11 +208,6 @@ describe("projectPeopleView", () => {
       researcherId,
       housing: "unhoused",
       assignment: { role: "lead" },
-      compactStatus: "warning",
-      compactReview: {
-        includedInOffer: true,
-        reviewInWeeks: compactWindowWeeks(content, definition.compact.check),
-      },
       contract: { salaryMillionsPerCycle: 1 },
       rivalApproach: {
         stage: "counteroffer",
@@ -232,11 +219,11 @@ describe("projectPeopleView", () => {
       dismissal: { severanceCashMillions: 2, auraLoss: 3 },
     });
     if (person === undefined) throw new Error("person missing");
-    // The departure ledger: unhoused + compact warning + an active rival
-    // approach all feed the pressure, so this researcher cannot be Settled,
-    // and the top factors name what is driving it.
-    expect(person.departure.label).not.toBe("Settled");
-    expect(person.departure.topFactors).toContain("unhoused");
+    // The departure ledger: unhoused and an active rival approach both feed the
+    // pressure, and the top factors name what is driving it.
+    expect(person.departure.topFactors).toEqual(
+      expect.arrayContaining(["unhoused", "rival contact"]),
+    );
     // transferFraction mirrored: 0.6 - security/250 - loyalty/500, clamped.
     const security = lab.safety.securityPosture;
     expect(person.knowledgeTransferPercent).toBe(
@@ -247,7 +234,10 @@ describe("projectPeopleView", () => {
     );
     expect(person?.assignment?.label).toContain("Lead");
     expect(person?.warnings).toEqual(
-      expect.arrayContaining(["Unhoused · reduced effectiveness", "Promise due soon"]),
+      expect.arrayContaining([
+        "Unhoused · reduced effectiveness",
+        "Rival contact reported",
+      ]),
     );
 
     researcher.poaching.playerRetentionStrength = 13;
@@ -257,202 +247,5 @@ describe("projectPeopleView", () => {
       retentionResponseKind: "serious",
       retentionResponseLabel: "Serious retention package recorded",
     });
-  });
-
-  it("turns a research compact into one actionable binary promise", () => {
-    const state = structuredClone(newState()) as DeepMutable<GameState>;
-    const lab = state.labs[state.run.playerLabId];
-    const researcher = Object.values(state.researchers).find(
-      (candidate) => candidate.definitionId === "base:researcher.geoff-deen",
-    );
-    if (lab === undefined || researcher === undefined) {
-      throw new Error("Geoff compact fixture missing");
-    }
-    researcher.employerLabId = state.run.playerLabId;
-    researcher.employedAt = state.run.tick;
-    researcher.status = "employed";
-    researcher.housing = "housed";
-    researcher.compact = {
-      includedInOffer: true,
-      status: "tracking",
-      windowStartedAt: state.run.tick,
-    };
-    lab.roster.researcherIds.push(researcher.id);
-
-    const person = projectPeopleView(state, content, state.run.playerLabId).roster[0];
-    expect(person?.compact.requirement).toBe(
-      "Complete Data Centre I within 26 weeks of hiring.",
-    );
-    expect(person?.compactReview).toMatchObject({
-      reviewInWeeks: 26,
-      condition: {
-        progress: "Data Centre I not completed yet",
-        satisfied: false,
-        actionLabel: "Open facilities",
-        destination: "lab",
-      },
-      fulfilmentReward: "+3 morale when completed",
-    });
-  });
-
-  it("gives Andrew N. Gee one real, queueable promise action", () => {
-    const state = structuredClone(newState()) as DeepMutable<GameState>;
-    const lab = state.labs[state.run.playerLabId];
-    const researcher = Object.values(state.researchers).find(
-      (candidate) => candidate.definitionId === "base:researcher.andrew-n-gee",
-    );
-    const definition =
-      researcher === undefined
-        ? undefined
-        : content.researchers.definitions[researcher.definitionId];
-    if (lab === undefined || researcher === undefined || definition === undefined) {
-      throw new Error("Andrew compact fixture missing");
-    }
-    researcher.employerLabId = state.run.playerLabId;
-    researcher.employedAt = state.run.tick;
-    researcher.status = "employed";
-    researcher.housing = "housed";
-    researcher.compact = {
-      includedInOffer: true,
-      status: "tracking",
-      windowStartedAt: state.run.tick,
-    };
-    lab.roster.researcherIds.push(researcher.id);
-
-    const person = projectPeopleView(state, content, state.run.playerLabId).roster[0];
-    const expectedCashCost = definition.contract.baseSalaryPerCycle;
-    expect(person?.compact.requirement).toBe(
-      "Complete one internal machine-learning course every 52 weeks.",
-    );
-    expect(person?.compactReview).toMatchObject({
-      reviewInWeeks: 52,
-      condition: {
-        progress: "Not yet completed",
-        satisfied: false,
-      },
-      promiseWork: {
-        title: "Complete Internal Course",
-        expectedDurationWeeks: 4,
-        cashCostMillions: expectedCashCost,
-        status: "available",
-        actionTags: ["internal-course"],
-        blockers: [],
-      },
-    });
-    expect(person?.compactReview.promiseWork?.summary).toContain(
-      "Complete one internal machine-learning course",
-    );
-    expect(person?.compactReview.promiseWork?.summary).toContain(
-      "final 12 weeks before its deadline",
-    );
-    expect(person?.compactReview.condition?.explanation).toBe(
-      "Completion is recorded automatically when this promise project finishes.",
-    );
-  });
-
-  it("makes every catalogue promise understandable and actionable", () => {
-    const state = structuredClone(newState()) as DeepMutable<GameState>;
-    const lab = state.labs[state.run.playerLabId];
-    if (lab === undefined) throw new Error("player lab missing");
-    lab.roster.researcherIds = [];
-    lab.finance.cash = cashMillions(1_000);
-
-    for (const researcher of Object.values(state.researchers)) {
-      researcher.employerLabId = state.run.playerLabId;
-      researcher.employedAt = state.run.tick;
-      researcher.status = "employed";
-      researcher.housing = "housed";
-      delete researcher.assignment;
-      researcher.compact = {
-        includedInOffer: true,
-        status: "tracking",
-        windowStartedAt: state.run.tick,
-      };
-      lab.roster.researcherIds.push(researcher.id);
-    }
-
-    const view = projectPeopleView(state, content, state.run.playerLabId);
-    expect(view.roster).toHaveLength(content.researchers.orderedIds.length);
-    let recurringPromiseWorkCount = 0;
-    let nonPeriodicPromiseWorkCount = 0;
-    for (const person of view.roster) {
-      const definition = content.researchers.definitions[person.definitionId];
-      if (definition === undefined) {
-        throw new Error(`Missing definition ${person.definitionId}`);
-      }
-      expect(person.compact.requirement, definition.displayName).not.toHaveLength(0);
-      const condition = person.compactReview.condition;
-      expect(condition, definition.displayName).toBeDefined();
-      if (condition === undefined) continue;
-      expect(condition.progress, definition.displayName).not.toHaveLength(0);
-      expect(condition.explanation, definition.displayName).not.toHaveLength(0);
-      if (condition.destination !== undefined) {
-        expect(condition.actionLabel, definition.displayName).not.toHaveLength(0);
-      }
-
-      const targets = researcherCommitmentTargets(definition.compact.check);
-      const abstractTargetCount =
-        targets.actionTags.length +
-        targets.projectTags.length +
-        targets.reviewTags.length +
-        targets.requiredFlags.length;
-      expect(abstractTargetCount, definition.displayName).toBeLessThanOrEqual(1);
-      const hasAbstractWork = abstractTargetCount > 0;
-      if (hasAbstractWork) {
-        const isRecurringPromiseWork = definition.compact.cadence === "rolling";
-        const researcher = Object.values(state.researchers).find(
-          (candidate) => candidate.id === person.researcherId,
-        );
-        if (researcher === undefined) {
-          throw new Error(`Missing researcher ${person.researcherId}`);
-        }
-        const salaryCycles = isRecurringPromiseWork ? 1 : 0.25;
-        const expectedCashCost =
-          Math.round(
-            Number(
-              researcher.contract?.salaryPerCycle ??
-                definition.contract.baseSalaryPerCycle,
-            ) *
-              salaryCycles *
-              100,
-          ) / 100;
-        if (isRecurringPromiseWork) {
-          recurringPromiseWorkCount += 1;
-          expect(
-            compactWindowWeeks(content, definition.compact.check),
-            definition.displayName,
-          ).toBe(52);
-          expect(definition.compact.requirement, definition.displayName).toContain(
-            "52 weeks",
-          );
-        } else {
-          nonPeriodicPromiseWorkCount += 1;
-        }
-        expect(person.compactReview.promiseWork, definition.displayName).toMatchObject({
-          expectedDurationWeeks: isRecurringPromiseWork ? 4 : 2,
-          cashCostMillions: expectedCashCost,
-          status: "available",
-        });
-        expect(
-          person.compactReview.promiseWork?.blockers.every(
-            (blocker) =>
-              blocker === "Assign this researcher to the relevant programme first" ||
-              blocker ===
-                "This promise activates when its stated model threshold is reached",
-          ),
-          definition.displayName,
-        ).toBe(true);
-      } else {
-        expect(person.compactReview.promiseWork?.status, definition.displayName).toBe(
-          "not-applicable",
-        );
-        expect(
-          person.compactReview.condition?.destination,
-          definition.displayName,
-        ).toBeDefined();
-      }
-    }
-    expect(recurringPromiseWorkCount).toBe(101);
-    expect(nonPeriodicPromiseWorkCount).toBe(3);
   });
 });

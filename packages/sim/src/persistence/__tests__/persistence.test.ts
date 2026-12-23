@@ -221,8 +221,8 @@ describe("save envelope", () => {
       checksum: hashJson(legacy),
     });
 
-    expect(loaded.migration.applied).toEqual(["6→7"]);
-    expect(loaded.state.saveVersion).toBe(7);
+    expect(loaded.migration.applied).toEqual(["6→7", "7→8"]);
+    expect(loaded.state.saveVersion).toBe(8);
     const rivalIds = Object.keys(state.world.rivals).sort();
     expect(rivalIds).toHaveLength(4);
     for (const labId of rivalIds) {
@@ -240,6 +240,48 @@ describe("save envelope", () => {
         });
       }
     }
+  });
+
+  it("migrates a save-version 7 run by dropping researcher promises", () => {
+    const state = newState("0123456789abcdef0123456789abcdef", "base:leader.sam-altmann");
+    const legacy = structuredClone(state) as unknown as Record<string, unknown>;
+    legacy["saveVersion"] = 7;
+    const researchers = legacy["researchers"] as Record<string, Record<string, unknown>>;
+    const [researcherId = ""] = Object.keys(researchers);
+    Object.assign(researchers[researcherId] ?? {}, {
+      compact: { status: "breached" },
+      departureChecks: [
+        {
+          checkedAt: 0,
+          reason: "compact-breach",
+          pressure: 60,
+          probability: 0.4,
+          draw: 0.9,
+          outcome: "stayed",
+        },
+      ],
+    });
+    const current = createSaveEnvelope(state, {
+      saveId: "save:migration-7",
+      slotType: "manual",
+      displayName: "Version 7 run",
+      contentHash: content.manifest.bundleHash,
+      nowIso: NOW,
+    });
+    const loaded = loadSaveEnvelope({
+      ...current,
+      saveVersion: 7,
+      state: legacy,
+      checksum: hashJson(legacy),
+    });
+
+    expect(loaded.migration.applied).toEqual(["7→8"]);
+    const researcher = loaded.state.researchers[researcherId as never] as unknown as {
+      readonly compact?: unknown;
+      readonly departureChecks: readonly { readonly reason: string }[];
+    };
+    expect(researcher.compact).toBeUndefined();
+    expect(researcher.departureChecks[0]?.reason).toBe("quarterly");
   });
 
   it("still refuses saves from before the endgame redesign", () => {

@@ -483,19 +483,6 @@ export type DomainEvent =
       readonly reason: "sold" | "returned" | "lease-expired" | "seized" | "destroyed";
     }
   | {
-      readonly kind: "researcher-compact-warning";
-      readonly researcherId: ResearcherId;
-      readonly compactId: ContentId;
-      readonly eventId: ContentId;
-      readonly weeksRemaining: number;
-    }
-  | {
-      readonly kind: "researcher-compact-breached";
-      readonly researcherId: ResearcherId;
-      readonly compactId: ContentId;
-      readonly eventId: ContentId;
-    }
-  | {
       readonly kind: "talent-market-refreshed";
       readonly refreshIndex: number;
       readonly candidateIds: readonly ResearcherId[];
@@ -528,7 +515,7 @@ export type DomainEvent =
       readonly kind: "researcher-ultimatum-issued";
       readonly researcherId: ResearcherId;
       readonly ultimatumId: string;
-      readonly reason: "quarterly" | "promise-breach" | "compact-breach" | "provocation";
+      readonly reason: "quarterly" | "promise-breach" | "provocation";
       readonly expiresAt: Tick;
     }
   | {

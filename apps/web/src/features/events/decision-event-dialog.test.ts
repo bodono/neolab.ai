@@ -94,6 +94,18 @@ describe("describeEventEffect", () => {
     );
   });
 
+  it("says whose morale a personal event changes, and for how long", () => {
+    const effect = {
+      kind: "add-researcher-rating",
+      researcherId: "base:researcher.example",
+      rating: "morale",
+      amount: 10,
+    } as const;
+    expect(describeEventEffect(effect as never, "Ada Example")).toBe(
+      "+10 morale for a year (Ada Example)",
+    );
+  });
+
   it("makes guaranteed gains, penalties, and durations readable", () => {
     expect(
       describeEventEffect({

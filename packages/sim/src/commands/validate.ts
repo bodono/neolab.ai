@@ -34,7 +34,6 @@ import {
 } from "../productisation/productisation.ts";
 import { quoteRecruitment } from "../researchers/talent-market.ts";
 import { quoteResearcherAssignment } from "../researchers/assignments.ts";
-import { quoteResearcherCommitment } from "../researchers/commitments.ts";
 import {
   calculatePaperPublicationAura,
   calculatePaperPublicationScore,
@@ -128,7 +127,6 @@ import type {
   SetModelDeploymentPolicyCommand,
   AssignResearcherCommand,
   RecruitResearcherCommand,
-  StartResearcherCommitmentCommand,
   SubmitRetentionOfferCommand,
   ResolveResearcherUltimatumCommand,
   DismissResearcherCommand,
@@ -900,38 +898,6 @@ function validateRecruitment(
           : blocker === "Insufficient Aura"
             ? "insufficient-aura"
             : "recruitment-requirement",
-      message: blocker,
-    });
-  }
-}
-
-function validateResearcherCommitment(
-  state: GameState,
-  content: CompiledContent,
-  command: StartResearcherCommitmentCommand,
-  errors: RuleViolation[],
-): void {
-  if (!validatePlayerLab(state, command.labId, errors)) return;
-  let quote;
-  try {
-    quote = quoteResearcherCommitment(
-      state,
-      content,
-      command.labId,
-      command.researcherId,
-    );
-  } catch (error) {
-    errors.push({
-      code: "invalid-researcher-commitment",
-      message: error instanceof Error ? error.message : String(error),
-    });
-    return;
-  }
-  for (const blocker of quote.blockers) {
-    errors.push({
-      code: blocker.startsWith("Requires $")
-        ? "insufficient-cash"
-        : "researcher-commitment-requirement",
       message: blocker,
     });
   }
@@ -1943,9 +1909,6 @@ export function validateCommand(
       case "recruit-researcher":
         validateRecruitment(state, content, command, errors);
         break;
-      case "start-researcher-commitment":
-        validateResearcherCommitment(state, content, command, errors);
-        break;
       case "submit-retention-offer":
         validateRetentionOffer(state, command, errors);
         break;
@@ -2235,15 +2198,6 @@ export function validateCommand(
         const aura = quote.auraCostBreakdown;
         return `Recruit ${name} at listed terms: ${formatValuation(quote.signingCash)} signing, ${formatValuation(quote.salaryPerCycle)} per cycle, and ${String(aura.baseAuraCost)} base + ${String(aura.globalMarketPressureAuraCost)} global = ${String(aura.marketAdjustedAuraCost)} Aura`;
       }
-      case "start-researcher-commitment": {
-        const quote = quoteResearcherCommitment(
-          state,
-          content,
-          command.labId,
-          command.researcherId,
-        );
-        return `${quote.title}: ${String(quote.expectedDurationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)}`;
-      }
       case "submit-retention-offer": {
         const quote = quoteRetentionOffer(
           state,
@@ -2255,7 +2209,7 @@ export function validateCommand(
       }
       case "resolve-researcher-ultimatum":
         return command.response === "accept-conditions"
-          ? "Accept the conditions and create a tracked thirteen-week promise"
+          ? "Accept the conditions and keep them in their current role for a year"
           : "Wish the researcher well and begin departure consequences";
       case "dismiss-researcher": {
         const quote = quoteDismissal(state, content, command.labId, command.researcherId);
@@ -2452,48 +2406,41 @@ export function validateCommand(
                                                 command.kind === "recruit-researcher"
                                               ? state.run.tick
                                               : command.kind ===
-                                                  "start-researcher-commitment"
-                                                ? tick(state.run.tick + 1)
-                                                : command.kind ===
-                                                      "submit-retention-offer" ||
-                                                    command.kind ===
-                                                      "resolve-researcher-ultimatum" ||
-                                                    command.kind ===
-                                                      "dismiss-researcher" ||
-                                                    command.kind ===
-                                                      "respond-to-decision-event" ||
-                                                    command.kind ===
-                                                      "set-candidate-access" ||
-                                                    command.kind ===
-                                                      "isolate-candidate-artifact" ||
-                                                    command.kind ===
-                                                      "resolve-candidate-incident" ||
-                                                    command.kind ===
-                                                      "nominate-candidate" ||
-                                                    command.kind ===
-                                                      "configure-candidate-retirement" ||
-                                                    command.kind ===
-                                                      "transmit-candidate-retirement" ||
-                                                    command.kind ===
-                                                      "choose-post-retirement-path" ||
-                                                    command.kind ===
-                                                      "choose-false-dawn-path" ||
-                                                    command.kind ===
-                                                      "resolve-pressure-collision" ||
-                                                    command.kind ===
-                                                      "enter-final-review" ||
-                                                    command.kind ===
-                                                      "choose-deployment-mode" ||
-                                                    command.kind ===
-                                                      "resolve-rollout-decision" ||
-                                                    command.kind ===
-                                                      "resolve-containment-failure" ||
-                                                    command.kind ===
-                                                      "transmit-deployment" ||
-                                                    command.kind ===
-                                                      "advance-world-waiting"
-                                                  ? state.run.tick
-                                                  : tick(state.run.tick + 1),
+                                                    "submit-retention-offer" ||
+                                                  command.kind ===
+                                                    "resolve-researcher-ultimatum" ||
+                                                  command.kind === "dismiss-researcher" ||
+                                                  command.kind ===
+                                                    "respond-to-decision-event" ||
+                                                  command.kind ===
+                                                    "set-candidate-access" ||
+                                                  command.kind ===
+                                                    "isolate-candidate-artifact" ||
+                                                  command.kind ===
+                                                    "resolve-candidate-incident" ||
+                                                  command.kind === "nominate-candidate" ||
+                                                  command.kind ===
+                                                    "configure-candidate-retirement" ||
+                                                  command.kind ===
+                                                    "transmit-candidate-retirement" ||
+                                                  command.kind ===
+                                                    "choose-post-retirement-path" ||
+                                                  command.kind ===
+                                                    "choose-false-dawn-path" ||
+                                                  command.kind ===
+                                                    "resolve-pressure-collision" ||
+                                                  command.kind === "enter-final-review" ||
+                                                  command.kind ===
+                                                    "choose-deployment-mode" ||
+                                                  command.kind ===
+                                                    "resolve-rollout-decision" ||
+                                                  command.kind ===
+                                                    "resolve-containment-failure" ||
+                                                  command.kind ===
+                                                    "transmit-deployment" ||
+                                                  command.kind === "advance-world-waiting"
+                                                ? state.run.tick
+                                                : tick(state.run.tick + 1),
       ...(command.kind === "set-gpu-allocation"
         ? {
             gpuAllocationPlan: previewAllocation(state, content, command),
@@ -2640,16 +2587,6 @@ export function validateCommand(
       ...(command.kind === "recruit-researcher"
         ? {
             recruitment: quoteRecruitment(
-              state,
-              content,
-              command.labId,
-              command.researcherId,
-            ),
-          }
-        : {}),
-      ...(command.kind === "start-researcher-commitment"
-        ? {
-            researcherCommitment: quoteResearcherCommitment(
               state,
               content,
               command.labId,

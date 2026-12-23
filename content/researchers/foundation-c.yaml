@@ -45,12 +45,6 @@ researchers:
       label: Statistical Guarantee
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5 }
-    compact:
-      id: compact.state-the-guarantee-precisely
-      label: State the Guarantee Precisely
-      requirement: Publish one research claim with an explicit statistical uncertainty estimate every 52 weeks.
-      check: { type: tagged-action-within, tags: [uncertainty-quantified-publication], weeks: 52 }
-      breachEvent: people.compact.state-the-guarantee-precisely
     paperHooks:
       ids: [paper.support-vector-networks, paper.random-forests]
     eventReactions:
@@ -113,12 +107,6 @@ researchers:
       label: Institute Builder
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 4}
-    compact:
-      id: compact.represent-the-uncertainty
-      label: Represent the Uncertainty
-      requirement: Publish one calibrated uncertainty estimate alongside a capability claim every 52 weeks.
-      check: { type: tagged-action-within, tags: [calibrated-uncertainty-publication], weeks: 52 }
-      breachEvent: people.compact.represent-the-uncertainty
     paperHooks:
       ids: [paper.variational-autoencoder, paper.masked-autoencoders]
     eventReactions:
@@ -183,12 +171,6 @@ researchers:
       label: Tradeoffs of Large-Scale Learning
       effects:
         - { target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95 }
-    compact:
-      id: compact.beat-the-simple-baseline
-      label: Beat the Simple Baseline
-      requirement: While he leads Optimisation & Scaling, benchmark the programme against plain stochastic gradient descent at matched compute every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: optimisation-programme, projectTag: simple-baseline-comparison, weeks: 52 }
-      breachEvent: people.compact.beat-the-simple-baseline
     paperHooks:
       ids: [paper.adam, paper.wasserstein-gan]
     eventReactions:
@@ -250,12 +232,6 @@ researchers:
       label: Deployable Theory
       effects:
         - { target: lab.product.durationWeeks, operation: multiply, value: 0.85 }
-    compact:
-      id: compact.prove-it-then-ship-it
-      label: Prove It, Then Ship It
-      requirement: Ship one internal tool based on a theoretical result every 52 weeks.
-      check: { type: tagged-action-within, tags: [theory-to-deployment], weeks: 52 }
-      breachEvent: people.compact.prove-it-then-ship-it
     paperHooks:
       ids: [paper.support-vector-networks, paper.random-forests]
     eventReactions:
@@ -318,12 +294,6 @@ researchers:
       label: Provable Accuracy Guarantee
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.a-guarantee-not-a-guess
-      label: A Guarantee, Not a Guess
-      requirement: Complete one proved-accuracy-bound review for an ensemble result every 52 weeks.
-      check: { type: tagged-action-within, tags: [proven-accuracy-bound], weeks: 52 }
-      breachEvent: people.compact.a-guarantee-not-a-guess
     paperHooks:
       ids: [paper.random-forests, paper.support-vector-networks]
     eventReactions:
@@ -388,12 +358,6 @@ researchers:
       label: Human-Legible Generative Model
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.a-model-a-domain-expert-can-read
-      label: A Model a Domain Expert Can Read
-      requirement: Complete one non-technical domain-expert review of a topic model every 52 weeks.
-      check: { type: tagged-action-within, tags: [domain-expert-review], weeks: 52 }
-      breachEvent: people.compact.a-model-a-domain-expert-can-read
     paperHooks:
       ids: [paper.variational-autoencoder, paper.retrieval-augmented-generation]
     eventReactions:
@@ -457,12 +421,6 @@ researchers:
       label: Durable Baseline
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.simplify-before-you-elaborate
-      label: Simplify Before You Elaborate
-      requirement: While he leads Multimodality, complete one plain-baseline comparison every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: plain-baseline-comparison, weeks: 52 }
-      breachEvent: people.compact.simplify-before-you-elaborate
     paperHooks:
       ids: [paper.imagenet-database, paper.simclr-contrastive-learning]
     eventReactions:
@@ -529,12 +487,6 @@ researchers:
       label: A Bound, Not a Vibe
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.respect-the-symmetry
-      label: Respect the Symmetry
-      requirement: While he leads Scientific AI, complete one symmetry-respecting architecture review every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: scientific-ai-programme, projectTag: symmetry-respecting-architecture, weeks: 52 }
-      breachEvent: people.compact.respect-the-symmetry
     paperHooks:
       ids: [paper.variational-autoencoder, paper.gnome-materials-discovery]
     eventReactions:

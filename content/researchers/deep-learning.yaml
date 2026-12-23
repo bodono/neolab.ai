@@ -47,14 +47,6 @@ researchers:
       label: Clean Run
       effects:
         - { target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95 }
-    compact:
-      id: compact.guaranteed-cluster
-      label: Guaranteed Cluster
-      requirement: Complete one dedicated cluster-capacity review every 52 weeks.
-      check: { type: tagged-action-within, tags: [capacity-review], weeks: 52 }
-      fulfilmentEffects:
-        - { target: researcher.moraleTarget, operation: add, value: 3 }
-      breachEvent: people.compact.guaranteed-cluster
     paperHooks:
       ids: [paper.alexnet, paper.sequence-to-sequence, paper.transformer]
     eventReactions:
@@ -124,13 +116,6 @@ researchers:
       label: Parallel Sequence
       effects:
         - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, stackingGroup: training-throughput }
-    compact:
-      id: compact.protected-focus
-      label: Protected Focus
-      requirement: Once assigned to Novel Architectures, retain that assignment for at least thirteen weeks before a voluntary transfer.
-      cadence: one-time
-      check: { type: minimum-assignment-duration, domain: domain.architectures, weeks: 13 }
-      breachEvent: people.compact.protected-focus
     paperHooks:
       ids: [paper.neural-attention-translation, paper.transformer, paper.sparse-mixture-of-experts]
     eventReactions:
@@ -200,12 +185,6 @@ researchers:
       label: Attack Before Launch
       effects:
         - { target: lab.incident.hazard, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.quarterly-red-team
-      label: Annual Red Team
-      requirement: After the lab fields a model with a Frontier Estimate of 40 or more (roughly Tier 3 Expert Assistant or above), complete one Behavioural Red Team every 52 weeks.
-      check: { type: conditional-tagged-action-within, condition: { metric: lab.model.maxActiveFC, atLeast: 40 }, tags: [behavioural-red-team], weeks: 52 }
-      breachEvent: people.compact.quarterly-red-team
     paperHooks:
       ids: [paper.generative-adversarial-nets, paper.variational-autoencoder, paper.deep-q-network]
     eventReactions:
@@ -272,12 +251,6 @@ researchers:
       label: Cheap Ablations
       effects:
         - { target: lab.training.frontier.cashCost, operation: multiply, value: 0.95 }
-    compact:
-      id: compact.training-cadence
-      label: The Cadence
-      requirement: Never let more than 26 weeks pass without a training run underway. Progress is a property of the loss curve, not the whiteboard.
-      check: { type: tagged-action-within, tags: [training-run-underway], weeks: 26 }
-      breachEvent: people.compact.training-cadence
     paperHooks:
       ids: [paper.variational-autoencoder, paper.adam, paper.generative-adversarial-nets]
     eventReactions:
@@ -345,14 +318,6 @@ researchers:
       label: Explainable Excitement
       effects:
         - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
-    compact:
-      id: compact.build-it-from-scratch
-      label: Build It From Scratch
-      requirement: Publish one technical explainer every 52 weeks.
-      check: { type: tagged-action-within, tags: [explainer], weeks: 52 }
-      fulfilmentEffects:
-        - { target: researcher.moraleTarget, operation: add, value: 3 }
-      breachEvent: people.compact.build-it-from-scratch
     paperHooks:
       ids: [paper.alexnet, paper.sequence-to-sequence, paper.transformer]
     eventReactions:
@@ -418,14 +383,6 @@ researchers:
       label: Very Deep, Still Trains
       effects:
         - { target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, stackingGroup: hazard }
-    compact:
-      id: compact.engineering-before-depth
-      label: Engineering Before Depth
-      requirement: Complete one training-stack hardening pass every 52 weeks.
-      check: { type: tagged-action-within, tags: [training-stack-hardening], weeks: 52 }
-      fulfilmentEffects:
-        - { target: researcher.moraleTarget, operation: add, value: 3 }
-      breachEvent: people.compact.engineering-before-depth
     paperHooks:
       ids: [paper.alexnet, paper.batch-normalization, paper.resnet]
     eventReactions:
@@ -492,15 +449,6 @@ researchers:
       label: Prior Art Has Compound Interest
       effects:
         - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
-    compact:
-      id: compact.complete-citation-graph
-      label: Complete Citation Graph
-      requirement: Before publishing any architecture paper during his tenure, complete one expanded historical-note review.
-      cadence: event-driven
-      check: { type: publication-requires-review-tag, paperTag: architectures, reviewTag: expanded-historical-note }
-      attachedEffects:
-        - { target: aura.worldFirstCapabilityPaperGain, operation: multiply, value: 1.10 }
-      breachEvent: people.compact.complete-citation-graph
     paperHooks:
       ids: [paper.long-short-term-memory, paper.sequence-to-sequence, paper.neural-attention-translation]
     eventReactions:
@@ -563,12 +511,6 @@ researchers:
       label: Ship the Architecture
       effects:
         - { target: lab.product.durationWeeks, operation: add, value: -1 }
-    compact:
-      id: compact.build-not-just-publish
-      label: Build, Not Just Publish
-      requirement: Complete one architecture-to-product prototype every 52 weeks.
-      check: { type: tagged-action-within, tags: [architecture-discovery-shipped-prototype], weeks: 52 }
-      breachEvent: people.compact.build-not-just-publish
     paperHooks:
       ids: [paper.transformer, paper.vision-transformer]
     eventReactions:

@@ -604,6 +604,67 @@ describe("content release validation", () => {
     );
   });
 
+  it("requires exactly one personal event for every researcher", () => {
+    const definitions = structuredClone(compiled.events.definitions) as Record<
+      string,
+      EventDefinition
+    >;
+    const personal = Object.values(definitions).filter(
+      (definition) => definition.researcherId !== undefined,
+    );
+    const [first, second] = personal;
+    const ordinary = Object.values(definitions).find(
+      (definition) =>
+        definition.researcherId === undefined &&
+        definition.trigger.kind === "opportunity" &&
+        definition.options[0] !== undefined,
+    );
+    if (first === undefined || second === undefined || ordinary === undefined) {
+      throw new Error("the catalogue has no personal events to check");
+    }
+    expect(issueCodes(createContentReleaseReport(compiled))).not.toContain(
+      "event.researcher-event-count",
+    );
+
+    const doubled = {
+      ...compiled,
+      events: {
+        ...compiled.events,
+        definitions: {
+          ...definitions,
+          [second.id]: { ...second, researcherId: first.researcherId },
+        },
+      },
+    } as CompiledContent;
+    expect(
+      createContentReleaseReport(doubled).issues.filter(
+        (candidate) => candidate.code === "event.researcher-event-count",
+      ),
+    ).toHaveLength(2);
+
+    const misplaced = {
+      ...compiled,
+      events: {
+        ...compiled.events,
+        definitions: {
+          ...definitions,
+          [ordinary.id]: {
+            ...ordinary,
+            options: ordinary.options.map((option) => ({
+              ...option,
+              immediateEffects: [
+                { kind: "add-researcher-rating", rating: "morale", amount: 5 },
+              ],
+            })),
+          },
+        },
+      },
+    } as CompiledContent;
+    expect(issueCodes(createContentReleaseReport(misplaced))).toContain(
+      "event.researcher-effect-without-researcher",
+    );
+  });
+
   it("emits a deterministic report with no wall-clock fields", () => {
     const first = createContentReleaseReport(compiled);
     const second = createContentReleaseReport(compiled);
@@ -621,10 +682,13 @@ describe("content release validation", () => {
       complete: true,
     });
     expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).toEqual(
-      expect.arrayContaining(["ordinaryDecisionEvents"]),
+      expect.arrayContaining(["facilityDefinitionsIncludingUpgrades"]),
     );
     expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).not.toContain(
       "labFeedTemplates",
+    );
+    expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).not.toContain(
+      "ordinaryDecisionEvents",
     );
     // The star-researcher quota is met by the full 105-person catalogue.
     expect(report.quotaAnalysis.gaps.map((gap) => gap.id)).not.toContain(
@@ -845,7 +909,7 @@ describe("content release validation", () => {
         );
       }
     };
-    addEvents(180, "ordinary", {});
+    addEvents(281, "ordinary", {});
     addEvents(30, "crisis", { phase: "crisis", category: "safety" });
     addEvents(48, "endgame", { category: "endgame", phase: "frontier" });
     addEvents(12, "endgame-insert", {
@@ -891,7 +955,7 @@ describe("content release validation", () => {
     const started = performance.now();
     const report = createContentReleaseReport(scaled, messages());
     const durationMs = performance.now() - started;
-    expect(report.eventAnalysis.definitions).toBe(870);
+    expect(report.eventAnalysis.definitions).toBe(971);
     expect(report.quotaAnalysis.gaps).toEqual([]);
     expect(durationMs).toBeLessThan(5_000);
   }, 10_000);

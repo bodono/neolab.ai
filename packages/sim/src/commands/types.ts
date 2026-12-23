@@ -51,7 +51,6 @@ import type {
   FundraisingCampaignQuote,
 } from "../fundraising/fundraising.ts";
 import type { RecruitmentQuote } from "../researchers/talent-market.ts";
-import type { ResearcherCommitmentQuote } from "../researchers/commitments.ts";
 import type {
   DismissalQuote,
   RetentionOfferInput,
@@ -293,13 +292,6 @@ export interface RecruitResearcherCommand {
   readonly researcherId: ResearcherId;
 }
 
-export interface StartResearcherCommitmentCommand {
-  readonly kind: "start-researcher-commitment";
-  readonly meta: CommandMeta;
-  readonly labId: LabId;
-  readonly researcherId: ResearcherId;
-}
-
 export interface AssignResearcherCommand {
   readonly kind: "assign-researcher";
   readonly meta: CommandMeta;
@@ -508,7 +500,6 @@ export type GameCommand =
   | SetModelDeploymentPolicyCommand
   | AssignResearcherCommand
   | RecruitResearcherCommand
-  | StartResearcherCommitmentCommand
   | SubmitRetentionOfferCommand
   | ResolveResearcherUltimatumCommand
   | DismissResearcherCommand
@@ -578,7 +569,6 @@ export interface CommandPreview {
   readonly evaluationQuote?: EvaluationQuote;
   readonly productisationQuote?: ProductisationQuote;
   readonly recruitment?: RecruitmentQuote;
-  readonly researcherCommitment?: ResearcherCommitmentQuote;
   readonly researcherAssignment?: ResearcherAssignmentQuote;
   readonly retentionOffer?: RetentionOfferPreview;
   readonly ultimatumResponse?: UltimatumResponsePreview;

@@ -12,7 +12,7 @@ import {
  *
  * It walks every authored effect and modifier in the compiled bundle that a
  * player sees as a bonus or penalty: event effects, researcher signature,
- * passive and compact effects, leader bonuses, mandates, difficulties, paper
+ * passive effects, leader bonuses, mandates, difficulties, paper
  * unlock effects, facility modifiers and research specialisations (generic
  * advances). Caps and floors (`min`/`max`), event cash (era-scaled and rounded
  * at runtime), durations, probabilities and weights are not bonuses and are
@@ -157,6 +157,16 @@ export function findNonRoundPlayerFacingValues(
             effect.amount,
           );
           return;
+        case "add-researcher-rating":
+          check(
+            "event",
+            event.id,
+            location,
+            `researcher.${effect.rating}`,
+            "add",
+            effect.amount,
+          );
+          return;
         case "add-coalition-rating":
           check(
             "event",
@@ -224,25 +234,7 @@ export function findNonRoundPlayerFacingValues(
         ),
       );
     }
-    checkEffects(
-      "researcher",
-      researcher.id,
-      `${base}.compact.attachedEffects`,
-      researcher.compact.attachedEffects,
-    );
-    checkEffects(
-      "researcher",
-      researcher.id,
-      `${base}.compact.fulfilmentEffects`,
-      researcher.compact.fulfilmentEffects,
-    );
   }
-  checkEffects(
-    "researcher-rules",
-    "researchers.rules",
-    "researchers.rules.compact.breachEffects",
-    content.researchers.rules.compact.breachEffects,
-  );
 
   for (const [leaderKey, leader] of Object.entries(content.leaders)) {
     const base = `leaders.${leaderKey}`;

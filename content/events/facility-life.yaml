@@ -1,0 +1,1210 @@
+draftSchema: 1
+contentType: decision-events
+pack: facility-life
+
+# Buildings, chips, heat and wildlife. Each happens at most once a game.
+events:
+  - id: event.facility.warm-server-room
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    exclusions: { type: compare, metric: world.frontierCapability, op: gte, value: 45 }
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-warm-server-room, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: turn-office-heating
+    titleKey: event.facility.warm-server-room.title
+    bodyKey: event.facility.warm-server-room.body
+    educationKey: event.facility.warm-server-room.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: install-proper-cooling
+        labelKey: event.facility.warm-server-room.install-proper-cooling.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.facility.warm-server-room.install-proper-cooling.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 52, tags: [warm-server-room] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: turn-office-heating
+        labelKey: event.facility.warm-server-room.turn-office-heating.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.warm-server-room.turn-office-heating.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 1.05, durationWeeks: 26, tags: [warm-server-room] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [warm-server-room] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-them-stay
+        labelKey: event.facility.warm-server-room.let-them-stay.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.warm-server-room.let-them-stay.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [warm-server-room] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [warm-server-room] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, warm-server-room]
+
+  - id: event.facility.heated-pool
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    exclusions: { type: compare, metric: world.frontierCapability, op: gte, value: 45 }
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-heated-pool, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: sell-them-heat
+    titleKey: event.facility.heated-pool.title
+    bodyKey: event.facility.heated-pool.body
+    educationKey: event.facility.heated-pool.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: pay-for-plumbing
+        labelKey: event.facility.heated-pool.pay-for-plumbing.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.heated-pool.pay-for-plumbing.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-them-heat
+        labelKey: event.facility.heated-pool.sell-them-heat.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.heated-pool.sell-them-heat.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 52, tags: [heated-pool] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: decline-pipes-leak
+        labelKey: event.facility.heated-pool.decline-pipes-leak.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.heated-pool.decline-pipes-leak.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [heated-pool] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, heated-pool]
+
+  - id: event.facility.low-hum
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: player.gpus.total, op: gte, value: 2000 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-low-hum, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: turn-fans-down
+    titleKey: event.facility.low-hum.title
+    bodyKey: event.facility.low-hum.body
+    educationKey: event.facility.low-hum.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: fit-quieter-fans
+        labelKey: event.facility.low-hum.fit-quieter-fans.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.low-hum.fit-quieter-fans.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: turn-fans-down
+        labelKey: event.facility.low-hum.turn-fans-down.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.low-hum.turn-fans-down.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.95, durationWeeks: 26, tags: [low-hum] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: point-out-that
+        labelKey: event.facility.low-hum.point-out-that.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.low-hum.point-out-that.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [low-hum] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, low-hum]
+
+  - id: event.facility.sea-bed
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-sea-bed, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: borrow-idea-on
+    titleKey: event.facility.sea-bed.title
+    bodyKey: event.facility.sea-bed.body
+    educationKey: event.facility.sea-bed.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: sink-small-one
+        labelKey: event.facility.sea-bed.sink-small-one.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.sea-bed.sink-small-one.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 0.90, durationWeeks: 52, tags: [sea-bed] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: borrow-idea-on
+        labelKey: event.facility.sea-bed.borrow-idea-on.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.sea-bed.borrow-idea-on.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [sea-bed] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [sea-bed] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-servers-where
+        labelKey: event.facility.sea-bed.keep-servers-where.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.sea-bed.keep-servers-where.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [sea-bed] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, sea-bed]
+
+  - id: event.facility.orbital-chips
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 80 }
+    baseWeight: 18
+    weightModifiers: []
+    cooldown: { group: facility-orbital-chips, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: pay-for-study
+    titleKey: event.facility.orbital-chips.title
+    bodyKey: event.facility.orbital-chips.body
+    educationKey: event.facility.orbital-chips.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: launch-test-rack
+        labelKey: event.facility.orbital-chips.launch-test-rack.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.facility.orbital-chips.launch-test-rack.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 15 }
+          - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 0.95, durationWeeks: 52, tags: [orbital-chips] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: pay-for-study
+        labelKey: event.facility.orbital-chips.pay-for-study.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.orbital-chips.pay-for-study.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 26, tags: [orbital-chips] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: announce-with-nice
+        labelKey: event.facility.orbital-chips.announce-with-nice.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.orbital-chips.announce-with-nice.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [orbital-chips] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, orbital-chips]
+
+  - id: event.facility.squirrel
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-squirrel, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: save-progress-every
+    titleKey: event.facility.squirrel.title
+    bodyKey: event.facility.squirrel.body
+    educationKey: event.facility.squirrel.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: buy-batteries-backup
+        labelKey: event.facility.squirrel.buy-batteries-backup.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.squirrel.buy-batteries-backup.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [squirrel] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: save-progress-every
+        labelKey: event.facility.squirrel.save-progress-every.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.squirrel.save-progress-every.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [squirrel] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [squirrel] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: restart-put-up
+        labelKey: event.facility.squirrel.restart-put-up.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.squirrel.restart-put-up.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [squirrel] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [squirrel] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, squirrel]
+
+  - id: event.facility.caught-cable
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-caught-cable, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: share-rivals-line
+    titleKey: event.facility.caught-cable.title
+    bodyKey: event.facility.caught-cable.body
+    educationKey: event.facility.caught-cable.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: pay-for-second
+        labelKey: event.facility.caught-cable.pay-for-second.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.caught-cable.pay-for-second.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: share-rivals-line
+        labelKey: event.facility.caught-cable.share-rivals-line.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.caught-cable.share-rivals-line.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [caught-cable] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: work-offline-until
+        labelKey: event.facility.caught-cable.work-offline-until.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.caught-cable.work-offline-until.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [caught-cable] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.90, durationWeeks: 13, tags: [caught-cable] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, caught-cable]
+
+  - id: event.facility.loud-fire-drill
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-loud-fire-drill, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: restore-everything-from
+    titleKey: event.facility.loud-fire-drill.title
+    bodyKey: event.facility.loud-fire-drill.body
+    educationKey: event.facility.loud-fire-drill.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: fit-silencers-replace
+        labelKey: event.facility.loud-fire-drill.fit-silencers-replace.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.facility.loud-fire-drill.fit-silencers-replace.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [loud-fire-drill] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: restore-everything-from
+        labelKey: event.facility.loud-fire-drill.restore-everything-from.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.loud-fire-drill.restore-everything-from.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [loud-fire-drill] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: turn-fire-system
+        labelKey: event.facility.loud-fire-drill.turn-fire-system.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.loud-fire-drill.turn-fire-system.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [loud-fire-drill] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, loud-fire-drill]
+
+  - id: event.facility.open-plan
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-open-plan, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: declare-quiet-mornings
+    titleKey: event.facility.open-plan.title
+    bodyKey: event.facility.open-plan.body
+    educationKey: event.facility.open-plan.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: put-some-walls
+        labelKey: event.facility.open-plan.put-some-walls.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.open-plan.put-some-walls.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [open-plan] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: declare-quiet-mornings
+        labelKey: event.facility.open-plan.declare-quiet-mornings.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.open-plan.declare-quiet-mornings.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [open-plan] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [open-plan] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: add-more-plants
+        labelKey: event.facility.open-plan.add-more-plants.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.open-plan.add-more-plants.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [open-plan] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 26, tags: [open-plan] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, open-plan]
+
+  - id: event.facility.coffee-camera
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-coffee-camera, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: put-coffee-stream
+    titleKey: event.facility.coffee-camera.title
+    bodyKey: event.facility.coffee-camera.body
+    educationKey: event.facility.coffee-camera.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: buy-better-coffee
+        labelKey: event.facility.coffee-camera.buy-better-coffee.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.facility.coffee-camera.buy-better-coffee.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [coffee-camera] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: put-coffee-stream
+        labelKey: event.facility.coffee-camera.put-coffee-stream.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.coffee-camera.put-coffee-stream.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ask-them-use
+        labelKey: event.facility.coffee-camera.ask-them-use.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.coffee-camera.ask-them-use.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [coffee-camera] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 26, tags: [coffee-camera] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, coffee-camera]
+
+  - id: event.facility.nap-pods
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-nap-pods, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: buy-proper-sofa
+    titleKey: event.facility.nap-pods.title
+    bodyKey: event.facility.nap-pods.body
+    educationKey: event.facility.nap-pods.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: send-everybody-home
+        labelKey: event.facility.nap-pods.send-everybody-home.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.nap-pods.send-everybody-home.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [nap-pods] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [nap-pods] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [nap-pods] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: buy-proper-sofa
+        labelKey: event.facility.nap-pods.buy-proper-sofa.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.facility.nap-pods.buy-proper-sofa.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [nap-pods] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: offer-bonus-for
+        labelKey: event.facility.nap-pods.offer-bonus-for.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.nap-pods.offer-bonus-for.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 13, tags: [nap-pods] }
+          - { kind: add-modifier, target: researcher.burnoutTarget, operation: add, value: 5, durationWeeks: 26, tags: [nap-pods] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, nap-pods]
+
+  - id: event.facility.transformer-queue
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.gpus.total, op: gte, value: 2000 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-transformer-queue, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: join-queue-plan
+    titleKey: event.facility.transformer-queue.title
+    bodyKey: event.facility.transformer-queue.body
+    educationKey: event.facility.transformer-queue.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: buy-one-second
+        labelKey: event.facility.transformer-queue.buy-one-second.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.transformer-queue.buy-one-second.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedDeliveryDuration, operation: multiply, value: 0.90, durationWeeks: 52, tags: [transformer-queue] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: join-queue-plan
+        labelKey: event.facility.transformer-queue.join-queue-plan.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.transformer-queue.join-queue-plan.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 52, tags: [transformer-queue] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [transformer-queue] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: tell-investors-weve
+        labelKey: event.facility.transformer-queue.tell-investors-weve.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.transformer-queue.tell-investors-weve.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [transformer-queue] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, transformer-queue]
+
+  - id: event.facility.grid-friend
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.gpus.total, op: gte, value: 5000 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: facility-grid-friend, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: just-this-once
+    titleKey: event.facility.grid-friend.title
+    bodyKey: event.facility.grid-friend.body
+    educationKey: event.facility.grid-friend.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: do-whenever-they
+        labelKey: event.facility.grid-friend.do-whenever-they.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.grid-friend.do-whenever-they.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.95, durationWeeks: 52, tags: [grid-friend] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 0.90, durationWeeks: 52, tags: [grid-friend] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: just-this-once
+        labelKey: event.facility.grid-friend.just-this-once.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.grid-friend.just-this-once.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [grid-friend] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ai-busy
+        labelKey: event.facility.grid-friend.ai-busy.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.grid-friend.ai-busy.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [grid-friend] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, grid-friend]
+
+  - id: event.facility.chapel
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    exclusions: { type: compare, metric: world.frontierCapability, op: gte, value: 45 }
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-chapel, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: rent-warehouse-instead
+    titleKey: event.facility.chapel.title
+    bodyKey: event.facility.chapel.body
+    educationKey: event.facility.chapel.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: restore-properly-move
+        labelKey: event.facility.chapel.restore-properly-move.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.chapel.restore-properly-move.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: rent-warehouse-instead
+        labelKey: event.facility.chapel.rent-warehouse-instead.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.facility.chapel.rent-warehouse-instead.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [chapel] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ask-staff-make
+        labelKey: event.facility.chapel.ask-staff-make.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.chapel.ask-staff-make.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 26, tags: [chapel] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [chapel] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, chapel]
+
+  - id: event.facility.man-with-ladder
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-man-with-ladder, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: put-ladder-lobby
+    titleKey: event.facility.man-with-ladder.title
+    bodyKey: event.facility.man-with-ladder.body
+    educationKey: event.facility.man-with-ladder.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: train-everyone-doors
+        labelKey: event.facility.man-with-ladder.train-everyone-doors.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.man-with-ladder.train-everyone-doors.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: put-ladder-lobby
+        labelKey: event.facility.man-with-ladder.put-ladder-lobby.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.man-with-ladder.put-ladder-lobby.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hire-person-with
+        labelKey: event.facility.man-with-ladder.hire-person-with.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.man-with-ladder.hire-person-with.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [man-with-ladder] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, man-with-ladder]
+
+  - id: event.facility.beeping-freezer
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-beeping-freezer, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: move-sign
+    titleKey: event.facility.beeping-freezer.title
+    bodyKey: event.facility.beeping-freezer.body
+    educationKey: event.facility.beeping-freezer.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: label-lock-back
+        labelKey: event.facility.beeping-freezer.label-lock-back.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.beeping-freezer.label-lock-back.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [beeping-freezer] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: move-sign
+        labelKey: event.facility.beeping-freezer.move-sign.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.beeping-freezer.move-sign.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 2 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [beeping-freezer] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: restart-say-nothing
+        labelKey: event.facility.beeping-freezer.restart-say-nothing.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.beeping-freezer.restart-say-nothing.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [beeping-freezer] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, beeping-freezer]
+
+  - id: event.facility.grand-headquarters
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-grand-headquarters, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: build-with-more
+    titleKey: event.facility.grand-headquarters.title
+    bodyKey: event.facility.grand-headquarters.body
+    educationKey: event.facility.grand-headquarters.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: build-waterfall-all
+        labelKey: event.facility.grand-headquarters.build-waterfall-all.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.facility.grand-headquarters.build-waterfall-all.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 5, durationWeeks: 52, tags: [grand-headquarters] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: build-with-more
+        labelKey: event.facility.grand-headquarters.build-with-more.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.facility.grand-headquarters.build-with-more.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [grand-headquarters] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: stay-put-squeeze
+        labelKey: event.facility.grand-headquarters.stay-put-squeeze.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.grand-headquarters.stay-put-squeeze.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 52, tags: [grand-headquarters] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [grand-headquarters] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, grand-headquarters]
+
+  - id: event.facility.liquid-cooling
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.gpus.total, op: gte, value: 5000 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: facility-liquid-cooling, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: convert-one-row
+    titleKey: event.facility.liquid-cooling.title
+    bodyKey: event.facility.liquid-cooling.body
+    educationKey: event.facility.liquid-cooling.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: plumb-whole-hall
+        labelKey: event.facility.liquid-cooling.plumb-whole-hall.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.facility.liquid-cooling.plumb-whole-hall.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.10, durationWeeks: 52, tags: [liquid-cooling] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: convert-one-row
+        labelKey: event.facility.liquid-cooling.convert-one-row.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.liquid-cooling.convert-one-row.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 52, tags: [liquid-cooling] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: point-more-fans
+        labelKey: event.facility.liquid-cooling.point-more-fans.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.liquid-cooling.point-more-fans.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [liquid-cooling] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [liquid-cooling] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, liquid-cooling]
+
+  - id: event.facility.retired-chips
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-retired-chips, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: keep-them-running
+    titleKey: event.facility.retired-chips.title
+    bodyKey: event.facility.retired-chips.body
+    educationKey: event.facility.retired-chips.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: give-them-schools
+        labelKey: event.facility.retired-chips.give-them-schools.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.facility.retired-chips.give-them-schools.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-them-running
+        labelKey: event.facility.retired-chips.keep-them-running.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.retired-chips.keep-them-running.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, durationWeeks: 26, tags: [retired-chips] }
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 1.05, durationWeeks: 26, tags: [retired-chips] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-them-whoever
+        labelKey: event.facility.retired-chips.sell-them-whoever.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.retired-chips.sell-them-whoever.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 5 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [retired-chips] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, retired-chips]
+
+  - id: event.facility.cooling-pond
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+    baseWeight: 24
+    weightModifiers: []
+    cooldown: { group: facility-cooling-pond, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: call-expert
+    titleKey: event.facility.cooling-pond.title
+    bodyKey: event.facility.cooling-pond.body
+    educationKey: event.facility.cooling-pond.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: make-nature-reserve
+        labelKey: event.facility.cooling-pond.make-nature-reserve.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.facility.cooling-pond.make-nature-reserve.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: call-expert
+        labelKey: event.facility.cooling-pond.call-expert.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.facility.cooling-pond.call-expert.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: drain-use-fans
+        labelKey: event.facility.cooling-pond.drain-use-fans.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.cooling-pond.drain-use-fans.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedPowerCost, operation: multiply, value: 1.05, durationWeeks: 26, tags: [cooling-pond] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [cooling-pond] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, cooling-pond]
+
+  - id: event.facility.indoor-rain
+    version: 1
+    category: facility
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: player.gpus.total, op: gte, value: 1000 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: facility-indoor-rain, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: put-seals-on
+    titleKey: event.facility.indoor-rain.title
+    bodyKey: event.facility.indoor-rain.body
+    educationKey: event.facility.indoor-rain.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: fix-airflow-dry
+        labelKey: event.facility.indoor-rain.fix-airflow-dry.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.facility.indoor-rain.fix-airflow-dry.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [indoor-rain] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: put-seals-on
+        labelKey: event.facility.indoor-rain.put-seals-on.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.facility.indoor-rain.put-seals-on.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [indoor-rain] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [indoor-rain] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: buy-umbrellas-carry
+        labelKey: event.facility.indoor-rain.buy-umbrellas-carry.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.facility.indoor-rain.buy-umbrellas-carry.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [indoor-rain] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.10, durationWeeks: 26, tags: [indoor-rain] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [facility, indoor-rain]

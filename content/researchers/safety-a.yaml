@@ -46,12 +46,6 @@ researchers:
       label: Mesa-Optimization Framework
       effects:
         - { target: lab.incident.hazard, operation: multiply, value: 0.90, stackingGroup: hazard-reduction }
-    compact:
-      id: compact.test-the-training-story-adversarially
-      label: Test the Training Story Adversarially
-      requirement: Complete one induced deceptive-alignment stress test every 52 weeks.
-      check: { type: tagged-action-within, tags: [induced-failure-mode-test], weeks: 52 }
-      breachEvent: people.compact.test-the-training-story-adversarially
     paperHooks:
       ids: [paper.concrete-problems-in-ai-safety, paper.discovering-lm-behaviors-model-written-evals]
     eventReactions:
@@ -115,12 +109,6 @@ researchers:
       label: TransformerLens Open Tooling
       effects:
         - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
-    compact:
-      id: compact.name-the-algorithm-dont-approximate-it
-      label: Name the Algorithm, Don't Approximate It
-      requirement: Identify and document one named model circuit or algorithm every 52 weeks.
-      check: { type: tagged-action-within, tags: [named-circuit-identification], weeks: 52 }
-      breachEvent: people.compact.name-the-algorithm-dont-approximate-it
     paperHooks:
       ids: [paper.toy-models-of-superposition, paper.zoom-in-introduction-to-circuits]
     eventReactions:
@@ -184,12 +172,6 @@ researchers:
       label: Undefeated Defence Scepticism
       effects:
         - { target: lab.evaluation.cashCost, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.break-it-before-someone-else-does
-      label: Break It Before Someone Else Does
-      requirement: Complete one internal red-team attack every 52 weeks.
-      check: { type: tagged-action-within, tags: [internal-red-team-attack], weeks: 52 }
-      breachEvent: people.compact.break-it-before-someone-else-does
     paperHooks:
       ids: [paper.red-teaming-language-models, paper.constitutional-ai-harmlessness]
     eventReactions:
@@ -252,12 +234,6 @@ researchers:
       label: Safety and Security Committee Standing
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 3 }
-    compact:
-      id: compact.robustness-tested-not-assumed
-      label: Robustness Tested, Not Assumed
-      requirement: Complete one adversarial robustness test every 52 weeks.
-      check: { type: tagged-action-within, tags: [adversarial-robustness-test], weeks: 52 }
-      breachEvent: people.compact.robustness-tested-not-assumed
     paperHooks:
       ids: [paper.red-teaming-language-models, paper.scalable-agent-alignment-reward-modeling]
     eventReactions:
@@ -324,12 +300,6 @@ researchers:
       label: Puzzle-Solver Patience
       effects:
         - { target: lab.research.program.base:safety.interpretability-evals.weeklyVarianceWidth, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.check-what-it-believes-not-just-what-it-says
-      label: Check What It Believes, Not Just What It Says
-      requirement: Complete one internal-activation honesty check every 52 weeks.
-      check: { type: tagged-action-within, tags: [internal-activation-honesty-check], weeks: 52 }
-      breachEvent: people.compact.check-what-it-believes-not-just-what-it-says
     paperHooks:
       ids: [paper.discovering-lm-behaviors-model-written-evals, paper.toy-models-of-superposition]
     eventReactions:
@@ -341,7 +311,7 @@ researchers:
       - A yes-or-no question got answered correctly from unlabelled activations alone, with no supervision involved at all.
       - The world-record patience showed up again in how long Callum was willing to sit with one stubborn, ambiguous result.
       - A colleague asked whether the model was lying or simply wrong. Callum's method, for once, could actually distinguish the two.
-      - The internal-versus-stated belief gap the compact requires turned up a genuine discrepancy nobody had gone looking for.
+      - A check of internal versus stated beliefs turned up a genuine discrepancy nobody had gone looking for.
       - "Callum solved the underlying puzzle the same patient way he once solved a cube: methodically, and faster than expected."
     portrait:
       assetId: portrait.researcher.callum-burns
@@ -395,12 +365,6 @@ researchers:
       label: Written Principles, Not Accidents
       effects:
         - { target: lab.organisation.safetyCultureFloor, operation: add, value: 3 }
-    compact:
-      id: compact.someone-must-own-the-character
-      label: Someone Must Own the Character
-      requirement: Complete one written character-and-values specification every 52 weeks.
-      check: { type: tagged-action-within, tags: [written-character-specification], weeks: 52 }
-      breachEvent: people.compact.someone-must-own-the-character
     paperHooks:
       ids: [paper.constitutional-ai-harmlessness, paper.gpt3-few-shot-learners]
     eventReactions:
@@ -465,12 +429,6 @@ researchers:
       label: Independent Evaluation Credibility
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 4 }
-    compact:
-      id: compact.no-surprises-doctrine
-      label: The No-Surprises Doctrine
-      requirement: After the lab fields a model with a Frontier Estimate of 40 or more (roughly Tier 3 Expert Assistant or above), complete one dangerous-capability evaluation every 52 weeks.
-      check: { type: conditional-tagged-action-within, condition: { metric: lab.model.maxActiveFC, atLeast: 40 }, tags: [dangerous-capability-evaluation], weeks: 52 }
-      breachEvent: people.compact.no-surprises-doctrine
     paperHooks:
       ids: [paper.red-teaming-language-models, paper.scaling-laws-language-models]
     eventReactions:
@@ -537,12 +495,6 @@ researchers:
       label: Safety Infrastructure, Shared
       effects:
         - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
-    compact:
-      id: compact.the-safety-team-gets-real-infrastructure
-      label: The Safety Team Gets Real Infrastructure
-      requirement: Complete one safety-compute provisioning review every 52 weeks.
-      check: { type: tagged-action-within, tags: [safety-compute-provisioning-review], weeks: 52 }
-      breachEvent: people.compact.the-safety-team-gets-real-infrastructure
     paperHooks:
       ids: [paper.constitutional-ai-harmlessness, paper.deep-rl-from-human-preferences]
     eventReactions:

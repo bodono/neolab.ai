@@ -20,8 +20,6 @@ export {
   type PeopleAbilityView,
   type PeopleBenefitRowView,
   type PeopleAssignmentOptionView,
-  type PeopleCompactConditionView,
-  type PeopleCompactDestination,
   type PeopleConditionBand,
   type PeopleProfileView,
   type PeopleResearchSkillView,

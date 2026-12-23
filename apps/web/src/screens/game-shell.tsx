@@ -148,8 +148,6 @@ function reasonLabel(reason: string): string {
 const RESEARCHER_PAUSE_WARNINGS = new Set([
   "Ultimatum pending",
   "Rival contact reported",
-  "Promise due soon",
-  "Promise broken",
 ]);
 
 export function GameShell({
@@ -393,23 +391,16 @@ export function GameShell({
   const researcherNeedingAttention = view.people.roster.find((researcher) =>
     researcher.warnings.some((warning) => RESEARCHER_PAUSE_WARNINGS.has(warning)),
   );
-  const researcherAttentionWarning = [
-    "Ultimatum pending",
-    "Rival contact reported",
-    "Promise broken",
-    "Promise due soon",
-  ].find((warning) => researcherNeedingAttention?.warnings.includes(warning));
+  const researcherAttentionWarning = ["Ultimatum pending", "Rival contact reported"].find(
+    (warning) => researcherNeedingAttention?.warnings.includes(warning),
+  );
   const pendingResearcherDeparture = view.presentationQueue.find(
     (item) => item.kind === "researcher-departure",
   );
   const departedResearcherName = pendingResearcherDeparture?.researcherDisplayName;
   const researcherPauseHeadline =
     researcherNeedingAttention !== undefined && researcherAttentionWarning !== undefined
-      ? researcherAttentionWarning === "Promise broken" ||
-        (researcherAttentionWarning === "Ultimatum pending" &&
-          researcherNeedingAttention.ultimatum?.reason === "compact-breach")
-        ? `${researcherNeedingAttention.displayName.toUpperCase()} · PROMISE BROKEN`
-        : `${researcherNeedingAttention.displayName.toUpperCase()} · ${researcherAttentionWarning.toUpperCase()}`
+      ? `${researcherNeedingAttention.displayName.toUpperCase()} · ${researcherAttentionWarning.toUpperCase()}`
       : `${(departedResearcherName ?? "Researcher").toUpperCase()} · DEPARTURE RECORDED`;
   const blockingCritical = view.eventQueue.items.some(
     (item) => item.severity === "critical",
@@ -509,9 +500,7 @@ export function GameShell({
     researcherNeedingAttention !== undefined
       ? researcherAttentionWarning === "Ultimatum pending"
         ? `Respond to ${researcherNeedingAttention.displayName}`
-        : researcherAttentionWarning === "Rival contact reported"
-          ? `Review ${researcherNeedingAttention.displayName}'s rival approach`
-          : `Review ${researcherNeedingAttention.displayName}'s promise`
+        : `Review ${researcherNeedingAttention.displayName}'s rival approach`
       : autoPauseAction?.label;
   const selectedResearcher = view.people.roster.find(
     (researcher) => researcher.researcherId === selectedResearcherId,
@@ -1183,10 +1172,6 @@ export function GameShell({
             runtime={runtime}
             view={safeView}
             onClose={() => setSelectedResearcherId(undefined)}
-            onNavigate={(destination) => {
-              setSelectedResearcherId(undefined);
-              navigateSection(destination === "lab" ? "facilities" : destination);
-            }}
             onDismissed={(name) => {
               setPeopleNotice(`${name} has departed from the lab.`);
               setSelectedResearcherId(undefined);
@@ -1539,14 +1524,10 @@ export function GameShell({
                 {researcherNeedingAttention === undefined
                   ? `${departedResearcherName ?? "A researcher"} has already left the lab, so there is no ultimatum left to answer. The Lab feed records what happened.`
                   : researcherAttentionWarning === "Ultimatum pending"
-                    ? researcherNeedingAttention.ultimatum?.reason === "compact-breach"
-                      ? `${researcherNeedingAttention.displayName} issued an ultimatum after this promise was broken: ${researcherNeedingAttention.compact.requirement}`
-                      : `${researcherNeedingAttention.displayName} has issued an ultimatum with ${String(researcherNeedingAttention.ultimatum?.expiresInWeeks ?? 4)} weeks remaining. Review their dossier before advancing time.`
-                    : researcherAttentionWarning === "Rival contact reported"
-                      ? researcherNeedingAttention.rivalApproach === undefined
-                        ? `${researcherNeedingAttention.displayName} has been approached by a rival lab. Review their dossier and current status.`
-                        : `${researcherNeedingAttention.rivalApproach.rivalLabName} is recruiting ${researcherNeedingAttention.displayName}. The approach resolves in ${String(researcherNeedingAttention.rivalApproach.resolvesInWeeks)} week${researcherNeedingAttention.rivalApproach.resolvesInWeeks === 1 ? "" : "s"}; open the dossier to make a retention offer or deliberately take the risk. If you continue, this remains in the Lab feed until it resolves.`
-                      : `${researcherNeedingAttention.displayName}'s promise needs attention: ${researcherAttentionWarning?.toLowerCase() ?? "review required"}.`}
+                    ? `${researcherNeedingAttention.displayName} has issued an ultimatum with ${String(researcherNeedingAttention.ultimatum?.expiresInWeeks ?? 4)} weeks remaining. Review their dossier before advancing time.`
+                    : researcherNeedingAttention.rivalApproach === undefined
+                      ? `${researcherNeedingAttention.displayName} has been approached by a rival lab. Review their dossier and current status.`
+                      : `${researcherNeedingAttention.rivalApproach.rivalLabName} is recruiting ${researcherNeedingAttention.displayName}. The approach resolves in ${String(researcherNeedingAttention.rivalApproach.resolvesInWeeks)} week${researcherNeedingAttention.rivalApproach.resolvesInWeeks === 1 ? "" : "s"}; open the dossier to make a retention offer or deliberately take the risk. If you continue, this remains in the Lab feed until it resolves.`}
               </small>
             ) : null}
             {autoPause.includes("bankruptcy-warning") &&
@@ -2035,13 +2016,10 @@ export function GameShell({
                 ) : null}
                 {section === "people" ? (
                   <PeopleWorkspace
-                    runtime={runtime}
                     view={view}
                     notice={peopleNotice}
                     onInspect={setSelectedResearcherId}
-                    onNavigate={(destination) =>
-                      navigateSection(destination === "lab" ? "facilities" : destination)
-                    }
+                    onOpenFacilities={() => navigateSection("facilities")}
                     onRecruit={setSelectedCandidateId}
                   />
                 ) : null}

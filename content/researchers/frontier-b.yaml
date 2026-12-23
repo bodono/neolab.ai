@@ -43,12 +43,6 @@ researchers:
       label: Calibrated Timeline
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 4 }
-    compact:
-      id: compact.forecast-and-correct-in-public
-      label: Forecast and Correct in Public
-      requirement: Publish one revised, publicly scored capability-timeline estimate every 52 weeks.
-      check: { type: tagged-action-within, tags: [public-timeline-estimate], weeks: 52 }
-      breachEvent: people.compact.forecast-and-correct-in-public
     paperHooks:
       ids: [paper.gpt3-few-shot-learners, paper.training-compute-optimal-llms]
     eventReactions:
@@ -112,12 +106,6 @@ researchers:
       label: A Wrong Model Is Informative
       effects:
         - { target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, stackingGroup: hazard-reduction }
-    compact:
-      id: compact.biology-grade-validation
-      label: Biology-Grade Validation
-      requirement: Complete one wet-lab or clinical validation review every 52 weeks.
-      check: { type: tagged-action-within, tags: [wet-lab-validation], weeks: 52 }
-      breachEvent: people.compact.biology-grade-validation
     paperHooks:
       ids: [paper.alphafold2-protein-structure, paper.adaptive-oncogene-silencing-platform]
     eventReactions:
@@ -126,7 +114,7 @@ researchers:
       - { triggerTag: academia-industry-tension, line: "I did not leave the tenured chair to move slower. The validation standard does not get to move slower either." }
     feedLines:
       - Daphne's probabilistic model flagged a compound worth testing that a simpler heuristic had missed entirely.
-      - A wet-lab result came back and, true to her compact, the announcement waited for exactly that.
+      - A wet-lab result came back, and the announcement had waited for exactly that.
       - The graphical model's failure mode pointed straight at an assumption about protein folding worth revisiting.
       - Daphne reviewed a drug-discovery pipeline and asked, first, what the model was still uncertain about.
       - A former student's paper cited her decades-old probabilistic-inference framework, applied to an entirely new disease.

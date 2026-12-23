@@ -33,7 +33,6 @@ import {
 } from "../models/autonomy-escalation.ts";
 import { advanceIncidentChecks } from "../incidents/incidents.ts";
 import { advanceValuations } from "../finance/valuation.ts";
-import { evaluateResearcherCompacts } from "../researchers/compacts.ts";
 import { evaluateResearcherPromises } from "../researchers/promises.ts";
 import {
   advanceResearcherSalaryReviews,
@@ -423,16 +422,6 @@ function baselineSystems(): readonly TickSystem[] {
         if (isProgressiveOpeningProtected(tx.read())) return;
         synchroniseAutonomyEscalationResponses(tx, context.content, context.random);
         advanceAutonomyEscalation(tx, context.content, context.random);
-      },
-    },
-    {
-      id: "researchers.evaluate-compacts",
-      phase: "organisational-update",
-      priority: -1,
-      run(tx, context): void {
-        if (holdAmbientSimulation(tx.read())) return;
-        if (isProgressiveOpeningProtected(tx.read())) return;
-        evaluateResearcherCompacts(tx, context.content);
       },
     },
     {

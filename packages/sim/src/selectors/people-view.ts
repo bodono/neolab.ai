@@ -2,7 +2,6 @@ import type {
   CompiledContent,
   ResearcherAbilityDefinition,
   ResearcherAssignmentKind,
-  ResearcherCompactCheckDefinition,
   ResearcherDefinition,
   ResearcherModifierDefinition,
 } from "@neolab/content-schema";
@@ -26,19 +25,10 @@ import {
   type ResearcherBenefitRow,
 } from "../researchers/researchers.ts";
 import {
-  compactWindowWeeks,
-  evaluateResearcherCompactCheck,
-} from "../researchers/compacts.ts";
-import {
   quoteRecruitment,
   staffPayrollMarketMultiplier,
   researcherSalaryMarketMultiplier,
 } from "../researchers/talent-market.ts";
-import {
-  quoteResearcherCommitment,
-  researcherCommitmentTargets,
-  type ResearcherCommitmentQuote,
-} from "../researchers/commitments.ts";
 import {
   buildResearcherPaperLinkIndex,
   type RealPaperCitation,
@@ -46,17 +36,6 @@ import {
 } from "./researcher-paper-links.ts";
 
 export type PeopleConditionBand = "good" | "steady" | "warning" | "critical";
-
-export type PeopleCompactDestination =
-  "lab" | "research" | "models" | "people" | "world" | "finances" | "bonuses";
-
-export interface PeopleCompactConditionView {
-  readonly progress: string;
-  readonly explanation: string;
-  readonly satisfied: boolean;
-  readonly actionLabel?: string;
-  readonly destination?: PeopleCompactDestination;
-}
 
 export interface PeopleAbilityEffectView {
   readonly targetLabel: string;
@@ -83,7 +62,7 @@ export interface PeopleAbilityView {
 /** One row of the unified benefit breakdown, shared by dossier and roster. */
 export interface PeopleBenefitRowView {
   readonly key: string;
-  readonly kind: "signature" | "passive" | "compact" | "generic";
+  readonly kind: "signature" | "passive" | "generic";
   readonly abilityLabel: string;
   readonly targetLabel: string;
   /** What the lab gets right now, e.g. "x1.03" or "+9%". */
@@ -129,11 +108,6 @@ export interface PeopleProfileView {
   readonly benefits: readonly PeopleBenefitRowView[];
   readonly signature: PeopleAbilityView;
   readonly passive: PeopleAbilityView;
-  readonly compact: {
-    readonly label: string;
-    readonly requirement: string;
-    readonly cadence: "rolling" | "one-time" | "event-driven";
-  };
 }
 
 export interface PeopleAssignmentOptionView {
@@ -184,19 +158,8 @@ export interface RosterResearcherView extends PeopleProfileView {
     readonly nextReviewAtTick: number;
     readonly nextReviewInWeeks: number;
   };
-  readonly compactStatus:
-    "not-applicable" | "tracking" | "fulfilled" | "warning" | "breached";
-  readonly compactReview: {
-    readonly includedInOffer: boolean;
-    readonly currentEvidence: string;
-    readonly condition?: PeopleCompactConditionView;
-    readonly promiseWork?: ResearcherCommitmentQuote;
-    readonly fulfilmentReward: string;
-    readonly consequence: string;
-    readonly reviewInWeeks?: number;
-  };
   readonly ultimatum?: {
-    readonly reason: "quarterly" | "promise-breach" | "compact-breach" | "provocation";
+    readonly reason: "quarterly" | "promise-breach" | "provocation";
     readonly expiresInWeeks: number;
   };
   readonly rivalApproach?: {
@@ -207,7 +170,7 @@ export interface RosterResearcherView extends PeopleProfileView {
     readonly retentionResponseLabel: string;
   };
   readonly warnings: readonly string[];
-  /** Temporary obligations created by a later ultimatum or retention agreement. */
+  /** Working arrangements the lab agreed to when it settled an ultimatum. */
   readonly promises: readonly {
     readonly id: string;
     readonly label: string;
@@ -307,230 +270,6 @@ function humanize(value: string): string {
     .replaceAll("-", " ")
     .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
-function compactEvidenceLabel(evidence: string): string {
-  if (evidence === "condition is inactive") return "Not currently active";
-  if (evidence === "assignment condition is inactive")
-    return "This promise is not active under the current appointment";
-  if (evidence === "no active led assignment") return "No relevant assignment is active";
-  if (evidence === "qualifying assignment remains active")
-    return "The agreed assignment is still active";
-  const share = /^pool share=([0-9.]+)$/.exec(evidence);
-  if (share !== null) {
-    return `Current allocation: ${Math.round(Number(share[1]) * 100)}%`;
-  }
-  const gpus = /^assigned GPUs=([0-9.]+)$/.exec(evidence);
-  if (gpus !== null) {
-    return `Current assigned compute: ${String(Math.round(Number(gpus[1])))} GPUs/week`;
-  }
-  const priority = /^research priority=(primary|secondary|tertiary|none)$/.exec(evidence);
-  if (priority !== null) {
-    return priority[1] === "none"
-      ? "Not currently selected as a research priority"
-      : `Current priority: ${title(priority[1] ?? "")}`;
-  }
-  const metric = /^([^=]+)=([0-9.]+|unknown)$/.exec(evidence);
-  if (metric !== null) {
-    const labels: Readonly<Record<string, string>> = {
-      "lab.allocation.rdSafetyShare": "Current safety share of R&D",
-      "lab.model.maxActiveFC": "Current highest model estimate",
-    };
-    const metricName = metric[1] ?? evidence;
-    const rawValue = metric[2] ?? "unknown";
-    const value =
-      rawValue === "unknown"
-        ? "unknown"
-        : metricName.includes("Share")
-          ? `${Math.round(Number(rawValue) * 100)}%`
-          : String(Math.round(Number(rawValue)));
-    return `${labels[metricName] ?? humanize(metricName)}: ${value}`;
-  }
-  const latest = /latest (?:conditional )?(?:tagged )?action at (never|[0-9]+)/.exec(
-    evidence,
-  );
-  if (latest !== null) {
-    return latest[1] === "never"
-      ? "No qualifying action has been completed"
-      : `Last qualifying action: week ${latest[1]}`;
-  }
-  return humanize(evidence.replaceAll("base:", ""));
-}
-
-function compactFacilityName(content: CompiledContent, facilityId: string): string {
-  return (
-    content.facilities[facilityId]?.displayName ??
-    humanize(facilityId.replace(/^base:/, "").replace(/^facility\./, ""))
-  );
-}
-
-function compactMetricExplanation(metric: string): string {
-  switch (metric) {
-    case "lab.allocation.rdSafetyShare":
-      return "This is the share of research GPUs assigned to safety rather than capabilities. Change it in Research.";
-    case "lab.model.maxActiveFC":
-      return "This is the highest measured frontier-capability estimate among the lab's models. Review it in Models.";
-    default:
-      return "This promise is checked automatically from the lab's visible state.";
-  }
-}
-
-function compactDestinationForMetric(
-  metric: string,
-): Pick<PeopleCompactConditionView, "actionLabel" | "destination"> {
-  if (metric === "lab.allocation.rdSafetyShare") {
-    return { actionLabel: "Open research allocation", destination: "research" };
-  }
-  if (metric === "lab.model.maxActiveFC") {
-    return { actionLabel: "Open models", destination: "models" };
-  }
-  return { actionLabel: "See active bonuses", destination: "bonuses" };
-}
-
-function compactConditionDestination(
-  check: ResearcherCompactCheckDefinition,
-): Pick<PeopleCompactConditionView, "actionLabel" | "destination"> {
-  if ("metric" in check && "atLeast" in check) {
-    return compactDestinationForMetric(check.metric);
-  }
-  switch (check.type) {
-    case "facility-owned-within":
-      return { actionLabel: "Open facilities", destination: "lab" };
-    case "release-requires-project":
-    case "deployment-requires-flag":
-      return { actionLabel: "Open models", destination: "models" };
-    case "conditional-metric-at-least":
-      return compactDestinationForMetric(check.metric);
-    case "tagged-action-within":
-      if (check.tags.includes("training-run-underway")) {
-        return { actionLabel: "Open models", destination: "models" };
-      }
-      return { actionLabel: "Open research", destination: "research" };
-    case "conditional-tagged-action-within":
-    case "assignment-requires-project-tag":
-    case "minimum-assignment-duration":
-    case "publication-requires-review-tag":
-    case "ratio-at-least":
-      return { actionLabel: "Open research", destination: "research" };
-    case "conditional-pool-share-at-least":
-      return { actionLabel: "Open research", destination: "research" };
-  }
-}
-
-function compactConditionExplanation(check: ResearcherCompactCheckDefinition): string {
-  if ("metric" in check && "atLeast" in check) {
-    return compactMetricExplanation(check.metric);
-  }
-  switch (check.type) {
-    case "conditional-metric-at-least":
-      return compactMetricExplanation(check.metric);
-    case "facility-owned-within":
-      return "Finishing before the hiring deadline avoids a breach. Completing the facility later repairs the ongoing relationship penalty, but does not erase the original breach.";
-    case "conditional-pool-share-at-least":
-      return "The promise is checked from the live GPU allocation whenever its condition applies.";
-    case "minimum-assignment-duration":
-    case "assignment-requires-project-tag":
-      return "The promise is checked from the researcher's current appointment and active projects.";
-    case "release-requires-project":
-    case "deployment-requires-flag":
-      return "This is checked when you authorise the relevant model operation.";
-    case "tagged-action-within":
-      if (check.tags.includes("training-run-underway")) {
-        return "A run in progress keeps this promise the whole time it trains; once it ends, the next run must start within the window. Checked automatically from the training schedule.";
-      }
-      return "Qualifying research, review, and publication decisions are recorded automatically.";
-    case "conditional-tagged-action-within":
-    case "publication-requires-review-tag":
-    case "ratio-at-least":
-      return "Qualifying research, review, and publication decisions are recorded automatically.";
-  }
-}
-
-function compactConditionProgress(
-  check: ResearcherCompactCheckDefinition,
-  content: CompiledContent,
-  evaluated: {
-    readonly satisfied: boolean;
-    readonly applicable: boolean;
-    readonly evidence: string;
-  },
-): string {
-  if ("type" in check && check.type === "facility-owned-within") {
-    const name = compactFacilityName(content, check.facility);
-    return evaluated.satisfied ? `${name} completed` : `${name} not completed yet`;
-  }
-  if (!evaluated.applicable) {
-    return "Not active — no action is required right now";
-  }
-  return compactEvidenceLabel(evaluated.evidence);
-}
-
-function compactConditionView(
-  state: Readonly<GameState>,
-  content: CompiledContent,
-  researcher: ResearcherState,
-  check: ResearcherCompactCheckDefinition,
-  promiseWork: ResearcherCommitmentQuote,
-): PeopleCompactConditionView {
-  const evaluated = evaluateResearcherCompactCheck(state, content, researcher.id, check);
-  const commitmentTargets = researcherCommitmentTargets(check);
-  const usesPromiseWork =
-    commitmentTargets.actionTags.length > 0 ||
-    commitmentTargets.projectTags.length > 0 ||
-    commitmentTargets.reviewTags.length > 0 ||
-    commitmentTargets.requiredFlags.length > 0;
-  const dormantUntilCondition =
-    !evaluated.applicable &&
-    "type" in check &&
-    (check.type === "assignment-requires-project-tag" ||
-      check.type === "conditional-tagged-action-within");
-  const promiseProgress =
-    promiseWork.status === "complete-for-window"
-      ? "Complete for the current review window"
-      : promiseWork.status === "active"
-        ? "In progress"
-        : promiseWork.status === "queued"
-          ? "Queued until a major-project slot is free"
-          : "Not yet completed";
-  return {
-    progress:
-      usesPromiseWork && !dormantUntilCondition
-        ? promiseProgress
-        : compactConditionProgress(check, content, evaluated),
-    explanation:
-      usesPromiseWork && !dormantUntilCondition
-        ? "Completion is recorded automatically when this promise project finishes."
-        : compactConditionExplanation(check),
-    satisfied:
-      usesPromiseWork && !dormantUntilCondition
-        ? promiseWork.status === "complete-for-window"
-        : evaluated.satisfied,
-    ...(usesPromiseWork ? {} : compactConditionDestination(check)),
-  };
-}
-
-function compactFulfilmentReward(definition: ResearcherDefinition): string {
-  const effects = definition.compact.fulfilmentEffects.map((effect) => {
-    const target =
-      effect.target === "researcher.moraleTarget"
-        ? "morale"
-        : effect.target === "researcher.loyalty"
-          ? "loyalty"
-          : effect.target === "researcher.departurePressure"
-            ? "departure pressure"
-            : effectTargetLabel(effect.target).toLowerCase();
-    if (effect.operation === "multiply") {
-      return `×${String(effect.value)} ${target}`;
-    }
-    return `${effect.value >= 0 ? "+" : "−"}${String(Math.abs(effect.value))} ${target}`;
-  });
-  const timing =
-    definition.compact.cadence === "one-time"
-      ? "when completed"
-      : definition.compact.cadence === "event-driven"
-        ? "for each compliant event"
-        : "when fulfilled or renewed";
-  return `${effects.join(" · ")} ${timing}`;
 }
 
 const TARGET_PREFIXES: Readonly<Record<string, string>> = {
@@ -770,11 +509,6 @@ function profile(
     benefits: quoteResearcherBenefits(state, content, researcherId).map(benefitRowView),
     signature: projectPeopleAbilityView(definition.signature),
     passive: projectPeopleAbilityView(definition.passive),
-    compact: {
-      label: definition.compact.label,
-      requirement: definition.compact.requirement,
-      cadence: definition.compact.cadence,
-    },
   };
 }
 
@@ -866,8 +600,6 @@ function researcherWarnings(
     warnings.push("Unhoused · reduced effectiveness");
   if (morale === "warning" || morale === "critical") warnings.push("Morale is fragile");
   if (burnout === "warning" || burnout === "critical") warnings.push("Burnout risk");
-  if (researcher.compact.status === "warning") warnings.push("Promise due soon");
-  if (researcher.compact.status === "breached") warnings.push("Promise broken");
   if (researcher.ultimatum?.status === "pending") warnings.push("Ultimatum pending");
   if (researcher.poaching !== undefined && researcher.poaching.stage !== "resolved") {
     warnings.push("Rival contact reported");
@@ -946,32 +678,6 @@ export function projectPeopleView(
     );
     const dismissal = quoteDismissal(state, content, labId, researcherId);
     const assignmentLabel = currentAssignmentLabel(researcher, options);
-    const compactCheck = evaluateResearcherCompactCheck(
-      state,
-      content,
-      researcher.id,
-      definition.compact.check,
-    );
-    const promiseWork = quoteResearcherCommitment(state, content, labId, researcher.id);
-    const compactCondition = compactConditionView(
-      state,
-      content,
-      researcher,
-      definition.compact.check,
-      promiseWork,
-    );
-    const compactWindow = compactWindowWeeks(content, definition.compact.check);
-    const compactAnchor = Math.max(
-      compactCheck.satisfiedAt ?? 0,
-      researcher.compact.lastSatisfiedAt ?? 0,
-      researcher.compact.windowStartedAt ?? researcher.employedAt ?? state.run.tick,
-    );
-    const compactStatus: RosterResearcherView["compactStatus"] =
-      researcher.compact.status === "warning" || researcher.compact.status === "breached"
-        ? researcher.compact.status
-        : researcher.compact.includedInOffer && compactCondition.satisfied
-          ? "fulfilled"
-          : "tracking";
     return [
       {
         ...profile(state, content, definition, researcherId, paperLinks),
@@ -1007,7 +713,6 @@ export function projectPeopleView(
             ["low loyalty", pressure.lowLoyalty],
             ["burnout", pressure.burnout],
             ["unhoused", pressure.unhoused],
-            ["broken compact", pressure.compact],
             ["broken promises", pressure.brokenPromises],
             ["rival contact", pressure.rivalContact],
             ["frontier headhunting", pressure.frontierPull],
@@ -1066,38 +771,6 @@ export function projectPeopleView(
                   state.run.tick,
               },
             }),
-        compactStatus,
-        compactReview: {
-          includedInOffer: researcher.compact.includedInOffer,
-          currentEvidence: researcher.compact.includedInOffer
-            ? compactEvidenceLabel(compactCheck.evidence)
-            : "This promise was not included in the accepted hiring terms",
-          ...(researcher.compact.includedInOffer
-            ? {
-                condition: compactCondition,
-              }
-            : {}),
-          fulfilmentReward: compactFulfilmentReward(definition),
-          ...(researcher.compact.includedInOffer
-            ? {
-                promiseWork,
-              }
-            : {}),
-          consequence:
-            "If this promise is breached, morale and loyalty fall, departure pressure rises, and the researcher may issue an ultimatum.",
-          ...(researcher.compact.includedInOffer &&
-          compactCheck.applicable &&
-          definition.compact.cadence !== "event-driven" &&
-          !(definition.compact.cadence === "one-time" && compactCheck.satisfied) &&
-          researcher.compact.status !== "breached"
-            ? {
-                reviewInWeeks: Math.max(
-                  0,
-                  compactWindow - (state.run.tick - compactAnchor),
-                ),
-              }
-            : {}),
-        },
         ...(researcher.ultimatum?.status === "pending"
           ? {
               ultimatum: {

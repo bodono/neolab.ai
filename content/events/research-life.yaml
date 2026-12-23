@@ -1,0 +1,1125 @@
+draftSchema: 1
+contentType: decision-events
+pack: research-life
+
+# Odd results and discoveries from the research floor. Each happens at most
+# once a game.
+events:
+  - id: event.research.forgotten-run
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    exclusions: { type: compare, metric: world.frontierCapability, op: gte, value: 45 }
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-forgotten-run, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: find-out-why
+    titleKey: event.research.forgotten-run.title
+    bodyKey: event.research.forgotten-run.body
+    educationKey: event.research.forgotten-run.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: leave-everything-on
+        labelKey: event.research.forgotten-run.leave-everything-on.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.research.forgotten-run.leave-everything-on.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [forgotten-run] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: find-out-why
+        labelKey: event.research.forgotten-run.find-out-why.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.forgotten-run.find-out-why.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [forgotten-run] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [forgotten-run] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: turn-things-off
+        labelKey: event.research.forgotten-run.turn-things-off.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.forgotten-run.turn-things-off.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.frontier.cashCost, operation: multiply, value: 0.95, durationWeeks: 52, tags: [forgotten-run] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, forgotten-run]
+
+  - id: event.research.second-reviewer
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-second-reviewer, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: reply-politely-for
+    titleKey: event.research.second-reviewer.title
+    bodyKey: event.research.second-reviewer.body
+    educationKey: event.research.second-reviewer.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: run-all-nine
+        labelKey: event.research.second-reviewer.run-all-nine.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.research.second-reviewer.run-all-nine.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [second-reviewer] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: reply-politely-for
+        labelKey: event.research.second-reviewer.reply-politely-for.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.second-reviewer.reply-politely-for.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [second-reviewer] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: put-straight-on
+        labelKey: event.research.second-reviewer.put-straight-on.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.second-reviewer.put-straight-on.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, second-reviewer]
+
+  - id: event.research.honest-failure
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-honest-failure, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: circulate-inside-lab
+    titleKey: event.research.honest-failure.title
+    bodyKey: event.research.honest-failure.body
+    educationKey: event.research.honest-failure.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: publish-with-proud
+        labelKey: event.research.honest-failure.publish-with-proud.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.honest-failure.publish-with-proud.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 4 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [honest-failure] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: circulate-inside-lab
+        labelKey: event.research.honest-failure.circulate-inside-lab.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.honest-failure.circulate-inside-lab.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [honest-failure] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: try-once-more
+        labelKey: event.research.honest-failure.try-once-more.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.research.honest-failure.try-once-more.preview
+        immediateEffects: []
+        checks:
+          - id: result
+            likelihoodPromise: { label: unlikely, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.2
+                effects:
+                  - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [honest-failure] }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.2
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, honest-failure]
+
+  - id: event.research.new-antibiotic
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-new-antibiotic, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: hand-university
+    titleKey: event.research.new-antibiotic.title
+    bodyKey: event.research.new-antibiotic.body
+    educationKey: event.research.new-antibiotic.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: pay-for-trials
+        labelKey: event.research.new-antibiotic.pay-for-trials.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.research.new-antibiotic.pay-for-trials.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [new-antibiotic] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hand-university
+        labelKey: event.research.new-antibiotic.hand-university.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.new-antibiotic.hand-university.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 4 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [new-antibiotic] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: license-highest-bidder
+        labelKey: event.research.new-antibiotic.license-highest-bidder.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.new-antibiotic.license-highest-bidder.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, new-antibiotic]
+
+  - id: event.research.new-crystals
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: research-new-crystals, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: release-list-everyone
+    titleKey: event.research.new-crystals.title
+    bodyKey: event.research.new-crystals.body
+    educationKey: event.research.new-crystals.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: build-robot-lab
+        labelKey: event.research.new-crystals.build-robot-lab.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.research.new-crystals.build-robot-lab.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.20, durationWeeks: 52, tags: [new-crystals] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: release-list-everyone
+        labelKey: event.research.new-crystals.release-list-everyone.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.new-crystals.release-list-everyone.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [new-crystals] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: announce-two-million
+        labelKey: event.research.new-crystals.announce-two-million.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.new-crystals.announce-two-million.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [new-crystals] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, new-crystals]
+
+  - id: event.research.ghost-author
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+    baseWeight: 24
+    weightModifiers: []
+    cooldown: { group: research-ghost-author, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: list-ai-acknowledgements
+    titleKey: event.research.ghost-author.title
+    bodyKey: event.research.ghost-author.body
+    educationKey: event.research.ghost-author.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: withdraw-explain
+        labelKey: event.research.ghost-author.withdraw-explain.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.ghost-author.withdraw-explain.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: list-ai-acknowledgements
+        labelKey: event.research.ghost-author.list-ai-acknowledgements.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.ghost-author.list-ai-acknowledgements.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [ghost-author] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: submit-forty-more
+        labelKey: event.research.ghost-author.submit-forty-more.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.ghost-author.submit-forty-more.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [ghost-author] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, ghost-author]
+
+  - id: event.research.maths-gold
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: research-maths-gold, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: announce-after-students
+    titleKey: event.research.maths-gold.title
+    bodyKey: event.research.maths-gold.body
+    educationKey: event.research.maths-gold.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: aim-for-sixth
+        labelKey: event.research.maths-gold.aim-for-sixth.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.research.maths-gold.aim-for-sixth.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [maths-gold] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: announce-after-students
+        labelKey: event.research.maths-gold.announce-after-students.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.maths-gold.announce-after-students.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: announce-during-closing
+        labelKey: event.research.maths-gold.announce-during-closing.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.maths-gold.announce-during-closing.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [maths-gold] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, maths-gold]
+
+  - id: event.research.burnt-scrolls
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-burnt-scrolls, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: offer-prize-share
+    titleKey: event.research.burnt-scrolls.title
+    bodyKey: event.research.burnt-scrolls.body
+    educationKey: event.research.burnt-scrolls.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: read-whole-library
+        labelKey: event.research.burnt-scrolls.read-whole-library.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.research.burnt-scrolls.read-whole-library.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 15 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: offer-prize-share
+        labelKey: event.research.burnt-scrolls.offer-prize-share.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.research.burnt-scrolls.offer-prize-share.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.multimodality.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [burnt-scrolls] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: stick-scrolls-that
+        labelKey: event.research.burnt-scrolls.stick-scrolls-that.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.burnt-scrolls.stick-scrolls-that.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [burnt-scrolls] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, burnt-scrolls]
+
+  - id: event.research.small-copy
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-small-copy, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: use-for-easy
+    titleKey: event.research.small-copy.title
+    bodyKey: event.research.small-copy.body
+    educationKey: event.research.small-copy.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: make-small-copies
+        labelKey: event.research.small-copy.make-small-copies.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.research.small-copy.make-small-copies.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.10, durationWeeks: 52, tags: [small-copy] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: use-for-easy
+        labelKey: event.research.small-copy.use-for-easy.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.small-copy.use-for-easy.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 52, tags: [small-copy] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: fix-ais-mistakes
+        labelKey: event.research.small-copy.fix-ais-mistakes.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.small-copy.fix-ais-mistakes.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [small-copy] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, small-copy]
+
+  - id: event.research.rounded-numbers
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-rounded-numbers, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: round-then-check
+    titleKey: event.research.rounded-numbers.title
+    bodyKey: event.research.rounded-numbers.body
+    educationKey: event.research.rounded-numbers.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: round-everything-we
+        labelKey: event.research.rounded-numbers.round-everything-we.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.rounded-numbers.round-everything-we.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 52, tags: [rounded-numbers] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: round-then-check
+        labelKey: event.research.rounded-numbers.round-then-check.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.rounded-numbers.round-then-check.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.95, durationWeeks: 52, tags: [rounded-numbers] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [rounded-numbers] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: give-more-digits
+        labelKey: event.research.rounded-numbers.give-more-digits.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.rounded-numbers.give-more-digits.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [rounded-numbers] }
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 1.05, durationWeeks: 26, tags: [rounded-numbers] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, rounded-numbers]
+
+  - id: event.research.lost-in-the-middle
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: research-lost-in-the-middle, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: tell-customers-put
+    titleKey: event.research.lost-in-the-middle.title
+    bodyKey: event.research.lost-in-the-middle.body
+    educationKey: event.research.lost-in-the-middle.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: train-on-middles
+        labelKey: event.research.lost-in-the-middle.train-on-middles.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.research.lost-in-the-middle.train-on-middles.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [lost-in-the-middle] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: tell-customers-put
+        labelKey: event.research.lost-in-the-middle.tell-customers-put.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.lost-in-the-middle.tell-customers-put.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [lost-in-the-middle] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: advertise-whole-novel
+        labelKey: event.research.lost-in-the-middle.advertise-whole-novel.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.lost-in-the-middle.advertise-whole-novel.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [lost-in-the-middle] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, lost-in-the-middle]
+
+  - id: event.research.averaged-models
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-averaged-models, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: average-best-five
+    titleKey: event.research.averaged-models.title
+    bodyKey: event.research.averaged-models.body
+    educationKey: event.research.averaged-models.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: average-everything-we
+        labelKey: event.research.averaged-models.average-everything-we.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.averaged-models.average-everything-we.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [averaged-models] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: average-best-five
+        labelKey: event.research.averaged-models.average-best-five.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.averaged-models.average-best-five.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [averaged-models] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [averaged-models] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-law-one
+        labelKey: event.research.averaged-models.keep-law-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.averaged-models.keep-law-one.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [averaged-models] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 26, tags: [averaged-models] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, averaged-models]
+
+  - id: event.research.double-descent
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    exclusions: { type: compare, metric: world.frontierCapability, op: gte, value: 45 }
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-double-descent, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: write-new-chapter
+    titleKey: event.research.double-descent.title
+    bodyKey: event.research.double-descent.body
+    educationKey: event.research.double-descent.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: keep-growing-past
+        labelKey: event.research.double-descent.keep-growing-past.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.research.double-descent.keep-growing-past.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [double-descent] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: write-new-chapter
+        labelKey: event.research.double-descent.write-new-chapter.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.double-descent.write-new-chapter.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: stop-where-book
+        labelKey: event.research.double-descent.stop-where-book.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.double-descent.stop-where-book.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.frontier.cashCost, operation: multiply, value: 0.95, durationWeeks: 52, tags: [double-descent] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [double-descent] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, double-descent]
+
+  - id: event.research.unspeakable-word
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-unspeakable-word, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: publish-list
+    titleKey: event.research.unspeakable-word.title
+    bodyKey: event.research.unspeakable-word.body
+    educationKey: event.research.unspeakable-word.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: clean-vocabulary-properly
+        labelKey: event.research.unspeakable-word.clean-vocabulary-properly.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.unspeakable-word.clean-vocabulary-properly.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [unspeakable-word] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [unspeakable-word] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: publish-list
+        labelKey: event.research.unspeakable-word.publish-list.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.unspeakable-word.publish-list.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unspeakable-word] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [unspeakable-word] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: tell-ai-be
+        labelKey: event.research.unspeakable-word.tell-ai-be.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.unspeakable-word.tell-ai-be.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [unspeakable-word] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, unspeakable-word]
+
+  - id: event.research.counting-letters
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-counting-letters, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: explain-chunks-public
+    titleKey: event.research.counting-letters.title
+    bodyKey: event.research.counting-letters.body
+    educationKey: event.research.counting-letters.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: teach-look-letters
+        labelKey: event.research.counting-letters.teach-look-letters.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.research.counting-letters.teach-look-letters.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [counting-letters] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: explain-chunks-public
+        labelKey: event.research.counting-letters.explain-chunks-public.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.counting-letters.explain-chunks-public.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: teach-answer-for
+        labelKey: event.research.counting-letters.teach-answer-for.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.counting-letters.teach-answer-for.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [counting-letters] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, counting-letters]
+
+  - id: event.research.tip-the-machine
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-tip-the-machine, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: publish-guide-asking
+    titleKey: event.research.tip-the-machine.title
+    bodyKey: event.research.tip-the-machine.body
+    educationKey: event.research.tip-the-machine.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: train-try-hard
+        labelKey: event.research.tip-the-machine.train-try-hard.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.tip-the-machine.train-try-hard.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [tip-the-machine] }
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [tip-the-machine] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: publish-guide-asking
+        labelKey: event.research.tip-the-machine.publish-guide-asking.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.tip-the-machine.publish-guide-asking.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [tip-the-machine] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-deep-breath
+        labelKey: event.research.tip-the-machine.sell-deep-breath.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.tip-the-machine.sell-deep-breath.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [tip-the-machine] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, tip-the-machine]
+
+  - id: event.research.unreadable-proof
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+    baseWeight: 24
+    weightModifiers: []
+    cooldown: { group: research-unreadable-proof, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: publish-all-9
+    titleKey: event.research.unreadable-proof.title
+    bodyKey: event.research.unreadable-proof.body
+    educationKey: event.research.unreadable-proof.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: make-ai-explain
+        labelKey: event.research.unreadable-proof.make-ai-explain.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.unreadable-proof.make-ai-explain.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [unreadable-proof] }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [unreadable-proof] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: publish-all-9
+        labelKey: event.research.unreadable-proof.publish-all-9.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.unreadable-proof.publish-all-9.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unreadable-proof] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: claim-prize-money
+        labelKey: event.research.unreadable-proof.claim-prize-money.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.unreadable-proof.claim-prize-money.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unreadable-proof] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, unreadable-proof]
+
+  - id: event.research.faster-itself
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: research-faster-itself, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: accept-1-study
+    titleKey: event.research.faster-itself.title
+    bodyKey: event.research.faster-itself.body
+    educationKey: event.research.faster-itself.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: let-try-again
+        labelKey: event.research.faster-itself.let-try-again.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.research.faster-itself.let-try-again.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [faster-itself] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: accept-1-study
+        labelKey: event.research.faster-itself.accept-1-study.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.faster-itself.accept-1-study.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.training.frontier.cashCost, operation: multiply, value: 0.95, durationWeeks: 52, tags: [faster-itself] }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [faster-itself] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [faster-itself] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-run-all
+        labelKey: event.research.faster-itself.let-run-all.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.faster-itself.let-run-all.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.15, durationWeeks: 26, tags: [faster-itself] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -4 }
+          - kind: schedule-effects
+            dueInWeeks: 26
+            effects:
+              - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.10, durationWeeks: 52, tags: [faster-itself] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, faster-itself]
+
+  - id: event.research.electronic-nose
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: research-electronic-nose, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: sell-perfume-house
+    titleKey: event.research.electronic-nose.title
+    bodyKey: event.research.electronic-nose.body
+    educationKey: event.research.electronic-nose.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: build-proper-nose
+        labelKey: event.research.electronic-nose.build-proper-nose.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.research.electronic-nose.build-proper-nose.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [electronic-nose] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-perfume-house
+        labelKey: event.research.electronic-nose.sell-perfume-house.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.electronic-nose.sell-perfume-house.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [electronic-nose] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [electronic-nose] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: settle-matter-fridge
+        labelKey: event.research.electronic-nose.settle-matter-fridge.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.electronic-nose.settle-matter-fridge.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [electronic-nose] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, electronic-nose]

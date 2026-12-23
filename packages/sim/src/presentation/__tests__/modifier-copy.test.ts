@@ -24,6 +24,26 @@ describe("modifier copy", () => {
     );
   });
 
+  it("names what an event effect changes in plain words", () => {
+    expect(
+      [
+        "lab.research.program.base:domain.reasoning-tools.output",
+        "lab.costs.fixed",
+        "lab.fundraising.offerCash",
+        "lab.compute.acquisitionCost",
+        "lab.training.frontier.cashCost",
+        "researcher.burnoutTarget",
+      ].map(modifierTargetDisplayLabel),
+    ).toEqual([
+      "Reasoning & Tool Use research output",
+      "Fixed costs",
+      "Investor offers",
+      "Cost of new compute",
+      "Frontier training cost",
+      "Researcher burnout",
+    ]);
+  });
+
   it("describes recurring launch delays without exposing modifier paths", () => {
     expect(modifierEffectPreview("lab.product.durationWeeks", "multiply", 1.08)).toBe(
       "Future model launch time increases by 8%",

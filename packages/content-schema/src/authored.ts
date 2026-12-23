@@ -621,103 +621,6 @@ export const authoredResearcherModifierSchema = z
 
 export type AuthoredResearcherModifier = z.infer<typeof authoredResearcherModifierSchema>;
 
-const compactLeafSchema = z
-  .object({ metric: z.string().min(1), atLeast: z.number() })
-  .strict();
-
-export const researcherCompactCheckSchema: z.ZodType = z.lazy(() =>
-  z.union([
-    compactLeafSchema,
-    z
-      .object({
-        type: z.literal("tagged-action-within"),
-        tags: z.array(z.string()).length(1),
-        weeks: z.number().int().positive(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("conditional-tagged-action-within"),
-        condition: z.object({ metric: z.string().min(1), atLeast: z.number() }).strict(),
-        tags: z.array(z.string()).length(1),
-        weeks: z.number().int().positive(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("assignment-requires-project-tag"),
-        assignmentTag: z.string().min(1),
-        projectTag: z.string().min(1),
-        weeks: z.number().int().positive(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("conditional-metric-at-least"),
-        condition: z.union([
-          z.object({ metric: z.string().min(1), value: z.number() }).strict(),
-          z.object({ assignmentDomain: z.string().min(1) }).strict(),
-        ]),
-        metric: z.string().min(1),
-        value: z.number(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("conditional-pool-share-at-least"),
-        condition: z.object({ modelTrainingOrDeployedFcAtLeast: z.number() }).strict(),
-        pool: z.string().min(1),
-        target: z.string().min(1),
-        value: z.number().min(0).max(1),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("facility-owned-within"),
-        facility: z.string().min(1),
-        weeks: z.number().int().positive(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("minimum-assignment-duration"),
-        domain: z.string().min(1),
-        weeks: z.number().int().positive(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("publication-requires-review-tag"),
-        paperTag: z.string().min(1),
-        reviewTag: z.string().min(1),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("ratio-at-least"),
-        numerator: z.string().min(1),
-        denominator: z.string().min(1),
-        value: z.number().min(0).max(1),
-        graceDiscoveries: z.number().int().nonnegative(),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("release-requires-project"),
-        minFc: z.number(),
-        projectTag: z.string().min(1),
-      })
-      .strict(),
-    z
-      .object({
-        type: z.literal("deployment-requires-flag"),
-        frontierCapabilityAtLeast: z.number(),
-        flag: z.string().min(1),
-      })
-      .strict(),
-  ]),
-);
-
 const researcherUnlockSchema = z.union([
   z.object({ yearAtLeast: z.number().int().min(2012) }).strict(),
   z.object({ domainLevelAtLeast: z.number().min(0).max(100) }).strict(),
@@ -801,18 +704,6 @@ const researcherFileRecordSchema = z
     traits: z.array(z.string().min(1)).min(1),
     signature: researcherAbilitySchema,
     passive: researcherAbilitySchema,
-    compact: z
-      .object({
-        id: z.string().min(1),
-        label: z.string().min(1),
-        requirement: z.string().min(1),
-        cadence: z.enum(["rolling", "one-time", "event-driven"]).optional(),
-        check: researcherCompactCheckSchema,
-        breachEvent: z.string().min(1),
-        attachedEffects: z.array(authoredResearcherModifierSchema).optional(),
-        fulfilmentEffects: z.array(authoredResearcherModifierSchema).optional(),
-      })
-      .strict(),
     paperHooks: z.object({ ids: z.array(z.string()) }).strict(),
     eventReactions: z
       .array(
@@ -918,18 +809,10 @@ export const starResearcherRulesFileSchema = z
         hardMaximumSlots: z.number().int().positive(),
       })
       .strict(),
-    compactRules: z
-      .object({
-        defaultRollingWindowWeeks: z.number().int().positive(),
-        breachEffects: z.array(authoredResearcherModifierSchema),
-        consequenceDelivery: z.literal("visible-event"),
-      })
-      .strict(),
     portrayalRules: z
       .object({
         fictionalizedDisplayNames: z.boolean(),
         endorsementImplied: z.boolean(),
-        compactsAreFictionalGameContracts: z.boolean(),
         releaseRequiresLegalReview: z.boolean(),
         releaseRequiresPortraitReview: z.boolean(),
       })

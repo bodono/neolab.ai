@@ -43,6 +43,10 @@ import {
 import { acceptUltimatumSettlement } from "../researchers/people.ts";
 import { formatEventMessage } from "./message-format.ts";
 import {
+  eventResearcherId,
+  researcherEventEligible,
+} from "./researcher-event-lifecycle.ts";
+import {
   RESEARCHER_ULTIMATUM_EVENT_ID,
   researcherUltimatumEventBlockers,
 } from "./researcher-ultimatum-lifecycle.ts";
@@ -54,6 +58,13 @@ const PITY_START_WEEKS = 16;
 const PITY_WEEKLY_STEP = 0.003;
 const PITY_MAX_CHANCE = 0.08;
 const GUARANTEE_AFTER_WEEKS = 40;
+/**
+ * How often an opportunity goes to a researcher's personal event when one is
+ * waiting. A fixed share, rather than large weights, keeps it steady however
+ * many researchers or other events there are. The variety rule still applies,
+ * so personal events are at most one opportunity in three.
+ */
+const RESEARCHER_EVENT_SHARE = 0.75;
 const CANDIDATE_DECLARATION_EVENT_ID = contentId(
   "base:event.endgame.candidate-declaration",
 );
@@ -179,6 +190,7 @@ function commonEligibility(
 ): boolean {
   if (!authoredEventsUnlocked(state, definition)) return false;
   if (!phaseMatches(state, definition)) return false;
+  if (!researcherEventEligible(state, definition)) return false;
   // The Deployment Crisis owns the player's attention. Random opportunities
   // wait until it ends; mandatory events (runway, government, autonomy) and
   // the crisis's own endgame events still fire.
@@ -218,11 +230,20 @@ function commonEligibility(
   );
 }
 
-function recentOpportunityCategories(
+/**
+ * What the variety rule counts as "the same kind of event". Personal events
+ * are filed under people but count apart from it: otherwise, being frequent,
+ * they would keep the ordinary people events from ever appearing.
+ */
+function varietyGroup(definition: EventDefinition): string {
+  return eventResearcherId(definition) === undefined ? definition.category : "personal";
+}
+
+function recentOpportunityGroups(
   state: Readonly<GameState>,
   content: CompiledContent,
-): ReadonlySet<EventDefinition["category"]> {
-  const categories = Object.values(state.eventInstances)
+): ReadonlySet<string> {
+  const groups = Object.values(state.eventInstances)
     .filter((instance) => instance.source === "opportunity")
     .sort(
       (left, right) => right.createdAt - left.createdAt || (left.id < right.id ? -1 : 1),
@@ -230,9 +251,9 @@ function recentOpportunityCategories(
     .slice(0, 2)
     .flatMap((instance) => {
       const definition = content.events.definitions[instance.definitionId];
-      return definition === undefined ? [] : [definition.category];
+      return definition === undefined ? [] : [varietyGroup(definition)];
     });
-  return new Set(categories);
+  return new Set(groups);
 }
 
 /** GDD 43.3 pity curve. Returns a fraction in [0,1]. */
@@ -269,7 +290,7 @@ export function listEligibleEventDefinitions(
   state: Readonly<GameState>,
   content: CompiledContent,
 ): readonly WeightedEventCandidate[] {
-  const recentCategories = recentOpportunityCategories(state, content);
+  const recentGroups = recentOpportunityGroups(state, content);
   const candidates: WeightedEventCandidate[] = [];
   const suppressed: WeightedEventCandidate[] = [];
   for (const definitionId of definitionIds(content)) {
@@ -296,7 +317,7 @@ export function listEligibleEventDefinitions(
       weight,
       stateMultiplier,
     };
-    if (recentCategories.has(definition.category) && stateMultiplier < 3) {
+    if (recentGroups.has(varietyGroup(definition)) && stateMultiplier < 3) {
       suppressed.push(candidate);
       continue;
     }
@@ -943,8 +964,22 @@ function addDecisionMemories(
   });
 }
 
-function eventEffects(effects: readonly EventEffectDefinition[]): readonly Effect[] {
-  return effects;
+/** Authored effects as runtime ones: a personal event's name its researcher. */
+function eventEffects(
+  definition: EventDefinition,
+  effects: readonly EventEffectDefinition[],
+): readonly Effect[] {
+  return effects.map((effect): Effect => {
+    if (effect.kind === "schedule-effects") {
+      return { ...effect, effects: eventEffects(definition, effect.effects) };
+    }
+    if (effect.kind !== "add-researcher-rating") return effect;
+    const researcherId = eventResearcherId(definition);
+    if (researcherId === undefined) {
+      throw new Error(`${definition.id} changes a researcher but names none`);
+    }
+    return { ...effect, researcherId };
+  });
 }
 
 function applyCandidateDeclarationPosture(
@@ -1032,10 +1067,14 @@ export function resolveEventOption(
     (commitment) => commitment.optionId === optionId,
   );
   // The preview carries the era-scaled amounts the player was shown.
-  applyEffects(tx, eventEffects([...preview.knownCosts, ...preview.immediateEffects]), {
-    kind: "event",
-    id: instanceId,
-  });
+  applyEffects(
+    tx,
+    eventEffects(definition, [...preview.knownCosts, ...preview.immediateEffects]),
+    {
+      kind: "event",
+      id: instanceId,
+    },
+  );
   const cashMultiplier = eventCashMultiplier(state, content, definition);
   addDecisionMemories(tx, instance, option.memories);
   applyCandidateDeclarationPosture(tx, instance, optionId);
@@ -1049,10 +1088,14 @@ export function resolveEventOption(
         `Committed event outcome ${commitment.checkId}/${commitment.outcomeId} is missing`,
       );
     }
-    applyEffects(tx, eventEffects(scaleEventCash(outcome.effects, cashMultiplier)), {
-      kind: "event",
-      id: instanceId,
-    });
+    applyEffects(
+      tx,
+      eventEffects(definition, scaleEventCash(outcome.effects, cashMultiplier)),
+      {
+        kind: "event",
+        id: instanceId,
+      },
+    );
     addDecisionMemories(tx, instance, outcome.memories);
   }
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
@@ -1209,10 +1252,23 @@ export function advanceEventGeneration(
     randomKey("event-opportunity", String(tx.read().run.tick), "occurs"),
   );
   if (opportunityDraw >= chance) return;
+  const personal = candidates.filter(
+    (candidate) =>
+      content.events.definitions[candidate.definitionId]?.researcherId !== undefined,
+  );
+  const others = candidates.filter((candidate) => !personal.includes(candidate));
+  const pool =
+    personal.length === 0 || others.length === 0
+      ? candidates
+      : oracle.uniform(
+            randomKey("event-opportunity", String(tx.read().run.tick), "personal"),
+          ) < RESEARCHER_EVENT_SHARE
+        ? personal
+        : others;
   const selected = oracle.weighted(
     randomKey("event-opportunity", String(tx.read().run.tick), "selection"),
     Object.fromEntries(
-      candidates.map((candidate) => [candidate.definitionId, candidate.weight]),
+      pool.map((candidate) => [candidate.definitionId, candidate.weight]),
     ),
   ) as ContentId;
   instantiateEvent(tx, content, selected, { source: "opportunity" }, oracle);

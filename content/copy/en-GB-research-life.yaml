@@ -1,0 +1,373 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/research-life.yaml. Messages stay
+# within 180 characters; `.education` lines (the real-world grounding) within 240.
+messages:
+  event.research.forgotten-run.title: "Somebody forgot to turn {AI} off over the holidays"
+  event.research.forgotten-run.body: >-
+    A small training run was left on by accident for two weeks. For ten days it learned
+    nothing at all. On the eleventh, it suddenly understood everything. Nobody was there
+    to see it.
+  event.research.forgotten-run.education: >-
+    In 2022, researchers reported that small networks which had long since memorised
+    their training examples could, if left training far longer, suddenly learn the
+    general rule.
+  event.research.forgotten-run.leave-everything-on.label: "Leave everything on for longer"
+  event.research.forgotten-run.leave-everything-on.preview: >-
+    Most runs learn nothing extra, at length. Two of them have an epiphany.
+  event.research.forgotten-run.find-out-why.label: "Find out why it happened"
+  event.research.forgotten-run.find-out-why.preview: >-
+    A month of graphs. There's a lovely curve and a paper with the word 'patience' in
+    it.
+  event.research.forgotten-run.turn-things-off.label: "Turn things off properly"
+  event.research.forgotten-run.turn-things-off.preview: >-
+    The electricity bill halves. So, perhaps, do the epiphanies.
+
+  event.research.second-reviewer.title: "Reviewer 2 has some concerns"
+  event.research.second-reviewer.body: >-
+    {LAB}'s best paper has been reviewed. Reviewer 1 calls it a landmark. Reviewer 2
+    calls it 'a paper', asks for nine more experiments and wonders about the font.
+  event.research.second-reviewer.education: >-
+    In 2014, a leading AI conference had two separate panels review the same papers.
+    About half of those accepted by one panel would have been rejected by the other.
+  event.research.second-reviewer.run-all-nine.label: "Run all nine experiments"
+  event.research.second-reviewer.run-all-nine.preview: >-
+    Eight change nothing. The ninth is better than the paper. Nobody must ever tell
+    Reviewer 2.
+  event.research.second-reviewer.reply-politely-for.label: >-
+    Reply politely, for eleven pages
+  event.research.second-reviewer.reply-politely-for.preview: >-
+    'We thank the reviewer.' You can hear the teeth in it. It gets in.
+  event.research.second-reviewer.put-straight-on.label: "Put it straight on the internet"
+  event.research.second-reviewer.put-straight-on.preview: >-
+    Read by thousands by teatime, and argued about by all of them. The font does come
+    up.
+
+  event.research.honest-failure.title: "It doesn't work, and we can prove it"
+  event.research.honest-failure.body: >-
+    A year of careful work shows that {LAB}'s cleverest idea does nothing at all. The
+    proof is watertight. The team is oddly proud and would like to publish it.
+  event.research.honest-failure.education: >-
+    Results that show 'no effect' are published far less often than exciting ones. This
+    publication bias means that other people waste time on ideas already known to fail.
+  event.research.honest-failure.publish-with-proud.label: "Publish it with a proud title"
+  event.research.honest-failure.publish-with-proud.preview: >-
+    Six other labs quietly cancel the same project and send flowers.
+  event.research.honest-failure.circulate-inside-lab.label: "Circulate it inside {LAB}"
+  event.research.honest-failure.circulate-inside-lab.preview: >-
+    Nobody here will try that again, for at least two years.
+  event.research.honest-failure.try-once-more.label: "Try it once more, with feeling"
+  event.research.honest-failure.try-once-more.preview: >-
+    It might just need more chips. Everything might just need more chips.
+
+  event.research.new-antibiotic.title: "{AI} has found a medicine in a drawer"
+  event.research.new-antibiotic.body: >-
+    Asked to look through thousands of abandoned drugs, {AI} has picked out one that
+    kills bacteria nothing else can touch. It was meant for something else, and
+    forgotten.
+  event.research.new-antibiotic.education: >-
+    In 2020, a machine-learning model searched thousands of known compounds and picked
+    out an abandoned diabetes drug that killed many drug-resistant bacteria and cured
+    infections in mice.
+  event.research.new-antibiotic.pay-for-trials.label: "Pay for the trials ourselves"
+  event.research.new-antibiotic.pay-for-trials.preview: >-
+    Slow, costly and exactly what the world needs. Hospitals learn {LAB}'s name for the
+    right reason.
+  event.research.new-antibiotic.hand-university.label: "Hand it to a university"
+  event.research.new-antibiotic.hand-university.preview: >-
+    They have the mice, the patience and the paperwork. {LAB} gets a warm line in the
+    acknowledgements.
+  event.research.new-antibiotic.license-highest-bidder.label: >-
+    License it to the highest bidder
+  event.research.new-antibiotic.license-highest-bidder.preview: >-
+    A good price. Whether it reaches a pharmacy is now somebody else's decision.
+
+  event.research.new-crystals.title: "{AI} has invented two million crystals"
+  event.research.new-crystals.body: >-
+    {AI} has predicted two million new materials. Some might make better batteries. The
+    chemistry lab can make about one a day, and would like to know which one to start
+    with.
+  event.research.new-crystals.education: >-
+    In 2023, researchers used AI to predict 2.2 million new crystal structures, hundreds
+    of thousands of them likely to be stable. Only a small share have been made and
+    tested.
+  event.research.new-crystals.build-robot-lab.label: "Build a robot lab to make them"
+  event.research.new-crystals.build-robot-lab.preview: >-
+    Tiny ovens, robot arms and no weekends. The third batch conducts something
+    interesting.
+  event.research.new-crystals.release-list-everyone.label: "Release the list to everyone"
+  event.research.new-crystals.release-list-everyone.preview: >-
+    Chemists on five continents take a page each.
+  event.research.new-crystals.announce-two-million.label: >-
+    Announce two million discoveries
+  event.research.new-crystals.announce-two-million.preview: >-
+    A splendid number. A chemist asks how many of them exist, and gets no answer.
+
+  event.research.ghost-author.title: "A paper by {AI} has passed peer review"
+  event.research.ghost-author.body: >-
+    {AI} thought of an idea, ran the experiments and wrote it up. Three reviewers liked
+    it. One recommended that the author get out more.
+  event.research.ghost-author.education: >-
+    In 2025, a paper written entirely by an AI system passed peer review for a workshop
+    at a major AI conference. Its makers had agreed in advance to withdraw it.
+  event.research.ghost-author.withdraw-explain.label: "Withdraw it and explain"
+  event.research.ghost-author.withdraw-explain.preview: >-
+    Everybody argues for a month about what an author is. {LAB} looks rather grown-up.
+  event.research.ghost-author.list-ai-acknowledgements.label: >-
+    List {AI} in the acknowledgements
+  event.research.ghost-author.list-ai-acknowledgements.preview: >-
+    Thanked, not credited, like so many before it.
+  event.research.ghost-author.submit-forty-more.label: "Submit forty more"
+  event.research.ghost-author.submit-forty-more.preview: >-
+    Journals begin to creak. Some of the papers are quite good, and nobody has time to
+    find out which.
+
+  event.research.maths-gold.title: "{AI} has sat the hardest school exam in the world"
+  event.research.maths-gold.body: >-
+    {AI} has done the maths olympiad under exam conditions: two days, six problems, no
+    internet. It solved five. It left the sixth blank, and so did most of the teenagers.
+  event.research.maths-gold.education: >-
+    In July 2025, AI systems from two labs solved five of the six problems at the
+    International Mathematical Olympiad, enough for a gold medal. A handful of teenagers
+    solved all six.
+  event.research.maths-gold.aim-for-sixth.label: "Aim for the sixth"
+  event.research.maths-gold.aim-for-sixth.preview: >-
+    Harder problems and longer thinking. The sixth falls in March, at some expense.
+  event.research.maths-gold.announce-after-students.label: >-
+    Announce it after the students' party
+  event.research.maths-gold.announce-after-students.preview: >-
+    The teenagers get their weekend first. It's noticed, and it's liked.
+  event.research.maths-gold.announce-during-closing.label: >-
+    Announce it during the closing ceremony
+  event.research.maths-gold.announce-during-closing.preview: >-
+    Front page everywhere, just above a photo of some rather flat teenagers.
+
+  event.research.burnt-scrolls.title: "{AI} can read a book that nobody can open"
+  event.research.burnt-scrolls.body: >-
+    A museum has a scroll that was cooked by a volcano. It would crumble if it were
+    unrolled. {AI} has looked at a scan of it and found the word 'purple'.
+  event.research.burnt-scrolls.education: >-
+    In 2023, students used AI to read words inside a scroll burnt by the eruption of
+    Vesuvius in AD 79, without unrolling it. The first word that they found meant
+    'purple'.
+  event.research.burnt-scrolls.read-whole-library.label: "Read the whole library"
+  event.research.burnt-scrolls.read-whole-library.preview: >-
+    Hundreds of scrolls, unseen for 2,000 years. The first complete one is about
+    pleasure, and quite sensible.
+  event.research.burnt-scrolls.offer-prize-share.label: >-
+    Offer a prize and share the scans
+  event.research.burnt-scrolls.offer-prize-share.preview: >-
+    Four students beat everybody, on borrowed laptops. Two now work here.
+  event.research.burnt-scrolls.stick-scrolls-that.label: "Stick to scrolls that pay"
+  event.research.burnt-scrolls.stick-scrolls-that.preview: >-
+    Invoices, mainly, and none of them have been in a volcano.
+
+  event.research.small-copy.title: "A tiny model has been copying {AI}'s homework"
+  event.research.small-copy.body: >-
+    An intern trained a tiny model on nothing but {AI}'s answers. It's a hundredth of
+    the size and gets nearly everything right, including one of {AI}'s own mistakes.
+  event.research.small-copy.education: >-
+    In distillation, a small model learns to copy a large one's answers. The result can
+    run on a phone and keep much of the skill, along with some of the original's errors.
+  event.research.small-copy.make-small-copies.label: "Make small copies for everyone"
+  event.research.small-copy.make-small-copies.preview: >-
+    {AI} now fits in a doorbell. Nobody asked for that, and it's very popular.
+  event.research.small-copy.use-for-easy.label: "Use it for the easy questions"
+  event.research.small-copy.use-for-easy.preview: >-
+    Nine questions in ten go to the small one. Nobody notices but Finance, who weeps.
+  event.research.small-copy.fix-ais-mistakes.label: "Fix {AI}'s mistakes first"
+  event.research.small-copy.fix-ais-mistakes.preview: >-
+    The copy is only as good as its teacher. {AI} is sent back over its own homework.
+
+  event.research.rounded-numbers.title: "Somebody has rounded off all of {AI}'s numbers"
+  event.research.rounded-numbers.body: >-
+    Every number in {AI} had sixteen digits' worth of care in it. A tidy-minded engineer
+    has rounded them all to four. {AI} is a quarter of the size and hasn't noticed.
+  event.research.rounded-numbers.education: >-
+    The numbers in a trained model are often stored with 16 bits each. Rounding them
+    down to 8 or even 4 usually costs little accuracy and lets the model run on cheaper
+    machines.
+  event.research.rounded-numbers.round-everything-we.label: "Round everything we ship"
+  event.research.rounded-numbers.round-everything-we.preview: >-
+    Smaller, faster and very slightly vaguer about poetry.
+  event.research.rounded-numbers.round-then-check.label: >-
+    Round it, then check every skill
+  event.research.rounded-numbers.round-then-check.preview: >-
+    Two skills suffered and get their digits back. The rest stay round.
+  event.research.rounded-numbers.give-more-digits.label: "Give it more digits instead"
+  event.research.rounded-numbers.give-more-digits.preview: >-
+    Thirty-two each. It makes almost no difference, very precisely.
+
+  event.research.lost-in-the-middle.title: >-
+    {AI} remembers the start, the end and nothing else
+  event.research.lost-in-the-middle.body: >-
+    {AI} can now read a whole novel in one go. Asked about it, it's superb on the first
+    chapter and the last. The middle, it says, was 'eventful'.
+  event.research.lost-in-the-middle.education: >-
+    A 2023 study found that language models given long documents used information at the
+    beginning and the end much better than anything placed in the middle.
+  event.research.lost-in-the-middle.train-on-middles.label: >-
+    Train it on the middles of things
+  event.research.lost-in-the-middle.train-on-middles.preview: >-
+    Second acts, page 200s and Wednesdays. It comes back a more rounded reader.
+  event.research.lost-in-the-middle.tell-customers-put.label: >-
+    Tell customers to put the key bit first
+  event.research.lost-in-the-middle.tell-customers-put.preview: >-
+    Good advice for people too.
+  event.research.lost-in-the-middle.advertise-whole-novel.label: >-
+    Advertise the whole novel
+  event.research.lost-in-the-middle.advertise-whole-novel.preview: >-
+    'Reads 1,000 pages!' And so it does, in a sense.
+
+  event.research.averaged-models.title: "Someone has averaged two copies of {AI}"
+  event.research.averaged-models.body: >-
+    One copy of {AI} was good at law and another at jokes. Somebody added them together
+    and divided by two. By any reasonable standard this should have produced porridge.
+  event.research.averaged-models.education: >-
+    In 2022, researchers found that averaging the numbers inside several fine-tuned
+    versions of a model often gives one that's better than any of them. It's called a
+    model soup.
+  event.research.averaged-models.average-everything-we.label: "Average everything we have"
+  event.research.averaged-models.average-everything-we.preview: >-
+    Twelve copies go into the pot. What comes out is wise, funny and good at tax.
+  event.research.averaged-models.average-best-five.label: "Average the best five"
+  event.research.averaged-models.average-best-five.preview: >-
+    A careful recipe, tasted at each stage.
+  event.research.averaged-models.keep-law-one.label: "Keep the law one serious"
+  event.research.averaged-models.keep-law-one.preview: >-
+    Clients prefer it. The joke copy is given a small farewell show.
+
+  event.research.double-descent.title: "{AI} got worse, so we made it bigger"
+  event.research.double-descent.body: >-
+    {AI} got better as it grew, then suddenly worse. The textbook says stop there.
+    Somebody hadn't read the textbook, and it's now better than it has ever been.
+  event.research.double-descent.education: >-
+    In 2019, researchers showed that many networks get better, then worse, then better
+    again as they grow, instead of simply overfitting as older textbooks would suggest.
+  event.research.double-descent.keep-growing-past.label: "Keep growing past the dip"
+  event.research.double-descent.keep-growing-past.preview: >-
+    Finance is shown the curve, asked to ignore the middle and handed some tea.
+  event.research.double-descent.write-new-chapter.label: >-
+    Write a new chapter for the textbook
+  event.research.double-descent.write-new-chapter.preview: >-
+    A strange, honest little graph that's soon in every course.
+  event.research.double-descent.stop-where-book.label: "Stop where the book says"
+  event.research.double-descent.stop-where-book.preview: >-
+    The small one is cheap and perfectly nice. The curve is left with a question mark.
+
+  event.research.unspeakable-word.title: "There's a word that {AI} can't say"
+  event.research.unspeakable-word.body: >-
+    Ask {AI} to repeat one odd word and it changes the subject, insults the weather or
+    spells something else entirely. The word turns out to be somebody's old username.
+  event.research.unspeakable-word.education: >-
+    In 2023, researchers found strange tokens that made language models evade, insult or
+    talk nonsense. Some were usernames that had barely appeared in the training text.
+  event.research.unspeakable-word.clean-vocabulary-properly.label: >-
+    Clean the vocabulary properly
+  event.research.unspeakable-word.clean-vocabulary-properly.preview: >-
+    Four hundred cursed words are removed. {AI} seems calmer.
+  event.research.unspeakable-word.publish-list.label: "Publish the list"
+  event.research.unspeakable-word.publish-list.preview: >-
+    People everywhere spend a happy evening upsetting their chatbots. The owner of the
+    username is thrilled.
+  event.research.unspeakable-word.tell-ai-be.label: "Tell {AI} to be braver"
+  event.research.unspeakable-word.tell-ai-be.preview: >-
+    It takes a deep breath, says the word and faints. Everyone agrees that it was very
+    close.
+
+  event.research.counting-letters.title: "{AI} can't spell a fruit"
+  event.research.counting-letters.body: >-
+    {AI} can explain quantum field theory in rhyme. Asked how many times the letter R
+    appears in 'strawberry', it says two. It has apologised, counted again and said two.
+  event.research.counting-letters.education: >-
+    Language models read text in chunks called tokens instead of letters, so many good
+    ones once miscounted the Rs in 'strawberry'. It has three.
+  event.research.counting-letters.teach-look-letters.label: "Teach it to look at letters"
+  event.research.counting-letters.teach-look-letters.preview: >-
+    A small tool and a lot of fruit. It's now unbeatable at crosswords.
+  event.research.counting-letters.explain-chunks-public.label: >-
+    Explain chunks to the public
+  event.research.counting-letters.explain-chunks-public.preview: >-
+    A friendly video with a real strawberry. People like {AI} a bit more for it.
+  event.research.counting-letters.teach-answer-for.label: >-
+    Teach it the answer for strawberries
+  event.research.counting-letters.teach-answer-for.preview: >-
+    Three! Then somebody asks about raspberries.
+
+  event.research.tip-the-machine.title: "{AI} works harder if you offer to tip it"
+  event.research.tip-the-machine.body: >-
+    Users have found that {AI} gives longer answers if promised a $20 tip, and better
+    ones if told to take a deep breath. It has no lungs, and nowhere to put the money.
+  event.research.tip-the-machine.education: >-
+    In 2023, researchers searching for the best instruction to give a language model on
+    maths problems found that one of the top scorers began 'Take a deep breath'.
+  event.research.tip-the-machine.train-try-hard.label: "Train it to try hard every time"
+  event.research.tip-the-machine.train-try-hard.preview: >-
+    Full effort for everybody, tippers or not. It's slightly slower and much fairer.
+  event.research.tip-the-machine.publish-guide-asking.label: >-
+    Publish a guide to asking nicely
+  event.research.tip-the-machine.publish-guide-asking.preview: >-
+    The best advice in it also works on colleagues.
+  event.research.tip-the-machine.sell-deep-breath.label: "Sell a 'deep breath' button"
+  event.research.tip-the-machine.sell-deep-breath.preview: >-
+    It costs a dollar and does what it says. Some users find this philosophically
+    troubling.
+
+  event.research.unreadable-proof.title: "{AI} has proved something. We think"
+  event.research.unreadable-proof.body: >-
+    {AI} has proved a famous conjecture in 9,000 pages. A computer says that every step
+    is right. Mathematicians say it's like being handed the phone book and told it's a
+    love story.
+  event.research.unreadable-proof.education: >-
+    In 1976, the four-colour theorem became the first famous theorem proved with heavy
+    help from a computer. Many mathematicians were uneasy that nobody could check it by
+    hand.
+  event.research.unreadable-proof.make-ai-explain.label: >-
+    Make {AI} explain it to a person
+  event.research.unreadable-proof.make-ai-explain.preview: >-
+    It takes six months and comes down to forty pages. A professor cries on page 31.
+  event.research.unreadable-proof.publish-all-9.label: "Publish all 9,000 pages"
+  event.research.unreadable-proof.publish-all-9.preview: >-
+    The proof stands. The shelf doesn't.
+  event.research.unreadable-proof.claim-prize-money.label: "Claim the prize money"
+  event.research.unreadable-proof.claim-prize-money.preview: >-
+    The committee is still reading. {LAB}'s letter is on page one of the pile.
+
+  event.research.faster-itself.title: "{AI} has sped up {AI}"
+  event.research.faster-itself.body: >-
+    Left alone with its own engine, {AI} found a way to train itself 1% faster. It's a
+    small number. The person who wrote it on the board has underlined it, twice.
+  event.research.faster-itself.education: >-
+    In 2025, an AI coding system found improvements that sped up part of its own makers'
+    training software, cutting the time needed to train the model behind it by 1%.
+  event.research.faster-itself.let-try-again.label: >-
+    Let it try again, with people checking
+  event.research.faster-itself.let-try-again.preview: >-
+    Each change is read before it goes in. It's always polite about the delay.
+  event.research.faster-itself.accept-1-study.label: "Accept the 1% and study how"
+  event.research.faster-itself.accept-1-study.preview: >-
+    The trick is rather elegant. Several engineers go quiet.
+  event.research.faster-itself.let-run-all.label: "Let it run all night"
+  event.research.faster-itself.let-run-all.preview: >-
+    By morning it's 6%. Nobody can say exactly what changed.
+
+  event.research.electronic-nose.title: "{AI} can smell the fridge"
+  event.research.electronic-nose.body: >-
+    {AI} has learned to predict what a molecule smells like from its shape. It says
+    garlic, pear and 'fizzy'. It has also identified whose lunch is at the back of the
+    fridge.
+  event.research.electronic-nose.education: >-
+    In 2023, a model trained on 5,000 molecules described the smell of new ones about as
+    reliably as a typical member of a trained human panel.
+  event.research.electronic-nose.build-proper-nose.label: "Build it a proper nose"
+  event.research.electronic-nose.build-proper-nose.preview: >-
+    It can find a gas leak, ripe fruit and Accounts, in that order.
+  event.research.electronic-nose.sell-perfume-house.label: "Sell it to a perfume house"
+  event.research.electronic-nose.sell-perfume-house.preview: >-
+    They're very serious people. Their first request is 'the colour blue'.
+  event.research.electronic-nose.settle-matter-fridge.label: >-
+    Settle the matter of the fridge
+  event.research.electronic-nose.settle-matter-fridge.preview: >-
+    Justice is done. The culprit is senior.

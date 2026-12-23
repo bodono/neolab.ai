@@ -112,7 +112,7 @@ export function ActivityNoticeLane({
       <aside className="activity-notice-lane promise-warning" aria-live="polite">
         <header>
           <span>
-            PROMISE DEADLINE
+            AGREEMENT ENDING
             {promiseWarnings.length > 1
               ? ` · ${String(promiseWarnings.length)} AT RISK`
               : ""}
@@ -129,11 +129,11 @@ export function ActivityNoticeLane({
           </button>
         </header>
         <strong>
-          {promiseWarning.researcherName}'s promise is due in {weekLabel}
+          {promiseWarning.researcherName}'s agreed role is protected for {weekLabel} more
         </strong>
         <p>
-          “{promiseWarning.promiseLabel}” is still at risk. Complete its requirement
-          before the review or the promise will be broken.
+          “{promiseWarning.promiseLabel}” is still running. Leave their assignment as it
+          is until then and the agreement is kept.
         </p>
         <button
           className="notice-action"

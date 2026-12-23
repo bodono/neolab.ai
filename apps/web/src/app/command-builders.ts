@@ -22,7 +22,6 @@ import type {
   ChoosePublicationPolicyCommand,
   AssignResearcherCommand,
   RecruitResearcherCommand,
-  StartResearcherCommitmentCommand,
   SubmitRetentionOfferCommand,
   ResolveResearcherUltimatumCommand,
   DismissResearcherCommand,
@@ -602,18 +601,6 @@ export function recruitResearcherCommand(
     meta: meta(view),
     labId: labId(view),
     researcherId: researcherId as RecruitResearcherCommand["researcherId"],
-  };
-}
-
-export function researcherCommitmentCommand(
-  view: GameView,
-  researcherId: string,
-): StartResearcherCommitmentCommand {
-  return {
-    kind: "start-researcher-commitment",
-    meta: meta(view),
-    labId: labId(view),
-    researcherId: researcherId as StartResearcherCommitmentCommand["researcherId"],
   };
 }
 

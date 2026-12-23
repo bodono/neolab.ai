@@ -28,6 +28,10 @@ invariants), projects the player view, and plays it on for a year without player
 (or until the run ends or a decision stops the clock). `apps/web/e2e/persistence.spec.ts`
 imports three `v0.0.19` saves through the title screen and plays a week in the browser.
 
+Save version 8 removes star-researcher promises. The `7→8` migration deletes each researcher's
+promise, the projects that existed only to keep one and the modifiers of a broken one, and
+records any departure check caused by a broken promise as an ordinary quarterly check.
+
 The alpha save-version 3 archive described in earlier revisions of this document was
 retired with the endgame redesign, when saves before version 6 stopped loading.
 

@@ -28,8 +28,6 @@ function projectKindLabel(kind: ProjectView["kind"]): string {
       return "Construction";
     case "crisis":
       return "Crisis response";
-    case "researcher-commitment":
-      return "Researcher promise";
   }
 }
 

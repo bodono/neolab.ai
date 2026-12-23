@@ -47,12 +47,6 @@ researchers:
       label: Characters Before Committees
       effects:
         - { target: lab.product.durationWeeks, operation: add, value: -1 }
-    compact:
-      id: compact.room-to-scale
-      label: Wake the Right Experts
-      requirement: Complete one expert-routing and load-balancing audit every 52 weeks.
-      check: { type: tagged-action-within, tags: [expert-routing-audit], weeks: 52 }
-      breachEvent: people.compact.room-to-scale
     paperHooks:
       ids: [paper.sparse-mixture-of-experts, paper.transformer]
     eventReactions:
@@ -119,13 +113,6 @@ researchers:
       label: Known Circuits, Fewer Surprises
       effects:
         - { target: lab.incident.hazard, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.real-microscope
-      label: A Real Microscope
-      requirement: Complete Interpretability Lab I within 26 weeks of hiring him.
-      cadence: one-time
-      check: { type: facility-owned-within, facility: facility.interpretability-lab-1, weeks: 26 }
-      breachEvent: people.compact.real-microscope
     paperHooks:
       ids: [paper.feature-visualization, paper.zoom-in-introduction-to-circuits]
     eventReactions:
@@ -193,13 +180,6 @@ researchers:
       label: Independent Eyes
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.no-self-certification
-      label: No Self-Certification
-      requirement: Before every public release of a model with Frontier Capability 60 or more, complete one external audit.
-      cadence: event-driven
-      check: { type: release-requires-project, minFc: 60, projectTag: external-audit }
-      breachEvent: people.compact.no-self-certification
     paperHooks:
       ids: [paper.deep-rl-from-human-preferences, paper.ai-safety-via-debate]
     eventReactions:
@@ -264,12 +244,6 @@ researchers:
       label: The Zero-Shot Department
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.prove-it-transfers
-      label: Prove It Transfers
-      requirement: Complete one zero-shot transfer evaluation every 52 weeks.
-      check: { type: tagged-action-within, tags: [zero-shot-transfer-evaluation], weeks: 52 }
-      breachEvent: people.compact.prove-it-transfers
     paperHooks:
       ids: [paper.gpt2, paper.clip-language-supervised-vision, paper.whisper-speech-recognition]
     eventReactions:

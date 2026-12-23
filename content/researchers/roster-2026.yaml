@@ -46,12 +46,6 @@ researchers:
       label: Reusable Sequence Recipes
       effects:
         - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.05 }
-    compact:
-      id: compact.ablate-before-you-ornament
-      label: Ablate Before You Ornament
-      requirement: Every 52 weeks while leading architecture research, complete a plain-baseline comparison before adding another mechanism.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: plain-baseline-comparison, weeks: 52 }
-      breachEvent: people.compact.ablate-before-you-ornament
     paperHooks:
       ids: [paper.transformer, paper.codex-evaluating-code-models]
     eventReactions:
@@ -116,12 +110,6 @@ researchers:
       label: Prototype to Voice
       effects:
         - { target: lab.product.durationWeeks, operation: add, value: -1 }
-    compact:
-      id: compact.listen-to-the-samples
-      label: Listen to the Samples
-      requirement: Every 52 weeks while leading multimodal research, complete a cross-modality generative evaluation rather than trusting the aggregate score.
-      check: { type: assignment-requires-project-tag, assignmentTag: multimodal-programme, projectTag: cross-modality-technique-evaluated, weeks: 52 }
-      breachEvent: people.compact.listen-to-the-samples
     paperHooks:
       ids: [paper.wavenet-raw-audio]
     eventReactions:
@@ -191,12 +179,6 @@ researchers:
       label: Causal Evidence Discipline
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5 }
-    compact:
-      id: compact.intervene-dont-merely-predict
-      label: Intervene, Don't Merely Predict
-      requirement: Every 52 weeks while leading reasoning or scientific AI, complete a causal intervention test rather than another correlational benchmark.
-      check: { type: assignment-requires-project-tag, assignmentTag: reasoning-programme, projectTag: causal-intervention-test, weeks: 52 }
-      breachEvent: people.compact.intervene-dont-merely-predict
     paperHooks:
       ids: [paper.world-models, paper.alphafold2-protein-structure]
     eventReactions:
@@ -263,12 +245,6 @@ researchers:
       label: Planning-Agent Diagnostics
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.test-the-agent-off-policy
-      label: Test the Agent Off Policy
-      requirement: Every 52 weeks while leading agent research, complete an off-policy robustness evaluation in an unfamiliar environment.
-      check: { type: assignment-requires-project-tag, assignmentTag: reinforcement-programme, projectTag: off-policy-robustness-evaluation, weeks: 52 }
-      breachEvent: people.compact.test-the-agent-off-policy
     paperHooks:
       ids: [paper.alphago, paper.muzero-learned-model-planning]
     eventReactions:
@@ -334,12 +310,6 @@ researchers:
       label: Cross-Domain Review
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 4 }
-    compact:
-      id: compact.change-the-camera
-      label: Change the Camera
-      requirement: Every 52 weeks while leading vision research, complete an out-of-domain visual evaluation using a different data source or sensor.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: out-of-domain-vision-evaluation, weeks: 52 }
-      breachEvent: people.compact.change-the-camera
     paperHooks:
       ids: [paper.imagenet-database, paper.faster-rcnn-object-detection]
     eventReactions:
@@ -406,12 +376,6 @@ researchers:
       label: Adversarial Vision Instinct
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5 }
-    compact:
-      id: compact.perturb-the-pretty-result
-      label: Perturb the Pretty Result
-      requirement: Every 52 weeks while leading vision or interpretability work, complete an adversarial-input evaluation of the current model.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: adversarial-input-evaluation, weeks: 52 }
-      breachEvent: people.compact.perturb-the-pretty-result
     paperHooks:
       ids: [paper.intriguing-properties-adversarial-examples, paper.imagenet-database]
     eventReactions:
@@ -479,12 +443,6 @@ researchers:
       label: Probabilistic Training Discipline
       effects:
         - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.05 }
-    compact:
-      id: compact.validate-the-latent-structure
-      label: Validate the Latent Structure
-      requirement: Every 52 weeks while leading representation research, complete a held-out latent-structure validation.
-      check: { type: assignment-requires-project-tag, assignmentTag: data-programme, projectTag: latent-structure-validation, weeks: 52 }
-      breachEvent: people.compact.validate-the-latent-structure
     paperHooks:
       ids: [paper.dropout, paper.xlnet]
     eventReactions:
@@ -550,12 +508,6 @@ researchers:
       label: Calibrated Probabilistic Review
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5 }
-    compact:
-      id: compact.show-the-calibration
-      label: Show the Calibration
-      requirement: Every 52 weeks while leading scientific AI, complete a calibration review comparing stated confidence with observed outcomes.
-      check: { type: assignment-requires-project-tag, assignmentTag: scientific-ai-programme, projectTag: calibration-review, weeks: 52 }
-      breachEvent: people.compact.show-the-calibration
     paperHooks:
       ids: [paper.alphafold2-protein-structure, paper.world-models]
     eventReactions:
@@ -624,12 +576,6 @@ researchers:
       label: Efficient Language Training
       effects:
         - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.05 }
-    compact:
-      id: compact.prove-the-simple-baseline
-      label: Prove the Simple Baseline
-      requirement: Every 52 weeks while leading representation research, compare the current method against a compute-matched simple baseline.
-      check: { type: assignment-requires-project-tag, assignmentTag: data-programme, projectTag: simple-baseline-comparison, weeks: 52 }
-      breachEvent: people.compact.prove-the-simple-baseline
     paperHooks:
       ids: [paper.word2vec, paper.xlnet]
     eventReactions:
@@ -693,12 +639,6 @@ researchers:
       label: Temporal Evidence Review
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5 }
-    compact:
-      id: compact.test-across-viewpoints
-      label: Test Across Viewpoints
-      requirement: Every 52 weeks while leading multimodal research, complete a temporal and cross-viewpoint recognition evaluation.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: temporal-cross-viewpoint-evaluation, weeks: 52 }
-      breachEvent: people.compact.test-across-viewpoints
     paperHooks:
       ids: [paper.imagenet-database, paper.clip-language-supervised-vision]
     eventReactions:

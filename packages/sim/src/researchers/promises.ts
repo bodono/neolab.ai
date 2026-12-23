@@ -20,20 +20,6 @@ export interface AddResearcherPromiseRequest {
   readonly brokenMemory: ResearcherMemoryEffectState;
 }
 
-const LAB_METRICS: Readonly<Record<string, (state: Readonly<GameState>) => number>> = {
-  safetyCulture: (state) => state.labs[state.run.playerLabId]?.safety.safetyCulture ?? 0,
-  alignmentScience: (state) =>
-    state.labs[state.run.playerLabId]?.safety.alignmentScience ?? 0,
-  evalQuality: (state) => state.labs[state.run.playerLabId]?.safety.evalQuality ?? 0,
-  securityPosture: (state) =>
-    state.labs[state.run.playerLabId]?.safety.securityPosture ?? 0,
-  boardPatience: (state) =>
-    state.labs[state.run.playerLabId]?.organisation.boardPatience ?? 0,
-  internalCandour: (state) =>
-    state.labs[state.run.playerLabId]?.organisation.hiddenInternalCandour ?? 0,
-  spendableAura: (state) => state.labs[state.run.playerLabId]?.aura.spendable ?? 0,
-};
-
 export const ZERO_RESEARCHER_MEMORY_EFFECT: ResearcherMemoryEffectState = {
   morale: 0,
   loyalty: 0,
@@ -56,13 +42,6 @@ function finiteEffect(effect: ResearcherMemoryEffectState): boolean {
   );
 }
 
-function requiredWeeks(condition: ResearcherPromiseConditionState): number | undefined {
-  return condition.kind === "assignment-maintained" ||
-    condition.kind === "gpu-share-maintained"
-    ? condition.requiredWeeks
-    : undefined;
-}
-
 export function addResearcherPromise(
   tx: SimulationTransaction,
   request: AddResearcherPromiseRequest,
@@ -75,12 +54,11 @@ export function addResearcherPromise(
   if (!Number.isInteger(request.dueInWeeks) || request.dueInWeeks <= 0) {
     throw new RangeError("Researcher promises require a positive whole-week deadline");
   }
-  const minimumWeeks = requiredWeeks(request.condition);
+  const minimumWeeks = request.condition.requiredWeeks;
   if (
-    minimumWeeks !== undefined &&
-    (!Number.isInteger(minimumWeeks) ||
-      minimumWeeks <= 0 ||
-      minimumWeeks > request.dueInWeeks)
+    !Number.isInteger(minimumWeeks) ||
+    minimumWeeks <= 0 ||
+    minimumWeeks > request.dueInWeeks
   ) {
     throw new RangeError(
       "A maintained promise must require one or more weeks within its deadline",
@@ -153,74 +131,15 @@ interface PromiseProgress {
 }
 
 function evaluateCondition(
-  state: Readonly<GameState>,
   researcher: ResearcherState,
   promise: ResearcherPromiseState,
 ): PromiseProgress {
-  const lab = state.labs[state.run.playerLabId];
-  if (lab === undefined) throw new Error("Player lab missing");
-  const condition = promise.condition;
-  switch (condition.kind) {
-    case "lab-metric-at-least": {
-      const read = LAB_METRICS[condition.metric];
-      const flagged = lab.flags[`metric:${condition.metric}`];
-      const value = read?.(state) ?? (typeof flagged === "number" ? flagged : undefined);
-      if (value === undefined) {
-        throw new Error(`Unknown promise metric ${condition.metric}`);
-      }
-      return { progress: value >= condition.value ? 1 : 0, satisfiedWeeks: 0 };
-    }
-    case "lab-flag-equals":
-      return {
-        progress: lab.flags[condition.flag] === condition.value ? 1 : 0,
-        satisfiedWeeks: 0,
-      };
-    case "facility-completed":
-      return {
-        progress: lab.facilities.instances.some(
-          (facility) => facility.definitionId === condition.definitionId,
-        )
-          ? 1
-          : 0,
-        satisfiedWeeks: 0,
-      };
-    case "action-count-at-least": {
-      const count = lab.flags[`action:${condition.tag}:count`];
-      return {
-        progress:
-          typeof count === "number" && count >= condition.count
-            ? 1
-            : Math.max(
-                0,
-                Math.min(1, (typeof count === "number" ? count : 0) / condition.count),
-              ),
-        satisfiedWeeks: 0,
-      };
-    }
-    case "assignment-maintained": {
-      const matches =
-        researcher.assignment?.kind === condition.assignmentKind &&
-        (condition.targetId === undefined ||
-          researcher.assignment.targetId === condition.targetId);
-      const satisfiedWeeks = matches ? promise.satisfiedWeeks + 1 : 0;
-      return {
-        progress: Math.min(1, satisfiedWeeks / condition.requiredWeeks),
-        satisfiedWeeks,
-      };
-    }
-    case "gpu-share-maintained": {
-      const actual =
-        condition.pool === "capability"
-          ? lab.compute.allocation.capabilityBasisPoints
-          : 10_000 - lab.compute.allocation.capabilityBasisPoints;
-      const meets = actual >= condition.minimumBasisPoints;
-      const satisfiedWeeks = meets ? promise.satisfiedWeeks + 1 : 0;
-      return {
-        progress: Math.min(1, satisfiedWeeks / condition.requiredWeeks),
-        satisfiedWeeks,
-      };
-    }
-  }
+  const { assignmentKind, targetId, requiredWeeks } = promise.condition;
+  const matches =
+    researcher.assignment?.kind === assignmentKind &&
+    (targetId === undefined || researcher.assignment.targetId === targetId);
+  const satisfiedWeeks = matches ? promise.satisfiedWeeks + 1 : 0;
+  return { progress: Math.min(1, satisfiedWeeks / requiredWeeks), satisfiedWeeks };
 }
 
 /** Resolve pending promise progress and apply each outcome's memory exactly once. */
@@ -237,7 +156,7 @@ export function evaluateResearcherPromises(tx: SimulationTransaction): void {
         (candidate) => candidate.id === promise.id,
       );
       if (livePromise === undefined || livePromise.status !== "pending") continue;
-      const result = evaluateCondition(tx.read(), current, livePromise);
+      const result = evaluateCondition(current, livePromise);
       const kept = result.progress >= 1;
       const broken = !kept && tx.read().run.tick >= livePromise.dueAt;
       tx.update((draft) => {

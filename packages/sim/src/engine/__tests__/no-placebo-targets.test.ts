@@ -120,6 +120,18 @@ describe("no-placebo target invariant", () => {
     expect(unknown).toEqual([]);
   });
 
+  it("events never use a target that only a researcher ability can route", () => {
+    // `domain.x.researchOutput` and its relatives are rewritten to a programme
+    // target when a researcher ability is applied. An event modifier is stored
+    // exactly as authored, so the same spelling there would change nothing.
+    const researcherOnly =
+      /target: ((?:(?:domain|safety)\.[a-z0-9-]+|assignedProgramme|pairedProgramme)\.[A-Za-z]+)/g;
+    const misused = collectFiles(join(contentDir, "events"), ".yaml").flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(researcherOnly)].map((match) => match[1]),
+    );
+    expect(misused).toEqual([]);
+  });
+
   it("pending lists never shelter a target the sim already consumes", () => {
     const contradictions = [...contentTargets, ...MODIFIER_TARGET_LIST].filter(
       (target) => isConsumedTarget(target) && isKnownPlaceboTarget(target),

@@ -467,11 +467,6 @@ export function recruitResearcher(
       auraCost: quote.auraCost,
       agreedAt: state.run.tick,
     };
-    researcher.compact = {
-      includedInOffer: true,
-      windowStartedAt: state.run.tick,
-      status: "tracking",
-    };
     lab.roster.researcherIds.push(researcherId);
     draft.talentMarket.visibleResearcherIds =
       draft.talentMarket.visibleResearcherIds.filter((id) => id !== researcherId);

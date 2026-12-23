@@ -335,12 +335,74 @@ const migrateV6ToV7: SaveMigration = Object.freeze({
   },
 });
 
+/**
+ * Version 8 removed researcher promises: the promise each hire came with, the
+ * project that fulfilled it, and what a broken one did. The rest of the run is
+ * untouched; an ultimatum a broken promise had already caused stays open as an
+ * ordinary one.
+ */
+const migrateV7ToV8: SaveMigration = Object.freeze({
+  fromVersion: 7,
+  toVersion: 8,
+  migrate(input: Readonly<Record<string, unknown>>): Record<string, unknown> {
+    const clone = structuredClone(input) as Record<string, unknown>;
+    const researchers = clone["researchers"];
+    if (isRecord(researchers)) {
+      for (const researcher of Object.values(researchers)) {
+        if (!isRecord(researcher)) continue;
+        delete researcher["compact"];
+        const ultimatum = researcher["ultimatum"];
+        if (isRecord(ultimatum) && ultimatum["reason"] === "compact-breach") {
+          ultimatum["reason"] = "quarterly";
+        }
+        const departureChecks = researcher["departureChecks"];
+        for (const check of Array.isArray(departureChecks) ? departureChecks : []) {
+          if (isRecord(check) && check["reason"] === "compact-breach") {
+            check["reason"] = "quarterly";
+          }
+        }
+      }
+    }
+    const projects = clone["projects"];
+    const removedProjectIds = new Set<string>();
+    if (isRecord(projects)) {
+      for (const [projectId, project] of Object.entries(projects)) {
+        if (!isRecord(project) || project["kind"] !== "researcher-commitment") continue;
+        removedProjectIds.add(projectId);
+        delete projects[projectId];
+      }
+    }
+    const labs = clone["labs"];
+    if (isRecord(labs)) {
+      for (const lab of Object.values(labs)) {
+        const labProjects = isRecord(lab) ? lab["projects"] : undefined;
+        if (!isRecord(labProjects) || !Array.isArray(labProjects["projectIds"])) continue;
+        labProjects["projectIds"] = labProjects["projectIds"].filter(
+          (projectId) => !removedProjectIds.has(String(projectId)),
+        );
+      }
+    }
+    const modifiers = clone["modifiers"];
+    if (isRecord(modifiers)) {
+      for (const [modifierId, modifier] of Object.entries(modifiers)) {
+        const tags = isRecord(modifier) ? modifier["tags"] : undefined;
+        if (Array.isArray(tags) && tags.includes("ability-kind:compact")) {
+          delete modifiers[modifierId];
+        }
+      }
+    }
+    clone["saveVersion"] = 8;
+    return clone;
+  },
+});
+
 export const SAVE_MIGRATIONS: readonly SaveMigration[] = Object.freeze([
   migrateV1ToV2,
   migrateV2ToV3,
   migrateV3ToV4,
   migrateV4ToV5,
   migrateV6ToV7,
+  migrateV7ToV8,
 ]);
 
 /**

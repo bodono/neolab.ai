@@ -46,6 +46,13 @@ export interface EventQueueItemView {
   readonly definitionId: string;
   readonly severity: EventSeverity;
   readonly category: EventCategory;
+  /** Whose personal event this is, for their portrait and name. */
+  readonly researcher?: {
+    readonly displayName: string;
+    readonly portraitAssetId: string;
+    readonly portraitBrief?: string;
+    readonly portraitAltText: string;
+  };
   readonly source: "opportunity" | "mandatory";
   readonly priority: number;
   readonly titleKey: string;
@@ -88,6 +95,10 @@ export function projectEventQueueView(
     .flatMap<EventQueueItemView>((instance) => {
       const definition = content.events.definitions[instance.definitionId];
       if (definition === undefined) return [];
+      const researcher =
+        definition.researcherId === undefined
+          ? undefined
+          : content.researchers.definitions[definition.researcherId];
       const expiresInWeeks =
         instance.expiresAt === undefined
           ? undefined
@@ -98,6 +109,16 @@ export function projectEventQueueView(
           definitionId: instance.definitionId,
           severity: definition.severity,
           category: definition.category,
+          ...(researcher === undefined
+            ? {}
+            : {
+                researcher: {
+                  displayName: researcher.displayName,
+                  portraitAssetId: researcher.portrait.assetId,
+                  portraitBrief: researcher.portrait.brief,
+                  portraitAltText: researcher.portrait.altText,
+                },
+              }),
           source: instance.source,
           priority: instance.priority,
           titleKey: definition.titleKey,

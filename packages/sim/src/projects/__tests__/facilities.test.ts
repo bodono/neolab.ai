@@ -548,11 +548,6 @@ describe("project scheduling and construction", () => {
       contentId("base:facility.power-and-cooling-2"),
     );
     const twoQueued = tx.commit({ description: "scheduler fixture" }).state;
-    expect(
-      twoQueued.labs[state.run.playerLabId]?.flags[
-        "facility-promised:base:facility.data-centre-1:at"
-      ],
-    ).toBe(twoQueued.run.tick);
     const afterWeek = advance(twoQueued, 1);
     const projects = Object.values(afterWeek.projects)
       .filter(

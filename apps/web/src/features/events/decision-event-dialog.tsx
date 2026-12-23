@@ -8,6 +8,7 @@ import {
 } from "@neolab/sim/public";
 
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
 import {
   describeEventEffect,
   eventLikelihoodCopy,
@@ -106,7 +107,9 @@ export function DecisionEventDialog({
                 : isAutonomyEscalation
                   ? `⚠ ROGUE AI // ${item.severity.toUpperCase()} SECURITY INCIDENT`
                   : item.tokens["INTERVENTION_ID"] === undefined
-                    ? `${item.severity.toUpperCase()} // ${item.category.toUpperCase()}`
+                    ? item.researcher === undefined
+                      ? `${item.severity.toUpperCase()} // ${item.category.toUpperCase()}`
+                      : `PERSONAL // ${item.researcher.displayName.toUpperCase()}`
                     : "GOVERNMENT INTERVENTION // DECISION"}
             </p>
             <h2 id={`event-title-${item.instanceId}`}>
@@ -135,7 +138,20 @@ export function DecisionEventDialog({
           </section>
         ) : null}
 
-        <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
+        {item.researcher === undefined ? (
+          <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
+        ) : (
+          <div className="event-researcher">
+            <PixelPortrait
+              className="researcher-pixel-portrait"
+              subjectId={item.researcher.portraitAssetId}
+              name={item.researcher.displayName}
+              brief={item.researcher.portraitBrief}
+              altText={item.researcher.portraitAltText}
+            />
+            <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
+          </div>
+        )}
         {item.educationKey === undefined ? null : (
           <aside className="event-education" aria-label="In the real world">
             <strong>In the real world</strong>
@@ -205,7 +221,7 @@ export function DecisionEventDialog({
                     <ul>
                       {guaranteedEffects.map((effect, index) => (
                         <li key={`${effect.kind}:${String(index)}`}>
-                          {describeEventEffect(effect)}
+                          {describeEventEffect(effect, item.researcher?.displayName)}
                         </li>
                       ))}
                       {postureEffects.map((effect) => (

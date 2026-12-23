@@ -42,12 +42,6 @@ researchers:
       label: One Backbone, Many Modalities
       effects:
         - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.05, stackingGroup: training-throughput }
-    compact:
-      id: compact.test-the-assumption
-      label: Test the Assumption
-      requirement: While he leads Architectures, complete one inductive-bias ablation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: inductive-bias-ablation, weeks: 52 }
-      breachEvent: people.compact.test-the-assumption
     paperHooks:
       ids: [paper.vision-transformer, paper.clip-language-supervised-vision]
     eventReactions:
@@ -107,12 +101,6 @@ researchers:
       label: Stable by Construction
       effects:
         - { target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, stackingGroup: hazard-reduction }
-    compact:
-      id: compact.no-adversarial-shortcuts
-      label: No Adversarial Shortcuts
-      requirement: While he leads Multimodality, complete one non-adversarial objective validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: generative-programme, projectTag: non-adversarial-objective, weeks: 52 }
-      breachEvent: people.compact.no-adversarial-shortcuts
     paperHooks:
       ids: [paper.denoising-diffusion-probabilistic-models, paper.latent-diffusion-high-resolution-synthesis]
     eventReactions:
@@ -177,12 +165,6 @@ researchers:
       label: Forecastable Returns
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 5}
-    compact:
-      id: compact.capability-and-safety-together
-      label: Capability and Safety Together
-      requirement: Keep at least 20% of R&D compute in safety while he leads Optimisation & Scaling.
-      check: { type: conditional-metric-at-least, condition: { assignmentDomain: base:domain.optimisation-scaling }, metric: lab.allocation.rdSafetyShare, value: 0.20 }
-      breachEvent: people.compact.capability-and-safety-together
     paperHooks:
       ids: [paper.scaling-laws-language-models, paper.constitutional-ai-harmlessness]
     eventReactions:
@@ -247,12 +229,6 @@ researchers:
       label: RLHF Pipeline
       effects:
         - { target: lab.product.durationWeeks, operation: add, value: -1 }
-    compact:
-      id: compact.stable-updates-only
-      label: Stable Updates Only
-      requirement: While he leads RL & Agency, complete one stability-constrained objective validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: reinforcement-programme, projectTag: stability-constrained-objective, weeks: 52 }
-      breachEvent: people.compact.stable-updates-only
     paperHooks:
       ids: [paper.instructgpt-following-instructions, paper.deep-rl-from-human-preferences]
     eventReactions:
@@ -314,12 +290,6 @@ researchers:
       label: Generality, Not High Score
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.no-game-specific-tuning
-      label: No Game-Specific Tuning
-      requirement: While he leads RL & Agency, complete one shared-architecture, multi-environment validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: reinforcement-programme, projectTag: shared-architecture-multi-environment, weeks: 52 }
-      breachEvent: people.compact.no-game-specific-tuning
     paperHooks:
       ids: [paper.deep-q-network, paper.alphago]
     eventReactions:
@@ -381,12 +351,6 @@ researchers:
       label: Responsible Translation
       effects:
         - { target: action.tag.coalition.auraCost, operation: multiply, value: 0.85 }
-    compact:
-      id: compact.theory-meets-application
-      label: Theory Meets Application
-      requirement: While she leads RL & Agency, complete one applied companion project every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: reinforcement-programme, projectTag: applied-companion-project, weeks: 52 }
-      breachEvent: people.compact.theory-meets-application
     paperHooks:
       ids: [paper.deep-q-network, paper.alphazero]
     eventReactions:
@@ -452,12 +416,6 @@ researchers:
       label: The Finding Is Credible
       effects:
         - { target: lab.politics.governmentTrustFloor, operation: add, value: 3 }
-    compact:
-      id: compact.independent-red-team
-      label: Independent Red Team
-      requirement: After the lab fields a model with Frontier Capability 40 or more, complete one independent red-team review every 52 weeks.
-      check: { type: conditional-tagged-action-within, condition: { metric: lab.model.maxActiveFC, atLeast: 40 }, tags: [red-team-review], weeks: 52 }
-      breachEvent: people.compact.independent-red-team
     paperHooks:
       ids: [paper.constitutional-ai-harmlessness, paper.qt-opt-robotic-manipulation]
     eventReactions:
@@ -522,12 +480,6 @@ researchers:
       label: Legible to Non-Specialists
       effects:
         - { target: action.tag.lobbying.auraCost, operation: multiply, value: 0.90, stackingGroup: cash-discount }
-    compact:
-      id: compact.explain-in-human-concepts
-      label: Explain in Human Concepts
-      requirement: While she leads Interpretability & Evals, complete one plain-language concept report every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: interpretability-programme, projectTag: plain-language-concept-report, weeks: 52 }
-      breachEvent: people.compact.explain-in-human-concepts
     paperHooks:
       ids: [paper.constitutional-ai-harmlessness, paper.closed-loop-autonomous-discovery-agents]
     eventReactions:
@@ -591,13 +543,6 @@ researchers:
       label: Fleet-Scale Data Collection
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.real-robots-not-just-simulation
-      label: Real Robots, Not Just Simulation
-      requirement: Complete Robotics Lab I within 26 weeks of hiring him.
-      cadence: one-time
-      check: { type: facility-owned-within, facility: facility.robotics-lab-1, weeks: 26 }
-      breachEvent: people.compact.real-robots-not-just-simulation
     paperHooks:
       ids: [paper.qt-opt-robotic-manipulation, paper.general-purpose-humanoid-manipulation]
     eventReactions:

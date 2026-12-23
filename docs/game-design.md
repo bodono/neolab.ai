@@ -232,7 +232,7 @@ The persistent UI shows:
 - Locked slots and the facility or upgrade required to unlock them
 - Current occupied and maximum slot counts
 
-The talent market presents a rotating selection from the larger roster of several dozen real-person characters. Recruitment costs salary, signing money, and usually Aura. Researchers may require promises concerning research direction, publication, safety, compute access, or governance.
+The talent market presents a rotating selection from the larger roster of several dozen real-person characters. Recruitment costs salary, signing money, and usually Aura.
 
 The player can remove a researcher at any time, subject to confirmation. Removal may incur severance, morale damage, lost Aura, relationship consequences, or a risk that the researcher joins a rival. A researcher can also resign or be poached, turning a filled slot vacant immediately.
 
@@ -771,7 +771,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 180 ordinary decision events and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 281 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -2618,8 +2618,8 @@ Every star researcher has:
 - Aura threshold
 - Values and lab preferences
 - Morale, loyalty, burnout, ambition, and relationship to the leader
-- Contract duration, promises, and non-compete strength where legally applicable
-- Event chain and rival affinities
+- Contract duration and non-compete strength where legally applicable
+- One personal event and rival affinities
 
 Skills normally range from 0–5. A programme has one lead and may have up to two advisors. A matching lead contributes `3%` output per skill point, to a maximum generic contribution of `15%`; a matching advisor contributes `1.5%` per point, to a maximum of `7.5%`. A researcher's signature ability is separate from this generic contribution and normally operates only while that person is the lead. This smaller baseline leaves room for signatures to be genuinely distinctive without allowing a lucky roster to triple ordinary output.
 
@@ -2629,7 +2629,7 @@ Every launch-roster star has four authored mechanical components:
 
 1. **Signature:** a strong, assignment-dependent ability that helps define a build. It operates at full strength only as the relevant programme or project lead unless the text explicitly names an institutional assignment.
 2. **Institutional passive:** a smaller benefit that operates while the researcher is employed, active, and housed. Sabbatical disables the signature but not the passive. `Unhoused` status reduces both to half strength.
-3. **Compact:** a required working arrangement included in the researcher's listed recruitment package: publication freedom, compute, review rights, a facility, a project, or another observable institutional commitment. It is a fictional game contract inspired by the person's public field of work, not a claim about their real employment demands.
+3. **Personal event:** one decision event about that person's field of work, at most once a game (section 37.7).
 4. **Affinity hooks:** papers, facilities, events, and endgame routes for which the researcher receives authored dialogue or progress modifiers.
 
 A researcher can hold one assignment. Reassignment starts a four-week ramp for the signature: `25%`, `50%`, `75%`, then `100%`. The institutional passive applies immediately. Advisors provide generic skill contribution but do not activate their signatures unless an ability explicitly says otherwise.
@@ -2642,7 +2642,7 @@ Numbers use the following language consistently:
 - `Aura gains ×1.10` affects newly earned Aura only, not the current balance, Lifetime Aura, or Aura costs.
 - `paper effort ×0.80` reduces the hidden effort required for that paper in this run by twenty per cent, without revealing its exact progress bar.
 
-### 37.2.2 Contract bands, availability, and compacts
+### 37.2.2 Contract bands and availability
 
 Each candidate has fixed listed terms derived from the following baseline. The band is a **game-balance cost**, not a ranking of real-world importance.
 
@@ -2668,25 +2668,6 @@ Candidates enter the talent pool through research-state gates instead of slavish
 - **Scaling wave:** unlocked after any lab completes a Product-or-larger training run with FC 30+, or the world discovers a modern architecture landmark.
 - **Frontier wave:** unlocked after any lab fields FC 50+, or an associated specialised facility is completed. This lets robotics, safety, or science recruitment sometimes arrive early.
 
-The requested promise is always included in the listed package and cannot be bargained away.
-Recurring promises fulfilled through a dedicated promise-work project renew every 52 weeks. Each
-such project takes four weeks, costs `$1m`, and occupies one major-project slot. Promises checked
-through an actual allocation, facility, publication, launch, or other live control retain their
-authored cadence; a small number are deliberately one-time or tied to each relevant event. Annual
-promise-work warnings begin at week 40, leaving 12 weeks to renew. An approaching breach produces
-a warning; a breach produces a negotiation or ultimatum event and
-applies `−20` to that researcher's morale target, `−10` Loyalty, and `+15` departure pressure until
-resolved. Bonuses do not blink off without an event—the consequence arrives through the visible
-people system.
-
-The player-facing term is **researcher promise**; “compact” remains flavour and an internal content
-name. Every accepted promise appears in a permanent People-page tracker showing its live status,
-remaining time, one plainly stated condition, breach consequence, and the single action or direct
-link needed to fulfil it. Every promise is binary: met or not met. Compound conditions, alternative
-routes, waivers, raw predicate names, and invisible ratings are not acceptable player instructions.
-If a condition has no direct player control, it must receive one concrete fulfilment action or be
-removed from the promise.
-
 ### 37.2.3 Launch star-researcher roster
 
 The launch roster contains the following 24 characters. Display names are affectionate alternate-history fictionalizations; the real inspiration is listed so that research grounding and source review remain explicit.
@@ -2697,7 +2678,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Deep representations and architectures / Foundation / Lab-defining
 **Signature — Deep Representations:** while leading Architectures, that programme produces `RP ×1.18`; Backpropagation and deep-representation paper families use `effort ×0.85`.
 **Passive — Citation Gravity:** Aura gains from world-first capability papers `×1.10`.
-**Compact — Academic Latitude:** at least one of every three discoveries made during his tenure must be published rather than kept secret.
 **Hooks:** Backpropagation, AlexNet-style deep vision, representation-learning debate, emeritus sabbatical event.
 
 #### Yann LeNet — The World-Modeller
@@ -2706,7 +2686,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Vision, self-supervision, and learned world models / Foundation / Lab-defining
 **Signature — Learn Before the Labels Arrive:** Vision, Audio, and Multimodality produces `RP ×1.22` while he leads it; projects using an unlabeled-data recipe pay `data cash cost ×0.85`.
 **Passive — Open Weights, Open Doors:** Aura gains from openly published papers and model releases `×1.15`.
-**Compact — Publication Freedom:** complete one open paper, open dataset, or open model release every 26 weeks.
 **Hooks:** convolutional networks, self-supervised learning, world-model arguments, `The Benchmark Has Eyes` event.
 
 #### Joshua Benji — The Conscience of the Gradient
@@ -2715,7 +2694,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Deep learning, reasoning, and safety / Foundation / Lab-defining
 **Signature — Dual Mandate:** while assigned to the Research Council, both capability RP and safety RP are multiplied by `1.10` if the R&D safety share has remained between `35%` and `65%` for four consecutive weeks. This institutional assignment gives no ordinary programme-lead skill bonus.
 **Passive — Responsible Disclosure:** voluntarily disclosing a severity-3+ anomaly before a leak grants `+3 Government Trust` and reduces that incident's Aura loss by `20%`.
-**Compact — Safety Floor:** once any model in the lab has a Frontier Estimate of `60` or more (roughly a high-end Tier 4 Tool-Using Agent), keep at least `30%` of R&D GPUs assigned to safety.
 **Hooks:** deep learning, generative modelling, alignment declarations, coalition-science overtures.
 
 #### Ilya Suchkeeper — The Scaling Oracle
@@ -2724,7 +2702,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Sequence models and frontier training / Deep-learning wave / Lab-defining
 **Signature — Scaling Intuition:** while technical lead on a Product or Frontier training run, capability-potential gains `×1.08` and candidate-confirmation probability gains `+5` percentage points after all evidence inputs.
 **Passive — Clean Run:** Product and Frontier training durations `×0.92`.
-**Compact — Guaranteed Cluster:** complete one dedicated cluster-capacity review every 52 weeks.
 **Hooks:** sequence-to-sequence learning, scaling laws, internal-alignment schism, safeguarded superintelligence project.
 
 #### Faye-Faye Lee — The Human Lens
@@ -2733,7 +2710,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Computer vision, datasets, and human-centred AI / Foundation / Major
 **Signature — A Dataset Is an Institution:** Vision, Audio, and Multimodality produces `RP ×1.20`; public-dataset landmark families use `effort ×0.80`.
 **Passive — Talent Pipeline:** recruitment offers to researchers with Vision, Data, Robotics, or Human-Centred tags gain `+8` recruitment strength.
-**Compact — Data Stewardship:** while leading Multimodality, renew one funded dataset charter every 52 weeks.
 **Hooks:** ImageNet, visual-language systems, dataset stewardship, medical-imaging opportunity.
 
 #### Andrew N. Gee — The Great Translator
@@ -2742,7 +2718,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Applied ML, products, and education / Foundation / Major
 **Signature — Ship It Responsibly:** productisation projects he leads take `20%` less time; if the source model has Reliability 50+, the finished product also gains `+5 Product Quality`.
 **Passive — Everyone Can Learn This:** general-researcher cohort hiring cost `×0.90`, and each talent-market refresh includes one additional candidate if the UI has room.
-**Compact — Teach the Lab:** complete one internal machine-learning course every 52 weeks through the four-week, `$1m` promise-work project.
 **Hooks:** practical deep learning, online education, product triage, `Please Label Ten Thousand More Examples` event.
 
 #### Geoff Deen — The Systems Architect
@@ -2751,7 +2726,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Distributed systems and ML infrastructure / Foundation / Lab-defining
 **Signature — The Cluster Is the Algorithm:** a training run he leads receives `derived training throughput ×1.18`; the bonus applies only to GPUs allocated to that run and does not inflate their displayed count.
 **Passive — Build Once, Scale Twice:** Data Centre and Inference Centre up-front construction costs `×0.90`.
-**Compact — Serious Infrastructure:** complete Data Centre I within 26 weeks of hiring.
 **Hooks:** distributed training, systems outages, accelerator design, warehouse-scale-compute paper family.
 
 #### David Sterling — The Self-Play Strategist
@@ -2760,7 +2734,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Reinforcement learning, planning, and games / Foundation / Lab-defining
 **Signature — League of One's Own:** Reinforcement Learning and Agency produces `RP ×1.25`; self-play paper families use `effort ×0.85`.
 **Passive — Stable League:** the weekly variance range of RL and Agency programmes is narrowed by `30%` around `1.0`; mean output is unchanged.
-**Compact — Dedicated Arena:** while leading RL, at least `15%` of capability compute must remain assigned to it.
 **Hooks:** DQN, AlphaGo, AlphaZero, surprising emergent-strategy event.
 
 #### Rick Sutton — The Long-Horizon Purist
@@ -2769,7 +2742,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Reinforcement-learning foundations / Foundation / Major
 **Signature — General Methods Win Eventually:** Reinforcement Learning and Agency produces `RP ×1.20`; every second generic advance earned by that programme offers three recipe choices instead of two.
 **Passive — Compute-Friendly Ideas:** model-assisted research contributes `10%` more RP to RL and Agency, without changing the access risk of granting that assistance.
-**Compact — Research Freedom:** complete one open research-charter review every 52 weeks; each honoured review grants him +3 morale.
 **Hooks:** temporal-difference learning, general methods, continual learning, `The Bitterer Lesson` debate.
 
 #### Ash Vashwani — The Attention Cartographer
@@ -2778,7 +2750,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Architectures, language, and sequence modelling / Deep-learning wave / Major
 **Signature — Attend to Everything:** Novel Architectures produces `RP ×1.25`; the Attention/Transformer landmark family uses `effort ×0.80`.
 **Passive — Parallel Sequence:** Language or Multimodal training-run duration `×0.92`.
-**Compact — Protected Focus:** once assigned to Novel Architectures, retain that assignment for at least thirteen weeks before a voluntary transfer.
 **Hooks:** Attention Is All You Need, scaling-era architecture race, suspiciously parallelizable breakthrough event.
 
 #### Noam Shazer — The Sparse Magician
@@ -2787,7 +2758,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Sparse architectures and inference economics / Scaling wave / Major
 **Signature — Outrageously Large, Selectively Awake:** Novel Architectures or Optimisation produces `RP ×1.20`. After the lab discovers sparse Mixture of Experts, a training run he leads instead receives `derived training throughput ×1.15`.
 **Passive — Only Wake the Experts You Need:** serving compute required per request `×0.92`.
-**Compact — Wake the Right Experts:** complete one expert-routing and load-balancing audit every 52 weeks.
 **Hooks:** sparsely gated MoE, routing collapse incident, conversational-character product pitch.
 
 #### Ian Goodfriend — The Adversary's Adversary
@@ -2796,7 +2766,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Generative modelling and adversarial robustness / Deep-learning wave / Major
 **Signature — Adversarial Pair:** if Generative/Multimodal work and Security Testing each receive at least `10%` of R&D compute, the programme he leads produces `RP ×1.18` and the paired programme produces `RP ×1.12`.
 **Passive — Attack Before Launch:** jailbreak, abuse, and adversarial-input incident severity `×0.90`; occurrence probability is unchanged.
-**Compact — Annual Red Team:** after the lab fields a model with a Frontier Estimate of `40` or more (roughly Tier 3 Expert Assistant or above), complete one Behavioural Red Team every 52 weeks.
 **Hooks:** GANs, adversarial examples, synthetic-media crisis, generator-versus-discriminator office pool.
 
 #### Diederik Kingman — The Optimiser's Optimiser
@@ -2805,7 +2774,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Optimisation and probabilistic generative models / Deep-learning wave / Competitive
 **Signature — Adaptive Moment:** Optimisation produces `RP ×1.20`; technical training-failure hazard is multiplied by `0.80` on a run he leads.
 **Passive — Cheap Ablations:** Prototype and research-ablation compute requirements `×0.90`; Product and Frontier runs are unaffected.
-**Compact — Experimental Breadth:** reserve at least `10%` of capability compute for Optimisation while he leads it.
 **Hooks:** variational autoencoders, Adam, diffusion precursors, beautifully behaved loss curve event.
 
 #### Andrey Carpathy — The Demo Whisperer
@@ -2814,7 +2782,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Vision-language engineering, products, and education / Deep-learning wave / Competitive
 **Signature — The Working Demo:** productisation projects he leads take `18%` less time and gain `+3 Product Quality`.
 **Passive — Explainable Excitement:** Aura from the lab's first public model launch `×1.10`.
-**Compact — Build It From Scratch:** complete one technical explainer every 52 weeks through the four-week, `$1m` promise-work project.
 **Hooks:** vision-language models, practical neural-network tooling, autonomous-systems demo, live-coding event.
 
 #### Christopher Olin — The Microscopist
@@ -2823,7 +2790,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Mechanistic interpretability / Scaling wave / Major
 **Signature — Look Inside:** Interpretability and Evals produces `RP ×1.30`; deep interpretability audits he leads take `20%` less time.
 **Passive — Known Circuits, Fewer Surprises:** after a model completes a deep interpretability audit, that model's containment-violation hazard is multiplied by `0.90` and the audit's evidence-confidence rating gains `+5`. This never applies to unaudited models.
-**Promise — A Real Microscope:** complete Interpretability Lab I within 26 weeks of hiring him.
 **Hooks:** feature visualisation, circuits, sparse autoencoders, suspicious internal representation event.
 
 #### Paul Christiani — The Oversight Theorist
@@ -2832,7 +2798,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Alignment, human feedback, and scalable oversight / Scaling wave / Major
 **Signature — Scalable Oversight:** Alignment and Control produces `RP ×1.28`; human-feedback and debate paper families use `effort ×0.85`.
 **Passive — Independent Eyes:** External Audit projects take `15%` less time and provide `+5` evidence confidence.
-**Promise — No Self-Certification:** before every public release of a model with Frontier Capability `60` or more, complete one External Audit. There is no waiver or alternative route.
 **Hooks:** RLHF, debate, model evaluations, endgame Defence evidence.
 
 #### Jan Liker — The Alignment Scientist
@@ -2841,7 +2806,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Alignment science and difficult-to-evaluate tasks / Frontier wave / Competitive
 **Signature — Two Lines of Evidence:** while assigned as Safety Director, Alignment and Control and Interpretability and Evals each produce `RP ×1.15` if both receive at least `20%` of safety compute. The institutional assignment gives no normal programme-lead bonus.
 **Passive — Better Error Bars:** displayed confidence intervals from safety evaluations are `10%` narrower when underlying Eval Quality permits it; hidden truth and actual risk are unchanged.
-**Compact — Frontier Safety Budget:** while training or deploying a model with a Frontier Estimate of `70` or more (roughly Tier 5 Autonomous Researcher), keep at least `25%` of R&D GPUs assigned to safety.
 **Hooks:** reward modelling, weak-to-strong generalisation, automated alignment researcher, dissent memo event.
 
 #### Stewart Russel — The Human-Compatible Statesman
@@ -2850,7 +2814,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Alignment, governance, and coalition building / Foundation / Major
 **Signature — Assistance, Not Objectives:** Alignment and Control produces `RP ×1.18`; while assigned to the External Council instead, coalition-project checks gain `+10` percentage points. Only one mode operates at a time.
 **Passive — A Credible Person Has Entered the Hearing:** lobbying and coalition actions cost `20%` less Aura.
-**Compact — External Governance:** before deploying a model with a Frontier Estimate of `60` or more (roughly a high-end Tier 4 Tool-Using Agent), appoint an independent safety committee.
 **Hooks:** human-compatible AI, international safety report, government testimony, Coalition Victory.
 
 #### Jon Jumper — The Protein Cartographer
@@ -2859,7 +2822,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Scientific AI and structural biology / Frontier wave or Scientific Laboratory I / Major
 **Signature — Structure From Sequence:** Scientific AI produces `RP ×1.30`; AlphaFold-family paper effort `×0.80`.
 **Passive — Wet Lab Credibility:** Scientific Laboratory construction cost `×0.90`, and completed Medicine prosperity projects gain `+10` readiness.
-**Promise — Science Is Not a Demo:** complete Scientific Laboratory I within 26 weeks of hiring him.
 **Hooks:** AlphaFold, protein design, medicine route, experimental-validation setback.
 
 #### Kelsey Finn — The Meta-Learner
@@ -2868,7 +2830,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Robotics, meta-learning, and adaptation / Frontier wave or Robotics Lab I / Competitive
 **Signature — Learn How to Learn:** Robotics and Embodiment produces `RP ×1.25`. Completing a robotics project she leads gives the next *different* robotics project a one-use `duration ×0.85` modifier.
 **Passive — Fast Adaptation:** Robotics Prototype projects require `10%` less compute.
-**Compact — Reality Privileges:** maintain Robotics Lab I and conduct one sandboxed physical trial every thirteen weeks while a robotics programme is active.
 **Hooks:** model-agnostic meta-learning, robot adaptation, embodied prosperity route, robot learns the wrong drawer event.
 
 #### Peter Abeter — The Robot Mentor
@@ -2877,7 +2838,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Robot learning, imitation, and reinforcement learning / Foundation or Robotics Lab I / Major
 **Signature — Demonstrate, Then Generalise:** Robotics and Embodiment produces `RP ×1.20`; Reinforcement Learning and Agency produces `RP ×1.12` when he leads that programme instead.
 **Passive — Lab Multiplier:** general researchers assigned to Robotics contribute `10%` more base RP, and Robotics-tagged recruitment offers gain `+5` strength.
-**Promise — Robots You Can Touch:** complete Robotics Lab I within 26 weeks of hiring him.
 **Hooks:** apprenticeship learning, robot manipulation, affordable robot arms, warehouse contract.
 
 #### Kai-Ming Ho — The Residual Engineer
@@ -2886,7 +2846,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Computer vision and robust architecture design / Deep-learning wave / Major
 **Signature — A Path for the Gradient:** Vision and Multimodality or Novel Architectures produces `RP ×1.25`; residual-network paper effort `×0.80`.
 **Passive — Very Deep, Still Trains:** technical training-failure hazard `×0.85` for every lab run; the modifier does not affect alignment or containment risk.
-**Compact — Engineering Before Depth:** complete one training-stack hardening pass every 52 weeks.
 **Hooks:** ResNet, object detection, masked autoencoders, the 1,001-layer ablation.
 
 #### Jürgen Smithhuber — The Long-Memory Maverick
@@ -2895,7 +2854,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Recurrent networks, credit assignment, and research history / Deep-learning wave / Major
 **Signature — The Long Road Back:** Architectures produces `RP ×1.20`; recurrent-network and sequence-memory paper families use `effort ×0.80`.
 **Passive — Prior Art Is a Catch-Up Mechanism:** when a rival openly publishes a paper whose prerequisites the lab already satisfies, the lab receives `+12%` of that paper's base effort as hidden progress rather than the normal `+5%` public-signal progress. This never grants world-first Aura.
-**Compact — Complete Citation Graph:** every openly or controllably published architecture paper during his tenure must receive the expanded historical note review, adding one week only if that review was not already completed.
 **Hooks:** LSTM, recurrent credit assignment, neural-network history, `The Footnote Has Requested Equal Billing` event.
 
 #### Jo Pineau — The Reproducibility Marshal
@@ -2904,7 +2862,6 @@ The launch roster contains the following 24 characters. Display names are affect
 **Role / gate / band:** Reinforcement learning, health applications, and reproducibility / Foundation / Competitive
 **Signature — Same Result Twice:** a Reinforcement Learning or Interpretability and Evals programme she leads produces `RP ×1.18` and has 50% smaller week-to-week progress swings. This improves consistency without changing its average research speed.
 **Passive — Checklist Included:** failed-replication event weight `×0.75`; replicated papers grant `+2 Aura`.
-**Compact — Reproducible by Default:** publish a reproducibility checklist for at least one discovery every 52 weeks.
 **Hooks:** Bayesian RL, health-care decision systems, reproducibility programme, irreproducible benchmark event.
 
 ### 37.2.4 Stacking rules and roster strategy
@@ -2927,7 +2884,7 @@ These are synergies, not required sets. Market rotation, rival poaching, contrac
 
 ### 37.2.5 Research basis and portrayal notes
 
-The abilities are fictional mechanics grounded in public research areas and achievements. They do not assert that the real people endorse the game, would accept these jobs, or have the fictional compacts described above. Before release, every biography, portrait, name treatment, and source note requires legal and editorial review.
+The abilities are fictional mechanics grounded in public research areas and achievements. They do not assert that the real people endorse the game or would accept these jobs. Before release, every biography, portrait, name treatment, and source note requires legal and editorial review.
 
 - Geoffrey Hintoff, Yann LeNet, and Joshua Benji draw on Geoffrey Hinton, Yann LeCun, and Yoshua Bengio's foundational work on deep neural networks, recognised by the [ACM 2018 A.M. Turing Award](https://awards.acm.org/about/2018-turing).
 - Ilya Suchkeeper draws on Ilya Sutskever's work including [Sequence to Sequence Learning with Neural Networks](https://arxiv.org/abs/1409.3215); Faye-Faye Lee draws on Fei-Fei Li's work in computer vision and ImageNet, described in her [Stanford profile](https://profiles.stanford.edu/fei-fei-li); Andrew N. Gee draws on Andrew Ng's research and education work in his [Stanford profile](https://profiles.stanford.edu/andrew-ng).
@@ -2946,7 +2903,7 @@ The abilities are fictional mechanics grounded in public research areas and achi
 - Empty slots have no direct penalty.
 - If a facility loss puts the lab over its slot cap, existing researchers remain for eight weeks in `Unhoused` status, with reduced morale. The player must rebuild, dismiss, or lose someone.
 
-The persistent portrait row shows all occupied slots, one compact empty-slot card, morale warnings, current assignment, and contract state. Selecting a portrait opens reassignment, negotiation, biography, promises, and dismissal.
+The persistent portrait row shows all occupied slots, one compact empty-slot card, morale warnings, current assignment, and contract state. Selecting a portrait opens reassignment, biography, contract terms, and dismissal.
 
 ### 37.4 Recruitment market
 
@@ -2957,23 +2914,22 @@ Each listing visibly states:
 - Salary per cycle
 - Signing cash
 - Aura spend
-- The required researcher promise
 
 Recruitment succeeds immediately and deterministically when the candidate is still available, the lab has a vacant star slot, and it can pay the listed cash and Aura costs. The interface exposes one **Recruit at listed terms** action. The signing cash and Aura are paid immediately; the listed salary becomes an ongoing four-week cost.
 
-The researcher joins unassigned. The player chooses a lead, advisor, or institutional appointment from the roster dossier after recruitment and may reassign them later. Strategy comes from market timing, limited slots, salary burden, distinctive abilities, required promises, and rival poaching—not from repeatedly probing a hidden reservation price.
+The researcher joins unassigned. The player chooses a lead, advisor, or institutional appointment from the roster dossier after recruitment and may reassign them later. Strategy comes from market timing, limited slots, salary burden, distinctive abilities, and rival poaching—not from repeatedly probing a hidden reservation price.
 
 ### 37.5 Morale, loyalty, burnout, and departure
 
 Per tick:
 
 - Morale moves toward satisfaction with assignment, resources, values, prestige, and colleagues.
-- Loyalty changes slowly from kept or broken promises, tenure, leadership, and rival contact.
+- Loyalty changes slowly from tenure, leadership, personal events, and rival contact.
 - Burnout rises from crunch, simultaneous projects, incidents, and excessive autonomy-enabled pace; it falls during normal work and sabbatical.
 
 Departure pressure is checked quarterly and after major provocations. Low morale makes a person unhappy now; low loyalty makes a rival offer dangerous; high burnout makes even a loyal person leave research entirely.
 
-Before a voluntary departure, the player normally receives an ultimatum unless loyalty is below 15, a promise was flagrantly broken, or a specific event says otherwise. A researcher can be dismissed at any time, but the lab pays contractual cost and may lose Aura, morale, knowledge, or public trust. This is a real decision, not a delete button.
+Before a voluntary departure, the player normally receives an ultimatum unless loyalty is below 15 or a specific event says otherwise. A researcher can be dismissed at any time, but the lab pays contractual cost and may lose Aura, morale, knowledge, or public trust. This is a real decision, not a delete button.
 
 ### 37.6 Poaching and knowledge transfer
 
@@ -3037,6 +2993,24 @@ Every completed facility has a small visual module in the campus strip. Its anim
 - Alarms, cooling failures, press visits, and demonstrations create temporary scenes.
 
 The visual simulation has no hidden mechanical pathfinding. It is a representation of the canonical facility and event state and may be disabled for performance or accessibility.
+
+### 37.7 Personal events
+
+Every star researcher has exactly one personal event. It replaces the earlier system of
+researcher promises, which asked the player to keep a contractual condition for years and was
+rarely satisfying to get right.
+
+- It becomes eligible once the researcher has worked for the player for thirteen weeks, and it
+  happens at most once a game, even if they leave and are hired again.
+- While any personal event is eligible, three in four ordinary opportunities are drawn from the
+  personal pool, spaced by a shared twenty-six-week cooldown. A lab that hires steadily should
+  meet most of its researchers this way.
+- The event shows the researcher's portrait and name. Options may change that person's morale or
+  loyalty; the change applies at once, holds for a year, then fades through the usual drift.
+- If the researcher leaves before the player answers, the event closes with no effect.
+- These are real people under affectionate pseudonyms. The joke is always the situation, the
+  machine, or the lab, never the person. Personal events are warm and largely positive, never
+  quote the person, and never touch a real controversy, employer dispute, or private matter.
 
 ## 38. Aura, public standing, and politics
 
@@ -3318,8 +3292,7 @@ Score measures the quality and legacy of a completed run without becoming anothe
   concealed critical evidence, near escapes, and loss of control subtract points.
 - **Prosperity and Impact:** reliable products, satisfied customer segments, prepared Prosperity
   Programmes, broad-distribution institutions, and completed demonstrations award one-time points.
-- **Institution Building:** every distinct facility completed, honoured researcher
-  compacts, durable loyalty, sound management, positive cashflow, and strong culture award points.
+- **Institution Building:** every distinct facility completed, durable loyalty, sound management, positive cashflow, and strong culture award points.
 - **Race and Operations:** first-time capability tiers, overtaking rivals, sustaining a lead,
   entering the crisis with runway, and ratifying a real coalition award points.
 - **Endgame:** the ending supplies a large authored award. The Age of Superintelligence and Abundance receives
@@ -3498,7 +3471,7 @@ Each authored event contains:
 | `phase` | Opening, early, middle, late, crisis, or any |
 | `prerequisites` | Boolean state query which must be true |
 | `exclusions` | Boolean state query which must be false |
-| `baseWeight` | Relative selection weight |
+| `baseWeight` | Relative selection weight. About 6 for an event that fits any era; 12, 24 or 60 for one that needs a capability of 50, 65 or 80, because it has only the last few opportunities of a run to appear in |
 | `weightModifiers` | State expressions which change selection weight |
 | `cooldown` | Weeks before this event or group can recur |
 | `unique` | Whether it can occur only once per run |
@@ -3533,7 +3506,7 @@ At step 13 of the weekly update:
 2. If no ordinary decision event is unresolved, perform the major-event opportunity check.
 3. Build a list of authored events whose prerequisites, exclusions, phase, and cooldown allow them.
 4. Multiply base weight by weight modifiers.
-5. Suppress a category which appeared in either of the previous two decision events unless its weight is at least tripled by current state.
+5. Suppress a category which appeared in either of the previous two decision events unless its weight is at least tripled by current state. Personal events count as a category of their own here, so they do not hold back the other people events.
 6. Select one eligible event by weighted deterministic draw.
 7. Instantiate tokens, evidence, option outcomes, expiry, and event memory.
 
@@ -4028,9 +4001,9 @@ Options:
 
 Options:
 
-- **Guarantee the compute for thirteen weeks.** The allocation becomes a project reservation; +20 morale, +10 loyalty if kept. Breaking it creates a major promise breach.
+- **Guarantee the compute for thirteen weeks.** The allocation becomes a project reservation; +20 morale, +10 loyalty.
 - **Offer money and a title.** Pay a salary increase and optionally 3 Aura. Acceptance uses compensation versus the researcher's values. A research-purist may take the title as evidence the lab has no idea what they want.
-- **Explain the runway.** Leadership plus relationship versus difficulty 52, improved by transparent finances and worsened by prior broken promises. Success buys thirteen weeks without a guarantee; failure accelerates departure.
+- **Explain the runway.** Leadership plus relationship versus difficulty 52, improved by transparent finances. Success buys thirteen weeks without a guarantee; failure accelerates departure.
 - **Let them leave.** Contract and knowledge-transfer rules apply. +3 Candour if handled publicly and respectfully; no arbitrary spite penalty.
 
 ### 45.8 A perfectly normal conference coffee
@@ -4044,7 +4017,7 @@ Options:
 
 - **Ask directly.** High Candour gives an accurate view of dissatisfaction and rival offer; low Candour can cause denial. No direct cost.
 - **Make a pre-emptive retention offer.** Pay before knowing the offer. +morale if values match; −loyalty if it feels transactional; cannot guarantee retention.
-- **Improve their actual working conditions.** Start a staff, facility, or compute promise. Slower but stronger for research-oriented characters.
+- **Improve their actual working conditions.** Start a staff, facility, or compute project. Slower but stronger for research-oriented characters.
 - **Have Security monitor them.** Improves knowledge of the rival offer. If discovered, −15 loyalty, −6 Safety Culture target, and possible public scandal. High Security makes discovery less likely, not morally good.
 
 ### 45.9 The safety memo
@@ -4317,19 +4290,20 @@ This event must never equate eloquence or apparent fear with consciousness or al
 
 ## 46. Event content targets for the first playable version
 
-The first complete content set should include at least:
+The first complete content set includes at least the following. The decision events are all
+authored; 119 of the researcher events are the personal events of section 37.7:
 
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
-| Research and papers | 32 | 1 | 130 |
-| Researchers and culture | 30 | 5 | 110 |
+| Research and papers | 33 | 1 | 130 |
+| Researchers and culture | 125 | 5 | 110 |
 | Compute and facilities | 24 | 6 | 75 |
-| Market and finance | 28 | 4 | 85 |
+| Market and finance | 29 | 4 | 85 |
 | Safety and security | 30 | 6 | 50 |
-| Politics and regulation | 18 | 4 | 30 |
-| Rival and coalition | 10 | 2 | 40 |
-| AI-character | 8 | 2 | 80 |
-| **Total** | **180** | **30** | **600** |
+| Politics and regulation | 19 | 4 | 30 |
+| Rival and coalition | 11 | 2 | 40 |
+| AI-character | 10 | 2 | 80 |
+| **Total** | **281** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 
@@ -4439,7 +4413,7 @@ The opening tension is survival versus intellectual lead.
 - Heavy research allocation can win formative papers and Aura before rivals.
 - A Product training run can create demand, but reserves compute for months.
 - The first owned cluster is cheaper long-term but can bankrupt a lab which also builds a campus.
-- A third star researcher is powerful, but payroll and promised compute continue after the signing celebration.
+- A third star researcher is powerful, but payroll continues after the signing celebration.
 - Early safety investment provides little immediate revenue but shapes culture, evaluation methods, and every later model's training distribution.
 
 A good first run should teach that the player cannot maximise every bar and that unused cash, unused Aura, and unused slots are sometimes strategically correct reserves.
@@ -4451,7 +4425,7 @@ The midgame introduces reinforcing loops and institutional commitments.
 - Better models create demand, which finances compute, which enables larger training runs.
 - Publishing discoveries creates Aura and diffusion; secrecy preserves lead but raises leak and culture risks.
 - Facilities create long-term efficiency but increase fixed costs and political visibility.
-- Researchers become attached to programmes, promises, and values.
+- Researchers become attached to programmes and values.
 - Enterprise and government contracts stabilise revenue while constraining future access decisions.
 - Capability can outpace the lab's ability to evaluate, control, secure, or productise it.
 - Rivals become partners on one issue and threats on another.
@@ -4495,7 +4469,6 @@ Before confirming a major order, the UI shows:
 - Immediate cash and recurring cashflow change
 - Compute reserved and opportunity cost in expected revenue/RP
 - Duration and project-slot use
-- Researcher promises affected
 - Known political or safety exposure
 - Whether the action is reversible
 
@@ -4508,7 +4481,7 @@ Notifications use four levels:
 - **Information:** no action needed; feed only.
 - **Opportunity:** optional action with expiry; badge and feed.
 - **Warning:** a projected threshold or known problem; persistent banner until viewed.
-- **Critical:** game can end, an irreversible access/deployment decision is required, or a major promise will resolve; auto-pause and modal.
+- **Critical:** game can end, or an irreversible access/deployment decision is required; auto-pause and modal.
 
 The player can customise auto-pause for warnings and opportunities but cannot disable auto-pause for critical extinction-risk confirmations.
 

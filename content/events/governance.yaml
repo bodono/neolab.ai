@@ -120,7 +120,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
         - { type: any, items: [{ type: has-flag, flag: governance:published-binding-thresholds }, { type: compare, metric: player.safety.evalQuality, op: gte, value: 15 }] }
-    baseWeight: 6
+    baseWeight: 24
     weightModifiers:
       - predicate: { type: has-flag, flag: "governance:published-binding-thresholds" }
         multiplier: 3
@@ -215,7 +215,7 @@ events:
     phase: frontier
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
-    baseWeight: 5
+    baseWeight: 20
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.securityPosture, op: gte, value: 25 }
         multiplier: 2
@@ -338,7 +338,7 @@ events:
         - { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
         - { type: compare, metric: player.safety.safetyCulture, op: gte, value: 35 }
     exclusions: { type: has-flag, flag: "governance:published-binding-thresholds" }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers:
       - predicate: { type: compare, metric: player.politics.governmentAttention, op: gte, value: 25 }
         multiplier: 2
@@ -416,7 +416,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.safety.securityPosture, op: lt, value: 50 }
-    baseWeight: 6
+    baseWeight: 12
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.securityPosture, op: lt, value: 25 }
         multiplier: 2
@@ -515,7 +515,7 @@ events:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
         - { type: compare, metric: player.politics.governmentAttention, op: gte, value: 10 }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers:
       - predicate: { type: compare, metric: player.politics.governmentAttention, op: gte, value: 25 }
         multiplier: 2
@@ -733,7 +733,7 @@ events:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
         - { type: any, items: [{ type: has-flag, flag: governance:signed-pause-letter-kept-training }, { type: compare, metric: player.safety.safetyCulture, op: gte, value: 35 }, { type: compare, metric: player.incidents.recentCount, op: gte, value: 1 }] }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers:
       - predicate: { type: has-flag, flag: "governance:signed-pause-letter-kept-training" }
         multiplier: 3
@@ -947,7 +947,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
         - { type: compare, metric: player.safety.safetyCulture, op: gte, value: 30 }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers:
       - predicate: { type: compare, metric: player.incidents.recentCount, op: gte, value: 1 }
         multiplier: 2
@@ -1167,7 +1167,7 @@ events:
     phase: any
     trigger: { kind: opportunity }
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
-    baseWeight: 5
+    baseWeight: 10
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.evalQuality, op: gte, value: 20 }
         multiplier: 2

@@ -44,12 +44,6 @@ researchers:
       label: One Model, Many Tasks
       effects:
         - { target: lab.product.durationWeeks, operation: multiply, value: 0.85 }
-    compact:
-      id: compact.reusable-representations
-      label: Reusable Representations
-      requirement: Ship at least one fine-tunable pretrained checkpoint every 52 weeks.
-      check: { type: tagged-action-within, tags: [pretrained-checkpoint-release], weeks: 52 }
-      breachEvent: people.compact.reusable-representations
     paperHooks:
       ids: [paper.bert, paper.transformer]
     eventReactions:
@@ -111,12 +105,6 @@ researchers:
       label: Open Code, Open Weights
       effects:
         - { target: aura.openPaperModelOrDatasetGain, operation: multiply, value: 1.10, stackingGroup: aura-gain }
-    compact:
-      id: compact.release-the-baseline
-      label: Release the Baseline
-      requirement: Publish reproducible code for one discovery every 52 weeks.
-      check: { type: tagged-action-within, tags: [publish-code], weeks: 52 }
-      breachEvent: people.compact.release-the-baseline
     paperHooks:
       ids: [paper.qt-opt-robotic-manipulation, paper.vision-transformer]
     eventReactions:
@@ -177,12 +165,6 @@ researchers:
       label: Taught the Field
       effects:
         - { target: researcher.moraleTarget, operation: add, value: 3 }
-    compact:
-      id: compact.systematic-generalisation-check
-      label: Systematic Generalisation Check
-      requirement: While he leads Multimodality, complete one out-of-distribution evaluation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: generative-programme, projectTag: out-of-distribution-eval, weeks: 52 }
-      breachEvent: people.compact.systematic-generalisation-check
     paperHooks:
       ids: [paper.generative-adversarial-nets, paper.denoising-diffusion-probabilistic-models]
     eventReactions:
@@ -242,12 +224,6 @@ researchers:
       label: Research Prototype, Meet Product
       effects:
         - { target: lab.product.durationWeeks, operation: add, value: -1 }
-    compact:
-      id: compact.the-last-mile-is-still-research
-      label: The Last Mile Is Still Research
-      requirement: Complete one production-readiness review every 52 weeks.
-      check: { type: tagged-action-within, tags: [production-readiness-review], weeks: 52 }
-      breachEvent: people.compact.the-last-mile-is-still-research
     paperHooks:
       ids: [paper.deep-q-network, paper.wavenet-raw-audio, paper.muzero-learned-model-planning]
     eventReactions:

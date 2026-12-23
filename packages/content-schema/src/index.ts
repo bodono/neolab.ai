@@ -145,7 +145,6 @@ export {
   type ResearcherActivationDefinition,
   type ResearcherAssignmentKind,
   type ResearcherCatalogueDefinition,
-  type ResearcherCompactCheckDefinition,
   type ResearcherContractBand,
   type ResearcherDefinition,
   type ResearcherModifierDefinition,

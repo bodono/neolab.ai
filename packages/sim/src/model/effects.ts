@@ -8,8 +8,6 @@ import type {
   FinanceLedgerCategory,
   FlagValue,
   ModifierOperation,
-  ResearcherMemoryEffectState,
-  ResearcherPromiseConditionState,
 } from "./state.ts";
 
 /**
@@ -67,6 +65,14 @@ export interface AddCoalitionRatingEffect {
   readonly amount: number;
 }
 
+/** How one star researcher feels: applied at once and held for a year. */
+export interface AddResearcherRatingEffect {
+  readonly kind: "add-researcher-rating";
+  readonly researcherId: ResearcherId;
+  readonly rating: "morale" | "loyalty";
+  readonly amount: number;
+}
+
 export interface SetFlagEffect {
   readonly kind: "set-flag";
   readonly subject: EffectSubject;
@@ -110,17 +116,6 @@ export interface RemoveGpuLotEffect {
   readonly reason: "sold" | "returned" | "lease-expired" | "seized" | "destroyed";
 }
 
-export interface AddResearcherPromiseEffect {
-  readonly kind: "add-researcher-promise";
-  readonly researcherId: ResearcherId;
-  readonly label: string;
-  readonly dueInWeeks: number;
-  readonly condition: ResearcherPromiseConditionState;
-  readonly severity: "minor" | "major" | "flagrant";
-  readonly keptMemory: ResearcherMemoryEffectState;
-  readonly brokenMemory: ResearcherMemoryEffectState;
-}
-
 export interface EndRunEffect {
   readonly kind: "end-run";
   readonly result: "won" | "lost";
@@ -131,13 +126,13 @@ export type Effect =
   | AddResourceEffect
   | AddRatingEffect
   | AddCoalitionRatingEffect
+  | AddResearcherRatingEffect
   | SetFlagEffect
   | AddModifierEffect
   | RemoveModifierEffect
   | ScheduleEffectsEffect
   | DamageGpuLotEffect
   | RemoveGpuLotEffect
-  | AddResearcherPromiseEffect
   | EndRunEffect;
 
 export type { EffectSource };

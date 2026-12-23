@@ -3,7 +3,10 @@ import type { Effect, EffectSubject, RatingKey } from "../model/effects.ts";
 import type { LabId, ModifierId } from "../model/ids.ts";
 import type { EffectSource, GameState, LabState } from "../model/state.ts";
 import { cashMillions, tick as makeTick } from "../model/units.ts";
-import { addResearcherPromise } from "../researchers/promises.ts";
+import {
+  recordResearcherMemory,
+  ZERO_RESEARCHER_MEMORY_EFFECT,
+} from "../researchers/promises.ts";
 import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
@@ -350,6 +353,20 @@ export function applyEffect(
       });
       return;
     }
+    case "add-researcher-rating": {
+      // They may have left before a delayed consequence lands.
+      const researcher = tx.read().researchers[effect.researcherId];
+      if (researcher?.status !== "employed" && researcher?.status !== "sabbatical") {
+        return;
+      }
+      recordResearcherMemory(tx, effect.researcherId, {
+        kind: "personal-event",
+        summary: `${effect.rating === "morale" ? "Morale" : "Loyalty"} changed by a personal decision`,
+        effect: { ...ZERO_RESEARCHER_MEMORY_EFFECT, [effect.rating]: effect.amount },
+        flagrant: false,
+      });
+      return;
+    }
     case "set-flag": {
       tx.update((draft) => {
         const lab = requireLab(draft, resolveLabId(draft, effect.subject));
@@ -490,18 +507,6 @@ export function applyEffect(
         labId,
         lotId: effect.lotId,
         reason: effect.reason,
-      });
-      return;
-    }
-    case "add-researcher-promise": {
-      addResearcherPromise(tx, {
-        researcherId: effect.researcherId,
-        label: effect.label,
-        dueInWeeks: effect.dueInWeeks,
-        condition: effect.condition,
-        severity: effect.severity,
-        keptMemory: effect.keptMemory,
-        brokenMemory: effect.brokenMemory,
       });
       return;
     }

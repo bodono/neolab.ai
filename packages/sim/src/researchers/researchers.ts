@@ -1,13 +1,12 @@
 import type {
   CompiledContent,
   ResearcherAbilityDefinition,
-  ResearcherActivationDefinition,
   ResearcherAssignmentKind,
   ResearcherModifierDefinition,
 } from "@neolab/content-schema";
 
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { ModifierId, ProjectId, ResearcherId } from "../model/ids.ts";
+import type { ModifierId, ResearcherId } from "../model/ids.ts";
 import type {
   GameState,
   ModifierState,
@@ -137,7 +136,7 @@ export function quoteResearcherContribution(
 /** One line of the unified benefit breakdown, current strength versus full. */
 export interface ResearcherBenefitRow {
   readonly key: string;
-  readonly kind: "signature" | "passive" | "compact" | "generic";
+  readonly kind: "signature" | "passive" | "generic";
   readonly abilityLabel: string;
   /** Runtime target, already resolved through runtimeTarget. */
   readonly target: string;
@@ -176,12 +175,6 @@ function abilityInactiveReason(
     if (kind === "signature" && rules.sabbaticalDisablesSignature) {
       return "On sabbatical";
     }
-  }
-  if (kind === "compact" && !researcher.compact.includedInOffer) {
-    return "Compact not in their contract";
-  }
-  if (kind === "compact" && researcher.compact.status === "breached") {
-    return "Promise broken";
   }
   return undefined;
 }
@@ -234,7 +227,7 @@ function benefitRows(
 
 /**
  * The single benefit breakdown both people surfaces render. Covers the
- * signature, the passive, the compact's attached effects, and the generic
+ * signature, the passive, and the generic
  * per-skill-point lead bonus that neither surface used to show at all.
  */
 export function quoteResearcherBenefits(
@@ -269,21 +262,6 @@ export function quoteResearcherBenefits(
       "signature",
       housingStrength * ramp,
     ),
-    ...benefitRows(
-      state,
-      content,
-      researcher,
-      {
-        id: definition.compact.id,
-        label: definition.compact.label,
-        eligibleAssignments: [],
-        effects: definition.compact.attachedEffects,
-        modes: [],
-        rampWeeks: 0,
-      },
-      "compact",
-      housingStrength,
-    ),
   ];
   // The generic lead bonus is a real, sizeable contribution -- up to 15% -- and
   // was the one thing neither the dossier nor the roster ever showed.
@@ -317,161 +295,6 @@ export function quoteResearcherBenefits(
     });
   }
   return rows;
-}
-
-function currentModel(state: Readonly<GameState>, researcher: ResearcherState) {
-  const lab =
-    researcher.employerLabId === undefined
-      ? undefined
-      : state.labs[researcher.employerLabId];
-  return lab?.models.currentModelId === undefined
-    ? undefined
-    : state.models[lab.models.currentModelId];
-}
-
-function assignmentProject(state: Readonly<GameState>, researcher: ResearcherState) {
-  const targetId = researcher.assignment?.targetId;
-  return targetId === undefined ? undefined : state.projects[targetId as ProjectId];
-}
-
-function labMetric(
-  state: Readonly<GameState>,
-  researcher: ResearcherState,
-  metric: string,
-): number | undefined {
-  const lab =
-    researcher.employerLabId === undefined
-      ? undefined
-      : state.labs[researcher.employerLabId];
-  if (lab === undefined) return undefined;
-  switch (metric) {
-    case "lab.allocation.rdSafetyShare":
-      return 1 - lab.compute.allocation.capabilityBasisPoints / 10_000;
-    case "lab.model.maxActiveFC": {
-      const values = lab.models.modelIds.map((id) => {
-        const model = state.models[id];
-        return model?.measuredCapability?.frontierCapability ?? 0;
-      });
-      return Math.max(0, ...values);
-    }
-    default:
-      return typeof lab.flags[`metric:${metric}`] === "number"
-        ? (lab.flags[`metric:${metric}`] as number)
-        : undefined;
-  }
-}
-
-function contentIdSuffix(value: string): string {
-  const separator = value.indexOf(":");
-  return separator === -1 ? value : value.slice(separator + 1);
-}
-
-function activationMatches(
-  state: Readonly<GameState>,
-  content: CompiledContent,
-  researcher: ResearcherState,
-  activation: ResearcherActivationDefinition | undefined,
-): boolean {
-  if (activation === undefined) return true;
-  const assignment = researcher.assignment;
-  const project = assignmentProject(state, researcher);
-  const lab =
-    researcher.employerLabId === undefined
-      ? undefined
-      : state.labs[researcher.employerLabId];
-  if (lab === undefined) return false;
-  switch (activation.type) {
-    case "assignment-domain-in":
-      return (
-        assignment?.targetId !== undefined &&
-        activation.values.includes(assignment.targetId)
-      );
-    case "assignment-id-in":
-      return (
-        assignment?.targetId !== undefined &&
-        activation.values.includes(assignment.targetId)
-      );
-    case "assignment-kind-in":
-      return assignment !== undefined && activation.values.includes(assignment.kind);
-    case "assignment-tag-in":
-      return activation.values.some(
-        (tag) =>
-          lab.flags[`assignment-tag:${tag}`] === true ||
-          assignment?.targetId?.includes(contentIdSuffix(tag)) === true,
-      );
-    case "assignment-domain":
-    case "assignment-programme":
-      return assignment?.targetId === activation.value;
-    case "assigned-project-kind":
-      return project?.kind === activation.value;
-    case "assigned-training-scale-in":
-      return (
-        project?.payload.kind === "training" &&
-        activation.values.includes(project.payload.scale)
-      );
-    case "assignment-domain-or-training":
-      return (
-        assignment?.targetId === activation.domain || assignment?.kind === "training-run"
-      );
-    case "assignment-domain-or-discovery":
-      return (
-        (assignment?.targetId !== undefined &&
-          activation.domains.includes(assignment.targetId)) ||
-        lab.research.discoveredPaperIds.some((paperId) =>
-          content.papers.definitions[paperId]?.tags.includes(activation.discoveryTag),
-        )
-      );
-    case "assignment-domain-or-project-tag":
-      return (
-        assignment?.targetId === activation.domain ||
-        lab.flags[`project-tag:${activation.projectTag}:active`] === true
-      );
-    case "metric-between-for-weeks": {
-      const metric = labMetric(state, researcher, activation.metric);
-      return metric !== undefined && metric >= activation.min && metric <= activation.max;
-    }
-    case "paired-allocation-at-least": {
-      const first = Object.entries(lab.compute.allocation.capabilityDomainWeights).some(
-        ([domainId, weight]) =>
-          activation.firstTags.some((tag) => domainId.includes(tag)) &&
-          weight / 10_000 >= activation.eachShareOfRd,
-      );
-      const secondWeight =
-        lab.compute.allocation.safetyProgramWeights[activation.secondProgramme] ??
-        lab.compute.allocation.capabilityDomainWeights[activation.secondProgramme] ??
-        0;
-      return first && secondWeight / 10_000 >= activation.eachShareOfRd;
-    }
-    case "paired-safety-allocation-at-least":
-      return activation.programmes.every(
-        (programId) =>
-          (lab.compute.allocation.safetyProgramWeights[programId] ?? 0) / 10_000 >=
-          activation.eachShareOfSafety,
-      );
-    case "source-model-attribute-at-least": {
-      const model = currentModel(state, researcher);
-      if (model === undefined) return false;
-      if (activation.attribute === "reliability") {
-        return model.reliability >= activation.value;
-      }
-      const capability = model.measuredCapability?.values;
-      return (
-        capability !== undefined &&
-        activation.attribute in capability &&
-        capability[activation.attribute as keyof typeof capability] >= activation.value
-      );
-    }
-    case "capability-program":
-      return assignment?.kind === "capability-program";
-    case "training-run":
-      return assignment?.kind === "training-run";
-    case "ui-capacity-available":
-      return lab.roster.researcherIds.length < lab.roster.starSlots;
-    case "review-not-already-complete":
-      return lab.flags["review:complete"] !== true;
-    case "rival-open-paper-and-player-prerequisites-satisfied":
-      return lab.flags["rival-open-paper:eligible"] === true;
-  }
 }
 
 /** How much a mode is worth, for picking an unassigned researcher's default. */
@@ -655,21 +478,14 @@ function modifierFromDefinition(
   content: CompiledContent,
   researcher: ResearcherState,
   ability: ResearcherAbilityDefinition,
-  abilityKind: "signature" | "passive" | "compact",
+  abilityKind: "signature" | "passive",
   modifier: ResearcherModifierDefinition,
   index: number,
   strength: number,
 ): ModifierState | undefined {
   // Signatures and passives are always on, so a per-modifier activation clause
-  // must not gate them either -- only the ability-level gate was relaxed
-  // before, which left individual effects silently dropped for an unassigned
-  // researcher. Compacts keep their gates: those are conditional promises.
-  if (
-    abilityKind === "compact" &&
-    !activationMatches(state, content, researcher, modifier.activation)
-  ) {
-    return undefined;
-  }
+  // must not gate them either: that silently dropped individual effects for an
+  // unassigned researcher.
   const target = runtimeTarget(
     content,
     modifier.target,
@@ -710,18 +526,11 @@ function buildAbilityModifiers(
   content: CompiledContent,
   researcher: ResearcherState,
   ability: ResearcherAbilityDefinition,
-  abilityKind: "signature" | "passive" | "compact",
+  abilityKind: "signature" | "passive",
   strength: number,
 ): readonly ModifierState[] {
   // Signature abilities are always on: a hired researcher changes the lab by
   // being in it, not by occupying the one slot the ability was authored for.
-  // Compacts keep their activation gates -- those are promises with conditions.
-  if (
-    abilityKind === "compact" &&
-    !activationMatches(state, content, researcher, ability.activation)
-  ) {
-    return [];
-  }
   return abilityEffects(researcher, ability).flatMap((modifier, index) => {
     const built = modifierFromDefinition(
       state,
@@ -784,27 +593,6 @@ export function syncResearcherAbilityModifiers(
           "signature",
           housingStrength *
             signatureRamp(state, content, researcher, definition.signature.rampWeeks),
-        ),
-      );
-    }
-    // A broken promise stops paying out its attached effects.
-    if (researcher.compact.includedInOffer && researcher.compact.status !== "breached") {
-      const compactAbility: ResearcherAbilityDefinition = {
-        id: definition.compact.id,
-        label: definition.compact.label,
-        eligibleAssignments: [],
-        effects: definition.compact.attachedEffects,
-        modes: [],
-        rampWeeks: 0,
-      };
-      built.push(
-        ...buildAbilityModifiers(
-          state,
-          content,
-          researcher,
-          compactAbility,
-          "compact",
-          housingStrength,
         ),
       );
     }

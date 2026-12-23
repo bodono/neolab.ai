@@ -693,75 +693,6 @@ export type ResearcherUnlockDefinition =
   | { readonly facilityCompleted: ContentId }
   | { readonly phaseAtLeast: "foundation" | "scaling" | "frontier" | "crisis" };
 
-export type ResearcherCompactCheckDefinition =
-  | { readonly metric: string; readonly atLeast: number }
-  | {
-      readonly type: "tagged-action-within";
-      readonly tags: readonly string[];
-      readonly weeks: number;
-    }
-  | {
-      readonly type: "conditional-tagged-action-within";
-      readonly condition: { readonly metric: string; readonly atLeast: number };
-      readonly tags: readonly string[];
-      readonly weeks: number;
-    }
-  | {
-      readonly type: "assignment-requires-project-tag";
-      readonly assignmentTag: string;
-      readonly projectTag: string;
-      readonly weeks: number;
-    }
-  | {
-      readonly type: "conditional-metric-at-least";
-      readonly condition:
-        | { readonly metric: string; readonly value: number }
-        | { readonly assignmentDomain: ContentId };
-      readonly metric: string;
-      readonly value: number;
-    }
-  | {
-      readonly type: "conditional-pool-share-at-least";
-      readonly condition: {
-        readonly modelTrainingOrDeployedFcAtLeast: number;
-      };
-      readonly pool: string;
-      readonly target: string;
-      readonly value: number;
-    }
-  | {
-      readonly type: "facility-owned-within";
-      readonly facility: ContentId;
-      readonly weeks: number;
-    }
-  | {
-      readonly type: "minimum-assignment-duration";
-      readonly domain: ContentId;
-      readonly weeks: number;
-    }
-  | {
-      readonly type: "publication-requires-review-tag";
-      readonly paperTag: string;
-      readonly reviewTag: string;
-    }
-  | {
-      readonly type: "ratio-at-least";
-      readonly numerator: string;
-      readonly denominator: string;
-      readonly value: number;
-      readonly graceDiscoveries: number;
-    }
-  | {
-      readonly type: "release-requires-project";
-      readonly minFc: number;
-      readonly projectTag: string;
-    }
-  | {
-      readonly type: "deployment-requires-flag";
-      readonly frontierCapabilityAtLeast: number;
-      readonly flag: string;
-    };
-
 export interface ResearcherModifierDefinition {
   readonly target: string;
   readonly operation: "add" | "multiply" | "min" | "max";
@@ -817,16 +748,6 @@ export interface ResearcherDefinition {
   readonly traits: readonly ContentId[];
   readonly signature: ResearcherAbilityDefinition;
   readonly passive: ResearcherAbilityDefinition;
-  readonly compact: {
-    readonly id: ContentId;
-    readonly label: string;
-    readonly requirement: string;
-    readonly cadence: "rolling" | "one-time" | "event-driven";
-    readonly check: ResearcherCompactCheckDefinition;
-    readonly breachEvent: ContentId;
-    readonly attachedEffects: readonly ResearcherModifierDefinition[];
-    readonly fulfilmentEffects: readonly ResearcherModifierDefinition[];
-  };
   readonly availability: {
     readonly wave: "foundation" | "deep-learning" | "scaling" | "frontier";
     readonly earliestYear?: number;
@@ -882,10 +803,6 @@ export interface ResearcherRulesDefinition {
     readonly sabbaticalDisablesPassive: boolean;
     readonly initialSlots: number;
     readonly hardMaximumSlots: number;
-  };
-  readonly compact: {
-    readonly defaultRollingWindowWeeks: number;
-    readonly breachEffects: readonly ResearcherModifierDefinition[];
   };
 }
 
@@ -1064,6 +981,12 @@ export type EventEffectDefinition =
       readonly amount: number;
     }
   | {
+      /** Personal events only: how this researcher feels, held for a year. */
+      readonly kind: "add-researcher-rating";
+      readonly rating: "morale" | "loyalty";
+      readonly amount: number;
+    }
+  | {
       readonly kind: "set-flag";
       readonly subject: { readonly type: "player-lab" };
       readonly flag: string;
@@ -1143,6 +1066,8 @@ export interface EventDefinition {
   readonly id: ContentId;
   readonly version: number;
   readonly category: EventCategory;
+  /** Set on a star researcher's personal event: it needs them on the roster. */
+  readonly researcherId?: ContentId;
   readonly severity: EventSeverity;
   readonly phase: "foundation" | "scaling" | "frontier" | "crisis" | "any";
   readonly trigger: EventTriggerDefinition;
@@ -1301,6 +1226,13 @@ export const eventEffectDefinitionSchema: z.ZodType = z.lazy(() =>
       .strict(),
     z
       .object({
+        kind: z.literal("add-researcher-rating"),
+        rating: z.enum(["morale", "loyalty"]),
+        amount: eventFinite,
+      })
+      .strict(),
+    z
+      .object({
         kind: z.literal("set-flag"),
         subject: eventSubjectSchema,
         flag: eventNonEmpty,
@@ -1404,6 +1336,7 @@ export const eventDefinitionSchema = z
       "facility",
       "endgame",
     ]),
+    researcherId: eventContentIdSchema.optional(),
     severity: z.enum(["feed", "decision", "urgent", "critical"]),
     phase: z.enum(["foundation", "scaling", "frontier", "crisis", "any"]),
     trigger: z.union([

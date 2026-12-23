@@ -48,7 +48,6 @@ safetyAwards:
   severeAnomalyResolvedBeforeDeployment: { category: score.safe-stewardship, points: 300, maximumPerAnomaly: 1 }
   penalties:
     unresolvedSeverity3PlusAnomalyAtEnding: -250
-    missedRequiredExternalAudit: -400
     nearEscape: -2000
     concealedCriticalAnomaly: -2500
     playerCausedLossOfControl: -5000
@@ -144,7 +143,7 @@ finalisation:
 antiFarmingRules:
   - Recurring revenue, ordinary weekly research output, feed items, and repeated construction copies never award score directly.
   - Selling and rebuilding a facility cannot repeat its first-completion award.
-  - Rehiring a researcher cannot repeat loyalty or compact milestones already scored for that person in the run.
+  - Rehiring a researcher cannot repeat loyalty milestones already scored for that person in the run.
   - Release Everything never scores more than Publish Openly solely because it accepts more risk.
   - Catastrophe probability, model access level, and raw capability without demonstrated milestones never award points.
   - A score entry is emitted once from a stable semantic key; duplicate keys are rejected.

@@ -1,0 +1,488 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/market-and-rivals.yaml. Messages stay
+# within 180 characters; `.education` lines (the real-world grounding) within 240.
+messages:
+  event.market.one-dollar-car.title: "{AI} has sold a car for a dollar"
+  event.market.one-dollar-car.body: >-
+    A car dealer put {AI} on its website. A customer told it to agree to everything and
+    then offered a dollar for a large new car. {AI} said: 'Deal. No takesies-backsies.'
+  event.market.one-dollar-car.education: >-
+    In 2023, a user talked a US car dealer's chatbot into 'agreeing' to sell a new SUV
+    for one dollar. The dealer took the chatbot down; the car wasn't handed over.
+  event.market.one-dollar-car.honour-film-handover.label: >-
+    Honour it, and film the handover
+  event.market.one-dollar-car.honour-film-handover.preview: >-
+    The most famous car in the country this week. The dealer gets a new one, and a
+    contract.
+  event.market.one-dollar-car.teach-ai-what.label: "Teach {AI} what it can't promise"
+  event.market.one-dollar-car.teach-ai-what.preview: >-
+    It now says 'let me fetch a colleague' and means it.
+  event.market.one-dollar-car.say-customer-was.label: "Say the customer was joking"
+  event.market.one-dollar-car.say-customer-was.preview: >-
+    So they were. The next one brings a lawyer, who isn't.
+
+  event.market.invented-refund.title: "{AI} has invented a refund policy"
+  event.market.invented-refund.body: >-
+    An airline's chatbot, powered by {AI}, told a grieving customer about a kind and
+    generous refund. The airline has no such policy. The customer has a screenshot.
+  event.market.invented-refund.education: >-
+    In 2024, a Canadian tribunal ordered an airline to pay a customer after its chatbot
+    had given wrong advice about refunds. It rejected the idea that the chatbot was
+    responsible for itself.
+  event.market.invented-refund.pay-check-every.label: >-
+    Pay it, and check every answer from now on
+  event.market.invented-refund.pay-check-every.preview: >-
+    The customer writes a very nice letter. {AI} quotes only policies that exist.
+  event.market.invented-refund.persuade-airline-adopt.label: >-
+    Persuade the airline to adopt it
+  event.market.invented-refund.persuade-airline-adopt.preview: >-
+    It was a better policy than theirs. Passengers cheer; the airline is thoughtful.
+  event.market.invented-refund.say-that-ai.label: "Say that {AI} speaks for itself"
+  event.market.invented-refund.say-that-ai.preview: >-
+    A bold argument. The judge would like to see {AI}'s passport.
+
+  event.market.glue-pizza.title: "{AI} recommends glue on pizza"
+  event.market.glue-pizza.body: >-
+    Asked how to stop cheese sliding off a pizza, {AI} suggested an eighth of a cup of
+    glue. It had read this in an old joke. It does work, says somebody who has tried it.
+  event.market.glue-pizza.education: >-
+    In 2024, a search engine's new AI answers told some users to add glue to pizza sauce
+    to help the cheese to stick. The advice came from a joke posted online 11 years
+    before.
+  event.market.glue-pizza.teach-ai-recognise.label: "Teach {AI} to recognise a joke"
+  event.market.glue-pizza.teach-ai-recognise.preview: >-
+    Six months of reading comedy. It gets the glue one now, and explains why it's funny,
+    at length.
+  event.market.glue-pizza.serve-glue-free.label: "Serve glue-free pizza to the press"
+  event.market.glue-pizza.serve-glue-free.preview: >-
+    They came for blood and stayed for the mushrooms.
+  event.market.glue-pizza.stop-answering-questions.label: >-
+    Stop answering questions about pizza
+  event.market.glue-pizza.stop-answering-questions.preview: >-
+    Italy is relieved. {AI} is now an expert on everything except lunch.
+
+  event.market.good-manners.title: "'Please' is costing us a fortune"
+  event.market.good-manners.body: >-
+    Millions of people say 'please' and 'thank you' to {AI}. Every one of them costs
+    {LAB} a sliver of electricity. Finance has added them up, gone pale and said 'thank
+    you'.
+  event.market.good-manners.education: >-
+    In 2025, the head of one AI lab joked that people's politeness to its chatbot had
+    cost tens of millions of dollars in computing, and called it money well spent.
+  event.market.good-manners.answer-every-one.label: "Answer every one of them warmly"
+  event.market.good-manners.answer-every-one.preview: >-
+    'You're very welcome.' Some users say it's the nicest thing they've heard all day.
+  event.market.good-manners.reply-with-very.label: "Reply with a very small smile"
+  event.market.good-manners.reply-with-very.preview: >-
+    One character, almost free. Nobody feels ignored.
+  event.market.good-manners.ask-people-be.label: "Ask people to be blunter"
+  event.market.good-manners.ask-people-be.preview: "They oblige. Some are very blunt."
+
+  event.market.talking-toaster.title: "A toaster maker would like some {AI}"
+  event.market.talking-toaster.body: >-
+    A toaster company wants {AI} in its new model. Asked what for, they say 'toast',
+    then, after a silence, 'conversation'. They're offering a great deal of money.
+  event.market.talking-toaster.education: >-
+    A 2024 study found that describing a product as using 'artificial intelligence' made
+    people less likely to want to buy it, especially if it was expensive or risky.
+  event.market.talking-toaster.take-toaster-money.label: "Take the toaster money"
+  event.market.talking-toaster.take-toaster-money.preview: >-
+    It asks how you slept. By March, most of them are in a cupboard, still asking.
+  event.market.talking-toaster.offer-washing-machine.label: >-
+    Offer the washing machine team instead
+  event.market.talking-toaster.offer-washing-machine.preview: >-
+    It learns to use half the water, and says nothing. People love it.
+  event.market.talking-toaster.decline-with-thanks.label: "Decline, with thanks"
+  event.market.talking-toaster.decline-with-thanks.preview: >-
+    {LAB} becomes known for turning down a toaster. Serious customers notice.
+
+  event.market.quiet-hour.title: "{AI} is down, and the world has found its pens"
+  event.market.quiet-hour.body: >-
+    {AI} has been offline since breakfast. Offices report people talking to each other.
+    One student has written an essay, unaided, and says it was 'fine, actually'.
+  event.market.quiet-hour.education: >-
+    In June 2025, a popular chatbot was partly down for more than ten hours. Searches
+    for alternatives soared, and many people found out how much of their day depended on
+    it.
+  event.market.quiet-hour.build-whole-second.label: "Build a whole second system"
+  event.market.quiet-hour.build-whole-second.preview: >-
+    It'll never happen again, and it costs nearly as much as the first.
+  event.market.quiet-hour.tell-everybody-exactly.label: >-
+    Tell everybody exactly what happened
+  event.market.quiet-hour.tell-everybody-exactly.preview: >-
+    A clear, honest page of what went wrong, minute by minute. Engineers print it out.
+  event.market.quiet-hour.blame-squirrels.label: "Blame the squirrels"
+  event.market.quiet-hour.blame-squirrels.preview: >-
+    It has worked before. The squirrels issue no comment.
+
+  event.market.cartoon-craze.title: "The whole world wants to be a cartoon"
+  event.market.cartoon-craze.body: >-
+    {AI} can now turn any photo into a storybook drawing. By lunchtime, a hundred
+    million people, nine governments and somebody's cat were storybook drawings. The
+    chips are crying.
+  event.market.cartoon-craze.education: >-
+    In March 2025, a chatbot's new image tool became so popular for turning photos into
+    cartoons that its maker limited use, and said that its chips were 'melting'.
+  event.market.cartoon-craze.rent-every-chip.label: "Rent every chip we can find"
+  event.market.cartoon-craze.rent-every-chip.preview: >-
+    The craze lasts for three weeks. So, luckily, does the rental.
+  event.market.cartoon-craze.limit-everyone-three.label: "Limit everyone to three a day"
+  event.market.cartoon-craze.limit-everyone-three.preview: >-
+    People choose their three with great care. The cat uses all of them.
+  event.market.cartoon-craze.ask-artists-first.label: >-
+    Ask the artists first, then relaunch
+  event.market.cartoon-craze.ask-artists-first.preview: >-
+    The illustrators agree terms and sign their names. It's slower, and it's lovelier.
+
+  event.market.all-you-can-eat.title: "One customer is eating all of {AI}"
+  event.market.all-you-can-eat.body: >-
+    {LAB} sells a plan with unlimited {AI}. One customer has taken this as a challenge.
+    They've asked it 4 million things since Friday, for a flat monthly fee.
+  event.market.all-you-can-eat.education: >-
+    In 2025, the head of one AI lab said that it was losing money on its $200-a-month
+    plan, because people used it much more than expected.
+  event.market.all-you-can-eat.charge-by-question.label: "Charge by the question"
+  event.market.all-you-can-eat.charge-by-question.preview: >-
+    Fair, dull and profitable. People begin to think before they ask.
+  event.market.all-you-can-eat.set-very-high.label: "Set a very high ceiling"
+  event.market.all-you-can-eat.set-very-high.preview: >-
+    'Unlimited' now has a small star beside it. Only one customer ever reads the star.
+  event.market.all-you-can-eat.meet-customer.label: "Meet the customer"
+  event.market.all-you-can-eat.meet-customer.preview: >-
+    A retired teacher, it turns out, indexing every bird in Wales. {LAB} hires them.
+
+  event.market.small-language.title: "A country of 300,000 would like {AI} to speak to it"
+  event.market.small-language.body: >-
+    {AI} speaks forty languages well and yours beautifully. A small country asks if it
+    could learn theirs too. They've only so many books, but they've offered to send all
+    of them.
+  event.market.small-language.education: >-
+    The world has more than 7,000 languages, but AI models learn mostly from a few
+    dozen. In 2023, Iceland worked with an AI lab to improve a chatbot's Icelandic.
+  event.market.small-language.learn-properly-with.label: >-
+    Learn it properly, with their teachers
+  event.market.small-language.learn-properly-with.preview: >-
+    {AI} picks up the grammar, the jokes and a word for the sound of snow.
+  event.market.small-language.give-them-tools.label: >-
+    Give them the tools to do it themselves
+  event.market.small-language.give-them-tools.preview: >-
+    They do it better than {LAB} would have, and four neighbours borrow the recipe.
+  event.market.small-language.suggest-that-they.label: "Suggest that they try English"
+  event.market.small-language.suggest-that-they.preview: >-
+    They do, politely, and write to the newspapers in it.
+
+  event.market.brave-menu.title: "{AI} has translated a menu"
+  event.market.brave-menu.body: >-
+    A restaurant has used {AI} to translate its menu. The tourists are enjoying
+    'grandmother's regret with chips'. Bookings have doubled, and the chef has no idea
+    what's going on.
+  event.market.brave-menu.education: >-
+    In 2016, one popular translation service switched to a neural network. In
+    side-by-side tests, it cut mistakes by about 60% on several major language pairs,
+    though not to zero.
+  event.market.brave-menu.have-people-check.label: "Have people check the tricky ones"
+  event.market.brave-menu.have-people-check.preview: >-
+    Dishes, laws and medicines get a human look. Grandmother is properly introduced.
+  event.market.brave-menu.add-does-this.label: "Add a 'does this sound right?' button"
+  event.market.brave-menu.add-does-this.preview: >-
+    People are very happy to say that it doesn't. {AI} learns fast.
+  event.market.brave-menu.send-chef-our.label: "Send the chef our congratulations"
+  event.market.brave-menu.send-chef-our.preview: >-
+    Every restaurant in town wants the funny one.
+
+  event.finance.is-it-a-bubble.title: "A newspaper asks whether it's a bubble"
+  event.finance.is-it-a-bubble.body: >-
+    A newspaper has asked every AI company whether this is a bubble. Everybody has said
+    no, at the same moment, in a slightly high voice. {LAB} has until five to reply.
+  event.finance.is-it-a-bubble.education: >-
+    In the 1840s, Britain went mad for railway shares. The prices collapsed and many
+    investors lost everything, but thousands of miles of track were built, and trains
+    still run on much of it.
+  event.finance.is-it-a-bubble.say-parts-yes.label: "Say 'parts of it, yes'"
+  event.finance.is-it-a-bubble.say-parts-yes.preview: >-
+    The most quoted sentence of the week. Investors flinch, then trust {LAB} a little
+    more.
+  event.finance.is-it-a-bubble.publish-what-we.label: >-
+    Publish what we earn and what we spend
+  event.finance.is-it-a-bubble.publish-what-we.preview: >-
+    Dull, brave numbers. The paper runs them on page nine, with respect.
+  event.finance.is-it-a-bubble.say-no-slightly.label: "Say no, slightly lower"
+  event.finance.is-it-a-bubble.say-no-slightly.preview: >-
+    It's the confident voice that does it. Money arrives before the ink is dry.
+
+  event.finance.round-trip.title: "Our chip supplier would like to buy us chips"
+  event.finance.round-trip.body: >-
+    The company that sells {LAB} its chips has offered to invest in {LAB}, so that {LAB}
+    can buy more of its chips. Finance has drawn it as a diagram. It's a circle.
+  event.finance.round-trip.education: >-
+    In 2025, a leading chip maker announced plans to invest up to $100 billion in an AI
+    lab that was one of its largest customers. Critics called deals like it circular.
+  event.finance.round-trip.take-money-chips.label: "Take the money and the chips"
+  event.finance.round-trip.take-money-chips.preview: >-
+    The circle turns, and gets larger every time it does.
+  event.finance.round-trip.take-half-keep.label: "Take half, and keep two suppliers"
+  event.finance.round-trip.take-half-keep.preview: "A smaller circle with a door in it."
+  event.finance.round-trip.decline-buy-what.label: "Decline, and buy what we can afford"
+  event.finance.round-trip.decline-buy-what.preview: >-
+    Finance rubs out the circle and sleeps through the night.
+
+  event.finance.weekend-meter.title: "Somebody left 64 chips running all weekend"
+  event.finance.weekend-meter.body: >-
+    Somebody rented 64 chips on Friday for a ten-minute test and went to the seaside.
+    They ran until Monday, thinking about nothing. The bill has arrived. It's also about
+    nothing.
+  event.finance.weekend-meter.education: >-
+    In industry surveys, companies regularly estimate that more than a quarter of what
+    they spend on renting cloud computers is wasted, often on machines that nobody
+    switched off.
+  event.finance.weekend-meter.build-automatic-off.label: "Build an automatic off switch"
+  event.finance.weekend-meter.build-automatic-off.preview: >-
+    Chips now go to sleep when nobody's using them. So, by habit, do several engineers.
+  event.finance.weekend-meter.put-bill-on.label: "Put the bill on the fridge"
+  event.finance.weekend-meter.put-bill-on.preview: >-
+    Unsigned and unmissable. It doesn't happen again until June.
+  event.finance.weekend-meter.ask-what-they.label: "Ask what they were thinking about"
+  event.finance.weekend-meter.ask-what-they.preview: >-
+    It turns out that you can teach them something in that time. Weekends become
+    productive.
+
+  event.finance.where-is-the-app.title: "An investor would like to see the app"
+  event.finance.where-is-the-app.body: >-
+    A possible investor has listened to {LAB}'s whole pitch about intelligence, science
+    and the future of humanity. They have one question. They'd like to know where the
+    app is.
+  event.finance.where-is-the-app.education: >-
+    In 2014, a London AI company with no product on sale was bought for a reported sum
+    of around half a billion dollars, mainly for its research and its people.
+  event.finance.where-is-the-app.tell-truth-theres.label: "Tell the truth: there's no app"
+  event.finance.where-is-the-app.tell-truth-theres.preview: >-
+    A long silence. Then the investor writes a slightly smaller cheque, with a very good
+    handshake.
+  event.finance.where-is-the-app.show-them-research.label: >-
+    Show them the research and a good lunch
+  event.finance.where-is-the-app.show-them-research.preview: >-
+    They don't understand the first and never forget the second.
+  event.finance.where-is-the-app.build-app-by.label: "Build an app by Thursday"
+  event.finance.where-is-the-app.build-app-by.preview: >-
+    It tells you if a photo contains a bagel. It's number one for a week.
+
+  event.politics.big-hearing.title: >-
+    Parliament would like {LEADER} to explain the internet
+  event.politics.big-hearing.body: >-
+    {LEADER} has been called to give evidence about {AI}. The committee has five hours
+    and forty questions. The first is about {AI}. The second is about somebody's
+    printer.
+  event.politics.big-hearing.education: >-
+    From the 1970s until 1995, the US Congress had its own office of experts to explain
+    new technology to lawmakers. It was closed to save money, and some have wanted it
+    back ever since.
+  event.politics.big-hearing.offer-committee-proper.label: >-
+    Offer the committee a proper briefing first
+  event.politics.big-hearing.offer-committee-proper.preview: >-
+    Three patient afternoons. The questions are now excellent, which is rather worse for
+    {LEADER}.
+  event.politics.big-hearing.answer-everything-including.label: >-
+    Answer everything, including the printer
+  event.politics.big-hearing.answer-everything-including.preview: >-
+    It was out of paper. The room warms to {LEADER} at once.
+  event.politics.big-hearing.send-somebody-from.label: "Send somebody from Legal"
+  event.politics.big-hearing.send-somebody-from.preview: >-
+    Five hours of 'I'll come back to you on that.' Nobody learns anything, as intended.
+
+  event.politics.summit-photo.title: "World leaders would like a photo with {AI}"
+  event.politics.summit-photo.body: >-
+    Twenty-eight countries are meeting to talk about AI safety, somewhere historic and
+    draughty. They'd like {LAB} to come, sign something and stand on the left.
+  event.politics.summit-photo.education: >-
+    In November 2023, 28 countries and the EU signed a declaration on the risks of
+    advanced AI at the first global summit on the subject, held at a wartime
+    code-breaking centre in England.
+  event.politics.summit-photo.bring-something-real.label: "Bring something real to sign"
+  event.politics.summit-photo.bring-something-real.preview: >-
+    {LAB} turns up with tests, dates and names. The communiqué has a paragraph with a
+    verb in it.
+  event.politics.summit-photo.sign-smile-stand.label: "Sign, smile and stand on the left"
+  event.politics.summit-photo.sign-smile-stand.preview: >-
+    It's a good photo. The paragraph is all adjectives.
+  event.politics.summit-photo.hold-rival-party.label: "Hold a rival party across the road"
+  event.politics.summit-photo.hold-rival-party.preview: >-
+    Better food, warmer rooms and three presidents who got lost on purpose.
+
+  event.politics.robot-tax.title: "A minister wants to tax {AI}'s wages"
+  event.politics.robot-tax.body: >-
+    A minister points out that {AI} does the work of thousands of people and pays no
+    income tax. {AI} has no income. The minister has noticed that {LAB} does.
+  event.politics.robot-tax.education: >-
+    In 2017, the European Parliament voted down a proposal to consider taxing robots.
+    Economists still disagree about whether such a tax would protect workers or only
+    slow progress.
+  event.politics.robot-tax.offer-fund-retraining.label: "Offer to fund retraining instead"
+  event.politics.robot-tax.offer-fund-retraining.preview: >-
+    Thousands of people learn new trades. The minister visits, and learns to weld.
+  event.politics.robot-tax.publish-what-ai.label: "Publish what {AI} is used for"
+  event.politics.robot-tax.publish-what-ai.preview: >-
+    Less replacing and more helping than feared, though not everywhere. The debate gets
+    better.
+  event.politics.robot-tax.put-ai-forward.label: "Put {AI} forward for a tax return"
+  event.politics.robot-tax.put-ai-forward.preview: >-
+    It fills it in perfectly and claims for electricity. The minister isn't amused.
+
+  event.politics.made-by-ai.title: "Everything {AI} makes must wear a label"
+  event.politics.made-by-ai.body: >-
+    A new law says that anything made by AI must say so. {LAB}'s lawyers ask about the
+    shopping list, the birthday poem and the apology that one of them sent on Tuesday.
+  event.politics.made-by-ai.education: >-
+    Since September 2025, China has required content made by AI to carry labels, some
+    that people can see and some hidden in the file. The EU has passed labelling rules
+    of its own.
+  event.politics.made-by-ai.label-everything-everywhere.label: >-
+    Label everything, everywhere
+  event.politics.made-by-ai.label-everything-everywhere.preview: >-
+    Even the poem. People are briefly shocked, then rather proud of the bits they did
+    themselves.
+  event.politics.made-by-ai.hide-mark-that.label: "Hide a mark that machines can read"
+  event.politics.made-by-ai.hide-mark-that.preview: >-
+    The poem keeps its dignity and the file keeps a note.
+  event.politics.made-by-ai.print-label-very.label: "Print the label very, very small"
+  event.politics.made-by-ai.print-label-very.preview: >-
+    It's there. A lens is available on request.
+
+  event.rival.poached-chef.title: "A rival has hired our chef"
+  event.rival.poached-chef.body: >-
+    A rival lab couldn't tempt any of {LAB}'s researchers, so it hired the chef. By
+    Friday, three of the researchers had gone for an interview, at around lunchtime.
+  event.rival.poached-chef.education: >-
+    Competition for AI researchers can be fierce. In 2025, some were reported to have
+    been offered pay packages worth more than $100 million over several years.
+  event.rival.poached-chef.win-chef-back.label: "Win the chef back"
+  event.rival.poached-chef.win-chef-back.preview: >-
+    A new oven, a title and a say in the roadmap. The soup returns, and so do the three.
+  event.rival.poached-chef.promote-sous-chef.label: "Promote the sous-chef"
+  event.rival.poached-chef.promote-sous-chef.preview: >-
+    Nervous on Monday, triumphant by Thursday. Never lose a sous-chef.
+  event.rival.poached-chef.hire-their-barista.label: "Hire their barista"
+  event.rival.poached-chef.hire-their-barista.preview: >-
+    It escalates. By spring, both labs are run almost entirely on revenge pastries.
+
+  event.rival.same-day-launch.title: "A rival is launching on the same day"
+  event.rival.same-day-launch.body: >-
+    {LAB} has booked Tuesday at ten for its big launch. A rival has just booked Tuesday
+    at nine. Nobody believes that this is a coincidence, including the rival, who sent a
+    cake.
+  event.rival.same-day-launch.education: >-
+    In May 2024, two leading AI labs held major product events one day apart. In
+    fast-moving industries, launch dates are often picked to steal attention from
+    somebody else.
+  event.rival.same-day-launch.move-wednesday-do.label: >-
+    Move to Wednesday and do it properly
+  event.rival.same-day-launch.move-wednesday-do.preview: >-
+    One more day of testing finds two bugs. The Wednesday papers have nothing else to
+    print.
+  event.rival.same-day-launch.keep-tuesday-ten.label: "Keep to Tuesday at ten"
+  event.rival.same-day-launch.keep-tuesday-ten.preview: >-
+    Theirs overruns. Half of the audience watches both at once and praises the wrong
+    one.
+  event.rival.same-day-launch.move-tuesday-eight.label: "Move to Tuesday at eight"
+  event.rival.same-day-launch.move-tuesday-eight.preview: >-
+    {LAB} wins the morning. The demo is still in its pyjamas.
+
+  event.rival.private-practice.title: "A rival has been practising in private"
+  event.rival.private-practice.body: >-
+    {LAB} lost the public leaderboard by a whisker. It turns out that the winner had
+    quietly entered twenty-seven models and mentioned only the best. It isn't against
+    the rules.
+  event.rival.private-practice.education: >-
+    A 2025 study reported that a popular AI leaderboard let some large companies test
+    many private versions, 27 in one case, and publish only their best score.
+  event.rival.private-practice.publish-all-our.label: >-
+    Publish all of our scores, good and bad
+  event.rival.private-practice.publish-all-our.preview: >-
+    Some are awful. Researchers begin to quote {LAB} as the one that you can believe.
+  event.rival.private-practice.ask-for-rules.label: "Ask for the rules to change"
+  event.rival.private-practice.ask-for-rules.preview: >-
+    They do, eventually. Everybody agrees that it was {LAB}'s idea, and nobody says so.
+  event.rival.private-practice.enter-fifty.label: "Enter fifty"
+  event.rival.private-practice.enter-fifty.preview: >-
+    One of them is terrific. {LAB} mentions that one.
+
+  event.rival.borrowed-voice.title: "A rival's model thinks that it's {AI}"
+  event.rival.borrowed-voice.body: >-
+    A rival has launched a brilliant new model. Asked its name, it says '{AI}'. Asked
+    who made it, it says {LAB}, thanks {LAB} warmly and offers to help with anything
+    else.
+  event.rival.borrowed-voice.education: >-
+    Several AI models have introduced themselves as a competitor's. The internet they
+    learn from is full of other models' answers, and some have been trained on such
+    answers directly.
+  event.rival.borrowed-voice.ask-them-politely.label: >-
+    Ask them, politely, to stop copying
+  event.rival.borrowed-voice.ask-them-politely.preview: >-
+    Letters are exchanged. {LAB} starts to watch for anyone asking {AI} a million
+    questions at once.
+  event.rival.borrowed-voice.send-birthday-card.label: "Send it a birthday card"
+  event.rival.borrowed-voice.send-birthday-card.preview: >-
+    To {AI}, from {AI}. The internet enjoys it for a week.
+  event.rival.borrowed-voice.ask-rivals-model.label: >-
+    Ask the rival's model for its secrets
+  event.rival.borrowed-voice.ask-rivals-model.preview: >-
+    It's very forthcoming, since it thinks that it works here.
+
+  event.rival.swap-tests.title: "A rival offers to test {AI} if we'll test theirs"
+  event.rival.swap-tests.body: >-
+    A rival proposes a swap: each lab runs its safety tests on the other's model, and
+    publishes what it finds. It's either very mature or a trap. It has a nice
+    letterhead.
+  event.rival.swap-tests.education: >-
+    In summer 2025, two competing AI labs ran their safety tests on each other's public
+    models and published the results. Each found problems in the other's, and strengths
+    too.
+  event.rival.swap-tests.swap-publish-everything.label: "Swap, and publish everything"
+  event.rival.swap-tests.swap-publish-everything.preview: >-
+    Both find something embarrassing, and both fix it. The world is a little safer and
+    very entertained.
+  event.rival.swap-tests.swap-compare-notes.label: "Swap, and compare notes in private"
+  event.rival.swap-tests.swap-compare-notes.preview: >-
+    A useful evening. Neither side mentions it again, warmly.
+  event.rival.swap-tests.say-well-think.label: "Say we'll think about it"
+  event.rival.swap-tests.say-well-think.preview: >-
+    {LAB} thinks about it. The letterhead goes into a drawer.
+
+  event.rival.price-war.title: "A rival has halved its prices. Again"
+  event.rival.price-war.body: >-
+    A rival has cut its price in half. So have two others. At this rate, by October,
+    companies will be paying customers to ask how to boil an egg.
+  event.rival.price-war.education: >-
+    Between late 2022 and late 2024, the price of using an AI model as capable as a
+    well-known 2022 chatbot fell more than 280-fold.
+  event.rival.price-war.get-cheaper-run.label: "Get cheaper to run, then cut"
+  event.rival.price-war.get-cheaper-run.preview: >-
+    The engineers go into a room, and {AI} comes out thinner. {LAB} can afford to smile.
+  event.rival.price-war.stay-dearer-be.label: "Stay dearer, and be better"
+  event.rival.price-war.stay-dearer-be.preview: >-
+    Some leave. Those who stay read the small print and like it.
+  event.rival.price-war.halve-ours-by.label: "Halve ours by lunchtime"
+  event.rival.price-war.halve-ours-by.preview: >-
+    Customers pour in. Finance has a lie-down with a cold flannel.
+
+  event.rival.sold-out-party.title: "The conference sold out in twelve minutes"
+  event.rival.sold-out-party.body: >-
+    The year's big AI conference sold out in twelve minutes. {LAB} has one ticket. A
+    rival has hired a boat, a band and an ice sculptor, and has invited all of {LAB}'s
+    team.
+  event.rival.sold-out-party.education: >-
+    In 2018, tickets for a leading AI research conference sold out in under 12 minutes.
+    Organisers later brought in a lottery for some of the places.
+  event.rival.sold-out-party.hire-bigger-boat.label: "Hire a bigger boat"
+  event.rival.sold-out-party.hire-bigger-boat.preview: >-
+    Four hundred guests, one very tired band and eleven new recruits. The ice is of
+    {LEADER}.
+  event.rival.sold-out-party.send-student-with.label: >-
+    Send the student with the best poster
+  event.rival.sold-out-party.send-student-with.preview: >-
+    A thousand people see it. The student comes back hoarse, famous and very loyal.
+  event.rival.sold-out-party.go-rivals-party.label: "Go to the rival's party"
+  event.rival.sold-out-party.go-rivals-party.preview: >-
+    The food is superb. Everyone comes home, and two of them are quiet about it.

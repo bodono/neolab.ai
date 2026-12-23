@@ -127,9 +127,6 @@ describe("activity notice policy", () => {
           {
             researcherId: "researcher:one",
             displayName: "Ada Example",
-            compact: { label: "Review What Matters" },
-            compactStatus: "warning",
-            compactReview: { includedInOffer: true, reviewInWeeks: 2 },
             promises: [
               {
                 id: "promise:soon",
@@ -156,26 +153,16 @@ describe("activity notice policy", () => {
         promiseLabel: "Protect the quarterly review",
         weeksRemaining: 1,
       },
-      {
-        key: "compact:researcher:one:12",
-        researcherId: "researcher:one",
-        researcherName: "Ada Example",
-        promiseLabel: "Review What Matters",
-        weeksRemaining: 2,
-      },
     ]);
   });
 
-  it("does not warn for fulfilled, broken, or more distant promises", () => {
+  it("does not warn for broken or more distant promises", () => {
     expect(
       imminentResearcherPromiseWarnings(
         [
           {
             researcherId: "researcher:fulfilled",
             displayName: "Grace Example",
-            compact: { label: "Already Met" },
-            compactStatus: "fulfilled",
-            compactReview: { includedInOffer: true, reviewInWeeks: 1 },
             promises: [
               {
                 id: "promise:broken",
@@ -195,29 +182,5 @@ describe("activity notice policy", () => {
         10,
       ),
     ).toEqual([]);
-  });
-
-  it("keeps a compact warning key stable as its deadline approaches", () => {
-    const researcher = {
-      researcherId: "researcher:stable",
-      displayName: "Katherine Example",
-      compact: { label: "Stable Deadline" },
-      compactStatus: "warning" as const,
-      compactReview: { includedInOffer: true, reviewInWeeks: 2 },
-      promises: [],
-    };
-    const first = imminentResearcherPromiseWarnings([researcher], 20);
-    const second = imminentResearcherPromiseWarnings(
-      [
-        {
-          ...researcher,
-          compactReview: { includedInOffer: true, reviewInWeeks: 1 },
-        },
-      ],
-      21,
-    );
-
-    expect(first[0]?.key).toBe("compact:researcher:stable:22");
-    expect(second[0]?.key).toBe(first[0]?.key);
   });
 });

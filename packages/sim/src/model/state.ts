@@ -856,48 +856,13 @@ export interface ResearcherContractState {
   readonly agreedAt: Tick;
 }
 
-export interface ResearcherCompactState {
-  /** Whether this compact was explicitly included in the accepted offer. */
-  readonly includedInOffer: boolean;
-  readonly windowStartedAt?: Tick;
-  readonly lastSatisfiedAt?: Tick;
-  readonly status: "not-applicable" | "tracking" | "fulfilled" | "warning" | "breached";
-  readonly warnedAt?: Tick;
-  readonly breachedAt?: Tick;
+/** Keep the researcher in the same role for this many consecutive weeks. */
+export interface ResearcherPromiseConditionState {
+  readonly kind: "assignment-maintained";
+  readonly assignmentKind: ResearcherAssignmentKind;
+  readonly targetId?: string;
+  readonly requiredWeeks: number;
 }
-
-export type ResearcherPromiseConditionState =
-  | {
-      readonly kind: "lab-metric-at-least";
-      readonly metric: string;
-      readonly value: number;
-    }
-  | {
-      readonly kind: "lab-flag-equals";
-      readonly flag: string;
-      readonly value: FlagValue;
-    }
-  | {
-      readonly kind: "facility-completed";
-      readonly definitionId: ContentId;
-    }
-  | {
-      readonly kind: "action-count-at-least";
-      readonly tag: string;
-      readonly count: number;
-    }
-  | {
-      readonly kind: "assignment-maintained";
-      readonly assignmentKind: ResearcherAssignmentKind;
-      readonly targetId?: string;
-      readonly requiredWeeks: number;
-    }
-  | {
-      readonly kind: "gpu-share-maintained";
-      readonly pool: "capability" | "safety";
-      readonly minimumBasisPoints: BasisPoints;
-      readonly requiredWeeks: number;
-    };
 
 export interface ResearcherMemoryEffectState {
   readonly morale: number;
@@ -906,6 +871,7 @@ export interface ResearcherMemoryEffectState {
   readonly departurePressure: number;
 }
 
+/** A working arrangement the lab agreed to when it settled an ultimatum. */
 export interface ResearcherPromiseState {
   readonly id: string;
   readonly label: string;
@@ -931,6 +897,7 @@ export interface ResearcherMemoryState {
     | "ultimatum-resolved"
     | "poaching-contact"
     | "poaching-resolved"
+    | "personal-event"
     | "departure";
   readonly summary: string;
   readonly occurredAt: Tick;
@@ -940,7 +907,7 @@ export interface ResearcherMemoryState {
 
 export interface ResearcherDepartureCheckState {
   readonly checkedAt: Tick;
-  readonly reason: "quarterly" | "promise-breach" | "compact-breach" | "provocation";
+  readonly reason: "quarterly" | "promise-breach" | "provocation";
   readonly pressure: Rating;
   readonly probability: Fraction;
   readonly draw: Fraction;
@@ -996,7 +963,6 @@ export interface ResearcherState {
   readonly departurePressure: Rating;
   readonly assignment?: ResearcherAssignmentState;
   readonly contract?: ResearcherContractState;
-  readonly compact: ResearcherCompactState;
   readonly unhousedSince?: Tick;
   readonly promises: readonly ResearcherPromiseState[];
   readonly memories: readonly ResearcherMemoryState[];
@@ -1563,7 +1529,6 @@ export type ProjectKind =
   | "anomaly-investigation"
   | "productisation"
   | "fundraising"
-  | "researcher-commitment"
   | "lobbying"
   | "coalition"
   | "crisis";
@@ -1780,17 +1745,6 @@ export type ProjectPayload =
       readonly quotedAt: Tick;
       readonly auraCost: number;
       readonly fundingScoreAtStart: FundingScoreBreakdownState;
-    }
-  | {
-      readonly kind: "researcher-commitment";
-      readonly researcherId: ResearcherId;
-      readonly compactId: string;
-      readonly quotedAt: Tick;
-      readonly cashCostMillions: CashMillions;
-      readonly actionTags: readonly string[];
-      readonly projectTags: readonly string[];
-      readonly reviewTags: readonly string[];
-      readonly requiredFlags: readonly string[];
     }
   | {
       readonly kind: "lobbying";
@@ -2640,7 +2594,7 @@ export interface GameState {
   readonly aiCharacter?: AiCharacterState;
 }
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const ENGINE_RULES_VERSION = "0.3.0";
 
 /** Calendar maths: 52 weeks per displayed year, starting 2012 week 1. */

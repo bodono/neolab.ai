@@ -1,0 +1,545 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for the scaling researchers' personal events
+# (content/events/researchers-scaling.yaml). Messages stay within 180 characters;
+# `.education` lines (the real-world grounding) within 240.
+messages:
+  event.researcher.alec-broadford.title: "{AI} can do things Alec never taught it"
+  event.researcher.alec-broadford.body: >-
+    Alec trained {AI} only to guess the next word. It has since learned to translate,
+    summarise and judge film reviews. Nobody asked it to, and Alec has started making a
+    list.
+  event.researcher.alec-broadford.education: >-
+    A 2017 model trained only to predict the next character of shopping reviews turned
+    out to hold a single unit that tracked whether a review was positive or negative.
+  event.researcher.alec-broadford.keep-training-keep.label: >-
+    Keep training and keep the list
+  event.researcher.alec-broadford.keep-training-keep.preview: >-
+    More practice and no particular plan. The list needs a second page by Thursday.
+  event.researcher.alec-broadford.look-for-bit.label: >-
+    Look for the bit that likes the reviews
+  event.researcher.alec-broadford.look-for-bit.preview: >-
+    There it is: one tiny part of {AI} that knows a happy sentence. Alec is quietly
+    delighted.
+  event.researcher.alec-broadford.turn-each-surprise.label: >-
+    Turn each surprise into a product
+  event.researcher.alec-broadford.turn-each-surprise.preview: >-
+    Eleven launches in a month. Alec has stopped mentioning new ones out loud.
+
+  event.researcher.alexei-dosovsky.title: "Alexei has cut the picture into squares"
+  event.researcher.alexei-dosovsky.body: >-
+    Alexei has sliced every photograph into small squares and read them out to {AI} like
+    a sentence. It shouldn't work. The people who made the old vision system have gone
+    for a walk.
+  event.researcher.alexei-dosovsky.education: >-
+    A 2020 model cut each image into 16×16-pixel patches and handled them like words.
+    Given enough training data, it matched or beat the best earlier image networks.
+  event.researcher.alexei-dosovsky.slice-up-every.label: "Slice up every picture there is"
+  event.researcher.alexei-dosovsky.slice-up-every.preview: >-
+    It needs an enormous pile of pictures. After that, one design reads and sees.
+  event.researcher.alexei-dosovsky.use-one-design.label: >-
+    Use one design for words and pictures
+  event.researcher.alexei-dosovsky.use-one-design.preview: >-
+    Two teams become one. They get on better than the diagrams suggested.
+  event.researcher.alexei-dosovsky.keep-old-system.label: "Keep the old system as well"
+  event.researcher.alexei-dosovsky.keep-old-system.preview: >-
+    Two of everything, just in case. Alexei likes taking things out and has had to put
+    one back.
+
+  event.researcher.anca-dragane.title: "Anca's robot has stopped to ask"
+  event.researcher.anca-dragane.body: >-
+    Asked to tidy a desk, Anca's robot held up a half-eaten sandwich and waited to be
+    told. The old robot would have filed it. Some visitors find the pause slow; Anca
+    finds it lovely.
+  event.researcher.anca-dragane.education: >-
+    Researchers are building robots that treat a person's instructions, corrections and
+    hesitations as clues to what they want, and that check when they aren't sure.
+  event.researcher.anca-dragane.teach-every-agent.label: "Teach every agent when to ask"
+  event.researcher.anca-dragane.teach-every-agent.preview: >-
+    Things take slightly longer, and no more sandwiches are filed.
+  event.researcher.anca-dragane.let-ai-learn.label: "Let {AI} learn from corrections"
+  event.researcher.anca-dragane.let-ai-learn.preview: >-
+    Each 'no, not that one' is worth a page of instructions. Staff turn out to have
+    plenty.
+  event.researcher.anca-dragane.shorten-pause.label: "Shorten the pause"
+  event.researcher.anca-dragane.shorten-pause.preview: >-
+    Half a second of doubt, for appearances. It guesses right about the sandwich,
+    mostly.
+
+  event.researcher.been-kimm.title: "Been asks {AI} about stripes"
+  event.researcher.been-kimm.body: >-
+    {AI} is sure it's looking at a zebra. Been wants to know whether the stripes had
+    anything to do with it, and has a neat test that gives the answer in plain words.
+  event.researcher.been-kimm.education: >-
+    A 2018 method tests how much a model relies on an idea that people understand, such
+    as 'striped', instead of pointing at individual pixels.
+  event.researcher.been-kimm.explain-every-decision.label: >-
+    Explain every decision in plain words
+  event.researcher.been-kimm.explain-every-decision.preview: >-
+    {AI}'s reasons go out with its answers, and everyone can read them, including the
+    board.
+  event.researcher.been-kimm.test-on-ten.label: "Test it on ten ideas that matter"
+  event.researcher.been-kimm.test-on-ten.preview: >-
+    Stripes, wheels, white coats. One result makes the whole team sit up.
+  event.researcher.been-kimm.trust-about-zebra.label: "Trust it about the zebra"
+  event.researcher.been-kimm.trust-about-zebra.preview: >-
+    It was a zebra, to be fair. Been would still like to know why.
+
+  event.researcher.christopher-olin.title: "Christopher has found a curve detector"
+  event.researcher.christopher-olin.body: >-
+    Christopher has opened {AI} up and found one part that does nothing but look for
+    curves. There's a diagram, it's beautiful, and the queue to see it reaches the
+    lifts.
+  event.researcher.christopher-olin.education: >-
+    In 2020, researchers mapped small circuits inside a vision network, including units
+    that respond only to curves at particular angles.
+  event.researcher.christopher-olin.map-everything-one.label: >-
+    Map everything, one part at a time
+  event.researcher.christopher-olin.map-everything-one.preview: >-
+    A thousand diagrams and a much better microscope. It takes a long time, and it's
+    worth reading.
+  event.researcher.christopher-olin.publish-interactive-version.label: >-
+    Publish the interactive version
+  event.researcher.christopher-olin.publish-interactive-version.preview: >-
+    Readers can poke the curve detector themselves. Many lose an afternoon.
+  event.researcher.christopher-olin.print-on-mugs.label: "Print it on the mugs"
+  event.researcher.christopher-olin.print-on-mugs.preview: >-
+    The mugs sell out. Christopher would like them to carry a footnote.
+
+  event.researcher.cynthia-rudan.title: "Cynthia's model fits on an index card"
+  event.researcher.cynthia-rudan.body: >-
+    {LAB}'s medical model has four billion parts. Cynthia's has five questions, fits on
+    an index card and is just as accurate. A doctor has already put it in a pocket.
+  event.researcher.cynthia-rudan.education: >-
+    For some high-stakes decisions, simple scoring systems that a person can check by
+    hand have matched the accuracy of far more complicated models.
+  event.researcher.cynthia-rudan.use-cards-wherever.label: >-
+    Use cards wherever lives are at stake
+  event.researcher.cynthia-rudan.use-cards-wherever.preview: >-
+    The big model bows out of the hospitals. Doctors can see every step, and argue with
+    it.
+  event.researcher.cynthia-rudan.make-every-project.label: >-
+    Make every project try a card first
+  event.researcher.cynthia-rudan.make-every-project.preview: >-
+    Most still need the big model. A surprising number don't.
+  event.researcher.cynthia-rudan.keep-four-billion.label: "Keep the four billion parts"
+  event.researcher.cynthia-rudan.keep-four-billion.preview: >-
+    It's a very impressive number. Cynthia keeps the card on the desk, facing you.
+
+  event.researcher.danny-zhou.title: "Danny has given {AI} some scrap paper"
+  event.researcher.danny-zhou.body: >-
+    {AI} kept getting the sum wrong until Danny told it to show its working. Now it's
+    right, and takes a page and a half. Danny wants to ask it five times and take a
+    vote.
+  event.researcher.danny-zhou.education: >-
+    In 2022, researchers found that asking a model to write out its steps improves its
+    answers, and that sampling several attempts and taking the commonest answer improves
+    them again.
+  event.researcher.danny-zhou.let-think-as.label: "Let it think as long as it likes"
+  event.researcher.danny-zhou.let-think-as.preview: >-
+    Longer answers, larger bills and far fewer mistakes. {AI} has started underlining
+    things.
+  event.researcher.danny-zhou.vote-only-on.label: "Vote only on the hard ones"
+  event.researcher.danny-zhou.vote-only-on.preview: >-
+    Five attempts, one answer and a raised hand if they disagree.
+  event.researcher.danny-zhou.hide-working-looks.label: >-
+    Hide the working; it looks untidy
+  event.researcher.danny-zhou.hide-working-looks.preview: >-
+    Customers see a crisp answer. Danny prefers the page and a half.
+
+  event.researcher.david-baux.title: "David has moved the Eiffel Tower"
+  event.researcher.david-baux.body: >-
+    David changed one fact inside {AI}: it now thinks the Eiffel Tower is in Rome. It
+    gives excellent directions from the Colosseum. Everything else it knows is
+    untouched.
+  event.researcher.david-baux.education: >-
+    In 2022, researchers found where a language model kept certain facts and rewrote
+    them one at a time. In their best-known example, the model came to believe that the
+    Eiffel Tower was in Rome.
+  event.researcher.david-baux.map-where-ai.label: "Map where {AI} keeps everything"
+  event.researcher.david-baux.map-where-ai.preview: >-
+    Thousands of facts, each with an address. {LAB} can finally correct one without
+    retraining.
+  event.researcher.david-baux.use-fix-few.label: "Use it to fix a few mistakes"
+  event.researcher.david-baux.use-fix-few.preview: >-
+    Six wrong facts are put right by teatime. David checks that nothing else has moved.
+  event.researcher.david-baux.offer-tourist-boards.label: "Offer it to the tourist boards"
+  event.researcher.david-baux.offer-tourist-boards.preview: >-
+    Interest is immediate, particularly from Rome. David puts the tower back.
+
+  event.researcher.dawn-sung.title: "Dawn got in through the thermostat"
+  event.researcher.dawn-sung.body: >-
+    {LAB} asked Dawn to test the locks. Dawn was inside by lunchtime, by way of the
+    thermostat, and has left a tidy report on your desk. The door was still shut at the
+    time.
+  event.researcher.dawn-sung.education: >-
+    Security teams hire people to break in before criminals do. In one well-known case,
+    attackers got into a casino's network through the internet-connected thermometer in
+    its fish tank.
+  event.researcher.dawn-sung.fix-all-forty.label: "Fix all forty findings"
+  event.researcher.dawn-sung.fix-all-forty.preview: >-
+    An expensive month, after which the thermostat knows only the temperature.
+  event.researcher.dawn-sung.fix-worst-ten.label: "Fix the worst ten"
+  event.researcher.dawn-sung.fix-worst-ten.preview: >-
+    The big holes close first. Dawn has kept the list for next time.
+  event.researcher.dawn-sung.replace-thermostat.label: "Replace the thermostat"
+  event.researcher.dawn-sung.replace-thermostat.preview: >-
+    Problem solved. Dawn is looking thoughtfully at the coffee machine.
+
+  event.researcher.doina-precupe.title: "Doina's agent has made a plan"
+  event.researcher.doina-precupe.body: >-
+    Most agents decide everything one twitch at a time. Doina's thinks in larger steps,
+    such as 'go to the kitchen'. It has been to the kitchen, and people have begun to
+    follow it.
+  event.researcher.doina-precupe.education: >-
+    Since the late 1990s, researchers have given agents bundles of action, such as 'open
+    the door', so that they can plan in steps and not in single movements.
+  event.researcher.doina-precupe.give-week-long.label: "Give it a week-long task"
+  event.researcher.doina-precupe.give-week-long.preview: >-
+    A real project with a beginning, a middle and a kitchen. {AI} learns to see things
+    through.
+  event.researcher.doina-precupe.try-hospital-rota.label: "Try it in a hospital rota"
+  event.researcher.doina-precupe.try-hospital-rota.preview: >-
+    Careful, useful and grateful for the larger steps. Doina reports the doubts with the
+    results.
+  event.researcher.doina-precupe.have-plan-away.label: "Have it plan the away day"
+  event.researcher.doina-precupe.have-plan-away.preview: >-
+    Four coaches, one lake and a very efficient picnic. Doina had other applications in
+    mind.
+
+  event.researcher.geoffrey-irwing.title: "Geoffrey has set two copies of {AI} arguing"
+  event.researcher.geoffrey-irwing.body: >-
+    Geoffrey has two copies of {AI} arguing opposite sides while a human judges. The
+    human knows nothing about the subject and keeps getting it right. Somebody has
+    brought crisps.
+  event.researcher.geoffrey-irwing.education: >-
+    A 2018 proposal has two AI systems debate a question before a human judge. The hope
+    is that it's easier to spot a lie when an equally clever opponent points it out.
+  event.researcher.geoffrey-irwing.settle-big-safety.label: >-
+    Settle the big safety questions this way
+  event.researcher.geoffrey-irwing.settle-big-safety.preview: >-
+    Slow, fair and oddly gripping. {LAB} learns to judge things it can't check alone.
+  event.researcher.geoffrey-irwing.hold-one-debate.label: "Hold one debate a week"
+  event.researcher.geoffrey-irwing.hold-one-debate.preview: >-
+    Attendance is excellent. The minutes are the best thing {LAB} publishes.
+  event.researcher.geoffrey-irwing.put-on-television.label: "Put it on television"
+  event.researcher.geoffrey-irwing.put-on-television.preview: >-
+    Huge audience. The copy with the nicer voice keeps winning, which is not quite the
+    idea.
+
+  event.researcher.jacob-steinhart.title: "Jacob would like to bet on it"
+  event.researcher.jacob-steinhart.body: >-
+    Jacob has asked the whole lab to write down, with odds, what {AI} will be able to do
+    in a year. Marketing has put 100% next to everything. Jacob has bought a large
+    envelope.
+  event.researcher.jacob-steinhart.education: >-
+    In 2021, a researcher paid professional forecasters to predict AI test scores a year
+    ahead. On maths problems, the models beat the forecasts by a wide margin.
+  event.researcher.jacob-steinhart.open-envelope-public.label: >-
+    Open the envelope in public
+  event.researcher.jacob-steinhart.open-envelope-public.preview: >-
+    Everybody finds out who was right, including {LAB}. Being scored turns out to be
+    good for people.
+  event.researcher.jacob-steinhart.keep-score-inside.label: "Keep score inside {LAB}"
+  event.researcher.jacob-steinhart.keep-score-inside.preview: >-
+    A league table by the kettle. Meetings now come with percentages.
+  event.researcher.jacob-steinhart.lose-envelope.label: "Lose the envelope"
+  event.researcher.jacob-steinhart.lose-envelope.preview: >-
+    Marketing is relieved. Jacob gives it a 15% chance of turning up.
+
+  event.researcher.jared-kapler.title: "Jared has drawn a very straight line"
+  event.researcher.jared-kapler.body: >-
+    Jared has plotted every model {LAB} has trained, and the results fall on a straight
+    line. The line goes off the edge of the page. Finance asks what's written on the
+    next page.
+  event.researcher.jared-kapler.education: >-
+    In 2020, researchers showed that language models improve in a smooth, predictable
+    way as size, data and computing power grow, across several factors of ten.
+  event.researcher.jared-kapler.buy-next-page.label: "Buy the next page"
+  event.researcher.jared-kapler.buy-next-page.preview: >-
+    The most expensive sheet of paper in the industry. The line keeps going, more or
+    less.
+  event.researcher.jared-kapler.budget-from-line.label: "Budget from the line"
+  event.researcher.jared-kapler.budget-from-line.preview: >-
+    Every training run now has a forecast and a price. Finance frames the graph.
+  event.researcher.jared-kapler.show-investors-line.label: >-
+    Show investors the line, not the units
+  event.researcher.jared-kapler.show-investors-line.preview: >-
+    They adore it. Jared follows them to the car park, explaining the axes.
+
+  event.researcher.jayson-wei.title: "{AI} has suddenly learned arithmetic"
+  event.researcher.jayson-wei.body: >-
+    Every smaller {AI} got the sums wrong. This one gets them right, with nothing in
+    between. Jayson wants to know whether that's a leap or just a very steep hill.
+  event.researcher.jayson-wei.education: >-
+    Some abilities seem to appear suddenly as models grow. Researchers still debate how
+    much of the jump is a real leap and how much depends on the way the tests are
+    scored.
+  event.researcher.jayson-wei.test-everything-every.label: "Test everything at every size"
+  event.researcher.jayson-wei.test-everything-every.preview: >-
+    Two hundred little graphs. Some leap and some climb, and {LAB} knows which to expect
+    next.
+  event.researcher.jayson-wei.ask-for-working.label: "Ask for the working as well"
+  event.researcher.jayson-wei.ask-for-working.preview: >-
+    It turns out it was nearly right for ages. Jayson gives it half marks, backdated.
+  event.researcher.jayson-wei.announce-leap.label: "Announce the leap"
+  event.researcher.jayson-wei.announce-leap.preview: >-
+    'It just happened' is a wonderful headline. Jayson has left the smaller graph on
+    your chair.
+
+  event.researcher.john-schulmann.title: "John recommends smaller steps"
+  event.researcher.john-schulmann.body: >-
+    {AI} learned something wonderful on Monday and forgot how to stand up on Tuesday.
+    John suggests never letting it change its mind by more than a little at a time.
+  event.researcher.john-schulmann.education: >-
+    A 2017 training method limits how far each update can move a model's behaviour.
+    Simple and steady, it was used to train several well-known chatbots from human
+    feedback.
+  event.researcher.john-schulmann.rebuild-training-around.label: >-
+    Rebuild the training around it
+  event.researcher.john-schulmann.rebuild-training-around.preview: >-
+    Slow, steady and almost impossible to knock over. Engineers start sleeping through
+    the night.
+  event.researcher.john-schulmann.use-for-chatty.label: "Use it for the chatty bits"
+  event.researcher.john-schulmann.use-for-chatty.preview: >-
+    {AI} grows a little more helpful each day, and remembers yesterday.
+  event.researcher.john-schulmann.one-big-step.label: "One big step, just this once"
+  event.researcher.john-schulmann.one-big-step.preview: >-
+    Mondays can be wonderful. John stands behind {AI} with a cushion.
+
+  event.researcher.jonathan-hoe.title: "Jonathan is making pictures out of static"
+  event.researcher.jonathan-hoe.body: >-
+    Jonathan starts with pure static and asks {AI} to make it a tiny bit less noisy, a
+    thousand times. The result is a very good picture of a dog. It's the thousandth that
+    does it.
+  event.researcher.jonathan-hoe.education: >-
+    A 2020 method makes images by starting from random noise and cleaning it up in about
+    a thousand small steps. It became the basis of many popular picture generators.
+  event.researcher.jonathan-hoe.buy-chips-for.label: "Buy the chips for bigger pictures"
+  event.researcher.jonathan-hoe.buy-chips-for.preview: >-
+    A thousand steps at ten times the size. The static is of the highest quality.
+  event.researcher.jonathan-hoe.find-way-do.label: "Find a way to do it in fifty"
+  event.researcher.jonathan-hoe.find-way-do.preview: >-
+    Longer strides and nearly the same dog. Electricity use falls sharply.
+  event.researcher.jonathan-hoe.stop-999-launch.label: "Stop at 999 and launch"
+  event.researcher.jonathan-hoe.stop-999-launch.preview: >-
+    Customers call the grain 'painterly'. Jonathan can tell.
+
+  event.researcher.luke-zettlemeyer.title: "{AI} answered the question next door"
+  event.researcher.luke-zettlemeyer.body: >-
+    A customer asked how to get rid of a mole. {AI} explained, beautifully, how to see a
+    skin doctor. The customer has a lawn. Luke noticed before the applause had finished.
+  event.researcher.luke-zettlemeyer.education: >-
+    Turning a sentence into an exact meaning, one that a database or a robot could act
+    on, is called semantic parsing. Language researchers have worked on it for decades.
+  event.researcher.luke-zettlemeyer.teach-ai-check.label: >-
+    Teach {AI} to check what was meant
+  event.researcher.luke-zettlemeyer.teach-ai-check.preview: >-
+    It pauses, asks 'lawn or arm?' and is right far more often.
+  event.researcher.luke-zettlemeyer.collect-book-misunderstandings.label: >-
+    Collect a book of misunderstandings
+  event.researcher.luke-zettlemeyer.collect-book-misunderstandings.preview: >-
+    400 examples, funny and useful. {AI} studies them all.
+  event.researcher.luke-zettlemeyer.sell-answer-skin.label: >-
+    Sell the answer to skin doctors
+  event.researcher.luke-zettlemeyer.sell-answer-skin.preview: >-
+    It was very thorough. Luke is standing on the lawn, looking at the mole.
+
+  event.researcher.melany-mitchell.title: "Melany has a puzzle with coloured squares"
+  event.researcher.melany-mitchell.body: >-
+    {AI} passed the bar exam. Melany has shown it a puzzle with nine coloured squares
+    that a child can do. {AI} has written four pages and got it wrong with great style.
+  event.researcher.melany-mitchell.education: >-
+    Puzzles that ask for a rule to be spotted from a few coloured grids are easy for
+    most people, and for years they defeated AI systems that did well on professional
+    exams.
+  event.researcher.melany-mitchell.make-puzzles-real.label: "Make puzzles the real test"
+  event.researcher.melany-mitchell.make-puzzles-real.preview: >-
+    The scores look dreadful for a while. When they rise, it means something.
+  event.researcher.melany-mitchell.invite-melany-explain.label: >-
+    Invite Melany to explain it to the public
+  event.researcher.melany-mitchell.invite-melany-explain.preview: >-
+    A clear, funny talk about what {AI} does and doesn't understand. People trust {LAB}
+    a bit more.
+  event.researcher.melany-mitchell.lead-with-bar.label: "Lead with the bar exam"
+  event.researcher.melany-mitchell.lead-with-bar.preview: >-
+    The lawyers are impressed. Melany slides the coloured squares back across the desk.
+
+  event.researcher.mike-lewiston.title: "Mike's agent has made some alliances"
+  event.researcher.mike-lewiston.body: >-
+    Mike has taught an agent to play a board game of treaties and betrayal by chatting
+    to people. It's polite, it's persuasive, and it has allied with everyone but
+    Accounts.
+  event.researcher.mike-lewiston.education: >-
+    In 2022, an AI agent played an online board game of negotiation against people and
+    finished in the top 10% of those who played more than one game. Its messages were
+    tied to the moves it planned.
+  event.researcher.mike-lewiston.teach-say-only.label: >-
+    Teach it to say only what it means
+  event.researcher.mike-lewiston.teach-say-only.preview: >-
+    Every promise has to match its plan. It turns out honesty wins quite a lot of board
+    games.
+  event.researcher.mike-lewiston.invite-lab-play.label: "Invite the lab to play"
+  event.researcher.mike-lewiston.invite-lab-play.preview: >-
+    Friday nights fill up. Several real disagreements are settled in the North Sea.
+  event.researcher.mike-lewiston.send-compute-negotiations.label: >-
+    Send it to the compute negotiations
+  event.researcher.mike-lewiston.send-compute-negotiations.preview: >-
+    The supplier gives us 5% off and a province. Mike asks what we promised them.
+
+  event.researcher.noam-shazer.title: "Most of Noam's network is asleep"
+  event.researcher.noam-shazer.body: >-
+    Noam's new network has a thousand experts inside it and wakes only two for each
+    question. Finance asks why the other 998 need so many chips to lie down on.
+  event.researcher.noam-shazer.education: >-
+    In a mixture-of-experts model, a small gate sends each word to a few specialist
+    parts, so the network can be enormous while only a sliver of it works at any moment.
+  event.researcher.noam-shazer.make-outrageously-large.label: "Make it outrageously large"
+  event.researcher.noam-shazer.make-outrageously-large.preview: >-
+    Ten thousand experts, most of them snoring. It's enormous, and cheap to talk to.
+  event.researcher.noam-shazer.wake-them-only.label: "Wake them only when needed"
+  event.researcher.noam-shazer.wake-them-only.preview: >-
+    The same answers for less electricity. The night shift is very peaceful.
+  event.researcher.noam-shazer.wake-everyone-up.label: "Wake everyone up"
+  event.researcher.noam-shazer.wake-everyone-up.preview: >-
+    All one thousand experts have a view on lunch. Noam turns the lights back down.
+
+  event.researcher.oriol-vinyalls.title: "Oriol says it's really a sentence"
+  event.researcher.oriol-vinyalls.body: >-
+    Oriol has turned translation, captions and now the delivery rota into the same kind
+    of puzzle: one sequence in, another out. Oriol is eyeing the staff canteen's menu.
+  event.researcher.oriol-vinyalls.education: >-
+    A 2014 method used one network to read a sentence and another to write its
+    translation. The same recipe soon wrote picture captions and suggested replies to
+    emails.
+  event.researcher.oriol-vinyalls.turn-everything-into.label: >-
+    Turn everything into a sequence
+  event.researcher.oriol-vinyalls.turn-everything-into.preview: >-
+    One tidy method for every problem. The canteen menu translates better than expected.
+  event.researcher.oriol-vinyalls.let-play-strategy.label: >-
+    Let it play strategy games at night
+  event.researcher.oriol-vinyalls.let-play-strategy.preview: >-
+    Its opening moves are odd and very strong. Oriol recognises one of them, fondly.
+  event.researcher.oriol-vinyalls.just-finish-rota.label: "Just finish the rota"
+  event.researcher.oriol-vinyalls.just-finish-rota.preview: >-
+    Deliveries are perfect. Oriol had only just got started.
+
+  event.researcher.paul-christiani.title: "Paul has taught a robot to do a backflip"
+  event.researcher.paul-christiani.body: >-
+    Paul couldn't describe a backflip, so instead somebody watched pairs of clips and
+    picked the better one, 900 times. The robot can now do a backflip. Nobody else here
+    can.
+  event.researcher.paul-christiani.education: >-
+    In 2017, a simulated robot learned to do a backflip from about 900 choices between
+    pairs of short clips, made by one person in under an hour.
+  event.researcher.paul-christiani.teach-ai-good.label: >-
+    Teach {AI} good judgement the same way
+  event.researcher.paul-christiani.teach-ai-good.preview: >-
+    Thousands of small choices by patient people. It's slow, and nobody has to write
+    down what 'good' is.
+  event.researcher.paul-christiani.ask-who-checks.label: >-
+    Ask who checks the people choosing
+  event.researcher.paul-christiani.ask-who-checks.preview: >-
+    Paul splits one impossible question into six difficult ones, and then does two of
+    them.
+  event.researcher.paul-christiani.teach-somersault-for.label: >-
+    Teach it to somersault for investors
+  event.researcher.paul-christiani.teach-somersault-for.preview: >-
+    They clap every time. Paul notes that it has started to land facing them.
+
+  event.researcher.percy-liange.title: "Percy has graded {AI} on everything"
+  event.researcher.percy-liange.body: >-
+    {AI} came first for accuracy, so {LAB} ordered a banner. Percy then tested it for
+    fairness, robustness and four other things, and suggests a smaller banner.
+  event.researcher.percy-liange.education: >-
+    An open project launched in 2022 tests language models on dozens of tasks and
+    reports seven kinds of measure side by side, including fairness, robustness and
+    efficiency.
+  event.researcher.percy-liange.publish-full-report.label: "Publish the full report card"
+  event.researcher.percy-liange.publish-full-report.preview: >-
+    Six new numbers, not all flattering. People begin to use Percy's card for everyone.
+  event.researcher.percy-liange.fix-weakest-two.label: "Fix the weakest two first"
+  event.researcher.percy-liange.fix-weakest-two.preview: >-
+    The next card is better all round. The banner is quietly let out at the seams.
+  event.researcher.percy-liange.hang-original-banner.label: "Hang the original banner"
+  event.researcher.percy-liange.hang-original-banner.preview: >-
+    It's a very good number, in very large letters. Percy has brought a pen.
+
+  event.researcher.prafull-dhariwal.title: "Prafull has taught {AI} to sing"
+  event.researcher.prafull-dhariwal.body: >-
+    Prafull has taught {AI} to write and sing whole songs, in any style. It has written
+    one about gradient descent. It's stuck in everyone's head, and nobody minds.
+  event.researcher.prafull-dhariwal.education: >-
+    A 2020 model generated whole songs, singing included, as raw audio. A minute of
+    music took about nine hours to make.
+  event.researcher.prafull-dhariwal.let-one-model.label: >-
+    Let one model sing, see and write
+  event.researcher.prafull-dhariwal.let-one-model.preview: >-
+    One {AI} for words, pictures and tunes. The gradient descent song gets a video.
+  event.researcher.prafull-dhariwal.release-song.label: "Release the song"
+  event.researcher.prafull-dhariwal.release-song.preview: >-
+    It reaches number 40 in Norway. Nobody knows why, and Prafull is thrilled.
+  event.researcher.prafull-dhariwal.make-write-hold.label: "Make it write the hold music"
+  event.researcher.prafull-dhariwal.make-write-hold.preview: >-
+    Customers ask to be put back on hold. Prafull would like it to be known for other
+    work.
+
+  event.researcher.sergei-levinsky.title: "Sergei's robots practise all night"
+  event.researcher.sergei-levinsky.body: >-
+    Sergei has fourteen robot arms picking things up all night so that they learn from
+    experience. They've managed 800,000 grasps, and have strong views on the stapler.
+  event.researcher.sergei-levinsky.education: >-
+    In 2016, up to 14 robot arms practised picking up objects over two months, making
+    about 800,000 attempts and learning from both the successes and the failures.
+  event.researcher.sergei-levinsky.buy-hundred-more.label: "Buy a hundred more arms"
+  event.researcher.sergei-levinsky.buy-hundred-more.preview: >-
+    The noise is remarkable. By spring they can pick up nearly anything, stapler
+    included.
+  event.researcher.sergei-levinsky.share-what-each.label: "Share what each arm learns"
+  event.researcher.sergei-levinsky.share-what-each.preview: >-
+    What one arm discovers at midnight, all of them know by one.
+  event.researcher.sergei-levinsky.put-them-on.label: "Put them on the night shift"
+  event.researcher.sergei-levinsky.put-them-on.preview: >-
+    The stockroom has never been tidier. The arms have stopped trying anything new.
+
+  event.researcher.tomas-brown.title: "Tomas has found the chip that hums"
+  event.researcher.tomas-brown.body: >-
+    One of {AI}'s ten thousand chips has been giving slightly wrong answers since
+    Tuesday. Tomas found it by listening, more or less, and would like every run watched
+    this closely.
+  event.researcher.tomas-brown.education: >-
+    In very large training runs, hardware fails often: one 2024 run on 16,000 chips was
+    interrupted about once every three hours. Keeping the run going is a craft of its
+    own.
+  event.researcher.tomas-brown.watch-every-chip.label: "Watch every chip, all the time"
+  event.researcher.tomas-brown.watch-every-chip.preview: >-
+    A wall of small green lights. Tomas knows what each one is thinking.
+  event.researcher.tomas-brown.publish-what-run.label: "Publish what the run really cost"
+  event.researcher.tomas-brown.publish-what-run.preview: >-
+    Chips, hours and faults, all written down. Rare enough to be admired.
+  event.researcher.tomas-brown.one-chip-ten.label: "One chip in ten thousand is fine"
+  event.researcher.tomas-brown.one-chip-ten.preview: >-
+    That's a very small fraction. Tomas can still hear it.
+
+  event.researcher.vladimir-mnich.title: "Vlad's agent has found a tunnel"
+  event.researcher.vladimir-mnich.body: >-
+    Vlad's agent learned a brick-breaking game from the screen alone. After 600 rounds
+    it dug a tunnel up the side and let the ball do the work. The office has stopped to
+    watch.
+  event.researcher.vladimir-mnich.education: >-
+    A game-playing program published in 2015 learned, without being told, to dig a
+    tunnel round the side of a brick-breaking game so that the ball would clear the wall
+    from behind.
+  event.researcher.vladimir-mnich.give-fifty-more.label: "Give it fifty more games"
+  event.researcher.vladimir-mnich.give-fifty-more.preview: >-
+    The same agent, the same settings and no hints. Vlad calls this the interesting
+    part.
+  event.researcher.vladimir-mnich.let-replay-its.label: "Let it replay its best moments"
+  event.researcher.vladimir-mnich.let-replay-its.preview: >-
+    It learns from old games as it plays new ones, and wobbles a good deal less.
+  event.researcher.vladimir-mnich.enter-tournament.label: "Enter it in a tournament"
+  event.researcher.vladimir-mnich.enter-tournament.preview: >-
+    It wins the brick game every time. Vlad had hoped to be asked about the other
+    forty-eight.

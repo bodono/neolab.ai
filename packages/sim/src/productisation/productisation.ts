@@ -25,10 +25,6 @@ import { cashMillions, rating } from "../model/units.ts";
 import { processCapabilityTierMilestones } from "../models/tiers.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
 import { eraCashMultiplier, roundCash } from "../events/event-cash.ts";
-import {
-  recordResearcherCompactActions,
-  recordResearcherModelReleaseCompactEvent,
-} from "../researchers/compacts.ts";
 import type { ProjectHandler } from "../projects/project-framework.ts";
 
 type ProductisationPayload = Extract<ProjectPayload, { readonly kind: "productisation" }>;
@@ -699,25 +695,6 @@ export function setModelDeploymentPolicy(
       },
       { kind: "system", id: `model-launch:${modelId}` },
     );
-  }
-  recordResearcherModelReleaseCompactEvent(
-    tx,
-    content,
-    labId,
-    model.measuredCapability?.frontierCapability ?? 0,
-    policy,
-  );
-  const recordsOpenModel =
-    (policy === "open-api" || policy === "weights-release") &&
-    model.flags["compact:open-model-recorded"] !== true;
-  if (recordsOpenModel) {
-    tx.update((draft) => {
-      const mutableModel = draft.models[modelId];
-      if (mutableModel !== undefined) {
-        mutableModel.flags["compact:open-model-recorded"] = true;
-      }
-    });
-    recordResearcherCompactActions(tx, content, labId, ["open-model"]);
   }
   tx.emit({ kind: "model-deployment-changed", labId, modelId, policy });
 }

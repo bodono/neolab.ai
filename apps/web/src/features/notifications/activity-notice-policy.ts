@@ -17,13 +17,6 @@ export interface AmbientNoticeBurst<T extends AmbientLogEntry> {
 export interface ResearcherPromiseNoticeInput {
   readonly researcherId: string;
   readonly displayName: string;
-  readonly compact: { readonly label: string };
-  readonly compactStatus:
-    "not-applicable" | "tracking" | "fulfilled" | "warning" | "breached";
-  readonly compactReview: {
-    readonly includedInOffer: boolean;
-    readonly reviewInWeeks?: number;
-  };
   readonly promises: readonly {
     readonly id: string;
     readonly label: string;
@@ -46,28 +39,7 @@ export function imminentResearcherPromiseWarnings(
   warningWeeks = 2,
 ): readonly ResearcherPromiseWarning[] {
   const warnings = researchers.flatMap((researcher) => {
-    const compactWeeks = researcher.compactReview.reviewInWeeks;
-    const compactDeadline =
-      compactWeeks === undefined ? undefined : currentTick + compactWeeks;
-    const compactWarning: readonly ResearcherPromiseWarning[] =
-      researcher.compactReview.includedInOffer &&
-      compactWeeks !== undefined &&
-      compactWeeks > 0 &&
-      compactWeeks <= warningWeeks &&
-      researcher.compactStatus !== "fulfilled" &&
-      researcher.compactStatus !== "breached" &&
-      researcher.compactStatus !== "not-applicable"
-        ? [
-            {
-              key: `compact:${researcher.researcherId}:${String(compactDeadline)}`,
-              researcherId: researcher.researcherId,
-              researcherName: researcher.displayName,
-              promiseLabel: researcher.compact.label,
-              weeksRemaining: compactWeeks,
-            },
-          ]
-        : [];
-    const explicitWarnings = researcher.promises.flatMap((promise) => {
+    return researcher.promises.flatMap((promise) => {
       const weeksRemaining = promise.dueAtTick - currentTick;
       return promise.status === "pending" &&
         weeksRemaining > 0 &&
@@ -83,7 +55,6 @@ export function imminentResearcherPromiseWarnings(
           ]
         : [];
     });
-    return [...compactWarning, ...explicitWarnings];
   });
   return warnings.sort(
     (left, right) =>

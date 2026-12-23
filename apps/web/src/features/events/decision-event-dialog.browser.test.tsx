@@ -1,0 +1,110 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { EventQueueItemView, GameView } from "@neolab/sim/public";
+
+import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { DecisionEventDialog } from "./decision-event-dialog.tsx";
+
+(
+  globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+vi.mock("../../app/runtime-provider.tsx", () => ({
+  useGameSession: () => ({
+    content: {
+      copy: {
+        messages: {
+          "event.example.title": "Ada has a plan",
+          "event.example.body": "Ada would like a word.",
+          "event.example.agree.label": "Agree",
+          "event.example.agree.preview": "Ada is pleased.",
+        },
+      },
+    },
+  }),
+}));
+
+const item = {
+  instanceId: "event:1",
+  definitionId: "base:event.researcher.example",
+  severity: "decision",
+  category: "people",
+  source: "opportunity",
+  priority: 1,
+  titleKey: "event.example.title",
+  bodyKey: "event.example.body",
+  tokens: {},
+  evidence: [],
+  createdAtTick: 40,
+  deadlineLabel: "13 weeks",
+  options: [
+    {
+      optionId: "agree",
+      labelKey: "event.example.agree.label",
+      previewKey: "event.example.agree.preview",
+      enabled: true,
+      blockers: [],
+      knownCosts: [],
+      immediateEffects: [{ kind: "add-researcher-rating", rating: "morale", amount: 10 }],
+      uncertainty: "none",
+      likelihoodPromises: [],
+      confirmationRequired: false,
+      isExpiryDefault: true,
+    },
+  ],
+} as const satisfies EventQueueItemView;
+
+describe("DecisionEventDialog", () => {
+  let root: Root;
+  let mount: HTMLDivElement;
+
+  beforeEach(() => {
+    document.body.innerHTML = "<div id='mount'></div>";
+    mount = document.querySelector<HTMLDivElement>("#mount")!;
+    root = createRoot(mount);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    document.body.replaceChildren();
+  });
+
+  function render(shown: EventQueueItemView): void {
+    act(() =>
+      root.render(
+        <DecisionEventDialog
+          item={shown}
+          view={{ meta: { tick: 40 } } as unknown as GameView}
+          runtime={{ dispatch: vi.fn() } as unknown as BrowserGameRuntime}
+          closable
+          onClose={vi.fn()}
+          onResolved={vi.fn()}
+        />,
+      ),
+    );
+  }
+
+  it("shows whose personal event it is and what it does for them", () => {
+    render({
+      ...item,
+      researcher: {
+        displayName: "Ada Example",
+        portraitAssetId: "portrait:ada-example",
+        portraitAltText: "Pixel portrait of Ada Example",
+      },
+    });
+    expect(mount.textContent).toContain("PERSONAL // ADA EXAMPLE");
+    expect(mount.textContent).toContain("+10 morale for a year (Ada Example)");
+    expect(mount.querySelector(".event-researcher .researcher-pixel-portrait")).not.toBe(
+      null,
+    );
+  });
+
+  it("shows no portrait for an ordinary event", () => {
+    render(item);
+    expect(mount.textContent).toContain("DECISION // PEOPLE");
+    expect(mount.querySelector(".event-researcher")).toBe(null);
+  });
+});

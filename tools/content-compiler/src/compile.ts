@@ -40,7 +40,6 @@ import {
   type PapersDefinition,
   type ResearchDefinition,
   type ResearcherAbilityDefinition,
-  type ResearcherCompactCheckDefinition,
   type ResearcherDefinition,
   type ResearcherModifierDefinition,
   type ResearcherRulesDefinition,
@@ -2051,18 +2050,10 @@ export function compileContent(repoRoot: string): CompileResult {
     skillKeys: authoredResearcherRules.skillVocabulary.keys,
     contractBands,
     ability: authoredResearcherRules.abilityRules,
-    compact: {
-      defaultRollingWindowWeeks:
-        authoredResearcherRules.compactRules.defaultRollingWindowWeeks,
-      breachEffects: authoredResearcherRules.compactRules.breachEffects.map(
-        compileResearcherModifier,
-      ),
-    },
   };
 
   const contentReferencePrefixes = [
     "ability.",
-    "compact.",
     "domain.",
     "ending.",
     "event.",
@@ -2234,29 +2225,6 @@ export function compileContent(repoRoot: string): CompileResult {
           authoredResearcherRules.abilityRules.reassignmentRamp.length,
         ),
         passive: compileAbility(authored.passive, 0),
-        compact: {
-          id: canonicalId(authored.compact.id, researcherPath),
-          label: authored.compact.label,
-          requirement: authored.compact.requirement,
-          cadence: authored.compact.cadence ?? "rolling",
-          check: compileResearcherPredicate(
-            authored.compact.check,
-            researcherPath,
-          ) as ResearcherCompactCheckDefinition,
-          breachEvent: canonicalId(authored.compact.breachEvent, researcherPath),
-          attachedEffects: (authored.compact.attachedEffects ?? []).map(
-            compileResearcherModifier,
-          ),
-          fulfilmentEffects: (
-            authored.compact.fulfilmentEffects ?? [
-              {
-                target: "researcher.moraleTarget",
-                operation: "add" as const,
-                value: 3,
-              },
-            ]
-          ).map(compileResearcherModifier),
-        },
         availability: {
           wave: authored.availability.wave,
           ...(authored.availability.earliestYear === undefined

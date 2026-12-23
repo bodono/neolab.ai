@@ -1,0 +1,403 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/facility-life.yaml. Messages stay
+# within 180 characters; `.education` lines (the real-world grounding) within 240.
+messages:
+  event.facility.warm-server-room.title: "Everyone is holding meetings in the server room"
+  event.facility.warm-server-room.body: >-
+    The server room is the warmest place in the building, so people have started to meet
+    there. Somebody has brought a rug. The chips have not enjoyed it as much.
+  event.facility.warm-server-room.education: >-
+    Almost all the electricity that a computer uses turns into heat. Cooling takes about
+    7% of the power at the most efficient data centres, and over 30% at some of the
+    least.
+  event.facility.warm-server-room.install-proper-cooling.label: "Install proper cooling"
+  event.facility.warm-server-room.install-proper-cooling.preview: >-
+    The chips stop wheezing. The meetings move somewhere colder and get shorter.
+  event.facility.warm-server-room.turn-office-heating.label: "Turn the office heating up"
+  event.facility.warm-server-room.turn-office-heating.preview: >-
+    The rug goes home and so do the people. The heating bill makes itself known.
+  event.facility.warm-server-room.let-them-stay.label: "Let them stay; it builds morale"
+  event.facility.warm-server-room.let-them-stay.preview: >-
+    Several good ideas are had in there. So are several unexplained restarts.
+
+  event.facility.heated-pool.title: "The swimming pool next door would like our heat"
+  event.facility.heated-pool.body: >-
+    {LAB}'s chips throw away enough heat to warm a small swimming pool. By happy chance
+    there's one next door, it's cold, and the manager has come round with a pipe.
+  event.facility.heated-pool.education: >-
+    In 2023, a data centre the size of a washing machine began to heat a public swimming
+    pool in Devon, England, cutting the pool's gas bill.
+  event.facility.heated-pool.pay-for-plumbing.label: "Pay for the plumbing"
+  event.facility.heated-pool.pay-for-plumbing.preview: >-
+    {LAB} becomes the only AI company that people thank while wearing goggles.
+  event.facility.heated-pool.sell-them-heat.label: "Sell them the heat, cheaply"
+  event.facility.heated-pool.sell-them-heat.preview: >-
+    A small, warm trickle of income. The pool manager haggles in trunks.
+  event.facility.heated-pool.decline-pipes-leak.label: "Decline; pipes leak"
+  event.facility.heated-pool.decline-pipes-leak.preview: >-
+    The heat goes out of the window, as before. The swimmers wave, shivering.
+
+  event.facility.low-hum.title: "The neighbours can hear {AI} thinking"
+  event.facility.low-hum.body: >-
+    {LAB}'s cooling fans hum one low, steady note, day and night. The neighbours have
+    formed a choir to match it, and would prefer not to have a reason to.
+  event.facility.low-hum.education: >-
+    People living near data centres in several US states have complained of a constant
+    low hum from the cooling fans, and some councils have passed noise rules because of
+    it.
+  event.facility.low-hum.fit-quieter-fans.label: "Fit quieter fans and a tall hedge"
+  event.facility.low-hum.fit-quieter-fans.preview: >-
+    Silence, or near enough. The choir finds that it rather likes singing, and carries
+    on.
+  event.facility.low-hum.turn-fans-down.label: "Turn the fans down at night"
+  event.facility.low-hum.turn-fans-down.preview: >-
+    Everybody sleeps. {AI} thinks a little more slowly until breakfast.
+  event.facility.low-hum.point-out-that.label: "Point out that it's a B flat"
+  event.facility.low-hum.point-out-that.preview: >-
+    Factually correct. The choir's second single is about {LAB}.
+
+  event.facility.sea-bed.title: "Someone proposes sinking the data centre"
+  event.facility.sea-bed.body: >-
+    An engineer proposes putting the servers in a steel tank at the bottom of the sea:
+    free cooling, no visitors and very few cleaners. The plan has a diagram, and a crab.
+  event.facility.sea-bed.education: >-
+    From 2018, a tech company kept 864 servers in a sealed tank on the sea floor off
+    Orkney for two years. They failed at one-eighth the rate of a matching set on land.
+  event.facility.sea-bed.sink-small-one.label: "Sink a small one and see"
+  event.facility.sea-bed.sink-small-one.preview: >-
+    Two years of cold, quiet and near-perfect service. Repairs involve a boat.
+  event.facility.sea-bed.borrow-idea-on.label: "Borrow the idea, on dry land"
+  event.facility.sea-bed.borrow-idea-on.preview: >-
+    A sealed room with nobody in it turns out to be most of the trick.
+  event.facility.sea-bed.keep-servers-where.label: >-
+    Keep the servers where we can reach them
+  event.facility.sea-bed.keep-servers-where.preview: >-
+    Dull, dry and easy to plug in. The crab is framed.
+
+  event.facility.orbital-chips.title: "{LAB} could put its chips in space"
+  event.facility.orbital-chips.body: >-
+    Sunshine all day, no planning permission and nobody to complain about the hum. The
+    one snag, says the thermal team, is that space is a very good vacuum flask.
+  event.facility.orbital-chips.education: >-
+    In late 2025, a start-up sent a data-centre AI chip into orbit. In the right orbit
+    sunlight is almost constant, but with no air, heat can be lost only by radiating it
+    away.
+  event.facility.orbital-chips.launch-test-rack.label: "Launch a test rack"
+  event.facility.orbital-chips.launch-test-rack.preview: >-
+    It works, glows and is extremely hard to restart. Rivals look up.
+  event.facility.orbital-chips.pay-for-study.label: "Pay for the study, not the rocket"
+  event.facility.orbital-chips.pay-for-study.preview: >-
+    400 pages. The word 'radiator' appears on every one of them.
+  event.facility.orbital-chips.announce-with-nice.label: "Announce it with a nice drawing"
+  event.facility.orbital-chips.announce-with-nice.preview: >-
+    Investors adore the drawing. Somebody will eventually ask for a date.
+
+  event.facility.squirrel.title: "A squirrel has ended the training run"
+  event.facility.squirrel.body: >-
+    Three weeks into {AI}'s training run, the power failed. The electricity company has
+    sent its report, a photograph and its condolences to the squirrel's family.
+  event.facility.squirrel.education: >-
+    Squirrels are among the commonest causes of power cuts in the US. In 1987, one of
+    them stopped trading on a major stock market for 82 minutes.
+  event.facility.squirrel.buy-batteries-backup.label: "Buy batteries and a backup line"
+  event.facility.squirrel.buy-batteries-backup.preview: >-
+    The next squirrel will have to be a very determined one.
+  event.facility.squirrel.save-progress-every.label: >-
+    Save progress every hour from now on
+  event.facility.squirrel.save-progress-every.preview: >-
+    A little slower, and no single rodent can cost {LAB} more than an hour again.
+  event.facility.squirrel.restart-put-up.label: "Restart, and put up a sign"
+  event.facility.squirrel.restart-put-up.preview: >-
+    The sign is clear and well designed. It isn't clear who will read it.
+
+  event.facility.caught-cable.title: "A trawler has caught {LAB}'s internet"
+  event.facility.caught-cable.body: >-
+    A fishing boat has dragged its anchor through the undersea cable that carries
+    {LAB}'s traffic. The captain has been very decent about it, and has asked if we want
+    it back.
+  event.facility.caught-cable.education: >-
+    Undersea cables carry almost all the internet traffic between continents. They
+    suffer about 150 to 200 faults a year, mostly caused by fishing boats and anchors.
+  event.facility.caught-cable.pay-for-second.label: "Pay for a second route"
+  event.facility.caught-cable.pay-for-second.preview: >-
+    Two cables, two oceans. {LAB} would now need two very unlucky captains.
+  event.facility.caught-cable.share-rivals-line.label: "Share a rival's line for the week"
+  event.facility.caught-cable.share-rivals-line.preview: >-
+    They're gracious about it, and mention it at every conference afterwards.
+  event.facility.caught-cable.work-offline-until.label: "Work offline until it's mended"
+  event.facility.caught-cable.work-offline-until.preview: >-
+    A week without email. Research goes up sharply and Sales goes for a walk.
+
+  event.facility.loud-fire-drill.title: "The fire drill has broken the hard drives"
+  event.facility.loud-fire-drill.body: >-
+    The new fire system puts out flames with a burst of gas. In the test it worked
+    perfectly, with a bang so loud that it shook forty hard drives into early
+    retirement.
+  event.facility.loud-fire-drill.education: >-
+    In 2016, a fire-system test at a bank's data centre in Bucharest was so loud that it
+    damaged dozens of hard drives, taking cash machines and online banking offline for
+    hours.
+  event.facility.loud-fire-drill.fit-silencers-replace.label: >-
+    Fit silencers and replace the drives
+  event.facility.loud-fire-drill.fit-silencers-replace.preview: >-
+    They exist, they aren't cheap and they work. So, again, do the drives.
+  event.facility.loud-fire-drill.restore-everything-from.label: >-
+    Restore everything from the backups
+  event.facility.loud-fire-drill.restore-everything-from.preview: >-
+    They're all there, neatly labelled. Whoever did that receives a cake.
+  event.facility.loud-fire-drill.turn-fire-system.label: "Turn the fire system off"
+  event.facility.loud-fire-drill.turn-fire-system.preview: >-
+    Lovely and quiet. Everyone is asked to be careful with toast.
+
+  event.facility.open-plan.title: "{LAB} has knocked down the walls"
+  event.facility.open-plan.body: >-
+    An architect has promised that an open-plan office will get everybody talking. It's
+    done. Everyone has put on headphones, and the only person talking is the architect.
+  event.facility.open-plan.education: >-
+    A 2018 study of two companies that moved to open-plan offices found that
+    face-to-face conversation fell by about 70%, while email and messaging went up.
+  event.facility.open-plan.put-some-walls.label: "Put some of the walls back"
+  event.facility.open-plan.put-some-walls.preview: >-
+    Doors, corners and a room just for arguing. The architect calls it 'brave'.
+  event.facility.open-plan.declare-quiet-mornings.label: "Declare quiet mornings"
+  event.facility.open-plan.declare-quiet-mornings.preview: >-
+    Nobody speaks until noon. At one minute past, everybody does.
+  event.facility.open-plan.add-more-plants.label: "Add more plants"
+  event.facility.open-plan.add-more-plants.preview: >-
+    The plants thrive. Investors on the tour say how collaborative it all looks.
+
+  event.facility.coffee-camera.title: "Someone has pointed a camera at the coffee pot"
+  event.facility.coffee-camera.body: >-
+    Tired of walking to an empty pot, two engineers have put a camera on it and streamed
+    the picture to the whole lab. A small {AI} now predicts when it'll run out. It's
+    never wrong.
+  event.facility.coffee-camera.education: >-
+    The first webcam, set up at Cambridge in 1991, let computer scientists see whether
+    the coffee pot was full before they walked down the corridor to it.
+  event.facility.coffee-camera.buy-better-coffee.label: "Buy a better coffee machine"
+  event.facility.coffee-camera.buy-better-coffee.preview: >-
+    It has eleven settings and never runs out. The engineers look for another problem to
+    solve.
+  event.facility.coffee-camera.put-coffee-stream.label: "Put the coffee stream on the web"
+  event.facility.coffee-camera.put-coffee-stream.preview: >-
+    A quarter of a million people watch it fill. Several apply for jobs.
+  event.facility.coffee-camera.ask-them-use.label: >-
+    Ask them to use it on the servers instead
+  event.facility.coffee-camera.ask-them-use.preview: >-
+    They can now tell when a chip is about to fail. The pot is empty again.
+
+  event.facility.nap-pods.title: "Someone has been sleeping in the prototype"
+  event.facility.nap-pods.body: >-
+    A cleaner found an engineer asleep inside the case of a dismantled server. It was,
+    the engineer says, warm and very well designed. It was also the third time this
+    week.
+  event.facility.nap-pods.education: >-
+    After about 17 hours awake, people do as badly on tests of attention and reaction as
+    they would with a blood alcohol level of 0.05%, the driving limit in much of Europe.
+  event.facility.nap-pods.send-everybody-home.label: "Send everybody home at seven"
+  event.facility.nap-pods.send-everybody-home.preview: >-
+    The lights go off, the bugs go down and somebody meets their own children.
+  event.facility.nap-pods.buy-proper-sofa.label: "Buy a proper sofa"
+  event.facility.nap-pods.buy-proper-sofa.preview: >-
+    It's used at once, by eleven people, on a rota.
+  event.facility.nap-pods.offer-bonus-for.label: "Offer a bonus for the next deadline"
+  event.facility.nap-pods.offer-bonus-for.preview: >-
+    They'll make it, and they'll dream about it. The server case has been booked.
+
+  event.facility.transformer-queue.title: "{LAB} is on a waiting list for a transformer"
+  event.facility.transformer-queue.body: >-
+    The new building needs a transformer. Not that kind: the large grey kind that hums.
+    The factory can deliver one in three years, and would like to know what colour.
+  event.facility.transformer-queue.education: >-
+    Large power transformers can take two to four years to arrive, and new data centres
+    often wait several years for a grid connection. Power, as well as chips, now limits
+    growth.
+  event.facility.transformer-queue.buy-one-second.label: >-
+    Buy one second-hand from a steelworks
+  event.facility.transformer-queue.buy-one-second.preview: >-
+    Older than most of the staff, and in better shape. It arrives by barge.
+  event.facility.transformer-queue.join-queue-plan.label: >-
+    Join the queue and plan around it
+  event.facility.transformer-queue.join-queue-plan.preview: >-
+    Grey, thank you. Meanwhile the engineers squeeze more from what they have.
+  event.facility.transformer-queue.tell-investors-weve.label: >-
+    Tell investors we've ordered transformers
+  event.facility.transformer-queue.tell-investors-weve.preview: >-
+    Every word of it is true.
+
+  event.facility.grid-friend.title: "The grid asks {AI} to hold its breath"
+  event.facility.grid-friend.body: >-
+    It's the hottest day of the year and every air conditioner is on. The grid operator
+    has rung to ask whether {AI} could possibly think about a quarter less until
+    teatime.
+  event.facility.grid-friend.education: >-
+    In a 2025 trial in Phoenix, Arizona, a cluster of AI chips cut its power use by 25%
+    for three hours at peak demand, while keeping its most important jobs running.
+  event.facility.grid-friend.do-whenever-they.label: "Do it whenever they ask"
+  event.facility.grid-friend.do-whenever-they.preview: >-
+    {AI} learns to take siestas. The grid sends a fruit basket and moves {LAB} up the
+    queue.
+  event.facility.grid-friend.just-this-once.label: "Just this once"
+  event.facility.grid-friend.just-this-once.preview: >-
+    Three hours of gentle thinking. Everyone's ice cream survives.
+  event.facility.grid-friend.ai-busy.label: "{AI} is busy"
+  event.facility.grid-friend.ai-busy.preview: >-
+    It finishes the run on time. The town finishes the evening by candlelight and knows
+    whose fault it was.
+
+  event.facility.chapel.title: "The only building for sale is a chapel"
+  event.facility.chapel.body: >-
+    {LAB} needs somewhere for the new machines. The estate agent has one place left: a
+    disused chapel with high ceilings, good stone walls and a very patient echo.
+  event.facility.chapel.education: >-
+    One of Europe's most powerful supercomputers was for years housed inside a former
+    chapel in Barcelona, in a glass box between the arches.
+  event.facility.chapel.restore-properly-move.label: "Restore it properly and move in"
+  event.facility.chapel.restore-properly-move.preview: >-
+    Racks under the arches and light through the windows. Visitors lower their voices.
+  event.facility.chapel.rent-warehouse-instead.label: "Rent a warehouse instead"
+  event.facility.chapel.rent-warehouse-instead.preview: >-
+    Grey, square and next to a tile shop. The machines don't mind.
+  event.facility.chapel.ask-staff-make.label: "Ask staff to make room at their desks"
+  event.facility.chapel.ask-staff-make.preview: >-
+    Every desk now has a server under it. Ankles are warm and tempers are short.
+
+  event.facility.man-with-ladder.title: "A stranger with a ladder has seen everything"
+  event.facility.man-with-ladder.body: >-
+    A cheerful person with a ladder has spent all day in {LAB}. Six people held a door.
+    Nobody ordered a ladder. The visitor has left a card: 'Security test. Lovely
+    biscuits.'
+  event.facility.man-with-ladder.education: >-
+    Professional testers often get into secure buildings by looking busy and carrying
+    something large. Following staff through a locked door is so common that it has a
+    name: tailgating.
+  event.facility.man-with-ladder.train-everyone-doors.label: >-
+    Train everyone, doors and all
+  event.facility.man-with-ladder.train-everyone-doors.preview: >-
+    People learn to ask 'can I help you?' in a way that means something else.
+  event.facility.man-with-ladder.put-ladder-lobby.label: >-
+    Put the ladder in the lobby as a warning
+  event.facility.man-with-ladder.put-ladder-lobby.preview: >-
+    Everyone who passes it remembers. A few people still hold the door for it.
+  event.facility.man-with-ladder.hire-person-with.label: "Hire the person with the ladder"
+  event.facility.man-with-ladder.hire-person-with.preview: >-
+    Nobody has ever got further on charm alone. Sales is delighted.
+
+  event.facility.beeping-freezer.title: "The beeping has been dealt with"
+  event.facility.beeping-freezer.body: >-
+    Something in the lab wouldn't stop beeping, so a kind-hearted night cleaner found
+    the switch. It was the switch for everything. The sign saying so was behind the
+    door.
+  event.facility.beeping-freezer.education: >-
+    In 2020, a cleaner at a US university, trying to help with a freezer's alarm,
+    switched it off by mistake. The university said that over 20 years of research were
+    lost.
+  event.facility.beeping-freezer.label-lock-back.label: >-
+    Label, lock and back up everything
+  event.facility.beeping-freezer.label-lock-back.preview: >-
+    Every switch gets a name and a cover. The cleaner is asked to check the labels, and
+    finds two more.
+  event.facility.beeping-freezer.move-sign.label: "Move the sign"
+  event.facility.beeping-freezer.move-sign.preview: >-
+    It's now in front of the door, in four languages, with a drawing.
+  event.facility.beeping-freezer.restart-say-nothing.label: "Restart and say nothing"
+  event.facility.beeping-freezer.restart-say-nothing.preview: >-
+    It mostly comes back. A few results from that night are now described as
+    'preliminary'.
+
+  event.facility.grand-headquarters.title: "The architect has suggested a waterfall"
+  event.facility.grand-headquarters.body: >-
+    {LAB} has outgrown its building. The architect's plan for the new one has a
+    waterfall, a forest and a slide from Research to Lunch. There's a note in pencil:
+    'and desks?'
+  event.facility.grand-headquarters.education: >-
+    A 1957 book on office life observed that organisations tend to move into their
+    perfect, purpose-built headquarters just as they begin to decline.
+  event.facility.grand-headquarters.build-waterfall-all.label: >-
+    Build it, waterfall and all
+  event.facility.grand-headquarters.build-waterfall-all.preview: >-
+    Recruits gasp and rivals sigh. Everyone needs the lavatory all day.
+  event.facility.grand-headquarters.build-with-more.label: >-
+    Build it with more desks and no waterfall
+  event.facility.grand-headquarters.build-with-more.preview: >-
+    Sensible, sunny and near a bus stop. The slide survives, on safety grounds.
+  event.facility.grand-headquarters.stay-put-squeeze.label: "Stay put and squeeze up"
+  event.facility.grand-headquarters.stay-put-squeeze.preview: >-
+    Lunch is in shifts and one team works in the lift. It gets a great deal done between
+    floors.
+
+  event.facility.liquid-cooling.title: "The new chips would like a bath"
+  event.facility.liquid-cooling.body: >-
+    The newest chips run so hot that air can't keep up. The supplier recommends running
+    water past them. The people who spent years keeping water away from them would like
+    a word.
+  event.facility.liquid-cooling.education: >-
+    A single rack of the newest AI chips can draw more than 100 kilowatts, about as much
+    as dozens of homes, which is more heat than air can easily carry away.
+  event.facility.liquid-cooling.plumb-whole-hall.label: "Plumb in the whole hall"
+  event.facility.liquid-cooling.plumb-whole-hall.preview: >-
+    Miles of pipe and one very calm plumber. The chips run cool and fast.
+  event.facility.liquid-cooling.convert-one-row.label: "Convert one row and watch it"
+  event.facility.liquid-cooling.convert-one-row.preview: "A cautious trial, with towels."
+  event.facility.liquid-cooling.point-more-fans.label: "Point more fans at them"
+  event.facility.liquid-cooling.point-more-fans.preview: >-
+    It sounds like an airport. Pilots have started to wave.
+
+  event.facility.retired-chips.title: "What do we do with a roomful of old chips?"
+  event.facility.retired-chips.body: >-
+    {LAB}'s old chips have been replaced. They still work perfectly well; they're just
+    last year's. The storeroom is full, and Facilities has started using them as
+    doorstops.
+  event.facility.retired-chips.education: >-
+    A 2024 study estimated that generative AI could add between 1.2 and 5 million tonnes
+    of electronic waste by 2030, and that reusing equipment for longer would cut it
+    sharply.
+  event.facility.retired-chips.give-them-schools.label: >-
+    Give them to schools and universities
+  event.facility.retired-chips.give-them-schools.preview: >-
+    Four hundred students train their first model. Some of them will remember who sent
+    the chips.
+  event.facility.retired-chips.keep-them-running.label: "Keep them running small jobs"
+  event.facility.retired-chips.keep-them-running.preview: >-
+    They're slow and steady and never complain. The doors swing shut again.
+  event.facility.retired-chips.sell-them-whoever.label: "Sell them to whoever asks"
+  event.facility.retired-chips.sell-them-whoever.preview: >-
+    They go in an afternoon, for cash, to a very polite buyer with no website.
+
+  event.facility.cooling-pond.title: "Something has moved into the cooling pond"
+  event.facility.cooling-pond.body: >-
+    The warm pond behind the data centre has attracted ducks, then frogs, then a family
+    of otters. This morning a security guard reported 'a log with opinions'.
+  event.facility.cooling-pond.education: >-
+    The warm cooling canals of a nuclear power station in Florida have become one of the
+    most important nesting sites in the US for the once-endangered American crocodile.
+  event.facility.cooling-pond.make-nature-reserve.label: "Make it a nature reserve"
+  event.facility.cooling-pond.make-nature-reserve.preview: >-
+    {LAB}'s approval among birdwatchers is now total. The log is given a wide fence.
+  event.facility.cooling-pond.call-expert.label: "Call in an expert"
+  event.facility.cooling-pond.call-expert.preview: >-
+    It was a log. The otters, however, are very real, and have a lawyer's phone number.
+  event.facility.cooling-pond.drain-use-fans.label: "Drain it and use fans"
+  event.facility.cooling-pond.drain-use-fans.preview: >-
+    Tidy, loud and unloved. The ducks hold a grudge, as ducks do.
+
+  event.facility.indoor-rain.title: "It's raining in the data centre"
+  event.facility.indoor-rain.body: >-
+    The clever new system cools the hall with outside air. Last night was warm and damp,
+    and by three in the morning a small cloud had formed indoors. It then did what
+    clouds do.
+  event.facility.indoor-rain.education: >-
+    In 2011, a new data centre in Oregon got so humid that a cloud formed inside the
+    building, and some of the servers got wet enough to fail.
+  event.facility.indoor-rain.fix-airflow-dry.label: "Fix the airflow and dry everything"
+  event.facility.indoor-rain.fix-airflow-dry.preview: >-
+    Three days with hairdryers. The weather inside is now officially 'none'.
+  event.facility.indoor-rain.put-seals-on.label: "Put seals on every server"
+  event.facility.indoor-rain.put-seals-on.preview: >-
+    A little rubber goes a long way. The cloud returns once and is ignored.
+  event.facility.indoor-rain.buy-umbrellas-carry.label: "Buy umbrellas and carry on"
+  event.facility.indoor-rain.buy-umbrellas-carry.preview: >-
+    It's only on humid nights. Someone has begun to issue a forecast.

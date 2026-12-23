@@ -44,12 +44,6 @@ researchers:
       label: Backbone Reused Everywhere
       effects:
         - { target: lab.research.diffusionRate, operation: add, value: 0.25 }
-    compact:
-      id: compact.build-the-general-backbone-first
-      label: Build the General Backbone First
-      requirement: While he leads Architectures, complete one validation across at least two unrelated downstream tasks every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: cross-task-validation, weeks: 52 }
-      breachEvent: people.compact.build-the-general-backbone-first
     paperHooks:
       ids: [paper.vision-transformer, paper.flamingo-visual-language-model]
     eventReactions:
@@ -116,12 +110,6 @@ researchers:
       label: Weight-Sharing Search Efficiency
       effects:
         - { target: lab.compute.workloadThroughput, operation: multiply, value: 1.05 }
-    compact:
-      id: compact.let-the-search-decide
-      label: Let the Search Decide
-      requirement: While he leads Architectures, complete one automated-search baseline comparison every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: architecture-programme, projectTag: automated-search-baseline, weeks: 52 }
-      breachEvent: people.compact.let-the-search-decide
     paperHooks:
       ids: [paper.sequence-to-sequence, paper.switch-transformers]
     eventReactions:
@@ -187,12 +175,6 @@ researchers:
       label: Open-Source Tooling Legacy
       effects:
         - { target: aura.openPaperModelOrDatasetGain, operation: multiply, value: 1.15 }
-    compact:
-      id: compact.principled-dissent-when-warranted
-      label: Principled Dissent When Warranted
-      requirement: Complete one independent responsible-AI culture review every 52 weeks.
-      check: { type: tagged-action-within, tags: [responsible-ai-culture-review], weeks: 52 }
-      breachEvent: people.compact.principled-dissent-when-warranted
     paperHooks:
       ids: [paper.dropout, paper.masked-autoencoders]
     eventReactions:
@@ -256,12 +238,6 @@ researchers:
       label: No Hand-Aligned Labels
       effects:
         - { target: lab.research.program.base:domain.reasoning-tools.weeklyVarianceWidth, operation: multiply, value: 0.90 }
-    compact:
-      id: compact.give-the-model-a-memory-it-can-address
-      label: Give the Model a Memory It Can Address
-      requirement: While he leads Reasoning & Tools, complete one explicit-memory or retrieval validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: reasoning-programme, projectTag: explicit-addressable-memory, weeks: 52 }
-      breachEvent: people.compact.give-the-model-a-memory-it-can-address
     paperHooks:
       ids: [paper.long-short-term-memory, paper.neural-turing-machines]
     eventReactions:
@@ -326,12 +302,6 @@ researchers:
       label: Competition-Grade Precision
       effects:
         - { target: lab.research.program.base:domain.robotics-embodiment.weeklyVarianceWidth, operation: multiply, value: 0.85 }
-    compact:
-      id: compact.randomise-before-you-collect
-      label: Randomise Before You Collect
-      requirement: While he leads Robotics & Embodiment, complete one simulation-first domain-randomisation review every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: robotics-programme, projectTag: domain-randomisation-first, weeks: 52 }
-      breachEvent: people.compact.randomise-before-you-collect
     paperHooks:
       ids: [paper.dactyl-dexterous-in-hand-manipulation, paper.codex-evaluating-code-models]
     eventReactions:
@@ -397,12 +367,6 @@ researchers:
       label: Generative Media Leadership
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.search-efficiently-not-exhaustively
-      label: Search Efficiently, Not Exhaustively
-      requirement: While he leads Optimisation & Scaling, complete one Bayesian or model-based search review every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: optimisation-programme, projectTag: model-based-hyperparameter-search, weeks: 52 }
-      breachEvent: people.compact.search-efficiently-not-exhaustively
     paperHooks:
       ids: [paper.denoising-diffusion-probabilistic-models, paper.whisper-speech-recognition]
     eventReactions:
@@ -466,12 +430,6 @@ researchers:
       label: Trained a Generation
       effects:
         - { target: researcher.loyalty, operation: add, value: 4 }
-    compact:
-      id: compact.check-the-linguistics-not-just-the-fluency
-      label: Check the Linguistics, Not Just the Fluency
-      requirement: Complete one linguistic-structure evaluation every 52 weeks.
-      check: { type: tagged-action-within, tags: [linguistic-structure-evaluation], weeks: 52 }
-      breachEvent: people.compact.check-the-linguistics-not-just-the-fluency
     paperHooks:
       ids: [paper.electra, paper.text-to-text-transfer-transformer]
     eventReactions:
@@ -536,12 +494,6 @@ researchers:
       label: Internet-Scale Image Instinct
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.let_the_data_speak_first
-      label: Let the Data Speak First
-      requirement: While he leads Multimodality, complete one unpaired-real-data validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: unpaired-real-data-first, weeks: 52 }
-      breachEvent: people.compact.let-the-data-speak-first
     paperHooks:
       ids: [paper.progressive-growing-of-gans, paper.simclr-contrastive-learning]
     eventReactions:
@@ -607,12 +559,6 @@ researchers:
       label: Spatial Intelligence Lab Leadership
       effects:
         - { target: lab.evidence.displayedQuality, operation: add, value: 3 }
-    compact:
-      id: compact.reconstruct-the-geometry-not-just-the-label
-      label: Reconstruct the Geometry, Not Just the Label
-      requirement: While she leads Multimodality, complete one 3D scene-reconstruction validation every 52 weeks.
-      check: { type: assignment-requires-project-tag, assignmentTag: vision-programme, projectTag: 3d-scene-reconstruction, weeks: 52 }
-      breachEvent: people.compact.reconstruct-the-geometry-not-just-the-label
     paperHooks:
       ids: [paper.rt-1-robotics-transformer, paper.masked-autoencoders]
     eventReactions:

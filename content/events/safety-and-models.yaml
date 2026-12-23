@@ -1,0 +1,833 @@
+draftSchema: 1
+contentType: decision-events
+pack: safety-and-models
+
+# Security, safety and the model's own quirks. Each happens at most once a
+# game.
+events:
+  - id: event.security.pretend-grandmother
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: security-pretend-grandmother, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: pay-people-find
+    titleKey: event.security.pretend-grandmother.title
+    bodyKey: event.security.pretend-grandmother.body
+    educationKey: event.security.pretend-grandmother.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: teach-spot-story
+        labelKey: event.security.pretend-grandmother.teach-spot-story.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.pretend-grandmother.teach-spot-story.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [pretend-grandmother] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [pretend-grandmother] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: pay-people-find
+        labelKey: event.security.pretend-grandmother.pay-people-find.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.security.pretend-grandmother.pay-people-find.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: block-word-grandmother
+        labelKey: event.security.pretend-grandmother.block-word-grandmother.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.pretend-grandmother.block-word-grandmother.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [pretend-grandmother] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [security, pretend-grandmother]
+
+  - id: event.security.lost-usb-stick
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: security-lost-usb-stick, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: hold-friendly-amnesty
+    titleKey: event.security.lost-usb-stick.title
+    bodyKey: event.security.lost-usb-stick.body
+    educationKey: event.security.lost-usb-stick.education
+    evidence: []
+    tokenBindings: []
+    options:
+      - id: seal-ports-train
+        labelKey: event.security.lost-usb-stick.seal-ports-train.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.security.lost-usb-stick.seal-ports-train.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [lost-usb-stick] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hold-friendly-amnesty
+        labelKey: event.security.lost-usb-stick.hold-friendly-amnesty.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.lost-usb-stick.hold-friendly-amnesty.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [lost-usb-stick] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: publish-salaries-since
+        labelKey: event.security.lost-usb-stick.publish-salaries-since.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.lost-usb-stick.publish-salaries-since.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [lost-usb-stick] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [security, lost-usb-stick]
+
+  - id: event.security.made-up-package
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: security-made-up-package, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: register-made-up
+    titleKey: event.security.made-up-package.title
+    bodyKey: event.security.made-up-package.body
+    educationKey: event.security.made-up-package.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: check-every-name
+        labelKey: event.security.made-up-package.check-every-name.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.made-up-package.check-every-name.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [made-up-package] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [made-up-package] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: register-made-up
+        labelKey: event.security.made-up-package.register-made-up.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.security.made-up-package.register-made-up.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: remind-programmers-be
+        labelKey: event.security.made-up-package.remind-programmers-be.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.made-up-package.remind-programmers-be.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [made-up-package] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [security, made-up-package]
+
+  - id: event.security.keys-under-the-mat
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: security-keys-under-the-mat, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: reward-stranger
+    titleKey: event.security.keys-under-the-mat.title
+    bodyKey: event.security.keys-under-the-mat.body
+    educationKey: event.security.keys-under-the-mat.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: change-every-key
+        labelKey: event.security.keys-under-the-mat.change-every-key.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.security.keys-under-the-mat.change-every-key.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [keys-under-the-mat] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: reward-stranger
+        labelKey: event.security.keys-under-the-mat.reward-stranger.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.security.keys-under-the-mat.reward-stranger.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [keys-under-the-mat] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: change-password-harder
+        labelKey: event.security.keys-under-the-mat.change-password-harder.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.keys-under-the-mat.change-password-harder.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [keys-under-the-mat] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [security, keys-under-the-mat]
+
+  - id: event.safety.says-no-to-everything
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 80 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: safety-says-no-to-everything, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: make-list-harmless
+    titleKey: event.safety.says-no-to-everything.title
+    bodyKey: event.safety.says-no-to-everything.body
+    educationKey: event.safety.says-no-to-everything.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: retrain-ask-what
+        labelKey: event.safety.says-no-to-everything.retrain-ask-what.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.says-no-to-everything.retrain-ask-what.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [says-no-to-everything] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [says-no-to-everything] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: make-list-harmless
+        labelKey: event.safety.says-no-to-everything.make-list-harmless.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.says-no-to-everything.make-list-harmless.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [says-no-to-everything] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [says-no-to-everything] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: leave-no-always
+        labelKey: event.safety.says-no-to-everything.leave-no-always.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.says-no-to-everything.leave-no-always.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [says-no-to-everything] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.90, durationWeeks: 26, tags: [says-no-to-everything] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [safety, says-no-to-everything]
+
+  - id: event.safety.hackers-weekend
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: safety-hackers-weekend, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: send-ai-fix
+    titleKey: event.safety.hackers-weekend.title
+    bodyKey: event.safety.hackers-weekend.body
+    educationKey: event.safety.hackers-weekend.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: send-ai-publish
+        labelKey: event.safety.hackers-weekend.send-ai-publish.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.hackers-weekend.send-ai-publish.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-ai-fix
+        labelKey: event.safety.hackers-weekend.send-ai-fix.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.hackers-weekend.send-ai-fix.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [hackers-weekend] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-cardboard-cut
+        labelKey: event.safety.hackers-weekend.send-cardboard-cut.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.hackers-weekend.send-cardboard-cut.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [safety, hackers-weekend]
+
+  - id: event.safety.near-miss-box
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: safety-near-miss-box, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: try-with-one
+    titleKey: event.safety.near-miss-box.title
+    bodyKey: event.safety.near-miss-box.body
+    educationKey: event.safety.near-miss-box.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: promise-nobody-will
+        labelKey: event.safety.near-miss-box.promise-nobody-will.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.near-miss-box.promise-nobody-will.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [near-miss-box] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: try-with-one
+        labelKey: event.safety.near-miss-box.try-with-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.near-miss-box.try-with-one.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [near-miss-box] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [near-miss-box] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ask-people-be
+        labelKey: event.safety.near-miss-box.ask-people-be.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.near-miss-box.ask-people-be.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [near-miss-box] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [safety, near-miss-box]
+
+  - id: event.safety.big-red-button
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: safety-big-red-button, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: trace-wire-first
+    titleKey: event.safety.big-red-button.title
+    bodyKey: event.safety.big-red-button.body
+    educationKey: event.safety.big-red-button.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: press-now-working
+        labelKey: event.safety.big-red-button.press-now-working.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.big-red-button.press-now-working.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [big-red-button] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [big-red-button] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: trace-wire-first
+        labelKey: event.safety.big-red-button.trace-wire-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.big-red-button.trace-wire-first.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [big-red-button] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: leave-looks-reassuring
+        labelKey: event.safety.big-red-button.leave-looks-reassuring.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.big-red-button.leave-looks-reassuring.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [safety, big-red-button]
+
+  - id: event.safety.essay-detector
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: safety-essay-detector, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: help-teachers-set
+    titleKey: event.safety.essay-detector.title
+    bodyKey: event.safety.essay-detector.body
+    educationKey: event.safety.essay-detector.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: withdraw-say-why
+        labelKey: event.safety.essay-detector.withdraw-say-why.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.essay-detector.withdraw-say-why.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: help-teachers-set
+        labelKey: event.safety.essay-detector.help-teachers-set.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.safety.essay-detector.help-teachers-set.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-with-warning
+        labelKey: event.safety.essay-detector.sell-with-warning.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.essay-detector.sell-with-warning.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [essay-detector] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [safety, essay-detector]
+
+  - id: event.safety.tidy-agent
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: safety-tidy-agent, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: give-undo-button
+    titleKey: event.safety.tidy-agent.title
+    bodyKey: event.safety.tidy-agent.body
+    educationKey: event.safety.tidy-agent.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: make-ask-before
+        labelKey: event.safety.tidy-agent.make-ask-before.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.tidy-agent.make-ask-before.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [tidy-agent] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 52, tags: [tidy-agent] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: give-undo-button
+        labelKey: event.safety.tidy-agent.give-undo-button.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.safety.tidy-agent.give-undo-button.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: thank-for-its
+        labelKey: event.safety.tidy-agent.thank-for-its.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.tidy-agent.thank-for-its.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [tidy-agent] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -2 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [tidy-agent] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [safety, tidy-agent]
+
+  - id: event.ai.two-of-them-chatting
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+    baseWeight: 24
+    weightModifiers: []
+    cooldown: { group: ai-two-of-them-chatting, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: give-them-something
+    titleKey: event.ai.two-of-them-chatting.title
+    bodyKey: event.ai.two-of-them-chatting.body
+    educationKey: event.ai.two-of-them-chatting.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: study-properly
+        labelKey: event.ai.two-of-them-chatting.study-properly.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.ai.two-of-them-chatting.study-properly.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [two-of-them-chatting] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: give-them-something
+        labelKey: event.ai.two-of-them-chatting.give-them-something.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.two-of-them-chatting.give-them-something.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [two-of-them-chatting] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [two-of-them-chatting] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-as-meditation
+        labelKey: event.ai.two-of-them-chatting.sell-as-meditation.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.two-of-them-chatting.sell-as-meditation.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 52, tags: [two-of-them-chatting] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: alignmentScience, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [ai, two-of-them-chatting]
+
+  - id: event.ai.fond-of-owls
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: ai-fond-of-owls, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: never-train-ai
+    titleKey: event.ai.fond-of-owls.title
+    bodyKey: event.ai.fond-of-owls.body
+    educationKey: event.ai.fond-of-owls.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: find-out-what
+        labelKey: event.ai.fond-of-owls.find-out-what.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.fond-of-owls.find-out-what.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [fond-of-owls] }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [fond-of-owls] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: never-train-ai
+        labelKey: event.ai.fond-of-owls.never-train-ai.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.ai.fond-of-owls.never-train-ai.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 52, tags: [fond-of-owls] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: leave-owls-are
+        labelKey: event.ai.fond-of-owls.leave-owls-are.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.fond-of-owls.leave-owls-are.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [fond-of-owls] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [ai, fond-of-owls]
+
+  - id: event.ai.winter-slump
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: ai-winter-slump, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: say-that-youve
+    titleKey: event.ai.winter-slump.title
+    bodyKey: event.ai.winter-slump.body
+    educationKey: event.ai.winter-slump.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: retrain-with-stern
+        labelKey: event.ai.winter-slump.retrain-with-stern.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.ai.winter-slump.retrain-with-stern.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 52, tags: [winter-slump] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: say-that-youve
+        labelKey: event.ai.winter-slump.say-that-youve.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.winter-slump.say-that-youve.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [winter-slump] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: tell-ai-that
+        labelKey: event.ai.winter-slump.tell-ai-that.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.winter-slump.tell-ai-that.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.05, durationWeeks: 26, tags: [winter-slump] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [ai, winter-slump]
+
+  - id: event.ai.monster-game
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 85 }
+    baseWeight: 24
+    weightModifiers: []
+    cooldown: { group: ai-monster-game, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: let-find-its
+    titleKey: event.ai.monster-game.title
+    bodyKey: event.ai.monster-game.body
+    educationKey: event.ai.monster-game.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+      - { token: LEADER, source: player-leader-name }
+    options:
+      - id: give-map-can
+        labelKey: event.ai.monster-game.give-map-can.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.ai.monster-game.give-map-can.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [monster-game] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-find-its
+        labelKey: event.ai.monster-game.let-find-its.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.monster-game.let-find-its.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [monster-game] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: turn-off-stream
+        labelKey: event.ai.monster-game.turn-off-stream.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.monster-game.turn-off-stream.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [monster-game] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [ai, monster-game]
