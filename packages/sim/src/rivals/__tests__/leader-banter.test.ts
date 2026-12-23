@@ -256,7 +256,7 @@ describe("when the leaders speak", () => {
         audit: [],
       });
       expect(
-        eligibleLeaderBanter(disaster as GameState, content).filter(
+        eligibleLeaderBanter(disaster, content).filter(
           (scene) => scene.trigger === "player-incident",
         ),
       ).toHaveLength(0);

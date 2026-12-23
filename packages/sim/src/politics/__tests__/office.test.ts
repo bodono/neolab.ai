@@ -441,7 +441,7 @@ describe("a promise to Hester Tarn", () => {
     const broken = officeWeek(signed);
     expect(office(broken)).toMatchObject({ promisesKept: 0, promisesBroken: 1 });
     expect(office(broken).promise).toBeUndefined();
-    expect(governmentTrustFloor(broken as GameState, broken.run.playerLabId)).toBe(45);
+    expect(governmentTrustFloor(broken, broken.run.playerLabId)).toBe(45);
 
     const visited = generateEvents(broken);
     expect(openOfficeEvents(visited)[0]).toMatchObject({
@@ -460,7 +460,7 @@ describe("a promise to Hester Tarn", () => {
     const kept = officeWeek(signed);
     expect(office(kept)).toMatchObject({ promisesKept: 1, promisesBroken: 0 });
     expect(office(kept).nextVisitAt).toBeLessThanOrEqual(kept.run.tick);
-    expect(governmentTrustFloor(kept as GameState, kept.run.playerLabId)).toBe(53);
+    expect(governmentTrustFloor(kept, kept.run.playerLabId)).toBe(53);
 
     const visited = generateEvents(kept);
     expect(openOfficeEvents(visited)[0]?.definitionId).toBe(
@@ -485,18 +485,16 @@ describe("a promise to Hester Tarn", () => {
 
     const untested = signed();
     addEvaluation(untested, "baseline", 65);
-    expect(
-      untestedLaunchWarning(untested as GameState, playerModelId(untested)),
-    ).toContain("breaks your promise");
+    expect(untestedLaunchWarning(untested, playerModelId(untested))).toContain(
+      "breaks your promise",
+    );
     addLaunch(untested, 69);
     expect(promiseFate(untested)).toEqual({ kept: 0, broken: 1, running: false });
 
     const tested = signed();
     addEvaluation(tested, "standard", 69);
     addLaunch(tested, 69);
-    expect(
-      untestedLaunchWarning(tested as GameState, playerModelId(tested)),
-    ).toBeUndefined();
+    expect(untestedLaunchWarning(tested, playerModelId(tested))).toBeUndefined();
     expect(promiseFate(tested)).toEqual({ kept: 0, broken: 0, running: true });
     atWeek(tested, 60 + 78);
     expect(promiseFate(tested)).toEqual({ kept: 1, broken: 0, running: false });
@@ -559,7 +557,7 @@ describe("questions and favours", () => {
       label: "Open question",
       amount: OPEN_QUESTION_PRESSURE,
     });
-    expect(officeEndgameStanding(state as GameState)).toBe(-4);
+    expect(officeEndgameStanding(state)).toBe(-4);
 
     // It comes back after half a year, and again a year after an extension.
     const asksAt = state.run.tick + 26;
@@ -628,13 +626,13 @@ describe("questions and favours", () => {
       "needs-a-hand",
     );
     playerLab(state).flags["office:favour"] = true;
-    expect(officeEndgameStanding(state as GameState)).toBe(4);
+    expect(officeEndgameStanding(state)).toBe(4);
     const open = visit(state, "favour-list");
     const kept = choose(open, "keep-it");
     expect(playerLab(kept).flags["office:favour"]).toBe(true);
     const spent = choose(open, "visas");
     expect(playerLab(spent).flags).not.toHaveProperty("office:favour");
-    expect(officeEndgameStanding(spent as GameState)).toBe(0);
+    expect(officeEndgameStanding(spent)).toBe(0);
   });
 
   it("spends one favour once, whatever else was waiting", () => {
