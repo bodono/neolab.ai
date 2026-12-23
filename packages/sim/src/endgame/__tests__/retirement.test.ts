@@ -77,6 +77,7 @@ import {
   completeProductisation,
   quoteProductisation,
   releaseContainmentHeldLaunches,
+  setModelDeploymentPolicy,
   startProductisation,
 } from "../../productisation/productisation.ts";
 
@@ -1852,6 +1853,291 @@ describe("canonical candidate retirement", () => {
         );
       },
     );
+  });
+
+  describe("models whose weights were already released", () => {
+    const PROCEDURE = "staged-isolated-shutdown" as const;
+    const PUBLIC = "These weights have already been released outside the lab.";
+
+    /** The candidate's weights are public, as a real release leaves them. */
+    function releasedCandidate(): {
+      readonly state: GameState;
+      readonly modelId: ModelId;
+    } {
+      const state = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
+      const modelId = candidateId(state);
+      const model = state.models[modelId];
+      if (model === undefined) throw new Error("Released fixture missing");
+      model.deployment.productisationRuns = { normal: 1, hardened: 0, rush: 0 };
+      const release = createTransaction(state);
+      setModelDeploymentPolicy(
+        release,
+        content,
+        state.run.playerLabId,
+        modelId,
+        "weights-release",
+      );
+      return { state: release.commit({ description: "release weights" }).state, modelId };
+    }
+
+    function retireReleased(
+      disposition: "destroy-all-weights" | "filtered-technical-note",
+      oracle: RandomOracle = alwaysPass,
+    ): { readonly state: GameState; readonly modelId: ModelId } {
+      const { state, modelId } = releasedCandidate();
+      const configure = createTransaction(state);
+      configureCandidateRetirement(configure, modelId, PROCEDURE, disposition);
+      const transmit = createTransaction(
+        configure.commit({ description: "configure" }).state,
+      );
+      transmitCandidateRetirement(
+        transmit,
+        content,
+        modelId,
+        `RETIRE ${state.models[modelId]?.displayName ?? "missing"}`,
+        oracle,
+      );
+      return { state: transmit.commit({ description: "retire" }).state, modelId };
+    }
+
+    const custodyOf = (state: Readonly<GameState>, modelId: ModelId) => {
+      const shown = structuredClone(state) as DeepMutable<GameState>;
+      const lab = shown.labs[shown.run.playerLabId];
+      if (lab === undefined) throw new Error("Player lab missing");
+      lab.market = structuredClone(
+        createInitialMarketState(content, lab.market.marketShare),
+      );
+      const view = projectGameView(shown, content, {
+        viewerLabId: shown.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      });
+      if (!view.endgame.active) throw new Error("Endgame view missing");
+      return {
+        endgame: view.endgame,
+        artifact: view.models.candidateCustody.artifacts.find(
+          (artifact) => artifact.modelId === modelId,
+        ),
+      };
+    };
+
+    it.each([
+      ["destroy-all-weights", "Released weights still public"],
+      [
+        "filtered-technical-note",
+        "Released weights still public · filtered technical note retained",
+      ],
+    ] as const)("stay public when the lab's copies go (%s)", (disposition, custody) => {
+      const before = releasedCandidate();
+      const { warnings, blockers } = quoteCandidateRetirement(
+        before.state,
+        before.modelId,
+        PROCEDURE,
+        disposition,
+      );
+      expect(blockers).toEqual([]);
+      expect(warnings).toContain(
+        "Only the lab's own copies are destroyed. The released weights stay public and can still cause incidents.",
+      );
+      expect(warnings).toContain(
+        "The lab cannot seek a Long Pause for this model afterwards.",
+      );
+      // Releasing the weights ended its sales, so retiring it cannot.
+      expect(warnings.join(" ")).not.toContain("Sales stop");
+
+      const { state, modelId } = retireReleased(disposition);
+      const model = state.models[modelId];
+      expect(model?.candidateArtifact?.lifecycle).toBe("verified-destroyed");
+      expect(model?.deployment).toMatchObject({
+        policy: "weights-release",
+        exposure: 1,
+        irreversible: true,
+      });
+      expect(state.decisionLog.at(-1)?.summary).toBe(
+        `The lab's copies of ${model?.displayName ?? "missing"} are gone, but its released weights stay public. The lab has no model in service until it trains another.`,
+      );
+      expect(custodyOf(state, modelId).artifact).toMatchObject({
+        lifecycleLabel: "Lab copies destroyed",
+        custodyLabel: custody,
+      });
+      expect(() => validateGameState(state)).not.toThrow();
+    });
+
+    it("cannot be sealed in an archive, although other retirements stay open", () => {
+      const { state, modelId } = releasedCandidate();
+      const reason = `${PUBLIC} External copies cannot be sealed in an archive.`;
+      expect(
+        quoteCandidateRetirement(state, modelId, PROCEDURE, "full-archive").blockers,
+      ).toEqual([reason]);
+      expect(
+        validateCommand(state, content, {
+          kind: "configure-candidate-retirement",
+          meta: {
+            commandId: "command:seal-released" as CommandId,
+            expectedTick: state.run.tick,
+            issuedBy: "player",
+          },
+          labId: state.run.playerLabId,
+          modelId,
+          procedureId: PROCEDURE,
+          archiveDisposition: "full-archive",
+        }),
+      ).toMatchObject({
+        ok: false,
+        errors: [{ code: "candidate-retirement-blocked", message: reason }],
+      });
+      const configure = createTransaction(state);
+      expect(() =>
+        configureCandidateRetirement(configure, modelId, PROCEDURE, "full-archive"),
+      ).toThrow(reason);
+      // One closed choice must not make the whole command look blocked.
+      const { retirement } = custodyOf(state, modelId).endgame.commandRail;
+      expect(retirement).toMatchObject({ available: true, blockers: [] });
+    });
+
+    it("stay public when the retirement could not be verified", () => {
+      const { state, modelId } = retireReleased(
+        "destroy-all-weights",
+        oracleWithDraw((key) =>
+          key.segments.includes("persistence-verification") ? 0.999 : 0,
+        ),
+      );
+      expect(state.models[modelId]?.candidateArtifact?.retirementVerification).toBe(
+        "unresolved",
+      );
+      expect(state.models[modelId]?.deployment).toMatchObject({
+        policy: "weights-release",
+        irreversible: true,
+      });
+      expect(() =>
+        setModelDeploymentPolicy(
+          createTransaction(state),
+          content,
+          state.run.playerLabId,
+          modelId,
+          "internal-only",
+        ),
+      ).toThrow("Released weights cannot be made exclusive again");
+    });
+
+    it("cannot lead to a Long Pause after the recovery", () => {
+      const { state, modelId } = retireReleased("destroy-all-weights");
+      if (state.endgame.stage !== "recovery") throw new Error("Recovery missing");
+      const reason = `${PUBLIC} External copies cannot be sealed into a verified Long Pause archive.`;
+      const choose = (path: "successor-programme" | "durable-moratorium") =>
+        validateCommand(state, content, {
+          kind: "choose-post-retirement-path",
+          meta: {
+            commandId: `command:${path}` as CommandId,
+            expectedTick: state.run.tick,
+            issuedBy: "player",
+          },
+          labId: state.run.playerLabId,
+          path,
+        });
+      expect(choose("durable-moratorium")).toMatchObject({
+        ok: false,
+        errors: [{ code: "post-retirement-moratorium-unsealable", message: reason }],
+      });
+      expect(choose("successor-programme").ok).toBe(true);
+      expect(() =>
+        choosePostRetirementPath(
+          createTransaction(state),
+          content,
+          "durable-moratorium",
+          alwaysPass,
+        ),
+      ).toThrow(reason);
+      const { stageActions } = custodyOf(state, modelId).endgame;
+      if (stageActions?.kind !== "recovery") throw new Error("Recovery view missing");
+      expect(stageActions.choices).toMatchObject([
+        { id: "successor-programme", available: true },
+        { id: "durable-moratorium", available: false, blocker: reason },
+      ]);
+      expect(completeSuccessorRecovery(state).endgame).toEqual({ stage: "inactive" });
+    });
+
+    it.each([false, true])(
+      "leave a recovery's Long Pause with the model it began with (talks open: %s)",
+      (talksOpen) => {
+        const { queued, firstModelId, secondModelId } = retireFirstOfTwo();
+        const released = structuredClone(queued) as DeepMutable<GameState>;
+        const second = released.models[secondModelId];
+        if (second === undefined) throw new Error("Second candidate missing");
+        second.deployment.policy = "weights-release";
+        second.deployment.exposure = 1;
+        second.deployment.irreversible = true;
+        const talks = createTransaction(released);
+        if (talksOpen) {
+          choosePostRetirementPath(talks, content, "durable-moratorium", alwaysPass);
+        }
+        const before = talks.commit({ description: "open talks" }).state;
+        const first = before.endgameHistory.recoveryObligation;
+        expect(
+          quoteCandidateRetirement(
+            before,
+            secondModelId,
+            PROCEDURE,
+            "destroy-all-weights",
+          ).warnings.join(" "),
+        ).not.toContain("Long Pause");
+
+        const retirement = createTransaction(before);
+        transmitCandidateRetirement(
+          retirement,
+          content,
+          secondModelId,
+          "RETIRE GBT-1",
+          alwaysPass,
+          { procedureId: PROCEDURE, archiveDisposition: "destroy-all-weights" },
+        );
+        const after = retirement.commit({ description: "retire released" }).state;
+        expect(after.models[secondModelId]?.candidateArtifact?.lifecycle).toBe(
+          "verified-destroyed",
+        );
+        expect(after.endgame).toMatchObject({
+          stage: "recovery",
+          candidateModelId: firstModelId,
+          retiredModelId: firstModelId,
+          archiveDisposition: first?.archiveDisposition,
+          // The second retirement still lengthens the recovery.
+          recoveryEndsAt: (first?.recoveryEndsAt ?? 0) + 13,
+        });
+        expect(after.endgameHistory.recoveryObligation).toMatchObject({
+          retiredModelId: firstModelId,
+          retirementGateResolutions: first?.retirementGateResolutions,
+        });
+        expect(() => validateGameState(after)).not.toThrow();
+        if (after.endgame.stage !== "recovery") throw new Error("Recovery missing");
+        if (talksOpen) {
+          expect(after.endgame.moratoriumNegotiation).toEqual(
+            first?.moratoriumNegotiation,
+          );
+          return;
+        }
+        expect(() =>
+          choosePostRetirementPath(
+            createTransaction(after),
+            content,
+            "durable-moratorium",
+            alwaysPass,
+          ),
+        ).not.toThrow();
+      },
+    );
+
+    it("say who destroyed what when a retired model is asked to work", () => {
+      const { state, modelId } = retireReleased("destroy-all-weights");
+      expect(
+        quoteTrainingRun(completeSuccessorRecovery(state), content, {
+          labId: state.run.playerLabId,
+          parentModelId: modelId,
+          posture: "normal",
+        }).blockers,
+      ).toContain(
+        "The selected parent was retired and the lab's copies were destroyed, so it cannot seed a training run",
+      );
+    });
   });
 
   it("does not promise another continuity grant after the one-time benefit was consumed", () => {

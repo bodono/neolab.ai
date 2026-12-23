@@ -1125,7 +1125,11 @@ export function PostRunAudit({
                     <span>{artifact.ownerLabName}</span>
                     <h4>{artifact.displayName}</h4>
                   </div>
-                  <strong>{humanLabel(artifact.lifecycle)}</strong>
+                  <strong>
+                    {artifact.publicCopiesOnly
+                      ? "Lab copies destroyed · released weights still public"
+                      : humanLabel(artifact.lifecycle)}
+                  </strong>
                 </header>
                 <p>{artifact.basis}</p>
                 <dl>

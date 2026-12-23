@@ -711,6 +711,48 @@ function unresolvedRetirementView(): GameView {
   } as unknown as GameView;
 }
 
+function recoveryView(blocker?: string): GameView {
+  const view = structuredClone(unresolvedRetirementView()) as unknown as {
+    endgame: { stage: string; stageActions: unknown };
+  };
+  view.endgame.stage = "recovery";
+  view.endgame.stageActions = {
+    kind: "recovery",
+    retiredModelId: "model:aquarius-9",
+    archiveDisposition: "destroy-all-weights",
+    phase: "awaiting-path",
+    quarantineWeeksRemaining: 0,
+    recoveryWeeksRemaining: 0,
+    contested: false,
+    moratoriumForecast: {
+      probabilityPercent: 50,
+      strength: 67,
+      difficulty: 67,
+      durationWeeks: 8,
+      positiveFactors: [],
+      pressureFactors: [],
+      rivals: [],
+    },
+    choices: [
+      {
+        id: "successor-programme",
+        displayName: "Begin a successor programme",
+        description: "Resume the race after recovery.",
+        available: true,
+      },
+      {
+        id: "durable-moratorium",
+        displayName: "Seek a durable moratorium",
+        description: "Ask governments and rivals to bind the pause.",
+        available: blocker === undefined,
+        ...(blocker === undefined ? {} : { blocker }),
+      },
+    ],
+    retirementGateResults: [],
+  };
+  return view as unknown as GameView;
+}
+
 function setInputValue(input: HTMLInputElement, value: string): void {
   const setter = Object.getOwnPropertyDescriptor(
     HTMLInputElement.prototype,
@@ -1060,6 +1102,35 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Improve defence, but add a small amount of unresolved safety pressure.",
     );
     expect(document.body.textContent).not.toContain("candidate dependence");
+  });
+
+  it("says why released weights rule out a Long Pause and leaves the race open", () => {
+    const button = (label: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].filter(
+        (candidate) => candidate.textContent?.trim() === label,
+      );
+    act(() => root.render(<CrisisBoard view={recoveryView()} runtime={runtime} />));
+    expect(button("Choose this future").map(({ disabled }) => disabled)).toEqual([
+      false,
+      false,
+    ]);
+    const open = document.body.innerText;
+    expect(open).toContain("50%");
+
+    const reason = "These weights have already been released outside the lab.";
+    act(() => root.render(<CrisisBoard view={recoveryView(reason)} runtime={runtime} />));
+    expect(document.body.innerText).toContain(reason);
+    expect(document.body.innerText).not.toContain("50%");
+    expect(button("Long Pause unavailable").map(({ disabled }) => disabled)).toEqual([
+      true,
+    ]);
+    act(() => button("Choose this future")[0]?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: "choose-post-retirement-path",
+        path: "successor-programme",
+      }),
+    );
   });
 
   it("keeps the canonical RETIRE rail available after persistence is unverified", () => {

@@ -86,6 +86,7 @@ import { DEPLOYMENT_MODE_RULES, quoteDeploymentMode } from "../endgame/resolutio
 import { rolloutDecisionOptions } from "../endgame/rollout.ts";
 import { emergencyResponseRules } from "../endgame/containment-failure.ts";
 import {
+  postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
@@ -1590,6 +1591,11 @@ function validatePostRetirementPath(
       code: "post-retirement-path-chosen",
       message: "The post-retirement path has already been chosen",
     });
+  } else if (command.path === "durable-moratorium") {
+    const blocker = postRetirementMoratoriumBlocker(state);
+    if (blocker !== undefined) {
+      errors.push({ code: "post-retirement-moratorium-unsealable", message: blocker });
+    }
   }
 }
 

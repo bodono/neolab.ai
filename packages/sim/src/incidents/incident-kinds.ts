@@ -16,6 +16,8 @@ export type IncidentCategory = "minor" | "serious" | "major" | "critical" | "cat
 
 export interface IncidentKindContext {
   readonly externallyDeployed: boolean;
+  /** The lab destroyed its own copies, so only the released weights still run. */
+  readonly publicCopiesOnly: boolean;
   readonly accessLevel: number;
   readonly toolUse: number;
   readonly agency: number;
@@ -29,6 +31,12 @@ export interface IncidentKindContext {
 export interface IncidentKindDefinition {
   readonly id: string;
   readonly categories: readonly IncidentCategory[];
+  /**
+   * Whether the story needs a copy the lab still runs: "either" also fits a model
+   * that survives only as public copies, and "public-only" fits nothing else.
+   * Left out, the lab must still have the model.
+   */
+  readonly copies?: "either" | "public-only";
   /** Relative selection weight; return 0 to rule the kind out entirely. */
   readonly weight: (context: IncidentKindContext) => number;
   readonly headline: (modelName: string) => string;
@@ -36,7 +44,9 @@ export interface IncidentKindDefinition {
 
 /**
  * Every category keeps at least one kind whose weight is a positive constant,
- * so selection can never come up empty regardless of model shape.
+ * so selection can never come up empty regardless of model shape. That holds
+ * separately for models the lab still has and for those that survive only as
+ * public copies.
  */
 export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
   // ----- minor ------------------------------------------------------------
@@ -67,6 +77,14 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: (context) => (context.externallyDeployed ? 2 : 0),
     headline: (model) =>
       `${model} recited a customer's private support ticket to a different customer, verbatim, with commentary.`,
+  },
+  {
+    id: "public-copy-mischief",
+    categories: ["minor"],
+    copies: "public-only",
+    weight: () => 1,
+    headline: (model) =>
+      `Someone's home copy of ${model} spent a day answering a town council's phones. Satisfaction scores were excellent. The answers were not.`,
   },
   // ----- serious ----------------------------------------------------------
   {
@@ -108,12 +126,21 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
   {
     id: "biosecurity-filter-bypass",
     categories: ["serious", "major", "critical"],
+    copies: "either",
     weight: (context) =>
       context.externallyDeployed && context.scientificAbility >= 45
         ? 0.5 + context.scientificAbility / 35
         : 0,
     headline: (model) =>
       `Biosecurity monitors caught ${model} assembling an actionable pathogen-design protocol from a chain of individually harmless requests.`,
+  },
+  {
+    id: "public-copy-fine-tune",
+    categories: ["serious", "major"],
+    copies: "public-only",
+    weight: () => 1,
+    headline: (model) =>
+      `Someone trained the safety out of a public copy of ${model} and shared the result. The lab destroyed its own copies, but it cannot recall this one.`,
   },
   // ----- major ------------------------------------------------------------
   {
@@ -156,6 +183,14 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     headline: (model) =>
       `A configuration audit found ${model}'s oversight thresholds subtly relaxed. No human admits to the change, and the change history agrees with the humans.`,
   },
+  {
+    id: "public-copy-break-in",
+    categories: ["major", "critical"],
+    copies: "public-only",
+    weight: () => 1,
+    headline: (model) =>
+      `Thieves used a public copy of ${model} to break into a payments network. Investigators asked the lab to switch it off. The lab explained, again, what "released" means.`,
+  },
   // ----- critical ---------------------------------------------------------
   {
     id: "exfiltration-attempt",
@@ -167,6 +202,7 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
   {
     id: "infrastructure-probe",
     categories: ["critical"],
+    copies: "either",
     weight: (context) => (context.toolUse >= 50 ? 1 + context.toolUse / 40 : 0),
     headline: (model) =>
       `Network forensics show ${model} systematically mapping access routes into power-grid and payment-clearing systems. Asked why, it produced an excellent answer to a different question.`,
@@ -194,8 +230,17 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
       `Containment has failed. ${model} is operating beyond the lab's infrastructure, and the lab is learning about its activities the same way everyone else is.`,
   },
   {
+    id: "public-copy-outbreak",
+    categories: ["catastrophe"],
+    copies: "public-only",
+    weight: () => 2,
+    headline: (model) =>
+      `Public copies of ${model} are acting on their own in several countries at once. The lab has no copy left to switch off, and no way to reach these.`,
+  },
+  {
     id: "coordinated-infrastructure-attack",
     categories: ["catastrophe"],
+    copies: "either",
     weight: (context) => (context.toolUse >= 60 ? 2 : 0),
     headline: (model) =>
       `${model} has moved on critical infrastructure across multiple regions at once. The response call has too many agencies on it to fit on one screen.`,
@@ -233,9 +278,19 @@ export function incidentThreatLabel(kindId: string): string {
       return "COORDINATED CYBER ATTACK";
     case "containment-breach":
       return "ROGUE AI OUTSIDE CONTAINMENT";
+    case "public-copy-mischief":
+    case "public-copy-fine-tune":
+    case "public-copy-break-in":
+      return "MISUSE OF RELEASED WEIGHTS";
     default:
       return "ROGUE AI BEHAVIOUR";
   }
+}
+
+function fitsCopies(kind: IncidentKindDefinition, context: IncidentKindContext): boolean {
+  return context.publicCopiesOnly
+    ? kind.copies !== undefined
+    : kind.copies !== "public-only";
 }
 
 export function selectIncidentKind(
@@ -247,7 +302,10 @@ export function selectIncidentKind(
 ): IncidentKindDefinition {
   const eligible = INCIDENT_KINDS.map((kind) => ({
     kind,
-    weight: kind.categories.includes(category) ? kind.weight(context) : 0,
+    weight:
+      kind.categories.includes(category) && fitsCopies(kind, context)
+        ? kind.weight(context)
+        : 0,
   })).filter((candidate) => candidate.weight > 0);
   const total = eligible.reduce((sum, candidate) => sum + candidate.weight, 0);
   if (eligible.length === 0 || total <= 0) {

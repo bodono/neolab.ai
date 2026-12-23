@@ -48,7 +48,11 @@ export function serviceHandover(
     wasCurrent,
     ...(replacement === undefined ? {} : { replacement }),
     ...(product === undefined ? {} : { product }),
-    salesStop: soldModelId === modelId && product === undefined,
+    // Releasing a model's weights had already ended its sales.
+    salesStop:
+      soldModelId === modelId &&
+      product === undefined &&
+      state.models[modelId]?.deployment.irreversible !== true,
   };
 }
 
@@ -79,6 +83,48 @@ function openToCustomers(model: Readonly<ModelState>): boolean {
 /** Shown before a model is sealed, whichever way it is sealed. */
 export const SEALED_MODEL_WARNING =
   "The sealed model can no longer be used, tested or trained from.";
+
+const WEIGHTS_ALREADY_RELEASED =
+  "These weights have already been released outside the lab.";
+
+/** Copies outside the lab cannot be put in its archive. */
+export function sealedArchiveBlocker(model: Readonly<ModelState>): string | undefined {
+  return model.deployment.irreversible
+    ? `${WEIGHTS_ALREADY_RELEASED} External copies cannot be sealed in an archive.`
+    : undefined;
+}
+
+/**
+ * A durable Long Pause requires the lab to place every executable copy under
+ * verified custody. Once weights have been irreversibly released, claiming that
+ * would be false: copies outside the lab still exist.
+ */
+export function longPauseBlocker(model: Readonly<ModelState>): string | undefined {
+  return model.deployment.irreversible
+    ? `${WEIGHTS_ALREADY_RELEASED} External copies cannot be sealed into a verified Long Pause archive.`
+    : undefined;
+}
+
+/** What retiring a model cannot undo once its weights have been released. */
+export function releasedWeightsWarnings(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): readonly string[] {
+  if (!model.deployment.irreversible) return [];
+  const recovery = state.endgameHistory.recoveryObligation;
+  const recovering =
+    recovery === undefined ? undefined : state.models[recovery.retiredModelId];
+  // A recovery already under way keeps its own Long Pause, or its chosen path.
+  const longPauseLost =
+    recovery?.postRetirementChoice === undefined &&
+    recovering?.deployment.irreversible !== false;
+  return [
+    "Only the lab's own copies are destroyed. The released weights stay public and can still cause incidents.",
+    ...(longPauseLost
+      ? ["The lab cannot seek a Long Pause for this model afterwards."]
+      : []),
+  ];
+}
 
 /**
  * Work that needs a model the lab can still use: its tests and releases, and any
@@ -203,14 +249,17 @@ export function takeModelOutOfService(
               : `${waitingRuns} will start from ${replacement.displayName}.`,
           ]),
     ];
-    if (consequences.length === 0) return;
+    const { irreversible } = model.deployment;
+    if (consequences.length === 0 && !irreversible) return;
+    const fate =
+      retiredAs(model) === "sealed"
+        ? `${model.displayName} is sealed in an archive.`
+        : irreversible
+          ? `The lab's copies of ${model.displayName} are gone, but its released weights stay public.`
+          : `${model.displayName}'s weights are gone.`;
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${model.displayName}${
-        retiredAs(model) === "sealed"
-          ? " is sealed in an archive."
-          : "'s weights are gone."
-      } ${consequences.join(" ")}`,
+      summary: [fate, ...consequences].join(" "),
       category: "narrative",
       source: { kind: "system", id: "endgame.retired-model-replaced" },
       relatedIds: [modelId, ...(replacement === undefined ? [] : [replacement.id])],

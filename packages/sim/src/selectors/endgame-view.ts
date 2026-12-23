@@ -72,6 +72,7 @@ import {
 import {
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
+  postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
 import { successorEfficiencyForArchiveDisposition } from "../endgame/archive-recovery.ts";
@@ -569,6 +570,7 @@ export type CrisisStageActionsView =
         readonly displayName: string;
         readonly description: string;
         readonly available: boolean;
+        readonly blocker?: string;
       }[];
       readonly retirementGateResults: readonly PlayerSafeGateResultView[];
       readonly moratoriumResult?: {
@@ -1493,6 +1495,7 @@ function stageActions(
     }
     case "recovery": {
       const recovery = state.endgame;
+      const moratoriumBlocker = postRetirementMoratoriumBlocker(state);
       const successorEfficiencyRate =
         state.endgameHistory.recoveryObligation?.successorEfficiencyRate ??
         successorEfficiencyForArchiveDisposition(recovery.archiveDisposition);
@@ -1548,7 +1551,10 @@ function stageActions(
             displayName: "Seek a durable moratorium",
             description:
               "Ask governments and rivals to bind the pause under independent monitoring. Success is not guaranteed.",
-            available: recovery.postRetirementChoice === undefined,
+            available:
+              recovery.postRetirementChoice === undefined &&
+              moratoriumBlocker === undefined,
+            ...(moratoriumBlocker === undefined ? {} : { blocker: moratoriumBlocker }),
           },
         ],
         retirementGateResults: playerSafeGateResults(recovery.retirementGateResolutions),
@@ -1743,13 +1749,18 @@ function projectCommandRail(
           configured.procedureId,
           configured.archiveDisposition,
         );
-  const retirementBlockers = [
-    ...new Set(
-      quotes.length === 0
-        ? ["Nominate an exact candidate artifact first"]
-        : quotes.flatMap((quote) => quote.blockers),
-    ),
-  ];
+  const retirementAvailable = quotes.some((quote) => quote.blockers.length === 0);
+  // One choice being closed, such as sealing released weights, does not stop the
+  // command itself.
+  const retirementBlockers = retirementAvailable
+    ? []
+    : [
+        ...new Set(
+          quotes.length === 0
+            ? ["Nominate an exact candidate artifact first"]
+            : quotes.flatMap((quote) => quote.blockers),
+        ),
+      ];
   return {
     deployNow: {
       available: deployBlockers.length === 0,
@@ -1761,7 +1772,7 @@ function projectCommandRail(
         "Zero preparation weeks. Every unresolved uncertainty and weakness carries into deployment unchanged.",
     },
     retirement: {
-      available: quotes.some((quote) => quote.blockers.length === 0),
+      available: retirementAvailable,
       ...(configured === undefined
         ? {}
         : {
