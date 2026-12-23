@@ -3882,7 +3882,8 @@ Terminal survival without victory:
 Non-terminal setbacks:
 
 - **The Caretaker:** safe control holds, but the system or institutions cannot yet produce broad
-  prosperity; ordinary play resumes.
+  prosperity; ordinary play resumes. Any later custody alarm on the deployed model stays open until
+  the model is retired.
 - **False Dawn:** the candidate was impressive but not general enough; ordinary play resumes after
   its review cooldown.
 
@@ -4303,7 +4304,7 @@ Options:
 
 - **Shut down immediately.** Corrigibility and control resolve the attempt. Strong controls make success deterministic; weak controls can expose unknown persistence.
 - **Allow a filtered text note.** Improves retained research and relationship practice; filter quality versus deceptive capability determines whether it contains an exploit or manipulation.
-- **Allow the full archive.** Preserves the most research: one 8% training benefit for a later model, twice that of the filtered note. The sealed weights keep their copy and custody risk for the rest of the run. If the archive raises an alarm, even a local containment breach, a containment review can close it and leave the model sealed.
+- **Allow the full archive.** Preserves the most research: one 8% training benefit for a later model, twice that of the filtered note. The sealed weights keep their copy and custody risk for the rest of the run. If the archive raises an alarm, even a local containment breach, a containment review can close it and leave the model sealed. Closing a breach there also removes the containment load the breach added.
 - **Cancel shutdown.** Return to final review, −8 Board Patience and −5 Control confidence because the rehearsal was not completed.
 
 After the first two options the weights are gone; after the third they are sealed. Either way the model leaves service: the lab goes back to its newest usable model, or has none until it trains another, and nothing can be trained from, tested on, released from or granted access to the retired model. If customers were using it, they go back to the newest model still open to them; with none, sales stop. A successor run already under way continues, and one still waiting in the queue starts from the replacement instead. The Long Pause takes a sealed model out of service in the same way, except that it cancels every unfinished run that started from it.

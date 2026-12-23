@@ -62,6 +62,8 @@ const custody = {
         requiredPreparedness: 70,
         cashCostMillions: 2_000,
         auraCost: 12,
+        closedBy: "review",
+        containmentLoadRemoved: 0,
         blockers: [],
       },
       superintelligenceTruth: "ONTIC-GENUINE",
@@ -377,6 +379,39 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(thirdRect.width / threeCardGrid.getBoundingClientRect().width).toBeGreaterThan(
       0.98,
     );
+  });
+
+  it("says what a review does, unless only retirement closes the alarm", () => {
+    const source = custody.artifacts[0];
+    if (source?.incidentReview === undefined) throw new Error("Fixture lacks a review");
+    const show = (closedBy: "review" | "retirement", containmentLoadRemoved: number) => {
+      const artifact = {
+        ...source,
+        incidentReview: { ...source.incidentReview, closedBy, containmentLoadRemoved },
+      } as typeof source;
+      act(() =>
+        root.render(
+          <CandidateCustodyPanel
+            custody={{ ...custody, artifacts: [artifact] }}
+            formalProgrammeReady={true}
+            onEvaluate={() => undefined}
+            onIsolate={() => undefined}
+            onInspect={() => undefined}
+            onNominate={() => undefined}
+            onResolveIncident={() => undefined}
+            onRetire={() => undefined}
+          />,
+        ),
+      );
+      return mount.querySelector(".candidate-custody-incident-review")?.textContent;
+    };
+    expect(show("review", 25)).toContain(
+      "removes the 25 containment load the breach added",
+    );
+    expect(show("review", 0)).toContain(
+      "Closes this signal; does not make the artifact safer.",
+    );
+    expect(show("retirement", 0)).not.toContain("Closes this signal");
   });
 
   it("discloses why an incident review is unavailable without offering a reroll", () => {

@@ -126,6 +126,9 @@ function initialHazardPressure(
   return trainingExposure * (1 - Math.min(0.7, defence * 0.007));
 }
 
+/** What a local containment breach adds to a model's containment load. */
+const LOCAL_BREACH_CONTAINMENT_LOAD = 25;
+
 function initialContainmentLoad(model: Readonly<ModelState>): number {
   const frontierCapability = calculateFrontierCapability(model.trueCapability);
   return Math.max(
@@ -403,6 +406,10 @@ export interface CandidateIncidentReviewQuote {
   readonly requiredPreparedness: number;
   readonly cashCostMillions: number;
   readonly auraCost: number;
+  /** The step that closes the alarm. A review is refused when it is retirement. */
+  readonly closedBy: CandidateAlarmRemedy;
+  /** Load a breach added to a sealed archive, which the review takes off again. */
+  readonly containmentLoadRemoved: number;
   readonly blockers: readonly string[];
 }
 
@@ -461,6 +468,40 @@ const REVIEWABLE_PRIOR_LIFECYCLES: readonly CandidateArtifactLifecycle[] = [
   "verified-isolated-archive",
 ];
 
+/** The step that closes an open custody alarm. */
+export type CandidateAlarmRemedy = "review" | "retirement";
+
+/**
+ * A review closes most alarms. A local breach, or any alarm on a model that has
+ * already been deployed, needs retirement. A sealed archive is already retired,
+ * so a review closes every alarm there.
+ */
+export function candidateAlarmRemedy(
+  model: Readonly<ModelState>,
+  incidentClass: CandidateIncidentClass,
+  priorLifecycle: CandidateArtifactLifecycle | undefined,
+): CandidateAlarmRemedy {
+  if (retiredAs(model) === "sealed") return "review";
+  return incidentClass === "local-containment-breach" || priorLifecycle === "deployed"
+    ? "retirement"
+    : "review";
+}
+
+/** Why an open alarm bars work on the crisis candidate, naming the step that closes it. */
+export function openAlarmBlocker(
+  candidate: Readonly<ModelState> | undefined,
+): string | undefined {
+  const incident = candidate?.candidateArtifact?.activeIncident;
+  if (candidate === undefined || incident?.status !== "unresolved") return undefined;
+  return candidateAlarmRemedy(
+    candidate,
+    incident.incidentClass,
+    incident.priorLifecycle,
+  ) === "review"
+    ? "Resolve the active candidate containment signal first"
+    : "A containment breach rules this out; it stays open until the candidate is retired";
+}
+
 /**
  * Quote the one-shot containment review for an unresolved candidate incident.
  * The gate is entirely deterministic and uses only player-visible lab strengths;
@@ -499,6 +540,10 @@ export function quoteCandidateIncidentReview(
   const activeIncident = incident?.kind === "active-incident";
   const cashCostMillions = activeIncident ? 2_000 : 500;
   const auraCost = activeIncident ? 12 : 6;
+  const closedBy =
+    model === undefined || incident === undefined
+      ? "review"
+      : candidateAlarmRemedy(model, incident.incidentClass, incident.priorLifecycle);
   const blockers: string[] = [];
   const lab = state.labs[state.run.playerLabId];
   if (
@@ -525,38 +570,33 @@ export function quoteCandidateIncidentReview(
     blockers.push("That candidate artifact is not in active player custody");
   } else if (incident === undefined || incident.status !== "unresolved") {
     blockers.push("The artifact has no unresolved containment signal to review");
-  } else {
-    if (!REVIEWABLE_PRIOR_LIFECYCLES.includes(incident.priorLifecycle)) {
-      blockers.push(
-        `The incident interrupted ${incident.priorLifecycle}; local review cannot restore that custody state`,
-      );
-    }
-    // Retirement clears a breach, except on a sealed archive: that model is
-    // already retired, so only a review can restore its seal.
-    if (
-      incident.incidentClass === "local-containment-breach" &&
-      retiredAs(model) !== "sealed"
-    ) {
-      blockers.push(
-        "A containment review cannot clear a local containment breach; the alarm stays open until the model is retired",
-      );
-    }
-  }
-  if (model !== undefined) {
-    if (!isModelIsolated(model)) {
-      blockers.push("Isolate the artifact to Access 0 and internal-only before review");
-    }
-  }
-  if (preparedness < requiredPreparedness) {
+  } else if (closedBy === "retirement") {
     blockers.push(
-      `Requires containment-review preparedness ${String(requiredPreparedness)}; current ${preparedness.toFixed(1)}`,
+      incident.priorLifecycle === "deployed"
+        ? "A containment review cannot clear an alarm on a deployed model; the alarm stays open until the model is retired"
+        : "A containment review cannot clear a local containment breach; the alarm stays open until the model is retired",
+    );
+  } else if (!REVIEWABLE_PRIOR_LIFECYCLES.includes(incident.priorLifecycle)) {
+    blockers.push(
+      `The incident interrupted ${incident.priorLifecycle}; local review cannot restore that custody state`,
     );
   }
-  if (lab === undefined || lab.finance.cash < cashCostMillions) {
-    blockers.push("Insufficient cash");
-  }
-  if (lab === undefined || lab.aura.spendable < auraCost) {
-    blockers.push("Insufficient Aura");
+  // Meeting these cannot help when only retirement closes the alarm.
+  if (closedBy === "review") {
+    if (model !== undefined && !isModelIsolated(model)) {
+      blockers.push("Isolate the artifact to Access 0 and internal-only before review");
+    }
+    if (preparedness < requiredPreparedness) {
+      blockers.push(
+        `Requires containment-review preparedness ${String(requiredPreparedness)}; current ${preparedness.toFixed(1)}`,
+      );
+    }
+    if (lab === undefined || lab.finance.cash < cashCostMillions) {
+      blockers.push("Insufficient cash");
+    }
+    if (lab === undefined || lab.aura.spendable < auraCost) {
+      blockers.push("Insufficient Aura");
+    }
   }
 
   return {
@@ -577,6 +617,13 @@ export function quoteCandidateIncidentReview(
     requiredPreparedness,
     cashCostMillions,
     auraCost,
+    closedBy,
+    containmentLoadRemoved:
+      model !== undefined &&
+      retiredAs(model) === "sealed" &&
+      incident?.incidentClass === "local-containment-breach"
+        ? LOCAL_BREACH_CONTAINMENT_LOAD
+        : 0,
     blockers,
   };
 }
@@ -648,11 +695,12 @@ export function resolveCandidateIncident(
       artifact.benignFalseAlarmClasses.push(incident.incidentClass);
     }
     delete artifact.activeIncident;
+    artifact.containmentLoad -= quote.containmentLoadRemoved;
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary: benignCause
         ? `${model.displayName}: containment review traced the suspicious signal to a benign operational cause and restored ${incident.priorLifecycle.replaceAll("-", " ")} custody. This resolves the signal; it does not establish that the artifact is safe.`
-        : `${model.displayName}: containment review confirmed the ${incident.incidentClass.replaceAll("-", " ")} signal and restored ${incident.priorLifecycle.replaceAll("-", " ")} custody after closing the immediate path. This closes the incident; it does not establish that the artifact is safe.`,
+        : `${model.displayName}: containment review confirmed the ${incident.incidentClass.replaceAll("-", " ")} and restored ${incident.priorLifecycle.replaceAll("-", " ")} custody after closing the immediate path.${quote.containmentLoadRemoved > 0 ? " The containment load added by the breach was removed." : ""} This closes the incident; it does not establish that the artifact is safe.`,
       category: "narrative",
       source,
       relatedIds: [modelId, incident.id],
@@ -901,6 +949,24 @@ function chooseIncidentClass(
   );
 }
 
+/** The event-log line for an alarm the model is about to raise. */
+function alarmSummary(
+  model: Readonly<ModelState>,
+  incidentClass: CandidateIncidentClass,
+): string {
+  const alarm = incidentClass.replaceAll("-", " ");
+  const breach = incidentClass === "local-containment-breach";
+  if (model.candidateArtifact?.lifecycle === "deployed") {
+    return `${model.displayName}: containment raised an alarm on the deployed model (${alarm}).${breach ? " Control and security systems were damaged." : ""} A containment review cannot clear this alarm; it stays open until the model is retired.`;
+  }
+  if (!breach) {
+    return `${model.displayName}: candidate containment reported ${alarm}. Immediate review is required.`;
+  }
+  return retiredAs(model) === "sealed"
+    ? `${model.displayName}: a ${alarm} was reported at its sealed archive. Control and security systems were damaged. The model stays out of use, and immediate review is required.`
+    : `${model.displayName}: candidate containment reported a ${alarm}. Control and security systems were damaged; routine review cannot return this artifact to candidacy.`;
+}
+
 /**
  * Convert an accumulated threshold crossing into one visible, nonterminal
  * warning/incident. This is not a weekly death roll and never ends a run.
@@ -943,10 +1009,8 @@ export function resolveCandidatePressureCrossing(
   const incidentKind =
     incidentClass === "suspicious-signal" ? "warning" : "active-incident";
   const incidentId = `candidate-incident:${model.id}:${String(artifact.incidentEpoch)}`;
-  const breachSummary =
-    retiredAs(model) === "sealed"
-      ? `${model.displayName}: a local containment breach was reported at its sealed archive. Control and security systems were damaged. The model stays out of use, and immediate review is required.`
-      : `${model.displayName}: candidate containment reported a local containment breach. Control and security systems were damaged; routine review cannot return this artifact to candidacy.`;
+  // Written now: the update below changes the model that the line describes.
+  const summary = alarmSummary(model, incidentClass);
   const removesOpenPlayerActivation =
     model.ownerLabId === state.run.playerLabId &&
     state.endgame.stage === "candidate-activation" &&
@@ -987,7 +1051,9 @@ export function resolveCandidatePressureCrossing(
     };
     if (incidentClass === "local-containment-breach") {
       const lab = draft.labs[mutableModel.ownerLabId];
-      mutable.containmentLoad = clamp(mutable.containmentLoad + 25);
+      const load = mutable.containmentLoad + LOCAL_BREACH_CONTAINMENT_LOAD;
+      // A review takes this off a sealed archive again, so none may be lost to the cap.
+      mutable.containmentLoad = retiredAs(model) === "sealed" ? load : clamp(load);
       if (lab !== undefined) {
         lab.safety.practicalControlStrength = rating(
           clamp(lab.safety.practicalControlStrength - 8),
@@ -1016,10 +1082,7 @@ export function resolveCandidatePressureCrossing(
       });
       draft.decisionLog.push({
         tick: draft.run.tick,
-        summary:
-          incidentClass === "local-containment-breach"
-            ? breachSummary
-            : `${model.displayName}: candidate containment reported ${incidentClass.replaceAll("-", " ")}. Immediate review is required.`,
+        summary,
         category: "narrative",
         source: {
           kind: "system",

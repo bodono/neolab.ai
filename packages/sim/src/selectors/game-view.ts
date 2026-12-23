@@ -125,9 +125,11 @@ import {
   genuineCandidateFloor,
 } from "../models/capability.ts";
 import {
+  candidateAlarmRemedy,
   publicLineagePrior,
   quoteCandidateIncidentReview,
   quoteCandidateIsolation,
+  type CandidateAlarmRemedy,
 } from "../endgame/candidate-lifecycle.ts";
 import { candidateContainmentCapacity } from "../endgame/latent-hazard.ts";
 import { getEndingDefinition } from "../endgame/endings.ts";
@@ -1326,6 +1328,8 @@ export interface ModelsView {
         readonly requiredPreparedness: number;
         readonly cashCostMillions: number;
         readonly auraCost: number;
+        readonly closedBy: CandidateAlarmRemedy;
+        readonly containmentLoadRemoved: number;
         readonly blockers: readonly string[];
       };
       readonly retirement?: {
@@ -1974,6 +1978,10 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly localBreach: boolean;
   /** The model is in a sealed archive, so it was already out of use. */
   readonly sealed: boolean;
+  /** The model has already been deployed, so its candidacy is over. */
+  readonly deployed: boolean;
+  /** The step that closes the alarm. */
+  readonly closedBy: CandidateAlarmRemedy;
 }
 
 function candidateIncidentPresentationCopy(incidentClass: CandidateIncidentClass): {
@@ -4949,6 +4957,8 @@ function projectModels(
                   requiredPreparedness: incidentReview.requiredPreparedness,
                   cashCostMillions: incidentReview.cashCostMillions,
                   auraCost: incidentReview.auraCost,
+                  closedBy: incidentReview.closedBy,
+                  containmentLoadRemoved: incidentReview.containmentLoadRemoved,
                   blockers: incidentReview.blockers,
                 },
               }),
@@ -5870,6 +5880,10 @@ export function projectGameView(
         const incidentModel = state.models[item.modelId];
         const sealed =
           incidentModel !== undefined && retiredAs(incidentModel) === "sealed";
+        const openIncident = incidentModel?.candidateArtifact?.activeIncident;
+        const priorLifecycle =
+          openIncident?.id === item.incidentId ? openIncident.priorLifecycle : undefined;
+        const deployed = priorLifecycle === "deployed";
         return {
           key: item.key,
           kind: item.kind,
@@ -5883,13 +5897,20 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           classLabel: copy.label,
           headline: copy.headline,
-          consequence: !sealed
-            ? copy.consequence
-            : item.incidentClass === "local-containment-breach"
-              ? "The model stays out of use. Control and security have been damaged, and custody of its archive is in doubt until the alarm is reviewed."
-              : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
+          consequence: deployed
+            ? `This model has already been deployed, so a containment review cannot clear the alarm.${item.incidentClass === "local-containment-breach" ? " Control and security have been damaged." : ""}`
+            : !sealed
+              ? copy.consequence
+              : item.incidentClass === "local-containment-breach"
+                ? "The model stays out of use. Control and security have been damaged, and custody of its archive is in doubt until the alarm is reviewed."
+                : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
           localBreach: item.incidentClass === "local-containment-breach",
           sealed,
+          deployed,
+          closedBy:
+            incidentModel === undefined
+              ? "review"
+              : candidateAlarmRemedy(incidentModel, item.incidentClass, priorLifecycle),
         };
       }
       if (item.kind === "autonomy-unlock") {

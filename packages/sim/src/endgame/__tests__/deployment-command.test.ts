@@ -19,10 +19,16 @@ import { createTransaction } from "../../engine/transaction.ts";
 import { createBareState } from "../../model/fixture.ts";
 import type { CommandId, ModelId, ModelLineageId } from "../../model/ids.ts";
 import { validateGameState } from "../../model/schema.ts";
-import { calendarFromTick, type GameState, type ModelState } from "../../model/state.ts";
-import { rating, tick } from "../../model/units.ts";
+import {
+  calendarFromTick,
+  type CandidateIncidentClass,
+  type GameState,
+  type ModelState,
+} from "../../model/state.ts";
+import { cashMillions, rating, tick } from "../../model/units.ts";
 import { quoteEvaluation } from "../../evaluations/evaluations.ts";
 import { advanceIncidentChecks } from "../../incidents/incidents.ts";
+import { createInitialMarketState } from "../../market/market.ts";
 import {
   AUTONOMY_MODIFIER_TAG,
   quoteStandingAutonomy,
@@ -33,13 +39,18 @@ import { completeReadyProjects } from "../../projects/project-framework.ts";
 import type { RandomKey } from "../../random/key.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
 import {
   AGI_COMPONENT_TYPES,
   agiComponentFlag,
   isEligibleProgrammeCandidate,
 } from "../candidate-programme.ts";
-import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
+import {
+  quoteCandidateIncidentReview,
+  registerCompletedTrainingArtifact,
+  resolveCandidatePressureCrossing,
+} from "../candidate-lifecycle.ts";
 import {
   advanceWorldWaiting,
   quoteDeploymentTransmission,
@@ -269,31 +280,86 @@ function dueMoratoriumTransaction(
 }
 
 describe("typed final deployment and world-waiting reveal", () => {
-  it("blocks deployment while any containment signal remains unresolved", () => {
-    const state = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
-    if (state.endgame.stage !== "confirmation") throw new Error("Candidate inactive");
-    const model = state.models[state.endgame.candidateModelId];
-    const artifact = model?.candidateArtifact;
-    if (model === undefined || artifact === undefined) {
-      throw new Error("Candidate artifact missing");
-    }
-    artifact.lifecycle = "active-hazard";
-    artifact.activeIncident = {
-      id: `candidate-incident:${model.id}:0`,
-      epoch: 0,
+  it.each([
+    {
       incidentClass: "suspicious-signal",
       kind: "warning",
-      status: "unresolved",
-      triggeredAt: state.run.tick,
-      origin: "weekly-pressure",
-      priorLifecycle: "formal-candidate",
-      reviewOutcome: "confirmed-safety-signal",
-    };
+      blocker: "Resolve the active candidate containment signal first",
+    },
+    {
+      incidentClass: "copying-attempt",
+      kind: "active-incident",
+      blocker: "Resolve the active candidate containment signal first",
+    },
+    {
+      incidentClass: "local-containment-breach",
+      kind: "active-incident",
+      blocker:
+        "A containment breach rules this out; it stays open until the candidate is retired",
+    },
+  ] as const)(
+    "names the step that closes a $incidentClass before deployment",
+    (alarm) => {
+      const state = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
+      if (state.endgame.stage !== "confirmation") throw new Error("Candidate inactive");
+      const model = state.models[state.endgame.candidateModelId];
+      const artifact = model?.candidateArtifact;
+      if (model === undefined || artifact === undefined) {
+        throw new Error("Candidate artifact missing");
+      }
+      artifact.lifecycle = "active-hazard";
+      artifact.activeIncident = {
+        id: `candidate-incident:${model.id}:0`,
+        epoch: 0,
+        incidentClass: alarm.incidentClass,
+        kind: alarm.kind,
+        status: "unresolved",
+        triggeredAt: state.run.tick,
+        origin: "weekly-pressure",
+        priorLifecycle: "formal-candidate",
+        ...(alarm.kind === "warning" ? { reviewOutcome: "confirmed-safety-signal" } : {}),
+      };
 
-    expect(
-      quoteDeploymentTransmission(state, `DEPLOY ${model.displayName}`).blockers,
-    ).toContain("Resolve the active containment warning before transmitting deployment");
-  });
+      expect(
+        quoteDeploymentTransmission(state, `DEPLOY ${model.displayName}`).blockers,
+      ).toEqual([alarm.blocker]);
+      const view = projectEndgameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      });
+      if (!view.active) throw new Error("Crisis view missing");
+      expect(view.commandRail.deployNow).toMatchObject({
+        available: false,
+        blockers: [alarm.blocker],
+      });
+
+      // The step it names has to be open to the player.
+      const strong = structuredClone(state);
+      const lab = strong.labs[strong.run.playerLabId];
+      const candidate = strong.models[model.id];
+      if (lab === undefined || candidate === undefined) throw new Error("Lab missing");
+      candidate.accessLevel = 0;
+      candidate.deployment.policy = "internal-only";
+      lab.safety.practicalControlStrength = rating(100);
+      lab.safety.securityPosture = rating(100);
+      lab.safety.evalQuality = rating(100);
+      lab.finance.cash = cashMillions(10_000);
+      lab.aura.spendable = rating(50);
+      const needsRetirement = alarm.incidentClass === "local-containment-breach";
+      expect(quoteCandidateIncidentReview(strong, model.id).blockers.length > 0).toBe(
+        needsRetirement,
+      );
+      expect(
+        quoteCandidateRetirement(
+          strong,
+          model.id,
+          "staged-isolated-shutdown",
+          "destroy-all-weights",
+        ).blockers,
+      ).toEqual([]);
+    },
+  );
 
   it("guards the exact artifact and makes Deploy Now consume zero weeks", () => {
     const state = preparedCandidate();
@@ -536,6 +602,91 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(collectInvariantViolations(state)).toEqual([]);
     expect(() => validateGameState(structuredClone(state))).not.toThrow();
   });
+
+  it.each([
+    "suspicious-signal",
+    "persistence-attempt",
+    "credential-access",
+    "evaluator-manipulation",
+    "copying-attempt",
+    "local-containment-breach",
+  ] as const satisfies readonly CandidateIncidentClass[])(
+    "tells the player to retire The Caretaker's model when it raises an alarm (%s)",
+    (incidentClass) => {
+      const initial = preparedCandidate("genuine");
+      if (initial.endgame.stage !== "confirmation") throw new Error("Candidate inactive");
+      const modelId = initial.endgame.candidateModelId;
+      const transmit = createTransaction(initial);
+      transmitDeployment(
+        transmit,
+        content,
+        `DEPLOY ${initial.models[modelId]?.displayName ?? "missing"}`,
+        commandId,
+        oracleWithDraw(0.999),
+      );
+      let state = structuredClone(
+        transmit.commit({ description: "transmit" }).state,
+      ) as DeepMutable<GameState>;
+      if (state.endgame.stage !== "world-waiting") throw new Error("Not transmitted");
+      state.endgame.selectedEndingId = CARETAKER_ENDING_ID;
+      while (state.endgame.stage === "world-waiting") {
+        const reveal = createTransaction(state);
+        advanceWorldWaiting(reveal);
+        state = structuredClone(
+          reveal.commit({ description: "reveal" }).state,
+        ) as DeepMutable<GameState>;
+      }
+      const artifact = state.models[modelId]?.candidateArtifact;
+      if (artifact === undefined) throw new Error("Caretaker record missing");
+      expect(artifact.lifecycle).toBe("deployed");
+      artifact.hazardPressure = artifact.incidentThreshold;
+      const alarm = createTransaction(state);
+      expect(
+        resolveCandidatePressureCrossing(alarm, modelId, "weekly-pressure", {
+          ...oracleWithDraw(0.5),
+          weighted: <T extends string>(): T => incidentClass as string as T,
+        }),
+      ).toBe(true);
+      const ringing = alarm.commit({ description: "alarm" }).state;
+
+      const breach = incidentClass === "local-containment-breach";
+      const shown = structuredClone(ringing) as DeepMutable<GameState>;
+      const shownLab = shown.labs[shown.run.playerLabId];
+      if (shownLab === undefined) throw new Error("Player lab missing");
+      shownLab.market = structuredClone(
+        createInitialMarketState(content, shownLab.market.marketShare),
+      );
+      const popUp = projectGameView(shown, content, {
+        viewerLabId: shown.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).presentationQueue.find((item) => item.kind === "candidate-containment-incident");
+      expect(popUp).toMatchObject({
+        deployed: true,
+        sealed: false,
+        localBreach: breach,
+        closedBy: "retirement",
+        consequence: `This model has already been deployed, so a containment review cannot clear the alarm.${breach ? " Control and security have been damaged." : ""}`,
+      });
+      const logged = ringing.decisionLog.at(-1)?.summary;
+      expect(logged).toMatch(/stays open until the model is retired\.$/);
+      expect(logged).not.toMatch(/review is required|candidacy/i);
+      expect(quoteCandidateIncidentReview(ringing, modelId)).toMatchObject({
+        containmentLoadRemoved: 0,
+        blockers: [
+          "A containment review cannot clear an alarm on a deployed model; the alarm stays open until the model is retired",
+        ],
+      });
+      expect(
+        quoteCandidateRetirement(
+          ringing,
+          modelId,
+          "staged-isolated-shutdown",
+          "destroy-all-weights",
+        ).blockers,
+      ).toEqual([]);
+    },
+  );
 
   it("stops the simulation clock until the mandatory False Dawn future is chosen", () => {
     const { state } = resolveFalseDawnWithAlternate();

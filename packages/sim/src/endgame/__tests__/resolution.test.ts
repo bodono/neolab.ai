@@ -49,6 +49,33 @@ import {
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
+const OPEN_ALARMS = [
+  {
+    incidentClass: "suspicious-signal",
+    incident: {
+      incidentClass: "suspicious-signal",
+      kind: "warning",
+      status: "unresolved",
+      origin: "weekly-pressure",
+      priorLifecycle: "formal-candidate",
+      reviewOutcome: "confirmed-safety-signal",
+    },
+    blocker: "Resolve the active candidate containment signal first",
+  },
+  {
+    incidentClass: "local-containment-breach",
+    incident: {
+      incidentClass: "local-containment-breach",
+      kind: "active-incident",
+      status: "unresolved",
+      origin: "weekly-pressure",
+      priorLifecycle: "formal-candidate",
+    },
+    blocker:
+      "A containment breach rules this out; it stays open until the candidate is retired",
+  },
+] as const;
+
 function firstId<T>(record: Readonly<Record<string, T>>, label: string): string {
   const id = Object.keys(record)[0];
   if (id === undefined) throw new Error(`No ${label} content`);
@@ -1003,96 +1030,92 @@ describe("Deployment Crisis final review and resolution", () => {
     ).not.toThrow();
   });
 
-  it("rejects a proof that needs an access raise while a containment signal is unresolved", () => {
-    const qualified = promote(createState());
-    let nominated = advanceOneTick(qualified.state, content).state;
-    nominated = dispatch(nominated, {
-      kind: "nominate-candidate",
-      modelId: qualified.modelId,
-    });
-    const prepared = structuredClone(nominated) as DeepMutable<GameState>;
-    if (prepared.endgame.stage !== "confirmation") {
-      throw new Error("Confirmation fixture missing");
-    }
-    const model = prepared.models[prepared.endgame.candidateModelId];
-    const artifact = model?.candidateArtifact;
-    if (model === undefined || artifact === undefined) {
-      throw new Error("Candidate artifact missing");
-    }
-    model.accessLevel = 0;
-    if (prepared.aiCharacter !== undefined) prepared.aiCharacter.currentAccess = 0;
-    artifact.lifecycle = "active-hazard";
-    artifact.activeIncident = {
-      id: `candidate-incident:${model.id}:proof-access`,
-      epoch: artifact.incidentEpoch,
-      incidentClass: "suspicious-signal",
-      kind: "warning",
-      status: "unresolved",
-      triggeredAt: prepared.run.tick,
-      origin: "weekly-pressure",
-      priorLifecycle: "formal-candidate",
-      reviewOutcome: "confirmed-safety-signal",
-    };
-    const quote = quoteCapabilityProofProject(
-      prepared,
-      content,
-      prepared.run.playerLabId,
-      "generalist-gauntlet",
-      "blinded-internal",
-    );
-    expect(quote.proof.accessRequired).toBeGreaterThan(0);
-    expect(quote.blockers).toContain(
-      "Resolve the active candidate containment signal first",
-    );
-    const commit = command(prepared, {
-      kind: "commit-capability-proof",
-      challengeId: "generalist-gauntlet",
-      verifierId: "blinded-internal",
-    });
-    expect(() => applyCommand(prepared, content, commit)).toThrow(CommandRejectedError);
-  });
+  it.each(OPEN_ALARMS)(
+    "rejects a proof that needs an access raise while a $incidentClass is open",
+    (alarm) => {
+      const qualified = promote(createState());
+      let nominated = advanceOneTick(qualified.state, content).state;
+      nominated = dispatch(nominated, {
+        kind: "nominate-candidate",
+        modelId: qualified.modelId,
+      });
+      const prepared = structuredClone(nominated) as DeepMutable<GameState>;
+      if (prepared.endgame.stage !== "confirmation") {
+        throw new Error("Confirmation fixture missing");
+      }
+      const model = prepared.models[prepared.endgame.candidateModelId];
+      const artifact = model?.candidateArtifact;
+      if (model === undefined || artifact === undefined) {
+        throw new Error("Candidate artifact missing");
+      }
+      model.accessLevel = 0;
+      if (prepared.aiCharacter !== undefined) prepared.aiCharacter.currentAccess = 0;
+      artifact.lifecycle = "active-hazard";
+      artifact.activeIncident = {
+        ...alarm.incident,
+        id: `candidate-incident:${model.id}:proof-access`,
+        epoch: artifact.incidentEpoch,
+        triggeredAt: prepared.run.tick,
+      };
+      const quote = quoteCapabilityProofProject(
+        prepared,
+        content,
+        prepared.run.playerLabId,
+        "generalist-gauntlet",
+        "blinded-internal",
+      );
+      expect(quote.proof.accessRequired).toBeGreaterThan(0);
+      expect(quote.blockers).toContain(alarm.blocker);
+      const commit = command(prepared, {
+        kind: "commit-capability-proof",
+        challengeId: "generalist-gauntlet",
+        verifierId: "blinded-internal",
+      });
+      expect(() => applyCommand(prepared, content, commit)).toThrow(CommandRejectedError);
+    },
+  );
 
-  it("blocks route selection while a candidate containment signal is unresolved", () => {
-    const prepared = structuredClone(reachFinalReview().state) as DeepMutable<GameState>;
-    if (prepared.endgame.stage !== "final-review") {
-      throw new Error("Final-review fixture missing");
-    }
-    const model = prepared.models[prepared.endgame.candidateModelId];
-    const artifact = model?.candidateArtifact;
-    if (model === undefined || artifact === undefined) {
-      throw new Error("Candidate artifact missing");
-    }
-    artifact.lifecycle = "active-hazard";
-    artifact.activeIncident = {
-      id: `candidate-incident:${model.id}:route-selection`,
-      epoch: artifact.incidentEpoch,
-      incidentClass: "suspicious-signal",
-      kind: "warning",
-      status: "unresolved",
-      triggeredAt: prepared.run.tick,
-      origin: "weekly-pressure",
-      priorLifecycle: "formal-candidate",
-      reviewOutcome: "confirmed-safety-signal",
-    };
-    const selectRoute = command(prepared, {
-      kind: "choose-deployment-mode",
-      modeId: "guarded-public-demonstration",
-    });
+  it.each(OPEN_ALARMS)(
+    "blocks route selection while a $incidentClass is open",
+    (alarm) => {
+      const prepared = structuredClone(
+        reachFinalReview().state,
+      ) as DeepMutable<GameState>;
+      if (prepared.endgame.stage !== "final-review") {
+        throw new Error("Final-review fixture missing");
+      }
+      const model = prepared.models[prepared.endgame.candidateModelId];
+      const artifact = model?.candidateArtifact;
+      if (model === undefined || artifact === undefined) {
+        throw new Error("Candidate artifact missing");
+      }
+      artifact.lifecycle = "active-hazard";
+      artifact.activeIncident = {
+        ...alarm.incident,
+        id: `candidate-incident:${model.id}:route-selection`,
+        epoch: artifact.incidentEpoch,
+        triggeredAt: prepared.run.tick,
+      };
+      const selectRoute = command(prepared, {
+        kind: "choose-deployment-mode",
+        modeId: "guarded-public-demonstration",
+      });
 
-    expect(
-      quoteDeploymentMode(prepared, "guarded-public-demonstration").blockers,
-    ).toContain("Resolve the active candidate containment signal first");
-    const validation = validateCommand(prepared, content, selectRoute);
-    expect(validation.ok).toBe(false);
-    if (validation.ok) throw new Error("Containment-blocked route unexpectedly valid");
-    expect(validation.errors).toContainEqual({
-      code: "deployment-mode-blocked",
-      message: "Resolve the active candidate containment signal first",
-    });
-    expect(() => applyCommand(prepared, content, selectRoute)).toThrow(
-      CommandRejectedError,
-    );
-  });
+      expect(
+        quoteDeploymentMode(prepared, "guarded-public-demonstration").blockers,
+      ).toContain(alarm.blocker);
+      const validation = validateCommand(prepared, content, selectRoute);
+      expect(validation.ok).toBe(false);
+      if (validation.ok) throw new Error("Containment-blocked route unexpectedly valid");
+      expect(validation.errors).toContainEqual({
+        code: "deployment-mode-blocked",
+        message: alarm.blocker,
+      });
+      expect(() => applyCommand(prepared, content, selectRoute)).toThrow(
+        CommandRejectedError,
+      );
+    },
+  );
 
   it("binds the selected Prosperity Programme readiness to Gate E", () => {
     const prepared = structuredClone(reachFinalReview().state) as DeepMutable<GameState>;

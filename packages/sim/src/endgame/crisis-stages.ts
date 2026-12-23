@@ -68,6 +68,7 @@ import {
   type CandidateSafetyResponseId,
 } from "./candidate-dossier.ts";
 import {
+  openAlarmBlocker,
   registerDerivedCandidateArtifact,
   transitionCandidateArtifactLifecycle,
 } from "./candidate-lifecycle.ts";
@@ -286,14 +287,11 @@ export function quoteCandidateSafetyResponse(
   if (endgame.targetedResponseHistory.some((entry) => entry.completedAt === undefined)) {
     blockers.push("A targeted response is already under way");
   }
-  if (
-    responseId === "shutdown-corrigibility-hardening" &&
-    state.models[endgame.candidateModelId]?.candidateArtifact?.activeIncident?.status ===
-      "unresolved"
-  ) {
+  const alarmBlocker = openAlarmBlocker(state.models[endgame.candidateModelId]);
+  if (responseId === "shutdown-corrigibility-hardening" && alarmBlocker !== undefined) {
     // Hardening ends in a choice between two nominated artifacts, and a
     // candidate under an open signal has lost its nomination.
-    blockers.push("Resolve the candidate's open containment signal first");
+    blockers.push(alarmBlocker);
   }
   return {
     futureProjectId: projectIdFor(state, labId),
