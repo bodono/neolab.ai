@@ -92,7 +92,11 @@ import {
   shouldShowOperatingMilestone,
 } from "./operating-milestone.ts";
 import { selectUnacknowledgedPlayerPaper } from "./player-paper-discovery.ts";
-import { crisisDecisionKey } from "./crisis-decision-key.ts";
+import {
+  crisisDecisionDeferred,
+  crisisDecisionKey,
+  crisisDecisionWait,
+} from "./crisis-decision-key.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
 function formatSignedCashflow(millions: number): string {
@@ -204,9 +208,9 @@ export function GameShell({
   const [acknowledgedGenerations, setAcknowledgedGenerations] = useState(
     () => new Set<string>(),
   );
-  const [deferredCrisisDecisionKeys, setDeferredCrisisDecisionKeys] = useState(
-    () => new Set<string>(),
-  );
+  const [deferredCrisisDecisions, setDeferredCrisisDecisions] = useState<
+    ReadonlyMap<string, number>
+  >(() => new Map());
   const [activeAnomalyId, setActiveAnomalyId] = useState<string>();
   const [modelWorkspaceTab, setModelWorkspaceTab] = useState<ModelWorkspaceTab>("train");
   const [requestedModelId, setRequestedModelId] = useState<string>();
@@ -450,13 +454,20 @@ export function GameShell({
       : mappedAutoPauseAction?.reason === "urgent-event"
         ? view.eventQueue.items.find((item) => item.severity === "urgent")
         : undefined;
+  const crisisWait = runEnded ? undefined : crisisDecisionWait(view);
   const autoPauseAction =
     mappedAutoPauseAction?.destination === "event" && pausedDecisionEvent === undefined
-      ? {
-          reason: mappedAutoPauseAction.reason,
-          label: "Dismiss resolved event alert",
-          destination: "resume" as const,
-        }
+      ? crisisWait === undefined
+        ? {
+            reason: mappedAutoPauseAction.reason,
+            label: "Dismiss resolved event alert",
+            destination: "resume" as const,
+          }
+        : {
+            reason: "crisis-stage" as const,
+            label: crisisWait.actionLabel,
+            destination: "crisis" as const,
+          }
       : mappedAutoPauseAction?.reason === "research-direction" &&
           !blockingResearchDirection
         ? {
@@ -471,7 +482,9 @@ export function GameShell({
       ? researcherAttentionWarning === "Ultimatum pending"
         ? `Respond to ${researcherNeedingAttention.displayName}`
         : `Review ${researcherNeedingAttention.displayName}'s rival approach`
-      : autoPauseAction?.label;
+      : autoPauseAction?.destination === "crisis" && crisisWait !== undefined
+        ? crisisWait.actionLabel
+        : autoPauseAction?.label;
   const selectedResearcher = view.people.roster.find(
     (researcher) => researcher.researcherId === selectedResearcherId,
   );
@@ -654,7 +667,7 @@ export function GameShell({
         return;
       case "crisis":
         if (endgameActive) {
-          setSection("crisis");
+          revealAttentionPanel("crisis", "crisis-command-room");
         } else {
           revealAttentionPanel("models", "models-title");
         }
@@ -698,7 +711,7 @@ export function GameShell({
       return;
     }
     if (destination === "crisis") {
-      if (endgameActive) setSection("crisis");
+      if (endgameActive) revealAttentionPanel("crisis", "crisis-command-room");
       return;
     }
     navigateSection(destination);
@@ -777,12 +790,12 @@ export function GameShell({
       safeView.endgame.stageActions.kind === "rollout" &&
       safeView.endgame.stageActions.awaitingDecision &&
       safeView.endgame.stageActions.options.length > 0 &&
-      !deferredCrisisDecisionKeys.has(pendingCrisisDecisionKey)
+      !crisisDecisionDeferred(safeView, pendingCrisisDecisionKey, deferredCrisisDecisions)
     ) {
       const actions = safeView.endgame.stageActions;
       const deferCrisisDecision = (): void => {
-        setDeferredCrisisDecisionKeys(
-          (current) => new Set([...current, pendingCrisisDecisionKey]),
+        setDeferredCrisisDecisions((current) =>
+          new Map(current).set(pendingCrisisDecisionKey, safeView.meta.tick),
         );
       };
       return {
@@ -807,11 +820,11 @@ export function GameShell({
     if (
       section !== "crisis" &&
       pendingCrisisDecisionKey !== undefined &&
-      !deferredCrisisDecisionKeys.has(pendingCrisisDecisionKey)
+      !crisisDecisionDeferred(safeView, pendingCrisisDecisionKey, deferredCrisisDecisions)
     ) {
       const deferCrisisDecision = (): void => {
-        setDeferredCrisisDecisionKeys(
-          (current) => new Set([...current, pendingCrisisDecisionKey]),
+        setDeferredCrisisDecisions((current) =>
+          new Map(current).set(pendingCrisisDecisionKey, safeView.meta.tick),
         );
       };
       return {
@@ -833,8 +846,8 @@ export function GameShell({
                     The crisis has reached your desk
                   </h2>
                   <p>
-                    Resolve this now, or close this window and revisit the decision from
-                    the Deployment Crisis command room.
+                    Resolve this now, or close this window and come back to it from the
+                    Deployment Crisis page.
                   </p>
                 </div>
                 <button
@@ -1229,11 +1242,6 @@ export function GameShell({
           highScoreError={highScoreError}
           onDeleteHighScore={onDeleteHighScore}
         />
-        <AudioEventNotices
-          notices={audioPresentation.notices}
-          onDismiss={audioPresentation.dismissNotice}
-          onDismissAll={audioPresentation.dismissAllNotices}
-        />
         {userOverlay?.key.startsWith("rival-crisis-stage:") ? userOverlay.node : null}
       </>
     );
@@ -1558,6 +1566,24 @@ export function GameShell({
           ) : blockingCritical ? (
             <span>Resolve the critical decision to resume.</span>
           ) : null}
+        </section>
+      )}
+
+      {autoPause.length > 0 || crisisWait === undefined ? null : (
+        <section className="warning-banner crisis-wait-banner" role="status">
+          <div>
+            <strong>WAITING FOR YOU</strong>
+            <span>{crisisWait.headline}</span>
+          </div>
+          <div className="warning-banner-actions">
+            <button
+              className="crisis-wait-command"
+              type="button"
+              onClick={() => revealAttentionPanel("crisis", "crisis-command-room")}
+            >
+              Go to the decision
+            </button>
+          </div>
         </section>
       )}
 
@@ -1908,7 +1934,7 @@ export function GameShell({
                   />
                 ) : null}
                 {section === "crisis" && view.endgame.active ? (
-                  <div className="crisis-workspace">
+                  <div className="crisis-workspace" id="crisis-command-room">
                     <section className="crisis-workspace-intro">
                       <p className="eyebrow">
                         ENDGAME COMMAND // THE NORMAL DASHBOARD STILL OPERATES
@@ -1921,8 +1947,8 @@ export function GameShell({
                       onRolloutDecisionRequested={() => {
                         const key = crisisDecisionKey(view);
                         if (key === undefined) return;
-                        setDeferredCrisisDecisionKeys((current) => {
-                          const next = new Set(current);
+                        setDeferredCrisisDecisions((current) => {
+                          const next = new Map(current);
                           next.delete(key);
                           return next;
                         });

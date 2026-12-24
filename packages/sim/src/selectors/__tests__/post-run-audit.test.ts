@@ -9,6 +9,7 @@ import {
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
+import { ENDING_DEFINITIONS } from "../../endgame/endings.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { LabId } from "../../model/ids.ts";
 import type { CrisisConfirmationState, GameState } from "../../model/state.ts";
@@ -240,6 +241,27 @@ function terminalCandidateState(): DeepMutable<GameState> {
 }
 
 describe("post-run candidate reconstruction", () => {
+  // The report threw here, and the save could never be opened again: a rival can
+  // win, or the money run out, while a qualified model still waits for its name.
+  it("reports every ending while a candidate waits for nomination", () => {
+    const base = terminalCandidateState();
+    const modelId = base.labs[base.run.playerLabId]?.models.currentModelId;
+    if (modelId === undefined) throw new Error("fixture incomplete");
+    base.endgame = {
+      stage: "candidate-activation",
+      enteredAt: base.run.tick,
+      eligibleModelIds: [modelId],
+    };
+    for (const ending of Object.values(ENDING_DEFINITIONS)) {
+      const state = structuredClone(base);
+      state.run.status = "lost";
+      state.run.endingId = contentId(ending.id);
+      const audit = projectPostRunAudit(state, content);
+      expect(audit.derivedScores, ending.id).toBeUndefined();
+      expect(audit.earlierAttempts, ending.id).toEqual([]);
+    }
+  });
+
   it("keeps fixed lineage truth and proof internals sealed while the run is active", () => {
     const state = terminalCandidateState();
     state.run.status = "active";

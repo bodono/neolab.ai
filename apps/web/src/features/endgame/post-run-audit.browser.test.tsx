@@ -152,6 +152,7 @@ function auditFixture(): BrowserPostRunAudit {
       },
     ],
     targetedResponses: [],
+    earlierAttempts: [],
     readableGates: [],
     modelTruth: [
       {
@@ -216,6 +217,42 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent).toContain("Fixed lineage threshold draws");
     expect(document.body.textContent).toContain("0.7300");
     expect(document.body.textContent?.toLowerCase()).not.toContain("coalition");
+  });
+
+  it("keeps a launch the lab came back from in the final report", () => {
+    act(() => root.render(<PostRunAudit audit={auditFixture()} />));
+    expect(document.body.textContent).not.toContain("Your earlier attempt");
+
+    const summary =
+      "Launched in week 20 of 2013 on the Guarded public demonstration route. It was not superintelligence, and the race went on.";
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...auditFixture(),
+            earlierAttempts: [
+              {
+                modelId: "model:aquarius-6",
+                modelName: "Aquarius-6",
+                startedAtWeek: 60,
+                closedAtWeek: 72,
+                launchedAtWeek: 72,
+                outcome: "false-dawn",
+                proofCount: 1,
+                summary,
+              },
+            ],
+          }}
+        />,
+      ),
+    );
+    const attempts = document
+      .querySelector("#audit-attempts-title")
+      ?.closest<HTMLElement>("section");
+    expect(attempts?.textContent).toContain("Aquarius-6");
+    expect(attempts?.textContent).toContain("1 capability proof");
+    expect(attempts?.textContent).toContain(summary);
+    expect(document.body.textContent).toContain("YOUR LAUNCH");
   });
 
   it("says so when only the public copies of a retired model remain", () => {

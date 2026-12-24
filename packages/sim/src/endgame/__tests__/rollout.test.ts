@@ -14,10 +14,16 @@ import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { GameState, ModelState, ProsperityProgrammeId } from "../../model/state.ts";
 import { cashMillions, fraction, rating } from "../../model/units.ts";
+import type { RandomKey } from "../../random/key.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
-import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
+import {
+  quoteCandidateIncidentReview,
+  registerCompletedTrainingArtifact,
+  resolveCandidatePressureCrossing,
+  reviewBlockersAfterIsolation,
+} from "../candidate-lifecycle.ts";
 import {
   ENDGAME_FORCE_EXTINCTION_FLAG,
   enterContainmentFailure,
@@ -33,6 +39,7 @@ import {
   type RolloutStressKind,
 } from "../rollout.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -247,6 +254,13 @@ function forceAuthorisationRestriction(state: GameState): GameState {
   return forced;
 }
 
+const alarmOracle = {
+  uniform: () => 0.5,
+  integer: (_key: RandomKey, minimum: number) => minimum,
+  triangular: (_key: RandomKey, _minimum: number, mode: number) => mode,
+  shuffle: <T>(_key: RandomKey, values: readonly T[]): T[] => [...values],
+};
+
 describe("deployment rollout", () => {
   it("locks direct candidate-access changes after a route is committed", () => {
     const reached = reachFinalReview();
@@ -274,6 +288,106 @@ describe("deployment rollout", () => {
             "Candidate access is locked for the committed rollout; change it through a rollout decision.",
         },
       ],
+    });
+  });
+
+  it("clears an alarm from the final order and hands the route its access back", () => {
+    const reached = reachFinalReview();
+    let state = resolvePoliticalRestrictionIfRequired(
+      dispatch(reached.state, {
+        kind: "choose-deployment-mode",
+        modeId: "fortress-contained-pilot",
+      }),
+    );
+    const routeAccess = state.models[reached.modelId]?.accessLevel;
+    expect(routeAccess).toBeGreaterThan(0);
+    const alarmed = mutable(state);
+    const lab = alarmed.labs[alarmed.run.playerLabId];
+    const artifact = alarmed.models[reached.modelId]?.candidateArtifact;
+    if (lab === undefined || artifact === undefined) throw new Error("Fixture vanished");
+    lab.safety.evalQuality = rating(95);
+    lab.safety.practicalControlStrength = rating(95);
+    lab.safety.securityPosture = rating(95);
+    lab.aura.spendable = 100;
+    lab.aura.lifetime = Math.max(100, lab.aura.lifetime);
+    artifact.hazardPressure = artifact.incidentThreshold;
+    const alarm = createTransaction(alarmed);
+    resolveCandidatePressureCrossing(alarm, reached.modelId, "weekly-pressure", {
+      ...alarmOracle,
+      weighted: <T extends string>(): T => "persistence-attempt" as string as T,
+    });
+    state = alarm.commit({ description: "alarm" }).state;
+    expect(quoteDeploymentTransmission(state).blockers).toContain(
+      "Resolve the active candidate containment signal first",
+    );
+    const shown = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    expect(
+      shown.presentationQueue.find(
+        (item) => item.kind === "candidate-containment-incident",
+      )?.consequence,
+    ).toMatch(/Clear the alarm before the final order, or the launch cannot be sent\.$/);
+    expect(
+      shown.models.candidateCustody?.artifacts.find(
+        (item) => item.modelId === reached.modelId,
+      )?.incidentReview,
+    ).toMatchObject({
+      isolationRequired: true,
+      blockersAfterIsolation: [],
+      routeAccessAfterReview: expect.stringMatching(
+        new RegExp(`^Access ${String(routeAccess)} · `),
+      ) as string,
+    });
+    const review = quoteCandidateIncidentReview(state, reached.modelId);
+    expect(review.isolationRequired).toBe(true);
+    expect(reviewBlockersAfterIsolation(review)).toEqual([]);
+
+    state = dispatch(state, {
+      kind: "isolate-candidate-artifact",
+      modelId: reached.modelId,
+    });
+    expect(state.models[reached.modelId]?.accessLevel).toBe(0);
+    state = dispatch(state, {
+      kind: "resolve-candidate-incident",
+      modelId: reached.modelId,
+    });
+
+    expect(state.endgame.stage).toBe("rollout");
+    expect(state.models[reached.modelId]?.accessLevel).toBe(routeAccess);
+    expect(quoteDeploymentTransmission(state).blockers).not.toContain(
+      "Resolve the active candidate containment signal first",
+    );
+  });
+
+  it("says a nominated candidate that broke containment can only be retired", () => {
+    const reached = reachFinalReview();
+    const breached = mutable(reached.state);
+    const artifact = breached.models[reached.modelId]?.candidateArtifact;
+    if (artifact === undefined) throw new Error("Candidate record missing");
+    artifact.hazardPressure = artifact.incidentThreshold;
+    const alarm = createTransaction(breached);
+    resolveCandidatePressureCrossing(alarm, reached.modelId, "weekly-pressure", {
+      ...alarmOracle,
+      weighted: <T extends string>(): T => "local-containment-breach" as string as T,
+    });
+    const state = alarm.commit({ description: "breach" }).state;
+    const shown = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+
+    expect(
+      shown.presentationQueue.find(
+        (item) => item.kind === "candidate-containment-incident",
+      ),
+    ).toMatchObject({
+      closedBy: "retirement",
+      consequence:
+        "Control and security have been damaged, and this candidate can never be launched now. Retiring it is the only way out of this crisis.",
     });
   });
 

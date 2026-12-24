@@ -753,6 +753,31 @@ function recoveryView(blocker?: string): GameView {
   return view as unknown as GameView;
 }
 
+function alarmView(review: Readonly<Record<string, unknown>>): GameView {
+  const view = structuredClone(finalReviewView()) as unknown as {
+    models: { candidateCustody: { artifacts: Record<string, unknown>[] } };
+  };
+  const artifact = view.models.candidateCustody.artifacts[0];
+  if (artifact === undefined) throw new Error("Custody fixture is empty");
+  artifact["incidentReview"] = {
+    evaluationQuality: 80,
+    practicalControl: 80,
+    securityPosture: 80,
+    preparedness: 80,
+    requiredPreparedness: 60,
+    cashCostMillions: 250,
+    auraCost: 4,
+    closedBy: "review",
+    containmentLoadRemoved: 0,
+    isolationRequired: true,
+    blockersAfterIsolation: [],
+    routeAccessAfterReview: "Access 2 · Supervised research tools",
+    blockers: [],
+    ...review,
+  };
+  return view as unknown as GameView;
+}
+
 function setInputValue(input: HTMLInputElement, value: string): void {
   const setter = Object.getOwnPropertyDescriptor(
     HTMLInputElement.prototype,
@@ -882,7 +907,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(document.body.textContent).toContain("ADDS 4 WEEKS");
     expect(document.body.textContent).not.toContain("Moderate exposure");
-    expect(document.querySelectorAll(".proof-command-rail > button")).toHaveLength(3);
+    // The proof bar carries the proof alone; the other commands sit at the end.
+    expect(document.querySelectorAll(".proof-command-rail > button")).toHaveLength(1);
+    expect(document.querySelectorAll(".endgame-command-rail > button")).toHaveLength(2);
 
     const proof = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.includes("COMMIT CAPABILITY PROOF"),
@@ -1063,6 +1090,80 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(dialog?.textContent).toContain("11 weeks · 6 Aura");
     expect(dialog?.textContent).toContain("Rival window: 4–9 weeks");
     expect(dialog?.textContent).toContain("clocks held while this order awaits you");
+  });
+
+  it.each([
+    ["proof", proofView, ".proof-composer-columns"],
+    ["route", finalReviewView, ".route-cost"],
+    ["pressure", () => pressureCopyView("safety-lead"), ".pressure-decision"],
+  ])(
+    "puts the %s choices before the clocks and the standing commands",
+    (_, view, choice) => {
+      act(() => root.render(<CrisisBoard view={view()} runtime={runtime} />));
+      const choices = document.querySelector(choice);
+      const clockPanel = document.querySelector(".endgame-live-clocks");
+      const rail = document.querySelector(".endgame-command-rail");
+      if (choices === null || clockPanel === null || rail === null) {
+        throw new Error("Crisis board is missing a section");
+      }
+      const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(choices.compareDocumentPosition(clockPanel) & follows).toBe(follows);
+      expect(clockPanel.compareDocumentPosition(rail) & follows).toBe(follows);
+    },
+  );
+
+  it("clears an open alarm from the crisis board in one step", () => {
+    act(() => root.render(<CrisisBoard view={alarmView({})} runtime={runtime} />));
+    const panel = document.querySelector<HTMLElement>(".crisis-alarm-panel");
+    expect(panel?.textContent).toContain("Aquarius-9 cannot launch with an alarm open.");
+    expect(panel?.textContent).toContain(
+      "The route then resumes at Access 2 · Supervised research tools.",
+    );
+    expect(panel?.textContent).toContain("It does not make the candidate any safer.");
+    expect(panel?.textContent).not.toContain("Retire the candidate");
+    const clear = panel?.querySelector<HTMLButtonElement>(".clear-alarm-command");
+    expect(clear?.textContent).toContain("Isolate and review the alarm");
+    act(() => clear?.click());
+    expect(
+      dispatch.mock.calls.map(([command]) => (command as { kind: string }).kind),
+    ).toEqual(["isolate-candidate-artifact", "resolve-candidate-incident"]);
+  });
+
+  it("says what blocks the review and still offers retirement", () => {
+    act(() =>
+      root.render(
+        <CrisisBoard
+          view={alarmView({
+            isolationRequired: false,
+            blockersAfterIsolation: ["Requires 9 Aura; 2 available"],
+          })}
+          runtime={runtime}
+        />,
+      ),
+    );
+    const panel = document.querySelector<HTMLElement>(".crisis-alarm-panel");
+    expect(panel?.querySelector("li")?.textContent).toBe("Requires 9 Aura; 2 available");
+    expect(
+      panel?.querySelector<HTMLButtonElement>(".clear-alarm-command")?.disabled,
+    ).toBe(true);
+    expect(panel?.textContent).toContain("Retire the candidate");
+  });
+
+  it("offers only retirement once the candidate has broken containment", () => {
+    act(() =>
+      root.render(
+        <CrisisBoard view={alarmView({ closedBy: "retirement" })} runtime={runtime} />,
+      ),
+    );
+    const panel = document.querySelector<HTMLElement>(".crisis-alarm-panel");
+    expect(panel?.textContent).toContain("Aquarius-9 can never be launched now.");
+    const buttons = [...(panel?.querySelectorAll("button") ?? [])];
+    expect(buttons.map((button) => button.textContent.trim())).toEqual([
+      "Retire the candidate",
+    ]);
+    act(() => buttons[0]?.click());
+    expect(document.querySelector("[role='dialog']")).not.toBeNull();
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it("says when a delayed final review will open", () => {

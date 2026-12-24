@@ -495,6 +495,16 @@ function rivalName(view: GameView, labId: string): string {
   );
 }
 
+/** A held launch is reported on the candidate channel, beside its own window. */
+function launchWasDelayed(view: GameView, labId: string): boolean {
+  return view.presentationQueue.some(
+    (item) =>
+      item.kind === "rival-candidate-setback" &&
+      item.outcome === "delayed" &&
+      item.rivalLabId === labId,
+  );
+}
+
 function rivalSignalSummary(
   view: GameView,
   event: Extract<DomainEvent, { kind: "rival-public-signal" }>,
@@ -683,7 +693,9 @@ function noticeForDomainEvent(
           : event.signalKind === "incident"
             ? `AI incident reported at ${labName}`
             : event.signalKind === "candidate"
-              ? `${labName} reported an AGI candidate`
+              ? launchWasDelayed(view, event.labId)
+                ? `${labName}'s launch is delayed`
+                : `${labName} reported an AGI candidate`
               : event.signalKind === "autonomy"
                 ? `${labName} expanded model autonomy`
                 : event.signalKind === "hire"
@@ -833,6 +845,56 @@ function noticeForDomainEvent(
   }
 }
 
+/** Whether a window of its own tells the player about this event. */
+function eventHasOwnWindow(event: DomainEvent, view: GameView): boolean {
+  const pauses = view.eventQueue.autoPauseReasons;
+  switch (event.kind) {
+    case "paper-discovered":
+      return (
+        event.worldFirst &&
+        (view.research.pendingPublicationPaperIds.includes(event.paperId) ||
+          pauses.includes("world-first-paper") ||
+          pauses.includes("paper-discovered"))
+      );
+    case "generic-advance-chosen":
+    case "endgame-crisis-started":
+      return true;
+    case "funding-offer-accepted":
+      return event.openingRecapitalisation === undefined;
+    case "capability-tier-reached":
+      return view.presentationQueue.some(
+        (item) =>
+          item.kind === "capability-tier" &&
+          item.attention === "modal" &&
+          item.modelId === event.modelId,
+      );
+    case "rival-public-signal":
+      return (
+        event.signalKind === "candidate" &&
+        (pauses.includes("rival-final-year") ||
+          view.world.crisisStageAnnouncements.some(
+            (announcement) =>
+              announcement.labId === event.labId &&
+              view.meta.tick - announcement.tick <= 1,
+          ) ||
+          view.presentationQueue.some(
+            (item) =>
+              item.kind === "rival-candidate-setback" && item.rivalLabId === event.labId,
+          ))
+      );
+    case "model-incident":
+      return view.presentationQueue.some(
+        (item) => item.kind === "model-incident-result" && item.modelId === event.modelId,
+      );
+    case "anomaly-detected":
+      return pauses.includes("anomaly-detected");
+    case "decision-event-instantiated":
+      return view.eventQueue.items.some((item) => item.instanceId === event.instanceId);
+    default:
+      return false;
+  }
+}
+
 /**
  * Audio and visible explanation are one presentation contract. A cue request cannot
  * exist without the notice that tells the player what the sound refers to.
@@ -846,6 +908,7 @@ export function cuesForDomainEvent(
   return cueRequestsForDomainEvent(event, view, receiptTick, eventIndex).map(
     (request) => ({
       ...request,
+      ...(eventHasOwnWindow(event, view) ? { hasOwnWindow: true as const } : {}),
       notice: noticeForDomainEvent(request.cueId, event, view),
     }),
   );

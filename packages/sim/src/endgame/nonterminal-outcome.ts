@@ -4,6 +4,7 @@ import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { ModelId } from "../model/ids.ts";
 import type {
+  ClosedCrisisState,
   CrisisBaseState,
   CrisisRolloutState,
   CandidateRecoveryObligationState,
@@ -108,6 +109,32 @@ function copyCrisisBase(state: Readonly<CrisisBaseState>): CrisisBaseState {
   };
 }
 
+/**
+ * Keep the crisis for the final report. Closing it resets the live endgame, so
+ * a run that ends later would otherwise report no tests and no launch at all.
+ */
+export function recordClosedCrisis(
+  draft: DeepMutable<GameState>,
+  base: Readonly<CrisisBaseState>,
+  outcome: ClosedCrisisState["outcome"],
+  closedAt: number,
+  rolloutAudit?: Readonly<FalseDawnRolloutAuditState>,
+): void {
+  const record: ClosedCrisisState = {
+    candidateModelId: base.candidateModelId,
+    crisisStartedAt: base.crisisStartedAt,
+    closedAt: tick(closedAt),
+    outcome,
+    capabilityProofHistory: base.capabilityProofHistory,
+    targetedResponseHistory: base.targetedResponseHistory,
+    ...(rolloutAudit === undefined ? {} : { rolloutAudit }),
+  };
+  draft.endgameHistory.closedCrises = [
+    ...(draft.endgameHistory.closedCrises ?? []),
+    structuredClone(record) as DeepMutable<ClosedCrisisState>,
+  ];
+}
+
 function presentationKeyForFalseDawn(
   endingId: ContentId,
   modelId: ModelId,
@@ -116,12 +143,12 @@ function presentationKeyForFalseDawn(
   return `endgame-return:${endingId}:${modelId}:${String(createdAt)}`;
 }
 
-function copyFalseDawnRolloutAudit(
+function copyRolloutAudit(
   state: Readonly<CrisisRolloutState | CrisisWorldWaitingState>,
 ): FalseDawnRolloutAuditState {
   const deploymentTransmittedAtWeek = state.deploymentTransmittedAtWeek;
   if (deploymentTransmittedAtWeek === undefined) {
-    throw new Error("False Dawn requires a transmitted public deployment record");
+    throw new Error("The launch has no transmitted public deployment record");
   }
   return {
     deploymentModeId: state.deploymentModeId,
@@ -195,7 +222,7 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
     state.run.tick,
   );
   const crisisBase = copyCrisisBase(state.endgame);
-  const rolloutAudit = copyFalseDawnRolloutAudit(state.endgame);
+  const rolloutAudit = copyRolloutAudit(state.endgame);
 
   // Older direct rollout resolution can reach this point before transmission
   // marks the artifact deployed. False Dawn was nevertheless established by a
@@ -229,6 +256,7 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
       cooldownUntil: tick(cooldownUntil),
       crisisWeeksSpent,
     };
+    recordClosedCrisis(draft, crisisBase, "false-dawn", draft.run.tick, rolloutAudit);
     draft.endgame = { stage: "inactive" };
     draft.run.phase = "frontier";
     delete draft.aiCharacter;
@@ -297,6 +325,13 @@ export function resolveNonterminalCaretaker(tx: SimulationTransaction): void {
   );
   const crisisWeeksSpent = Math.max(0, state.run.tick - state.endgame.crisisStartedAt);
   const restoredAccess = state.endgame.startSnapshot.candidate.accessLevel;
+  const crisisBase = copyCrisisBase(state.endgame);
+  // A direct rollout resolution can arrive before the transmission is recorded.
+  const rolloutAudit = copyRolloutAudit({
+    ...state.endgame,
+    deploymentTransmittedAtWeek:
+      state.endgame.deploymentTransmittedAtWeek ?? state.run.tick,
+  });
 
   // As with False Dawn, direct rollout resolution can arrive before
   // transmission marks the artifact deployed. The system is in public service
@@ -313,6 +348,7 @@ export function resolveNonterminalCaretaker(tx: SimulationTransaction): void {
     mutableCandidate.accessLevel = restoredAccess;
 
     draft.endgameHistory.candidateDeclarationCooldownUntil = tick(cooldownUntil);
+    recordClosedCrisis(draft, crisisBase, "the-caretaker", draft.run.tick, rolloutAudit);
     draft.endgame = { stage: "inactive" };
     draft.run.phase = "frontier";
     delete draft.aiCharacter;

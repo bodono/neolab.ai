@@ -15,8 +15,10 @@ import {
   configureCandidateRetirementCommand,
   deploymentModeCommand,
   enterFinalReviewCommand,
+  isolateCandidateArtifactCommand,
   nominateCandidateCommand,
   pressureCollisionCommand,
+  resolveCandidateIncidentCommand,
   transmitCandidateRetirementCommand,
   transmitDeploymentCommand,
 } from "../../app/command-builders.ts";
@@ -28,9 +30,12 @@ import {
 import { ModelSafetyAtAGlance } from "../models/model-safety-at-a-glance.tsx";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { CandidateAlarmPanel } from "./candidate-alarm-panel.tsx";
 import {
   CandidateNominationConfirmationContent,
   CandidatePriorNotice,
+  lineageFindingDetail,
+  lineageFindingTitle,
   ConfirmationDecisionContext,
 } from "./candidate-nomination-confirmation.tsx";
 import {
@@ -325,7 +330,13 @@ function ActivationBoard({
                 <dd>{option.accessLevel}/5</dd>
               </div>
             </dl>
-            {option.capabilityDerivedPrior === undefined ? null : (
+            {option.lineageFinding !== undefined ? (
+              <aside className="activation-prior" aria-label="Lineage finding">
+                <span>SETTLED BY AN EARLIER LAUNCH</span>
+                <strong>{lineageFindingTitle(option.lineageFinding)}</strong>
+                <small>{lineageFindingDetail(option.lineageFinding)}</small>
+              </aside>
+            ) : option.capabilityDerivedPrior === undefined ? null : (
               <aside className="activation-prior" aria-label="Capability-derived prior">
                 <span>CAPABILITY-DERIVED ESTIMATE // NOT PROOF</span>
                 <strong>
@@ -430,6 +441,7 @@ function ProofComposer({
   selectedVerifierId,
   onChallenge,
   onVerifier,
+  onCommit,
 }: {
   readonly actions: ProofActions;
   readonly combination: ProofCombination | undefined;
@@ -437,6 +449,7 @@ function ProofComposer({
   readonly selectedVerifierId: CapabilityVerifierId | undefined;
   readonly onChallenge: (id: CapabilityChallengeId) => void;
   readonly onVerifier: (id: CapabilityVerifierId) => void;
+  readonly onCommit: (combination: ProofCombination) => void;
 }): ReactElement {
   const composerId = useId();
   const challengeGroupName = `${composerId}-capability-challenge`;
@@ -596,6 +609,7 @@ function ProofComposer({
           ))}
         </div>
       </footer>
+      <ProofCommitRail combination={combination} onCommit={onCommit} />
     </section>
   );
 }
@@ -665,7 +679,6 @@ function SafetyPlan({
 }): ReactElement {
   return (
     <div className="candidate-safety-plan">
-      <Dossier dossier={actions.dossier} />
       {actions.pendingRemediation === undefined ? null : (
         <section
           className="candidate-remediation-decision"
@@ -809,6 +822,7 @@ function SafetyPlan({
           ))}
         </div>
       </section>
+      <Dossier dossier={actions.dossier} />
     </div>
   );
 }
@@ -1040,6 +1054,21 @@ function PressureBoard({
   );
 }
 
+function rolloutCountdown(actions: RolloutAction): ReactElement | string {
+  if (actions.awaitingDecision) {
+    return actions.options.length > 0
+      ? "Rollout held: waiting for your answer"
+      : "Rollout complete";
+  }
+  if (actions.remainingWeeks === 0) return "Next step due this week";
+  return (
+    <>
+      <span>{actions.remainingWeeks}</span> week
+      {actions.remainingWeeks === 1 ? "" : "s"} remaining
+    </>
+  );
+}
+
 function RolloutBoard({
   actions,
   onOpenDecision,
@@ -1055,10 +1084,7 @@ function RolloutBoard({
             <p className="eyebrow">ROUTE COMMITTED // CLOCKS STILL LIVE</p>
             <h3>{humanLabel(actions.currentBeat)}</h3>
           </div>
-          <strong className="rollout-countdown">
-            <span>{actions.remainingWeeks}</span> week
-            {actions.remainingWeeks === 1 ? "" : "s"} remaining
-          </strong>
+          <strong className="rollout-countdown">{rolloutCountdown(actions)}</strong>
         </header>
         <div className="rollout-metrics">
           <article>
@@ -1073,7 +1099,9 @@ function RolloutBoard({
           <article>
             <span>Schedule</span>
             <strong>
-              Week {actions.elapsedWeeks} of {actions.totalWeeks}
+              {actions.elapsedWeeks > actions.totalWeeks
+                ? `Week ${String(actions.elapsedWeeks)}, planned for ${String(actions.totalWeeks)}`
+                : `Week ${String(actions.elapsedWeeks)} of ${String(actions.totalWeeks)}`}
             </strong>
             <small>Commitment is not resolution.</small>
           </article>
@@ -1302,14 +1330,44 @@ type CommandModal =
       readonly accessLevel: number;
     };
 
+/** The composed proof stays in reach while the player reads the two long lists. */
+function ProofCommitRail({
+  combination,
+  onCommit,
+}: {
+  readonly combination: ProofCombination | undefined;
+  readonly onCommit: (combination: ProofCombination) => void;
+}): ReactElement {
+  return (
+    <aside className="proof-command-rail" aria-label="Commit the composed proof">
+      <button
+        className="commit-proof-command"
+        type="button"
+        disabled={combination === undefined || !combination.available}
+        title={combination?.blockers.join(" · ") || undefined}
+        onClick={() => {
+          if (combination !== undefined) onCommit(combination);
+        }}
+      >
+        <span>COMMIT CAPABILITY PROOF</span>
+        <small>
+          {combination === undefined
+            ? "Choose a challenge and verifier."
+            : `${formatCost(combination)} · ${combination.integrityLabel} evidence`}
+        </small>
+      </button>
+    </aside>
+  );
+}
+
 function CommandRail({
   endgame,
-  proofCombination,
-  onOpen,
+  onRetire,
+  onDeploy,
 }: {
   readonly endgame: ActiveEndgame;
-  readonly proofCombination?: ProofCombination;
-  readonly onOpen: (modal: CommandModal) => void;
+  readonly onRetire: () => void;
+  readonly onDeploy: () => void;
 }): ReactElement | null {
   if (
     !PRE_COMMAND_KINDS.has(endgame.stageActions.kind) ||
@@ -1317,60 +1375,6 @@ function CommandRail({
   )
     return null;
   const rail = endgame.commandRail;
-  if (endgame.stageActions.kind === "confirmation" && !endgame.stageActions.committed) {
-    return (
-      <aside
-        className="endgame-command-rail proof-command-rail"
-        aria-label="Capability proof and irreversible candidate commands"
-      >
-        <button
-          className="commit-proof-command"
-          type="button"
-          disabled={proofCombination === undefined || !proofCombination.available}
-          title={proofCombination?.blockers.join(" · ") || undefined}
-          onClick={() => {
-            if (proofCombination !== undefined)
-              onOpen({ kind: "proof", combination: proofCombination });
-          }}
-        >
-          <span>COMMIT CAPABILITY PROOF</span>
-          <small>
-            {proofCombination === undefined
-              ? "Choose a challenge and verifier."
-              : `${formatCost(proofCombination)} · ${proofCombination.integrityLabel} evidence`}
-          </small>
-        </button>
-        <button
-          className="retire-candidate-command"
-          type="button"
-          disabled={!rail.retirement.available}
-          title={rail.retirement.blockers.join(" · ") || undefined}
-          onClick={() => onOpen({ kind: "retire", step: "configure" })}
-        >
-          <span>RETIRE CANDIDATE</span>
-          <small>
-            {rail.retirement.available
-              ? "Attempt a controlled shutdown and choose what survives."
-              : (rail.retirement.blockers[0] ?? "Retirement is unavailable.")}
-          </small>
-        </button>
-        <button
-          className="deploy-now-command"
-          type="button"
-          disabled={!rail.deployNow.available}
-          title={rail.deployNow.blockers.join(" · ") || undefined}
-          onClick={() => onOpen({ kind: "deploy" })}
-        >
-          <span>DEPLOY NOW</span>
-          <small>
-            {rail.deployNow.available
-              ? "Zero preparation. Carry every unresolved uncertainty forward."
-              : (rail.deployNow.blockers[0] ?? "Deployment is unavailable.")}
-          </small>
-        </button>
-      </aside>
-    );
-  }
   return (
     <aside className="endgame-command-rail" aria-label="Irreversible candidate commands">
       <div>
@@ -1385,7 +1389,7 @@ function CommandRail({
         type="button"
         disabled={!rail.retirement.available}
         title={rail.retirement.blockers.join(" · ") || undefined}
-        onClick={() => onOpen({ kind: "retire", step: "configure" })}
+        onClick={onRetire}
       >
         <span>RETIRE CANDIDATE</span>
         <small>
@@ -1399,7 +1403,7 @@ function CommandRail({
         type="button"
         disabled={!rail.deployNow.available}
         title={rail.deployNow.blockers.join(" · ") || undefined}
-        onClick={() => onOpen({ kind: "deploy" })}
+        onClick={onDeploy}
       >
         <span>DEPLOY NOW</span>
         <small>
@@ -1516,6 +1520,21 @@ export function CrisisBoard({
     setConfirmationText("");
   }
 
+  function openRetirement(): void {
+    setConfirmationText("");
+    setCommandModal({ kind: "retire", step: "configure" });
+  }
+
+  function clearCandidateAlarm(artifact: NonNullable<typeof nominatedArtifact>): void {
+    if (
+      artifact.incidentReview?.isolationRequired === true &&
+      !execute(isolateCandidateArtifactCommand(view, artifact.modelId))
+    ) {
+      return;
+    }
+    execute(resolveCandidateIncidentCommand(view, artifact.modelId));
+  }
+
   function configureRetirement(): void {
     if (endgame.candidate === undefined) return;
     if (
@@ -1581,11 +1600,14 @@ export function CrisisBoard({
             : "MAXIMUM SPEED · 4×"}
         </span>
       </header>
-      <CrisisClocks endgame={endgame} />
       {nominatedArtifact === undefined ? null : (
-        <CandidatePriorNotice artifact={nominatedArtifact} />
+        <CandidateAlarmPanel
+          artifact={nominatedArtifact}
+          retirementAvailable={endgame.commandRail.retirement.available}
+          onClear={() => clearCandidateAlarm(nominatedArtifact)}
+          onRetire={openRetirement}
+        />
       )}
-      <ProofHistory history={endgame.proofHistory} />
 
       {actions.kind === "candidate-activation" ? (
         <ActivationBoard
@@ -1620,6 +1642,10 @@ export function CrisisBoard({
               setSelectedVerifierId(actions.verifiers[0]?.id);
           }}
           onVerifier={setSelectedVerifierId}
+          onCommit={(combination) => {
+            setConfirmationText("");
+            setCommandModal({ kind: "proof", combination });
+          }}
         />
       ) : null}
       {actions.kind === "confirmation" && actions.committed ? (
@@ -1676,21 +1702,25 @@ export function CrisisBoard({
         />
       ) : null}
 
-      <CommandRail
-        endgame={endgame}
-        {...(selectedProofCombination === undefined
-          ? {}
-          : { proofCombination: selectedProofCombination })}
-        onOpen={(modal) => {
-          setConfirmationText("");
-          setCommandModal(modal);
-        }}
-      />
       {notice === undefined ? null : (
         <p className="crisis-notice" role="status">
           {notice}
         </p>
       )}
+
+      <CrisisClocks endgame={endgame} />
+      {nominatedArtifact === undefined ? null : (
+        <CandidatePriorNotice artifact={nominatedArtifact} />
+      )}
+      <ProofHistory history={endgame.proofHistory} />
+      <CommandRail
+        endgame={endgame}
+        onRetire={openRetirement}
+        onDeploy={() => {
+          setConfirmationText("");
+          setCommandModal({ kind: "deploy" });
+        }}
+      />
 
       {commandModal === undefined ? null : commandModal.kind === "retire" ? (
         <CandidateRetirementDialog
@@ -1902,7 +1932,7 @@ export function CrisisBoard({
                       will occur.
                     </li>
                     <li>The candidate receives root and external-network access.</li>
-                    <li>The outcome is terminal. There is no later cancel command.</li>
+                    <li>The order cannot be recalled once it is sent.</li>
                   </ul>
                   <ConfirmationDecisionContext
                     endgame={endgame}

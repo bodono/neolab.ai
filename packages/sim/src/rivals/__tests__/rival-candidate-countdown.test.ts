@@ -15,6 +15,7 @@ import { createTransaction } from "../../engine/transaction.ts";
 import { collectMandatoryTriggers } from "../../events/event-engine.ts";
 import type { LabId, ModelId, ModelLineageId } from "../../model/ids.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
+import { validateGameState } from "../../model/schema.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
 import {
@@ -1037,6 +1038,28 @@ describe("rival candidate countdown", () => {
       resolutionAttemptCount: 1,
       completesAt: tick(due.run.tick + 13),
     });
+    // The player hears it as a delay in a window of its own. It used to arrive as
+    // "reported an AGI candidate", followed a week later by a second alarm.
+    expect(result.presentationQueue).toContainEqual(
+      expect.objectContaining({
+        kind: "rival-candidate-setback",
+        outcome: "delayed",
+        labId: rivalLabId,
+        countdownStartedAt: countdown.startedAt,
+      }),
+    );
+    expect(() => validateGameState(structuredClone(result))).not.toThrow();
+    const following = createTransaction(result);
+    following.update((draft) => {
+      draft.run.tick = tick(draft.run.tick + 1);
+      draft.run.calendar = calendarFromTick(draft.run.tick);
+    });
+    advanceRivalCandidateCountdowns(following, new FixedDrawOracle(due.run.seed, draw));
+    expect(
+      following
+        .commit({ description: "week after the delay" })
+        .domainEvents.filter((event) => event.kind === "rival-candidate-final-year"),
+    ).toEqual([]);
   });
 
   it("can turn an unsafe genuine rival deployment into a global catastrophe", () => {

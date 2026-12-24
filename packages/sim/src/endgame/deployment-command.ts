@@ -183,9 +183,7 @@ export function quoteDeploymentTransmission(
     preparationWeeksAbandoned: remainingPreparation,
     warnings: [
       ...(completedPreparedRoute
-        ? [
-            "The rollout is complete. Transmission makes deployment terminal; there is no later cancel command.",
-          ]
+        ? ["The rollout is complete. The order cannot be recalled once it is sent."]
         : [
             "No further proof, mitigation, trial, or institutional preparation will occur.",
             "The candidate receives root and external-network access as part of this order.",

@@ -13,11 +13,38 @@ function capabilityLabel(value: number): string {
   return value.toFixed(1).replace(/\.0$/, "");
 }
 
+export type LineageFinding = NonNullable<CandidatePrior["lineageFinding"]>;
+
+export function lineageFindingTitle(finding: LineageFinding): string {
+  return finding.genuine
+    ? "Proven genuine superintelligence"
+    : "Proven not to be superintelligence";
+}
+
+/** One launch answers for every variant, because they share one lineage. */
+export function lineageFindingDetail(finding: LineageFinding): string {
+  return finding.genuine
+    ? `${finding.modelDisplayName} ended as The Caretaker, and only the real thing can. Every model in its lineage is genuine too. Whether this one is safe to launch is a separate question.`
+    : `${finding.modelDisplayName} was a False Dawn. Every model in its lineage shares that result, so none of them can be nominated.`;
+}
+
 export function CandidatePriorNotice({
   artifact,
 }: {
   readonly artifact: CandidatePrior;
 }): ReactElement {
+  if (artifact.lineageFinding !== undefined) {
+    return (
+      <aside
+        className="manual-command-target candidate-prior-notice"
+        aria-label="Candidate lineage finding"
+      >
+        <span>SETTLED BY AN EARLIER LAUNCH</span>
+        <strong>{lineageFindingTitle(artifact.lineageFinding)}</strong>
+        <small>{lineageFindingDetail(artifact.lineageFinding)}</small>
+      </aside>
+    );
+  }
   return (
     <aside
       className="manual-command-target candidate-prior-notice"

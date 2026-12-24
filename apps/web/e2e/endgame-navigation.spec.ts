@@ -107,7 +107,8 @@ test("the Deployment Crisis tab opens its persistent command workspace", async (
 
   await expect(page.locator(".crisis-board")).toHaveCount(1);
   const proofRail = page.locator(".proof-command-rail");
-  await expect(proofRail.getByRole("button")).toHaveCount(3);
+  await expect(proofRail.getByRole("button")).toHaveCount(1);
+  await expect(page.locator(".endgame-command-rail").getByRole("button")).toHaveCount(2);
   await expect(page.getByText("MINIMUM ACCESS", { exact: true }).first()).toBeVisible();
   await expect(
     page.getByText(/Durable evidence with the strongest protection/),

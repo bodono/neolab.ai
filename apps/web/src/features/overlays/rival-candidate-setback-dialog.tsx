@@ -58,6 +58,18 @@ function setbackCopy(item: RivalCandidateSetbackPresentationQueueItemView): Setb
         raceEffect: `The ${elapsed} candidate process is no longer advancing toward deployment.`,
         survivingCapacity: `The artifact may remain under restricted custody. ${item.rivalLabName} keeps its programme and may train a successor.`,
       };
+    case "delayed":
+      return {
+        verdict: "LAUNCH HELD",
+        status: "THREE MORE MONTHS",
+        title: `${possessive(item.rivalLabName)} reviewers said no.`,
+        deck: `${item.modelDisplayName} was ready to go out, and the last review would not sign. ${item.rivalLabName} has to make its safety case again before it can launch.`,
+        resultLabel: "WHAT HAPPENED",
+        result: "The final review found the safety and governance case incomplete.",
+        raceEffect:
+          "You have about three more months before they try again. Their candidate is still live.",
+        survivingCapacity: `${item.rivalLabName} keeps ${item.modelDisplayName}, its programme and its place in the race.`,
+      };
   }
 }
 
@@ -85,8 +97,11 @@ export function RivalCandidateSetbackDialog({
       >
         <header className="rival-setback-header">
           <p className="eyebrow">
-            GLOBAL INTELLIGENCE FLASH // RIVAL CANDIDACY FAILURE //{" "}
-            {formatGameWeek(item.createdAtTick)}
+            GLOBAL INTELLIGENCE FLASH //{" "}
+            {item.outcome === "delayed"
+              ? "RIVAL LAUNCH DELAYED"
+              : "RIVAL CANDIDACY FAILURE"}{" "}
+            // {formatGameWeek(item.createdAtTick)}
           </p>
           <span className="rival-setback-status">{copy.status}</span>
         </header>

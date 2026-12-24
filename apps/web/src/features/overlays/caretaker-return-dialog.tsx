@@ -56,8 +56,9 @@ export function CaretakerReturnDialog({
             <span>THE SYSTEM STAYS IN SERVICE</span>
             <strong>Regular model · Access {item.accessLevel}</strong>
             <p>
-              {item.modelDisplayName} returns to its pre-nomination access. This artifact
-              cannot be nominated again.
+              {item.modelDisplayName} returns to its pre-nomination access and cannot be
+              nominated again. It was the real thing, though, so any variant of it is
+              genuine superintelligence too.
             </p>
           </section>
 

@@ -514,6 +514,8 @@ describe("player-safe audio presentation", () => {
       {
         cueId: "fundraising-complete",
         occurrenceKey: "funding:run:funding-offer:test",
+        // The player just signed it, so it makes a sound without a corner card.
+        hasOwnWindow: true,
         notice: {
           title: "Series A financing closed",
           detail:

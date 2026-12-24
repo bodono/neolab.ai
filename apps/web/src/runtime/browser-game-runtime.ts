@@ -99,6 +99,7 @@ export type AutosaveReason =
   | "major-project-completed"
   | "critical-event-resolution"
   | "crisis-start"
+  | "crisis-decision"
   | "auto-pause-cleared"
   | "presentation-acknowledged"
   | "manual-exit"
@@ -408,6 +409,9 @@ export class BrowserGameRuntime {
         this.#enqueueAutosave(before, [beforeTrigger]);
       }
       const afterTriggers = transitionAutosaveTriggers(result);
+      if (CRISIS_DECISION_COMMANDS.has(command.kind)) {
+        afterTriggers.push({ reason: "crisis-decision", timing: "after" });
+      }
       if (criticalResolution) {
         afterTriggers.push({
           reason: "critical-event-resolution",
@@ -1031,6 +1035,33 @@ function safeNowIso(nowIso: () => string): string {
     return "1970-01-01T00:00:00.000Z";
   }
 }
+
+/**
+ * Decisions the player cannot take back. Each writes the ordinary autosave at
+ * once, so closing the page straight after one never loses it. The nomination is
+ * here too: with only its Crisis Start checkpoint, a reload came back to an older
+ * autosave beside a newer checkpoint and the run split in two.
+ */
+const CRISIS_DECISION_COMMANDS: ReadonlySet<GameCommand["kind"]> = new Set<
+  GameCommand["kind"]
+>([
+  "nominate-candidate",
+  "set-candidate-access",
+  "isolate-candidate-artifact",
+  "resolve-candidate-incident",
+  "commit-capability-proof",
+  "commit-candidate-safety-response",
+  "resolve-pressure-collision",
+  "enter-final-review",
+  "choose-deployment-mode",
+  "resolve-rollout-decision",
+  "resolve-containment-failure",
+  "configure-candidate-retirement",
+  "transmit-candidate-retirement",
+  "choose-post-retirement-path",
+  "choose-false-dawn-path",
+  "transmit-deployment",
+]);
 
 function transitionAutosaveTriggers(result: TransitionResult): AutosaveTrigger[] {
   const reasons = new Set<AutosaveReason>();

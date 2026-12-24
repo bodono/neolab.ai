@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { GameView } from "../../runtime/index.ts";
 import {
   CandidateNominationConfirmationContent,
+  CandidatePriorNotice,
   type CandidatePrior,
 } from "./candidate-nomination-confirmation.tsx";
 
@@ -50,6 +51,37 @@ describe("candidate nomination confirmation", () => {
     expect(markup).toContain("Return to custody");
     expect(markup).toContain("Nominate exact artifact");
   });
+
+  it.each([
+    [
+      true,
+      "Proven genuine superintelligence",
+      "Whether this one is safe to launch is a separate question.",
+    ],
+    [
+      false,
+      "Proven not to be superintelligence",
+      "Every model in its lineage shares that result, so none of them can be nominated.",
+    ],
+  ])(
+    "shows what an earlier launch settled instead of the old chance (genuine: %s)",
+    (genuine, title, detail) => {
+      const markup = renderToStaticMarkup(
+        createElement(CandidatePriorNotice, {
+          artifact: {
+            ...artifact,
+            lineageFinding: { genuine, modelDisplayName: "Aquarius-6" },
+          },
+        }),
+      );
+
+      expect(markup).toContain("SETTLED BY AN EARLIER LAUNCH");
+      expect(markup).toContain(title);
+      expect(markup).toContain("Aquarius-6");
+      expect(markup).toContain(detail);
+      expect(markup).not.toContain("100%");
+    },
+  );
 
   it("makes abandoning in-flight training explicit", () => {
     const markup = renderToStaticMarkup(

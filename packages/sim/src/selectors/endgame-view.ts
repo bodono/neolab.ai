@@ -2,7 +2,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import { forecastFinance } from "../finance/finance.ts";
 import { resolveCheckProbability } from "../engine/checks.ts";
-import type { ModelId } from "../model/ids.ts";
+import type { ModelId, ModelLineageId } from "../model/ids.ts";
 import type {
   CandidateArchiveDisposition,
   GameState,
@@ -39,7 +39,11 @@ import {
   type CapabilityVerifierId,
 } from "../endgame/capability-proof.ts";
 import { candidateDossier } from "../endgame/candidate-dossier.ts";
-import { openAlarmBlocker, publicLineagePrior } from "../endgame/candidate-lifecycle.ts";
+import {
+  lineageFinding,
+  openAlarmBlocker,
+  publicLineagePrior,
+} from "../endgame/candidate-lifecycle.ts";
 import { SAFETY_TARGETS } from "../evaluations/safety-readout.ts";
 import {
   effectiveEvaluationQuality,
@@ -325,6 +329,7 @@ export type CrisisStageActionsView =
           readonly percent: number;
           readonly firstCrossingFrontierCapability: number;
         };
+        readonly lineageFinding?: LineageFindingView;
         readonly safetyDossier: CandidateDossierView;
         readonly lifecycle: string;
         readonly accessLevel: number;
@@ -1123,6 +1128,27 @@ function capabilityProofActions(
   };
 }
 
+export interface LineageFindingView {
+  readonly genuine: boolean;
+  readonly modelDisplayName: string;
+}
+
+/** The answer an earlier launch gave for this lineage, once it is public. */
+export function lineageFindingView(
+  state: Readonly<GameState>,
+  lineageId: ModelLineageId,
+): { readonly lineageFinding?: LineageFindingView } {
+  const finding = lineageFinding(state, lineageId);
+  return finding === undefined
+    ? {}
+    : {
+        lineageFinding: {
+          genuine: finding.genuine,
+          modelDisplayName: state.models[finding.modelId]?.displayName ?? "Its twin",
+        },
+      };
+}
+
 /** Best odds first: the public prior each lineage fixed at its first crossing. */
 function byPrior(
   state: Readonly<GameState>,
@@ -1132,7 +1158,10 @@ function byPrior(
     const lineageId = state.models[modelId]?.lineageId;
     const lineage =
       lineageId === undefined ? undefined : state.lineageSIRecords[lineageId];
-    return lineage === undefined ? 0 : publicLineagePrior(state, lineage).percent;
+    if (lineage === undefined) return 0;
+    return lineageFinding(state, lineage.lineageId)?.genuine === true
+      ? 100
+      : publicLineagePrior(state, lineage).percent;
   };
   return [...modelIds].sort((left, right) => prior(right) - prior(left));
 }
@@ -1190,6 +1219,7 @@ function stageActions(
                       firstCrossingFrontierCapability: publicLineagePrior(state, lineage)
                         .frontierCapability,
                     },
+                    ...lineageFindingView(state, model.lineageId),
                   }),
               safetyDossier: projectDossier(state, content, model.id),
               lifecycle: artifact?.lifecycle ?? "unregistered",

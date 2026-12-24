@@ -2,8 +2,9 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { CommandId } from "../model/ids.ts";
+import type { CommandId, ModelId } from "../model/ids.ts";
 import type {
+  AutonomyAccessLevel,
   CrisisRolloutState,
   DeploymentModeId,
   GameState,
@@ -15,13 +16,47 @@ import { rating, tick } from "../model/units.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
-import { setCandidateAccess } from "./access.ts";
+import { CANDIDATE_ACCESS_RULES, setCandidateAccess } from "./access.ts";
 import { deploymentModeRule, resolveGate } from "./resolution.ts";
 import { enterContainmentFailure } from "./containment-failure.ts";
 import type { DeploymentStrategyId } from "./deployment-strategies.ts";
 
 function boundedRating(value: number) {
   return rating(Math.min(100, Math.max(0, value)));
+}
+
+/** The access a committed route runs at, while its candidate sits below it in isolation. */
+export function routeAccessAfterReview(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): { readonly level: AutonomyAccessLevel; readonly displayName: string } | undefined {
+  const endgame = state.endgame;
+  if (
+    endgame.stage !== "rollout" ||
+    endgame.candidateModelId !== modelId ||
+    endgame.deploymentTransmittedAtWeek !== undefined
+  ) {
+    return undefined;
+  }
+  const level = deploymentModeRule(endgame.deploymentModeId).accessLevel;
+  return { level, displayName: CANDIDATE_ACCESS_RULES[level].displayName };
+}
+
+/**
+ * An alarm review needs the candidate at Access 0. Once it clears, the committed
+ * route takes its access back: a route cannot launch a model it cannot reach.
+ */
+export function resumeRouteAccess(
+  tx: SimulationTransaction,
+  modelId: ModelId,
+  commandId: CommandId,
+): void {
+  const route = routeAccessAfterReview(tx.read(), modelId);
+  const model = tx.read().models[modelId];
+  if (route === undefined || model === undefined || model.accessLevel >= route.level) {
+    return;
+  }
+  setCandidateAccess(tx, modelId, route.level, commandId, { allowDuringRollout: true });
 }
 
 export interface RolloutDecisionOption {

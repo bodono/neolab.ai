@@ -3,7 +3,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import type { DeepMutable } from "../engine/draft.ts";
-import type { ModelId } from "../model/ids.ts";
+import type { ModelId, ModelLineageId } from "../model/ids.ts";
 import type {
   CandidateArtifactLifecycle,
   CandidateArtifactRecord,
@@ -361,6 +361,34 @@ export function publicLineagePrior(
   };
 }
 
+export interface LineageFinding {
+  readonly genuine: boolean;
+  /** The launched model whose result settled the question. */
+  readonly modelId: ModelId;
+}
+
+/**
+ * What a launch already showed the player about a lineage. Every variant shares
+ * the truth fixed at the first crossing, so one result answers for all of them:
+ * a False Dawn was never superintelligence, and only the real thing can end up
+ * as The Caretaker.
+ */
+export function lineageFinding(
+  state: Readonly<GameState>,
+  lineageId: ModelLineageId,
+): LineageFinding | undefined {
+  for (const model of Object.values(state.models)) {
+    if (model.lineageId !== lineageId) continue;
+    if (model.flags["endgame:false-dawn"] === true) {
+      return { genuine: false, modelId: model.id };
+    }
+    if (model.flags["endgame:bounded-caretaker"] === true) {
+      return { genuine: true, modelId: model.id };
+    }
+  }
+  return undefined;
+}
+
 export function isCandidateArtifactEligible(model: Readonly<ModelState>): boolean {
   return (
     model.candidateArtifact?.lifecycle === "capability-qualified-latent-candidate" &&
@@ -410,6 +438,8 @@ export interface CandidateIncidentReviewQuote {
   readonly closedBy: CandidateAlarmRemedy;
   /** Load a breach added to a sealed archive, which the review takes off again. */
   readonly containmentLoadRemoved: number;
+  /** The model is still exposed; isolating it is a free first step. */
+  readonly isolationRequired: boolean;
   readonly blockers: readonly string[];
 }
 
@@ -467,6 +497,9 @@ const REVIEWABLE_PRIOR_LIFECYCLES: readonly CandidateArtifactLifecycle[] = [
   "retirement-attempt",
   "verified-isolated-archive",
 ];
+
+const ISOLATE_BEFORE_REVIEW =
+  "Isolate the artifact to Access 0 and internal-only before review";
 
 /** The step that closes an open custody alarm. */
 export type CandidateAlarmRemedy = "review" | "retirement";
@@ -544,6 +577,8 @@ export function quoteCandidateIncidentReview(
     model === undefined || incident === undefined
       ? "review"
       : candidateAlarmRemedy(model, incident.incidentClass, incident.priorLifecycle);
+  const isolationRequired =
+    closedBy === "review" && model !== undefined && !isModelIsolated(model);
   const blockers: string[] = [];
   const lab = state.labs[state.run.playerLabId];
   if (
@@ -583,9 +618,7 @@ export function quoteCandidateIncidentReview(
   }
   // Meeting these cannot help when only retirement closes the alarm.
   if (closedBy === "review") {
-    if (model !== undefined && !isModelIsolated(model)) {
-      blockers.push("Isolate the artifact to Access 0 and internal-only before review");
-    }
+    if (isolationRequired) blockers.push(ISOLATE_BEFORE_REVIEW);
     if (preparedness < requiredPreparedness) {
       blockers.push(
         `Requires containment-review preparedness ${String(requiredPreparedness)}; current ${preparedness.toFixed(1)}`,
@@ -624,8 +657,16 @@ export function quoteCandidateIncidentReview(
       incident?.incidentClass === "local-containment-breach"
         ? LOCAL_BREACH_CONTAINMENT_LOAD
         : 0,
+    isolationRequired,
     blockers,
   };
+}
+
+/** What still bars a review once the free isolation step has been taken. */
+export function reviewBlockersAfterIsolation(
+  quote: Readonly<CandidateIncidentReviewQuote>,
+): readonly string[] {
+  return quote.blockers.filter((blocker) => blocker !== ISOLATE_BEFORE_REVIEW);
 }
 
 /** Resolve a reviewed signal without altering hidden capability or safety traits. */
