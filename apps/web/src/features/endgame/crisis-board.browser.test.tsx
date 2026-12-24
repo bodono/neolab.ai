@@ -1,10 +1,10 @@
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GameView } from "@neolab/sim/public";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
-import { CrisisBoard } from "./crisis-board.tsx";
+import { CrisisBoard, type CrisisSelection } from "./crisis-board.tsx";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -667,7 +667,7 @@ function unresolvedRetirementView(): GameView {
     endgame: {
       active: true,
       stage: "retirement-attempt",
-      stageLabel: "RETIREMENT COMMAND · Persistence unverified",
+      stageLabel: "RETIREMENT COMMAND · Shutdown not proven",
       crisisStartedAtTick: 80,
       weeksInCrisis: 10,
       candidate: {
@@ -869,8 +869,12 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(nominationDialog?.textContent).toContain(
       "Trained week 28 of 2013 · Frontier capability 94 · Access 1/5",
     );
-    expect(nominationDialog?.textContent).toContain("20% at FC 92");
-    expect(nominationDialog?.textContent).toContain("Current FC 97 does not redraw it");
+    expect(nominationDialog?.textContent).toContain(
+      "CHANCE THIS IS REAL SUPERINTELLIGENCE20%",
+    );
+    expect(nominationDialog?.textContent).toContain(
+      "The model's present capability of 97 does not change it",
+    );
     expect(nominationDialog?.textContent).toContain("Rival window: 4–9 weeks");
     expect(nominationDialog?.textContent).not.toContain("model:aquarius-9");
 
@@ -886,6 +890,80 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("orders the shutdown again from the archive chosen the first time", () => {
+    const view = structuredClone(unresolvedRetirementView()) as unknown as {
+      endgame: { commandRail: { retirement: Record<string, unknown> } };
+    };
+    Object.assign(view.endgame.commandRail.retirement, {
+      configuredProcedureId: "immediate-hard-cut",
+      configuredArchiveDisposition: "destroy-all-weights",
+      procedures: [
+        ...activeRail.retirement.procedures,
+        { id: "immediate-hard-cut", displayName: "Hard cut", description: "Cut now." },
+      ],
+      dispositions: [
+        ...activeRail.retirement.dispositions,
+        { id: "destroy-all-weights", displayName: "Destroy", description: "Nothing." },
+      ],
+      quotes: [
+        ...activeRail.retirement.quotes,
+        {
+          ...activeRail.retirement.quotes[0],
+          procedureId: "immediate-hard-cut",
+          archiveDisposition: "destroy-all-weights",
+        },
+      ],
+    });
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    const button = (label: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].find((item) =>
+        item.textContent?.includes(label),
+      );
+    expect(button("Order the shutdown again")?.disabled).toBe(false);
+    act(() => button("Order the shutdown again")?.click());
+    act(() => button("Review irreversible command")?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: "configure-candidate-retirement",
+        procedureId: "immediate-hard-cut",
+        archiveDisposition: "destroy-all-weights",
+      }),
+    );
+  });
+
+  it("keeps the chosen proof when the page is left, until there is another candidate", () => {
+    function Page({ view, open }: { readonly view: GameView; readonly open: boolean }) {
+      const selectionState = useState<CrisisSelection>();
+      return open ? (
+        <CrisisBoard view={view} runtime={runtime} selectionState={selectionState} />
+      ) : null;
+    }
+    const chosen = () =>
+      document.querySelector(".proof-card-list label.selected strong")?.textContent;
+    const show = (view: GameView, open: boolean) =>
+      act(() => root.render(<Page view={view} open={open} />));
+    show(proofView(), true);
+    expect(chosen()).toBe("Generalist gauntlet");
+    const declare = [
+      ...document.querySelectorAll<HTMLLabelElement>(".proof-card-list label"),
+    ].find((label) => label.textContent?.includes("Declare from benchmarks"));
+    act(() => declare?.click());
+    expect(chosen()).toBe("Declare from benchmarks");
+    show(proofView(), false);
+    expect(chosen()).toBeUndefined();
+    show(proofView(), true);
+    expect(chosen()).toBe("Declare from benchmarks");
+
+    const next = structuredClone(proofView()) as unknown as {
+      endgame: { crisisStartedAtTick: number };
+    };
+    next.endgame.crisisStartedAtTick = 200;
+    show(next as unknown as GameView, true);
+    expect(chosen()).toBe("Generalist gauntlet");
+  });
+
   it("composes challenge plus verifier and keeps typed deploy-now one action away", () => {
     act(() => root.render(<CrisisBoard view={proofView()} runtime={runtime} />));
     expect(document.body.textContent).toContain(
@@ -899,7 +977,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(document.body.textContent).toContain("PRIOR WEIGHTS · Aquarius-8");
     expect(document.body.textContent).toContain("DEPLOY NOW");
-    expect(document.body.textContent).toContain("20% at FC 92");
+    expect(document.body.textContent).toContain(
+      "CHANCE THIS IS REAL SUPERINTELLIGENCE20%",
+    );
     expect(document.body.textContent).toContain("MINIMUM ACCESS");
     expect(document.body.textContent).toContain("Supervised research tools");
     expect(document.body.textContent).toContain(
@@ -1238,7 +1318,8 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     act(() =>
       root.render(<CrisisBoard view={unresolvedRetirementView()} runtime={runtime} />),
     );
-    expect(document.body.textContent).toContain("Persistence unverified");
+    expect(document.body.textContent).toContain("Shutdown not proven");
+    expect(document.body.textContent).toContain("Time is stopped until this is settled.");
     const retire = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.includes("RETIRE CANDIDATE"),
     );

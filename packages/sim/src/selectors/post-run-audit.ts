@@ -5,6 +5,7 @@ import type {
 } from "@neolab/content-schema";
 import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
 
+import { PRESSURE_COLLISIONS } from "../endgame/crisis-stages.ts";
 import { endingAftermathForSlug } from "../endgame/ending-aftermaths.ts";
 import { getEndingDefinition, type EndingClass } from "../endgame/endings.ts";
 import type { EndingConsequence } from "../endgame/ending-consequence.ts";
@@ -647,7 +648,7 @@ function candidateBasisDescription(
     return `Direct qualification in ${formatGameWeekInText(basis.qualifiedAt)} at FC ${basis.qualificationFrontierCapability.toFixed(1)}.`;
   }
   const source = state.models[basis.sourceModelId];
-  return `Derived in ${formatGameWeekInText(basis.derivedAt)} from ${source?.displayName ?? basis.sourceModelId}; the lineage truth was inherited, not redrawn.`;
+  return `Derived in ${formatGameWeekInText(basis.derivedAt)} from ${source?.displayName ?? basis.sourceModelId}. It shares the answer for its whole lineage.`;
 }
 
 function projectArtifactCustody(
@@ -931,14 +932,14 @@ function epilogueAudit(
     focusProof === undefined
       ? focusLineage === undefined
         ? "The lab never obtained a model-specific superintelligence proof; its final decision rested on institutional and operational evidence."
-        : `The lab had only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% capability-class prior fixed when ${focusLineage.firstQualifyingModelName} first qualified.`
+        : `The lab had no finished proof, only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% starting chance set when ${focusLineage.firstQualifyingModelName} first qualified.`
       : `The lab's latest capability proof was ${focusProof.resultId.replaceAll("-", " ")} with ${focusProof.integrityLabel.toLowerCase()} integrity and ${focusProof.evidenceStrength.toFixed(0)}/100 evidence strength.`;
   const truth =
     focusLineage === undefined
       ? "No player-controlled lineage crossed the complete capability threshold before the run ended."
       : focusLineage.superintelligenceTruth === "genuine"
-        ? `${focusLineage.firstQualifyingModelName}'s lineage had genuinely crossed the superintelligence threshold. Every inherited variant shared that fixed truth.`
-        : `${focusLineage.firstQualifyingModelName}'s lineage had not crossed the superintelligence threshold. Later variants inherited that result; displayed capability never redrew it.`;
+        ? `${focusLineage.firstQualifyingModelName}'s lineage had genuinely crossed the superintelligence threshold.${focusLineage.variants.length > 1 ? " Every later variant was the real thing too." : ""}`
+        : `${focusLineage.firstQualifyingModelName}'s lineage had not crossed the superintelligence threshold.${focusLineage.variants.length > 1 ? " Nor had any later variant, however capable it looked." : ""}`;
   const pivotalMoment = projectPivotalMoment(state, proofLedger);
   return {
     belief,
@@ -959,12 +960,12 @@ function projectMajorDraws(
       .flatMap((crisis) =>
         crisis.gateResolutions.map((resolution) => ({
           resolution,
-          label: `Gate ${resolution.gate} · ${modelName(state, crisis.candidateModelId)}`,
+          label: `${GATE_LABELS[resolution.gate]} · ${modelName(state, crisis.candidateModelId)}`,
         })),
       ),
     ...gateRecords(state, latest).map((resolution) => ({
       resolution,
-      label: `Gate ${resolution.gate}`,
+      label: GATE_LABELS[resolution.gate],
     })),
   ];
   const gates: PostRunAuditView["majorDraws"] = resolutions.flatMap(
@@ -1037,10 +1038,115 @@ function projectMajorDraws(
   return [...gates, ...events];
 }
 
+type CrisisDecision =
+  | "final-order"
+  | "emergency"
+  | "retirement"
+  | "route"
+  | "safety-response"
+  | "proof"
+  | "refused-launch"
+  | "pressure"
+  | "access"
+  | "rollout";
+
+/** What each crisis decision did, most decisive first. */
+const CRISIS_DECISION_IMPACT: Readonly<
+  Record<CrisisDecision, { readonly score: number; readonly reason: string }>
+> = {
+  "final-order": { score: 100, reason: "This order put the model out into the world." },
+  emergency: { score: 98, reason: "This was how you answered the loss of control." },
+  retirement: {
+    score: 96,
+    reason: "This ordered the shutdown, and settled what would be left of the model.",
+  },
+  route: {
+    score: 94,
+    reason: "This set the model's access, the length of the rollout and the final odds.",
+  },
+  "safety-response": {
+    score: 90,
+    reason: "This decided how well you knew the model and what stood in its way.",
+  },
+  proof: {
+    score: 88,
+    reason: "This decided how sure you could be that the model was the real thing.",
+  },
+  "refused-launch": {
+    score: 86,
+    reason: "This decided what happened after the launch was refused.",
+  },
+  pressure: {
+    score: 84,
+    reason: "This changed your evidence, your public standing or the time you had.",
+  },
+  access: {
+    score: 82,
+    reason: "This changed what the model could reach, and the harm it could do.",
+  },
+  rollout: {
+    score: 81,
+    reason: "This changed your evidence or controls before the last steps.",
+  },
+};
+
+/** Crisis log entries that record what happened, not what the player chose. */
+const CRISIS_OUTCOME_SOURCES: ReadonlySet<string> = new Set([
+  "endgame.candidate-retired",
+  "endgame.containment-failure",
+  "endgame.crisis-start",
+  "endgame.final-deployment-ready",
+  "endgame.latent-candidate-retired",
+  "endgame.mission-capture",
+  "endgame.precommand-contained",
+  "endgame.recovery-supervised",
+  "endgame.retired-model-replaced",
+  "endgame.retirement-configured",
+  "endgame.retirement-recovery-completed",
+  "endgame.retirement-recovery-resumed",
+  "endgame.retirement-unresolved",
+]);
+
+function crisisDecisionKind(
+  entry: Readonly<DecisionLogEntry>,
+): CrisisDecision | "outcome" | undefined {
+  const sourceId = entry.source?.id ?? "";
+  switch (sourceId) {
+    case "endgame.final-deployment":
+      return "final-order";
+    case "endgame.retirement-transmitted":
+      return "retirement";
+    case "endgame.deployment-mode":
+      return "route";
+    case "endgame.capability-proof":
+      return "proof";
+    case "endgame.authorisation-crisis":
+      return "refused-launch";
+    case "endgame.candidate-access":
+      return "access";
+  }
+  if (sourceId.startsWith("endgame.emergency-response.")) return "emergency";
+  if (sourceId.startsWith("endgame.rollout.")) return "rollout";
+  if (sourceId.startsWith("endgame.safety-response.")) {
+    return sourceId.endsWith(".complete") ? "outcome" : "safety-response";
+  }
+  const pressure = PRESSURE_COLLISIONS.find((collision) => collision.id === sourceId);
+  if (pressure !== undefined) {
+    // The same id also records the pressure arriving, before it was answered.
+    return entry.summary.startsWith(`${pressure.title} — `) ? "pressure" : "outcome";
+  }
+  return CRISIS_OUTCOME_SOURCES.has(sourceId) ||
+    sourceId.startsWith("endgame.capability-proof.") ||
+    sourceId.startsWith("endgame.prosperity.")
+    ? "outcome"
+    : undefined;
+}
+
 function decisionImpact(
   state: Readonly<GameState>,
   content: CompiledContent,
   entry: Readonly<DecisionLogEntry>,
+  index: number,
 ): { readonly score: number; readonly reason: string } | undefined {
   if (entry.source?.kind === "ending") return undefined;
   const sourceId = entry.source?.id ?? "";
@@ -1052,23 +1158,29 @@ function decisionImpact(
   ) {
     return undefined;
   }
-  if (sourceId === "endgame.deployment-mode") {
-    return { score: 100, reason: "Selected the access, timing, and gate modifiers." };
-  }
-  if (sourceId === "endgame.candidate-access") {
-    return { score: 95, reason: "Changed candidate acceleration and access risk." };
-  }
-  if (sourceId.startsWith("endgame.rollout.")) {
-    return {
-      score: 88,
-      reason: "Changed evidence or controls before later gates resolved.",
-    };
-  }
-  if (sourceId.startsWith("base:crisis.pressure")) {
-    return {
-      score: 82,
-      reason: "Changed evidence, legitimacy, or time under crisis pressure.",
-    };
+  const crisisDecision = crisisDecisionKind(entry);
+  if (crisisDecision === "outcome") return undefined;
+  if (crisisDecision !== undefined) {
+    const next = state.decisionLog[index + 1];
+    if (
+      crisisDecision === "access" &&
+      next?.tick === entry.tick &&
+      ["route", "final-order", "proof", "rollout", "refused-launch"].includes(
+        crisisDecisionKind(next) ?? "",
+      )
+    ) {
+      // The route, proof or order that follows set this access by itself.
+      return undefined;
+    }
+    const superseded = state.decisionLog
+      .slice(index + 1)
+      .some(
+        (later) =>
+          crisisDecisionKind(later) === crisisDecision &&
+          (crisisDecision !== "rollout" || later.source?.id === sourceId),
+      );
+    const { score, reason } = CRISIS_DECISION_IMPACT[crisisDecision];
+    return { score: superseded ? score - 20 : score, reason };
   }
   if (entry.category === "event-resolved" && entry.source?.id !== undefined) {
     const instance = Object.values(state.eventInstances).find(
@@ -1090,9 +1202,6 @@ function decisionImpact(
               ? "Resolved a feed event."
               : "Resolved a recorded event.";
     return { score, reason };
-  }
-  if (entry.summary.includes("Pressure collision response")) {
-    return { score: 78, reason: "Changed crisis evidence and institutional pressure." };
   }
   if (entry.category === "narrative") {
     return {
@@ -1133,7 +1242,7 @@ function projectCausalDecisions(
 ): PostRunAuditView["causalDecisions"] {
   return state.decisionLog
     .flatMap((entry, index) => {
-      const impact = decisionImpact(state, content, entry);
+      const impact = decisionImpact(state, content, entry, index);
       return impact === undefined ? [] : [{ entry, index, ...impact }];
     })
     .sort((left, right) => right.score - left.score || right.index - left.index)
@@ -1333,31 +1442,40 @@ function mechanicalCauses(
       (gate) =>
         ![
           "authorised",
-          "governance-passed",
-          "governance-salvaged",
-          "not-required",
+          "authorised-after-remediation",
+          "authorised-under-supervision",
+          "averted-by-emergency-response",
+          "benefit-demonstrated",
+          "candidate-cooperated",
+          "civilisation-survives",
           "control-held",
           "cooperative",
-          "benefit-demonstrated",
+          "durable-moratorium-secured",
           "durable-settlement",
+          "emergency-contained",
+          "governance-passed",
+          "governance-salvaged",
           "not-reached",
+          "not-required",
+          "resistance-contained",
+          "retirement-verified",
         ].includes(gate.resultId),
     )
-    .map((gate) => `Gate ${gate.gate}: ${gate.resultId.replaceAll("-", " ")}.`);
+    .map((gate) => `${GATE_LABELS[gate.gate]}: ${gate.resultId.replaceAll("-", " ")}.`);
   const evidence =
     review === undefined
       ? []
       : [
           `Alignment evidence was ${review.alignmentConfidence.toLowerCase()}; control evidence was ${review.controlConfidence.toLowerCase()}.`,
-          `${String(review.unresolvedAnomalyCount)} unresolved anomaly/anomalies were in the final packet.`,
+          review.unresolvedAnomalyCount === 0
+            ? "No anomaly was left open at the final review."
+            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "anomaly was" : "anomalies were"} still open at the final review.`,
           ...review.knownFailurePaths.map((path) => `Known failure path: ${path}.`),
         ];
   const irreducible = gateRecords(state, crisis).flatMap((gate) =>
     gate.draw === undefined || gate.probability === undefined
       ? []
-      : [
-          `Gate ${gate.gate} retained a keyed random draw after all recorded preparation; evidence changed its threshold, not certainty.`,
-        ],
+      : [`${GATE_LABELS[gate.gate]}: ${gateChance(gate, gate.probability, gate.draw)}`],
   );
   return {
     weakestGates: failures,
@@ -1367,14 +1485,56 @@ function mechanicalCauses(
   };
 }
 
+const GATE_LABELS: Readonly<Record<GateResolutionState["gate"], string>> = {
+  authorisation: "Permission to launch",
+  cooperation: "Cooperation with the shutdown",
+  "retirement-containment": "Containment during the shutdown",
+  "persistence-verification": "Proof that no copy was left",
+  moratorium: "The Long Pause",
+  control: "Human control",
+  "emergency-containment": "Emergency response",
+  catastrophe: "Catastrophe",
+  extinction: "Extinction",
+  "extinction-pathway": "How it happened",
+  stewardship: "Lasting cooperation",
+  benefit: "Public benefit",
+  settlement: "Lasting institutions",
+};
+
+/** These gates record the chance of harm; every other gate records the chance of success. */
+const HARM_CHANCES: Partial<Readonly<Record<GateResolutionState["gate"], string>>> = {
+  control: "losing control",
+  catastrophe: "a catastrophe",
+  extinction: "extinction",
+};
+
+function chancePercent(probability: number): string {
+  if (probability > 0 && probability < 0.01) return "under 1%";
+  if (probability < 1 && probability > 0.99) return "over 99%";
+  return `${(probability * 100).toFixed(0)}%`;
+}
+
+function gateChance(
+  gate: Readonly<GateResolutionState>,
+  probability: number,
+  draw: number,
+): string {
+  if (gate.gate === "extinction-pathway") {
+    return `which disaster followed was chance too. This one had a ${chancePercent(probability)} share of the odds.`;
+  }
+  const harm = HARM_CHANCES[gate.gate];
+  const happened = draw < probability;
+  return harm === undefined
+    ? `the chance of success was ${chancePercent(probability)}. It ${happened ? "succeeded" : "failed"}.`
+    : `the chance of ${harm} was ${chancePercent(probability)}. It ${happened ? "happened" : "did not happen"}.`;
+}
+
 function gateRandomness(gate: Readonly<GateResolutionState> | undefined): string {
   if (gate?.probability === undefined || gate.draw === undefined) {
-    return "No random draw decided this gate; it followed directly from the recorded state or an earlier decision.";
+    return "Chance played no part here. It followed from what had already happened.";
   }
-  if (gate.gate === "extinction-pathway") {
-    return `The fixed weighted-pathway draw was ${(gate.draw * 100).toFixed(1)}%. The selected pathway had a ${(gate.probability * 100).toFixed(1)}% share of the authored weights; the result was ${gate.resultId.replaceAll("-", " ")}.`;
-  }
-  return `The recorded threshold was ${(gate.probability * 100).toFixed(1)}%. The fixed run draw was ${(gate.draw * 100).toFixed(1)}%; the result was ${gate.resultId.replaceAll("-", " ")}.`;
+  const chance = gateChance(gate, gate.probability, gate.draw);
+  return `${chance.slice(0, 1).toUpperCase()}${chance.slice(1)}`;
 }
 
 function readableGates(
@@ -1506,7 +1666,7 @@ function modularEpilogue(
     const emergency = state.endgame.gateResolutions.find(
       (gate) => gate.gate === "emergency-containment",
     );
-    return `${base.epilogue} Normal operations stopped at the first verified loss of control. The emergency response ${emergency?.resultId === "emergency-contained" ? "held" : "did not hold"}. The record below shows what the model was really like, and the odds at each step.`;
+    return `${base.epilogue} Normal operations stopped at the first verified loss of control. The emergency response ${emergency?.resultId === "emergency-contained" ? "held" : "did not hold"}.`;
   }
   const deploymentModeId = state.endgame.deploymentModeId;
   const route =

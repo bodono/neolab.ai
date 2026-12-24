@@ -130,6 +130,17 @@ export function evaluationQualityBreakdown(
   };
 }
 
+/** How far a change to the player lab's own record moves effective evaluation quality. */
+export function evaluationQualityRecordEffect(
+  state: Readonly<GameState>,
+  amount: number,
+): number {
+  const record = state.labs[state.run.playerLabId]?.safety.evalQuality ?? 0;
+  const counted = (value: number): number =>
+    Math.min(EVALUATION_QUALITY_LAB_RECORD_MAX, clamp(value));
+  return Math.round((counted(record + amount) - counted(record)) * 10) / 10;
+}
+
 /**
  * Perfect defence divides risk by this factor -- a 75% cut -- and never
  * erases it: a misaligned model at root always keeps a residual rate.

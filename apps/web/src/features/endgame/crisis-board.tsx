@@ -777,7 +777,15 @@ function SafetyPlan({
                 </div>
                 <div>
                   <dt>Responds to</dt>
-                  <dd>{response.respondsTo.join(" · ") || "General uncertainty"}</dd>
+                  <dd>
+                    {response.respondsTo
+                      .map(
+                        (id) =>
+                          actions.dossier.findings.find((finding) => finding.id === id)
+                            ?.label ?? humanLabel(id),
+                      )
+                      .join(" · ") || "General uncertainty"}
+                  </dd>
                 </div>
                 <div className="improves">
                   <dt>Improves</dt>
@@ -1185,14 +1193,26 @@ function RolloutBoard({
 
 function RetirementStatus({
   actions,
+  available,
+  onRetry,
 }: {
   readonly actions: Extract<StageActions, { readonly kind: "retirement-attempt" }>;
+  readonly available: boolean;
+  readonly onRetry: () => void;
 }): ReactElement {
   return (
     <section className="retirement-status-screen">
       <p className="eyebrow">RETIREMENT COMMAND // ATTEMPT {actions.attemptNumber}</p>
-      <h3>{humanLabel(actions.status)}</h3>
+      <h3>Time is stopped until this is settled.</h3>
       <p>{actions.warning}</p>
+      <button
+        className="retirement-retry-command"
+        type="button"
+        disabled={!available}
+        onClick={onRetry}
+      >
+        Order the shutdown again
+      </button>
       <dl>
         <div>
           <dt>Procedure</dt>
@@ -1215,10 +1235,6 @@ function RetirementStatus({
           </article>
         ))}
       </div>
-      <small>
-        Silence is not verification. Independent systems are still reconciling copies,
-        logs, and custody.
-      </small>
     </section>
   );
 }
@@ -1416,9 +1432,22 @@ function CommandRail({
   );
 }
 
+/** What the player has picked but not yet committed, for one candidate only. */
+export interface CrisisSelection {
+  readonly candidateKey: string;
+  readonly challengeId?: CapabilityChallengeId | undefined;
+  readonly verifierId?: CapabilityVerifierId | undefined;
+  readonly prosperityProgrammeId?: string | undefined;
+}
+export type CrisisSelectionState = readonly [
+  CrisisSelection | undefined,
+  (selection: CrisisSelection) => void,
+];
+
 export function CrisisBoard({
   view,
   runtime,
+  selectionState,
   requestedRetirementModelId,
   onRequestedRetirementHandled,
   onDecisionCommitted,
@@ -1426,22 +1455,39 @@ export function CrisisBoard({
 }: {
   readonly view: GameView;
   readonly runtime: BrowserGameRuntime;
+  /** Held by the screen, so that leaving the page or opening the desk window keeps it. */
+  readonly selectionState?: CrisisSelectionState;
   readonly requestedRetirementModelId?: string | undefined;
   readonly onRequestedRetirementHandled?: (() => void) | undefined;
   readonly onDecisionCommitted?: (() => void) | undefined;
   readonly onRolloutDecisionRequested?: (() => void) | undefined;
 }): ReactElement | null {
   const [notice, setNotice] = useState<string>();
-  const [selectedChallengeId, setSelectedChallengeId] = useState<CapabilityChallengeId>();
-  const [selectedVerifierId, setSelectedVerifierId] = useState<CapabilityVerifierId>();
-  const [selectedProsperityProgrammeId, setSelectedProsperityProgrammeId] =
-    useState<string>();
+  const ownSelectionState = useState<CrisisSelection>();
+  const [heldSelection, setHeldSelection] = selectionState ?? ownSelectionState;
+  const candidateKey = view.endgame.active
+    ? `${view.endgame.candidate?.modelId ?? ""}:${String(view.endgame.crisisStartedAtTick)}`
+    : "";
+  const selection: CrisisSelection =
+    heldSelection?.candidateKey === candidateKey ? heldSelection : { candidateKey };
   const [commandModal, setCommandModal] = useState<CommandModal>();
   const [confirmationText, setConfirmationText] = useState("");
-  const [retirementProcedure, setRetirementProcedure] =
-    useState<CandidateRetirementProcedureId>("staged-isolated-shutdown");
-  const [retirementDisposition, setRetirementDisposition] =
-    useState<CandidateRetirementDisposition>("filtered-technical-note");
+  const [chosenProcedure, setRetirementProcedure] =
+    useState<CandidateRetirementProcedureId>();
+  const [chosenDisposition, setRetirementDisposition] =
+    useState<CandidateRetirementDisposition>();
+  const configuredRetirement = view.endgame.active
+    ? view.endgame.commandRail.retirement
+    : undefined;
+  // A second order starts from the first one: what survives is a permanent choice.
+  const retirementProcedure =
+    chosenProcedure ??
+    configuredRetirement?.configuredProcedureId ??
+    "staged-isolated-shutdown";
+  const retirementDisposition =
+    chosenDisposition ??
+    configuredRetirement?.configuredArchiveDisposition ??
+    "filtered-technical-note";
 
   const actions = view.endgame.active ? view.endgame.stageActions : undefined;
   const proofDefaults = useMemo(() => {
@@ -1452,8 +1498,8 @@ export function CrisisBoard({
       verifier: firstAvailable?.verifierId,
     };
   }, [actions]);
-  const effectiveChallenge = selectedChallengeId ?? proofDefaults?.challenge;
-  const effectiveVerifier = selectedVerifierId ?? proofDefaults?.verifier;
+  const effectiveChallenge = selection.challengeId ?? proofDefaults?.challenge;
+  const effectiveVerifier = selection.verifierId ?? proofDefaults?.verifier;
   const selectedProofCombination =
     actions?.kind === "confirmation"
       ? actions.combinations.find(
@@ -1478,8 +1524,8 @@ export function CrisisBoard({
       return;
     }
 
-    setRetirementProcedure("staged-isolated-shutdown");
-    setRetirementDisposition("filtered-technical-note");
+    setRetirementProcedure(undefined);
+    setRetirementDisposition(undefined);
     setConfirmationText("");
     setCommandModal({ kind: "retire", step: "configure" });
     setNotice(undefined);
@@ -1497,7 +1543,7 @@ export function CrisisBoard({
   const endgame = view.endgame;
   const chosenProgramme =
     actions.kind === "final-review"
-      ? (selectedProsperityProgrammeId ?? actions.recommendedProsperityProgrammeId)
+      ? (selection.prosperityProgrammeId ?? actions.recommendedProsperityProgrammeId)
       : undefined;
   const nominatedArtifact =
     endgame.candidate === undefined
@@ -1579,7 +1625,9 @@ export function CrisisBoard({
             : actions.kind === "final-review"
               ? "Choose a route that fits"
               : actions.kind === "retirement-attempt"
-                ? "The shutdown command is live"
+                ? actions.archiveDisposition === "destroy-all-weights"
+                  ? "The shutdown is not proven. Order it again."
+                  : "The shutdown is not proven. Order it again, or keep less."
                 : actions.kind === "recovery"
                   ? "Recovery under supervision"
                   : "Deployment route in progress";
@@ -1636,12 +1684,17 @@ export function CrisisBoard({
           combination={selectedProofCombination}
           selectedChallengeId={effectiveChallenge}
           selectedVerifierId={effectiveVerifier}
-          onChallenge={(id) => {
-            setSelectedChallengeId(id);
-            if (id !== "declare-from-benchmarks" && effectiveVerifier === undefined)
-              setSelectedVerifierId(actions.verifiers[0]?.id);
-          }}
-          onVerifier={setSelectedVerifierId}
+          onChallenge={(challengeId) =>
+            setHeldSelection({
+              ...selection,
+              challengeId,
+              ...(challengeId !== "declare-from-benchmarks" &&
+              effectiveVerifier === undefined
+                ? { verifierId: actions.verifiers[0]?.id }
+                : {}),
+            })
+          }
+          onVerifier={(verifierId) => setHeldSelection({ ...selection, verifierId })}
           onCommit={(combination) => {
             setConfirmationText("");
             setCommandModal({ kind: "proof", combination });
@@ -1678,7 +1731,9 @@ export function CrisisBoard({
           selectedProgrammeId={
             chosenProgramme ?? actions.recommendedProsperityProgrammeId
           }
-          onProgramme={setSelectedProsperityProgrammeId}
+          onProgramme={(prosperityProgrammeId) =>
+            setHeldSelection({ ...selection, prosperityProgrammeId })
+          }
           onRoute={(route) =>
             route.confirmationPhrase === undefined
               ? commitRoute(route)
@@ -1693,7 +1748,11 @@ export function CrisisBoard({
         />
       ) : null}
       {actions.kind === "retirement-attempt" ? (
-        <RetirementStatus actions={actions} />
+        <RetirementStatus
+          actions={actions}
+          available={endgame.commandRail.retirement.available}
+          onRetry={openRetirement}
+        />
       ) : null}
       {actions.kind === "recovery" ? (
         <RecoveryBoard

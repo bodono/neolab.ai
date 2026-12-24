@@ -26,6 +26,7 @@ import { createNewGame } from "../../engine/create-new-game.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { projectEventQueueView } from "../../selectors/event-view.ts";
 import { projectPostRunAudit } from "../../selectors/post-run-audit.ts";
+import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
 import { createSaveEnvelope, loadSaveEnvelope } from "../../persistence/envelope.ts";
 import { stableStringify, stateHash } from "../../persistence/hash.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -947,6 +948,39 @@ describe("event option precommitment and resolution", () => {
         impactReason: "Resolved a decision event.",
       }),
     );
+  });
+
+  it("shows evaluation quality as every other page does, and tests the lab's record", () => {
+    const improve = option("improve", {
+      immediateEffects: [
+        {
+          kind: "add-rating",
+          subject: { type: "player-lab" },
+          rating: "evalQuality",
+          amount: 4,
+        },
+      ],
+    });
+    const definition = eventDefinition("quality", {
+      defaultOptionId: "improve",
+      options: [improve],
+      evidence: [{ textKey: "event.test.quality", metric: "player.safety.evalQuality" }],
+    });
+    const content = withEvents([definition]);
+    const state = mutable(newState());
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.safety.evalQuality = rating(60);
+    const { state: opened, instanceId } = instantiate(state, content, definition.id);
+
+    expect(effectiveEvaluationQuality(opened)).not.toBe(60);
+    expect(opened.eventInstances[instanceId]?.evidenceSnapshot[0]?.value).toBe(
+      effectiveEvaluationQuality(opened),
+    );
+    const shown = projectEventQueueView(opened, content).items[0]?.options[0];
+    expect(shown?.immediateEffects).toEqual([
+      expect.objectContaining({ rating: "evalQuality", amount: 0 }),
+    ]);
   });
 
   it("resolves an expiring event through its declared default option", () => {

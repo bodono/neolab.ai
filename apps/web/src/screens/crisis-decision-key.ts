@@ -40,6 +40,10 @@ export function crisisDecisionKey(view: GameView): string | undefined {
     const optionKey = actions.options.map((option) => option.id).join(",");
     return `${prefix}:rollout:${actions.currentBeat}:${optionKey}`;
   }
+  // Time stays stopped until the shutdown is proven, so a failed order asks again.
+  if (actions.kind === "retirement-attempt") {
+    return `${prefix}:retirement:${String(actions.attemptNumber)}`;
+  }
   return undefined;
 }
 
@@ -88,6 +92,11 @@ export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefin
       return {
         headline: "The rollout is held until you answer",
         actionLabel: "Answer the rollout question",
+      };
+    case "retirement-attempt":
+      return {
+        headline: "The shutdown is not proven. Time is stopped until you order it again",
+        actionLabel: "Order the shutdown again",
       };
     default:
       return undefined;

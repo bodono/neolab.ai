@@ -286,32 +286,32 @@ export function EndingScreen({
           <>
             <FinalScore view={view} />
             <section className="ending-causes" aria-labelledby="ending-causes-title">
-              <p className="eyebrow">MECHANICAL CAUSES</p>
+              <p className="eyebrow">CAUSES</p>
               <h2 id="ending-causes-title">Why this run ended here</h2>
               <p>
-                The outcome above follows from the gates, available warnings, committed
-                draws, and remaining alternatives recorded below.
+                What failed, if anything, what you could have known, what came down to
+                chance, and what else you could have done.
               </p>
               <div>
                 <CauseList
-                  title="Weakest gates"
+                  title="What went wrong"
                   items={audit.mechanicalCauses.weakestGates}
-                  empty="No failed deployment gate was recorded before this ending."
+                  empty="No step of a deployment had failed before this ending."
                 />
                 <CauseList
                   title="Evidence available beforehand"
                   items={audit.mechanicalCauses.evidenceAvailableBeforeFailure}
-                  empty="The run ended before a final evidence packet was compiled."
+                  empty="The run ended before a final review."
                 />
                 <CauseList
-                  title="Irreducible uncertainty"
+                  title="What came down to chance"
                   items={audit.mechanicalCauses.irreducibleUncertainty}
-                  empty="No deployment gate draw was committed for this ending."
+                  empty="No step of a deployment was left to chance in this ending."
                 />
                 <CauseList
                   title="Alternatives still available"
                   items={audit.mechanicalCauses.strategicAlternatives}
-                  empty="No compact modelled alternative was computed for this ending."
+                  empty="No clear alternative stands out for this ending."
                 />
               </div>
             </section>
@@ -809,7 +809,7 @@ export function PostRunAudit({
       <section className="audit-epilogue-beats" aria-label="The decisive record">
         <article>
           <p className="eyebrow">WHAT THE LAB BELIEVED</p>
-          <h3>The prior and the proof</h3>
+          <h3>The starting chance and the proof</h3>
           <p>{audit.epilogueAudit.belief}</p>
         </article>
         <article>
@@ -944,7 +944,7 @@ export function PostRunAudit({
                   First qualified in {formatGameWeekInText(lineage.firstQualifyingWeek)}{" "}
                   at FC {lineage.firstQualifyingFrontierCapability.toFixed(1)}, with its
                   weakest capability at {lineage.firstQualifyingBreadth.toFixed(1)}. The
-                  public capability-class prior was{" "}
+                  starting chance of the real thing was{" "}
                   <strong>
                     {(lineage.probabilityAtFirstCrossing * 100).toFixed(0)}%
                   </strong>
@@ -1020,8 +1020,8 @@ export function PostRunAudit({
         </header>
         {audit.capabilityProofLedger.length === 0 ? (
           <p>
-            No model-specific capability proof was completed. The base prior was never a
-            finding about this particular candidate.
+            No model-specific capability proof was completed. The starting chance was
+            never a finding about this particular candidate.
           </p>
         ) : (
           <ol>
@@ -1200,7 +1200,7 @@ export function PostRunAudit({
 
       <section className="audit-gates" aria-labelledby="audit-gates-title">
         <header>
-          <p className="eyebrow">THE FIVE GATES // ORDINARY LANGUAGE FIRST</p>
+          <p className="eyebrow">THE FIVE TESTS</p>
           <h3 id="audit-gates-title">Why this outcome happened</h3>
         </header>
         {audit.gatesFromEarlierLaunch === undefined ? null : (

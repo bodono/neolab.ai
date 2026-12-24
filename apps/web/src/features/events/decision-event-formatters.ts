@@ -90,6 +90,9 @@ export function describeEventEffect(
         : `${aura} · ${signedAmount(effect.auraSignalImpact)} public Aura Signal`;
     }
     case "add-rating":
+      if (effect.rating === "evalQuality" && effect.amount === 0) {
+        return "No change to evaluation quality: the lab's record already counts in full";
+      }
       return `${signedAmount(effect.amount)} ${
         EVENT_RATING_LABELS[effect.rating] ?? humaniseIdentifier(effect.rating)
       }`;

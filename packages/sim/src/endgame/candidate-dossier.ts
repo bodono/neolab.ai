@@ -39,6 +39,7 @@ export interface CandidateSafetyResponse {
   readonly evidenceBasis: string;
   readonly reliesOn: readonly string[];
   readonly improves: string;
+  /** Completes "It cannot fix ...", so it starts with a noun. */
   readonly cannotFix: string;
   readonly durationWeeks: number;
   readonly cashCostMillions: number;
@@ -214,8 +215,8 @@ function responseRegistry(
       respondsTo: diagnosticFindings.map((finding) => finding.id),
       evidenceBasis: `${String(diagnosticFindings.length)} dossier finding${diagnosticFindings.length === 1 ? " needs" : "s need"} stronger evidence.`,
       reliesOn: [`Evaluation quality ${String(Math.round(evaluationQuality))}`],
-      improves: "Creates real observations and unlocks evidence-specific responses.",
-      cannotFix: "Does not make the candidate safer by itself.",
+      improves: "What you know. It unlocks responses that match the evidence.",
+      cannotFix: "The candidate itself. It only tells you more.",
       durationWeeks: diagnosisWeeks,
       cashCostMillions: 2_000,
       auraCost: 0,
@@ -268,7 +269,7 @@ function responseRegistry(
         `Safety culture ${String(Math.round(lab.safety.safetyCulture))}`,
         `Operational control ${String(Math.round(control))}`,
       ],
-      improves: "Shutdown preparation and a modest, uncertain corrigibility shift.",
+      improves: "Shutdown preparation and, by a small uncertain amount, corrigibility.",
       cannotFix: "Deep misalignment, severe deception, or existing copies.",
       durationWeeks: 6,
       cashCostMillions: 8_000,
@@ -303,7 +304,7 @@ function responseRegistry(
         `Evaluation quality ${String(Math.round(evaluationQuality))}`,
         `Operational control ${String(Math.round(control))}`,
       ],
-      improves: "Makes evaluated boundaries operational and preserves rollback options.",
+      improves: "Operating limits and rollback options, based on what was tested.",
       cannotFix: "Hazards outside the tested envelope or a wrong underlying evaluation.",
       durationWeeks: 2,
       cashCostMillions: 2_000,
@@ -324,7 +325,7 @@ function responseRegistry(
         ? `${String(unknownCount)} material finding${unknownCount === 1 ? " remains" : "s remain"} unknown.`
         : "The dossier is available; this choice deliberately adds no response.",
     reliesOn: [],
-    improves: "Nothing. It consumes no preparation time.",
+    improves: "Nothing, but it takes no preparation time.",
     cannotFix: "Any observed or unobserved safety problem.",
     durationWeeks: 0,
     cashCostMillions: 0,
@@ -338,6 +339,11 @@ function responseRegistry(
   // moving content interpretation into React.
   void content;
   return responses;
+}
+
+/** Places one of a response's card lines inside a sentence. */
+export function midSentence(text: string): string {
+  return `${text.slice(0, 1).toLowerCase()}${text.slice(1)}`;
 }
 
 export function candidateDossier(

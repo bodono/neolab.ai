@@ -71,6 +71,25 @@ import {
 } from "../models/autonomy.ts";
 import { autonomyBelievedDetectionChance } from "../models/autonomy-escalation.ts";
 
+const PLAYER_CANDIDATE_STAGES: Readonly<
+  Record<
+    Exclude<GameState["endgame"]["stage"], "inactive">,
+    { readonly nominated: boolean; readonly stageLabel: string }
+  >
+> = {
+  "candidate-activation": { nominated: false, stageLabel: "ready to nominate" },
+  confirmation: { nominated: true, stageLabel: "proving the claim" },
+  "evidence-sprint": { nominated: true, stageLabel: "safety work" },
+  "pressure-collision": { nominated: true, stageLabel: "under outside pressure" },
+  "final-review": { nominated: true, stageLabel: "final review" },
+  rollout: { nominated: true, stageLabel: "rollout under way" },
+  "world-waiting": { nominated: true, stageLabel: "final order sent" },
+  "containment-failure": { nominated: true, stageLabel: "containment failure" },
+  "retirement-attempt": { nominated: true, stageLabel: "shutdown not proven" },
+  recovery: { nominated: false, stageLabel: "recovering from a retirement" },
+  resolved: { nominated: true, stageLabel: "outcome settled" },
+};
+
 const AUTONOMY_STAGE_LABELS: Readonly<Record<string, string>> = {
   experiments: "Unsanctioned experiments",
   intrusion: "Lab-systems intrusion",
@@ -329,7 +348,11 @@ export interface RunView {
   readonly endingId?: string;
   readonly raceEscalation: {
     readonly rivalCandidateActive: boolean;
-    readonly playerCandidateUnderReview: boolean;
+    /** Where the player's own candidate stands; absent before there is one to name. */
+    readonly playerCandidate?: {
+      readonly nominated: boolean;
+      readonly stageLabel: string;
+    };
     /**
      * The actual race, as the player can see it: who is closest, how far
      * along their Candidate Programme is, and — once they have a candidate —
@@ -5479,7 +5502,9 @@ export function projectGameView(
       rivalCandidateActive: Object.values(state.world.rivals).some(
         (strategy) => strategy.candidateCountdown?.status === "active",
       ),
-      playerCandidateUnderReview: state.endgame.stage !== "inactive",
+      ...(state.endgame.stage === "inactive"
+        ? {}
+        : { playerCandidate: { ...PLAYER_CANDIDATE_STAGES[state.endgame.stage] } }),
       ...(raceLeader === undefined
         ? {}
         : {

@@ -195,10 +195,10 @@ function PreparedDeployment({
               </div>
               <div className="victory-deployment-record" role="status">
                 <span>FINAL RECORD SEALED</span>
-                <strong>{actions.gateResults.length} public gates reconciled</strong>
+                <strong>Everything is ready except the order</strong>
                 <small>
-                  The hidden outcome will not answer until the deployment order reaches
-                  independent systems.
+                  You will learn what the model really is only after the deployment order
+                  is sent.
                 </small>
               </div>
               <div className="victory-deployment-actions">
@@ -379,8 +379,7 @@ function WorldWaiting({
           <p className="world-waiting-kicker">THE COMMAND HAS LEFT THE LAB</p>
           <h1 id="world-waiting-title">{actions.title}</h1>
           <p className="world-waiting-silence">
-            Status lines remain quiet. No animation, voice, or colour will answer the
-            hidden question before the simulation does.
+            The status lines are quiet. Nobody in the room knows yet.
           </p>
           <div className="launch-control-callouts" aria-live="polite" aria-atomic="false">
             {actions.revealedCallouts.map((callout, index) => (

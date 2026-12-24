@@ -14,6 +14,7 @@ import {
   officeName,
   officeOptionNotes,
 } from "../politics/office.ts";
+import { evaluationQualityRecordEffect } from "../safety/effective-safety.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 
@@ -26,6 +27,20 @@ function targetsPlayerLab(
   return Object.values(state.models).some(
     (model) => model.id === modelId && model.ownerLabId === state.run.playerLabId,
   );
+}
+
+/**
+ * Options are authored against the lab's own evaluation record, of which only the
+ * first part counts. The player is shown the change in the number they can see.
+ */
+function shownEffect(
+  state: Readonly<GameState>,
+  effect: Readonly<EventEffectDefinition>,
+): EventEffectDefinition {
+  const copy = structuredClone(effect);
+  return copy.kind === "add-rating" && copy.rating === "evalQuality"
+    ? { ...copy, amount: evaluationQualityRecordEffect(state, copy.amount) }
+    : copy;
 }
 
 export interface EventQueueOptionView {
@@ -191,7 +206,7 @@ export function projectEventQueueView(
               blockers: [...preview.blockers],
               knownCosts: preview.knownCosts.map((effect) => structuredClone(effect)),
               immediateEffects: preview.immediateEffects.map((effect) =>
-                structuredClone(effect),
+                shownEffect(state, effect),
               ),
               officeNotes: officeOptionNotes(state, option),
               uncertainty: preview.uncertainty,

@@ -51,6 +51,7 @@ import { newestUsableModel } from "../../models/surviving.ts";
 import { calculateProjectCapacity } from "../../projects/capacity.ts";
 import { describeRandomKey, randomKey, type RandomKey } from "../../random/key.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
+import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
 import {
   AGI_COMPONENT_TYPES,
@@ -1103,6 +1104,35 @@ describe("canonical candidate retirement", () => {
         ]),
       );
     }
+
+    const quote = (state: GameState): string =>
+      quoteCandidateRetirement(
+        state,
+        modelId,
+        "staged-isolated-shutdown",
+        "filtered-technical-note",
+      ).warnings.join(" ");
+    const recovery =
+      "If it works, recovery takes 26 weeks, or 39 if the model resists. Until then the lab cannot nominate a candidate or start a frontier training run";
+    expect(quote(configured)).toContain(recovery);
+    expect(quote(configured)).not.toContain("earlier order");
+    expect(quote(unresolved)).toContain(recovery);
+    expect(quote(unresolved)).toContain("One earlier order did not finish the job.");
+    const rail = projectEndgameView(unresolved, content, {
+      viewerLabId: unresolved.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    if (!rail.active) throw new Error("the crisis is still open");
+    expect(rail.commandRail.retirement).toMatchObject({
+      configuredProcedureId: "staged-isolated-shutdown",
+      configuredArchiveDisposition: "filtered-technical-note",
+    });
+    expect(
+      unresolved.decisionLog.find((entry) =>
+        entry.summary.startsWith("RETIREMENT ORDERED"),
+      )?.summary,
+    ).toMatch(/Staged isolated shutdown\. Preserve a filtered technical note\./);
 
     const secondAttempt = createTransaction(unresolved);
     transmitCandidateRetirement(

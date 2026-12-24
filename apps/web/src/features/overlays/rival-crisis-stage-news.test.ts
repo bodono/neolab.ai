@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+
+import type { GameView } from "../../runtime/index.ts";
+import {
+  rivalCrisisStageKey,
+  rivalCrisisStagesSeenAtLoad,
+} from "./rival-crisis-stage-news.ts";
+
+type Announcement = GameView["world"]["crisisStageAnnouncements"][number];
+
+const announcement = (stage: string, tick: number): Announcement =>
+  ({
+    labId: "lab:rival",
+    modelId: "model:rival",
+    kind: "advance",
+    stage,
+    tick,
+  }) as unknown as Announcement;
+
+const old = announcement("confirmation", 97);
+const latest = announcement("final-review", 99);
+
+const loaded = (autoPauseReasons: readonly string[]): GameView =>
+  ({
+    meta: { tick: 100 },
+    eventQueue: { autoPauseReasons },
+    world: { crisisStageAnnouncements: [old, latest] },
+  }) as unknown as GameView;
+
+describe("rival news in a loaded game", () => {
+  it("does not show again what was closed before the save", () => {
+    expect(rivalCrisisStagesSeenAtLoad(loaded([]))).toEqual(
+      new Set([rivalCrisisStageKey(old), rivalCrisisStageKey(latest)]),
+    );
+  });
+
+  it("still shows news whose pause was never answered", () => {
+    expect(rivalCrisisStagesSeenAtLoad(loaded(["rival-crisis-stage"]))).toEqual(
+      new Set([rivalCrisisStageKey(old)]),
+    );
+  });
+
+  it("starts empty before there is a game", () => {
+    expect(rivalCrisisStagesSeenAtLoad(undefined)).toEqual(new Set());
+  });
+});

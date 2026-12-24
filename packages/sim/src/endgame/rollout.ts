@@ -378,7 +378,7 @@ const STRESS_COPY: Readonly<
     context: {
       eyebrow: "MANIFESTED RISK // REPORTS DIVERGE",
       title: "The candidate's account does not match the telemetry.",
-      body: "Nothing proves intent, but the discrepancy follows the exact attack path the deception dossier warned about. Continuing will destroy the clean comparison.",
+      body: "Nothing proves intent, but the pattern fits a model that hides what it is doing. Continuing will destroy the clean comparison.",
       tone: "hazard",
     },
     options: [
@@ -771,7 +771,8 @@ function resolvePoliticalRestriction(
   ) {
     throw new Error("No political authorisation crisis is awaiting a response");
   }
-  if (!POLITICAL_RESTRICTION_OPTIONS.some((option) => option.id === optionId)) {
+  const response = POLITICAL_RESTRICTION_OPTIONS.find((option) => option.id === optionId);
+  if (response === undefined) {
     throw new Error("Invalid political authorisation response");
   }
   const supervisedPilot = deploymentModeRule("restricted-scientific-pilot");
@@ -824,7 +825,7 @@ function resolvePoliticalRestriction(
     delete rollout.beatOpenedAt;
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `Political authorisation crisis resolved: ${optionId.replaceAll("-", " ")}. The rejected launch did not continue unchanged.`,
+      summary: `The launch was refused as filed. Response: ${response.label}.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.authorisation-crisis" },
       relatedIds: [rollout.candidateModelId, optionId],
@@ -849,7 +850,8 @@ function resolveOrdinaryBeat(
   if (beat !== "first-operation" && beat !== "stress-collision") {
     throw new Error("No ordinary rollout beat is awaiting a response");
   }
-  if (!options.some((option) => option.id === optionId)) {
+  const response = options.find((option) => option.id === optionId);
+  if (response === undefined) {
     throw new Error("Invalid rollout response");
   }
   const stressKind = beat === "stress-collision" ? rolloutStressKind(state) : undefined;
@@ -918,7 +920,7 @@ function resolveOrdinaryBeat(
     delete rollout.beatOpenedAt;
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${decisionContextTitle === undefined ? beat.replaceAll("-", " ") : decisionContextTitle} Response: ${optionId.replaceAll("-", " ")}.`,
+      summary: `${decisionContextTitle === undefined ? beat.replaceAll("-", " ") : decisionContextTitle} Response: ${response.label}.`,
       category: "narrative",
       source: { kind: "system", id: `endgame.rollout.${beat}` },
       relatedIds: [rollout.candidateModelId, optionId],

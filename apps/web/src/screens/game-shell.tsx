@@ -67,10 +67,14 @@ import {
 import { PhaseTransitionDialog } from "../features/overlays/phase-transition-dialog.tsx";
 import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.tsx";
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
+import {
+  rivalCrisisStageKey,
+  rivalCrisisStagesSeenAtLoad,
+} from "../features/overlays/rival-crisis-stage-news.ts";
 import { RivalDeploymentImminentDialog } from "../features/overlays/rival-deployment-imminent-dialog.tsx";
 import { WorldWorkspace } from "../features/world/world-workspace.tsx";
 import { AiCharacterPanel } from "../features/endgame/ai-character-panel.tsx";
-import { CrisisBoard } from "../features/endgame/crisis-board.tsx";
+import { CrisisBoard, type CrisisSelection } from "../features/endgame/crisis-board.tsx";
 import { EndingScreen } from "../features/endgame/ending-screen.tsx";
 import { ContainmentFailureExperience } from "../features/endgame/containment-failure-experience.tsx";
 import { VictoryDeploymentExperience } from "../features/endgame/victory-deployment-experience.tsx";
@@ -200,8 +204,8 @@ export function GameShell({
     () => new Set<string>(),
   );
   const [acknowledgedPhases, setAcknowledgedPhases] = useState(() => new Set<string>());
-  const [acknowledgedRivalCrisisStages, setAcknowledgedRivalCrisisStages] = useState(
-    () => new Set<string>(),
+  const [acknowledgedRivalCrisisStages, setAcknowledgedRivalCrisisStages] = useState(() =>
+    rivalCrisisStagesSeenAtLoad(view),
   );
   const [acknowledgedRivalDeploymentWarnings, setAcknowledgedRivalDeploymentWarnings] =
     useState(() => new Set<string>());
@@ -211,6 +215,7 @@ export function GameShell({
   const [deferredCrisisDecisions, setDeferredCrisisDecisions] = useState<
     ReadonlyMap<string, number>
   >(() => new Map());
+  const crisisSelectionState = useState<CrisisSelection>();
   const [activeAnomalyId, setActiveAnomalyId] = useState<string>();
   const [modelWorkspaceTab, setModelWorkspaceTab] = useState<ModelWorkspaceTab>("train");
   const [requestedModelId, setRequestedModelId] = useState<string>();
@@ -862,6 +867,7 @@ export function GameShell({
               <CrisisBoard
                 view={safeView}
                 runtime={runtime}
+                selectionState={crisisSelectionState}
                 onDecisionCommitted={deferCrisisDecision}
               />
             </section>
@@ -874,14 +880,14 @@ export function GameShell({
       runEnded || safeView.eventQueue.autoPauseReasons.includes("rival-final-year")
         ? undefined
         : safeView.world.crisisStageAnnouncements.find((announcement) => {
-            const key = `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`;
+            const key = rivalCrisisStageKey(announcement);
             return (
               safeView.meta.tick - announcement.tick <= 4 &&
               !acknowledgedRivalCrisisStages.has(key)
             );
           });
     if (rivalCrisisStageNews !== undefined) {
-      const newsKey = `${rivalCrisisStageNews.labId}:${rivalCrisisStageNews.modelId}:${rivalCrisisStageNews.kind}:${rivalCrisisStageNews.stage}:${String(rivalCrisisStageNews.tick)}`;
+      const newsKey = rivalCrisisStageKey(rivalCrisisStageNews);
       const acknowledgeNews = (): void => {
         setAcknowledgedRivalCrisisStages((current) => new Set([...current, newsKey]));
       };
@@ -921,9 +927,7 @@ export function GameShell({
                 announcement.labId === warning.labId &&
                 safeView.meta.tick - announcement.tick <= 4
               ) {
-                next.add(
-                  `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`,
-                );
+                next.add(rivalCrisisStageKey(announcement));
               }
             }
             return next;
@@ -952,9 +956,7 @@ export function GameShell({
                       announcement.labId === warning.labId &&
                       safeView.meta.tick - announcement.tick <= 4
                     ) {
-                      next.add(
-                        `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`,
-                      );
+                      next.add(rivalCrisisStageKey(announcement));
                     }
                   }
                   return next;
@@ -1944,6 +1946,7 @@ export function GameShell({
                     <CrisisBoard
                       view={view}
                       runtime={runtime}
+                      selectionState={crisisSelectionState}
                       onRolloutDecisionRequested={() => {
                         const key = crisisDecisionKey(view);
                         if (key === undefined) return;

@@ -45,7 +45,8 @@ describe("candidate nomination confirmation", () => {
     expect(markup).toContain("FORMAL CANDIDACY // EXACT ARTIFACT");
     expect(markup).toContain("Nominate Aquarius-7?");
     expect(markup).toContain("Trained week 1 of 2012 · Frontier capability 100");
-    expect(markup).toContain("100% at FC 100");
+    expect(markup).toContain("CHANCE THIS IS REAL SUPERINTELLIGENCE");
+    expect(markup).toContain("Set when this lineage first qualified, at frontier");
     expect(markup).toContain("No incremental preparation time or resource cost");
     expect(markup).toContain("Rival window: No credible rival deployment window");
     expect(markup).toContain("Return to custody");

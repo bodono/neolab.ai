@@ -14,9 +14,12 @@ import { createTransaction } from "../../engine/transaction.ts";
 import { reconcileFacilityModifierValues } from "../../facilities/facilities.ts";
 import type { FacilityId, ModifierId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
+import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
+  effectiveEvaluationQuality,
   effectivePracticalControlStrength,
+  evaluationQualityRecordEffect,
   PRACTICAL_CONTROL_BONUS_TARGET,
 } from "../effective-safety.ts";
 
@@ -112,5 +115,37 @@ describe("effective practical control", () => {
       .map((id) => after.modifiers[id])
       .find((modifier) => modifier?.target === PRACTICAL_CONTROL_BONUS_TARGET);
     expect(bonus?.value).toBe(25);
+  });
+});
+
+describe("evaluation quality", () => {
+  it("quotes a change to the lab's record as the change the player will see", () => {
+    const state = structuredClone(
+      createNewGame(
+        {
+          seed: seed128("0123456789abcdef0123456789abcdef"),
+          difficultyId: contentId("base:difficulty.standard"),
+          leaderId: contentId("base:leader.thomas-hassabi"),
+          mandateId: contentId("base:mandate.build-it-right"),
+        },
+        content,
+      ),
+    ) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    for (const [record, amount, expected] of [
+      [10, 4, 4],
+      [28, 4, 2],
+      [30, 4, 0],
+      [60, 4, 0],
+      [60, -4, 0],
+      [32, -4, -2],
+    ] as const) {
+      lab.safety.evalQuality = rating(record);
+      const before = effectiveEvaluationQuality(state);
+      expect(evaluationQualityRecordEffect(state, amount)).toBe(expected);
+      lab.safety.evalQuality = rating(record + amount);
+      expect(effectiveEvaluationQuality(state) - before).toBeCloseTo(expected, 5);
+    }
   });
 });

@@ -19,7 +19,7 @@ import type { AnomalyId, EvaluationId } from "../../model/ids.ts";
 import type { EvaluationState, GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { candidateDossier } from "../candidate-dossier.ts";
+import { candidateDossier, midSentence } from "../candidate-dossier.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -47,6 +47,17 @@ function currentModelId(state: Readonly<GameState>) {
 }
 
 describe("candidate safety dossier", () => {
+  it("writes what a response does and cannot do so that both fit in a sentence", () => {
+    const state = playerState();
+    const { responses } = candidateDossier(state, content, currentModelId(state));
+    expect(responses.length).toBeGreaterThan(1);
+    for (const { improves, cannotFix } of responses) {
+      expect(cannotFix).not.toMatch(/\b(does|do|is|remains?) not\b|^(It|This) /);
+      expect(`It improves ${midSentence(improves)}`).toMatch(/^It improves [a-z]/);
+      expect(`It cannot fix ${midSentence(cannotFix)}`).toMatch(/^It cannot fix [a-z]/);
+    }
+  });
+
   it("labels missing safety evidence unknown and never reassuring", () => {
     const state = playerState();
     const dossier = candidateDossier(state, content, currentModelId(state));

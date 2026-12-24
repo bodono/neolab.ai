@@ -50,19 +50,15 @@ export function CandidatePriorNotice({
       className="manual-command-target candidate-prior-notice"
       aria-label="Candidate lineage prior"
     >
-      <span>SI BASE PRIOR // FIRST QUALIFICATION</span>
-      <strong>
-        {artifact.firstCrossingPriorPercent}% at FC{" "}
-        {capabilityLabel(artifact.firstCrossingFrontierCapability)}
-      </strong>
+      <span>CHANCE THIS IS REAL SUPERINTELLIGENCE</span>
+      <strong>{artifact.firstCrossingPriorPercent}%</strong>
       <small>
-        This lineage first qualified at FC{" "}
-        {capabilityLabel(artifact.firstCrossingFrontierCapability)}, fixing a{" "}
-        {artifact.firstCrossingPriorPercent}% public base chance of genuine
-        superintelligence. It is a prior, not a finding.{" "}
+        Set when this lineage first qualified, at frontier capability{" "}
+        {capabilityLabel(artifact.firstCrossingFrontierCapability)}. It is a starting
+        chance, not a finding.{" "}
         {artifact.currentFrontierCapability === undefined
-          ? "Later variants and higher capability do not redraw it."
-          : `Current FC ${capabilityLabel(artifact.currentFrontierCapability)} does not redraw it.`}
+          ? "Later variants and higher capability do not change it."
+          : `The model's present capability of ${capabilityLabel(artifact.currentFrontierCapability)} does not change it.`}
       </small>
     </aside>
   );

@@ -120,6 +120,21 @@ describe("crisisDecisionKey", () => {
     );
   });
 
+  it("asks again after every shutdown order that could not be proven", () => {
+    const attempt = (attemptNumber: number): GameView =>
+      crisisView({
+        kind: "retirement-attempt",
+        attemptNumber,
+      } as unknown as StageActions);
+
+    expect(crisisDecisionKey(attempt(1))).toBe("model:player:7:88:retirement:1");
+    expect(crisisDecisionKey(attempt(2))).toBe("model:player:7:88:retirement:2");
+    expect(crisisDecisionWait(attempt(1))).toEqual({
+      headline: "The shutdown is not proven. Time is stopped until you order it again",
+      actionLabel: "Order the shutdown again",
+    });
+  });
+
   it("brings a deferred rollout question back after two weeks, and nothing else", () => {
     const rollout = {
       kind: "rollout",

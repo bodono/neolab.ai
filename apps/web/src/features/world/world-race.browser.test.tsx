@@ -1,0 +1,102 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { loadBrowserCompiledContent } from "@neolab/content/browser";
+import {
+  createNewGame,
+  seed128,
+  type GameView,
+  type NewGameConfig,
+} from "@neolab/sim/public";
+import { withBaselineModels } from "@neolab/testkit/baseline";
+
+import { BrowserGameRuntime } from "../../runtime/index.ts";
+import { WorldWorkspace } from "./world-workspace.tsx";
+
+(
+  globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+const content = loadBrowserCompiledContent();
+
+function firstId(record: Readonly<Record<string, unknown>>): string {
+  const id = Object.keys(record)[0];
+  if (id === undefined) throw new Error("Required content is missing");
+  return id;
+}
+
+describe("the player's candidate on the World page", () => {
+  let root: Root;
+  let runtime: BrowserGameRuntime;
+
+  beforeEach(() => {
+    document.body.innerHTML = "<div id='mount'></div>";
+    root = createRoot(document.querySelector<HTMLDivElement>("#mount")!);
+    runtime = new BrowserGameRuntime(
+      withBaselineModels(
+        createNewGame(
+          {
+            seed: seed128("0123456789abcdef0123456789abcdef"),
+            difficultyId: firstId(content.difficulties) as NewGameConfig["difficultyId"],
+            leaderId: firstId(content.leaders) as NewGameConfig["leaderId"],
+            mandateId: firstId(content.mandates) as NewGameConfig["mandateId"],
+          },
+          content,
+        ),
+        content,
+      ),
+      content,
+      {
+        scheduler: {
+          now: () => 0,
+          requestFrame: () => 1,
+          cancelFrame: () => undefined,
+        },
+      },
+    );
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    runtime.dispose();
+    document.body.replaceChildren();
+  });
+
+  function shown(
+    playerCandidate: GameView["meta"]["raceEscalation"]["playerCandidate"],
+  ): string {
+    const view = runtime.getSnapshot().gameView;
+    const race = { ...view.meta.raceEscalation };
+    act(() =>
+      root.render(
+        <WorldWorkspace
+          view={{
+            ...view,
+            meta: {
+              ...view.meta,
+              raceEscalation: {
+                ...race,
+                ...(playerCandidate === undefined ? {} : { playerCandidate }),
+              },
+            },
+          }}
+          runtime={runtime}
+          onOpenDecision={() => undefined}
+        />,
+      ),
+    );
+    return document.body.textContent ?? "";
+  }
+
+  it("names the stage it has really reached", () => {
+    expect(shown(undefined)).not.toMatch(/candidate (is )?live/i);
+    const proving = shown({ nominated: true, stageLabel: "proving the claim" });
+    expect(proving).toContain("Candidate live · proving the claim");
+    expect(proving).toContain("Your candidate is live: proving the claim");
+    expect(proving).not.toMatch(/final review/i);
+    const waiting = shown({ nominated: false, stageLabel: "ready to nominate" });
+    expect(waiting).toContain("Ready to nominate");
+    expect(waiting).not.toContain("Your candidate is live");
+  });
+});
