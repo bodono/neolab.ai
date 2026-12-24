@@ -40,16 +40,23 @@ import type { RandomKey } from "../../random/key.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
+import {
+  projectPostRunAudit,
+  type PostRunAuditView,
+} from "../../selectors/post-run-audit.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
 import {
   AGI_COMPONENT_TYPES,
   agiComponentFlag,
   isEligibleProgrammeCandidate,
+  candidateDeclarationPauseCause,
+  sharesFalseDawnLineage,
 } from "../candidate-programme.ts";
 import {
   quoteCandidateIncidentReview,
   registerCompletedTrainingArtifact,
   resolveCandidatePressureCrossing,
+  lineageFinding,
 } from "../candidate-lifecycle.ts";
 import {
   advanceWorldWaiting,
@@ -574,6 +581,9 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(state.run.endingId).toBeUndefined();
     expect(state.score.final).toBeUndefined();
     expect(state.endgame).toEqual({ stage: "inactive" });
+    expect(state.endgameHistory.closedCrises).toMatchObject([
+      { candidateModelId: model.id, outcome: "the-caretaker", closedAt: state.run.tick },
+    ]);
     expect(state.aiCharacter).toBeUndefined();
     expect(state.endgameHistory.candidateDeclarationCooldownUntil).toBe(
       state.run.tick + 52,
@@ -589,6 +599,12 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(isEligibleProgrammeCandidate(state, caretaker, state.run.tick + 60)).toBe(
       false,
     );
+    // Only the real thing ends as The Caretaker, so its whole lineage is genuine.
+    expect(lineageFinding(state, caretaker.lineageId)).toEqual({
+      genuine: true,
+      modelId: model.id,
+    });
+    expect(candidateDeclarationPauseCause(state)).toBe("the-caretaker");
     expect(state.presentationQueue).toContainEqual(
       expect.objectContaining({
         kind: "caretaker-return",
@@ -742,6 +758,67 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(ended.run.status).toBe("lost");
     expect(ended.endgameHistory.pendingFalseDawnChoice).toBeUndefined();
     expect(() => validateGameState(structuredClone(ended))).not.toThrow();
+  });
+
+  it("still reports a False Dawn's launch when the run ends later", () => {
+    const { state, failedModelId } = resolveFalseDawnWithAlternate();
+    const launch = state.endgameHistory.closedCrises?.[0];
+    expect(state.endgameHistory.closedCrises).toHaveLength(1);
+    expect(launch).toMatchObject({
+      candidateModelId: failedModelId,
+      outcome: "false-dawn",
+      closedAt: state.run.tick,
+    });
+
+    const endRun = (from: GameState): PostRunAuditView => {
+      const tx = createTransaction(from);
+      applyEffect(
+        tx,
+        {
+          kind: "end-run",
+          result: "lost",
+          endingId: contentId("base:ending.the-worlds-most-expensive-insolvency"),
+        },
+        { kind: "system", id: "test:insolvency" },
+      );
+      finaliseEndedRun(tx, content);
+      const ended = tx.commit({ description: "insolvent later" }).state;
+      expect(() => validateGameState(structuredClone(ended))).not.toThrow();
+      expect(collectInvariantViolations(ended)).toEqual([]);
+      return projectPostRunAudit(ended, content);
+    };
+    const chosen = (path: "successor-programme" | "durable-moratorium"): GameState => {
+      const tx = createTransaction(state);
+      chooseFalseDawnPath(
+        tx,
+        content,
+        falseDawnPresentationKey(state),
+        path,
+        oracleWithDraw(0.999),
+      );
+      return tx.commit({ description: path }).state;
+    };
+
+    // The Long Pause talks reopen the same crisis, which is still told once.
+    for (const path of ["successor-programme", "durable-moratorium"] as const) {
+      const audit = endRun(chosen(path));
+      const name = state.models[failedModelId]?.displayName ?? "missing";
+      expect(audit.earlierAttempts, path).toEqual([
+        expect.objectContaining({
+          modelId: failedModelId,
+          outcome: "false-dawn",
+          launchedAtWeek: launch?.rolloutAudit?.deploymentTransmittedAtWeek,
+          summary: expect.stringContaining("on the Deploy now route.") as string,
+        }),
+      ]);
+      expect(audit.gatesFromEarlierLaunch, path).toContain(`the launch of ${name}`);
+      expect(
+        audit.readableGates.find((gate) => gate.id === "human-control")?.status,
+        path,
+      ).not.toBe("not-reached");
+      // It was not that launch which ended the run.
+      expect(audit.mechanicalCauses.weakestGates, path).toEqual([]);
+    }
   });
 
   it("rejects a stale False Dawn presentation key through the typed command path", () => {
@@ -1412,6 +1489,49 @@ describe("typed final deployment and world-waiting reveal", () => {
     }
     expect(isEligibleProgrammeCandidate(expired, failedModel)).toBe(false);
     expect(isEligibleProgrammeCandidate(expired, alternateModel)).toBe(true);
+  });
+
+  it("rules out a variant of a False Dawn, which shares its settled lineage", () => {
+    const {
+      state: unresolved,
+      failedModelId,
+      alternateModelId,
+    } = resolveFalseDawnWithAlternate();
+    const state = structuredClone(
+      applyCommand(
+        unresolved,
+        content,
+        falseDawnPathCommand(
+          unresolved,
+          falseDawnPresentationKey(unresolved),
+          "successor-programme",
+        ),
+      ).state,
+    ) as DeepMutable<GameState>;
+    const failed = state.models[failedModelId];
+    const alternate = state.models[alternateModelId];
+    if (failed === undefined || alternate === undefined) {
+      throw new Error("False Dawn fixture vanished");
+    }
+    alternate.lineageId = failed.lineageId;
+    const afterPause = state.endgameHistory.candidateDeclarationCooldownUntil;
+
+    expect(sharesFalseDawnLineage(state, alternate)).toBe(true);
+    expect(isEligibleProgrammeCandidate(state, alternate, afterPause)).toBe(false);
+    expect(lineageFinding(state, alternate.lineageId)).toEqual({
+      genuine: false,
+      modelId: failedModelId,
+    });
+
+    // A save from before this rule may already offer it, and has to stay playable.
+    delete state.endgameHistory.candidateDeclarationCooldownUntil;
+    expect(isEligibleProgrammeCandidate(state, alternate)).toBe(false);
+    state.endgame = {
+      stage: "candidate-activation",
+      enteredAt: state.run.tick,
+      eligibleModelIds: [alternateModelId],
+    };
+    expect(isEligibleProgrammeCandidate(state, alternate)).toBe(true);
   });
 
   it("routes an immediate loss of control into the full containment sequence", () => {

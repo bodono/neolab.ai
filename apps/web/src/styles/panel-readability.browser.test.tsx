@@ -628,7 +628,7 @@ describe.each(["light", "dark"] as const)(
           <div class="victory-deployment-summary">
             <article><span>Candidate</span><strong>Aquarius-7</strong><small>Access 1 of 5</small></article>
           </div>
-          <p class="victory-deployment-warning">Transmission is terminal.</p>
+          <p class="victory-deployment-warning">The order cannot be recalled.</p>
         </div>
       </section>
       <section class="world-waiting-experience">

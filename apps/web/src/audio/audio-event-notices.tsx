@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { CueRequest } from "./audio-types.ts";
+import type { GameAudioNotice } from "./use-game-audio.ts";
 
 export function AudioEventNotices({
   notices,
@@ -8,7 +9,7 @@ export function AudioEventNotices({
   onDismissAll,
   onInternalAction,
 }: {
-  readonly notices: readonly CueRequest[];
+  readonly notices: readonly GameAudioNotice[];
   readonly onDismiss: (occurrenceKey: string) => void;
   readonly onDismissAll: () => void;
   readonly onInternalAction?: (request: CueRequest) => void;
@@ -32,7 +33,7 @@ export function AudioEventNotices({
       ) : null}
       {[...notices].reverse().map((request) => (
         <article
-          className={`audio-event-notice tone-${request.notice.tone}`}
+          className={`audio-event-notice tone-${request.notice.tone}${request.leaving === true ? " leaving" : ""}`}
           key={request.occurrenceKey}
         >
           <header>

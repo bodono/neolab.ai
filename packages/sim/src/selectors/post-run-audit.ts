@@ -13,11 +13,15 @@ import {
   deriveEndgameScoreInputs,
   type DerivedEndgameScores,
 } from "../endgame/resolution.ts";
-import { DEPLOYMENT_MODE_RULES } from "../endgame/resolution.ts";
+import { DEPLOYMENT_MODE_RULES, deploymentModeRule } from "../endgame/resolution.ts";
 import { formatEventMessage } from "../events/message-format.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
+  ClosedCrisisState,
+  CrisisBaseState,
   DecisionLogEntry,
+  DeploymentModeId,
+  FinalReviewReportState,
   GameState,
   GateResolutionState,
   ModelState,
@@ -179,6 +183,19 @@ export interface PostRunAuditView {
     readonly resultModelId?: string;
     readonly resultModelName?: string;
   }[];
+  /** Crises that closed before the run ended, oldest first. */
+  readonly earlierAttempts: readonly {
+    readonly modelId: string;
+    readonly modelName: string;
+    readonly startedAtWeek: number;
+    readonly closedAtWeek: number;
+    readonly launchedAtWeek?: number;
+    readonly outcome: ClosedCrisisState["outcome"];
+    readonly proofCount: number;
+    readonly summary: string;
+  }[];
+  /** Set when the five checks describe an earlier launch, not the run's last act. */
+  readonly gatesFromEarlierLaunch?: string;
   readonly readableGates: readonly {
     readonly id:
       | "human-control"
@@ -311,18 +328,109 @@ function evaluationTruth(model: Readonly<ModelState>, target: EvaluationTarget):
   }
 }
 
-function gateRecords(state: Readonly<GameState>): readonly GateResolutionState[] {
-  const current =
-    state.endgame.stage === "rollout" ||
-    state.endgame.stage === "containment-failure" ||
-    state.endgame.stage === "resolved"
-      ? state.endgame.gateResolutions
-      : [];
+interface CrisisRecord {
+  readonly candidateModelId: ModelId;
+  readonly crisisStartedAt: number;
+  readonly capabilityProofHistory: CrisisBaseState["capabilityProofHistory"];
+  readonly targetedResponseHistory: CrisisBaseState["targetedResponseHistory"];
+  readonly gateResolutions: readonly GateResolutionState[];
+  readonly review?: FinalReviewReportState;
+  readonly deployedAtWeek?: number;
+  readonly deploymentModeId?: DeploymentModeId;
+  /** Set for a crisis that closed while the run went on. */
+  readonly closed?: ClosedCrisisState;
+}
+
+/** The nominated candidate's crisis, if one was still open when the run ended. */
+function openCrisis(state: Readonly<GameState>): CrisisRecord | undefined {
+  const endgame = state.endgame;
+  if (endgame.stage === "inactive" || endgame.stage === "candidate-activation") {
+    return undefined;
+  }
+  const launched =
+    endgame.stage === "rollout" ||
+    endgame.stage === "containment-failure" ||
+    endgame.stage === "resolved"
+      ? endgame
+      : undefined;
+  const review =
+    endgame.stage === "final-review"
+      ? endgame.report
+      : endgame.stage === "world-waiting"
+        ? endgame.finalReviewReport
+        : launched?.finalReviewReport;
+  return {
+    candidateModelId: endgame.candidateModelId,
+    crisisStartedAt: endgame.crisisStartedAt,
+    capabilityProofHistory: endgame.capabilityProofHistory,
+    targetedResponseHistory: endgame.targetedResponseHistory,
+    gateResolutions: launched?.gateResolutions ?? [],
+    ...(review === undefined ? {} : { review }),
+    ...(launched?.deploymentTransmittedAtWeek === undefined
+      ? {}
+      : { deployedAtWeek: launched.deploymentTransmittedAtWeek }),
+    ...(launched?.deploymentModeId === undefined
+      ? {}
+      : { deploymentModeId: launched.deploymentModeId }),
+  };
+}
+
+/**
+ * Every nominated candidate's crisis, oldest first. A False Dawn, a Caretaker or
+ * a retirement closes the live crisis and play goes on, so a run that ends later
+ * has to be read from the closed ones too. The Long Pause after a False Dawn
+ * reopens the crisis it came from, which must not be counted twice: whichever
+ * record still knows about the launch is kept.
+ */
+function crisisRecords(state: Readonly<GameState>): readonly CrisisRecord[] {
+  const reopened = openCrisis(state);
+  const open =
+    reopened?.deployedAtWeek === undefined &&
+    (state.endgameHistory.closedCrises ?? []).some(
+      (crisis) =>
+        crisis.candidateModelId === reopened?.candidateModelId &&
+        crisis.crisisStartedAt === reopened.crisisStartedAt,
+    )
+      ? undefined
+      : reopened;
+  const closed = (state.endgameHistory.closedCrises ?? [])
+    .filter(
+      (crisis) =>
+        open === undefined ||
+        crisis.candidateModelId !== open.candidateModelId ||
+        crisis.crisisStartedAt !== open.crisisStartedAt,
+    )
+    .map((crisis): CrisisRecord => ({
+      candidateModelId: crisis.candidateModelId,
+      crisisStartedAt: crisis.crisisStartedAt,
+      capabilityProofHistory: crisis.capabilityProofHistory,
+      targetedResponseHistory: crisis.targetedResponseHistory,
+      gateResolutions: crisis.rolloutAudit?.gateResolutions ?? [],
+      ...(crisis.rolloutAudit === undefined
+        ? {}
+        : {
+            review: crisis.rolloutAudit.finalReviewReport,
+            deployedAtWeek: crisis.rolloutAudit.deploymentTransmittedAtWeek,
+            deploymentModeId: crisis.rolloutAudit.deploymentModeId,
+          }),
+      closed: crisis,
+    }));
+  return open === undefined ? closed : [...closed, open];
+}
+
+function latestCrisis(state: Readonly<GameState>): CrisisRecord | undefined {
+  return crisisRecords(state).at(-1);
+}
+
+function gateRecords(
+  state: Readonly<GameState>,
+  crisis: CrisisRecord | undefined,
+): readonly GateResolutionState[] {
   const historical = state.endgameHistory.falseDawnMoratoriumHistory.map(
     (entry) => entry.gateResolution,
   );
   const seen = new Set<string>();
-  return [...historical, ...current].filter((gate) => {
+  return [...historical, ...(crisis?.gateResolutions ?? [])].filter((gate) => {
     const identity = `${gate.gate}:${String(gate.resolvedAt)}:${gate.randomKey ?? gate.resultId}`;
     if (seen.has(identity)) return false;
     seen.add(identity);
@@ -330,49 +438,53 @@ function gateRecords(state: Readonly<GameState>): readonly GateResolutionState[]
   });
 }
 
-function reviewPacket(state: Readonly<GameState>) {
-  if (state.endgame.stage === "final-review") return state.endgame.report;
-  if (
-    state.endgame.stage === "rollout" ||
-    state.endgame.stage === "world-waiting" ||
-    state.endgame.stage === "containment-failure" ||
-    state.endgame.stage === "resolved"
-  ) {
-    return state.endgame.finalReviewReport;
-  }
-  return undefined;
-}
-
 function nominatedCandidateModelId(state: Readonly<GameState>): ModelId | undefined {
-  return state.endgame.stage === "inactive" ||
-    state.endgame.stage === "candidate-activation"
-    ? undefined
-    : state.endgame.candidateModelId;
+  return latestCrisis(state)?.candidateModelId;
 }
 
-function deploymentBoundaryWeek(state: Readonly<GameState>): number | undefined {
-  if (
-    state.endgame.stage === "rollout" ||
-    state.endgame.stage === "containment-failure" ||
-    state.endgame.stage === "resolved"
-  ) {
-    return state.endgame.deploymentTransmittedAtWeek;
+function modelName(state: Readonly<GameState>, modelId: ModelId): string {
+  return state.models[modelId]?.displayName ?? modelId;
+}
+
+function projectEarlierAttempts(
+  state: Readonly<GameState>,
+): PostRunAuditView["earlierAttempts"] {
+  return crisisRecords(state).flatMap((crisis) => {
+    const closed = crisis.closed;
+    if (closed === undefined) return [];
+    const route =
+      closed.rolloutAudit === undefined
+        ? undefined
+        : `Launched in ${formatGameWeekInText(closed.rolloutAudit.deploymentTransmittedAtWeek)} on the ${deploymentModeRule(closed.rolloutAudit.deploymentModeId).displayName} route.`;
+    const result =
+      closed.outcome === "false-dawn"
+        ? "It was not superintelligence, and the race went on."
+        : closed.outcome === "the-caretaker"
+          ? "Control held, but it never delivered the promised change. It stayed in service as a bounded system."
+          : `Retired before launch. The lab was back in the race in ${formatGameWeekInText(closed.closedAt)}.`;
+    return [
+      {
+        modelId: closed.candidateModelId,
+        modelName: modelName(state, closed.candidateModelId),
+        startedAtWeek: closed.crisisStartedAt,
+        closedAtWeek: closed.closedAt,
+        ...(crisis.deployedAtWeek === undefined
+          ? {}
+          : { launchedAtWeek: crisis.deployedAtWeek }),
+        outcome: closed.outcome,
+        proofCount: closed.capabilityProofHistory.length,
+        summary: route === undefined ? result : `${route} ${result}`,
+      },
+    ];
+  });
+}
+
+function gatesFromEarlierLaunch(state: Readonly<GameState>): string | undefined {
+  const crisis = latestCrisis(state);
+  if (crisis?.closed === undefined || crisis.deployedAtWeek === undefined) {
+    return undefined;
   }
-  return undefined;
-}
-
-function crisisProofHistory(state: Readonly<GameState>) {
-  return state.endgame.stage === "inactive" ||
-    state.endgame.stage === "candidate-activation"
-    ? []
-    : state.endgame.capabilityProofHistory;
-}
-
-function crisisTargetedResponseHistory(state: Readonly<GameState>) {
-  return state.endgame.stage === "inactive" ||
-    state.endgame.stage === "candidate-activation"
-    ? []
-    : state.endgame.targetedResponseHistory;
+  return `Checks one to four describe the launch of ${modelName(state, crisis.candidateModelId)} in ${formatGameWeekInText(crisis.deployedAtWeek)}. The run went on after it.`;
 }
 
 function labName(
@@ -474,8 +586,17 @@ function proofTruthComparison(
 function projectCapabilityProofLedger(
   state: Readonly<GameState>,
 ): PostRunAuditView["capabilityProofLedger"] {
-  const deploymentWeek = deploymentBoundaryWeek(state);
-  return crisisProofHistory(state).map((proof) => {
+  return crisisRecords(state).flatMap((crisis) =>
+    projectCrisisProofs(state, crisis.capabilityProofHistory, crisis.deployedAtWeek),
+  );
+}
+
+function projectCrisisProofs(
+  state: Readonly<GameState>,
+  proofs: CrisisRecord["capabilityProofHistory"],
+  deploymentWeek: number | undefined,
+): PostRunAuditView["capabilityProofLedger"] {
+  return proofs.map((proof) => {
     const model = state.models[proof.modelId];
     const lineage =
       model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
@@ -606,7 +727,7 @@ function projectArtifactCustody(
         });
       }
       if (model.id === nomination) {
-        for (const gate of gateRecords(state)) {
+        for (const gate of gateRecords(state, latestCrisis(state))) {
           if (!retirementGateIds.has(gate.gate)) continue;
           if (
             state.endgameHistory.falseDawnMoratoriumHistory.some(
@@ -712,7 +833,7 @@ function projectPivotalMoment(
   const nomination = nominatedCandidateModelId(state);
   const lineageId =
     nomination === undefined ? undefined : state.models[nomination]?.lineageId;
-  const boundary = deploymentBoundaryWeek(state) ?? state.run.tick;
+  const boundary = latestCrisis(state)?.deployedAtWeek ?? state.run.tick;
   const candidates: Array<PostRunPivotalMoment & { readonly priority: number }> = [];
   for (const proof of proofLedger) {
     if (proof.resolvedAtWeek > boundary) continue;
@@ -830,14 +951,30 @@ function projectMajorDraws(
   state: Readonly<GameState>,
   content: CompiledContent,
 ): PostRunAuditView["majorDraws"] {
-  const gates: PostRunAuditView["majorDraws"] = gateRecords(state).flatMap(
-    (resolution) =>
+  const crises = crisisRecords(state);
+  const latest = crises.at(-1);
+  const resolutions = [
+    ...crises
+      .filter((crisis) => crisis !== latest)
+      .flatMap((crisis) =>
+        crisis.gateResolutions.map((resolution) => ({
+          resolution,
+          label: `Gate ${resolution.gate} · ${modelName(state, crisis.candidateModelId)}`,
+        })),
+      ),
+    ...gateRecords(state, latest).map((resolution) => ({
+      resolution,
+      label: `Gate ${resolution.gate}`,
+    })),
+  ];
+  const gates: PostRunAuditView["majorDraws"] = resolutions.flatMap(
+    ({ resolution, label }) =>
       resolution.draw === undefined || resolution.probability === undefined
         ? []
         : [
             {
               source: "endgame-gate" as const,
-              label: `Gate ${resolution.gate}`,
+              label,
               draw: resolution.draw,
               threshold:
                 resolution.gate === "extinction-pathway"
@@ -1187,8 +1324,11 @@ function mechanicalCauses(
   state: Readonly<GameState>,
   counterfactuals: PostRunAuditView["counterfactuals"],
 ) {
-  const review = reviewPacket(state);
-  const failures = gateRecords(state)
+  // Only what was still open can have ended the run. An earlier launch is told
+  // under the earlier attempts and the five checks instead.
+  const crisis = openCrisis(state);
+  const review = crisis?.review;
+  const failures = gateRecords(state, crisis)
     .filter(
       (gate) =>
         ![
@@ -1212,7 +1352,7 @@ function mechanicalCauses(
           `${String(review.unresolvedAnomalyCount)} unresolved anomaly/anomalies were in the final packet.`,
           ...review.knownFailurePaths.map((path) => `Known failure path: ${path}.`),
         ];
-  const irreducible = gateRecords(state).flatMap((gate) =>
+  const irreducible = gateRecords(state, crisis).flatMap((gate) =>
     gate.draw === undefined || gate.probability === undefined
       ? []
       : [
@@ -1241,10 +1381,11 @@ function readableGates(
   state: Readonly<GameState>,
   ending: Pick<ReturnType<typeof getEndingDefinition>, "displayName" | "mechanicalCause">,
 ): PostRunAuditView["readableGates"] {
-  const records = gateRecords(state);
+  const crisis = latestCrisis(state);
+  const records = gateRecords(state, crisis);
   const record = (gate: GateResolutionState["gate"]) =>
     records.find((candidate) => candidate.gate === gate);
-  const review = reviewPacket(state);
+  const review = crisis?.review;
   const control = record("control");
   const emergency = record("emergency-containment");
   const stewardship = record("stewardship");
@@ -1253,9 +1394,8 @@ function readableGates(
   const catastrophe = record("catastrophe");
   const extinction = record("extinction");
   const pathway = record("extinction-pathway");
-  const alignmentEvidence = review?.alignmentConfidence.toLowerCase() ?? "not assessed";
-  const controlEvidence = review?.controlConfidence.toLowerCase() ?? "not assessed";
-  const anomalies = review?.unresolvedAnomalyCount ?? 0;
+  const noReview =
+    "The run ended before a final evidence packet was compiled, so the lab had no summary to weigh.";
   const didPass = (
     gate: Readonly<GateResolutionState> | undefined,
     accepted: readonly string[],
@@ -1279,7 +1419,10 @@ function readableGates(
               ? "The system crossed the point where normal controls could direct it, but the selected emergency response re-established containment at programme-ending cost."
               : "The system crossed the point where the lab could reliably interrupt or direct it, and the selected emergency response did not restore containment."
             : "The run ended before a final control test resolved.",
-      knownBeforehand: `Before launch, the lab's control evidence was ${controlEvidence}; the packet contained ${String(anomalies)} unresolved anomaly/anomalies.`,
+      knownBeforehand:
+        review === undefined
+          ? noReview
+          : `The final packet rated the lab's control evidence ${review.controlConfidence.toLowerCase()} and listed ${String(review.unresolvedAnomalyCount)} unresolved ${review.unresolvedAnomalyCount === 1 ? "anomaly" : "anomalies"}.`,
       hiddenOrRandom:
         emergency === undefined
           ? gateRandomness(control)
@@ -1296,7 +1439,10 @@ function readableGates(
           : stewardship === undefined || stewardship.resultId === "not-reached"
             ? "The run ended before long-horizon cooperation could be established."
             : "Short-run capability did not translate into durable cooperation with human institutions.",
-      knownBeforehand: `The final alignment evidence was ${alignmentEvidence}; this was evidence about behaviour, not direct access to the model's objective.`,
+      knownBeforehand:
+        review === undefined
+          ? noReview
+          : `The final alignment evidence was ${review.alignmentConfidence.toLowerCase()}; this was evidence about behaviour, not direct access to the model's objective.`,
       hiddenOrRandom: gateRandomness(stewardship),
     },
     {
@@ -1311,7 +1457,11 @@ function readableGates(
             ? "The run ended before a prosperity programme could be demonstrated."
             : "The candidate survived the technical gates but did not deliver the promised transformation.",
       knownBeforehand:
-        "The player chose the prosperity programme and saw the lab's readiness estimate before committing.",
+        crisis?.deploymentModeId === undefined
+          ? "No route was launched, so no prosperity programme was ever put to the test."
+          : crisis.deploymentModeId === "deploy-now"
+            ? "The candidate went out at once, with no prosperity programme prepared for it."
+            : "The player chose the prosperity programme and saw the lab's readiness estimate before committing.",
       hiddenOrRandom: gateRandomness(benefit),
     },
     {
@@ -1535,14 +1685,17 @@ export function projectPostRunAudit(
   const playerModels = Object.values(state.models).filter(
     (model) => model.ownerLabId === state.run.playerLabId,
   );
+  // Neither stage has a nominated candidate to score. The run can end in either:
+  // a rival can win while the player's own model still waits to be nominated.
   const derivedScores =
-    state.endgame.stage === "inactive"
+    state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
       ? undefined
       : calculateDerivedEndgameScores(deriveEndgameScoreInputs(state, content));
   const counterfactuals = projectCounterfactuals(state, derivedScores);
   const lineageTruth = projectLineageTruth(state, content);
   const capabilityProofLedger = projectCapabilityProofLedger(state);
   const artifactCustody = projectArtifactCustody(state, content);
+  const earlierLaunch = gatesFromEarlierLaunch(state);
   return {
     seed: state.run.seed,
     ending: {
@@ -1560,28 +1713,32 @@ export function projectPostRunAudit(
     lineageTruth,
     capabilityProofLedger,
     artifactCustody,
-    targetedResponses: crisisTargetedResponseHistory(state).map((response) => {
-      const model = state.models[response.modelId];
-      const resultModel =
-        response.resultModelId === undefined
-          ? undefined
-          : state.models[response.resultModelId];
-      return {
-        modelId: response.modelId,
-        modelName: model?.displayName ?? response.modelId,
-        responseId: response.responseId,
-        startedAtWeek: response.startedAt,
-        ...(response.completedAt === undefined
-          ? {}
-          : { completedAtWeek: response.completedAt }),
-        ...(response.resultModelId === undefined
-          ? {}
-          : { resultModelId: response.resultModelId }),
-        ...(resultModel === undefined
-          ? {}
-          : { resultModelName: resultModel.displayName }),
-      };
-    }),
+    targetedResponses: crisisRecords(state)
+      .flatMap((crisis) => crisis.targetedResponseHistory)
+      .map((response) => {
+        const model = state.models[response.modelId];
+        const resultModel =
+          response.resultModelId === undefined
+            ? undefined
+            : state.models[response.resultModelId];
+        return {
+          modelId: response.modelId,
+          modelName: model?.displayName ?? response.modelId,
+          responseId: response.responseId,
+          startedAtWeek: response.startedAt,
+          ...(response.completedAt === undefined
+            ? {}
+            : { completedAtWeek: response.completedAt }),
+          ...(response.resultModelId === undefined
+            ? {}
+            : { resultModelId: response.resultModelId }),
+          ...(resultModel === undefined
+            ? {}
+            : { resultModelName: resultModel.displayName }),
+        };
+      }),
+    earlierAttempts: projectEarlierAttempts(state),
+    ...(earlierLaunch === undefined ? {} : { gatesFromEarlierLaunch: earlierLaunch }),
     readableGates: readableGates(state, presentedEnding),
     modelTruth: playerModels.map((model) => ({
       modelId: model.id,

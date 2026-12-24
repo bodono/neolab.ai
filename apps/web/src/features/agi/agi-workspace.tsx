@@ -130,7 +130,13 @@ export function AgiWorkspace({
           {programme.declarationCooldown === undefined ? null : (
             <div className="agi-candidate-cooldown" role="status">
               <div>
-                <span>FALSE DAWN REVIEW</span>
+                <span>
+                  {programme.declarationCooldown.cause === "false-dawn"
+                    ? "FALSE DAWN REVIEW"
+                    : programme.declarationCooldown.cause === "the-caretaker"
+                      ? "CARETAKER REVIEW"
+                      : "RETIREMENT RECOVERY"}
+                </span>
                 <strong>
                   Candidate declarations paused ·{" "}
                   {programme.declarationCooldown.remainingWeeks}W remaining

@@ -2873,6 +2873,9 @@ describe("canonical candidate retirement", () => {
     const completed = completion.commit({ description: "cross recovery boundary" });
     expect(completed.state.endgame).toEqual({ stage: "inactive" });
     expect(completed.state.endgameHistory.recoveryObligation).toBeUndefined();
+    expect(completed.state.endgameHistory.closedCrises).toMatchObject([
+      { outcome: "retired", closedAt: supervised.state.endgame.recoveryEndsAt },
+    ]);
     expect(
       calculateProjectCapacity(completed.state, content, completed.state.run.playerLabId)
         .recoveryMajorProjectSlots,

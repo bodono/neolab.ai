@@ -712,7 +712,8 @@ export function advanceRivalCandidateCountdowns(
         live.startedAt = tick(Math.max(0, draft.run.tick - rolloutElapsed));
         live.completesAt = delayedUntil;
         live.modifiers.finalWeeks = live.completesAt - live.startedAt;
-        live.finalYearWarningIssued = false;
+        // The setback window already says how long is left.
+        live.finalYearWarningIssued = true;
         live.resolutionAttemptCount = resolutionAttemptCount + 1;
         draft.decisionLog.push({
           tick: draft.run.tick,
@@ -724,6 +725,12 @@ export function advanceRivalCandidateCountdowns(
           },
           relatedIds: [labId, model.id],
         });
+      });
+      queueRivalCandidateSetback(tx, {
+        outcome: "delayed",
+        labId,
+        modelId: model.id,
+        countdownStartedAt: countdown.startedAt,
       });
       recordRivalPublicSignal(tx, {
         labId,

@@ -1415,6 +1415,18 @@ export interface FalseDawnMoratoriumHistoryEntryState {
   readonly gateResolution: GateResolutionState;
 }
 
+/** What a Deployment Crisis left behind when it closed without ending the run. */
+export interface ClosedCrisisState {
+  readonly candidateModelId: ModelId;
+  readonly crisisStartedAt: Tick;
+  readonly closedAt: Tick;
+  readonly outcome: "false-dawn" | "the-caretaker" | "retired";
+  readonly capabilityProofHistory: CrisisBaseState["capabilityProofHistory"];
+  readonly targetedResponseHistory: CrisisBaseState["targetedResponseHistory"];
+  /** Absent when the candidate was retired, so nothing was launched. */
+  readonly rolloutAudit?: FalseDawnRolloutAuditState;
+}
+
 /** Durable counters that price retirement/retraining loops across destroyed models. */
 export interface RunEndgameHistoryState {
   readonly qualifiedLineageCount: number;
@@ -1429,6 +1441,8 @@ export interface RunEndgameHistoryState {
   readonly candidateRetirementHistory: readonly CandidateRetirementHistoryEntryState[];
   readonly candidateContainmentHistory: readonly CandidateContainmentHistoryEntryState[];
   readonly recoveryObligation?: CandidateRecoveryObligationState;
+  /** Absent until a crisis closes, and in saves from before it was recorded. */
+  readonly closedCrises?: readonly ClosedCrisisState[];
 }
 
 export interface ModelState {
@@ -2560,7 +2574,8 @@ export type PresentationItemState =
       readonly key: string;
       readonly kind: "rival-candidate-setback";
       readonly attention: "modal";
-      readonly outcome: "false-dawn" | "emergency-containment" | "containment-incident";
+      readonly outcome:
+        "false-dawn" | "emergency-containment" | "containment-incident" | "delayed";
       readonly labId: LabId;
       readonly modelId: ModelId;
       readonly createdAt: Tick;

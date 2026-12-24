@@ -49,7 +49,9 @@ import {
   candidacyBlockedByRecovery,
   candidateDeclarationCooldownRemaining,
   candidateDeclarationCooldownUntil,
+  candidateDeclarationPauseCause,
   isEligibleProgrammeCandidate,
+  sharesFalseDawnLineage,
   quoteAgiComponent,
 } from "../endgame/candidate-programme.ts";
 import {
@@ -127,6 +129,7 @@ import {
 import {
   candidateAlarmRemedy,
   publicLineagePrior,
+  reviewBlockersAfterIsolation,
   quoteCandidateIncidentReview,
   quoteCandidateIsolation,
   type CandidateAlarmRemedy,
@@ -161,6 +164,7 @@ import {
   isPastRetirement,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
+import { routeAccessAfterReview } from "../endgame/rollout.ts";
 import {
   bestMeasuredCapability,
   canBeUsed,
@@ -231,8 +235,10 @@ import {
 import { projectWorldView, type WorldView } from "./world-view.ts";
 import {
   projectEndgameView,
+  lineageFindingView,
   projectMoratoriumForecastView,
   type EndgameView,
+  type LineageFindingView,
   type MoratoriumForecastView,
 } from "./endgame-view.ts";
 import { projectProsperityView, type ProsperityView } from "./prosperity-view.ts";
@@ -1285,6 +1291,7 @@ export interface ModelsView {
     readonly declarationCooldown?: {
       readonly untilTick: number;
       readonly remainingWeeks: number;
+      readonly cause: "false-dawn" | "the-caretaker" | "retirement";
     };
     readonly artifacts: readonly {
       readonly modelId: string;
@@ -1298,6 +1305,8 @@ export interface ModelsView {
       /** Public lineage prior fixed at the first complete capability crossing. */
       readonly firstCrossingFrontierCapability: number;
       readonly firstCrossingPriorPercent: number;
+      /** What a launched model of the same lineage already proved. */
+      readonly lineageFinding?: LineageFindingView;
       /** Current measured FC is shown only to explain that later variants do not redraw. */
       readonly currentFrontierCapability?: number;
       readonly containmentLoad: number;
@@ -1331,6 +1340,10 @@ export interface ModelsView {
         readonly auraCost: number;
         readonly closedBy: CandidateAlarmRemedy;
         readonly containmentLoadRemoved: number;
+        readonly isolationRequired: boolean;
+        readonly blockersAfterIsolation: readonly string[];
+        /** A committed route takes its access back once the alarm clears. */
+        readonly routeAccessAfterReview?: string;
         readonly blockers: readonly string[];
       };
       readonly retirement?: {
@@ -1424,6 +1437,7 @@ export interface ModelsView {
     readonly declarationCooldown?: {
       readonly untilTick: number;
       readonly remainingWeeks: number;
+      readonly cause: "false-dawn" | "the-caretaker" | "retirement";
     };
   };
   /** The Autonomy Programme: standing RSI access, its benefit, and its ledger. */
@@ -1929,7 +1943,8 @@ export interface RivalCandidateSetbackPresentationQueueItemView {
   readonly key: string;
   readonly kind: "rival-candidate-setback";
   readonly attention: "modal";
-  readonly outcome: "false-dawn" | "emergency-containment" | "containment-incident";
+  readonly outcome:
+    "false-dawn" | "emergency-containment" | "containment-incident" | "delayed";
   readonly rivalLabId: string;
   readonly rivalLabName: string;
   readonly rivalAiName: string;
@@ -4750,7 +4765,15 @@ function projectModels(
   );
   const declarationCooldown =
     cooldownUntil !== undefined && cooldownRemaining > 0
-      ? { untilTick: cooldownUntil, remainingWeeks: cooldownRemaining }
+      ? {
+          untilTick: cooldownUntil,
+          remainingWeeks: cooldownRemaining,
+          cause:
+            recoveryEndsAt !== undefined &&
+            recoveryEndsAt >= (declarationCooldownUntil ?? 0)
+              ? ("retirement" as const)
+              : candidateDeclarationPauseCause(state),
+        }
       : undefined;
   const candidateCustody: ModelsView["candidateCustody"] = {
     usedContainment: Math.round(containmentCapacity.used * 10) / 10,
@@ -4782,11 +4805,13 @@ function projectModels(
           ? "Near-AGI · verified sealed archive"
           : falseDawn
             ? "Near-AGI · candidacy retired"
-            : publicCopiesOnly
-              ? "Lab copies destroyed"
-              : artifact.lifecycle
-                  .replaceAll("-", " ")
-                  .replace(/^./, (letter) => letter.toUpperCase());
+            : sharesFalseDawnLineage(state, model) && !isPastRetirement(artifact)
+              ? "Near-AGI · variant of a False Dawn"
+              : publicCopiesOnly
+                ? "Lab copies destroyed"
+                : artifact.lifecycle
+                    .replaceAll("-", " ")
+                    .replace(/^./, (letter) => letter.toUpperCase());
         const isolated =
           model.accessLevel === 0 &&
           model.deployment.policy === "internal-only" &&
@@ -4846,6 +4871,7 @@ function projectModels(
           artifact.activeIncident?.status === "unresolved"
             ? quoteCandidateIncidentReview(state, model.id)
             : undefined;
+        const routeAccess = routeAccessAfterReview(state, model.id);
         const lastReviewedIncident = artifact.incidentHistory.at(-1);
         if (incidentReview?.blockers.length === 0) {
           legalActions.push("review-incident");
@@ -4916,6 +4942,7 @@ function projectModels(
           firstCrossingFrontierCapability: publicLineagePrior(state, lineage)
             .frontierCapability,
           firstCrossingPriorPercent: publicLineagePrior(state, lineage).percent,
+          ...lineageFindingView(state, model.lineageId),
           ...(model.measuredCapability?.frontierCapability === undefined
             ? {}
             : {
@@ -4961,6 +4988,13 @@ function projectModels(
                   auraCost: incidentReview.auraCost,
                   closedBy: incidentReview.closedBy,
                   containmentLoadRemoved: incidentReview.containmentLoadRemoved,
+                  isolationRequired: incidentReview.isolationRequired,
+                  blockersAfterIsolation: reviewBlockersAfterIsolation(incidentReview),
+                  ...(routeAccess === undefined
+                    ? {}
+                    : {
+                        routeAccessAfterReview: `Access ${String(routeAccess.level)} · ${routeAccess.displayName}`,
+                      }),
                   blockers: incidentReview.blockers,
                 },
               }),
@@ -5889,6 +5923,10 @@ export function projectGameView(
         const priorLifecycle =
           openIncident?.id === item.incidentId ? openIncident.priorLifecycle : undefined;
         const deployed = priorLifecycle === "deployed";
+        const nominated =
+          state.endgame.stage !== "inactive" &&
+          state.endgame.stage !== "candidate-activation" &&
+          state.endgame.candidateModelId === item.modelId;
         return {
           key: item.key,
           kind: item.kind,
@@ -5905,7 +5943,11 @@ export function projectGameView(
           consequence: deployed
             ? `This model has already been deployed, so a containment review cannot clear the alarm.${item.incidentClass === "local-containment-breach" ? " Control and security have been damaged." : ""}`
             : !sealed
-              ? copy.consequence
+              ? nominated && item.incidentClass === "local-containment-breach"
+                ? "Control and security have been damaged, and this candidate can never be launched now. Retiring it is the only way out of this crisis."
+                : nominated && state.endgame.stage === "rollout"
+                  ? `${copy.consequence} Clear the alarm before the final order, or the launch cannot be sent.`
+                  : copy.consequence
               : item.incidentClass === "local-containment-breach"
                 ? "The model stays out of use. Control and security have been damaged, and custody of its archive is in doubt until the alarm is reviewed."
                 : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",

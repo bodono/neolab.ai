@@ -1208,6 +1208,19 @@ const moratoriumNegotiationSchema = z
   })
   .strict();
 
+const rolloutAuditSchema = z.lazy(() =>
+  z
+    .object({
+      deploymentModeId: deploymentModeSchema,
+      prosperityProgrammeId: prosperityProgrammeSchema,
+      deploymentTransmittedAtWeek: tickSchema,
+      completedBeatIds: z.array(nonEmpty),
+      gateResolutions: z.array(gateResolutionSchema),
+      finalReviewReport: finalReviewReportSchema,
+    })
+    .strict(),
+);
+
 const runEndgameHistorySchema = z
   .object({
     qualifiedLineageCount: z.number().int().nonnegative(),
@@ -1220,18 +1233,7 @@ const runEndgameHistorySchema = z
         presentationKey: nonEmpty,
         phase: z.enum(["choice", "moratorium-negotiating", "moratorium-failed"]),
         crisisBase: z.lazy(() => z.object(crisisBaseShape).strict()),
-        rolloutAudit: z.lazy(() =>
-          z
-            .object({
-              deploymentModeId: deploymentModeSchema,
-              prosperityProgrammeId: prosperityProgrammeSchema,
-              deploymentTransmittedAtWeek: tickSchema,
-              completedBeatIds: z.array(nonEmpty),
-              gateResolutions: z.array(gateResolutionSchema),
-              finalReviewReport: finalReviewReportSchema,
-            })
-            .strict(),
-        ),
+        rolloutAudit: rolloutAuditSchema,
         modelId: nonEmpty,
         cooldownUntil: tickSchema,
         crisisWeeksSpent: z.number().int().nonnegative(),
@@ -1340,6 +1342,23 @@ const runEndgameHistorySchema = z
         moratoriumResolution: z.lazy(() => gateResolutionSchema).optional(),
       })
       .strict()
+      .optional(),
+    closedCrises: z
+      .array(
+        z.lazy(() =>
+          z
+            .object({
+              candidateModelId: nonEmpty,
+              crisisStartedAt: tickSchema,
+              closedAt: tickSchema,
+              outcome: z.enum(["false-dawn", "the-caretaker", "retired"]),
+              capabilityProofHistory: crisisBaseShape.capabilityProofHistory,
+              targetedResponseHistory: crisisBaseShape.targetedResponseHistory,
+              rolloutAudit: rolloutAuditSchema.optional(),
+            })
+            .strict(),
+        ),
+      )
       .optional(),
   })
   .strict();
@@ -2911,6 +2930,7 @@ export const gameStateSchema = z
                 "false-dawn",
                 "emergency-containment",
                 "containment-incident",
+                "delayed",
               ]),
               labId: nonEmpty,
               modelId: nonEmpty,

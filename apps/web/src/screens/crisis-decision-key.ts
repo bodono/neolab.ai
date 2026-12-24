@@ -16,8 +16,18 @@ export function crisisDecisionKey(view: GameView): string | undefined {
     if (actions.committed) return undefined;
     return `${prefix}:confirmation:${String(actions.history.length)}`;
   }
+  if (actions.kind === "evidence-sprint") {
+    if (actions.pendingRemediation !== undefined) {
+      return `${prefix}:remediation:${actions.pendingRemediation.result.modelId}`;
+    }
+    if (actions.committed) return undefined;
+    // One key per finished response, so each result asks for the next step.
+    const finished = actions.responses.filter((response) => response.completed).length;
+    return `${prefix}:safety-response:${String(finished)}`;
+  }
   if (actions.kind === "pressure-collision") {
-    return `${prefix}:pressure-collision`;
+    if (!actions.resolved) return `${prefix}:pressure-collision`;
+    return actions.canEnterFinalReview ? `${prefix}:compile-final-review` : undefined;
   }
   if (actions.kind === "final-review") {
     return `${prefix}:final-review`;
@@ -31,4 +41,73 @@ export function crisisDecisionKey(view: GameView): string | undefined {
     return `${prefix}:rollout:${actions.currentBeat}:${optionKey}`;
   }
   return undefined;
+}
+
+export interface CrisisDecisionWait {
+  readonly headline: string;
+  readonly actionLabel: string;
+}
+
+/**
+ * Names the crisis decision the player still owes, for the banner that stays up
+ * while it is open. Waiting is legal and the clock keeps running, so the reminder
+ * has to outlast the window that first asked.
+ */
+export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefined {
+  if (!view.endgame.active || crisisDecisionKey(view) === undefined) return undefined;
+  const actions = view.endgame.stageActions;
+  switch (actions.kind) {
+    case "confirmation":
+      return {
+        headline: "Choose how to prove the capability claim",
+        actionLabel: "Choose your proof",
+      };
+    case "evidence-sprint":
+      return actions.pendingRemediation === undefined
+        ? {
+            headline: "Choose a safety response",
+            actionLabel: "Choose a safety response",
+          }
+        : {
+            headline: "Choose which weights stay the candidate",
+            actionLabel: "Choose the weights",
+          };
+    case "pressure-collision":
+      return actions.resolved
+        ? {
+            headline: "The final review is ready to compile",
+            actionLabel: "Compile the final review",
+          }
+        : { headline: "Answer the pressure on the lab", actionLabel: "Choose an answer" };
+    case "final-review":
+      return {
+        headline: "Choose a deployment route",
+        actionLabel: "Choose a route",
+      };
+    case "rollout":
+      return {
+        headline: "The rollout is held until you answer",
+        actionLabel: "Answer the rollout question",
+      };
+    default:
+      return undefined;
+  }
+}
+
+/** How long a deferred rollout question stays closed while it holds the route. */
+const ROLLOUT_QUESTION_RETURNS_AFTER_WEEKS = 2;
+
+/**
+ * A deferred decision stays closed, except a rollout question: that one is holding
+ * the player's own launch, so it comes back.
+ */
+export function crisisDecisionDeferred(
+  view: GameView,
+  key: string,
+  deferredAtTick: ReadonlyMap<string, number>,
+): boolean {
+  const deferredAt = deferredAtTick.get(key);
+  if (deferredAt === undefined) return false;
+  if (!view.endgame.active || view.endgame.stageActions.kind !== "rollout") return true;
+  return view.meta.tick - deferredAt < ROLLOUT_QUESTION_RETURNS_AFTER_WEEKS;
 }

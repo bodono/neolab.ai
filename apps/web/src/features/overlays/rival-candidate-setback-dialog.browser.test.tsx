@@ -64,6 +64,13 @@ describe("RivalCandidateSetbackDialog", () => {
       "CONTAINMENT SIGNAL",
       "interrupted the process before deployment",
     ],
+    [
+      "delayed",
+      "LAUNCH HELD",
+      "Kestrel Systems’ reviewers said no.",
+      "THREE MORE MONTHS",
+      "about three more months before they try again",
+    ],
   ] as const)(
     "renders the %s setback as a distinct intelligence flash",
     (outcome, verdict, title, status, detail) => {

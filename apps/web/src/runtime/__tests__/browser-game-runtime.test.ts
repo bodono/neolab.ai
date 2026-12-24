@@ -12,6 +12,7 @@ import {
   SaveLoadError,
   seed128,
   genuineCandidateFloor,
+  stateHash,
   superintelligenceProbability,
   type EventInstanceId,
   type GameCommand,
@@ -22,6 +23,7 @@ import { withBaselineModels } from "@neolab/testkit";
 
 import type { AnimationFrameScheduler } from "../animation-frame-clock-driver.ts";
 import { BrowserGameRuntime, RETAINED_RUN_AUTOSAVES } from "../browser-game-runtime.ts";
+import { resumeSave } from "../resume-save.ts";
 
 const content = loadCompiledContent();
 
@@ -916,6 +918,34 @@ describe("BrowserGameRuntime", () => {
     expect(checkpoint?.slotType).toBe("crisis-checkpoint");
     expect(checkpoint?.displayName.includes("Crisis Start")).toBe(true);
     expect(checkpoint?.state.endgame.stage).toBe("confirmation");
+
+    // The run's own autosave follows at once. Without it a reload found an older
+    // autosave next to a newer checkpoint, and playing on split the run in two.
+    expect(receipt.autosaveTriggers).toContainEqual({
+      reason: "crisis-decision",
+      timing: "after",
+    });
+    const autosaveId = await runAutosaveId(repository);
+    const autosaved = (await repository.load(autosaveId)).state;
+    expect(stateHash(autosaved)).toBe(stateHash(checkpoint?.state ?? state));
+    const resumed = await resumeSave(repository, checkpoint?.saveId ?? "");
+    expect(resumed.run.runId).toBe(state.run.runId);
+
+    // So does every later decision: this one happens while the clock is stopped.
+    runtime.dispatch({
+      kind: "set-candidate-access",
+      meta: {
+        commandId: "runtime-test:set-access" as GameCommand["meta"]["commandId"],
+        expectedTick: runtime.getView().meta.tick as typeof state.run.tick,
+        issuedBy: "player",
+      },
+      labId: state.run.playerLabId,
+      modelId,
+      level: 2,
+    });
+    await runtime.flushAutosaves();
+    const latest = (await repository.load(autosaveId)).state;
+    expect(latest.models[modelId]?.accessLevel).toBe(2);
     runtime.dispose();
   });
 

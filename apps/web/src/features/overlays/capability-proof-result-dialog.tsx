@@ -15,7 +15,7 @@ function nextStep(
   outcome: CapabilityProofResultPresentationQueueItemView["outcome"],
 ): string {
   if (outcome === "confirmed") {
-    return "Capability is established. Safety and deployment remain open.";
+    return "The evidence now favours the claim. It is still evidence, not certainty, and it says nothing about safety.";
   }
   if (outcome === "inconclusive") {
     return "Capability remains uncertain. Continue, retire, or deploy with that uncertainty.";

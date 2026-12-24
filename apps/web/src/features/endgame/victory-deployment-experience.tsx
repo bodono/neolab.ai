@@ -274,8 +274,8 @@ function PreparedDeployment({
                 </p>
               </section>
               <p className="victory-deployment-warning">
-                Transmission is terminal. There is no automatic launch and no later cancel
-                command.
+                Nothing launches until you send this order. Once it is sent, it cannot be
+                recalled.
               </p>
               <label className="victory-command-input">
                 Type <strong>{phrase}</strong> to transmit

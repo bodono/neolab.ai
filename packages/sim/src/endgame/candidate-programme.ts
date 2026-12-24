@@ -18,6 +18,7 @@ import { satisfiesAgiCandidateCapabilityGate } from "../models/capability.ts";
 import {
   isCandidateArtifactEligible,
   isCandidateArtifactFormal,
+  lineageFinding,
 } from "./candidate-lifecycle.ts";
 import type { ProjectHandler } from "../projects/project-framework.ts";
 
@@ -39,6 +40,22 @@ export function candidateDeclarationCooldownRemaining(
 ): number {
   const until = candidateDeclarationCooldownUntil(state, labId);
   return until === undefined ? 0 : Math.max(0, until - atTick);
+}
+
+/** Which launch the current pause on nominations follows. */
+export function candidateDeclarationPauseCause(
+  state: Readonly<GameState>,
+): "false-dawn" | "the-caretaker" {
+  const launch = state.endgameHistory.closedCrises?.findLast(
+    (crisis) => crisis.outcome !== "retired",
+  );
+  if (launch !== undefined && launch.outcome !== "retired") return launch.outcome;
+  // Saves from before closed crises were recorded still carry the flags.
+  const models = Object.values(state.models);
+  return models.some((model) => model.flags["endgame:bounded-caretaker"] === true) &&
+    !models.some((model) => model.flags["endgame:false-dawn"] === true)
+    ? "the-caretaker"
+    : "false-dawn";
 }
 
 export function candidateDeclarationsPaused(
@@ -239,6 +256,24 @@ export function candidacyBlockedByRecovery(
   );
 }
 
+/**
+ * A variant of a False Dawn cannot be superintelligence, so nominating it could
+ * only repeat the same result. One already offered in a save from before this
+ * rule can still be nominated, or that save could never leave the activation.
+ */
+export function sharesFalseDawnLineage(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): boolean {
+  return (
+    lineageFinding(state, model.lineageId)?.genuine === false &&
+    !(
+      state.endgame.stage === "candidate-activation" &&
+      state.endgame.eligibleModelIds.includes(model.id)
+    )
+  );
+}
+
 /** Shared deterministic nomination predicate for both player and rivals. */
 export function isEligibleProgrammeCandidate(
   state: Readonly<GameState>,
@@ -249,6 +284,7 @@ export function isEligibleProgrammeCandidate(
     agiComponentsComplete(state, model.ownerLabId) &&
     !candidateDeclarationsPaused(state, model.ownerLabId, atTick) &&
     !candidacyBlockedByRecovery(state, model.ownerLabId) &&
+    !sharesFalseDawnLineage(state, model) &&
     satisfiesAgiCandidateCapabilityGate(model.trueCapability) &&
     isCandidateArtifactEligible(model)
   );

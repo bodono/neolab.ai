@@ -133,6 +133,8 @@ export interface CueRequest {
   readonly cueId: AudioCueId;
   /** Stable visible occurrence identity; prevents duplicate presentation playback. */
   readonly occurrenceKey: string;
+  /** A window of its own already explains this event, so it needs no corner card. */
+  readonly hasOwnWindow?: true;
   /**
    * Player-facing copy rendered before the cue is allowed to play. Event audio must
    * never communicate game state without an equivalent visible explanation.

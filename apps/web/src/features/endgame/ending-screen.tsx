@@ -14,7 +14,6 @@ import { AudioControl } from "../../audio/audio-control.tsx";
 import { HighScoreBoards } from "../../screens/high-scores-screen.tsx";
 import { CreditsRoll } from "./credits-roll.tsx";
 import { safeEndingAftermathTimeline } from "./ending-aftermath.ts";
-import { FINAL_CONSEQUENCE_DELAY_MS } from "./ending-reveal.ts";
 
 const VICTORY_FIREWORKS = [
   { x: "7%", y: "11%", delay: "0s", colour: "#f6cf72" },
@@ -38,37 +37,6 @@ const VICTORY_FIREWORKS = [
   { x: "61%", y: "91%", delay: "1.9s", colour: "#63b9ff" },
   { x: "82%", y: "86%", delay: "4.4s", colour: "#caa8ff" },
 ] as const;
-
-function VictoryEndingPrelude(): ReactElement {
-  return (
-    <main className="ending-resolution-prelude" aria-busy="true">
-      <section aria-labelledby="ending-resolution-title">
-        <p className="containment-failure-kicker">
-          FINAL STATUS // AWAITING INDEPENDENT CONFIRMATION
-        </p>
-        <h1 id="ending-resolution-title">The world is waiting</h1>
-        <p>
-          The final decision has been carried out. Institutions, infrastructure, and the
-          candidate are responding; the consequences are not yet fully visible.
-        </p>
-        <div className="containment-consequence-loader" role="status" aria-live="polite">
-          <span className="containment-consequence-spinner" aria-hidden="true" />
-          <span>
-            <strong>RECONCILING THE FINAL RECORD</strong>
-            <small>Waiting for independent monitors and public confirmation</small>
-          </span>
-        </div>
-        <div className="containment-consequence-signals" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-      </section>
-    </main>
-  );
-}
 
 function VictoryFireworks(): ReactElement {
   return (
@@ -174,7 +142,6 @@ export function EndingScreen({
   readonly onDeleteHighScore: (runId: string) => void;
 }): ReactElement {
   const isVictory = view.meta.status === "won";
-  const [endingReady, setEndingReady] = useState(!isVictory);
   const [section, setSection] = useState<"summary" | "audit" | "high-scores">("summary");
   const [restartArmed, setRestartArmed] = useState(false);
   const screenRef = useRef<HTMLElement | null>(null);
@@ -190,16 +157,9 @@ export function EndingScreen({
   const aftermathTimeline = safeEndingAftermathTimeline(audit.ending.aftermathTimeline);
 
   useEffect(() => {
-    if (!isVictory || endingReady) return undefined;
-    const timer = window.setTimeout(() => {
-      setEndingReady(true);
-    }, FINAL_CONSEQUENCE_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [endingReady, isVictory]);
+    screenRef.current?.focus({ preventScroll: true });
+  }, []);
 
-  useEffect(() => {
-    if (endingReady) screenRef.current?.focus({ preventScroll: true });
-  }, [endingReady]);
   function showSection(nextSection: "summary" | "audit" | "high-scores"): void {
     setCredits("closed");
     setSection(nextSection);
@@ -208,10 +168,6 @@ export function EndingScreen({
     window.requestAnimationFrame(() => {
       contentRef.current?.scrollIntoView({ block: "start" });
     });
-  }
-
-  if (!endingReady) {
-    return <VictoryEndingPrelude />;
   }
 
   return (
@@ -743,6 +699,18 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
       });
     }
   }
+  for (const attempt of audit.earlierAttempts) {
+    if (attempt.launchedAtWeek === undefined) continue;
+    events.push({
+      key: `attempt:${attempt.modelId}:${String(attempt.launchedAtWeek)}`,
+      week: attempt.launchedAtWeek,
+      actor: "YOUR LAUNCH",
+      title: `${attempt.modelName}: ${humanLabel(attempt.outcome)}`,
+      detail: attempt.summary,
+      tone: "player",
+      order: 60,
+    });
+  }
   events.push({
     key: "ending",
     week: audit.ending.endedAtWeek,
@@ -1005,6 +973,40 @@ export function PostRunAudit({
         )}
       </section>
 
+      {audit.earlierAttempts.length === 0 ? null : (
+        <section className="audit-proof-ledger" aria-labelledby="audit-attempts-title">
+          <header>
+            <div>
+              <p className="eyebrow">BEFORE THE END // THE RACE WENT ON</p>
+              <h3 id="audit-attempts-title">
+                {audit.earlierAttempts.length === 1
+                  ? "Your earlier attempt"
+                  : "Your earlier attempts"}
+              </h3>
+            </div>
+          </header>
+          <ol>
+            {audit.earlierAttempts.map((attempt) => (
+              <li key={`${attempt.modelId}:${String(attempt.startedAtWeek)}`}>
+                <header>
+                  <h4>{attempt.modelName}</h4>
+                  <strong>{humanLabel(attempt.outcome)}</strong>
+                </header>
+                <p>{attempt.summary}</p>
+                <small>
+                  Nominated in {formatGameWeekInText(attempt.startedAtWeek)} ·{" "}
+                  {attempt.proofCount === 0
+                    ? "no capability proof"
+                    : attempt.proofCount === 1
+                      ? "1 capability proof"
+                      : `${String(attempt.proofCount)} capability proofs`}
+                </small>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <section className="audit-proof-ledger" aria-labelledby="audit-proof-title">
         <header>
           <div>
@@ -1201,6 +1203,9 @@ export function PostRunAudit({
           <p className="eyebrow">THE FIVE GATES // ORDINARY LANGUAGE FIRST</p>
           <h3 id="audit-gates-title">Why this outcome happened</h3>
         </header>
+        {audit.gatesFromEarlierLaunch === undefined ? null : (
+          <p>{audit.gatesFromEarlierLaunch}</p>
+        )}
         <ol>
           {audit.readableGates.map((gate) => (
             <li className={`audit-gate-${gate.status}`} key={gate.id}>

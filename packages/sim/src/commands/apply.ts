@@ -71,7 +71,7 @@ import {
   resolveCandidateIncident,
 } from "../endgame/candidate-lifecycle.ts";
 import { chooseDeploymentMode, enterFinalReview } from "../endgame/resolution.ts";
-import { resolveRolloutDecision } from "../endgame/rollout.ts";
+import { resolveRolloutDecision, resumeRouteAccess } from "../endgame/rollout.ts";
 import { resolveContainmentFailureAction } from "../endgame/containment-failure.ts";
 import {
   choosePostRetirementPath,
@@ -361,6 +361,7 @@ export function applyCommand(
     }
     case "resolve-candidate-incident": {
       resolveCandidateIncident(tx, command.modelId);
+      resumeRouteAccess(tx, command.modelId, command.meta.commandId);
       break;
     }
     case "nominate-candidate": {

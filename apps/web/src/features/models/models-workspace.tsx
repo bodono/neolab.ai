@@ -41,7 +41,11 @@ import {
 } from "../../app/major-projects.ts";
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
-import { CandidateNominationConfirmationContent } from "../endgame/candidate-nomination-confirmation.tsx";
+import {
+  CandidateNominationConfirmationContent,
+  lineageFindingDetail,
+  lineageFindingTitle,
+} from "../endgame/candidate-nomination-confirmation.tsx";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import {
   CandidateRetirementDialog,
@@ -389,15 +393,28 @@ export function CandidateCustodyPanel({
               <div className="candidate-custody-overview">
                 <div className="candidate-custody-prior">
                   <div className="candidate-custody-prior-heading">
-                    <b>SI BASE PRIOR // FIRST QUALIFICATION</b>
+                    <b>
+                      {artifact.lineageFinding === undefined
+                        ? "SI BASE PRIOR // FIRST QUALIFICATION"
+                        : "SETTLED BY AN EARLIER LAUNCH"}
+                    </b>
                     <MechanicHelp label="SI base prior">
-                      The public chance fixed when this lineage first qualified. Later
-                      capability does not redraw it; proof can still update the claim.
+                      {artifact.lineageFinding === undefined
+                        ? "The public chance fixed when this lineage first qualified. Later capability does not redraw it; proof can still update the claim."
+                        : lineageFindingDetail(artifact.lineageFinding)}
                     </MechanicHelp>
                   </div>
                   <strong>
-                    {artifact.firstCrossingPriorPercent}% at FC{" "}
-                    {formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}
+                    {artifact.lineageFinding === undefined ? (
+                      <>
+                        {artifact.firstCrossingPriorPercent}% at FC{" "}
+                        {formatCapabilityEstimate(
+                          artifact.firstCrossingFrontierCapability,
+                        )}
+                      </>
+                    ) : (
+                      lineageFindingTitle(artifact.lineageFinding)
+                    )}
                   </strong>
                 </div>
 

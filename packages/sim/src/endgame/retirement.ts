@@ -60,7 +60,10 @@ import {
   serviceHandover,
   takeModelOutOfService,
 } from "./model-service.ts";
-import { advanceFalseDawnMoratoriumNegotiation } from "./nonterminal-outcome.ts";
+import {
+  advanceFalseDawnMoratoriumNegotiation,
+  recordClosedCrisis,
+} from "./nonterminal-outcome.ts";
 
 const BASE_RECOVERY_WEEKS = 26;
 const QUARANTINE_WEEKS = 13;
@@ -1701,6 +1704,7 @@ function finishRecoveryIfReady(
       );
     }
     delete draft.endgameHistory.recoveryObligation;
+    recordClosedCrisis(draft, obligation.recoveryBase, "retired", effectiveTick);
     draft.endgame = { stage: "inactive" };
     draft.run.phase = "frontier";
     draft.decisionLog.push({

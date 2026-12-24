@@ -139,7 +139,8 @@ export function EndgameReturnDialog({
             <p>
               {item.modelDisplayName} remains available for serving, productisation,
               evaluations, and RSI. Product Quality: {Math.round(item.productQuality)}
-              /100. This artifact cannot be nominated again.
+              /100. It cannot be nominated again, and neither can any variant of it: they
+              all share the same lineage.
             </p>
           </section>
 

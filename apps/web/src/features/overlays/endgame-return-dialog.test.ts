@@ -52,6 +52,7 @@ describe("False Dawn return dialog", () => {
     expect(markup).toContain("THE RACE CONTINUES");
     expect(markup).toContain("Aquarius-7 was not superintelligence");
     expect(markup).toContain("18 crisis weeks spent");
+    expect(markup).toContain("neither can any variant of it");
     expect(markup).toContain("52-week nomination cooldown");
     expect(markup).toContain("52 weeks remain");
     expect(markup).toContain("qualifying weights wait in custody");

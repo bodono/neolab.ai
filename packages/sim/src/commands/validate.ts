@@ -79,7 +79,9 @@ import {
 } from "../endgame/capability-proof.ts";
 import {
   candidateDeclarationCooldownRemaining,
+  candidateDeclarationPauseCause,
   isEligibleProgrammeCandidate,
+  sharesFalseDawnLineage,
   isValidFormalProgrammeCandidate,
 } from "../endgame/candidate-programme.ts";
 import { DEPLOYMENT_MODE_RULES, quoteDeploymentMode } from "../endgame/resolution.ts";
@@ -1107,7 +1109,7 @@ function validateNominateCandidate(
   if (cooldownRemaining > 0) {
     errors.push({
       code: "candidate-declaration-cooldown",
-      message: `Candidate declarations are paused for ${String(cooldownRemaining)} more ${cooldownRemaining === 1 ? "week" : "weeks"} after False Dawn. Training and evaluation remain available.`,
+      message: `Candidate declarations are paused for ${String(cooldownRemaining)} more ${cooldownRemaining === 1 ? "week" : "weeks"} after ${candidateDeclarationPauseCause(state) === "false-dawn" ? "False Dawn" : "The Caretaker"}. Training and evaluation remain available.`,
     });
     return;
   }
@@ -1153,7 +1155,10 @@ function validateNominateCandidate(
   ) {
     errors.push({
       code: "candidate-not-eligible",
-      message: "That exact weight artifact is no longer eligible for formal candidacy",
+      message:
+        model !== undefined && sharesFalseDawnLineage(state, model)
+          ? "This model shares its lineage with the False Dawn, so it cannot be superintelligence either"
+          : "That exact weight artifact is no longer eligible for formal candidacy",
     });
   }
   const inFlightTraining = inFlightOrdinaryTrainingProjectIds(state, command.labId);
