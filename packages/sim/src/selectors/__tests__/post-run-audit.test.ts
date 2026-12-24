@@ -9,10 +9,15 @@ import {
 import rawBundle from "../../../../content/generated/content.bundle.json";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
+import { PRESSURE_COLLISIONS } from "../../endgame/crisis-stages.ts";
 import { ENDING_DEFINITIONS } from "../../endgame/endings.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { LabId } from "../../model/ids.ts";
-import type { CrisisConfirmationState, GameState } from "../../model/state.ts";
+import type {
+  CrisisConfirmationState,
+  GameState,
+  GateResolutionState,
+} from "../../model/state.ts";
 import { fraction, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { projectPostRunAudit } from "../post-run-audit.ts";
@@ -359,7 +364,9 @@ describe("post-run candidate reconstruction", () => {
           event.detail.includes("retirement verified"),
       ),
     ).toBe(true);
-    expect(audit.epilogueAudit.truth).toContain("never redrew");
+    expect(audit.epilogueAudit.truth).toMatch(
+      /had not crossed the superintelligence threshold\.$/,
+    );
   });
 
   it.each([true, false])(
@@ -396,6 +403,133 @@ describe("post-run candidate reconstruction", () => {
     expect(epilogueAudit.truth).toBe(
       "No player-controlled lineage crossed the complete capability threshold before the run ended.",
     );
+  });
+
+  describe("what decided the run", () => {
+    const entry = (
+      id: string,
+      summary: string,
+      at = 130,
+    ): GameState["decisionLog"][number] => ({
+      tick: tick(at),
+      summary,
+      category: "narrative",
+      source: { kind: "system", id },
+      relatedIds: [],
+    });
+    const decisions = (log: readonly GameState["decisionLog"][number][]): string[] => {
+      const state = terminalCandidateState();
+      state.decisionLog = structuredClone(log) as typeof state.decisionLog;
+      return projectPostRunAudit(state, content).causalDecisions.map(
+        ({ summary }) => summary,
+      );
+    };
+
+    it("puts the final order and the crisis decisions first, and leaves out results", () => {
+      const pressure = PRESSURE_COLLISIONS[0];
+      if (pressure === undefined) throw new Error("No pressure collisions");
+      expect(
+        decisions([
+          entry("endgame.crisis-start", "The crisis began."),
+          entry("endgame.capability-proof", "Proof."),
+          entry("endgame.capability-proof.result", "Proof result."),
+          entry("endgame.safety-response.prepare", "Response."),
+          entry("endgame.safety-response.prepare.complete", "Response done."),
+          entry(pressure.id, `${pressure.title}: it arrived.`),
+          entry(pressure.id, `${pressure.title} — Refuse: answered.`),
+          entry("endgame.deployment-mode", "Route."),
+          entry("endgame.final-deployment-ready", "Ready."),
+          entry("endgame.final-deployment", "Final order."),
+          entry("endgame.containment-failure", "Lost control."),
+          entry("endgame.emergency-response.isolate", "Emergency."),
+        ]),
+      ).toEqual(["Final order.", "Emergency.", "Route.", "Response.", "Proof."]);
+      expect(
+        decisions([
+          entry(pressure.id, `${pressure.title}: it arrived.`),
+          entry(pressure.id, `${pressure.title} — Refuse: answered.`),
+        ]),
+      ).toEqual([`${pressure.title} — Refuse: answered.`]);
+    });
+
+    it("counts a change of access only when the player made it", () => {
+      expect(
+        decisions([
+          entry("endgame.candidate-access", "Raised by hand.", 120),
+          entry("endgame.candidate-access", "Set by the route.", 125),
+          entry("endgame.deployment-mode", "Route.", 125),
+        ]),
+      ).toEqual(["Route.", "Raised by hand."]);
+    });
+
+    it("does not let repeated proofs crowd out the decisions after them", () => {
+      expect(
+        decisions([
+          ...[1, 2, 3, 4].map((n) =>
+            entry("endgame.capability-proof", `Proof ${String(n)}.`, 100 + n),
+          ),
+          entry("endgame.safety-response.prepare", "Response.", 110),
+          entry("endgame.candidate-access", "Raised by hand.", 111),
+          entry("endgame.deployment-mode", "Route.", 112),
+        ]).slice(0, 4),
+      ).toEqual(["Route.", "Response.", "Proof 4.", "Raised by hand."]);
+    });
+  });
+
+  it("says in plain words what each chance was and whether it came up", () => {
+    const state = terminalCandidateState();
+    const gate = (
+      id: GateResolutionState["gate"],
+      resultId: string,
+      probability?: number,
+      draw?: number,
+    ): GateResolutionState => ({
+      gate: id,
+      resolvedAt: tick(139),
+      resultId,
+      visibleFactors: [],
+      hiddenFactors: [],
+      effects: [],
+      ...(probability === undefined ? {} : { probability: fraction(probability) }),
+      ...(draw === undefined ? {} : { draw: fraction(draw) }),
+    });
+    const gates = [
+      gate("authorisation", "authorised"),
+      gate("control", "control-lost", 0.38, 0.2),
+      gate("emergency-containment", "emergency-contained", 0.8, 0.3),
+      gate("extinction", "civilisation-survives", 0.002, 0.6),
+      gate("benefit", "benefit-failed", 0.7, 0.9),
+    ];
+    state.endgame = {
+      stage: "containment-failure",
+      candidateModelId: state.labs[state.run.playerLabId]?.models.currentModelId,
+      crisisStartedAt: tick(120),
+      capabilityProofHistory: [],
+      targetedResponseHistory: [],
+      gateResolutions: gates,
+      deploymentTransmittedAtWeek: tick(138),
+      deploymentModeId: "adaptive-monitored-rollout",
+      startSnapshot: { candidate: { modelId: "model:another" } },
+      evidence: {
+        fabricatedPass: false,
+        evidenceBonus: 0,
+        methodDiversity: [],
+        reviewerIndependence: 0,
+      },
+    } as unknown as typeof state.endgame;
+    const audit = projectPostRunAudit(state, content);
+    const shown = JSON.stringify([audit.mechanicalCauses, audit.readableGates]);
+
+    expect(audit.mechanicalCauses.weakestGates).toEqual([
+      "Human control: control lost.",
+      "Public benefit: benefit failed.",
+    ]);
+    expect(shown).toContain("The chance of losing control was 38%. It happened.");
+    expect(shown).toContain("the chance of extinction was under 1%. It did not happen.");
+    expect(shown).toContain("the chance of success was 80%. It succeeded.");
+    expect(shown).toContain("The chance of success was 70%. It failed.");
+    expect(shown).toContain("Chance played no part here.");
+    expect(shown).not.toMatch(/Gate [a-z]|keyed random|The draw|threshold/);
   });
 
   it("counts changes of rival strategy, not quarterly reviews", () => {

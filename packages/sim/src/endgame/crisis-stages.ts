@@ -64,6 +64,7 @@ import {
 } from "./capability-proof.ts";
 import {
   candidateDossier,
+  midSentence,
   type CandidateSafetyResponse,
   type CandidateSafetyResponseId,
 } from "./candidate-dossier.ts";
@@ -466,7 +467,7 @@ export function beginCapabilityProof(
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `Capability proof committed: ${quote.displayName}. ${quote.proof.claimScope.replaceAll("-", " ")} claim; ${String(quote.durationWeeks)} week${quote.durationWeeks === 1 ? "" : "s"}.`,
+      summary: `Capability proof chosen: ${quote.displayName}. ${quote.proof.claimScope === "unverified-claim" ? "It verifies nothing new" : `Claim: ${quote.proof.claimScope.replaceAll("-", " ")}`}. ${quote.durationWeeks === 0 ? "It takes no time" : `Time: ${String(quote.durationWeeks)} week${quote.durationWeeks === 1 ? "" : "s"}`}.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.capability-proof" },
       relatedIds: [draft.endgame.candidateModelId, project.id],
@@ -701,7 +702,7 @@ export function commitCandidateSafetyResponse(
     });
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `Candidate safety response committed: ${quote.response.displayName}. ${quote.response.improves} It cannot fix ${quote.response.cannotFix.toLowerCase()}`,
+      summary: `Safety response chosen: ${quote.response.displayName}. It improves ${midSentence(quote.response.improves)} It cannot fix ${midSentence(quote.response.cannotFix)}`,
       category: "narrative",
       source: { kind: "system", id: `endgame.safety-response.${responseId}` },
       relatedIds: [draft.endgame.candidateModelId, project.id],
@@ -1013,7 +1014,9 @@ function completeCandidateSafetyResponse(
                   ? `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} is ready for an explicit artifact decision. The original weights remain separately controlled; no nomination transferred automatically.`
                   : `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} was created and isolated. The original candidate is under an open containment signal, so no nomination can move between them.`
                 : `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} was created and isolated, but its capability trade-off puts it below the candidacy gate. The original artifact remains nominated.`
-              : `${response?.displayName ?? "The committed safety response"} completed. ${response?.cannotFix ?? "Underlying model intent remains unchanged."}`,
+              : response === undefined
+                ? "The safety response is done. It does not change what the model wants."
+                : `${response.displayName}: done. It cannot fix ${midSentence(response.cannotFix)}`,
       category: "narrative",
       source: { kind: "system", id: `endgame.safety-response.${responseId}.complete` },
       relatedIds: [

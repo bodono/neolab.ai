@@ -87,6 +87,7 @@ import {
 import { DEPLOYMENT_MODE_RULES, quoteDeploymentMode } from "../endgame/resolution.ts";
 import { rolloutDecisionOptions } from "../endgame/rollout.ts";
 import { emergencyResponseRules } from "../endgame/containment-failure.ts";
+import { midSentence } from "../endgame/candidate-dossier.ts";
 import {
   postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
@@ -2270,7 +2271,7 @@ export function validateCommand(
           command.challengeId,
           command.verifierId,
         );
-        return `${quote.displayName}: ${String(quote.durationWeeks)} week capability proof; ${quote.proof.integrityLabel.toLowerCase()} integrity`;
+        return `${quote.displayName}: ${quote.durationWeeks === 0 ? "immediate" : `${String(quote.durationWeeks)}-week`} capability proof; ${quote.proof.integrityLabel.toLowerCase()} integrity`;
       }
       case "commit-candidate-safety-response": {
         const quote = quoteCandidateSafetyResponse(
@@ -2279,7 +2280,7 @@ export function validateCommand(
           command.labId,
           command.responseId,
         );
-        return `${quote.response.displayName}: ${String(quote.durationWeeks)} week targeted response; cannot fix ${quote.response.cannotFix.toLowerCase()}`;
+        return `${quote.response.displayName}: ${quote.durationWeeks === 0 ? "immediate" : `${String(quote.durationWeeks)}-week`} response. It cannot fix ${midSentence(quote.response.cannotFix)}`;
       }
       case "configure-candidate-retirement": {
         const quote = quoteCandidateRetirement(
@@ -2291,7 +2292,7 @@ export function validateCommand(
         return `${quote.procedure.displayName}; ${quote.archiveDisposition.displayName}. Configuration is reversible until transmission.`;
       }
       case "transmit-candidate-retirement":
-        return `Transmit the irreversible model-specific retirement order for ${String(command.modelId)}`;
+        return `Transmit the irreversible retirement order for ${state.models[command.modelId]?.displayName ?? String(command.modelId)}`;
       case "choose-post-retirement-path":
         return command.path === "successor-programme"
           ? "Continue through recovery and prepare one non-stacking successor efficiency grant"

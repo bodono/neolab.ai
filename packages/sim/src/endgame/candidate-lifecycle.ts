@@ -740,8 +740,8 @@ export function resolveCandidateIncident(
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary: benignCause
-        ? `${model.displayName}: containment review traced the suspicious signal to a benign operational cause and restored ${incident.priorLifecycle.replaceAll("-", " ")} custody. This resolves the signal; it does not establish that the artifact is safe.`
-        : `${model.displayName}: containment review confirmed the ${incident.incidentClass.replaceAll("-", " ")} and restored ${incident.priorLifecycle.replaceAll("-", " ")} custody after closing the immediate path.${quote.containmentLoadRemoved > 0 ? " The containment load added by the breach was removed." : ""} This closes the incident; it does not establish that the artifact is safe.`,
+        ? `${model.displayName}: containment review traced the suspicious signal to a benign operational cause and returned the model to its earlier custody. This resolves the signal; it does not establish that the artifact is safe.`
+        : `${model.displayName}: containment review confirmed the ${incident.incidentClass.replaceAll("-", " ")} and returned the model to its earlier custody after closing the immediate path.${quote.containmentLoadRemoved > 0 ? " The containment load added by the breach was removed." : ""} This closes the incident; it does not establish that the artifact is safe.`,
       category: "narrative",
       source,
       relatedIds: [modelId, incident.id],

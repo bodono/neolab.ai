@@ -159,12 +159,11 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(panel.textContent).toContain(
       "this resolves the signal, not the candidate's safety",
     );
-    expect(panel.textContent).toContain("20% at FC 92");
+    expect(panel.textContent).toContain("CHANCE THIS IS REAL SUPERINTELLIGENCE");
     expect(panel.textContent).toContain(
-      "The public chance fixed when this lineage first qualified",
+      "Set when this lineage first qualified, at frontier capability 92",
     );
-    expect(panel.textContent).toContain("Later capability does not redraw it");
-    expect(panel.textContent).toContain("proof can still update the claim");
+    expect(panel.textContent).toContain("Later capability does not change it");
     expect(panel.textContent).toContain("Dismissed signals");
     expect(panel.textContent).toContain("DETERMINISTIC CONTAINMENT REVIEW");
     expect(panel.textContent).toContain("Preparedness 86.2 / 70.0");

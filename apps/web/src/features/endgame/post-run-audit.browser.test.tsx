@@ -31,10 +31,9 @@ function auditFixture(): BrowserPostRunAudit {
       strategicAlternatives: [],
     },
     epilogueAudit: {
-      belief:
-        "The lab's latest proof was disputed; the original capability-class prior was 32%.",
+      belief: "The lab's latest proof was disputed; the starting chance was 32%.",
       truth:
-        "Aquarius-7's lineage had not crossed the threshold, and later variants never redrew it.",
+        "Aquarius-7's lineage had not crossed the threshold, nor had any later variant.",
       pivotalMoment: {
         week: 118,
         title: "Aquarius-7: disputed",

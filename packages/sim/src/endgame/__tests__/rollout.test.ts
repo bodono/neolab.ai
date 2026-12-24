@@ -440,6 +440,17 @@ describe("deployment rollout", () => {
       modeId: "adaptive-monitored-rollout",
     });
     state = resolvePoliticalRestrictionIfRequired(state);
+    const standing = (shown: GameState) =>
+      projectGameView(shown, content, {
+        viewerLabId: shown.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).meta.raceEscalation.playerCandidate;
+    expect(standing(reached.state)).toEqual({
+      nominated: true,
+      stageLabel: "final review",
+    });
+    expect(standing(state)).toEqual({ nominated: true, stageLabel: "rollout under way" });
     state = advanceUntil(
       state,
       (candidate) =>
@@ -475,6 +486,12 @@ describe("deployment rollout", () => {
       currentBeat: "stress-collision",
       awaitingDecision: true,
     });
+    const log = state.decisionLog.map(({ summary }) => summary).join("\n");
+    expect(log).toContain("Capability proof chosen: ");
+    expect(log).toContain("The monitors disagree about expansion. Response: ");
+    expect(log).not.toMatch(
+      /cautious-operation|claim claim|0 weeks|response committed|fix (does|it) /,
+    );
 
     const manifested = mutable(state);
     if (manifested.endgame.stage !== "rollout") throw new Error("Rollout missing");

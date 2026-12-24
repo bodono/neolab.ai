@@ -422,6 +422,24 @@ function relationshipRuptureCount(state: Readonly<GameState>, modelId: ModelId):
   ).length;
 }
 
+/** What a retirement that works costs the lab in the race, before the order is sent. */
+function retirementRecoveryWarning(state: Readonly<GameState>): string {
+  const alreadyOwed =
+    (state.endgameHistory.recoveryObligation?.recoveryEndsAt ?? 0) - state.run.tick;
+  const recovery =
+    BASE_RECOVERY_WEEKS +
+    (state.endgameHistory.verifiedCandidateRetirementCount > 0
+      ? REPEAT_RETIREMENT_RECOVERY_WEEKS
+      : 0);
+  const cooperative = Math.max(alreadyOwed, recovery);
+  const contested = Math.max(alreadyOwed, recovery + CONTESTED_RECOVERY_WEEKS);
+  const length =
+    cooperative === contested
+      ? `${String(cooperative)} weeks`
+      : `${String(cooperative)} weeks, or ${String(contested)} if the model resists`;
+  return `If it works, recovery takes ${length}. Until then the lab cannot nominate a candidate or start a frontier training run, and product runs wait ${String(QUARANTINE_WEEKS)} weeks. Training already under way continues.`;
+}
+
 export function quoteCandidateRetirement(
   state: Readonly<GameState>,
   modelId: ModelId,
@@ -520,6 +538,12 @@ export function quoteCandidateRetirement(
       persistenceEvidenceKnown,
     ),
     warnings: [
+      ...(priorAttempts === 0
+        ? []
+        : [
+            `${priorAttempts === 1 ? "One earlier order" : `${String(priorAttempts)} earlier orders`} did not finish the job. Each one leaves the model more likely to resist and harder to contain.`,
+          ]),
+      retirementRecoveryWarning(state),
       "The command is irreversible after transmission.",
       "Current access can be reduced; the candidate's historical exposure cannot be undone.",
       ...(!cooperationEvidenceKnown
@@ -1438,7 +1462,7 @@ export function transmitCandidateRetirement(
     });
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `RETIREMENT TRANSMITTED: ${configuration.procedureId}; ${configuration.archiveDisposition}.`,
+      summary: `RETIREMENT ORDERED: ${model.displayName}. ${quote.procedure.displayName}. ${quote.archiveDisposition.displayName}.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.retirement-transmitted" },
       relatedIds: [modelId, configuration.procedureId, configuration.archiveDisposition],

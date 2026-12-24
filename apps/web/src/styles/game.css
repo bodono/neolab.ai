@@ -4226,6 +4226,20 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   color: #edf4f5;
   font: 850 13px var(--font-mono);
 }
+.retirement-status-screen .retirement-retry-command {
+  min-height: 48px;
+  margin: 4px 0 16px;
+  padding: 9px 18px;
+  color: #221704;
+  border-color: #ffe0a1;
+  background: var(--eg-amber);
+  font-weight: 800;
+}
+.retirement-status-screen .retirement-retry-command:disabled {
+  color: #b2c0c4;
+  border-color: #46585d;
+  background: #172326;
+}
 .retirement-gate-list {
   margin: 12px 0;
   display: grid;
@@ -4234,6 +4248,7 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 .retirement-gate-list article {
   padding: 10px;
   display: flex;
+  gap: 12px;
   justify-content: space-between;
   border-left: 4px solid #8999a0;
   background: #192629;
@@ -4243,9 +4258,8 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   font: 800 10px var(--font-mono);
   text-transform: uppercase;
 }
-.retirement-status-screen > small {
-  color: #aebdc1;
-  font: italic 10px/1.5 sans-serif;
+.retirement-gate-list strong {
+  text-align: right;
 }
 .recovery-waiting {
   margin: 12px 0 0;

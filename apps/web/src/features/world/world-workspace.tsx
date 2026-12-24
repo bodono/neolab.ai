@@ -25,8 +25,11 @@ function label(value: string): string {
 }
 
 function playerCandidateProgrammeLabel(view: GameView): string {
-  if (view.meta.raceEscalation.playerCandidateUnderReview) {
-    return "Candidate under final review";
+  const candidate = view.meta.raceEscalation.playerCandidate;
+  if (candidate !== undefined) {
+    return candidate.nominated
+      ? `Candidate live · ${candidate.stageLabel}`
+      : `${candidate.stageLabel.slice(0, 1).toUpperCase()}${candidate.stageLabel.slice(1)}`;
   }
   const components = view.models.candidateProgramme.components;
   const complete = components.filter(
@@ -60,11 +63,14 @@ function rivalCandidateProgrammeLabel(rival: RivalWorldView): string {
   }`;
 }
 
-/** The race banner reports the leading rival's actual visible position. */
+/**
+ * The race banner reports the leading rival's actual visible position. Its title
+ * names the player's own candidate once there is one; the rest stays the rival's.
+ */
 function raceStatusTitle(view: GameView): string {
   const race = view.meta.raceEscalation;
-  if (race.playerCandidateUnderReview) {
-    return "Your candidate is under review while the race continues";
+  if (race.playerCandidate?.nominated === true) {
+    return `Your candidate is live: ${race.playerCandidate.stageLabel}`;
   }
   const leader = race.leader;
   if (leader === undefined) return "No rival lab is in the field";
@@ -95,11 +101,7 @@ function raceStatusMarker(view: GameView): string {
 }
 
 function raceStatusBody(view: GameView): string {
-  const race = view.meta.raceEscalation;
-  if (race.playerCandidateUnderReview) {
-    return "Rival clocks continue during final review.";
-  }
-  const leader = race.leader;
+  const leader = view.meta.raceEscalation.leader;
   if (leader === undefined) return "No rival lab is currently in the field.";
   if (leader.phase === "countdown") {
     return `${leader.labName} has a candidate. Its deployment countdown is running.`;
@@ -121,9 +123,7 @@ function raceStatusBody(view: GameView): string {
 }
 
 function raceStatusProgress(view: GameView): number {
-  const race = view.meta.raceEscalation;
-  if (race.playerCandidateUnderReview) return 100;
-  const leader = race.leader;
+  const leader = view.meta.raceEscalation.leader;
   if (leader === undefined) return 0;
   if (leader.phase === "countdown") {
     return leader.countdownUrgency === "imminent"
@@ -209,7 +209,7 @@ function CompetitiveIntelligence({
           </dl>
           <div
             className={`rival-programme-status${
-              view.meta.raceEscalation.playerCandidateUnderReview
+              view.meta.raceEscalation.playerCandidate?.nominated === true
                 ? " candidate-live"
                 : view.models.candidateProgramme.components.some(
                       (component) =>

@@ -395,26 +395,19 @@ export function CandidateCustodyPanel({
                   <div className="candidate-custody-prior-heading">
                     <b>
                       {artifact.lineageFinding === undefined
-                        ? "SI BASE PRIOR // FIRST QUALIFICATION"
+                        ? "CHANCE THIS IS REAL SUPERINTELLIGENCE"
                         : "SETTLED BY AN EARLIER LAUNCH"}
                     </b>
-                    <MechanicHelp label="SI base prior">
+                    <MechanicHelp label="Chance of real superintelligence">
                       {artifact.lineageFinding === undefined
-                        ? "The public chance fixed when this lineage first qualified. Later capability does not redraw it; proof can still update the claim."
+                        ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. A proof tells you more.`
                         : lineageFindingDetail(artifact.lineageFinding)}
                     </MechanicHelp>
                   </div>
                   <strong>
-                    {artifact.lineageFinding === undefined ? (
-                      <>
-                        {artifact.firstCrossingPriorPercent}% at FC{" "}
-                        {formatCapabilityEstimate(
-                          artifact.firstCrossingFrontierCapability,
-                        )}
-                      </>
-                    ) : (
-                      lineageFindingTitle(artifact.lineageFinding)
-                    )}
+                    {artifact.lineageFinding === undefined
+                      ? `${String(artifact.firstCrossingPriorPercent)}%`
+                      : lineageFindingTitle(artifact.lineageFinding)}
                   </strong>
                 </div>
 

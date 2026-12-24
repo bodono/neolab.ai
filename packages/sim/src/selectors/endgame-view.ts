@@ -770,7 +770,7 @@ const STAGE_LABELS = {
   "evidence-sprint": "Chapter Two · Read the safety dossier",
   "pressure-collision": "THE CLOCKS MOVE · Pressure collision",
   "final-review": "Chapter Three · Choose the route",
-  "retirement-attempt": "RETIREMENT COMMAND · Persistence unverified",
+  "retirement-attempt": "RETIREMENT COMMAND · Shutdown not proven",
   recovery: "AFTERMATH · Quarantine and supervised rebuild",
   rollout: "EXECUTION · The route is live",
   "world-waiting": "THE WORLD IS WAITING",
@@ -1519,8 +1519,11 @@ function stageActions(
         contested: retirement.contested,
         status: retirement.status,
         gateResults: playerSafeGateResults(retirement.gateResolutions),
-        warning:
-          "The command was transmitted, but independent persistence verification has not established that every executable copy is gone.",
+        warning: `The order went out, but checks cannot show that every working copy is gone.${
+          retirement.archiveDisposition === "destroy-all-weights"
+            ? ""
+            : " Keeping less makes a shutdown easier to prove."
+        } Each order leaves the model more likely to resist the next one.`,
       };
     }
     case "recovery": {

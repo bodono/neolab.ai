@@ -28,6 +28,11 @@ import type {
 import { fraction, tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
+import {
+  effectiveEvaluationQuality,
+  effectivePracticalControlStrength,
+  effectiveSecurityPosture,
+} from "../safety/effective-safety.ts";
 import { setCandidateAccess } from "../endgame/access.ts";
 import {
   isProgressiveCampaign,
@@ -455,6 +460,26 @@ function precommitOutcomes(
   return commitments;
 }
 
+/**
+ * Evidence shows the same effective safety numbers as every other screen. The
+ * conditions that decide whether an event fires keep reading the lab's record.
+ */
+function readShownMetric(
+  state: GameState,
+  metric: Parameters<typeof readMetric>[1],
+): number {
+  switch (metric) {
+    case "player.safety.evalQuality":
+      return effectiveEvaluationQuality(state);
+    case "player.safety.practicalControl":
+      return effectivePracticalControlStrength(state);
+    case "player.safety.securityPosture":
+      return effectiveSecurityPosture(state);
+    default:
+      return readMetric(state, metric);
+  }
+}
+
 export function instantiateEvent(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -517,7 +542,7 @@ export function instantiateEvent(
       textKey: line.textKey,
       ...(line.metric === undefined
         ? {}
-        : { metric: line.metric, value: readMetric(state, line.metric) }),
+        : { metric: line.metric, value: readShownMetric(state, line.metric) }),
     })),
     enabledOptionIds,
     randomRoot: {

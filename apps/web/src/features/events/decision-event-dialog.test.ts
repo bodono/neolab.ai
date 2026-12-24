@@ -108,6 +108,18 @@ describe("describeEventEffect", () => {
     );
   });
 
+  it("says why an option adds nothing once the lab's evaluation record is full", () => {
+    const effect = {
+      kind: "add-rating",
+      subject: { type: "player-lab" },
+      rating: "evalQuality",
+    } as const;
+    expect(describeEventEffect({ ...effect, amount: 0 })).toBe(
+      "No change to evaluation quality: the lab's record already counts in full",
+    );
+    expect(describeEventEffect({ ...effect, amount: 4 })).toMatch(/^\+4 /);
+  });
+
   it("makes guaranteed gains, penalties, and durations readable", () => {
     expect(
       describeEventEffect({
