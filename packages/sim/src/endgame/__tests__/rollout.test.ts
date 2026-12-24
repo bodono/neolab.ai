@@ -409,7 +409,7 @@ describe("deployment rollout", () => {
     for (const programme of unlocked) {
       const routes = actions.deploymentModesByProgramme[programme.id] ?? [];
       const mission = routes.find((route) => route.id === "narrow-prosperity-mission");
-      expect(mission?.fitExplanation).toContain(programme.shortName.toLowerCase());
+      expect(mission?.preparation).toContain(programme.shortName.toLowerCase());
       for (const route of routes) {
         const validation = validateCommand(
           state,

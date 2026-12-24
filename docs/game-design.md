@@ -1056,7 +1056,9 @@ discovered in the background. The card names the exact score already recorded, e
 unlock or modifier, and the exact Aura plus publication-score bonus for each policy before the
 player chooses. The player may move the unresolved choice into Research, but cannot accidentally
 resume merely by acknowledging the banner. Rival world-firsts do not seize the screen; they enter
-the Internal Wire under the rival lab's display name and remain in the paper archive.
+the Internal Wire under the rival lab's display name and remain in the paper archive. While a
+nominated candidate is live, the discovery is announced without a pause and the publication choice
+waits on the Research page (see 44.3).
 
 Every auto-pause offers a verb that reaches its real decision surface: funding and bankruptcy open
 financing, training opens Models, resignations open People, political/race warnings open World,
@@ -3611,7 +3613,11 @@ A rival candidate alone does not create the player's Deployment Crisis. It start
 ### 44.3 Crisis clock and capacity
 
 - Maximum speed is reduced to 2×.
-- Every stage transition auto-pauses.
+- Every stage transition of the player's own crisis auto-pauses. A rival's candidacy and its finished launch pause too; the stages between them only move the race bar.
+- While any lab has a live candidate, a race bar on every page shows the player's next possible launch beside each rival's estimate, by name and in weeks.
+- While the race is on, the clock restarts by itself when the last window closes or a crisis decision is answered. It stays stopped after a pause by hand, after a window that sends the player to another page, and while anything still needs an answer.
+- From nomination until the outcome, ordinary lab business waits: publication choices, research directions, and warnings about models nobody is using neither pause the clock nor open a window. They stay available on their own pages, and return when the crisis ends.
+- Every route, Deploy now, and the final order answer "Can we stop it?" with a low, medium, or severe risk of losing control. The answer uses only what the lab has measured, widens when little is known, and is never zero.
 - Crisis projects draw on the shared major-project pool with a floor of two: two always run, even when construction has every slot committed, and free campus slots widen the response beyond two.
 - Ordinary construction, research, and serving continue, but general staff assigned to crisis projects are unavailable elsewhere.
 - Rivals continue research and deployment countdowns.

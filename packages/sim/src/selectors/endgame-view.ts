@@ -5,6 +5,7 @@ import { resolveCheckProbability } from "../engine/checks.ts";
 import type { ModelId, ModelLineageId } from "../model/ids.ts";
 import type {
   CandidateArchiveDisposition,
+  CrisisRolloutState,
   GameState,
   ProjectPayload,
   ProjectState,
@@ -16,7 +17,11 @@ import {
 } from "../models/capability.ts";
 import { isModelIsolated } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
-import { projectRivalCandidateCountdowns } from "../rivals/candidate-countdown.ts";
+import { compareCodePoints } from "../random/oracle.ts";
+import {
+  projectRivalCandidateCountdowns,
+  rivalLaunchTiming,
+} from "../rivals/candidate-countdown.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
 import {
   isCurrentCapabilityReport,
@@ -65,6 +70,10 @@ import {
   quoteCandidateSafetyResponse,
   quoteCapabilityProofProject,
 } from "../endgame/crisis-stages.ts";
+import {
+  controlRiskEstimator,
+  type ControlRiskEstimate,
+} from "../endgame/control-risk.ts";
 import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
 import { emergencyResponseRules } from "../endgame/containment-failure.ts";
 import {
@@ -280,6 +289,8 @@ export interface EndgameCommandRailView {
     readonly confirmationPhrase?: string;
     readonly blockers: readonly string[];
     readonly warning: string;
+    /** Can we stop it with no preparation at all? Absent before a nomination. */
+    readonly controlRisk?: ControlRiskEstimate;
   };
   readonly retirement: {
     readonly available: boolean;
@@ -515,9 +526,10 @@ export type CrisisStageActionsView =
             readonly rolloutWeeks: number;
             readonly auraCost: number;
             readonly exposureBand: "lowest" | "lower" | "balanced" | "high" | "highest";
-            readonly fitGrade: "Prepared" | "Credible" | "Strained" | "Reckless";
-            readonly fitScore: number;
-            readonly fitExplanation: string;
+            /** Can we stop it on this route, as far as the lab's evidence can say? */
+            readonly controlRisk: ControlRiskEstimate;
+            /** Which of the lab's strengths the route leans on. */
+            readonly preparation: string;
             readonly reliesOn: readonly string[];
             readonly principalBenefit: string;
             readonly limitation: string;
@@ -589,6 +601,7 @@ export type CrisisStageActionsView =
   | {
       readonly kind: "rollout";
       readonly deploymentModeName: string;
+      readonly controlRisk: ControlRiskEstimate;
       readonly prosperityProgrammeName: string;
       readonly prosperityReadiness: number;
       readonly currentBeat: string;
@@ -655,13 +668,13 @@ type LiveCrisisProjectState = CrisisProjectState & {
   readonly status: "queued" | "active" | "paused";
 };
 
-function isCrisisProject(
+export function isCrisisProject(
   project: ProjectState | undefined,
 ): project is CrisisProjectState {
   return project?.payload.kind === "crisis";
 }
 
-function isLiveCrisisProject(
+export function isLiveCrisisProject(
   project: CrisisProjectState,
 ): project is LiveCrisisProjectState {
   return (
@@ -682,11 +695,12 @@ function crisisProjectDisplayName(project: CrisisProjectState): string {
   return project.payload.projectType.replaceAll("-", " ");
 }
 
-function remainingProjectWeeks(project: CrisisProjectState): number {
+export function remainingProjectWeeks(project: CrisisProjectState): number {
   if (project.status === "queued") return project.expectedDurationWeeks;
   return Math.max(
     1,
-    Math.ceil(project.expectedDurationWeeks * Math.max(0, 1 - project.progress)),
+    // Weekly progress is a running sum, so a whole number of weeks can land a hair over.
+    Math.ceil(project.expectedDurationWeeks * Math.max(0, 1 - project.progress) - 1e-9),
   );
 }
 
@@ -795,16 +809,28 @@ function projectClocks(
   content: CompiledContent,
   context: PlayerKnowledgeContext,
 ): readonly CrisisClockView[] {
+  // The same rival the race bar puts first.
   const rival = [
     ...projectRivalCandidateCountdowns(state, context.intelligenceRatings),
-  ].sort((left, right) => left.estimateRangeWeeks[1] - right.estimateRangeWeeks[1])[0];
+  ].sort(
+    (left, right) =>
+      left.estimateRangeWeeks[0] +
+        left.estimateRangeWeeks[1] -
+        (right.estimateRangeWeeks[0] + right.estimateRangeWeeks[1]) ||
+      compareCodePoints(left.labId, right.labId),
+  )[0];
+  const rivalLab = rival === undefined ? undefined : state.labs[rival.labId];
+  const rivalName =
+    (rivalLab === undefined
+      ? undefined
+      : content.labs[rivalLab.definitionId]?.displayName) ?? "A rival";
   const rivalClock: CrisisClockView =
     rival === undefined
       ? {
           kind: "rival",
           label: "Rival window",
           estimateRangeWeeks: null,
-          estimateLabel: "No credible rival deployment window",
+          estimateLabel: "No rival has a candidate",
           urgency: "monitoring",
           confidence: "low",
         }
@@ -812,25 +838,27 @@ function projectClocks(
           kind: "rival",
           label: "Rival window",
           estimateRangeWeeks: rival.estimateRangeWeeks,
-          estimateLabel: rival.estimateLabel,
+          estimateLabel: `${rivalName} ${rivalLaunchTiming(rival.estimateLabel)}`,
           urgency: rival.urgency,
           confidence: rival.confidence,
         };
 
   const pressure = calculateInterventionPressure(state, state.run.playerLabId);
   const nextQuarter = 13 - (state.run.tick % 13);
-  const politicalRange: readonly [number, number] =
+  // Governments only step in above 60, so below that there is no window to show.
+  const politicalRange: readonly [number, number] | null =
     pressure.final >= 80
       ? [0, Math.min(4, nextQuarter)]
       : pressure.final >= 60
         ? [Math.max(1, nextQuarter - 4), nextQuarter + 4]
-        : [nextQuarter, nextQuarter + 13];
+        : null;
   const politicalClock: CrisisClockView = {
     kind: "political",
     label: "Political window",
     estimateRangeWeeks: politicalRange,
-    estimateLabel: rangeLabel(politicalRange),
-    urgency: urgency(politicalRange),
+    estimateLabel:
+      politicalRange === null ? "No intervention in sight" : rangeLabel(politicalRange),
+    urgency: politicalRange === null ? "monitoring" : urgency(politicalRange),
     confidence: pressure.final >= 60 ? "medium" : "low",
   };
 
@@ -1395,6 +1423,8 @@ function stageActions(
         review.evidence.prosperityReadinessBonus,
       );
       const operationalControl = operationalControlBreakdown(state);
+      const controlRisk = controlRiskEstimator(state, content);
+      if (controlRisk === undefined) throw new Error("Final review candidate is missing");
       return {
         kind: "final-review",
         dossier: projectDossier(state, content, review.candidateModelId),
@@ -1463,9 +1493,8 @@ function stageActions(
                         : strategy.requiredAccess === 4
                           ? ("high" as const)
                           : ("highest" as const),
-                fitGrade: strategy.fitGrade,
-                fitScore: strategy.fitScore,
-                fitExplanation: strategy.fitExplanation,
+                controlRisk: controlRisk(strategy),
+                preparation: strategy.fitExplanation,
                 reliesOn: [...strategy.reliesOn],
                 principalBenefit: strategy.principalBenefit,
                 limitation: strategy.limitation,
@@ -1618,6 +1647,7 @@ function stageActions(
       return {
         kind: "rollout",
         deploymentModeName: DEPLOYMENT_MODE_RULES[rollout.deploymentModeId].displayName,
+        controlRisk: rolloutControlRisk(state, content, rollout),
         prosperityProgrammeName: prosperityProgramme.displayName,
         prosperityReadiness: prosperityProgramme.readiness,
         currentBeat: rollout.currentBeat,
@@ -1712,11 +1742,40 @@ const PRE_COMMAND_STAGES = new Set<GameState["endgame"]["stage"]>([
   "rollout",
 ]);
 
+/** The risk of the route already chosen, on what the lab knows this week. */
+function rolloutControlRisk(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  rollout: Readonly<CrisisRolloutState>,
+): ControlRiskEstimate {
+  const strategy = deploymentStrategies(
+    state,
+    content,
+    rollout.candidateModelId,
+    rollout.prosperityProgrammeId,
+  ).find((candidate) => candidate.id === rollout.deploymentModeId);
+  const estimate = controlRiskEstimator(
+    state,
+    content,
+  )?.({
+    id: rollout.deploymentModeId,
+    // Routes from older saves have no preparation score. They keep half the bonus.
+    fitScore: strategy?.fitScore ?? 50,
+  });
+  if (estimate === undefined) throw new Error("Rollout candidate is missing");
+  return estimate;
+}
+
 function projectCommandRail(
   state: Readonly<GameState>,
+  content: CompiledContent,
   modelId: ModelId | undefined,
 ): EndgameCommandRailView {
   const model = modelId === undefined ? undefined : state.models[modelId];
+  const deployNowRisk = controlRiskEstimator(
+    state,
+    content,
+  )?.({ id: "deploy-now", fitScore: 0 });
   const deployBlockers: string[] = [];
   if (model === undefined)
     deployBlockers.push("Nominate an exact candidate artifact first");
@@ -1798,6 +1857,7 @@ function projectCommandRail(
       blockers: deployBlockers,
       warning:
         "Zero preparation weeks. Every unresolved uncertainty and weakness carries into deployment unchanged.",
+      ...(deployNowRisk === undefined ? {} : { controlRisk: deployNowRisk }),
     },
     retirement: {
       available: retirementAvailable,
@@ -1948,7 +2008,7 @@ export function projectEndgameView(
     },
     clocks: projectClocks(state, content, context),
     ...(aiCharacter === undefined ? {} : { aiCharacter }),
-    commandRail: projectCommandRail(state, modelId),
+    commandRail: projectCommandRail(state, content, modelId),
     proofHistory:
       state.endgame.stage === "candidate-activation"
         ? []

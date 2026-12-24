@@ -70,6 +70,11 @@ import {
   quoteStandingAutonomy,
 } from "../models/autonomy.ts";
 import { autonomyBelievedDetectionChance } from "../models/autonomy-escalation.ts";
+import {
+  crisisHoldsLabBusiness,
+  crisisHoldsModelWarning,
+} from "../endgame/clock-policy.ts";
+import { projectRaceView, type RaceView } from "./race-view.ts";
 
 const PLAYER_CANDIDATE_STAGES: Readonly<
   Record<
@@ -346,6 +351,11 @@ export interface RunView {
   readonly phaseChangedAtTick?: number;
   readonly status: "active" | "won" | "lost";
   readonly endingId?: string;
+  /**
+   * A live candidate comes first: papers to publish, research directions, and
+   * warnings about models nobody is using wait until the crisis is over.
+   */
+  readonly labBusinessHeld: boolean;
   readonly raceEscalation: {
     readonly rivalCandidateActive: boolean;
     /** Where the player's own candidate stands; absent before there is one to name. */
@@ -1163,6 +1173,8 @@ export interface AnomalyView {
   readonly investigationAttempts: number;
   readonly investigationDueAtTick?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
+  /** The warning can wait until the crisis is over. */
+  readonly heldByCrisis: boolean;
   readonly actionQuote: {
     readonly cashCostMillions: number;
     readonly auraCost: number;
@@ -2130,6 +2142,8 @@ export interface GameView {
   readonly politics: PoliticsView;
   readonly world: WorldView;
   readonly endgame: EndgameView;
+  /** Present from the first live candidate until the outcome is settled. */
+  readonly race?: RaceView;
   readonly score: {
     readonly version: string;
     readonly displayTotal: number;
@@ -4542,6 +4556,7 @@ function projectModels(
           anomalyId: anomaly.id,
           sourceEvaluationId: anomaly.sourceEvaluationId,
           underlyingCase: anomaly.underlyingCase,
+          heldByCrisis: crisisHoldsModelWarning(state, model.id),
           observationCount: anomaly.observationCount,
           createdAtTick: anomaly.createdAt,
           observedSeverity: anomaly.observedSeverity,
@@ -5498,6 +5513,7 @@ export function projectGameView(
     ...(phaseChangedAtTick === undefined ? {} : { phaseChangedAtTick }),
     status: state.run.status,
     ...(state.run.endingId === undefined ? {} : { endingId: state.run.endingId }),
+    labBusinessHeld: crisisHoldsLabBusiness(state),
     raceEscalation: {
       rivalCandidateActive: Object.values(state.world.rivals).some(
         (strategy) => strategy.candidateCountdown?.status === "active",
@@ -5605,6 +5621,8 @@ export function projectGameView(
       })),
   };
 
+  const endgame = projectEndgameView(state, content, context);
+  const race = projectRaceView(state, content, endgame, worldView.rivals);
   return {
     meta,
     identity,
@@ -5646,7 +5664,8 @@ export function projectGameView(
     fundraising,
     politics: projectPolitics(state, content, context.viewerLabId),
     world: worldView,
-    endgame: projectEndgameView(state, content, context),
+    endgame,
+    ...(race === undefined ? {} : { race }),
     score: {
       version: score.scoreVersion,
       displayTotal: score.displayTotal,

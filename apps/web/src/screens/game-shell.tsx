@@ -59,6 +59,7 @@ import {
   PaperDiscoveryDialog,
   ResearchDirectionDialog,
   ResearchWorkspace,
+  researchDirectionKey,
 } from "../features/research/research-workspace.tsx";
 import {
   OverlayHost,
@@ -67,9 +68,12 @@ import {
 import { PhaseTransitionDialog } from "../features/overlays/phase-transition-dialog.tsx";
 import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.tsx";
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
+import { clockStillNeeded, useClockRestart } from "../features/race/clock-restart.ts";
+import { RaceBar } from "../features/race/race-bar.tsx";
 import {
   rivalCrisisStageKey,
   rivalCrisisStagesSeenAtLoad,
+  rivalStageOpensWindow,
 } from "../features/overlays/rival-crisis-stage-news.ts";
 import { RivalDeploymentImminentDialog } from "../features/overlays/rival-deployment-imminent-dialog.tsx";
 import { WorldWorkspace } from "../features/world/world-workspace.tsx";
@@ -217,6 +221,7 @@ export function GameShell({
   >(() => new Map());
   const crisisSelectionState = useState<CrisisSelection>();
   const [activeAnomalyId, setActiveAnomalyId] = useState<string>();
+  const [openedResearchDirection, setOpenedResearchDirection] = useState<string>();
   const [modelWorkspaceTab, setModelWorkspaceTab] = useState<ModelWorkspaceTab>("train");
   const [requestedModelId, setRequestedModelId] = useState<string>();
   const [evaluationRequest, setEvaluationRequest] = useState<{
@@ -266,6 +271,26 @@ export function GameShell({
 
   const projectedClockStopped = view?.endgame.maxClockSpeed === "paused";
   const displayedClockPaused = (clock?.paused ?? true) || projectedClockStopped;
+
+  const openCrisisDecisionKey = view === undefined ? undefined : crisisDecisionKey(view);
+  const markSentElsewhere = useClockRestart({
+    clock,
+    racing: view?.race !== undefined,
+    runtime,
+    stillNeeded:
+      view !== undefined &&
+      clock !== undefined &&
+      clockStillNeeded({
+        autoPauseReasons: visibleAutoPauseReasons(
+          clock.autoPauseReasons,
+          view.fundraising.activeCampaign?.status,
+        ),
+        crisisDecisionOpen:
+          openCrisisDecisionKey !== undefined &&
+          !crisisDecisionDeferred(view, openCrisisDecisionKey, deferredCrisisDecisions),
+        view,
+      }),
+  });
 
   useGamePauseShortcut({
     enabled:
@@ -384,7 +409,13 @@ export function GameShell({
   const blockingCritical = view.eventQueue.items.some(
     (item) => item.severity === "critical",
   );
-  const blockingResearchDirection = view.research.pendingGenericAdvances.length > 0;
+  const labBusinessHeld = view.meta.labBusinessHeld;
+  const blockingResearchDirection =
+    view.research.pendingGenericAdvances.length > 0 && !labBusinessHeld;
+  const heldResearchDecisions = labBusinessHeld
+    ? view.research.pendingGenericAdvances.length +
+      view.research.pendingPublicationPaperIds.length
+    : 0;
   const blockingEndgameClock = projectedClockStopped;
   const containmentFailureActive =
     view.endgame.active && view.endgame.stage === "containment-failure";
@@ -436,6 +467,7 @@ export function GameShell({
     pendingPublicationPaperIds: view.research.pendingPublicationPaperIds,
     acknowledgedPaperIds,
     currentTick: view.meta.tick,
+    heldByCrisis: labBusinessHeld,
     paperDiscoveryPauseActive,
   });
   const resolvedAutoPauseAction = resolveAutoPauseAction(autoPause);
@@ -477,7 +509,9 @@ export function GameShell({
           !blockingResearchDirection
         ? {
             reason: "research-direction" as const,
-            label: "Research direction recorded",
+            label: labBusinessHeld
+              ? "Leave it until the crisis is over"
+              : "Research direction recorded",
             destination: "resume" as const,
           }
         : mappedAutoPauseAction;
@@ -509,6 +543,7 @@ export function GameShell({
     nextSection: DashboardSection,
     options: { readonly preserveEvaluationTarget?: boolean } = {},
   ): void {
+    markSentElsewhere();
     if (nextSection !== "models") setRequestedModelId(undefined);
     if (nextSection === "evaluations" && options.preserveEvaluationTarget !== true) {
       const currentModelId = view?.models.currentModelId;
@@ -568,6 +603,7 @@ export function GameShell({
     nextSection: DashboardSection,
     preferredTargetId: string,
   ): void {
+    markSentElsewhere();
     setSection(nextSection);
     window.requestAnimationFrame(() => {
       const target =
@@ -588,13 +624,13 @@ export function GameShell({
   function requestExit(): void {
     setResumeAfterExitCancel(clock?.paused === false);
     setExitError(undefined);
-    runtime.pause();
+    runtime.pause("window");
     setExitConfirmationOpen(true);
   }
 
   function openHowToPlay(): void {
     setResumeAfterHowToPlay(clock?.paused === false);
-    runtime.pause();
+    runtime.pause("window");
     setHowToPlayOpen(true);
   }
 
@@ -808,6 +844,7 @@ export function GameShell({
         node: (
           <RolloutDecisionDialog
             actions={actions}
+            raceHeadline={safeView.race?.headline}
             onChoose={(id) => {
               const command = rolloutDecisionCommand(
                 safeView,
@@ -854,6 +891,9 @@ export function GameShell({
                     Resolve this now, or close this window and come back to it from the
                     Deployment Crisis page.
                   </p>
+                  {safeView.race === undefined ? null : (
+                    <p className="crisis-race-line">{safeView.race.headline}</p>
+                  )}
                 </div>
                 <button
                   className="secondary"
@@ -879,13 +919,15 @@ export function GameShell({
     const rivalCrisisStageNews =
       runEnded || safeView.eventQueue.autoPauseReasons.includes("rival-final-year")
         ? undefined
-        : safeView.world.crisisStageAnnouncements.find((announcement) => {
-            const key = rivalCrisisStageKey(announcement);
-            return (
-              safeView.meta.tick - announcement.tick <= 4 &&
-              !acknowledgedRivalCrisisStages.has(key)
-            );
-          });
+        : safeView.world.crisisStageAnnouncements
+            .filter(rivalStageOpensWindow)
+            .find((announcement) => {
+              const key = rivalCrisisStageKey(announcement);
+              return (
+                safeView.meta.tick - announcement.tick <= 4 &&
+                !acknowledgedRivalCrisisStages.has(key)
+              );
+            });
     if (rivalCrisisStageNews !== undefined) {
       const newsKey = rivalCrisisStageKey(rivalCrisisStageNews);
       const acknowledgeNews = (): void => {
@@ -1050,16 +1092,23 @@ export function GameShell({
         ),
       };
     }
-    const pendingResearchDirection = safeView.research.pendingGenericAdvances[0];
+    const pendingResearchDirection = safeView.meta.labBusinessHeld
+      ? safeView.research.pendingGenericAdvances.find(
+          (advance) => researchDirectionKey(advance) === openedResearchDirection,
+        )
+      : safeView.research.pendingGenericAdvances[0];
     if (pendingResearchDirection !== undefined) {
       return {
-        key: `research-direction:${pendingResearchDirection.programId}:${String(pendingResearchDirection.threshold)}`,
+        key: `research-direction:${researchDirectionKey(pendingResearchDirection)}`,
         node: (
           <ResearchDirectionDialog
             advance={pendingResearchDirection}
             pendingCount={safeView.research.pendingGenericAdvances.length}
             runtime={runtime}
             view={safeView}
+            {...(safeView.meta.labBusinessHeld
+              ? { onLater: () => setOpenedResearchDirection(undefined) }
+              : {})}
           />
         ),
       };
@@ -1609,6 +1658,10 @@ export function GameShell({
         </p>
       ) : null}
 
+      {view.race === undefined ? null : (
+        <RaceBar labName={view.identity.labName} race={view.race} />
+      )}
+
       <section className="command-status-strip" aria-label="Current lab status">
         <article
           className={
@@ -1864,6 +1917,14 @@ export function GameShell({
             >
               <span aria-hidden="true">{item.shortLabel}</span>
               <strong>{item.label}</strong>
+              {item.id === "research" && heldResearchDecisions > 0 ? (
+                <em
+                  className="navigation-waiting"
+                  aria-label={`${String(heldResearchDecisions)} research ${heldResearchDecisions === 1 ? "decision" : "decisions"} waiting`}
+                >
+                  {heldResearchDecisions}
+                </em>
+              ) : null}
             </button>
           ))}
         </nav>
@@ -1976,6 +2037,9 @@ export function GameShell({
                     onInspectProgrammeLead={setSelectedResearcherId}
                     onOpenPeople={() => navigateSection("people")}
                     onOpenCompute={() => navigateSection("compute")}
+                    onOpenDirection={(advance) =>
+                      setOpenedResearchDirection(researchDirectionKey(advance))
+                    }
                   />
                 ) : null}
                 {section === "models" ? (

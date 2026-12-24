@@ -5,8 +5,7 @@ interface RivalCrisisStageAnnouncement {
   readonly modelName: string;
   readonly stage: string;
   readonly stageLabel: string;
-  readonly previousStageLabel?: string;
-  readonly kind: "entered" | "advanced" | "completed";
+  readonly kind: "entered" | "completed";
 }
 
 const STAGE_COPY: Readonly<Record<string, string>> = {
@@ -21,23 +20,16 @@ const STAGE_COPY: Readonly<Record<string, string>> = {
 };
 
 function headline(announcement: RivalCrisisStageAnnouncement): string {
-  if (announcement.kind === "entered") {
-    return `${announcement.labName} has entered the Deployment Crisis`;
-  }
-  if (announcement.kind === "completed") {
-    return `${announcement.labName} has completed rollout`;
-  }
-  return `${announcement.labName} advances to ${announcement.stageLabel}`;
+  return announcement.kind === "entered"
+    ? `${announcement.labName} has entered the Deployment Crisis`
+    : `${announcement.labName} has completed rollout`;
 }
 
 function transitionSummary(announcement: RivalCrisisStageAnnouncement): string {
   if (announcement.kind === "entered") {
     return `${announcement.modelName} has entered ${announcement.stageLabel}, the first stage of the rival's endgame deployment process.`;
   }
-  if (announcement.kind === "completed") {
-    return `${announcement.modelName} has left the final rollout stage. Their deployment process is complete.`;
-  }
-  return `${announcement.previousStageLabel ?? "The previous stage"} is complete. ${announcement.modelName} has now entered ${announcement.stageLabel}.`;
+  return `${announcement.modelName} has left the final rollout stage. Their deployment process is complete.`;
 }
 
 export function RivalCrisisStageDialog({

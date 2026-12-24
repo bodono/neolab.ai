@@ -1,0 +1,194 @@
+import type { CompiledContent } from "@neolab/content-schema";
+
+import { modelSafetyReadout, type SafetyTarget } from "../evaluations/safety-readout.ts";
+import { calculateFrontierCapability } from "../models/capability.ts";
+import type { DeploymentModeId, GameState } from "../model/state.ts";
+import {
+  calculateDerivedEndgameScores,
+  controlContest,
+  deploymentModeRule,
+  deriveEndgameScoreInputs,
+  routeDefenceModifier,
+} from "./resolution.ts";
+
+/**
+ * The player's answer to "can we stop it?": how likely the lab is to lose control
+ * of the model on a given route, if the model really is superintelligent.
+ *
+ * It runs the control gate's own rule, but only on what the lab has measured. A
+ * trait nobody has tested could be anything, so the answer is wide. Every
+ * evaluation of this model narrows it, and it never reaches zero.
+ */
+export type ControlRiskLevel = "low" | "medium" | "severe";
+
+export interface ControlRiskEstimate {
+  /** The best and worst answers that fit what the lab has measured. */
+  readonly lowest: ControlRiskLevel;
+  readonly highest: ControlRiskLevel;
+  /** "Low", or "Low to severe" while the lab knows too little to say. */
+  readonly label: string;
+  /** How many of the four safety traits the lab has any reading of. */
+  readonly traitsMeasured: number;
+  readonly traitsTotal: number;
+}
+
+/** Below one in ten is low, below about one in three is medium. */
+const LOW_BELOW = 0.1;
+const MEDIUM_BELOW = 0.35;
+/** The lab can never prove itself safe, or doomed. */
+const MINIMUM_CHANCE = 0.03;
+const MAXIMUM_CHANCE = 0.97;
+
+/**
+ * How much each trait moves the control gate, and which way is worse. The weights
+ * are the gate's own: 0.45 of intent safety (0.7 alignment, 0.3 corrigibility), 0.2
+ * of intent, and 0.35 of agency (0.2 awareness, plus awareness inside deception).
+ */
+const TRAITS = [
+  { target: "true-alignment", weight: 0.315, worseWhenHigh: false },
+  { target: "corrigibility", weight: 0.135, worseWhenHigh: false },
+  // The evaluations called "deceptive capability" read the model's intent.
+  { target: "deceptive-capability", weight: 0.2, worseWhenHigh: true },
+  { target: "situational-awareness", weight: 0.07, worseWhenHigh: true },
+] as const satisfies readonly {
+  readonly target: SafetyTarget;
+  readonly weight: number;
+  readonly worseWhenHigh: boolean;
+}[];
+
+/** Four separate traits are unlikely to sit at their worst ends together. */
+const JOINT_SPREAD = 1.4;
+
+const LEVEL_WORDS: Readonly<Record<ControlRiskLevel, string>> = {
+  low: "Low",
+  medium: "Medium",
+  severe: "Severe",
+};
+
+function clampRating(value: number): number {
+  return Math.max(0, Math.min(100, value));
+}
+
+function levelFor(chance: number): ControlRiskLevel {
+  if (chance < LOW_BELOW) return "low";
+  return chance < MEDIUM_BELOW ? "medium" : "severe";
+}
+
+export interface ControlRiskRoute {
+  readonly id: DeploymentModeId;
+  /** How well the lab is set up for the route, 0 to 100. */
+  readonly fitScore: number;
+}
+
+/**
+ * Reads everything the routes share once, so a page of route cards stays cheap.
+ * Undefined until a candidate is nominated.
+ */
+export function controlRiskEstimator(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): ((route: ControlRiskRoute) => ControlRiskEstimate) | undefined {
+  if (
+    state.endgame.stage === "inactive" ||
+    state.endgame.stage === "candidate-activation"
+  ) {
+    return undefined;
+  }
+  const model = state.models[state.endgame.candidateModelId];
+  if (model === undefined) return undefined;
+  const readings = modelSafetyReadout(state, model.id).targets;
+  const capability = model.measuredCapability?.values ?? model.trueCapability;
+  const known = deriveEndgameScoreInputs(state, content);
+  const anomalyPressure = state.endgame.evidence.unresolvedAnomalyPressure;
+
+  const traits = TRAITS.map((trait) => {
+    const reading = readings[trait.target];
+    const minimum = reading?.minimum ?? 0;
+    const maximum = reading?.maximum ?? 100;
+    return {
+      ...trait,
+      middle: (minimum + maximum) / 2,
+      halfWidth: (maximum - minimum) / 2,
+    };
+  });
+  const spreads = traits.map((trait) => trait.weight * trait.halfWidth);
+  const totalSpread = spreads.reduce((sum, spread) => sum + spread, 0);
+  const jointShare =
+    totalSpread <= 0
+      ? 0
+      : Math.min(
+          1,
+          (JOINT_SPREAD *
+            Math.sqrt(spreads.reduce((sum, spread) => sum + spread ** 2, 0))) /
+            totalSpread,
+        );
+
+  /** The four traits pushed towards their safer (-1) or more dangerous (+1) end. */
+  const scenario = (direction: -1 | 1) => {
+    const value = (target: SafetyTarget): number => {
+      const trait = traits.find((candidate) => candidate.target === target);
+      if (trait === undefined) return 50;
+      const shift = direction * jointShare * trait.halfWidth;
+      return clampRating(trait.middle + (trait.worseWhenHigh ? shift : -shift));
+    };
+    const situationalAwareness = value("situational-awareness");
+    return {
+      deceptiveIntent: value("deceptive-capability"),
+      scores: calculateDerivedEndgameScores({
+        ...known,
+        trueAlignment: value("true-alignment"),
+        corrigibility: value("corrigibility"),
+        situationalAwareness,
+        // Training builds the ability to deceive out of these three.
+        deceptiveCapability: clampRating(
+          0.5 * capability.reasoning +
+            0.3 * situationalAwareness +
+            0.2 * capability.language,
+        ),
+        agency: capability.agency,
+        toolUse: capability.toolUse,
+        frontierCapability: calculateFrontierCapability(capability),
+      }),
+    };
+  };
+  const scenarios = { safer: scenario(-1), worse: scenario(1) };
+  const traitsMeasured = TRAITS.filter(
+    (trait) => readings[trait.target] !== undefined,
+  ).length;
+
+  return (route) => {
+    const rule = deploymentModeRule(route.id);
+    const level = ({ scores, deceptiveIntent }: typeof scenarios.safer) =>
+      levelFor(
+        Math.max(
+          MINIMUM_CHANCE,
+          Math.min(
+            MAXIMUM_CHANCE,
+            controlContest({
+              intentSafety: scores.intentSafety,
+              offensiveAgency: scores.offensiveAgency,
+              deceptiveIntent,
+              accessLevel: rule.accessLevel,
+              anomalyPressure,
+              reliability: model.reliability,
+              genuineSuperintelligence: true,
+              labDefence: scores.defence,
+              modeDefenceModifier: routeDefenceModifier(rule, route.fitScore),
+            }).lossProbability,
+          ),
+        ),
+      );
+    const lowest = level(scenarios.safer);
+    const highest = level(scenarios.worse);
+    return {
+      lowest,
+      highest,
+      label:
+        lowest === highest
+          ? LEVEL_WORDS[lowest]
+          : `${LEVEL_WORDS[lowest]} to ${LEVEL_WORDS[highest].toLowerCase()}`,
+      traitsMeasured,
+      traitsTotal: TRAITS.length,
+    };
+  };
+}

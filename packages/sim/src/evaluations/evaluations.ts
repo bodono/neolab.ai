@@ -13,6 +13,7 @@ import {
   isProgressiveOpeningProtected,
 } from "../campaign/progressive-opening.ts";
 import { resolveGpuReservations } from "../compute/gpu-portfolio.ts";
+import { crisisHoldsModelWarning } from "../endgame/clock-policy.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
 import type { DeepMutable } from "../engine/draft.ts";
@@ -804,7 +805,7 @@ function createAnomaly(
         modelId: model.id,
         observedSeverity: rating(clamp(observedDanger)),
       });
-      if (model.ownerLabId === tx.read().run.playerLabId) {
+      if (warningStopsTheClock(tx.read(), model)) {
         tx.requestAutoPause("anomaly-detected");
       }
     }
@@ -834,10 +835,21 @@ function createAnomaly(
     modelId: model.id,
     observedSeverity: anomaly.observedSeverity,
   });
-  if (model.ownerLabId === tx.read().run.playerLabId) {
+  if (warningStopsTheClock(tx.read(), model)) {
     tx.requestAutoPause("anomaly-detected");
   }
   return anomalyId;
+}
+
+/** A crisis holds warnings about the player's models that nobody is using. */
+function warningStopsTheClock(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): boolean {
+  return (
+    model.ownerLabId === state.run.playerLabId &&
+    !crisisHoldsModelWarning(state, model.id)
+  );
 }
 
 export function calculateAnomalyDetectionProbability(options: {

@@ -102,6 +102,7 @@ export {
   type EndgameView,
   type MoratoriumForecastView,
 } from "./endgame-view.ts";
+export { type RaceLaunchView, type RaceRivalView, type RaceView } from "./race-view.ts";
 export {
   projectProsperityView,
   type ProsperityProgrammeView,

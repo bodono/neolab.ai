@@ -203,6 +203,53 @@ describe("AnimationFrameClockDriver", () => {
     expect(ticks).toBe(1);
   });
 
+  it("knows a pause by hand from a window's pause and the game's own", () => {
+    const driver = new AnimationFrameClockDriver(
+      () => ({ autoPauseReasons: ["crisis-stage"], runStatus: "active" }),
+      () => undefined,
+      new FakeAnimationFrameScheduler(),
+    );
+    // A new game waits for the player to start it.
+    expect(driver.getView().pausedByHand).toBe(true);
+
+    driver.resume();
+    expect(driver.getView().pausedByHand).toBe(false);
+    driver.pause("window");
+    expect(driver.getView()).toMatchObject({
+      paused: true,
+      pauseReason: "window",
+      pausedByHand: false,
+    });
+
+    driver.resume();
+    driver.stepOneTick();
+    expect(driver.getView()).toMatchObject({
+      pauseReason: "auto-pause",
+      pausedByHand: false,
+    });
+    driver.pause();
+    expect(driver.getView().pausedByHand).toBe(true);
+  });
+
+  it("leaves a stopped clock alone when a window opens over it", () => {
+    const driver = new AnimationFrameClockDriver(
+      () => ({ autoPauseReasons: ["training-complete"], runStatus: "active" }),
+      () => undefined,
+      new FakeAnimationFrameScheduler(),
+    );
+    driver.pause("window");
+    expect(driver.getView()).toMatchObject({ pauseReason: "manual", pausedByHand: true });
+
+    driver.resume();
+    driver.stepOneTick();
+    driver.pause("window");
+    expect(driver.getView()).toMatchObject({
+      pauseReason: "auto-pause",
+      autoPauseReasons: ["training-complete"],
+      pausedByHand: false,
+    });
+  });
+
   it("cannot resume after a terminal tick", () => {
     const scheduler = new FakeAnimationFrameScheduler();
     const driver = new AnimationFrameClockDriver(

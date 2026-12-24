@@ -1,0 +1,379 @@
+import type { CompiledContent } from "@neolab/content-schema";
+
+import { openAlarmBlocker } from "../endgame/candidate-lifecycle.ts";
+import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
+import { deploymentRouteBlockers } from "../endgame/resolution.ts";
+import type { ModelId } from "../model/ids.ts";
+import type { GameState } from "../model/state.ts";
+import { compareCodePoints } from "../random/oracle.ts";
+import { deriveProsperityProgrammes } from "../prosperity/prosperity.ts";
+import { rivalLaunchTiming } from "../rivals/candidate-countdown.ts";
+import {
+  isCrisisProject,
+  isLiveCrisisProject,
+  remainingProjectWeeks,
+  type EndgameView,
+} from "./endgame-view.ts";
+import type { RivalWorldView } from "./world-view.ts";
+
+/** A rival with a live candidate, and what the lab believes about its launch. */
+export interface RaceRivalView {
+  readonly labId: string;
+  readonly labName: string;
+  readonly modelName: string;
+  readonly stageLabel: string;
+  readonly estimateRangeWeeks: readonly [number, number];
+  readonly estimateLabel: string;
+  /** The same estimate, ready to follow "could launch". */
+  readonly timing: string;
+  readonly confidence: "low" | "medium" | "high";
+  readonly urgency: "monitoring" | "urgent" | "imminent";
+}
+
+export interface RaceLaunchView {
+  /**
+   * `earliest` is the fastest launch still open to the player, `scheduled` is a
+   * route already under way, `ready` waits only for the final order, `held` is
+   * waiting for a decision or a reopened route, and `stopped` is a crisis that has
+   * stopped the clock.
+   */
+  readonly kind:
+    "no-candidate" | "earliest" | "scheduled" | "held" | "ready" | "sent" | "stopped";
+  readonly label: string;
+  readonly weeks?: number;
+  /** What those weeks are made of, or what is in the way. */
+  readonly detail: string;
+}
+
+export interface RaceView {
+  readonly candidateName?: string;
+  readonly launch: RaceLaunchView;
+  /** Rivals with a live candidate, closest first. */
+  readonly rivals: readonly RaceRivalView[];
+  readonly rivalsWithoutCandidate: readonly string[];
+  /** Who is likely to launch first. Absent when there is nothing to compare. */
+  readonly position?: "ahead" | "close" | "behind";
+  readonly headline: string;
+}
+
+function weekCount(weeks: number): string {
+  return weeks === 1 ? "1 week" : `${String(weeks)} weeks`;
+}
+
+function midpoint(range: readonly [number, number]): number {
+  return (range[0] + range[1]) / 2;
+}
+
+function routeName(displayName: string): string {
+  return `${displayName.slice(0, 1).toLowerCase()}${displayName.slice(1)}`;
+}
+
+interface OpenRoute {
+  readonly name: string;
+  readonly weeks: number;
+}
+
+/**
+ * The quickest route the lab could take with this model today. Deploy now is left
+ * out: it needs no weeks at all, so it would hide what preparation costs.
+ */
+function fastestRoute(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  modelId: ModelId,
+): OpenRoute | { readonly blocker: string } {
+  const model = state.models[modelId];
+  if (model === undefined || !("evidence" in state.endgame)) {
+    return { blocker: "No candidate is nominated" };
+  }
+  let fastest: OpenRoute | undefined;
+  let quickestBlocked: { readonly weeks: number; readonly blocker: string } | undefined;
+  for (const programme of deriveProsperityProgrammes(
+    state,
+    content,
+    state.endgame.evidence.prosperityReadinessBonus,
+  )) {
+    for (const strategy of deploymentStrategies(state, content, modelId, programme.id)) {
+      if (strategy.id === "deploy-now") continue;
+      const blocker = [
+        ...strategy.blockers,
+        ...deploymentRouteBlockers(
+          state,
+          strategy.id,
+          model,
+          programme.readiness,
+          programme.id,
+        ),
+      ][0];
+      if (blocker !== undefined) {
+        if (
+          quickestBlocked === undefined ||
+          strategy.durationWeeks < quickestBlocked.weeks
+        ) {
+          quickestBlocked = { weeks: strategy.durationWeeks, blocker };
+        }
+      } else if (fastest === undefined || strategy.durationWeeks < fastest.weeks) {
+        fastest = {
+          name: routeName(strategy.displayName),
+          weeks: strategy.durationWeeks,
+        };
+      }
+    }
+  }
+  return fastest ?? { blocker: quickestBlocked?.blocker ?? "No route is open" };
+}
+
+/** Weeks until the crisis work already under way is finished. */
+function committedWeeks(state: Readonly<GameState>): number {
+  if (!("crisisProjectIds" in state.endgame)) return 0;
+  return state.endgame.crisisProjectIds
+    .map((projectId) => state.projects[projectId])
+    .filter(isCrisisProject)
+    .filter(isLiveCrisisProject)
+    .reduce((longest, project) => Math.max(longest, remainingProjectWeeks(project)), 0);
+}
+
+function shortestReal(
+  options: readonly { readonly durationWeeks: number; readonly available: boolean }[],
+): number | undefined {
+  const weeks = options
+    .filter((option) => option.available && option.durationWeeks > 0)
+    .map((option) => option.durationWeeks);
+  return weeks.length === 0 ? undefined : Math.min(...weeks);
+}
+
+function earliestLaunch(
+  waitWeeks: number,
+  waitingFor: string,
+  route: ReturnType<typeof fastestRoute>,
+  extra: string,
+): RaceLaunchView {
+  if ("blocker" in route) {
+    return { kind: "held", label: "No route open", detail: `${route.blocker}.` };
+  }
+  const weeks = waitWeeks + route.weeks;
+  return {
+    kind: "earliest",
+    label: weekCount(weeks),
+    weeks,
+    detail:
+      waitWeeks > 0
+        ? `${weekCount(waitWeeks)} left on ${waitingFor}, then ${String(route.weeks)} for the ${route.name}.`
+        : `Fastest route: ${route.name}.${extra}`,
+  };
+}
+
+function projectLaunch(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  endgame: Extract<EndgameView, { readonly active: true }>,
+): RaceLaunchView {
+  const actions = endgame.stageActions;
+  const candidateId =
+    "candidateModelId" in state.endgame ? state.endgame.candidateModelId : undefined;
+  switch (actions.kind) {
+    case "confirmation":
+    case "evidence-sprint":
+    case "pressure-collision": {
+      if (candidateId === undefined) break;
+      const route = fastestRoute(state, content, candidateId);
+      const waiting = committedWeeks(state);
+      if (actions.kind === "confirmation") {
+        const proof = shortestReal(actions.options);
+        return earliestLaunch(
+          waiting,
+          "the proof",
+          route,
+          proof === undefined ? "" : ` A proof adds ${String(proof)}+ weeks.`,
+        );
+      }
+      if (actions.kind === "evidence-sprint") {
+        const response = shortestReal(actions.responses);
+        return earliestLaunch(
+          waiting,
+          "the safety work",
+          route,
+          response === undefined
+            ? ""
+            : ` More safety work adds ${String(response)}+ weeks.`,
+        );
+      }
+      return earliestLaunch(
+        Math.max(waiting, actions.delayWeeksRemaining),
+        actions.delayWeeksRemaining >= waiting ? "the delay" : "the crisis work",
+        route,
+        "",
+      );
+    }
+    case "final-review": {
+      if (candidateId === undefined) break;
+      return earliestLaunch(0, "", fastestRoute(state, content, candidateId), "");
+    }
+    case "rollout": {
+      const alarm =
+        candidateId === undefined
+          ? undefined
+          : openAlarmBlocker(state.models[candidateId]);
+      if (alarm !== undefined) {
+        return { kind: "held", label: "Launch blocked", detail: `${alarm}.` };
+      }
+      if (actions.currentBeat === "settlement" && actions.awaitingDecision) {
+        return {
+          kind: "ready",
+          label: "Ready now",
+          weeks: 0,
+          detail: "Only your final order is missing.",
+        };
+      }
+      return {
+        kind: "scheduled",
+        label: weekCount(actions.remainingWeeks),
+        weeks: actions.remainingWeeks,
+        detail: actions.awaitingDecision
+          ? `${actions.deploymentModeName}. It waits for your answer.`
+          : `${actions.deploymentModeName} is under way.`,
+      };
+    }
+    case "world-waiting":
+      return { kind: "sent", label: "Order sent", detail: "The world is waiting." };
+    case "containment-failure":
+      return {
+        kind: "stopped",
+        label: "Out of control",
+        detail: "Your candidate has broken containment.",
+      };
+    case "retirement-attempt":
+      return {
+        kind: "stopped",
+        label: "Shutting down",
+        detail: "The shutdown is not proven yet.",
+      };
+    case "candidate-activation":
+      return {
+        kind: "no-candidate",
+        label: "No candidate yet",
+        detail: "One of your models is ready to nominate.",
+      };
+    case "recovery":
+      return {
+        kind: "no-candidate",
+        label: "No candidate",
+        detail: "The lab is recovering from the shutdown.",
+      };
+    case "pending":
+      break;
+  }
+  return { kind: "no-candidate", label: "No candidate yet", detail: "" };
+}
+
+function comparison(
+  launch: RaceLaunchView,
+  rival: RaceRivalView | undefined,
+  deployNowOpen: boolean,
+): Pick<RaceView, "position" | "headline"> {
+  if (launch.kind === "sent") {
+    return { headline: "Your order is out. No rival can overtake it now." };
+  }
+  if (launch.kind === "stopped") {
+    return { headline: "The clock is stopped for everyone until you settle this." };
+  }
+  if (rival === undefined) {
+    return {
+      headline:
+        launch.kind === "no-candidate"
+          ? "No rival has a candidate yet."
+          : launch.kind === "held"
+            ? "No rival has a candidate yet, but your own launch is blocked."
+            : "No rival has a candidate yet. You are in front.",
+    };
+  }
+  const timing = `${rival.labName} could launch ${rival.timing}`;
+  if (launch.weeks === undefined) {
+    return {
+      position: "behind",
+      headline:
+        launch.kind === "no-candidate"
+          ? `${timing}. You have no candidate in the race.`
+          : `${timing}. Your own launch is blocked.`,
+    };
+  }
+  const yours =
+    launch.kind === "ready"
+      ? "you can launch now"
+      : launch.kind === "scheduled"
+        ? `your launch is ${weekCount(launch.weeks)} away`
+        : `your fastest launch takes ${String(launch.weeks)}`;
+  const [soonest, latest] = rival.estimateRangeWeeks;
+  if (launch.weeks < soonest) {
+    return { position: "ahead", headline: `You are ahead. ${timing}; ${yours}.` };
+  }
+  if (launch.weeks > latest) {
+    return {
+      position: "behind",
+      headline: `You are behind. ${timing}; ${yours}.${
+        deployNowOpen ? " Only Deploy now is quicker." : ""
+      }`,
+    };
+  }
+  return { position: "close", headline: `Too close to call. ${timing}; ${yours}.` };
+}
+
+/**
+ * The race in one place: your next possible launch against every rival's. Shown
+ * from the first live candidate, whoever owns it, until the outcome is settled.
+ */
+export function projectRaceView(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  endgame: EndgameView,
+  labs: readonly Pick<RivalWorldView, "labId" | "labName" | "candidateCountdown">[],
+): RaceView | undefined {
+  if (state.run.status !== "active") return undefined;
+  const crisisActive = endgame.active && endgame.stage !== "resolved";
+  const rivals = labs
+    .flatMap(({ labId, labName, candidateCountdown }): RaceRivalView[] =>
+      candidateCountdown === undefined
+        ? []
+        : [
+            {
+              labId,
+              labName,
+              modelName: candidateCountdown.modelName,
+              stageLabel: candidateCountdown.stageLabel,
+              estimateRangeWeeks: candidateCountdown.estimateRangeWeeks,
+              estimateLabel: candidateCountdown.estimateLabel,
+              timing: rivalLaunchTiming(candidateCountdown.estimateLabel),
+              confidence: candidateCountdown.confidence,
+              urgency: candidateCountdown.urgency,
+            },
+          ],
+    )
+    .sort(
+      (left, right) =>
+        midpoint(left.estimateRangeWeeks) - midpoint(right.estimateRangeWeeks) ||
+        compareCodePoints(left.labId, right.labId),
+    );
+  if (!crisisActive && rivals.length === 0) return undefined;
+  const launch: RaceLaunchView = crisisActive
+    ? projectLaunch(state, content, endgame)
+    : {
+        kind: "no-candidate",
+        label: "No candidate yet",
+        detail: "You need a model ready to nominate.",
+      };
+  return {
+    ...(crisisActive && endgame.candidate !== undefined
+      ? { candidateName: endgame.candidate.displayName }
+      : {}),
+    launch,
+    rivals,
+    rivalsWithoutCandidate: labs
+      .filter((lab) => lab.candidateCountdown === undefined)
+      .map((lab) => lab.labName),
+    ...comparison(
+      launch,
+      rivals[0],
+      crisisActive && endgame.commandRail.deployNow.available,
+    ),
+  };
+}

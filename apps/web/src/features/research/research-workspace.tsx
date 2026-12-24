@@ -855,16 +855,87 @@ export function PaperDiscoveryDialog({
   );
 }
 
+type ResearchDirection = GameView["research"]["pendingGenericAdvances"][number];
+
+export function researchDirectionKey(advance: ResearchDirection): string {
+  return `${advance.programId}:${String(advance.threshold)}`;
+}
+
+/** What the lab has put aside for the crisis. Each can still be settled early. */
+function HeldResearchDecisions({
+  runtime,
+  view,
+  onOpenDirection,
+}: {
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+  readonly onOpenDirection: (advance: ResearchDirection) => void;
+}): ReactElement | null {
+  const directions = view.research.pendingGenericAdvances;
+  const papers = view.research.papers.filter((paper) =>
+    view.research.pendingPublicationPaperIds.includes(paper.paperId),
+  );
+  if (!view.meta.labBusinessHeld || directions.length + papers.length === 0) return null;
+  return (
+    <section
+      className="console-panel held-research"
+      aria-labelledby="held-research-title"
+    >
+      <header className="panel-heading">
+        <div>
+          <p className="eyebrow">WAITING UNTIL THE CRISIS IS OVER</p>
+          <h2 id="held-research-title">Research decisions on hold</h2>
+        </div>
+      </header>
+      <p>
+        These neither stop the clock nor expire. Settle one now if it helps, or leave them
+        all for later.
+      </p>
+      <ul>
+        {directions.map((advance) => (
+          <li key={researchDirectionKey(advance)}>
+            <div>
+              <strong>{advance.programName}: choose a direction</strong>
+              <small>Level {advance.threshold} · permanent specialisation</small>
+            </div>
+            <button
+              className="secondary"
+              type="button"
+              onClick={() => onOpenDirection(advance)}
+            >
+              Choose now
+            </button>
+          </li>
+        ))}
+        {papers.map((paper) => (
+          <li key={paper.paperId}>
+            <details>
+              <summary>
+                <strong>{paper.title}</strong>
+                <small>Publish it, or keep it inside the lab</small>
+              </summary>
+              <PublicationActions paper={paper} runtime={runtime} view={view} />
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function ResearchDirectionDialog({
   advance,
   pendingCount,
   runtime,
   view,
+  onLater,
 }: {
-  readonly advance: GameView["research"]["pendingGenericAdvances"][number];
+  readonly advance: ResearchDirection;
   readonly pendingCount: number;
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
+  /** Present when the choice may wait, so the window can be closed. */
+  readonly onLater?: () => void;
 }): ReactElement {
   const [error, setError] = useState<string>();
   const titleId = `research-direction-${advance.programId}-${String(advance.threshold)}`;
@@ -890,7 +961,9 @@ export function ResearchDirectionDialog({
         </header>
 
         <p className="research-direction-intro">
-          Choose one permanent specialisation before time advances.
+          {onLater === undefined
+            ? "Choose one permanent specialisation before time advances."
+            : "Choose one permanent specialisation. It can wait until the crisis is over."}
         </p>
 
         <div className="research-direction-options">
@@ -951,15 +1024,27 @@ export function ResearchDirectionDialog({
           </p>
         )}
         <footer>
-          {pendingCount > 1 ? (
-            <strong>
-              {pendingCount - 1} more research decision
-              {pendingCount - 1 === 1 ? "" : "s"} will follow.
-            </strong>
+          {onLater !== undefined ? (
+            <button className="secondary" type="button" onClick={onLater}>
+              Decide later
+            </button>
           ) : (
-            <strong>After choosing, use Resume time when you are ready.</strong>
+            <>
+              {pendingCount > 1 ? (
+                <strong>
+                  {pendingCount - 1} more research decision
+                  {pendingCount - 1 === 1 ? "" : "s"} will follow.
+                </strong>
+              ) : (
+                <strong>
+                  {view.race === undefined
+                    ? "After choosing, use Resume time when you are ready."
+                    : "Time starts again once you have chosen."}
+                </strong>
+              )}
+              <span>This decision cannot be deferred while the simulation runs.</span>
+            </>
           )}
-          <span>This decision cannot be deferred while the simulation runs.</span>
         </footer>
       </section>
     </div>
@@ -1852,6 +1937,7 @@ export function ResearchWorkspace({
   onInspectProgrammeLead,
   onOpenPeople,
   onOpenCompute,
+  onOpenDirection,
 }: {
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
@@ -1859,9 +1945,15 @@ export function ResearchWorkspace({
   readonly onInspectProgrammeLead: (researcherId: string) => void;
   readonly onOpenPeople: () => void;
   readonly onOpenCompute: () => void;
+  readonly onOpenDirection: (advance: ResearchDirection) => void;
 }): ReactElement {
   return (
     <>
+      <HeldResearchDecisions
+        runtime={runtime}
+        view={view}
+        onOpenDirection={onOpenDirection}
+      />
       <ResearchTechTree
         runtime={runtime}
         view={view}

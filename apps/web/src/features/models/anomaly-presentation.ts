@@ -39,6 +39,7 @@ export function selectAnomalyForPresentation<
 
   return records.find(({ anomaly }) => {
     if (acknowledgedKeys.has(anomalyPresentationKey(anomaly))) return false;
+    if (anomaly.heldByCrisis) return false;
     if (anomaly.status === "unresolved") return true;
     if (anomalyDetectionPending && anomaly.status === "confirmed") return true;
     return (

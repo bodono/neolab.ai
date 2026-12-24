@@ -1888,6 +1888,18 @@ html[data-theme="dark"] .setup-summary-portrait {
   line-height: 1.2;
   text-overflow: ellipsis;
 }
+.game-sidebar button:has(> .navigation-waiting) {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.game-sidebar button > .navigation-waiting {
+  min-width: 18px;
+  padding: 3px 5px;
+  color: #23120c;
+  border-radius: 9px;
+  background: #ffb596;
+  font: 800 10px/1.2 var(--font-mono);
+  text-align: center;
+}
 .game-sidebar button:hover {
   color: white;
   border-color: #68847d;
@@ -1947,6 +1959,98 @@ html[data-theme="dark"] .setup-summary-portrait {
   background: color-mix(in srgb, var(--paper) 91%, transparent);
   box-shadow: 3px 3px 0 rgba(59, 87, 80, 0.24);
   backdrop-filter: blur(10px);
+}
+/* While the race is on, the race keeps its place on screen and the lab's own
+   numbers scroll with the page. */
+.game-shell > .race-bar {
+  --race-accent: #e7bb55;
+  position: sticky;
+  z-index: 49;
+  top: 10px;
+  margin-top: 15px;
+  padding: 9px 11px;
+  display: grid;
+  grid-template-columns: minmax(230px, 0.36fr) minmax(0, 1fr);
+  gap: 5px 14px;
+  align-items: center;
+  color: #edf8f4;
+  border: 1px solid #46615b;
+  border-left: 6px solid var(--race-accent);
+  background: #112523;
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 24%);
+}
+.game-shell > .race-bar.race-ahead {
+  --race-accent: #82e0bd;
+}
+.game-shell > .race-bar.race-behind {
+  --race-accent: #ff7a68;
+}
+.game-shell:has(> .race-bar) > .command-status-strip {
+  position: relative;
+  top: auto;
+}
+/* Jumping to a panel must not leave its heading under the bar. */
+html:has(.race-bar) {
+  scroll-padding-top: 160px;
+}
+.race-headline {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.race-headline span {
+  color: var(--race-accent);
+  font: 850 10px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.race-headline strong {
+  font: 750 13px/1.35 var(--font-sans);
+}
+.race-bar > ol {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 5px;
+  list-style: none;
+}
+.race-lane {
+  min-width: 0;
+  padding: 6px 8px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  border-left: 3px solid #6d8c83;
+  background: #1a322e;
+}
+.race-lane.urgency-urgent {
+  border-left-color: #e7bb55;
+}
+.race-lane.urgency-imminent {
+  border-left-color: #ff7a68;
+  background: #43231f;
+}
+.race-lane.race-lane-own {
+  border-left-color: #82e0bd;
+  background: #1f4238;
+}
+.race-lane > span {
+  color: #b9cfc8;
+  font: 800 10px/1.2 var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.race-lane > strong {
+  font: 800 14px/1.2 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.race-lane > small,
+.race-idle {
+  color: #b9cfc8;
+  font: 10px/1.35 var(--font-mono);
+}
+.race-idle {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 .command-status-strip > article {
   min-width: 0;
@@ -3871,33 +3975,82 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   grid-template-rows: auto auto auto auto 1fr auto auto auto;
   gap: 6px;
   border: 1px solid #3e5650;
-  border-top: 5px solid var(--fit-color, var(--eg-amber));
+  border-top: 5px solid var(--stop-color, var(--eg-amber));
   background:
     linear-gradient(
       145deg,
-      color-mix(in srgb, var(--fit-color, var(--eg-amber)) 7%, transparent),
+      color-mix(in srgb, var(--stop-color, var(--eg-amber)) 7%, transparent),
       transparent 55%
     ),
     var(--eg-panel-raised);
 }
-.deployment-strategy-grid > article.fit-prepared {
-  --fit-color: var(--eg-mint);
+/* Coloured by the worst answer that still fits what the lab has measured. */
+.stop-low {
+  --stop-color: #82e0bd;
 }
-.deployment-strategy-grid > article.fit-credible {
-  --fit-color: var(--eg-blue);
+.stop-medium {
+  --stop-color: #e7bb55;
 }
-.deployment-strategy-grid > article.fit-strained {
-  --fit-color: var(--eg-amber);
+.stop-severe {
+  --stop-color: #ff7a68;
 }
-.deployment-strategy-grid > article.fit-reckless {
-  --fit-color: var(--eg-red);
+.control-risk-legend,
+.control-risk-note {
+  color: #d6e4df;
+  border: 1px solid #3e5650;
+  background: #101d1b;
+}
+.control-risk-legend {
+  margin-bottom: 10px;
+  padding: 11px 14px;
+  display: grid;
+  gap: 5px;
+}
+.control-risk-legend > strong {
+  color: #f4fcf9;
+  font: 800 13px/1.3 var(--font-mono);
+}
+.control-risk-legend > p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.control-risk-note {
+  margin: 12px 0;
+  padding: 11px 14px;
+  display: grid;
+  gap: 4px;
+  border-left: 5px solid var(--stop-color, #e7bb55);
+}
+.control-risk-note > span {
+  color: #b9cfc8;
+  font: 800 11px/1.3 var(--font-mono);
+}
+.control-risk-note > strong {
+  color: var(--stop-color, #e7bb55);
+  font: 800 17px/1.25 var(--font-mono);
+}
+.control-risk-note > small {
+  color: #b9cfc8;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .deployment-strategy-grid > article > header {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: var(--fit-color);
-  font: 850 10px var(--font-mono);
+  color: #d6e4df;
+  font: 750 11px/1.35 var(--font-mono);
+}
+.deployment-strategy-grid > article > header > span > strong {
+  display: block;
+  color: var(--stop-color);
+  font-size: 14px;
+}
+.deployment-strategy-grid > article > header > b {
+  flex: 0 0 auto;
+  color: #f4fcf9;
+  font-size: 13px;
 }
 .deployment-strategy-grid h3 {
   margin: 0;
@@ -3910,10 +4063,9 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   font-size: 10px;
   line-height: 1.4;
 }
-.deployment-strategy-grid > article > p.fit-explanation {
+.deployment-strategy-grid > article > p.route-preparation {
   padding: 6px;
-  color: var(--fit-color);
-  border-left: 3px solid currentColor;
+  border-left: 3px solid #6d8c83;
   background: #101d1b;
   font-family: var(--font-mono);
 }
@@ -3959,7 +4111,11 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 }
 .deployment-strategy-grid button {
   color: #15201d;
-  background: var(--fit-color);
+  background: var(--stop-color);
+}
+
+.deploy-now-command > b {
+  font: 800 11px/1.4 var(--font-mono);
 }
 
 /* Permanent temptation rail. It closes the board: the choices come first. */
@@ -5372,6 +5528,13 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   font-size: 14px;
   margin: 0;
   color: #b8cbc5;
+}
+.crisis-decision-dialog-header p.crisis-race-line {
+  margin-top: 8px;
+  padding-left: 10px;
+  color: #ffe0d4;
+  border-left: 3px solid #ff9b78;
+  font-weight: 700;
 }
 .crisis-decision-dialog-header > button {
   min-width: 42px;
@@ -23778,10 +23941,12 @@ html[data-theme="dark"] .event-education p {
 }
 .victory-deployment-context dl {
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
 }
+/* The number of rivals varies, so the last row stretches to fill. */
 .victory-deployment-context dl > div {
+  flex: 1 1 200px;
   min-width: 0;
   padding: 12px 14px;
   display: grid;
@@ -23806,6 +23971,10 @@ html[data-theme="dark"] .event-education p {
   color: #a9bdb6;
   font-size: 12px;
   line-height: 1.45;
+}
+.victory-deployment-experience .control-risk-note {
+  width: min(850px, 100%);
+  margin: 0 0 20px;
 }
 .victory-deployment-warning {
   max-width: 850px;
@@ -23851,7 +24020,10 @@ html[data-theme="dark"] .event-education p {
     flex-direction: column;
   }
   .victory-deployment-context dl {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+  }
+  .victory-deployment-context dl > div {
+    flex-basis: auto;
   }
   .victory-deployment-context dl > div {
     border-right: 0;
@@ -32148,5 +32320,79 @@ html[data-theme="dark"] .identity-header .clock-controls .exit-run-button {
   }
   .identity-header .audio-now-playing {
     display: none;
+  }
+}
+
+/* Research put aside for the crisis. It can be settled early from here. */
+.held-research > p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.held-research > ul {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.held-research li {
+  padding: 11px 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--orange);
+  background: var(--paper);
+}
+.held-research li > details {
+  flex: 1 1 100%;
+}
+.held-research li summary {
+  cursor: pointer;
+}
+.held-research li small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font: 11px/1.4 var(--font-mono);
+}
+.research-direction-dialog > footer > button {
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .game-shell > .race-bar {
+    top: 6px;
+    padding: 7px 9px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .race-headline span,
+  .race-idle,
+  .race-lane > small {
+    display: none;
+  }
+  .race-bar > ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .race-lane {
+    flex: 1 1 auto;
+    padding: 4px 6px;
+    grid-auto-flow: column;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .race-lane > strong {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .game-sidebar button:has(> .navigation-waiting) {
+    grid-template-columns: 1fr;
   }
 }

@@ -7,6 +7,7 @@ import {
   type PresentationQueueItemView,
 } from "@neolab/sim/public";
 
+import { rivalStageOpensWindow } from "../features/overlays/rival-crisis-stage-news.ts";
 import type {
   CueRequest,
   EndgameMusicChapter,
@@ -585,7 +586,9 @@ function noticeForDomainEvent(
         detail:
           event.kind === "paper-discovered" && !event.worldFirst
             ? `${rivalName(view, discoveredPaper?.discovererLabId ?? "")} reached this result first. Your independent rediscovery and its research unlocks have been recorded.`
-            : "Your lab has made a research discovery. The educational discovery dossier explains the result and its rewards.",
+            : view.meta.labBusinessHeld
+              ? "Your lab has made a research discovery. Whether to publish it can wait on the Research page until the crisis is over."
+              : "Your lab has made a research discovery. The educational discovery dossier explains the result and its rewards.",
         tone: "positive",
         ...(paperLink === undefined ? {} : { externalLink: paperLink }),
       };
@@ -851,6 +854,7 @@ function eventHasOwnWindow(event: DomainEvent, view: GameView): boolean {
   switch (event.kind) {
     case "paper-discovered":
       return (
+        !view.meta.labBusinessHeld &&
         event.worldFirst &&
         (view.research.pendingPublicationPaperIds.includes(event.paperId) ||
           pauses.includes("world-first-paper") ||
@@ -874,6 +878,7 @@ function eventHasOwnWindow(event: DomainEvent, view: GameView): boolean {
         (pauses.includes("rival-final-year") ||
           view.world.crisisStageAnnouncements.some(
             (announcement) =>
+              rivalStageOpensWindow(announcement) &&
               announcement.labId === event.labId &&
               view.meta.tick - announcement.tick <= 1,
           ) ||

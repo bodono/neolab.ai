@@ -34,6 +34,7 @@ import {
   researcherSkillForProgramme,
 } from "../researchers/researchers.ts";
 import { candidateAccessAcceleration } from "../endgame/access.ts";
+import { crisisHoldsLabBusiness } from "../endgame/clock-policy.ts";
 
 export interface ResearchGenerationLine {
   readonly generationId: ContentId;
@@ -721,7 +722,7 @@ export function advanceResearch(
           programId: pending.programId,
           threshold: pending.threshold,
         });
-        if (labId === tx.read().run.playerLabId) {
+        if (labId === tx.read().run.playerLabId && !crisisHoldsLabBusiness(tx.read())) {
           tx.requestAutoPause("research-direction");
         }
       }

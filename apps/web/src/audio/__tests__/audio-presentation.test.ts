@@ -722,6 +722,48 @@ describe("player-safe audio presentation", () => {
     ]);
   });
 
+  it("shows a side notice for news that opens no window during a crisis", () => {
+    const paper: DomainEvent = {
+      kind: "paper-discovered",
+      paperId: "base:paper.test" as never,
+      labId: view.identity.labId,
+      worldFirst: true,
+    };
+    const inCrisis = (labBusinessHeld: boolean): GameView => ({
+      ...view,
+      meta: { ...view.meta, labBusinessHeld },
+      research: { ...view.research, pendingPublicationPaperIds: [paper.paperId] },
+    });
+    expect(cuesForDomainEvents([paper], inCrisis(false), 3)[0]?.hasOwnWindow).toBe(true);
+    const held = cuesForDomainEvents([paper], inCrisis(true), 3)[0];
+    expect(held?.hasOwnWindow).toBeUndefined();
+    expect(held?.notice?.detail).toContain("can wait on the Research page");
+
+    const signal: DomainEvent = {
+      kind: "rival-public-signal",
+      labId: "lab:rival" as never,
+      signalId: "signal:test",
+      signalKind: "candidate",
+      subjectId: "model:rival",
+      summary: "A rival lab moved to its final review.",
+    };
+    const withStage = (kind: "entered" | "advanced"): GameView => ({
+      ...view,
+      world: {
+        ...view.world,
+        crisisStageAnnouncements: [
+          { labId: "lab:rival", modelId: "model:rival", kind, tick: view.meta.tick },
+        ] as unknown as GameView["world"]["crisisStageAnnouncements"],
+      },
+    });
+    const ownWindow = (kind: "entered" | "advanced") =>
+      cuesForDomainEvents([signal], withStage(kind), 3).map(
+        (cue) => cue.hasOwnWindow === true,
+      );
+    expect(ownWindow("entered")).toEqual([true]);
+    expect(ownWindow("advanced")).toEqual([false]);
+  });
+
   it("uses the run result for an unknown legacy ending id", () => {
     const endedView: GameView = {
       ...view,

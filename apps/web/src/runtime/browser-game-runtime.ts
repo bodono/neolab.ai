@@ -6,6 +6,7 @@ import {
   createNewGame,
   createProgressiveNewGame,
   createHighScoreEntry,
+  crisisHoldsLabBusiness,
   endgameClockStopReason,
   MemoryHighScoreRepository,
   MemorySaveRepository,
@@ -839,6 +840,7 @@ export class BrowserGameRuntime {
   }
 
   #hasBlockingResearchDirection(): boolean {
+    if (crisisHoldsLabBusiness(this.#state)) return false;
     const playerLab = this.#state.labs[this.#state.run.playerLabId];
     return (playerLab?.research.pendingGenericAdvances.length ?? 0) > 0;
   }

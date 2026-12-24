@@ -1,3 +1,4 @@
+import type { ModelId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
 
 export type EndgameClockStopReason =
@@ -41,4 +42,44 @@ export function endgameClockStopReason(
     return "final-deployment-decision";
   }
   return undefined;
+}
+
+/** The candidate is chosen and its story is not over yet. */
+const CANDIDATE_LIVE_STAGES: ReadonlySet<GameState["endgame"]["stage"]> = new Set([
+  "confirmation",
+  "evidence-sprint",
+  "pressure-collision",
+  "final-review",
+  "rollout",
+  "world-waiting",
+  "containment-failure",
+  "retirement-attempt",
+]);
+
+/**
+ * While a nominated candidate is live, ordinary lab business waits: publication
+ * choices, research directions, and warnings about models nobody is using. They
+ * neither stop the clock nor open a window until the crisis ends. Choosing the
+ * candidate and recovering from a retirement do not hold anything, because the
+ * player may stay in either for as long as they like.
+ */
+export function crisisHoldsLabBusiness(
+  state: Readonly<Pick<GameState, "endgame">>,
+): boolean {
+  return CANDIDATE_LIVE_STAGES.has(state.endgame.stage);
+}
+
+/** Is a warning about this model part of the crisis, or can it wait until after? */
+export function crisisHoldsModelWarning(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): boolean {
+  if (!crisisHoldsLabBusiness(state)) return false;
+  if ("candidateModelId" in state.endgame && state.endgame.candidateModelId === modelId) {
+    return false;
+  }
+  const lab = state.labs[state.run.playerLabId];
+  return (
+    lab?.models.currentModelId !== modelId && lab?.models.commercialModelId !== modelId
+  );
 }

@@ -113,7 +113,7 @@ export function OverlayHost({
     return (
       <ModalFocusBoundary
         key={selection.item.instanceId}
-        onOpen={() => runtime.pause()}
+        onOpen={() => runtime.pause("window")}
         onEscape={
           selection.tier === "critical"
             ? undefined
@@ -147,7 +147,10 @@ export function OverlayHost({
   if (selection.kind === "presentation") {
     if (selection.item.kind === "researcher-poaching") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <ResearcherPoachingDialog
             item={selection.item}
             onReview={() => onInspectPresentation(selection.item.key)}
@@ -158,7 +161,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "researcher-departure") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <ResearcherDepartureDialog
             researcherName={selection.item.researcherDisplayName}
             reason={selection.item.reason}
@@ -173,7 +179,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "lab-maturity-unlock") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <LabMaturityUnlockDialog
             item={selection.item}
             onContinue={() => onAcknowledgePresentation(selection.item.key)}
@@ -183,7 +192,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "safety-practice-level") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <SafetyPracticeLevelDialog
             item={selection.item}
             onContinue={() => onAcknowledgePresentation(selection.item.key)}
@@ -194,7 +206,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "leader-banter") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <LeaderBanterDialog
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
@@ -204,7 +219,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "rival-candidate-setback") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <RivalCandidateSetbackDialog
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
@@ -214,7 +232,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "model-incident-result") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <ModelIncidentAlertDialog
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
@@ -225,7 +246,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "candidate-containment-incident") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <CandidateContainmentIncidentAlertDialog
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
@@ -236,7 +260,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "endgame-return") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <EndgameReturnDialog
             item={selection.item}
             onChoose={(path) => onResolveEndgameReturn(selection.item.key, path)}
@@ -246,7 +273,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "caretaker-return") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <CaretakerReturnDialog
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
@@ -256,7 +286,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "moratorium-result") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <MoratoriumResultDialog
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
@@ -266,7 +299,10 @@ export function OverlayHost({
     }
     if (selection.item.kind === "capability-proof-result") {
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <CapabilityProofResultDialog
             item={selection.item}
             onContinue={() => onAcknowledgePresentation(selection.item.key)}
@@ -290,7 +326,10 @@ export function OverlayHost({
           : validation.errors.map((error) => error.message).join(" · ")
         : "a newer model is now current";
       return (
-        <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+        <ModalFocusBoundary
+          key={selection.item.key}
+          onOpen={() => runtime.pause("window")}
+        >
           <AutonomyAccessRequestDialog
             item={selection.item}
             crisisControlled={view.endgame.active}
@@ -339,7 +378,7 @@ export function OverlayHost({
                 ),
               };
     return (
-      <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause()}>
+      <ModalFocusBoundary key={selection.item.key} onOpen={() => runtime.pause("window")}>
         <div className="modal-backdrop discovery-backdrop">
           <section
             className={[
@@ -426,7 +465,7 @@ export function OverlayHost({
     );
   }
   return userOverlay?.key === selection.key ? (
-    <ModalFocusBoundary key={selection.key} onOpen={() => runtime.pause()}>
+    <ModalFocusBoundary key={selection.key} onOpen={() => runtime.pause("window")}>
       {userOverlay.node}
     </ModalFocusBoundary>
   ) : null;

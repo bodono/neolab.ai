@@ -130,14 +130,14 @@ export function buildAdvisoryRecommendations(
   if (view.research.pendingPublicationPaperIds.length > 0) {
     recommendations.push({
       id: "publish-paper",
-      score: 115,
+      score: view.meta.labBusinessHeld ? 20 : 115,
       adviser: "CHIEF SCIENTIST",
       title: "A paper is waiting for a publication decision",
       reason:
         "Publishing earns Aura and score but shares every scientific effect immediately. Secrecy keeps those effects inside your lab and earns no publication prestige.",
       actionLabel: "Review the paper",
       destination: "research",
-      urgency: "now",
+      urgency: view.meta.labBusinessHeld ? "watch" : "now",
     });
   }
 

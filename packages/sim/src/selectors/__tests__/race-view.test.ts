@@ -1,0 +1,174 @@
+import { describe, expect, it } from "vitest";
+
+import { validateCompiledContent } from "@neolab/content-schema";
+
+import rawBundle from "../../../../content/generated/content.bundle.json";
+
+import {
+  createEndgamePlaytestState,
+  type EndgamePlaytestScenarioId,
+} from "../../developer/scenarios.ts";
+import { advanceOneTick } from "../../engine/advance-tick.ts";
+import type { DeepMutable } from "../../engine/draft.ts";
+import type { LabId } from "../../model/ids.ts";
+import type { GameState } from "../../model/state.ts";
+import { tick } from "../../model/units.ts";
+import { projectGameView } from "../game-view.ts";
+
+const content = validateCompiledContent(rawBundle);
+
+function scenario(id: EndgamePlaytestScenarioId): DeepMutable<GameState> {
+  return structuredClone(
+    createEndgamePlaytestState(content, id),
+  ) as DeepMutable<GameState>;
+}
+
+function view(state: GameState) {
+  return projectGameView(state, content, {
+    viewerLabId: state.run.playerLabId,
+    intelligenceRatings: Object.fromEntries(
+      Object.keys(state.world.rivals).map((labId) => [labId, 90]),
+    ),
+    evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+  });
+}
+
+function race(state: GameState) {
+  const projected = view(state).race;
+  if (projected === undefined) throw new Error("No race");
+  return projected;
+}
+
+/** Puts a live candidate, `weeks` from launch, in the hands of the nth rival. */
+function rivalCandidate(state: DeepMutable<GameState>, weeks: number, index = 0): string {
+  const labId = Object.keys(state.world.rivals).sort()[index] as LabId | undefined;
+  const rival = labId === undefined ? undefined : state.world.rivals[labId];
+  const modelId =
+    labId === undefined ? undefined : state.labs[labId]?.models.currentModelId;
+  if (labId === undefined || rival === undefined || modelId === undefined) {
+    throw new Error("Rival missing");
+  }
+  rival.candidateCountdown = {
+    modelId,
+    startedAt: state.run.tick,
+    completesAt: tick(state.run.tick + weeks),
+    status: "active",
+    modifiers: {
+      baseWeeks: weeks,
+      safetyCommitmentWeeks: 0,
+      raceUrgencyWeeks: 0,
+      politicalProcessWeeks: 0,
+      incidentDelayWeeks: 0,
+      sharedStandardsWeeks: 0,
+      finalWeeks: weeks,
+    },
+    estimateNoiseUnit: 0,
+    finalYearWarningIssued: false,
+  };
+  return labId;
+}
+
+describe("the race view", () => {
+  it("is absent until somebody has a candidate, and appears for a rival's", () => {
+    const state = scenario("endgame-rival");
+    expect(view(state).race).toBeUndefined();
+
+    const started = advanceOneTick(state, content).state;
+    const shown = race(started);
+    expect(shown.rivals).toHaveLength(1);
+    expect(shown.launch.kind).toBe("no-candidate");
+    expect(shown.position).toBe("behind");
+    expect(shown.headline).toContain("You have no candidate in the race.");
+    expect(shown.rivalsWithoutCandidate).toHaveLength(
+      Object.keys(started.world.rivals).length - 1,
+    );
+  });
+
+  it("counts the player's fastest launch in weeks before a route is chosen", () => {
+    const shown = race(scenario("endgame-disputed-proof"));
+    expect(shown.launch.kind).toBe("earliest");
+    expect(shown.launch.label).toBe(`${String(shown.launch.weeks)} weeks`);
+    expect(shown.launch.detail).toMatch(
+      /^Fastest route: .+\. A proof adds \d+\+ weeks\.$/,
+    );
+    expect(shown.headline).toBe("No rival has a candidate yet. You are in front.");
+    expect(shown.position).toBeUndefined();
+  });
+
+  it("lists every rival candidate in weeks, closest first", () => {
+    const state = scenario("endgame-disputed-proof");
+    const slower = rivalCandidate(state, 40, 0);
+    const faster = rivalCandidate(state, 15, 1);
+    const shown = race(state);
+    expect(shown.rivals.map((rival) => rival.labId)).toEqual([faster, slower]);
+    for (const rival of shown.rivals) {
+      expect(rival.estimateLabel).toMatch(/weeks$/);
+      expect(rival.timing).toBe(`in ${rival.estimateLabel}`);
+    }
+    expect(shown.headline).toContain(shown.rivals[0]?.labName);
+  });
+
+  it("says who is ahead from the estimate, never from the exact date", () => {
+    const base = scenario("endgame-disputed-proof");
+    const ours = race(base).launch.weeks ?? 0;
+    const positions = [ours + 40, ours, 0].map((weeks) => {
+      const state = structuredClone(base);
+      rivalCandidate(state, weeks);
+      const shown = race(state);
+      const [soonest, latest] = shown.rivals[0]?.estimateRangeWeeks ?? [0, 0];
+      expect(shown.position).toBe(
+        ours < soonest ? "ahead" : ours > latest ? "behind" : "close",
+      );
+      return shown.position;
+    });
+    expect(positions[0]).toBe("ahead");
+    expect(positions).toContain("close");
+  });
+
+  it("counts a committed route down, and shows when only the order is missing", () => {
+    const state = scenario("endgame-route-twist");
+    const first = race(state).launch;
+    expect(first.kind).toBe("scheduled");
+    const next = race(advanceOneTick(state, content).state).launch;
+    expect(next.weeks).toBe((first.weeks ?? 0) - 1);
+
+    if (state.endgame.stage !== "rollout") throw new Error("Rollout missing");
+    state.endgame.currentBeat = "settlement";
+    state.endgame.awaitingDecision = true;
+    rivalCandidate(state, 30);
+    expect(race(state)).toMatchObject({
+      launch: { kind: "ready", label: "Ready now", weeks: 0 },
+      position: "ahead",
+    });
+    expect(race(state).headline).toContain("you can launch now");
+  });
+
+  it("says when an alarm blocks the player's launch instead of counting on", () => {
+    for (const id of ["endgame-disputed-proof", "endgame-route-twist"] as const) {
+      const state = scenario(id);
+      rivalCandidate(state, 20);
+      if (!("candidateModelId" in state.endgame)) throw new Error("No candidate");
+      const artifact = state.models[state.endgame.candidateModelId]?.candidateArtifact;
+      if (artifact === undefined) throw new Error("Artifact missing");
+      artifact.activeIncident = {
+        id: "incident:test",
+        modelId: state.endgame.candidateModelId,
+        incidentClass: "containment-breach",
+        openedAt: state.run.tick,
+        priorLifecycle: artifact.lifecycle,
+        status: "unresolved",
+      } as unknown as NonNullable<typeof artifact.activeIncident>;
+      const shown = race(state);
+      expect(shown.launch.kind, id).toBe("held");
+      expect(shown.launch.weeks, id).toBeUndefined();
+      expect(shown.position, id).toBe("behind");
+      expect(shown.headline, id).toContain("Your own launch is blocked.");
+    }
+  });
+
+  it("goes when the run ends", () => {
+    const state = scenario("endgame-route-twist");
+    state.run.status = "lost";
+    expect(view(state).race).toBeUndefined();
+  });
+});

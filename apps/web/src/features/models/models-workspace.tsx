@@ -2150,7 +2150,7 @@ function TrainingDialog({
   );
   const willQueue = majorProjectWillQueue(view);
   return (
-    <ModalFocusBoundary onOpen={() => runtime.pause()} onEscape={onClose}>
+    <ModalFocusBoundary onOpen={() => runtime.pause("window")} onEscape={onClose}>
       <div className="modal-backdrop">
         <section
           className="purchase-dialog training-dialog"
@@ -3782,7 +3782,7 @@ export function ModelsWorkspace({
       />
       {nominationArtifact === undefined || nominationModel === undefined ? null : (
         <ModalFocusBoundary
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onEscape={closeNominationConfirmation}
         >
           <div className="critical-access-backdrop endgame-command-backdrop command-nominate">
@@ -4179,7 +4179,7 @@ export function ModelsWorkspace({
           reviewed={retirementReviewed}
           confirmationPhrase={retirementArtifact.retirement.confirmationPhrase}
           confirmationText={retirementConfirmation}
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onClose={closeRetirementControls}
           onProcedureChange={setRetirementProcedure}
           onDispositionChange={setRetirementDisposition}
@@ -4230,7 +4230,7 @@ export function ModelsWorkspace({
 
       {workspaceMode === "evaluations" && evaluationCommissionOpen ? (
         <ModalFocusBoundary
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onEscape={closeEvaluationCommissioning}
         >
           <div className="modal-backdrop evaluation-commission-backdrop">
@@ -4317,7 +4317,7 @@ export function ModelsWorkspace({
       ) : null}
       {productisationOpen && canOpenProductisation ? (
         <ModalFocusBoundary
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onEscape={() => closeProductisationConfiguration(selected.modelId)}
         >
           <div className="modal-backdrop productisation-backdrop">

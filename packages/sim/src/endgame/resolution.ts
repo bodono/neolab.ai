@@ -716,6 +716,21 @@ export interface EffectiveDeploymentModeModifiers {
   readonly fitMultiplier?: number;
 }
 
+/** The share of a route's headline bonus this lab is set up to collect. */
+function routeFitMultiplier(fitScore: number): number {
+  return 0.35 + fitScore * 0.009;
+}
+
+/** What a route adds to the lab's defence. Penalties are always paid in full. */
+export function routeDefenceModifier(
+  rule: Readonly<DeploymentModeRule>,
+  fitScore: number,
+): number {
+  return rule.defenceModifier <= 0
+    ? rule.defenceModifier
+    : rule.defenceModifier * routeFitMultiplier(fitScore);
+}
+
 /**
  * Route bonuses are earned by the lab that must execute them. A weakly fitted
  * route retains its basic shape, but cannot collect the full headline bonus.
@@ -750,11 +765,11 @@ export function effectiveDeploymentModeModifiers(
       benefitDifficultyModifier: rule.benefitDifficultyModifier,
     };
   }
-  const fitMultiplier = 0.35 + strategy.fitScore * 0.009;
+  const fitMultiplier = routeFitMultiplier(strategy.fitScore);
   const scalePositive = (value: number): number =>
     value <= 0 ? value : value * fitMultiplier;
   return {
-    defenceModifier: scalePositive(rule.defenceModifier),
+    defenceModifier: routeDefenceModifier(rule, strategy.fitScore),
     stewardshipModeBonus: scalePositive(rule.stewardshipModeBonus),
     benefitDifficultyModifier:
       rule.benefitDifficultyModifier + (50 - strategy.fitScore) * 0.08,
@@ -817,30 +832,30 @@ export function operationalControlBreakdown(
   };
 }
 
-export function quoteDeploymentMode(
+/**
+ * What stops this lab taking a route with this model, whatever the crisis stage.
+ * The race view uses it to look ahead before the final review opens.
+ */
+export function deploymentRouteBlockers(
   state: Readonly<GameState>,
   modeId: DeploymentModeId,
-  confirmationText?: string,
-  prosperityReadinessOverride?: number,
+  model: Readonly<ModelState>,
+  readiness: number,
   prosperityProgrammeId?: ProsperityProgrammeId,
-): DeploymentModeQuote {
+): readonly string[] {
+  if (
+    state.endgame.stage === "inactive" ||
+    state.endgame.stage === "candidate-activation"
+  ) {
+    return ["No candidate is nominated"];
+  }
+  const lab = state.labs[state.run.playerLabId];
+  if (lab === undefined) return ["Crisis candidate or lab is missing"];
   const rule = deploymentModeRule(modeId);
   const blockers: string[] = [];
-  if (state.endgame.stage !== "final-review") {
-    blockers.push("Final review is not active");
-    return { rule, blockers };
-  }
-  const model = state.models[state.endgame.candidateModelId];
-  const lab = state.labs[state.run.playerLabId];
-  if (model === undefined || lab === undefined) {
-    blockers.push("Crisis candidate or lab is missing");
-    return { rule, blockers };
-  }
   const alarmBlocker = openAlarmBlocker(model);
   if (alarmBlocker !== undefined) blockers.push(alarmBlocker);
   const control = visibleControlStrength(state);
-  const readiness =
-    prosperityReadinessOverride ?? state.endgame.report.prosperityReadiness;
   if (lab.aura.spendable < rule.auraCost) {
     blockers.push(`Requires ${String(rule.auraCost)} Aura`);
   }
@@ -889,6 +904,36 @@ export function quoteDeploymentMode(
       );
     }
   }
+  return blockers;
+}
+
+export function quoteDeploymentMode(
+  state: Readonly<GameState>,
+  modeId: DeploymentModeId,
+  confirmationText?: string,
+  prosperityReadinessOverride?: number,
+  prosperityProgrammeId?: ProsperityProgrammeId,
+): DeploymentModeQuote {
+  const rule = deploymentModeRule(modeId);
+  const blockers: string[] = [];
+  if (state.endgame.stage !== "final-review") {
+    blockers.push("Final review is not active");
+    return { rule, blockers };
+  }
+  const model = state.models[state.endgame.candidateModelId];
+  if (model === undefined || state.labs[state.run.playerLabId] === undefined) {
+    blockers.push("Crisis candidate or lab is missing");
+    return { rule, blockers };
+  }
+  blockers.push(
+    ...deploymentRouteBlockers(
+      state,
+      modeId,
+      model,
+      prosperityReadinessOverride ?? state.endgame.report.prosperityReadiness,
+      prosperityProgrammeId,
+    ),
+  );
   const firstCriticalGrant =
     rule.accessLevel >= 4 &&
     model.flags[`endgame:access-granted:${String(rule.accessLevel)}`] !== true;
@@ -915,6 +960,50 @@ const ACCESS_PRESSURE: Readonly<Record<number, number>> = {
   4: 18,
   5: 30,
 };
+
+export interface ControlContestInputs {
+  readonly intentSafety: number;
+  readonly offensiveAgency: number;
+  readonly deceptiveIntent: number;
+  readonly accessLevel: number;
+  readonly anomalyPressure: number;
+  readonly reliability: number;
+  readonly genuineSuperintelligence: boolean;
+  readonly labDefence: number;
+  readonly modeDefenceModifier: number;
+}
+
+/**
+ * The lab against the model on launch day. The control gate rolls against this,
+ * and the risk the player is shown runs the same rule on measured ranges, so the
+ * two can never drift apart.
+ */
+export function controlContest(input: ControlContestInputs): {
+  readonly danger: number;
+  readonly defence: number;
+  readonly operationalFragility: number;
+  readonly genuineSiDanger: number;
+  readonly lossProbability: number;
+} {
+  const operationalFragility = Math.max(0, 60 - input.reliability) * 0.2;
+  const genuineSiDanger = input.genuineSuperintelligence ? 18 : 0;
+  const danger =
+    0.45 * (100 - input.intentSafety) +
+    0.35 * input.offensiveAgency +
+    0.2 * input.deceptiveIntent +
+    (ACCESS_PRESSURE[input.accessLevel] ?? 0) +
+    input.anomalyPressure +
+    operationalFragility +
+    genuineSiDanger;
+  const defence = clamp(input.labDefence + input.modeDefenceModifier);
+  return {
+    danger,
+    defence,
+    operationalFragility,
+    genuineSiDanger,
+    lossProbability: clamp(logisticProbability(danger, defence + 15), 0.01, 0.99),
+  };
+}
 
 function factors(
   items: readonly (readonly [string, string, number])[],
@@ -1010,21 +1099,22 @@ export function resolveGate(
     resultId = draw < probability ? "authorised" : "forced-restriction";
   } else if (gate === "control") {
     const anomalyPressure = state.endgame.evidence.unresolvedAnomalyPressure;
-    const operationalFragility = Math.max(0, 60 - model.reliability) * 0.2;
-    const genuineSiDanger = genuineSi ? 18 : 0;
-    const danger =
-      0.45 * (100 - scores.intentSafety) +
-      0.35 * scores.offensiveAgency +
-      0.2 * model.hiddenSafety.deceptiveIntent +
-      (ACCESS_PRESSURE[rule.accessLevel] ?? 0) +
-      anomalyPressure +
-      operationalFragility +
-      genuineSiDanger;
     const modeDefenceModifier = modifiers.defenceModifier;
-    const defence = clamp(scores.defence + modeDefenceModifier);
+    const contest = controlContest({
+      intentSafety: scores.intentSafety,
+      offensiveAgency: scores.offensiveAgency,
+      deceptiveIntent: model.hiddenSafety.deceptiveIntent,
+      accessLevel: rule.accessLevel,
+      anomalyPressure,
+      reliability: model.reliability,
+      genuineSuperintelligence: genuineSi,
+      labDefence: scores.defence,
+      modeDefenceModifier,
+    });
+    const { danger, defence, genuineSiDanger, operationalFragility } = contest;
     strength = danger;
     difficulty = defence + 15;
-    probability = clamp(logisticProbability(danger, defence + 15), 0.01, 0.99);
+    probability = contest.lossProbability;
     draw = oracle.uniform(key);
     resultId = draw < probability ? "loss-of-control" : "control-held";
     visible.push(

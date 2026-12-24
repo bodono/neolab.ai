@@ -567,9 +567,13 @@ describe("rival candidate countdown", () => {
       const due = mutable(current);
       due.run.tick = tick(week);
       due.run.calendar = calendarFromTick(week);
+      due.run.autoPauseReasons = [];
       const tx = createTransaction(due);
       advanceRivalCandidateCountdowns(tx, new RandomOracleV1(due.run.seed));
-      current = tx.commit({ description: "advance rival crisis stage" }).state;
+      const result = tx.commit({ description: "advance rival crisis stage" });
+      // The race bar shows a rival moving on. Only a new candidate stops the clock.
+      expect(result.autoPauseReasons).not.toContain("rival-crisis-stage");
+      current = result.state;
     }
 
     const transitions = current.world.rivalCrisisStageAnnouncements.map(

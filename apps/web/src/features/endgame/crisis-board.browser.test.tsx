@@ -10,6 +10,14 @@ import { CrisisBoard, type CrisisSelection } from "./crisis-board.tsx";
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+const CONTROL_RISK = {
+  lowest: "medium",
+  highest: "severe",
+  label: "Medium to severe",
+  traitsMeasured: 2,
+  traitsTotal: 4,
+} as const;
+
 const clocks = [
   {
     kind: "rival",
@@ -42,6 +50,7 @@ const activeRail = {
     confirmationPhrase: "DEPLOY Aquarius-9",
     blockers: [],
     warning: "Zero preparation weeks. Every unresolved uncertainty carries forward.",
+    controlRisk: CONTROL_RISK,
   },
   retirement: {
     available: true,
@@ -578,9 +587,8 @@ function finalReviewView(): GameView {
               rolloutWeeks: 11,
               auraCost: 6,
               exposureBand: "lower",
-              fitGrade: "Credible",
-              fitScore: 58.949999999999996,
-              fitExplanation: "Control is credible but not complete.",
+              controlRisk: CONTROL_RISK,
+              preparation: "Control is credible but not complete.",
               reliesOn: ["Operational control 74"],
               principalBenefit: "Limits early exposure.",
               limitation: "A contained pilot cannot establish broad public benefit.",
@@ -1147,7 +1155,32 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
-  it("rounds route fit and preserves clocks plus cost on route confirmation", () => {
+  it("answers whether the lab can stop it on every route and in every order", () => {
+    act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
+    const legend = document.querySelector(".control-risk-legend")?.textContent;
+    expect(legend).toContain("It is never zero.");
+    expect(legend).toContain("measured 2 of this model's 4 safety traits");
+
+    const card = document.querySelector(".stop-severe");
+    expect(card?.textContent).toContain("Can we stop it?");
+    expect(card?.textContent).toContain("Medium to severe risk");
+    expect(document.body.textContent).not.toMatch(/\bfit\b/i);
+
+    const [commit, deployNow] = ["Commit this route · 6 Aura", undefined].map((label) =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) =>
+        label === undefined
+          ? button.classList.contains("deploy-now-command")
+          : button.textContent?.trim() === label,
+      ),
+    );
+    expect(deployNow?.textContent).toContain("Medium to severe risk");
+    act(() => commit?.click());
+    expect(document.querySelector(".control-risk-note")?.textContent).toContain(
+      "Medium to severe risk",
+    );
+  });
+
+  it("preserves clocks plus cost on route confirmation", () => {
     act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
     expect(document.body.textContent).toContain(
       "CAPABILITY PROOF RECORD // PERMANENT CRISIS EVIDENCE",
@@ -1155,8 +1188,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.body.textContent).toContain(
       "The original weights cleared a broad challenge.",
     );
-    expect(document.body.textContent).toContain("CREDIBLE FIT · 59/100");
-    expect(document.body.textContent).not.toContain("58.949999999999996");
+    expect(document.querySelector(".route-preparation")?.textContent).toContain(
+      "Control is credible but not complete.",
+    );
     expect(document.body.textContent).toContain("Dismissed");
     expect(document.body.textContent).not.toContain("Dismissed · unresolved");
 

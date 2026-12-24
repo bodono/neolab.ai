@@ -124,7 +124,7 @@ export function ContainmentFailureExperience({
   }
 
   return (
-    <ModalFocusBoundary onOpen={() => runtime.pause()}>
+    <ModalFocusBoundary onOpen={() => runtime.pause("window")}>
       <section
         className={`containment-failure-experience beat-${actions.beat}`}
         role="dialog"

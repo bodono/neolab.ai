@@ -389,7 +389,7 @@ export function AgiWorkspace({
           displayName={pendingCriticalRung.displayName}
           exposedSystems={pendingCriticalRung.exposedSystems}
           level={pendingCriticalRung.level}
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onCancel={() => setPendingCriticalLevel(undefined)}
           onConfirm={(confirmationText) => {
             const command = setAutonomyCommand(

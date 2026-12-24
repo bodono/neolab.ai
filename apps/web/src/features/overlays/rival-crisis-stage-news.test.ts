@@ -4,6 +4,7 @@ import type { GameView } from "../../runtime/index.ts";
 import {
   rivalCrisisStageKey,
   rivalCrisisStagesSeenAtLoad,
+  rivalStageOpensWindow,
 } from "./rival-crisis-stage-news.ts";
 
 type Announcement = GameView["world"]["crisisStageAnnouncements"][number];
@@ -42,5 +43,15 @@ describe("rival news in a loaded game", () => {
 
   it("starts empty before there is a game", () => {
     expect(rivalCrisisStagesSeenAtLoad(undefined)).toEqual(new Set());
+  });
+});
+
+describe("which rival news opens a window", () => {
+  it("is the start and the end, not the stages between them", () => {
+    const opens = (kind: string) =>
+      rivalStageOpensWindow({ ...latest, kind } as unknown as Announcement);
+    expect(opens("entered")).toBe(true);
+    expect(opens("completed")).toBe(true);
+    expect(opens("advanced")).toBe(false);
   });
 });

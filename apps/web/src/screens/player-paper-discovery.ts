@@ -5,14 +5,18 @@ export function selectUnacknowledgedPlayerPaper({
   pendingPublicationPaperIds,
   acknowledgedPaperIds,
   currentTick,
+  heldByCrisis,
   paperDiscoveryPauseActive,
 }: {
   readonly papers: readonly ResearchPaperView[];
   readonly pendingPublicationPaperIds: readonly string[];
   readonly acknowledgedPaperIds: ReadonlySet<string>;
   readonly currentTick: number;
+  /** Publication choices wait on the Research page until the crisis is over. */
+  readonly heldByCrisis: boolean;
   readonly paperDiscoveryPauseActive: boolean;
 }): ResearchPaperView | undefined {
+  if (heldByCrisis) return undefined;
   const pendingPublication = new Set(pendingPublicationPaperIds);
   return [...papers]
     .filter((paper) => {

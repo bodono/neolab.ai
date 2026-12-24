@@ -69,10 +69,14 @@ function rivalCandidateProgrammeLabel(rival: RivalWorldView): string {
  */
 function raceStatusTitle(view: GameView): string {
   const race = view.meta.raceEscalation;
-  if (race.playerCandidate?.nominated === true) {
-    return `Your candidate is live: ${race.playerCandidate.stageLabel}`;
-  }
   const leader = race.leader;
+  if (race.playerCandidate?.nominated === true) {
+    const rival =
+      leader?.countdownLabel === undefined
+        ? ""
+        : `. ${leader.labName} has one too: ${leader.countdownLabel}`;
+    return `Your candidate is live: ${race.playerCandidate.stageLabel}${rival}`;
+  }
   if (leader === undefined) return "No rival lab is in the field";
   if (leader.phase === "countdown") {
     return `${leader.labName} is deploying an AGI candidate${
