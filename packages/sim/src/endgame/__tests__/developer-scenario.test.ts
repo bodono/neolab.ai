@@ -183,9 +183,7 @@ describe("endgame developer scenario", () => {
       throw new Error("Disputed-proof fixture did not reach confirmation");
     }
     expect(disputed.endgame.capabilityDisputeCount).toBe(1);
-    expect(disputed.endgame.capabilityProofHistory.at(-1)?.resultId).toBe(
-      "fabricated-or-unverifiable",
-    );
+    expect(disputed.endgame.capabilityProofHistory.at(-1)?.resultId).toBe("disputed");
 
     const recovery = createEndgamePlaytestState(content, "endgame-recovery");
     expect(recovery.endgame.stage).toBe("recovery");
@@ -208,7 +206,7 @@ describe("endgame developer scenario", () => {
     const routeTwist = createEndgamePlaytestState(content, "endgame-route-twist");
     expect(routeTwist.endgame).toMatchObject({
       stage: "rollout",
-      deploymentModeId: "fortress-contained-pilot",
+      deploymentModeId: "adaptive-monitored-rollout",
       currentBeat: "first-operation",
       awaitingDecision: true,
     });

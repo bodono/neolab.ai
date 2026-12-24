@@ -383,6 +383,26 @@ describe("immutable candidate remediation", () => {
     ).toBe(true);
   });
 
+  it("asks no new proof of a hardened copy whose line an earlier launch proved", () => {
+    const completed = completeHardening();
+    const proven = structuredClone(completed.state) as DeepMutable<GameState>;
+    const source = proven.models[completed.sourceModelId];
+    if (source === undefined) throw new Error("Source artifact missing");
+    source.flags["endgame:bounded-caretaker"] = true;
+
+    const adopted = dispatch(proven, {
+      kind: "nominate-candidate",
+      modelId: completed.resultModelId,
+    });
+    expect(["pressure-collision", "final-review"]).toContain(adopted.endgame.stage);
+    if (!("evidence" in adopted.endgame)) throw new Error("The crisis ended");
+    expect(adopted.endgame.candidateModelId).toBe(completed.resultModelId);
+    expect(adopted.endgame.evidence.capabilityConfirmed).toBe(true);
+    expect(strongestCapabilityProof(adopted)).toMatchObject({
+      challengeId: "earlier-launch",
+    });
+  });
+
   it("blocks direct deployment until the exact remediation artifact is chosen", () => {
     const completed = completeHardening();
     const source = completed.state.models[completed.sourceModelId];
@@ -430,6 +450,29 @@ describe("immutable candidate remediation", () => {
     });
     expect(adopted.labs[adopted.run.playerLabId]?.safety.evalQuality).toBe(
       evaluationQualityAfterReward,
+    );
+  });
+
+  it("accepts a late answer about a model that is no longer the candidate", () => {
+    const completed = completeHardening();
+    const adopted = dispatch(completed.state, {
+      kind: "nominate-candidate",
+      modelId: completed.resultModelId,
+    });
+    const waiting = Object.values(adopted.eventInstances).find(
+      (instance) => instance.definitionId === "base:event.endgame.candidate-declaration",
+    );
+    if (waiting === undefined) throw new Error("Candidate declaration missing");
+    expect(waiting.status).toBe("unresolved");
+    const answered = dispatch(adopted, {
+      kind: "respond-to-decision-event",
+      instanceId: waiting.id,
+      optionId: "rapid-push",
+    });
+    expect(answered.eventInstances[waiting.id]?.status).toBe("resolved");
+    // The answer was about the old model, so the new one keeps its access and schedule.
+    expect(answered.models[completed.resultModelId]).toEqual(
+      adopted.models[completed.resultModelId],
     );
   });
 

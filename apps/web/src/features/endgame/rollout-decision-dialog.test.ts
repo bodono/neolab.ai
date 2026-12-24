@@ -20,12 +20,15 @@ const actions = {
     {
       id: "move-to-blinded-reserve",
       label: "Move to the blinded reserve environment",
-      consequence: "Adds two weeks and restores a cleaner separation.",
+      consequence: "Restores a cleaner separation.",
+      weeksChange: 2,
     },
     {
       id: "push-through",
       label: "Continue with the recognised environment",
       consequence: "Keeps tempo while making reassuring observations harder to trust.",
+      weeksChange: -3,
+      blocker: "The trial cannot get any shorter",
     },
   ],
 } as unknown as Actions;
@@ -45,7 +48,11 @@ describe("RolloutDecisionDialog", () => {
     expect(html).toContain("The Candidate Identifies The Evaluation Environment.");
     expect(html).toContain("Move to the blinded reserve environment");
     expect(html).toContain("Continue with the recognised environment");
-    expect(html).toContain("World clocks resume after this window");
+    expect(html).toContain("Time stands still until you answer");
+    expect(html).toContain("Adds 2 weeks");
+    expect(html).toContain("The trial cannot get any shorter");
+    expect(html).not.toContain("Saves 3 weeks");
+    expect(html.match(/disabled=""/g)).toHaveLength(1);
     expect(html).toContain('class="secondary rollout-decision-defer"');
     expect(html).toContain("Decide later");
   });

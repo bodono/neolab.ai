@@ -321,15 +321,15 @@ describe("VictoryDeploymentExperience in Chromium", () => {
       ],
       dispositions: [
         {
-          id: "filtered-technical-note",
-          displayName: "Filtered technical note",
-          description: "Keep only a reviewed note.",
+          id: "destroy-all-weights",
+          displayName: "Destroy all weights",
+          description: "Keep nothing of the model.",
         },
       ],
       quotes: [
         {
           procedureId: "staged-isolated-shutdown",
-          archiveDisposition: "filtered-technical-note",
+          archiveDisposition: "destroy-all-weights",
           cooperationRisk: "Moderate",
           containmentRisk: "Low",
           persistenceRisk: "Low",

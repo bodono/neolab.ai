@@ -12,7 +12,12 @@ import { createNewGame, type NewGameConfig } from "../../engine/create-new-game.
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
-import type { GameState, ModelState, ProsperityProgrammeId } from "../../model/state.ts";
+import type {
+  GameState,
+  ModelState,
+  ProsperityProgrammeId,
+  RolloutStressKind,
+} from "../../model/state.ts";
 import { cashMillions, fraction, rating } from "../../model/units.ts";
 import type { RandomKey } from "../../random/key.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
@@ -36,7 +41,6 @@ import {
   rolloutDecisionContext,
   rolloutDecisionOptions,
   rolloutStressWeights,
-  type RolloutStressKind,
 } from "../rollout.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
@@ -58,6 +62,8 @@ function withStressTwist(state: GameState, kind: RolloutStressKind): GameState {
   for (let index = 0; index < 200; index += 1) {
     const candidate = mutable(state);
     candidate.run.seed = seed128(index.toString(16).padStart(32, "0"));
+    // The event is fixed once it opens; without it, every seed draws a fresh one.
+    if (candidate.endgame.stage === "rollout") delete candidate.endgame.stressKind;
     if (rolloutStressDrawForTest(candidate) === kind) return candidate;
   }
   throw new Error(`No seed drew the ${kind} twist`);
@@ -266,7 +272,7 @@ describe("deployment rollout", () => {
     const reached = reachFinalReview();
     const rollout = dispatch(reached.state, {
       kind: "choose-deployment-mode",
-      modeId: "fortress-contained-pilot",
+      modeId: "adaptive-monitored-rollout",
     });
 
     expect(
@@ -296,7 +302,7 @@ describe("deployment rollout", () => {
     let state = resolvePoliticalRestrictionIfRequired(
       dispatch(reached.state, {
         kind: "choose-deployment-mode",
-        modeId: "fortress-contained-pilot",
+        modeId: "adaptive-monitored-rollout",
       }),
     );
     const routeAccess = state.models[reached.modelId]?.accessLevel;
@@ -893,7 +899,7 @@ describe("deployment rollout", () => {
       },
     );
     baselineModel.accessLevel = 0;
-    baseline.endgame.deploymentModeId = "fortress-contained-pilot";
+    baseline.endgame.deploymentModeId = "adaptive-monitored-rollout";
     baselineLab.politics.governmentAttention = rating(0);
     baselineLab.politics.governmentTrust = rating(100);
     baselineLab.politics.strategicDependence = rating(0);

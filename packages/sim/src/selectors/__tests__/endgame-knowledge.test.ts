@@ -26,7 +26,7 @@ function view(state: GameState) {
   return { endgame, models, presentationQueue };
 }
 
-/** The disputed-proof scenario after a second, real proof has reported. */
+/** The disputed-proof scenario after a second proof has reported. */
 function afterSecondProof(): GameState {
   const tx = createTransaction(
     createEndgamePlaytestState(content, "endgame-disputed-proof"),
@@ -50,7 +50,7 @@ describe("what the endgame screens say the lab knows", () => {
     const state = afterSecondProof();
     const { endgame, models, presentationQueue } = view(state);
     const chance = endgame.candidate?.genuineChance;
-    expect(chance?.proofCount).toBe(1);
+    expect(chance?.proofCount).toBe(2);
 
     const latest = endgame.proofHistory.at(-1);
     expect(latest?.genuineChance).toEqual(chance);
@@ -67,7 +67,7 @@ describe("what the endgame screens say the lab knows", () => {
       ({ displayName }) => displayName === endgame.candidate?.displayName,
     );
     expect(artifact?.genuineChance).toEqual(chance);
-    // The range before it is the one the declaration left behind.
+    // The range before it is the one the first proof left behind.
     expect(
       result?.kind === "capability-proof-result"
         ? result.genuineChance?.before
@@ -86,6 +86,8 @@ describe("what the endgame screens say the lab knows", () => {
     if (lab === undefined || !("capabilityProofHistory" in state.endgame)) {
       throw new Error("Proof record missing");
     }
+    // One proof only: after two, the chance can sit at its floor and hide the change.
+    state.endgame.capabilityProofHistory.shift();
     const proof = state.endgame.capabilityProofHistory.at(-1);
     expect(proof?.chanceShift).toBeTypeOf("number");
     setEvaluationSkill(lab, 0);

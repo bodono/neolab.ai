@@ -70,6 +70,7 @@ import {
   type CandidateSafetyResponseId,
 } from "./candidate-dossier.ts";
 import {
+  lineageFinding,
   openAlarmBlocker,
   registerDerivedCandidateArtifact,
   transitionCandidateArtifactLifecycle,
@@ -156,7 +157,32 @@ function commonBlockers(
 export interface CapabilityProofProjectQuote extends CrisisProjectQuote {
   readonly proof: CapabilityProofQuote;
   readonly challengeId: CapabilityChallengeId;
-  readonly verifierId?: CapabilityVerifierId;
+  readonly verifierId: CapabilityVerifierId;
+}
+
+/**
+ * An unclear exam used to be a one-way door: the lab could not ask again without
+ * building a new model. It may now test the same weights once more, at the usual
+ * extra time and money, before it decides what to do with them.
+ */
+export function canRepeatUnclearProof(state: Readonly<GameState>): boolean {
+  const endgame = state.endgame;
+  if (
+    endgame.stage !== "evidence-sprint" ||
+    endgame.pendingRemediation !== undefined ||
+    endgame.targetedResponseHistory.some((entry) => entry.completedAt === undefined)
+  ) {
+    return false;
+  }
+  const results = endgame.capabilityProofHistory
+    .filter((entry) => entry.modelId === endgame.candidateModelId)
+    .map((entry) => entry.resultId);
+  return (
+    results.filter((result) => result === "ambiguous").length === 1 &&
+    !results.some(
+      (result) => result === "broadly-confirmed" || result === "domain-confirmed",
+    )
+  );
 }
 
 /**
@@ -169,10 +195,13 @@ export function quoteCapabilityProofProject(
   content: CompiledContent,
   labId: LabId,
   challengeId: CapabilityChallengeId,
-  verifierId?: CapabilityVerifierId,
+  verifierId: CapabilityVerifierId,
 ): CapabilityProofProjectQuote {
   const endgame = state.endgame;
-  if (endgame.stage !== "confirmation") {
+  if (
+    endgame.stage !== "confirmation" &&
+    (endgame.stage !== "evidence-sprint" || !canRepeatUnclearProof(state))
+  ) {
     throw new Error("Capability proof is not active");
   }
   const model = state.models[endgame.candidateModelId];
@@ -226,9 +255,9 @@ export function quoteCapabilityProofProject(
   return {
     futureProjectId: projectIdFor(state, labId),
     projectType: "confirmation",
-    displayName: `${proof.challenge.displayName}${proof.verifier === undefined ? "" : ` · ${proof.verifier.displayName}`}`,
+    displayName: `${proof.challenge.displayName} · ${proof.verifier.displayName}`,
     description: proof.challenge.description,
-    durationWeeks: Math.max(0, proof.durationWeeks + repeat * 2 + openingAdjustment),
+    durationWeeks: Math.max(1, proof.durationWeeks + repeat * 2 + openingAdjustment),
     cashCostMillions,
     auraCost,
     // The verifier's quoted duration contains its complete speed tradeoff. Do not
@@ -239,7 +268,7 @@ export function quoteCapabilityProofProject(
     blockers,
     proof,
     challengeId,
-    ...(verifierId === undefined ? {} : { verifierId }),
+    verifierId,
   };
 }
 
@@ -427,7 +456,7 @@ export function beginCapabilityProof(
   tx: SimulationTransaction,
   content: CompiledContent,
   challengeId: CapabilityChallengeId,
-  verifierId?: CapabilityVerifierId,
+  verifierId: CapabilityVerifierId,
 ): ProjectId {
   const state = tx.read();
   const quote = quoteCapabilityProofProject(
@@ -438,13 +467,29 @@ export function beginCapabilityProof(
     verifierId,
   );
   if (quote.blockers.length > 0) throw new Error(quote.blockers.join("; "));
-  if (state.endgame.stage !== "confirmation") {
+  if (
+    state.endgame.stage !== "confirmation" &&
+    state.endgame.stage !== "evidence-sprint"
+  ) {
     throw new Error("Capability proof is not active");
   }
   const candidateModelId = state.endgame.candidateModelId;
-  const project = createCrisisProject(tx, quote, state.endgame.candidateModelId, {
+  if (state.endgame.stage === "evidence-sprint") {
+    tx.update((draft) => {
+      if (draft.endgame.stage !== "evidence-sprint") {
+        throw new Error("Safety planning changed while ordering another proof");
+      }
+      const next: CrisisConfirmationState = {
+        ...copyCrisisBase(draft.endgame),
+        stage: "confirmation",
+        enteredAt: draft.run.tick,
+      };
+      draft.endgame = structuredClone(next) as DeepMutable<CrisisConfirmationState>;
+    });
+  }
+  const project = createCrisisProject(tx, quote, candidateModelId, {
     capabilityChallengeId: challengeId,
-    ...(verifierId === undefined ? {} : { capabilityVerifierId: verifierId }),
+    capabilityVerifierId: verifierId,
   });
   tx.update((draft) => {
     const candidate = draft.models[candidateModelId];
@@ -452,12 +497,11 @@ export function beginCapabilityProof(
       delete candidate.flags[CANDIDATE_PROOF_OPENING_DURATION_FLAG];
     }
   });
-  const currentAccess =
-    tx.read().models[state.endgame.candidateModelId]?.accessLevel ?? 0;
+  const currentAccess = tx.read().models[candidateModelId]?.accessLevel ?? 0;
   if (currentAccess < quote.proof.accessRequired) {
     setCandidateAccess(
       tx,
-      state.endgame.candidateModelId,
+      candidateModelId,
       quote.proof.accessRequired,
       `endgame-proof:${project.id}` as import("../model/ids.ts").CommandId,
     );
@@ -468,23 +512,12 @@ export function beginCapabilityProof(
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `Capability proof chosen: ${quote.displayName}. ${quote.proof.claimScope === "unverified-claim" ? "It verifies nothing new" : `Claim: ${quote.proof.claimScope.replaceAll("-", " ")}`}. ${quote.durationWeeks === 0 ? "It takes no time" : `Time: ${String(quote.durationWeeks)} week${quote.durationWeeks === 1 ? "" : "s"}`}.`,
+      summary: `Capability proof chosen: ${quote.displayName}. Claim: ${quote.proof.claimScope.replaceAll("-", " ")}. Time: ${String(quote.durationWeeks)} week${quote.durationWeeks === 1 ? "" : "s"}.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.capability-proof" },
       relatedIds: [draft.endgame.candidateModelId, project.id],
     });
   });
-  if (quote.durationWeeks === 0) {
-    tx.update((draft) => {
-      const mutable = draft.projects[project.id];
-      if (mutable === undefined)
-        throw new Error("Capability declaration project missing");
-      mutable.status = "completed";
-      mutable.progress = 1;
-      mutable.startedAt = draft.run.tick;
-    });
-    completeCrisisProject(tx, content, tx.read().projects[project.id] ?? project);
-  }
   return project.id;
 }
 
@@ -500,8 +533,10 @@ function resolveFixedTruthCapabilityProof(
     throw new Error("Capability proof completed outside the proof chapter");
   }
   const challengeId = payload.capabilityChallengeId as CapabilityChallengeId | undefined;
-  if (challengeId === undefined) throw new Error("Capability challenge missing");
   const verifierId = payload.capabilityVerifierId as CapabilityVerifierId | undefined;
+  if (challengeId === undefined || verifierId === undefined) {
+    throw new Error("Capability challenge or its examiner is missing");
+  }
   const attemptIndex = state.endgame.capabilityProofHistory.filter(
     (entry) => entry.modelId === payload.modelId,
   ).length;
@@ -516,14 +551,16 @@ function resolveFixedTruthCapabilityProof(
   const testedModel = state.models[payload.modelId];
   if (testedModel === undefined) throw new Error("Proof artifact missing");
   const chanceShift = proofChanceShift(state, testedModel, result);
-  const verifier =
-    verifierId === undefined ? undefined : CAPABILITY_VERIFIER_RULES[verifierId];
+  const verifier = CAPABILITY_VERIFIER_RULES[verifierId];
   const confirmed =
     result.resultId === "broadly-confirmed" || result.resultId === "domain-confirmed";
-  const fabricated = result.resultId === "fabricated-or-unverifiable";
-  const dispute = result.resultId === "disputed" || fabricated;
+  const dispute = result.resultId === "disputed";
+  // A diagnosis only gathers facts, so the lab still has to answer them.
   const resumesCompletedResponse = state.endgame.targetedResponseHistory.some(
-    (entry) => entry.completedAt !== undefined && entry.resultModelId === payload.modelId,
+    (entry) =>
+      entry.completedAt !== undefined &&
+      entry.resultModelId === payload.modelId &&
+      entry.responseId !== "emergency-diagnosis",
   );
   const completedAt = state.run.tick;
   tx.update((draft) => {
@@ -545,24 +582,20 @@ function resolveFixedTruthCapabilityProof(
               : -12,
       confirmationStrength: result.evidenceStrength,
       capabilityConfirmed: confirmed,
-      fabricatedPass: fabricated,
+      fabricatedPass: false,
       methodDiversity: [
-        ...new Set([
-          ...current.evidence.methodDiversity,
-          challengeId,
-          ...(verifierId === undefined ? [] : [verifierId]),
-        ]),
+        ...new Set([...current.evidence.methodDiversity, challengeId, verifierId]),
       ],
       reviewerIndependence: Math.max(
         current.evidence.reviewerIndependence,
-        verifier?.reviewerIndependence ?? 0,
+        verifier.reviewerIndependence,
       ),
       evidenceBonus:
         current.evidence.evidenceBonus +
         (confirmed ? (result.integrityLabel === "Durable" ? 10 : 6) : dispute ? -4 : 2),
       legitimacyBonus:
         current.evidence.legitimacyBonus +
-        (verifierId === "independent-institutional" ? 7 : fabricated ? -8 : 0),
+        (verifierId === "independent-institutional" ? 7 : 0),
       completedProjectTypes: [...current.evidence.completedProjectTypes, "confirmation"],
       projectRepeatCounts: {
         ...current.evidence.projectRepeatCounts,
@@ -575,7 +608,7 @@ function resolveFixedTruthCapabilityProof(
     }
     const historyEntry: CrisisCapabilityProofHistoryEntryState = {
       ...structuredClone(result),
-      historyId: `proof:${payload.modelId}:${String(attemptIndex)}:${challengeId}:${verifierId ?? "internal"}`,
+      historyId: `proof:${payload.modelId}:${String(attemptIndex)}:${challengeId}:${verifierId}`,
       accessLevelAtProof,
       chanceShift,
       draw: fraction(result.draw),
@@ -1152,6 +1185,8 @@ export function adoptCandidateRemediationArtifact(
   ) {
     throw new Error("The original artifact is no longer safe to retain by nomination");
   }
+  // An earlier launch proves every copy of this line, the hardened one included.
+  const stillProven = lineageFinding(state, source.lineageId)?.genuine === true;
   const internalOnly = content.deployment.policies["internal-only"];
   if (internalOnly === undefined) {
     throw new Error("Internal-only deployment policy is missing from content");
@@ -1200,6 +1235,7 @@ export function adoptCandidateRemediationArtifact(
         delete lab.models.commercialModelId;
       }
       applyRemediationEvidenceStaleness(draft.endgame.evidence);
+      if (stillProven) draft.endgame.evidence.capabilityConfirmed = true;
       if (replacementCharacter !== undefined) {
         draft.aiCharacter = structuredClone(replacementCharacter) as DeepMutable<
           typeof replacementCharacter
@@ -1209,7 +1245,7 @@ export function adoptCandidateRemediationArtifact(
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary: adoptingResult
-        ? `${mutableResult.displayName} explicitly adopted as the formal candidate. ${mutableSource.displayName} remains a separate isolated artifact; safety context transferred only partially and capability proof must be repeated on the new weights.`
+        ? `${mutableResult.displayName} explicitly adopted as the formal candidate. ${mutableSource.displayName} remains a separate isolated artifact; safety context transferred only partially${stillProven ? "" : " and capability proof must be repeated on the new weights"}.`
         : `${mutableSource.displayName} explicitly retained as the formal candidate. ${mutableResult.displayName} remains a separate isolated same-lineage artifact.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.remediation-artifact-adopted" },
@@ -1226,7 +1262,7 @@ export function adoptCandidateRemediationArtifact(
     resultModelId: result.id,
     adoptedModelId: modelId,
   });
-  if (adoptingResult) {
+  if (adoptingResult && !stillProven) {
     tx.update((draft) => {
       if (draft.endgame.stage !== "evidence-sprint") {
         throw new Error("Remediated candidate changed before capability reconfirmation");
@@ -1323,7 +1359,26 @@ export interface PressureCollisionDefinition {
     readonly id: "delay" | "comply" | "push-ahead";
     readonly label: string;
     readonly consequence: string;
+    /** Weeks off the trial. Pushing ahead saves some unless the event says otherwise. */
+    readonly savesRolloutWeeks?: number;
   }[];
+}
+
+/** What waiting under pressure costs, and what refusing to wait takes off the trial. */
+const PRESSURE_WEEKS_WAITED = 3;
+const PRESSURE_WEEKS_SAVED = 3;
+/** Containment work the lab gets done while a careful answer holds the launch. */
+const PRESSURE_DELAY_DEFENCE = 4;
+
+/** How an answer to a pressure event moves the launch, in weeks. */
+export function pressureOptionWeeks(
+  option: PressureCollisionDefinition["options"][number],
+): { readonly waits: number; readonly saves: number } {
+  return {
+    waits: option.id === "delay" ? PRESSURE_WEEKS_WAITED : 0,
+    saves:
+      option.savesRolloutWeeks ?? (option.id === "push-ahead" ? PRESSURE_WEEKS_SAVED : 0),
+  };
 }
 
 const FUNDING_WINDOW_CASH_MILLIONS = {
@@ -1346,7 +1401,8 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "delay",
         label: "Audit the claim before reacting",
-        consequence: "Gain stronger evidence while the rival clock continues.",
+        consequence:
+          "Check whether the claim is real, and strengthen containment meanwhile.",
       },
       {
         id: "comply",
@@ -1356,7 +1412,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "push-ahead",
         label: "Race them to a public launch",
-        consequence: "Protect tempo, but accept substantially more unresolved risk.",
+        consequence: "Launch sooner, but accept substantially more unresolved risk.",
       },
     ],
   },
@@ -1370,7 +1426,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         id: "delay",
         label: "Negotiate a narrower protocol",
         consequence:
-          "Improve the evidence exchange without disclosing the whole programme.",
+          "Protect the programme's secrets, and strengthen containment while the lawyers talk.",
       },
       {
         id: "comply",
@@ -1380,7 +1436,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "push-ahead",
         label: "Decline and preserve secrecy",
-        consequence: "Keep discretion, but lose credibility and independent scrutiny.",
+        consequence: "Keep moving, but lose credibility and independent scrutiny.",
       },
     ],
   },
@@ -1393,7 +1449,8 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "delay",
         label: "Request judicial review",
-        consequence: "Buy time and preserve custody at the cost of political patience.",
+        consequence:
+          "Keep custody of the weights, and strengthen containment while the court decides.",
       },
       {
         id: "comply",
@@ -1404,7 +1461,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "push-ahead",
         label: "Refuse the demand",
-        consequence: "Preserve control while sharply raising takeover pressure.",
+        consequence: "Keep moving, but sharply raise takeover pressure.",
       },
     ],
   },
@@ -1417,7 +1474,8 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "delay",
         label: "Accept the temporary stay",
-        consequence: "Produce the missing evidence while the launch remains paused.",
+        consequence:
+          "Produce the missing evidence, and strengthen containment while the launch waits.",
       },
       {
         id: "comply",
@@ -1441,18 +1499,21 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "delay",
         label: "Require independent safety sign-off",
-        consequence: "Improve evidence while defying the board's launch timetable.",
+        consequence:
+          "Defy the board's timetable, and strengthen containment while the reviewers work.",
       },
       {
         id: "comply",
         label: "Accept the board's launch timetable",
         consequence:
-          "Restore board support, add rollout pressure, and record a visible mission concession.",
+          "Restore board support and launch sooner, but add risk and record a visible mission concession.",
+        savesRolloutWeeks: PRESSURE_WEEKS_SAVED,
       },
       {
         id: "push-ahead",
         label: "Defend the charter and defy the board",
-        consequence: "Preserve the mission while risking leadership conflict.",
+        consequence: "Preserve the mission and the timetable you already had.",
+        savesRolloutWeeks: 0,
       },
     ],
   },
@@ -1465,7 +1526,8 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "delay",
         label: "Let the term sheet expire",
-        consequence: "Keep the charter intact and gain time for evidence.",
+        consequence:
+          "Keep the charter intact, and use the time to strengthen containment.",
       },
       {
         id: "comply",
@@ -1475,7 +1537,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "push-ahead",
         label: "Take the money and soften the charter",
-        consequence: `Receive ${fundingWindowAmountLabel("push-ahead")} and gain strong board support while recording a visible mission concession.`,
+        consequence: `Receive ${fundingWindowAmountLabel("push-ahead")} and start the trial sooner, while recording a visible mission concession.`,
       },
     ],
   },
@@ -1489,7 +1551,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         id: "delay",
         label: "Commission the independent review",
         consequence:
-          "Gain the strongest evidence and preserve internal trust at a cost to tempo.",
+          "Preserve internal trust, and strengthen containment while the review runs.",
       },
       {
         id: "comply",
@@ -1500,7 +1562,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         id: "push-ahead",
         label: "Prepare for the resignation",
         consequence:
-          "Keep the launch moving while losing evidence and public credibility.",
+          "Launch sooner, but lose public credibility and add unresolved risk.",
       },
     ],
   },
@@ -1513,7 +1575,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
       {
         id: "delay",
         label: "Reproduce the flaw without the candidate",
-        consequence: "Gain control evidence and defence without broadening access.",
+        consequence: "Strengthen control and containment without broadening access.",
       },
       {
         id: "comply",
@@ -1525,7 +1587,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         id: "push-ahead",
         label: "Grant access for the full fix",
         consequence:
-          "Gain the largest defence boost while sharply increasing hidden opportunity.",
+          "Launch sooner with the largest defence boost, but give the candidate a hidden opportunity.",
       },
     ],
   },
@@ -1673,8 +1735,13 @@ export function resolvePressureCollision(
     if (lab === undefined) throw new Error("Player lab missing");
     draft.endgame.resolved = true;
     draft.endgame.selectedOptionId = optionId;
+    const weeks = pressureOptionWeeks(selectedOption);
+    if (weeks.waits > 0) {
+      draft.endgame.delayEndsAt = tick(draft.run.tick + weeks.waits);
+    }
+    if (weeks.saves > 0) draft.endgame.evidence.rolloutWeeksSaved = weeks.saves;
     if (optionId === "delay") {
-      draft.endgame.delayEndsAt = tick(draft.run.tick + 3);
+      draft.endgame.evidence.defenceBonus += PRESSURE_DELAY_DEFENCE;
     }
     const collision = draft.endgame.pressureEventId;
     if (collision.endsWith("rival-agi-claim")) {
@@ -1750,7 +1817,7 @@ export function resolvePressureCollision(
     } else if (collision.endsWith("candidate-control-vulnerability")) {
       if (optionId === "delay") {
         draft.endgame.evidence.controlBonus += 5;
-        draft.endgame.evidence.defenceBonus += 6;
+        draft.endgame.evidence.defenceBonus += 2;
       } else if (optionId === "comply") {
         draft.endgame.evidence.defenceBonus += 8;
         draft.endgame.evidence.unresolvedAnomalyPressure += 2;
@@ -1788,7 +1855,7 @@ export function resolvePressureCollision(
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${definition.title} — ${selectedOption.label}: ${selectedOption.consequence}${fundingCashMillions > 0 ? ` The ${fundingWindowAmountLabel(optionId as "comply" | "push-ahead")} proceeds were credited immediately and recorded in the finance ledger.` : ""}${optionId === "delay" ? " The final review pauses for three weeks while the clocks continue." : ""}`,
+      summary: `${definition.title} — ${selectedOption.label}: ${selectedOption.consequence}${fundingCashMillions > 0 ? ` The ${fundingWindowAmountLabel(optionId as "comply" | "push-ahead")} proceeds were credited immediately and recorded in the finance ledger.` : ""}${optionId === "delay" ? " The final review waits three weeks while the clocks continue." : ""}`,
       category: "narrative",
       source: { kind: "system", id: draft.endgame.pressureEventId },
       relatedIds: [draft.endgame.candidateModelId],

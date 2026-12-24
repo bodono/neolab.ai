@@ -166,7 +166,7 @@ describe("expert policy", () => {
     while (state.endgame.stage === "inactive") {
       state = advanceOneTick(state, content).state;
     }
-    const crisisCommand = (failedProofs: number) => {
+    const crisisCommand = (failedProofs: number, weeksInCrisis = 28) => {
       const game = projectGameView(state, content, playerContext(state));
       if (!game.endgame.active) throw new Error("The crisis never opened");
       const proof = { currentArtifact: true, resultId: "disputed" };
@@ -177,6 +177,7 @@ describe("expert policy", () => {
             ...game,
             endgame: {
               ...game.endgame,
+              weeksInCrisis,
               proofHistory: proofHistory as unknown as typeof game.endgame.proofHistory,
             },
           },
@@ -191,6 +192,9 @@ describe("expert policy", () => {
       if (command === undefined) throw new Error("The expert did nothing");
       state = applyCommand(state, content, command).state;
     };
+    // The model is doubtful and no rival is near, so a better one is worth the wait,
+    // but not for ever.
+    expect(crisisCommand(0, 0)?.kind).not.toBe("nominate-candidate");
     expect(crisisCommand(0)?.kind).toBe("nominate-candidate");
     play(crisisCommand(0));
     expect(crisisCommand(1)?.kind).toBe("commit-capability-proof");

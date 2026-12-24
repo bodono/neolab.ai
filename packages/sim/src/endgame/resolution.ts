@@ -34,7 +34,7 @@ import {
   effectiveSecurityPosture,
 } from "../safety/effective-safety.ts";
 import { setCandidateAccess } from "./access.ts";
-import { openAlarmBlocker } from "./candidate-lifecycle.ts";
+import { launchAlarmBlocker } from "./candidate-lifecycle.ts";
 import { deploymentStrategies } from "./deployment-strategies.ts";
 import {
   hasRealRelationshipEvidence,
@@ -44,6 +44,7 @@ import {
 } from "./proof-assessment.ts";
 import {
   bestProsperityProgramme,
+  rankedProsperityProgrammes,
   findProsperityProgramme,
   type ProsperityProgrammeReadiness,
 } from "../prosperity/prosperity.ts";
@@ -710,6 +711,22 @@ export const DEPLOYMENT_MODE_RULES = {
   },
 } as const satisfies Readonly<Partial<Record<DeploymentModeId, DeploymentModeRule>>>;
 
+/** A trial needs time to run its three checks, however fast the lab wants to go. */
+const MINIMUM_ROLLOUT_WEEKS = 3;
+
+/** How long a route's trial takes, after any weeks the lab has already bought back. */
+export function rolloutWeeksFor(
+  state: Readonly<GameState>,
+  modeId: DeploymentModeId,
+): number {
+  const { rolloutWeeks } = deploymentModeRule(modeId);
+  const saved =
+    state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
+      ? 0
+      : (state.endgame.evidence.rolloutWeeksSaved ?? 0);
+  return Math.min(rolloutWeeks, Math.max(MINIMUM_ROLLOUT_WEEKS, rolloutWeeks - saved));
+}
+
 export function deploymentModeRule(modeId: DeploymentModeId): DeploymentModeRule {
   const rule = (
     DEPLOYMENT_MODE_RULES as Readonly<
@@ -867,7 +884,7 @@ export function deploymentRouteBlockers(
   if (lab === undefined) return ["Crisis candidate or lab is missing"];
   const rule = deploymentModeRule(modeId);
   const blockers: string[] = [];
-  const alarmBlocker = openAlarmBlocker(model);
+  const alarmBlocker = launchAlarmBlocker(state, model);
   if (alarmBlocker !== undefined) blockers.push(alarmBlocker);
   const control = visibleControlStrength(state);
   if (lab.aura.spendable < rule.auraCost) {
@@ -985,6 +1002,48 @@ export interface ControlContestInputs {
   readonly genuineSuperintelligence: boolean;
   readonly labDefence: number;
   readonly modeDefenceModifier: number;
+  /** A safety alarm about the model that nobody has reviewed. */
+  readonly openAlarm: boolean;
+}
+
+/** What an unreviewed alarm adds, whether or not it turns out to be a false one. */
+const OPEN_ALARM_DANGER = 12;
+const OPEN_ALARM_MINIMUM_LOSS = 0.4;
+const OPEN_ALARM_FACTOR: GateFactorContributionState = {
+  id: "open-alarm",
+  label: "Open safety alarm",
+  value: OPEN_ALARM_DANGER,
+};
+
+/** The chance of losing control once an open alarm is counted. */
+function lossProbability(danger: number, difficulty: number, openAlarm: boolean): number {
+  return clamp(
+    logisticProbability(danger, difficulty),
+    openAlarm ? OPEN_ALARM_MINIMUM_LOSS : 0.01,
+    0.99,
+  );
+}
+
+/**
+ * A trial makes its control check before the final order. A launch under an open alarm
+ * faces the same draw again with the alarm counted, so a trial cannot dodge the danger.
+ */
+export function controlCheckUnderAlarm(
+  check: Readonly<GateResolutionState>,
+): GateResolutionState {
+  const { strength, difficulty, draw } = check;
+  if (strength === undefined || difficulty === undefined || draw === undefined) {
+    return structuredClone(check);
+  }
+  const danger = strength + OPEN_ALARM_DANGER;
+  const probability = lossProbability(danger, difficulty, true);
+  return {
+    ...structuredClone(check),
+    strength: danger,
+    probability: fraction(probability),
+    resultId: draw < probability ? "loss-of-control" : "control-held",
+    visibleFactors: [...structuredClone(check.visibleFactors), OPEN_ALARM_FACTOR],
+  };
 }
 
 /**
@@ -1008,14 +1067,15 @@ export function controlContest(input: ControlContestInputs): {
     (ACCESS_PRESSURE[input.accessLevel] ?? 0) +
     input.anomalyPressure +
     operationalFragility +
-    genuineSiDanger;
+    genuineSiDanger +
+    (input.openAlarm ? OPEN_ALARM_DANGER : 0);
   const defence = clamp(input.labDefence + input.modeDefenceModifier);
   return {
     danger,
     defence,
     operationalFragility,
     genuineSiDanger,
-    lossProbability: clamp(logisticProbability(danger, defence + 15), 0.01, 0.99),
+    lossProbability: lossProbability(danger, defence + 15, input.openAlarm),
   };
 }
 
@@ -1114,6 +1174,10 @@ export function resolveGate(
   } else if (gate === "control") {
     const anomalyPressure = state.endgame.evidence.unresolvedAnomalyPressure;
     const modeDefenceModifier = modifiers.defenceModifier;
+    // Only the launch itself carries an open alarm: the lab may still review one that
+    // is raised during a trial.
+    const openAlarm =
+      state.endgame.stage === "rollout" && state.endgame.launchedUnderAlarm === true;
     const contest = controlContest({
       intentSafety: scores.intentSafety,
       offensiveAgency: scores.offensiveAgency,
@@ -1124,6 +1188,7 @@ export function resolveGate(
       genuineSuperintelligence: genuineSi,
       labDefence: scores.defence,
       modeDefenceModifier,
+      openAlarm,
     });
     const { danger, defence, genuineSiDanger, operationalFragility } = contest;
     strength = danger;
@@ -1139,6 +1204,7 @@ export function resolveGate(
         ["reliability", "Operational reliability", model.reliability],
         ["anomalies", "Unresolved anomaly pressure", anomalyPressure],
       ]),
+      ...(openAlarm ? [OPEN_ALARM_FACTOR] : []),
     );
     hidden.push(
       ...factors([
@@ -1307,6 +1373,28 @@ export function resolveGate(
   };
 }
 
+/**
+ * The benefit programme a route uses unless the player asks for another: the best
+ * prospect among those that leave the route open.
+ */
+export function prosperityProgrammeForRoute(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  modeId: DeploymentModeId,
+): ProsperityProgrammeReadiness {
+  if (!("evidence" in state.endgame)) return bestProsperityProgramme(state, content);
+  const { candidateModelId, evidence } = state.endgame;
+  const model = state.models[candidateModelId];
+  const bonus = evidence.prosperityReadinessBonus;
+  const open = rankedProsperityProgrammes(state, content, bonus).find(
+    (programme) =>
+      model !== undefined &&
+      deploymentRouteBlockers(state, modeId, model, programme.readiness, programme.id)
+        .length === 0,
+  );
+  return open ?? bestProsperityProgramme(state, content, bonus);
+}
+
 export function chooseDeploymentMode(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1319,11 +1407,7 @@ export function chooseDeploymentMode(
   if (state.endgame.stage !== "final-review") throw new Error("Final review inactive");
   const prosperityProgramme =
     prosperityProgrammeId === undefined
-      ? bestProsperityProgramme(
-          state,
-          content,
-          state.endgame.evidence.prosperityReadinessBonus,
-        )
+      ? prosperityProgrammeForRoute(state, content, modeId)
       : findProsperityProgramme(
           state,
           content,
@@ -1373,7 +1457,10 @@ export function chooseDeploymentMode(
     );
   }
   if (candidate.accessLevel !== quote.rule.accessLevel) {
-    setCandidateAccess(tx, modelId, quote.rule.accessLevel, commandId);
+    // The route's own checks have already passed, including the one for an open alarm.
+    setCandidateAccess(tx, modelId, quote.rule.accessLevel, commandId, {
+      allowDuringRollout: true,
+    });
   }
   const authorisation = resolveGate(
     state,
@@ -1386,6 +1473,7 @@ export function chooseDeploymentMode(
   const authorisationRejected = authorisation.resultId === "forced-restriction";
   const base = copyCrisisBase(state.endgame);
   const decisionAtStart = authorisationRejected;
+  const rolloutWeeks = rolloutWeeksFor(state, modeId);
   const next: CrisisRolloutState = {
     ...base,
     stage: "rollout",
@@ -1393,13 +1481,13 @@ export function chooseDeploymentMode(
     deploymentModeId: modeId,
     prosperityProgrammeId: prosperityProgramme.id,
     rolloutStartedAt: state.run.tick,
-    rolloutEndsAt: tick(state.run.tick + quote.rule.rolloutWeeks),
+    rolloutEndsAt: tick(state.run.tick + rolloutWeeks),
     currentBeat: authorisationRejected ? "authorisation" : "first-operation",
     completedBeatIds: authorisationRejected ? [] : ["authorisation"],
     gateResolutions: [authorisation],
     awaitingDecision: decisionAtStart,
     ...(decisionAtStart ? { beatOpenedAt: state.run.tick } : {}),
-    rolloutDelayWeeks: 0,
+    rolloutDelayWeeks: rolloutWeeks - quote.rule.rolloutWeeks,
     preDeploymentAccessLevel,
     finalReviewReport: structuredClone(state.endgame.report),
     ...(authorisationRejected

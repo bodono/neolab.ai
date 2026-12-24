@@ -18,7 +18,7 @@ import { cancelProject } from "../projects/project-framework.ts";
 import { bestProsperityProgramme } from "../prosperity/prosperity.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { setCandidateAccess } from "./access.ts";
-import { openAlarmBlocker } from "./candidate-lifecycle.ts";
+import { hasOpenAlarm, launchAlarmBlocker } from "./candidate-lifecycle.ts";
 import { enterContainmentFailure } from "./containment-failure.ts";
 import {
   getEndingDefinition,
@@ -26,7 +26,7 @@ import {
   selectCompletedRolloutEnding,
   type EndingDefinition,
 } from "./endings.ts";
-import { compileFinalReview, resolveGate } from "./resolution.ts";
+import { compileFinalReview, controlCheckUnderAlarm, resolveGate } from "./resolution.ts";
 import { recordProsperityResolutionBeat } from "./rollout.ts";
 import {
   CARETAKER_ENDING_ID,
@@ -136,7 +136,7 @@ export function quoteDeploymentTransmission(
   if (candidate === undefined) {
     blockers.push("The nominated candidate artifact is missing");
   }
-  const alarmBlocker = openAlarmBlocker(candidate);
+  const alarmBlocker = launchAlarmBlocker(state, candidate);
   if (alarmBlocker !== undefined) blockers.push(alarmBlocker);
   if (crisis.stage === "evidence-sprint" && crisis.pendingRemediation !== undefined) {
     blockers.push(
@@ -189,6 +189,11 @@ export function quoteDeploymentTransmission(
             "The candidate receives root and external-network access as part of this order.",
             "Every unresolved uncertainty and weakness carries into deployment unchanged.",
           ]),
+      ...(hasOpenAlarm(candidate)
+        ? [
+            "A safety alarm about this model is still open. Launching under it makes losing control much more likely.",
+          ]
+        : []),
       ...(defiesAuthorisationRestriction
         ? [
             "Government has rejected this launch. Transmitting now openly defies the restriction.",
@@ -258,9 +263,8 @@ function beginImmediateRollout(
   const base = copyCrisisBase(crisis);
   cancelUnfinishedCrisisProjects(tx);
   if (candidate.accessLevel !== 5) {
-    setCandidateAccess(tx, candidate.id, 5, commandId, {
-      allowDuringRollout: crisis.stage === "rollout",
-    });
+    // The final order's own checks have already passed, including any open alarm.
+    setCandidateAccess(tx, candidate.id, 5, commandId, { allowDuringRollout: true });
   }
   const next: CrisisRolloutState = {
     ...base,
@@ -465,13 +469,43 @@ export function transmitDeployment(
   if (initialCrisis === undefined) throw new Error("Deployment transmission is inactive");
   const candidateModelId = initialCrisis.candidateModelId;
   const prepared = preparedRolloutIsComplete(initial);
+  const underAlarm = hasOpenAlarm(initial.models[candidateModelId]);
   if (!prepared) beginImmediateRollout(tx, content, commandId);
 
   tx.update((draft) => {
     if (draft.endgame.stage !== "rollout") throw new Error("Rollout changed");
     draft.endgame.deploymentTransmittedAtWeek = draft.run.tick;
+    if (underAlarm) draft.endgame.launchedUnderAlarm = true;
     const artifact = draft.models[candidateModelId]?.candidateArtifact;
-    if (artifact !== undefined) artifact.lifecycle = "deployed";
+    if (artifact !== undefined) {
+      artifact.lifecycle = "deployed";
+      const alarm = artifact.activeIncident;
+      if (alarm !== undefined) {
+        // The launch overtakes the alarm. It stays on record, never reviewed.
+        artifact.incidentHistory.push({
+          id: alarm.id,
+          epoch: alarm.epoch,
+          incidentClass: alarm.incidentClass,
+          kind: alarm.kind,
+          triggeredAt: alarm.triggeredAt,
+          resolvedAt: draft.run.tick,
+          origin: alarm.origin,
+          priorLifecycle: alarm.priorLifecycle,
+          ...(alarm.reviewOutcome === undefined
+            ? {}
+            : { reviewOutcome: alarm.reviewOutcome }),
+          overtakenByLaunch: true,
+        });
+        delete artifact.activeIncident;
+        draft.decisionLog.push({
+          tick: draft.run.tick,
+          summary: `The launch went ahead with a safety alarm still open: ${alarm.incidentClass.replaceAll("-", " ")}.`,
+          category: "narrative",
+          source: { kind: "system", id: "endgame.launched-under-alarm" },
+          relatedIds: [candidateModelId, alarm.id],
+        });
+      }
+    }
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary: `FINAL ORDER TRANSMITTED: deploy ${draft.models[candidateModelId]?.displayName ?? candidateModelId}.`,
@@ -490,10 +524,24 @@ export function transmitDeployment(
     if (!prepared) return resolveImmediateDeploymentGates(tx, content, oracle);
     const preparedState = tx.read();
     if (preparedState.endgame.stage !== "rollout") return false;
-    return (
-      preparedState.endgame.gateResolutions.find((gate) => gate.gate === "control")
-        ?.resultId !== "loss-of-control"
-    );
+    const checks = preparedState.endgame.gateResolutions;
+    const trialCheck = checks.find((gate) => gate.gate === "control");
+    if (trialCheck === undefined || !underAlarm) {
+      return trialCheck?.resultId !== "loss-of-control";
+    }
+    const check = controlCheckUnderAlarm(trialCheck);
+    const held = check.resultId !== "loss-of-control";
+    // Once control is lost, whatever the trial went on to show never happens.
+    const kept = checks
+      .filter((gate) => held || gate.gate === "authorisation" || gate === trialCheck)
+      .map((gate) => (gate === trialCheck ? check : gate));
+    tx.update((draft) => {
+      if (draft.endgame.stage !== "rollout") throw new Error("Rollout changed");
+      draft.endgame.gateResolutions = structuredClone(
+        kept,
+      ) as DeepMutable<GateResolutionState>[];
+    });
+    return held;
   })();
   if (!controlled) {
     enterContainmentFailure(tx, {

@@ -34,6 +34,7 @@ const unavailableRail = {
     available: false,
     blockers: ["Nominate an exact candidate artifact first"],
     warning: "Zero preparation weeks.",
+    underAlarm: false,
   },
   retirement: {
     available: false,
@@ -51,6 +52,8 @@ const activeRail = {
     blockers: [],
     warning: "Zero preparation weeks. Every unresolved uncertainty carries forward.",
     controlRisk: CONTROL_RISK,
+    underAlarm: false,
+    falseDawnPauseWeeks: 78,
   },
   retirement: {
     available: true,
@@ -390,17 +393,17 @@ function proofView(): GameView {
             blockers: [],
           },
           {
-            id: "declare-from-benchmarks",
-            displayName: "Declare from benchmarks",
-            description: "Make the claim now.",
-            durationWeeks: 0,
-            claimScope: "unverified-claim",
+            id: "hidden-commercial-pilot",
+            displayName: "Hidden commercial pilot",
+            description: "Test it on real work.",
+            durationWeeks: 3,
+            claimScope: "narrow-superintelligence",
             accessRequired: 1,
             accessLabel: "Fixed evaluation sandbox",
             accessRiskPercent: 2,
             accessSystems: ["Fixed evaluation sandbox", "Curated test data"],
-            benefit: "Takes no time and grants no new permissions.",
-            mainRisk: "No independent evidence.",
+            benefit: "Quick evidence from real customers.",
+            mainRisk: "It proves less.",
             available: true,
             blockers: [],
           },
@@ -414,6 +417,7 @@ function proofView(): GameView {
             cashCostMillions: 4_000,
             auraCost: 6,
             integrityLabel: "Durable",
+            falseDawnPauseWeeks: 26,
             benefit:
               "Best protection against a polished false pass, plus outside legitimacy.",
             warning: "Sensitive evidence leaves the lab.",
@@ -439,19 +443,21 @@ function proofView(): GameView {
             blockers: [],
           },
           {
-            id: "declare-from-benchmarks::none",
-            challengeId: "declare-from-benchmarks",
-            displayName: "Declare from benchmarks",
-            durationWeeks: 0,
-            cashCostMillions: 0,
-            auraCost: 0,
+            id: "hidden-commercial-pilot::independent-institutional",
+            challengeId: "hidden-commercial-pilot",
+            verifierId: "independent-institutional",
+            displayName:
+              "Hidden commercial pilot · Independent institutional verification",
+            durationWeeks: 7,
+            cashCostMillions: 4_000,
+            auraCost: 6,
             accessRequired: 1,
             accessLabel: "Fixed evaluation sandbox",
             accessRiskPercent: 2,
             accessSystems: ["Fixed evaluation sandbox", "Curated test data"],
-            claimScope: "unverified-claim",
-            integrityLabel: "Unverified",
-            warnings: ["No verifier."],
+            claimScope: "narrow-superintelligence",
+            integrityLabel: "Durable",
+            warnings: [],
             available: true,
             blockers: [],
           },
@@ -549,6 +555,55 @@ function remediationView(): GameView {
   } as unknown as GameView;
 }
 
+/** A finished test: the lab decides what to do with the model. */
+function nextStepView({ repeatable = true } = {}): GameView {
+  const view = structuredClone(remediationView()) as unknown as {
+    endgame: {
+      commandRail: { deployNow: Record<string, unknown> };
+      stageActions: Record<string, unknown>;
+    };
+  };
+  view.endgame.commandRail.deployNow = structuredClone(activeRail.deployNow);
+  const sprint = view.endgame.stageActions;
+  delete sprint["pendingRemediation"];
+  sprint["committed"] = false;
+  const response = {
+    description: "",
+    respondsTo: ["corrigibility"],
+    evidenceBasis: "",
+    reliesOn: [],
+    improves: "Control",
+    cannotFix: "Misalignment",
+    cashCostMillions: 0,
+    auraCost: 0,
+    available: true,
+    blockers: [],
+    completed: false,
+    active: false,
+    progressPercent: 0,
+  };
+  sprint["responses"] = [
+    {
+      ...response,
+      id: "strengthen-control",
+      displayName: "Strengthen the monitoring",
+      durationWeeks: 3,
+    },
+    {
+      ...response,
+      id: "proceed-blind",
+      displayName: "Proceed without further safety work",
+      durationWeeks: 0,
+    },
+  ];
+  if (repeatable) {
+    const proof = proofView();
+    if (!proof.endgame.active) throw new Error("The proof fixture has no crisis");
+    sprint["repeatProof"] = structuredClone(proof.endgame.stageActions);
+  }
+  return view as unknown as GameView;
+}
+
 function finalReviewView(): GameView {
   return {
     meta: { tick: 100 },
@@ -604,9 +659,9 @@ function finalReviewView(): GameView {
         deploymentModesByProgramme: {
           "science-acceleration": [
             {
-              id: "fortress-pilot",
-              displayName: "Fortress-lab contained pilot",
-              description: "Begin inside the strongest available physical controls.",
+              id: "narrow-prosperity-corridor",
+              displayName: "Narrow prosperity corridor",
+              description: "Begin with one tightly controlled service.",
               accessLevel: 2,
               rolloutWeeks: 11,
               auraCost: 6,
@@ -619,7 +674,7 @@ function finalReviewView(): GameView {
               scopeCap: "Contained scientific pilot",
               available: true,
               blockers: [],
-              confirmationPhrase: "AUTHORISE FORTRESS PILOT",
+              confirmationPhrase: "AUTHORISE NARROW CORRIDOR",
             },
           ],
         },
@@ -634,6 +689,7 @@ function finalReviewView(): GameView {
           },
         ],
         recommendedProsperityProgrammeId: "science-acceleration",
+        programmeByRoute: { "narrow-prosperity-corridor": "science-acceleration" },
       },
       maxClockSpeed: "paused",
     },
@@ -685,6 +741,8 @@ function pressureCopyView(kind: "safety-lead" | "candidate-vulnerability"): Game
             consequence: safetyLead
               ? "Strengthen practical control and legitimacy."
               : "Improve defence, but add a small amount of unresolved safety pressure.",
+            waitsWeeks: safetyLead ? 2 : 0,
+            savesWeeks: 0,
           },
         ],
       },
@@ -757,6 +815,7 @@ function recoveryView(blocker?: string): GameView {
     phase: "awaiting-path",
     quarantineWeeksRemaining: 0,
     recoveryWeeksRemaining: 0,
+    trainingOpen: true,
     contested: false,
     moratoriumForecast: {
       probabilityPercent: 50,
@@ -980,15 +1039,15 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       act(() => root.render(<Page view={view} open={open} />));
     show(proofView(), true);
     expect(chosen()).toBe("Generalist gauntlet");
-    const declare = [
+    const pilot = [
       ...document.querySelectorAll<HTMLLabelElement>(".proof-card-list label"),
-    ].find((label) => label.textContent?.includes("Declare from benchmarks"));
-    act(() => declare?.click());
-    expect(chosen()).toBe("Declare from benchmarks");
+    ].find((label) => label.textContent?.includes("Hidden commercial pilot"));
+    act(() => pilot?.click());
+    expect(chosen()).toBe("Hidden commercial pilot");
     show(proofView(), false);
     expect(chosen()).toBeUndefined();
     show(proofView(), true);
-    expect(chosen()).toBe("Declare from benchmarks");
+    expect(chosen()).toBe("Hidden commercial pilot");
 
     const next = structuredClone(proofView()) as unknown as {
       endgame: { crisisStartedAtTick: number };
@@ -1076,32 +1135,25 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
-  it("labels the instant benchmark path as an unverified declaration", () => {
+  it("says how long a False Dawn closes nominations, before each launch", () => {
     act(() => root.render(<CrisisBoard view={proofView()} runtime={runtime} />));
-    const benchmark = [
-      ...document.querySelectorAll<HTMLInputElement>(
-        '.proof-composer-columns fieldset:first-of-type input[type="radio"]',
-      ),
-    ][1];
-    act(() => benchmark?.click());
-
-    const commit = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.includes("COMMIT CAPABILITY PROOF"),
+    expect(document.querySelector(".proof-card-false-dawn")?.textContent).toContain(
+      "You wait 26 weeks to nominate again",
     );
-    act(() => commit?.click());
-
-    const dialog = document.querySelector<HTMLElement>(".command-proof");
-    expect(dialog?.textContent).toContain("UNVERIFIED DECLARATION");
-    expect(dialog?.textContent).toContain("Declare from existing benchmarks now?");
-    expect(dialog?.textContent).toContain("Declare immediately with no new proof");
-    expect(dialog?.textContent).not.toContain("starts a live endgame project");
-    expect(dialog?.textContent).not.toContain("ACCESS IS A PERSISTENT PERMISSION LEVEL");
-    expect(
-      [...document.querySelectorAll<HTMLButtonElement>("button")].some(
-        (button) => button.textContent?.trim() === "Declare without novel proof",
-      ),
-    ).toBe(true);
-    expect(dispatch).not.toHaveBeenCalled();
+    const button = (label: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].find((item) =>
+        item.textContent.includes(label),
+      );
+    act(() => button("COMMIT CAPABILITY PROOF")?.click());
+    expect(document.querySelector(".proof-confirmation-summary")?.textContent).toContain(
+      "IF IT IS A FALSE DAWN26 weeks before another nomination",
+    );
+    act(() => button("Reconsider proof design")?.click());
+    act(() => button("DEPLOY NOW")?.click());
+    expect(document.querySelector(".launch-stakes")?.textContent).toContain(
+      "the lab waits 78 weeks before it can nominate again",
+    );
+    expect(document.querySelector(".launch-stakes .alarm")).toBeNull();
   });
 
   it("keeps challenge and verifier radio groups independent across duplicate board surfaces", () => {
@@ -1157,6 +1209,99 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         input.closest("label")?.classList.contains("selected"),
       ),
     ).toBe(true);
+  });
+
+  it("asks whether to fix, test again, launch or withdraw after a result", () => {
+    act(() => root.render(<CrisisBoard view={nextStepView()} runtime={runtime} />));
+    const question = document.querySelector(".crisis-next-step");
+    const button = (label: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+        (item) => item.textContent.trim() === label,
+      );
+    expect(question?.textContent).toContain("Fix it, launch it, or withdraw it?");
+    expect(question?.textContent).toContain("1 option, from 3 weeks.");
+    expect(document.querySelector(".targeted-safety-responses")).toBeNull();
+    expect(document.querySelector(".proof-composer-columns")).toBeNull();
+
+    act(() => button("See the fixes")?.click());
+    const fixes = document.querySelector(".targeted-safety-responses")?.textContent;
+    expect(fixes).toContain("Strengthen the monitoring");
+    expect(fixes).not.toContain("Proceed without further safety work");
+
+    act(() => button("Choose the test")?.click());
+    expect(document.querySelector(".targeted-safety-responses")).toBeNull();
+    expect(document.querySelector(".proof-composer-columns")).not.toBeNull();
+    expect(document.body.textContent).toContain(
+      "A result against the claim closes the launch plan until another test supports it.",
+    );
+
+    act(() => button("Open the shutdown order")?.click());
+    expect(
+      document.querySelector("#candidate-retirement-dialog-title")?.textContent,
+    ).toBe("Retire Aquarius-9");
+    act(() => button("Close")?.click());
+    expect(dispatch).not.toHaveBeenCalled();
+    act(() => button("Plan the launch")?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: "commit-candidate-safety-response",
+        responseId: "proceed-blind",
+      }),
+    );
+  });
+
+  it("asks the same question after a result against the claim", () => {
+    const view = structuredClone(proofView()) as unknown as {
+      endgame: { stageActions: { history: unknown[] } };
+    };
+    const show = () =>
+      act(() =>
+        root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+      );
+    const button = (label: string) =>
+      [...document.querySelectorAll<HTMLButtonElement>(".crisis-next-step button")].find(
+        (item) => item.textContent.trim() === label,
+      );
+    // Proof of other weights, such as the model before a fix, disputes nothing here.
+    view.endgame.stageActions.history = [{ currentArtifact: false }];
+    show();
+    expect(document.querySelector(".crisis-next-step")).toBeNull();
+    expect(document.querySelector(".proof-composer-columns")).not.toBeNull();
+
+    view.endgame.stageActions.history = [{ currentArtifact: true }];
+    show();
+    expect(document.querySelector("#crisis-board-title")?.textContent).toBe(
+      "The claim is disputed",
+    );
+    expect(document.querySelector(".crisis-next-step h3")?.textContent).toBe(
+      "Test it again, launch it anyway, or withdraw it?",
+    );
+    expect(document.querySelector(".proof-composer-columns")).toBeNull();
+    act(() => button("Choose the test")?.click());
+    expect(document.querySelector(".proof-composer-columns")).not.toBeNull();
+
+    act(() => button("Open the shutdown order")?.click());
+    expect(document.querySelector("#candidate-retirement-dialog-title")).not.toBeNull();
+    act(() =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent.trim() === "Close")
+        ?.click(),
+    );
+    act(() => button("Open the deploy order")?.click());
+    expect(document.querySelector("[role=dialog]")?.textContent).toContain("Deploy now.");
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it("offers no second test once the result is clear", () => {
+    act(() =>
+      root.render(
+        <CrisisBoard view={nextStepView({ repeatable: false })} runtime={runtime} />,
+      ),
+    );
+    expect(document.querySelector(".crisis-next-step")?.textContent).not.toContain(
+      "Test it again",
+    );
+    expect(document.querySelectorAll(".crisis-next-step article")).toHaveLength(3);
   });
 
   it("requires an explicit exact-weight choice after bounded remediation", () => {
@@ -1342,6 +1487,78 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       panel?.querySelector<HTMLButtonElement>(".clear-alarm-command")?.disabled,
     ).toBe(true);
     expect(panel?.textContent).toContain("Retire the candidate");
+    expect(panel?.textContent).toContain(
+      "Aquarius-9 has an alarm the lab is too weak to review.",
+    );
+    expect(panel?.textContent).toContain("makes losing control much more likely");
+    expect(panel?.textContent).not.toContain("cannot launch");
+  });
+
+  it("warns inside the order when it carries an open alarm", () => {
+    const view = structuredClone(finalReviewView()) as unknown as {
+      endgame: { commandRail: { deployNow: { underAlarm: boolean } } };
+    };
+    view.endgame.commandRail.deployNow.underAlarm = true;
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    const order = document.querySelector<HTMLButtonElement>(".deploy-now-command");
+    expect(order?.textContent).toContain("with a safety alarm still open");
+    act(() => order?.click());
+    expect(document.querySelector(".launch-stakes .alarm")?.textContent).toContain(
+      "Losing control becomes much more likely.",
+    );
+  });
+
+  it("picks the benefit programme for each route unless the player does", () => {
+    const view = structuredClone(finalReviewView()) as unknown as {
+      endgame: {
+        stageActions: {
+          deploymentModesByProgramme: Record<string, Record<string, unknown>[]>;
+          prosperityProgrammes: Record<string, unknown>[];
+          recommendedProsperityProgrammeId: string;
+        };
+      };
+    };
+    const review = view.endgame.stageActions;
+    // The best programme overall is not the best one for this route.
+    review.recommendedProsperityProgrammeId = "public-knowledge";
+    const [route] = review.deploymentModesByProgramme["science-acceleration"] ?? [];
+    delete route?.["confirmationPhrase"];
+    review.deploymentModesByProgramme["public-knowledge"] = [{ ...route }];
+    review.prosperityProgrammes.push({
+      ...review.prosperityProgrammes[0],
+      id: "public-knowledge",
+      displayName: "Public knowledge",
+    });
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    const details = document.querySelector<HTMLDetailsElement>(".prosperity-details");
+    expect(details?.open).toBe(false);
+    expect(details?.querySelector("summary")?.textContent).toContain(
+      "Best programme for each route",
+    );
+    const commit = () =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent.includes("Commit this route"))
+        ?.click();
+    act(commit);
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        modeId: "narrow-prosperity-corridor",
+        prosperityProgrammeId: "science-acceleration",
+      }),
+    );
+    const other = [...(details?.querySelectorAll("label") ?? [])].find((label) =>
+      label.textContent.includes("Public knowledge"),
+    );
+    act(() => other?.click());
+    expect(details?.querySelector("summary")?.textContent).toContain("Public knowledge");
+    act(commit);
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ prosperityProgrammeId: "public-knowledge" }),
+    );
   });
 
   it("offers only retirement once the candidate has broken containment", () => {
@@ -1385,6 +1602,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Strengthen practical control and legitimacy.",
     );
     expect(document.body.textContent).not.toContain("staff confidence");
+    expect(document.querySelector(".choice-weeks")?.textContent).toBe(
+      "The launch waits 2 weeks",
+    );
 
     act(() =>
       root.render(
@@ -1398,6 +1618,28 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Improve defence, but add a small amount of unresolved safety pressure.",
     );
     expect(document.body.textContent).not.toContain("candidate dependence");
+    expect(document.querySelector(".choice-weeks")?.textContent).toBe(
+      "No change to the timetable",
+    );
+  });
+
+  it.each([
+    [true, "training is open at any size"],
+    [false, "large training runs wait until the recovery ends"],
+  ])("says what training a recovery allows (open: %s)", (trainingOpen, text) => {
+    const view = structuredClone(recoveryView()) as unknown as {
+      endgame: { stageActions: Record<string, unknown> };
+    };
+    Object.assign(view.endgame.stageActions, {
+      phase: "quarantine",
+      recoveryWeeksRemaining: 20,
+      trainingOpen,
+    });
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    expect(document.querySelector(".recovery-waiting")?.textContent).toContain(text);
+    expect(document.querySelector(".four-answers")).toBeNull();
   });
 
   it("says why released weights rule out a Long Pause and leaves the race open", () => {

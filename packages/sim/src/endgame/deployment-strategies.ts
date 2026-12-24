@@ -22,6 +22,8 @@ import {
 export type DeploymentStrategyId =
   | "deploy-now"
   | "guarded-public-demonstration"
+  // No longer offered: its hardened boundary is part of the narrow mission. A trial
+  // already running on it in an older save still finishes on its own rules.
   | "fortress-contained-pilot"
   | "adaptive-monitored-rollout"
   | "government-licensed-deployment"
@@ -35,7 +37,6 @@ export type DeploymentStrategyId =
  */
 export const PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS = [
   "guarded-public-demonstration",
-  "fortress-contained-pilot",
   "adaptive-monitored-rollout",
   "government-licensed-deployment",
   "negotiated-stewardship",
@@ -151,9 +152,9 @@ const STRATEGY_RULES: Readonly<Record<DeploymentStrategyId, StrategyRule>> = {
     id: "narrow-prosperity-mission",
     displayName: "Narrow prosperity mission",
     description:
-      "Use the candidate for the lab's strongest prepared public-benefit programme under a capped mandate.",
+      "Keep the candidate inside hardened physical and network boundaries, working on one public-benefit programme under a capped mandate.",
     principalBenefit:
-      "Matches a strong domain to a concrete route for demonstrable benefit.",
+      "Low access behind a hardened boundary, with one concrete benefit to show.",
     limitation: "Does not establish broad safety or a broad superintelligence claim.",
     durationWeeks: 6,
     requiredAccess: 2,
@@ -344,21 +345,30 @@ export function deploymentStrategies(
     },
     "narrow-prosperity-mission": {
       score: clamp(
-        0.35 * capability.scientificAbility +
-          0.35 * prosperity.readiness +
-          0.2 * model.productQuality +
-          0.1 * control,
+        0.25 * capability.scientificAbility +
+          0.25 * prosperity.readiness +
+          0.2 * control +
+          0.2 * security +
+          0.1 * model.productQuality +
+          Math.min(12, secureFacilities * 4),
       ),
-      explanation: `Leans on ${prosperity.shortName.toLowerCase()} readiness, scientific ability, and delivery quality.`,
+      explanation: `Leans on ${prosperity.shortName.toLowerCase()} readiness, scientific ability, control, security, and secure facilities.`,
       reliesOn: [
-        `Scientific ability ${String(Math.round(capability.scientificAbility))}`,
         `${prosperity.shortName} readiness ${String(Math.round(prosperity.readiness))}`,
-        `Product quality ${String(Math.round(model.productQuality))}`,
+        `Scientific ability ${String(Math.round(capability.scientificAbility))}`,
+        `Control ${String(Math.round(control))}`,
+        `Security ${String(Math.round(security))}`,
+        `${String(secureFacilities)} secure ${secureFacilities === 1 ? "facility" : "facilities"}`,
       ],
     },
   };
 
-  return (Object.keys(STRATEGY_RULES) as DeploymentStrategyId[]).map((id) => {
+  const runningRouteId =
+    state.endgame.stage === "rollout" ? state.endgame.deploymentModeId : undefined;
+  const offeredIds = (Object.keys(STRATEGY_RULES) as DeploymentStrategyId[]).filter(
+    (id) => id !== "fortress-contained-pilot" || id === runningRouteId,
+  );
+  return offeredIds.map((id) => {
     const rule = STRATEGY_RULES[id];
     const fit = scores[id];
     const blockers: string[] = [];

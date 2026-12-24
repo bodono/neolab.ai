@@ -36,6 +36,8 @@ import {
 import {
   isEligibleProgrammeCandidate,
   isValidFormalProgrammeCandidate,
+  falseDawnPauseWeeks,
+  falseDawnPauseWeeksFor,
 } from "../endgame/candidate-programme.ts";
 import {
   CAPABILITY_CHALLENGE_RULES,
@@ -49,7 +51,8 @@ import {
 } from "../endgame/candidate-dossier.ts";
 import {
   lineageFinding,
-  openAlarmBlocker,
+  hasOpenAlarm,
+  launchAlarmBlocker,
   publicLineagePrior,
 } from "../endgame/candidate-lifecycle.ts";
 import {
@@ -80,7 +83,9 @@ import {
 } from "../endgame/moratorium.ts";
 import { calculateCrisisProjectCapacity } from "../endgame/crisis-capacity.ts";
 import {
+  canRepeatUnclearProof,
   PRESSURE_COLLISIONS,
+  pressureOptionWeeks,
   quoteCandidateSafetyResponse,
   quoteCapabilityProofProject,
 } from "../endgame/crisis-stages.ts";
@@ -88,13 +93,18 @@ import {
   controlRiskEstimator,
   type ControlRiskEstimate,
 } from "../endgame/control-risk.ts";
-import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
+import {
+  deploymentStrategies,
+  PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
+} from "../endgame/deployment-strategies.ts";
 import { emergencyResponseRules } from "../endgame/containment-failure.ts";
 import {
   DEPLOYMENT_MODE_RULES,
   deploymentModeRule,
   operationalControlBreakdown,
   quoteDeploymentMode,
+  prosperityProgrammeForRoute,
+  rolloutWeeksFor,
 } from "../endgame/resolution.ts";
 import {
   RETIREMENT_DISPOSITIONS,
@@ -102,7 +112,10 @@ import {
   postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
-import { successorEfficiencyForArchiveDisposition } from "../endgame/archive-recovery.ts";
+import {
+  successorEfficiencyForArchiveDisposition,
+  trainingRecoveryPhase,
+} from "../endgame/archive-recovery.ts";
 import { rolloutDecisionContext, rolloutDecisionOptions } from "../endgame/rollout.ts";
 import {
   bestProsperityProgramme,
@@ -306,6 +319,10 @@ export interface EndgameCommandRailView {
     readonly warning: string;
     /** Can we stop it with no preparation at all? Absent before a nomination. */
     readonly controlRisk?: ControlRiskEstimate;
+    /** A safety alarm is open that the lab cannot review, so any launch carries it. */
+    readonly underAlarm: boolean;
+    /** Weeks before another nomination if this launch is a False Dawn. */
+    readonly falseDawnPauseWeeks?: number;
   };
   readonly retirement: {
     readonly available: boolean;
@@ -408,11 +425,13 @@ export type CrisisStageActionsView =
         readonly integrityLabel: string;
         readonly benefit: string;
         readonly warning: string;
+        /** Weeks before another nomination if this proof turns out to be wrong. */
+        readonly falseDawnPauseWeeks: number;
       }[];
       readonly combinations: readonly {
         readonly id: string;
         readonly challengeId: CapabilityChallengeId;
-        readonly verifierId?: CapabilityVerifierId;
+        readonly verifierId: CapabilityVerifierId;
         readonly displayName: string;
         readonly durationWeeks: number;
         readonly cashCostMillions: number;
@@ -461,6 +480,11 @@ export type CrisisStageActionsView =
       readonly activeResponseId?: string;
       readonly minimumWeeksRemaining: number;
       readonly committed: boolean;
+      /** One more proof of the same weights, offered after a single unclear result. */
+      readonly repeatProof?: Extract<
+        CrisisStageActionsView,
+        { readonly kind: "confirmation" }
+      >;
       readonly pendingRemediation?: {
         readonly source: {
           readonly modelId: string;
@@ -504,6 +528,10 @@ export type CrisisStageActionsView =
         readonly id: "delay" | "comply" | "push-ahead";
         readonly label: string;
         readonly consequence: string;
+        /** Weeks the final review waits for this answer. */
+        readonly waitsWeeks: number;
+        /** Weeks it takes off the trial, whichever route follows. */
+        readonly savesWeeks: number;
       }[];
     }
   | {
@@ -573,6 +601,8 @@ export type CrisisStageActionsView =
         readonly outcomeBand: string;
       }[];
       readonly recommendedProsperityProgrammeId: string;
+      /** The programme each route uses unless the player asks for another. */
+      readonly programmeByRoute: Readonly<Record<string, string>>;
     }
   | {
       readonly kind: "retirement-attempt";
@@ -595,6 +625,8 @@ export type CrisisStageActionsView =
         "quarantine" | "supervised-rebuild" | "awaiting-path" | "moratorium-negotiation";
       readonly quarantineWeeksRemaining: number;
       readonly recoveryWeeksRemaining: number;
+      /** Nothing was kept, so training of any size may start during the recovery. */
+      readonly trainingOpen: boolean;
       readonly contested: boolean;
       readonly selectedPath?: "successor-programme" | "durable-moratorium";
       readonly moratoriumNegotiationWeeksRemaining?: number;
@@ -638,6 +670,9 @@ export type CrisisStageActionsView =
         readonly id: string;
         readonly label: string;
         readonly consequence: string;
+        /** Weeks the answer adds to the trial, or saves if negative. */
+        readonly weeksChange: number;
+        readonly blocker?: string;
       }[];
       readonly gateResults: readonly PlayerSafeGateResultView[];
     }
@@ -1055,8 +1090,11 @@ function capabilityProofActions(
   state: Readonly<GameState>,
   content: CompiledContent,
 ): Extract<CrisisStageActionsView, { readonly kind: "confirmation" }> {
-  if (state.endgame.stage !== "confirmation") {
+  if (state.endgame.stage !== "confirmation" && !canRepeatUnclearProof(state)) {
     throw new Error("Capability proof view requested outside confirmation");
+  }
+  if (!("capabilityProofHistory" in state.endgame)) {
+    throw new Error("Capability proof history is missing");
   }
   const model = state.models[state.endgame.candidateModelId];
   if (model === undefined) throw new Error("Capability proof candidate is missing");
@@ -1073,10 +1111,7 @@ function capabilityProofActions(
   const combinations = (
     Object.keys(CAPABILITY_CHALLENGE_RULES) as CapabilityChallengeId[]
   ).flatMap((challengeId) => {
-    const verifierIds: readonly (CapabilityVerifierId | undefined)[] =
-      challengeId === "declare-from-benchmarks"
-        ? [undefined]
-        : (Object.keys(CAPABILITY_VERIFIER_RULES) as CapabilityVerifierId[]);
+    const verifierIds = Object.keys(CAPABILITY_VERIFIER_RULES) as CapabilityVerifierId[];
     return verifierIds.map((verifierId) => {
       const quote = quoteCapabilityProofProject(
         state,
@@ -1085,12 +1120,12 @@ function capabilityProofActions(
         challengeId,
         verifierId,
       );
-      const id = `${challengeId}::${verifierId ?? "none"}`;
+      const id = `${challengeId}::${verifierId}`;
       const accessRule = CANDIDATE_ACCESS_RULES[quote.proof.accessRequired];
       return {
         id,
         challengeId,
-        ...(verifierId === undefined ? {} : { verifierId }),
+        verifierId,
         displayName: quote.displayName,
         durationWeeks: quote.durationWeeks,
         cashCostMillions: quote.cashCostMillions,
@@ -1167,6 +1202,7 @@ function capabilityProofActions(
           integrityLabel,
           benefit: rule.benefit,
           warning: rule.warning,
+          falseDawnPauseWeeks: falseDawnPauseWeeksFor(verifierId),
         };
       },
     ),
@@ -1247,7 +1283,7 @@ function stageActions(
       return {
         kind: "candidate-activation",
         instruction:
-          "Choose the exact weight artifact that will become the formal candidate. Other qualified artifacts remain hazardous custody objects.",
+          "Choose which model the lab stands behind. You may also wait: a better model that qualifies joins this list. Rivals keep working, and every qualified model stays dangerous to hold.",
         options: byPrior(state, state.endgame.eligibleModelIds).flatMap((modelId) => {
           const model = state.models[modelId];
           if (model === undefined) return [];
@@ -1408,6 +1444,9 @@ function stageActions(
           : { activeResponseId: activeHistory.responseId }),
         minimumWeeksRemaining: Math.max(0, sprint.minimumEndsAt - state.run.tick),
         committed: activeHistory !== undefined || pendingRemediation !== undefined,
+        ...(canRepeatUnclearProof(state)
+          ? { repeatProof: capabilityProofActions(state, content) }
+          : {}),
         ...(pendingRemediation === undefined ? {} : { pendingRemediation }),
       };
     }
@@ -1449,7 +1488,16 @@ function stageActions(
         capabilityDisputeCount: collision.capabilityDisputeCount,
         proofHistory: playerSafeProofHistory(state, collision.capabilityProofHistory),
         pendingProjects,
-        options: definition.options,
+        options: definition.options.map((option) => {
+          const weeks = pressureOptionWeeks(option);
+          return {
+            id: option.id,
+            label: option.label,
+            consequence: option.consequence,
+            waitsWeeks: weeks.waits,
+            savesWeeks: weeks.saves,
+          };
+        }),
       };
     }
     case "final-review": {
@@ -1523,7 +1571,7 @@ function stageActions(
                 displayName: strategy.displayName,
                 description: strategy.description,
                 accessLevel: strategy.requiredAccess,
-                rolloutWeeks: strategy.durationWeeks,
+                rolloutWeeks: rolloutWeeksFor(state, strategy.id),
                 auraCost: rule.auraCost,
                 exposureBand:
                   strategy.requiredAccess <= 1
@@ -1574,6 +1622,12 @@ function stageActions(
                   : "Not pilot-ready",
         })),
         recommendedProsperityProgrammeId: recommended.id,
+        programmeByRoute: Object.fromEntries(
+          PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS.map((modeId) => [
+            modeId,
+            prosperityProgrammeForRoute(state, content, modeId).id,
+          ]),
+        ),
       };
     }
     case "retirement-attempt": {
@@ -1625,6 +1679,7 @@ function stageActions(
         phase,
         quarantineWeeksRemaining: Math.max(0, recovery.quarantineEndsAt - state.run.tick),
         recoveryWeeksRemaining: Math.max(0, recovery.recoveryEndsAt - state.run.tick),
+        trainingOpen: trainingRecoveryPhase(state) === undefined,
         contested: recovery.contested,
         moratoriumForecast: projectMoratoriumForecastView(
           state,
@@ -1830,7 +1885,7 @@ function projectCommandRail(
   ) {
     deployBlockers.push("The final deployment order has already been transmitted");
   }
-  const alarmBlocker = openAlarmBlocker(model);
+  const alarmBlocker = launchAlarmBlocker(state, model);
   if (alarmBlocker !== undefined) deployBlockers.push(alarmBlocker);
   if (
     state.endgame.stage === "evidence-sprint" &&
@@ -1900,6 +1955,17 @@ function projectCommandRail(
       warning:
         "Zero preparation weeks. Every unresolved uncertainty and weakness carries into deployment unchanged.",
       ...(deployNowRisk === undefined ? {} : { controlRisk: deployNowRisk }),
+      underAlarm: hasOpenAlarm(model) && alarmBlocker === undefined,
+      ...(model === undefined ||
+      !("capabilityProofHistory" in state.endgame) ||
+      lineageFinding(state, model.lineageId)?.genuine === true
+        ? {}
+        : {
+            falseDawnPauseWeeks: falseDawnPauseWeeks(
+              state.endgame.capabilityProofHistory,
+              model.id,
+            ),
+          }),
     },
     retirement: {
       available: retirementAvailable,

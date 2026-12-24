@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 
 import type { CaretakerReturnPresentationQueueItemView } from "@neolab/sim/public";
 
+import { provenCopyText } from "../models/nomination-pause.ts";
+
 export function CaretakerReturnDialog({
   item,
   onAcknowledge,
@@ -67,7 +69,14 @@ export function CaretakerReturnDialog({
             <strong>{item.cooldownWeeks}-week nomination cooldown</strong>
             <p>
               {item.remainingCooldownWeeks} weeks remain. Training continues; qualifying
-              successors wait in custody.
+              successors wait in custody.{" "}
+              {provenCopyText({
+                untilTick: item.cooldownUntilTick,
+                remainingWeeks: item.remainingCooldownWeeks,
+                ...(item.provenCopyFromTick === undefined
+                  ? {}
+                  : { provenCopyFromTick: item.provenCopyFromTick }),
+              })}
             </p>
           </section>
         </div>

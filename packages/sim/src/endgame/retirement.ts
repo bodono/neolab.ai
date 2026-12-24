@@ -39,6 +39,7 @@ import { enterContainmentFailure } from "./containment-failure.ts";
 import {
   recoveryStateFromObligation,
   successorEfficiencyForArchiveDisposition,
+  trainingRecoveryPhase,
 } from "./archive-recovery.ts";
 import { eligibleProgrammeCandidateModelIds } from "./candidate-programme.ts";
 import { createAiCharacterState } from "./dialogue-registry.ts";
@@ -133,7 +134,7 @@ export const RETIREMENT_DISPOSITIONS: Readonly<
     id: "destroy-all-weights",
     displayName: "Destroy all weights and state",
     description:
-      "Lowest persistence risk; no research continuity or successor-training benefit survives.",
+      "Lowest persistence risk. No research survives for the next model, but training of any size can start straight away.",
     cooperationModifier: -7,
     escapeModifier: -3,
     persistenceModifier: -22,
@@ -213,6 +214,20 @@ function isReleased(state: Readonly<GameState>, modelId: ModelId): boolean {
   return state.models[modelId]?.deployment.irreversible === true;
 }
 
+/** Will this retirement, and any the lab is still recovering from, leave no weights? */
+function destroysEveryCopy(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  archiveDisposition: CandidateArchiveDisposition,
+): boolean {
+  const owed = state.endgameHistory.recoveryObligation;
+  return (
+    archiveDisposition === "destroy-all-weights" &&
+    !isReleased(state, modelId) &&
+    (owed === undefined || owed.trainingOpen === true)
+  );
+}
+
 function mergedRecoveryObligation(
   state: Readonly<GameState>,
   recoveryBase: Readonly<CrisisBaseState>,
@@ -241,6 +256,8 @@ function mergedRecoveryObligation(
       state.run.tick + BASE_RECOVERY_WEEKS + additionalRecoveryWeeks,
     ),
   );
+  // One surviving copy anywhere in the recovery keeps the training limits on.
+  const trainingOpen = destroysEveryCopy(state, retiredModelId, archiveDisposition);
   return {
     recoveryBase: copyCrisisBase(retirement.recoveryBase),
     retiredModelId: retirement.retiredModelId,
@@ -253,6 +270,7 @@ function mergedRecoveryObligation(
       existing?.successorEfficiencyRate ?? 0,
       successorEfficiencyForArchiveDisposition(archiveDisposition),
     ),
+    ...(trainingOpen ? { trainingOpen } : {}),
     retirementGateResolutions: structuredClone(retirement.retirementGateResolutions),
     ...(existing?.postRetirementChoice === undefined
       ? {}
@@ -423,7 +441,11 @@ function relationshipRuptureCount(state: Readonly<GameState>, modelId: ModelId):
 }
 
 /** What a retirement that works costs the lab in the race, before the order is sent. */
-function retirementRecoveryWarning(state: Readonly<GameState>): string {
+function retirementRecoveryWarning(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  archiveDisposition: CandidateArchiveDisposition,
+): string {
   const alreadyOwed =
     (state.endgameHistory.recoveryObligation?.recoveryEndsAt ?? 0) - state.run.tick;
   const recovery =
@@ -437,7 +459,10 @@ function retirementRecoveryWarning(state: Readonly<GameState>): string {
     cooperative === contested
       ? `${String(cooperative)} weeks`
       : `${String(cooperative)} weeks, or ${String(contested)} if the model resists`;
-  return `If it works, recovery takes ${length}. Until then the lab cannot nominate a candidate or start a frontier training run, and product runs wait ${String(QUARANTINE_WEEKS)} weeks. Training already under way continues.`;
+  const opening = `If it works, recovery takes ${length}. Until then the lab cannot nominate a candidate`;
+  return destroysEveryCopy(state, modelId, archiveDisposition)
+    ? `${opening}. With nothing left to guard, training of any size can start straight away.`
+    : `${opening} or start a frontier training run, and product runs wait ${String(QUARANTINE_WEEKS)} weeks. Training already under way continues.`;
 }
 
 export function quoteCandidateRetirement(
@@ -543,7 +568,7 @@ export function quoteCandidateRetirement(
         : [
             `${priorAttempts === 1 ? "One earlier order" : `${String(priorAttempts)} earlier orders`} did not finish the job. Each one leaves the model more likely to resist and harder to contain.`,
           ]),
-      retirementRecoveryWarning(state),
+      retirementRecoveryWarning(state, modelId, archiveDisposition),
       "The command is irreversible after transmission.",
       "Current access can be reduced; the candidate's historical exposure cannot be undone.",
       ...(!cooperationEvidenceKnown
@@ -1797,11 +1822,11 @@ export function advanceRetirementRecovery(
     advancingTo >= state.endgame.quarantineEndsAt
   ) {
     const retiredModelId = state.endgame.retiredModelId;
+    const trainingHeld = trainingRecoveryPhase(state) !== undefined;
     tx.update((draft) => {
       draft.decisionLog.push({
         tick: draft.run.tick,
-        summary:
-          "Retirement recovery entered supervised rebuilding. Lower-risk work may resume; candidate-capable training remains restricted.",
+        summary: `Retirement recovery entered supervised rebuilding. ${trainingHeld ? "Lower-risk work may resume; candidate-capable training remains restricted" : "Nominations stay closed until it ends"}.`,
         category: "narrative",
         source: { kind: "system", id: "endgame.recovery-supervised" },
         relatedIds: [retiredModelId],

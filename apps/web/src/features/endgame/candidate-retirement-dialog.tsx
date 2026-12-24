@@ -12,6 +12,12 @@ export type CandidateRetirementProcedureId =
 export type CandidateRetirementDisposition =
   CandidateRetirementPlan["dispositions"][number]["id"];
 
+/** Withdrawing starts from the safest order: nothing survives, and training reopens. */
+export const DEFAULT_RETIREMENT_PROCEDURE: CandidateRetirementProcedureId =
+  "staged-isolated-shutdown";
+export const DEFAULT_RETIREMENT_DISPOSITION: CandidateRetirementDisposition =
+  "destroy-all-weights";
+
 interface CandidateRetirementDialogProps {
   readonly displayName: string;
   readonly plan: Pick<CandidateRetirementPlan, "procedures" | "dispositions" | "quotes">;

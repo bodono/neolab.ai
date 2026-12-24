@@ -1,0 +1,32 @@
+import type { ReactElement } from "react";
+
+import type { GameView } from "../../runtime/index.ts";
+
+type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
+
+/** What a launch puts at stake beyond the four answers, before the order is typed. */
+export function LaunchStakes({
+  deployNow,
+}: {
+  readonly deployNow: ActiveEndgame["commandRail"]["deployNow"];
+}): ReactElement | null {
+  const { falseDawnPauseWeeks, underAlarm } = deployNow;
+  if (falseDawnPauseWeeks === undefined && !underAlarm) return null;
+  return (
+    <div className="launch-stakes">
+      {underAlarm ? (
+        <p className="alarm" role="alert">
+          <strong>A safety alarm is still open.</strong> The lab is too weak to review it,
+          so it may launch anyway. Losing control becomes much more likely.
+        </p>
+      ) : null}
+      {falseDawnPauseWeeks === undefined ? null : (
+        <p>
+          <strong>If it is not the real thing,</strong> the lab waits{" "}
+          {String(falseDawnPauseWeeks)} weeks before it can nominate again. A tougher
+          examiner shortens that wait.
+        </p>
+      )}
+    </div>
+  );
+}

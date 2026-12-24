@@ -7,6 +7,7 @@ export type EndgameClockStopReason =
   | "final-deployment-decision"
   | "recovery-path-decision"
   | "retirement-unresolved"
+  | "rollout-decision"
   | "world-waiting";
 
 /**
@@ -34,12 +35,11 @@ export function endgameClockStopReason(
   ) {
     return "recovery-path-decision";
   }
-  if (
-    endgame.stage === "rollout" &&
-    endgame.currentBeat === "settlement" &&
-    endgame.awaitingDecision
-  ) {
-    return "final-deployment-decision";
+  if (endgame.stage === "rollout" && endgame.awaitingDecision) {
+    // The trial cannot move on without an answer, so only the rivals would gain.
+    return endgame.currentBeat === "settlement"
+      ? "final-deployment-decision"
+      : "rollout-decision";
   }
   return undefined;
 }

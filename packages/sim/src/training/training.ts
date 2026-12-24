@@ -26,7 +26,7 @@ import { resolveCheckProbability } from "../engine/checks.ts";
 import { formatValuation } from "../finance/valuation.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import { archiveRecoveryPhase } from "../endgame/archive-recovery.ts";
+import { trainingRecoveryPhase } from "../endgame/archive-recovery.ts";
 import { deploymentCrisisBlocksOrdinaryTraining } from "../endgame/training-commitment.ts";
 import {
   registerCompletedTrainingArtifact,
@@ -613,7 +613,7 @@ export function quoteTrainingRun(
 ): TrainingQuote {
   const lab = requireLab(state, request.labId);
   const recoveryPhase =
-    request.labId === state.run.playerLabId ? archiveRecoveryPhase(state) : undefined;
+    request.labId === state.run.playerLabId ? trainingRecoveryPhase(state) : undefined;
 
   const blockers: string[] = [];
   if (deploymentCrisisBlocksOrdinaryTraining(state, request.labId)) {

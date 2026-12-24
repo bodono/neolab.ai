@@ -94,9 +94,9 @@ below.
 | --- | --- | --- |
 | Rival False Dawn | `http://localhost:5173/?scenario=endgame-rival-false-dawn` | One simulation step before a rival capability claim collapses, for the rival-setback interrupt and return-to-race flow |
 | False alarm in custody | `http://localhost:5173/?scenario=endgame-false-alarm` | Investigating a suspicious candidate signal whose hidden cause is benign |
-| Disputed capability proof | `http://localhost:5173/?scenario=endgame-disputed-proof` | Escalation and recovery after an unverifiable benchmark declaration |
+| Disputed capability proof | `http://localhost:5173/?scenario=endgame-disputed-proof` | A first test that went against the claim: test again, launch anyway, or withdraw |
 | Verified-retirement recovery | `http://localhost:5173/?scenario=endgame-recovery` | Quarantine, supervised rebuild, successor continuity, and the post-retirement Long Pause |
-| Contained-pilot route twist | `http://localhost:5173/?scenario=endgame-route-twist` | The first live decision in a fortress-contained rollout |
+| Monitored-rollout route twist | `http://localhost:5173/?scenario=endgame-route-twist` | The first live decision of an adaptive monitored rollout |
 | Multiple latent artifacts | `http://localhost:5173/?scenario=endgame-multi-latent` | Exact-artifact nomination when two independent qualifying lineages exist |
 
 The entry profiles deliberately target ontic outcome families: False Dawn fixes a non-genuine

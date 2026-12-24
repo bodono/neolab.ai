@@ -50,6 +50,7 @@ import {
   candidateDeclarationCooldownRemaining,
   candidateDeclarationCooldownUntil,
   candidateDeclarationPauseCause,
+  provenCopyDeclarationUntil,
   isEligibleProgrammeCandidate,
   sharesFalseDawnLineage,
   quoteAgiComponent,
@@ -1334,6 +1335,8 @@ export interface ModelsView {
       readonly untilTick: number;
       readonly remainingWeeks: number;
       readonly cause: "false-dawn" | "the-caretaker" | "retirement";
+      /** After The Caretaker, a copy of it is known to be real and may return sooner. */
+      readonly provenCopyFromTick?: number;
     };
     readonly artifacts: readonly {
       readonly modelId: string;
@@ -1482,6 +1485,8 @@ export interface ModelsView {
       readonly untilTick: number;
       readonly remainingWeeks: number;
       readonly cause: "false-dawn" | "the-caretaker" | "retirement";
+      /** After The Caretaker, a copy of it is known to be real and may return sooner. */
+      readonly provenCopyFromTick?: number;
     };
   };
   /** The Autonomy Programme: standing RSI access, its benefit, and its ledger. */
@@ -1984,6 +1989,8 @@ export interface CaretakerReturnPresentationQueueItemView {
   readonly cooldownUntilTick: number;
   readonly cooldownWeeks: number;
   readonly remainingCooldownWeeks: number;
+  /** A copy of it is known to be real, so it may be nominated sooner. */
+  readonly provenCopyFromTick?: number;
   readonly accessLevel: number;
 }
 
@@ -4804,6 +4811,7 @@ function projectModels(
     candidateDeclarationCooldownRemaining(state, lab.id),
     recoveryEndsAt === undefined ? 0 : recoveryEndsAt - state.run.tick,
   );
+  const provenCopyFromTick = provenCopyDeclarationUntil(state);
   const declarationCooldown =
     cooldownUntil !== undefined && cooldownRemaining > 0
       ? {
@@ -4814,6 +4822,11 @@ function projectModels(
             recoveryEndsAt >= (declarationCooldownUntil ?? 0)
               ? ("retirement" as const)
               : candidateDeclarationPauseCause(state),
+          ...(provenCopyFromTick === undefined
+            ? {}
+            : {
+                provenCopyFromTick: Math.max(provenCopyFromTick, recoveryEndsAt ?? 0),
+              }),
         }
       : undefined;
   const candidateCustody: ModelsView["candidateCustody"] = {
@@ -4913,7 +4926,9 @@ function projectModels(
             ? quoteCandidateIncidentReview(state, model.id)
             : undefined;
         const routeAccess = routeAccessAfterReview(state, model.id);
-        const lastReviewedIncident = artifact.incidentHistory.at(-1);
+        const lastClosedIncident = artifact.incidentHistory.at(-1);
+        const lastReviewedIncident =
+          lastClosedIncident?.overtakenByLaunch === true ? undefined : lastClosedIncident;
         if (incidentReview?.blockers.length === 0) {
           legalActions.push("review-incident");
         }
@@ -5904,6 +5919,7 @@ export function projectGameView(
       if (item.kind === "caretaker-return") {
         const definition = getEndingDefinition(CARETAKER_ENDING_ID);
         const model = state.models[item.modelId];
+        const provenCopyFromTick = provenCopyDeclarationUntil(state);
         return {
           key: item.key,
           kind: item.kind,
@@ -5917,6 +5933,7 @@ export function projectGameView(
           cooldownUntilTick: item.cooldownUntil,
           cooldownWeeks: Math.max(0, item.cooldownUntil - item.createdAt),
           remainingCooldownWeeks: Math.max(0, item.cooldownUntil - state.run.tick),
+          ...(provenCopyFromTick === undefined ? {} : { provenCopyFromTick }),
           accessLevel: model?.accessLevel ?? 0,
         };
       }

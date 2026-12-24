@@ -24,6 +24,12 @@ export * from "./rivals/index.ts";
 export * from "./coalition/index.ts";
 // Every crisis a run has entered, for tools that measure finished runs.
 export { nominatedCrises, type NominatedCrisis } from "./endgame/crisis-history.ts";
+// Which crisis choices are open, for tools that play them.
+export {
+  canRepeatUnclearProof,
+  PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
+  prosperityProgrammeForRoute,
+} from "./endgame/index.ts";
 // Where a guided campaign stands, for tools that play or trace one.
 export {
   FOUNDATION_MINIMUM_CAPABILITY_BASIS_POINTS,

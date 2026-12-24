@@ -34,6 +34,7 @@ export {
 } from "./access.ts";
 export {
   beginCapabilityProof,
+  canRepeatUnclearProof,
   commitCandidateSafetyResponse,
   completeCrisisProject,
   CRISIS_PROJECT_HANDLER,
@@ -67,6 +68,7 @@ export {
 } from "./candidate-dossier.ts";
 export {
   deploymentStrategies,
+  PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
   type DeploymentStrategy,
   type DeploymentStrategyId,
   type DeploymentFitGrade,
@@ -86,6 +88,7 @@ export {
   effectivePracticalControlStrength,
   effectiveSecurityPosture,
   enterFinalReview,
+  prosperityProgrammeForRoute,
   quoteDeploymentMode,
   resolveGate,
   type DeploymentModeQuote,

@@ -376,7 +376,7 @@ export interface CommitCapabilityProofCommand {
   readonly meta: CommandMeta;
   readonly labId: LabId;
   readonly challengeId: CapabilityChallengeId;
-  readonly verifierId?: CapabilityVerifierId;
+  readonly verifierId: CapabilityVerifierId;
 }
 
 export interface CommitCandidateSafetyResponseCommand {

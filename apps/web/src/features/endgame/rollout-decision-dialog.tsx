@@ -17,6 +17,12 @@ function humanLabel(value: string): string {
   return value.replaceAll("-", " ");
 }
 
+function weeksChangeText(weeks: number): string {
+  if (weeks === 0) return "No change to the timetable";
+  const amount = `${String(Math.abs(weeks))} ${Math.abs(weeks) === 1 ? "week" : "weeks"}`;
+  return weeks > 0 ? `Adds ${amount}` : `Saves ${amount}`;
+}
+
 export function RolloutDecisionDialog({
   actions,
   raceHeadline,
@@ -49,7 +55,7 @@ export function RolloutDecisionDialog({
             </h2>
             <p>
               {context?.body ??
-                "Commitment did not remove human judgement. The route is held here while world clocks may continue."}
+                "Commitment did not remove human judgement. Time stands still until you answer."}
             </p>
           </div>
           <span>ROUTE DECISION OPEN</span>
@@ -57,10 +63,7 @@ export function RolloutDecisionDialog({
 
         <div className="rollout-decision-clock-warning">
           <span>{humanLabel(actions.currentBeat)} · route held</span>
-          <strong>
-            {raceHeadline ??
-              "Decide now or defer. World clocks resume after this window."}
-          </strong>
+          <strong>{raceHeadline ?? "Time stands still until you answer."}</strong>
         </div>
 
         <div className="rollout-decision-options">
@@ -69,6 +72,7 @@ export function RolloutDecisionDialog({
               className={HAZARDOUS_OPTIONS.has(option.id) ? "hazardous" : undefined}
               key={option.id}
               type="button"
+              disabled={option.blocker !== undefined}
               onClick={() => onChoose(option.id)}
             >
               <span className="rollout-option-number">
@@ -76,13 +80,21 @@ export function RolloutDecisionDialog({
               </span>
               <strong>{option.label}</strong>
               <small>{option.consequence}</small>
-              <span className="rollout-option-action">Commit response →</span>
+              <b className="choice-weeks">
+                {option.blocker ?? weeksChangeText(option.weeksChange)}
+              </b>
+              <span className="rollout-option-action">
+                {option.blocker === undefined ? "Commit response →" : "Not available"}
+              </span>
             </button>
           ))}
         </div>
 
         <footer>
-          <p>Deferred choices remain in the crisis command room.</p>
+          <p>
+            The clock stays stopped until you answer. The question also waits in the
+            crisis command room.
+          </p>
           <button
             className="secondary rollout-decision-defer"
             type="button"

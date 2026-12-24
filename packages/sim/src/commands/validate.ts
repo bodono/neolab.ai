@@ -80,11 +80,17 @@ import {
 import {
   candidateDeclarationCooldownRemaining,
   candidateDeclarationPauseCause,
+  candidateDeclarationPauseFor,
   isEligibleProgrammeCandidate,
   sharesFalseDawnLineage,
   isValidFormalProgrammeCandidate,
 } from "../endgame/candidate-programme.ts";
-import { DEPLOYMENT_MODE_RULES, quoteDeploymentMode } from "../endgame/resolution.ts";
+import {
+  DEPLOYMENT_MODE_RULES,
+  prosperityProgrammeForRoute,
+  quoteDeploymentMode,
+  rolloutWeeksFor,
+} from "../endgame/resolution.ts";
 import { rolloutDecisionOptions } from "../endgame/rollout.ts";
 import { emergencyResponseRules } from "../endgame/containment-failure.ts";
 import { midSentence } from "../endgame/candidate-dossier.ts";
@@ -106,7 +112,6 @@ import {
 import { inFlightOrdinaryTrainingProjectIds } from "../endgame/training-commitment.ts";
 import {
   PROSPERITY_PROGRAMME_IDS,
-  bestProsperityProgramme,
   findProsperityProgramme,
 } from "../prosperity/prosperity.ts";
 import {
@@ -1106,7 +1111,11 @@ function validateNominateCandidate(
   errors: RuleViolation[],
 ): void {
   if (!validatePlayerLab(state, command.labId, errors)) return;
-  const cooldownRemaining = candidateDeclarationCooldownRemaining(state, command.labId);
+  const model = state.models[command.modelId];
+  const cooldownRemaining =
+    model === undefined
+      ? candidateDeclarationCooldownRemaining(state, command.labId)
+      : candidateDeclarationPauseFor(state, model);
   if (cooldownRemaining > 0) {
     errors.push({
       code: "candidate-declaration-cooldown",
@@ -1114,7 +1123,6 @@ function validateNominateCandidate(
     });
     return;
   }
-  const model = state.models[command.modelId];
   if (
     state.endgame.stage === "evidence-sprint" &&
     state.endgame.pendingRemediation !== undefined
@@ -1159,7 +1167,10 @@ function validateNominateCandidate(
       message:
         model !== undefined && sharesFalseDawnLineage(state, model)
           ? "This model shares its lineage with the False Dawn, so it cannot be superintelligence either"
-          : "That exact weight artifact is no longer eligible for formal candidacy",
+          : model?.ownerLabId === command.labId &&
+              isEligibleProgrammeCandidate(state, model)
+            ? "This model has only just qualified; it joins the list next week"
+            : "That exact weight artifact is no longer eligible for formal candidacy",
     });
   }
   const inFlightTraining = inFlightOrdinaryTrainingProjectIds(state, command.labId);
@@ -1186,10 +1197,7 @@ function validateCapabilityProof(
     });
     return;
   }
-  if (
-    command.verifierId !== undefined &&
-    !(command.verifierId in CAPABILITY_VERIFIER_RULES)
-  ) {
+  if (!(command.verifierId in CAPABILITY_VERIFIER_RULES)) {
     errors.push({
       code: "invalid-capability-verifier",
       message: "Unknown capability verifier",
@@ -1348,11 +1356,7 @@ function validateChooseDeploymentMode(
   }
   const programme =
     command.prosperityProgrammeId === undefined
-      ? bestProsperityProgramme(
-          state,
-          content,
-          state.endgame.evidence.prosperityReadinessBonus,
-        )
+      ? prosperityProgrammeForRoute(state, content, command.modeId)
       : findProsperityProgramme(
           state,
           content,
@@ -1396,12 +1400,15 @@ function validateRolloutDecision(
   errors: RuleViolation[],
 ): void {
   if (!validatePlayerLab(state, command.labId, errors)) return;
-  const options = rolloutDecisionOptions(state);
-  if (!options.some((option) => option.id === command.optionId)) {
-    errors.push({
-      code: "rollout-decision-blocked",
-      message: "That response is not available for the current rollout beat",
-    });
+  const option = rolloutDecisionOptions(state).find(
+    (candidate) => candidate.id === command.optionId,
+  );
+  const blocker =
+    option === undefined
+      ? "That response is not available for the current rollout beat"
+      : option.blocker;
+  if (blocker !== undefined) {
+    errors.push({ code: "rollout-decision-blocked", message: blocker });
   }
 }
 
@@ -2299,7 +2306,7 @@ export function validateCommand(
           : "Attempt a durable international moratorium; Long Pause requires this separate gate to succeed";
       case "choose-false-dawn-path":
         return command.path === "successor-programme"
-          ? "Return to the race under the 52-week candidacy declaration pause"
+          ? "Return to the race under the candidacy declaration pause"
           : "Attempt a durable international moratorium; Long Pause requires the gate to succeed";
       case "transmit-deployment": {
         const quote = quoteDeploymentTransmission(state, command.confirmationText);
@@ -2322,11 +2329,7 @@ export function validateCommand(
         }
         const programme =
           command.prosperityProgrammeId === undefined
-            ? bestProsperityProgramme(
-                state,
-                content,
-                state.endgame.evidence.prosperityReadinessBonus,
-              )
+            ? prosperityProgrammeForRoute(state, content, command.modeId)
             : findProsperityProgramme(
                 state,
                 content,
@@ -2339,7 +2342,7 @@ export function validateCommand(
           command.confirmationText,
           programme.readiness,
         );
-        return `${quote.rule.displayName}: ${programme.shortName} at ${String(programme.readiness)}/100, access ${String(quote.rule.accessLevel)}, ${String(quote.rule.rolloutWeeks)}-week rollout`;
+        return `${quote.rule.displayName}: ${programme.shortName} at ${String(programme.readiness)}/100, access ${String(quote.rule.accessLevel)}, ${String(rolloutWeeksFor(state, command.modeId))}-week rollout`;
       }
       case "resolve-rollout-decision": {
         const option = rolloutDecisionOptions(state).find(

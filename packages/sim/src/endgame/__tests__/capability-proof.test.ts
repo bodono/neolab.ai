@@ -16,10 +16,13 @@ import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
 import {
+  CAPABILITY_CHALLENGE_RULES,
   CAPABILITY_VERIFIER_RULES,
   generatedCapabilityChallenge,
   quoteCapabilityProof,
   resolveCapabilityProof,
+  type CapabilityChallengeId,
+  type CapabilityVerifierId,
 } from "../capability-proof.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -134,11 +137,18 @@ describe("endgame capability proof composer", () => {
     ).toBe(1);
   });
 
-  it("keeps benchmark declaration immediate and explicitly unverified", () => {
-    const quote = quoteCapabilityProof(playerModel(), "declare-from-benchmarks");
-    expect(quote.durationWeeks).toBe(0);
-    expect(quote.integrityLabel).toBe("Unverified");
-    expect(quote.verifier).toBeUndefined();
+  it("offers no way to skip the exam", () => {
+    for (const challengeId of Object.keys(CAPABILITY_CHALLENGE_RULES)) {
+      for (const verifierId of Object.keys(CAPABILITY_VERIFIER_RULES)) {
+        const quote = quoteCapabilityProof(
+          playerModel(),
+          challengeId as CapabilityChallengeId,
+          verifierId as CapabilityVerifierId,
+        );
+        expect(quote.durationWeeks).toBeGreaterThan(0);
+        expect(quote.claimScope).not.toBe("unverified-claim");
+      }
+    }
   });
 
   it("generates the narrow challenge from measured capability", () => {

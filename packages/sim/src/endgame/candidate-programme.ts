@@ -9,6 +9,7 @@ import type { LabId, ModelId, ModifierId, ProjectId } from "../model/ids.ts";
 import type {
   AgiComponentType,
   CapabilityVector,
+  CrisisCapabilityProofHistoryEntryState,
   GameState,
   ModelState,
   ProjectState,
@@ -20,10 +21,59 @@ import {
   isCandidateArtifactFormal,
   lineageFinding,
 } from "./candidate-lifecycle.ts";
+import type { CapabilityVerifierId } from "./capability-proof.ts";
 import type { ProjectHandler } from "../projects/project-framework.ts";
 
-/** Public-claim review imposed after deploying a model that proves not to be SI. */
-export const FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS = 52;
+/**
+ * How long a lab waits after a False Dawn before it may nominate again. The world
+ * forgives an honest mistake sooner: it asks who examined the launched model.
+ */
+const FALSE_DAWN_PAUSE_WEEKS_BY_VERIFIER: Readonly<Record<CapabilityVerifierId, number>> =
+  {
+    "independent-institutional": 26,
+    "blinded-internal": 52,
+    "candidate-designed": 78,
+  };
+/** Nobody credible examined it, or every examiner disputed the claim. */
+const UNTESTED_FALSE_DAWN_PAUSE_WEEKS = 78;
+
+/** The pause a launch would bring if its strongest support came from this examiner. */
+export function falseDawnPauseWeeksFor(verifierId: string | undefined): number {
+  const known: Readonly<Record<string, number>> = FALSE_DAWN_PAUSE_WEEKS_BY_VERIFIER;
+  return verifierId === undefined
+    ? UNTESTED_FALSE_DAWN_PAUSE_WEEKS
+    : (known[verifierId] ?? UNTESTED_FALSE_DAWN_PAUSE_WEEKS);
+}
+
+/**
+ * The pause if this model is launched now and turns out not to be the real thing.
+ * Only tests of these exact weights count, and only those that did not dispute the
+ * claim: launching against the examiner's advice earns no credit for asking.
+ */
+export function falseDawnPauseWeeks(
+  proofs: readonly Pick<
+    CrisisCapabilityProofHistoryEntryState,
+    "modelId" | "verifierId" | "resultId"
+  >[],
+  modelId: ModelId,
+): number {
+  return Math.min(
+    UNTESTED_FALSE_DAWN_PAUSE_WEEKS,
+    ...proofs
+      .filter(
+        (proof) =>
+          proof.modelId === modelId &&
+          proof.resultId !== "disputed" &&
+          proof.resultId !== "fabricated-or-unverifiable",
+      )
+      .map((proof) => falseDawnPauseWeeksFor(proof.verifierId)),
+  );
+}
+
+/** Review imposed before a lab holding a bounded caretaker may declare again. */
+export const CARETAKER_CANDIDATE_COOLDOWN_WEEKS = 52;
+/** A copy of the caretaker is already proven real, so its review is shorter. */
+export const PROVEN_COPY_COOLDOWN_WEEKS = 26;
 
 export function candidateDeclarationCooldownUntil(
   state: Readonly<GameState>,
@@ -58,12 +108,33 @@ export function candidateDeclarationPauseCause(
     : "false-dawn";
 }
 
-export function candidateDeclarationsPaused(
+/** When a copy of The Caretaker may be nominated, while the pause after it stands. */
+export function provenCopyDeclarationUntil(state: Readonly<GameState>): Tick | undefined {
+  const until = state.endgameHistory.candidateDeclarationCooldownUntil;
+  return until === undefined || candidateDeclarationPauseCause(state) !== "the-caretaker"
+    ? undefined
+    : tick(until - (CARETAKER_CANDIDATE_COOLDOWN_WEEKS - PROVEN_COPY_COOLDOWN_WEEKS));
+}
+
+/**
+ * Weeks until this exact model may be nominated, as far as the public pause goes.
+ * After The Caretaker, a copy of that model is known to be real and waits less.
+ */
+export function candidateDeclarationPauseFor(
   state: Readonly<GameState>,
-  labId: LabId,
+  model: Readonly<Pick<ModelState, "ownerLabId" | "lineageId">>,
   atTick: number = state.run.tick,
-): boolean {
-  return candidateDeclarationCooldownRemaining(state, labId, atTick) > 0;
+): number {
+  const remaining = candidateDeclarationCooldownRemaining(
+    state,
+    model.ownerLabId,
+    atTick,
+  );
+  if (remaining === 0 || lineageFinding(state, model.lineageId)?.genuine !== true) {
+    return remaining;
+  }
+  const provenUntil = provenCopyDeclarationUntil(state);
+  return provenUntil === undefined ? remaining : Math.max(0, provenUntil - atTick);
 }
 
 /**
@@ -282,7 +353,7 @@ export function isEligibleProgrammeCandidate(
 ): boolean {
   return (
     agiComponentsComplete(state, model.ownerLabId) &&
-    !candidateDeclarationsPaused(state, model.ownerLabId, atTick) &&
+    candidateDeclarationPauseFor(state, model, atTick) === 0 &&
     !candidacyBlockedByRecovery(state, model.ownerLabId) &&
     !sharesFalseDawnLineage(state, model) &&
     satisfiesAgiCandidateCapabilityGate(model.trueCapability) &&
@@ -311,7 +382,6 @@ export function eligibleProgrammeCandidateModelIds(
   if (
     lab === undefined ||
     !agiComponentsComplete(state, labId) ||
-    candidateDeclarationsPaused(state, labId, atTick) ||
     candidacyBlockedByRecovery(state, labId)
   ) {
     return [];

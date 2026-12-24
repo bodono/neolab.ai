@@ -13,6 +13,7 @@ import {
 import { ENDGAME_FORCE_EXTINCTION_FLAG } from "../endgame/containment-failure.ts";
 import {
   beginCapabilityProof,
+  completeCrisisProject,
   commitCandidateSafetyResponse,
 } from "../endgame/crisis-stages.ts";
 import { detectEndgameTrigger, nominateCandidate } from "../endgame/endgame-machine.ts";
@@ -132,7 +133,7 @@ export const ENDGAME_PLAYTEST_SCENARIOS = [
     id: "endgame-disputed-proof",
     label: "Disputed capability proof",
     purpose:
-      "The candidate has made an unverifiable benchmark declaration and must choose how to answer the dispute.",
+      "The candidate's first test went against the claim, so the lab must test it again, launch it anyway, or withdraw it.",
     trigger: "direct",
   },
   {
@@ -144,9 +145,9 @@ export const ENDGAME_PLAYTEST_SCENARIOS = [
   },
   {
     id: "endgame-route-twist",
-    label: "Contained-pilot route twist",
+    label: "Monitored-rollout route twist",
     purpose:
-      "A strong candidate has reached the first live decision in a fortress-contained deployment rollout.",
+      "A strong candidate has reached the first live decision of an adaptive monitored rollout.",
     trigger: "direct",
   },
   {
@@ -1195,8 +1196,24 @@ function createDirectEndgamePlaytestState(
 
   if (scenarioId === "endgame-disputed-proof") {
     const tx = createTransaction(nominated);
-    beginCapabilityProof(tx, content, "declare-from-benchmarks");
-    return tx.commit({ description: "seed a disputed benchmark declaration" }).state;
+    const projectId = beginCapabilityProof(
+      tx,
+      content,
+      "generalist-gauntlet",
+      "blinded-internal",
+    );
+    tx.update((draft) => {
+      const project = draft.projects[projectId];
+      if (project === undefined) throw new Error("Disputed-proof fixture lost its proof");
+      project.status = "completed";
+      project.progress = 1;
+      project.startedAt = draft.run.tick;
+    });
+    const proof = tx.read().projects[projectId];
+    if (proof === undefined) throw new Error("Disputed-proof fixture lost its proof");
+    // The lowest draw is the unluckiest exam, which this claim cannot survive.
+    completeCrisisProject(tx, content, proof, GUARANTEED_SUCCESS_ORACLE);
+    return tx.commit({ description: "seed a disputed capability proof" }).state;
   }
 
   if (scenarioId === "endgame-recovery") {
@@ -1242,18 +1259,18 @@ function createDirectEndgamePlaytestState(
   chooseDeploymentMode(
     routeTx,
     content,
-    "fortress-contained-pilot",
+    "adaptive-monitored-rollout",
     "developer:endgame-route-twist" as CommandId,
     GUARANTEED_SUCCESS_ORACLE,
   );
-  prepared = routeTx.commit({ description: "begin contained-pilot route" }).state;
+  prepared = routeTx.commit({ description: "begin monitored rollout route" }).state;
   return advanceUntilEndgameStage(
     prepared,
     content,
     (candidate) =>
       candidate.endgame.stage === "rollout" && candidate.endgame.awaitingDecision,
     16,
-    "Contained-pilot route",
+    "Monitored rollout route",
   );
 }
 

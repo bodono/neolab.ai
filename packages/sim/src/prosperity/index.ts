@@ -2,6 +2,7 @@ export {
   PROSPERITY_PROGRAMMES,
   PROSPERITY_PROGRAMME_IDS,
   bestProsperityProgramme,
+  rankedProsperityProgrammes,
   deriveProsperityProgrammes,
   findProsperityProgramme,
   type ProsperityContributionSource,

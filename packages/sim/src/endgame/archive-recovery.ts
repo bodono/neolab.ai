@@ -110,7 +110,8 @@ export function resumeOrphanedRetirementRecovery(tx: SimulationTransaction): boo
  *
  * The first half is a hard containment and postmortem: no large training or
  * release work. The second half is a supervised rebuild: lower-scale training
- * may resume, while frontier-scale training stays locked. Qualified weights
+ * may resume, while frontier-scale training stays locked. Training is never held
+ * once every weight is destroyed: see `trainingRecoveryPhase`. Qualified weights
  * wait in custody throughout: no candidacy begins until recovery ends.
  */
 export function archiveRecoveryPhase(
@@ -121,6 +122,18 @@ export function archiveRecoveryPhase(
   return state.run.tick < obligation.quarantineEndsAt
     ? "containment"
     : "supervised-rebuild";
+}
+
+/**
+ * The recovery phase that still holds back training, if any. A lab that destroyed
+ * every weight has nothing left to guard, so it may start on a better model at once.
+ */
+export function trainingRecoveryPhase(
+  state: Readonly<GameState>,
+): ArchiveRecoveryPhase | undefined {
+  return state.endgameHistory.recoveryObligation?.trainingOpen === true
+    ? undefined
+    : archiveRecoveryPhase(state);
 }
 
 /**

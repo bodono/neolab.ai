@@ -1096,14 +1096,87 @@ function recruit(planner: Planner, available: readonly AvailableCommandView[]): 
  */
 const FAILED_PROOFS_BEFORE_RETIRING = 2;
 
+/** The longest the lab holds out for a better model once one already qualifies. */
+const LONGEST_WAIT_WEEKS = 28;
+
+/** The chance the player is told that a held model is genuine, middle of the range. */
+function statedChance(view: View, modelId: string): number {
+  const artifact = view.models.candidateCustody.artifacts.find(
+    (candidate) => candidate.modelId === modelId,
+  );
+  const range = artifact?.genuineChance;
+  return range === undefined
+    ? (artifact?.firstCrossingPriorPercent ?? 0)
+    : (range.minimumPercent + range.maximumPercent) / 2;
+}
+
 /**
- * The Deployment Crisis. Nominate the candidate whose lineage first crossed the
- * gate highest (the player-visible prior), prove it with the most credible
- * test available, review incidents rather than isolating, and deploy through
- * the most cautious mode the lab can field.
+ * A model that qualifies may wait while the lab trains a better one, which joins it
+ * on the list. That pays only when the model at hand is doubtful and no rival could
+ * launch before the wait and a whole crisis are over.
+ */
+export function waitsForBetterModel(view: View): boolean {
+  const { endgame } = view;
+  if (!endgame.active || endgame.stageActions.kind !== "candidate-activation") {
+    return false;
+  }
+  const best = Math.max(
+    0,
+    ...endgame.stageActions.options.map(({ modelId }) => statedChance(view, modelId)),
+  );
+  const weeksLeft = LONGEST_WAIT_WEEKS - endgame.weeksInCrisis;
+  return (
+    weeksLeft > 0 &&
+    best < CROSSING_PRIOR_PERCENT &&
+    rivalWeeksLeft(view) > weeksLeft + CRISIS_WEEKS
+  );
+}
+
+/** How hard the lab pushes, from where the public countdowns put it in the race. */
+function paceOf(view: View): "careful" | "steady" | "bold" {
+  switch (view.race?.position) {
+    case "behind":
+      return "bold";
+    case "close":
+      return "steady";
+    default:
+      return "careful";
+  }
+}
+
+const RISK_SCORE = { low: 0, medium: 1, severe: 2 } as const;
+
+/** What the final review shows about each open route, as the player would read it. */
+function reviewedRoutes(view: View) {
+  const actions = view.endgame.active ? view.endgame.stageActions : undefined;
+  if (actions?.kind !== "final-review") return [];
+  return Object.entries(actions.programmeByRoute).flatMap(([routeId, programmeId]) => {
+    const route = actions.deploymentModesByProgramme[programmeId]?.find(
+      (candidate) => candidate.id === routeId,
+    );
+    return route === undefined || !route.available
+      ? []
+      : [
+          {
+            id: routeId,
+            weeks: route.rolloutWeeks,
+            risk:
+              RISK_SCORE[route.controlRisk.lowest] +
+              RISK_SCORE[route.controlRisk.highest],
+          },
+        ];
+  });
+}
+
+/**
+ * The Deployment Crisis. Nominate the model most likely to be genuine, prove it with
+ * the most credible test available, and review alarms rather than isolating. How
+ * careful the rest is depends on the race: with time in hand the lab fixes, retests
+ * and takes the safest route; behind a rival it buys weeks with risk.
  */
 function endgame(planner: Planner, available: readonly AvailableCommandView[]): void {
   const view = planner.view;
+  const pace = paceOf(view);
   const crisis = available.filter(
     (candidate) =>
       candidate.category === "crisis" ||
@@ -1129,24 +1202,28 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
   const deploy = of("transmit-deployment").find((candidate) =>
     candidate.tags.includes("mandatory"),
   );
-  if (deploy !== undefined) return planner.take(deploy);
-
-  const prior = new Map(
-    view.models.candidateCustody.artifacts.map((artifact) => [
-      artifact.modelId,
-      artifact.firstCrossingPriorPercent,
-    ]),
-  );
-  const nominations = of("nominate-candidate").sort((left, right) => {
-    const priorOf = (candidate: AvailableCommandView) =>
-      candidate.command.kind === "nominate-candidate"
-        ? (prior.get(candidate.command.modelId) ?? 0)
-        : 0;
-    return priorOf(right) - priorOf(left);
-  });
-  if (nominations[0] !== undefined) return planner.take(nominations[0]);
-
   const review = of("resolve-candidate-incident")[0];
+  if (deploy !== undefined) {
+    // An alarm the lab could close would bar the order. One that it cannot close makes
+    // losing control far likelier: only a lab with a rival close behind takes that.
+    const underAlarm =
+      view.endgame.active && view.endgame.commandRail.deployNow.underAlarm;
+    const retirement = underAlarm && pace === "careful" ? retire() : undefined;
+    return planner.take(retirement ?? deploy);
+  }
+
+  const chanceOf = (candidate: AvailableCommandView) =>
+    candidate.command.kind === "nominate-candidate"
+      ? statedChance(view, candidate.command.modelId)
+      : 0;
+  const nominations = of("nominate-candidate").sort(
+    (left, right) => chanceOf(right) - chanceOf(left),
+  );
+  if (nominations[0] !== undefined) {
+    if (!waitsForBetterModel(view)) return planner.take(nominations[0]);
+    if (review !== undefined) planner.take(review);
+    return;
+  }
   if (review !== undefined) return planner.take(review);
 
   const proofRank = (candidate: AvailableCommandView): number => {
@@ -1155,7 +1232,7 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
       candidate.command.challengeId,
     );
     const verifier = ["independent-institutional", "blinded-internal"].indexOf(
-      candidate.command.verifierId ?? "",
+      candidate.command.verifierId,
     );
     if (challenge < 0 || verifier < 0) return 50;
     return challenge * 2 + verifier;
@@ -1163,7 +1240,12 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
   const proofs = of("commit-capability-proof").sort(
     (left, right) => proofRank(left) - proofRank(right),
   );
-  if (proofs[0] !== undefined && proofRank(proofs[0]) < 50) {
+  // An unclear result allows one more test. It costs a month or two, so the lab asks
+  // again only while no rival is near.
+  const inSprint =
+    view.endgame.active && view.endgame.stageActions.kind === "evidence-sprint";
+  const canTest = !inSprint || pace === "careful";
+  if (proofs[0] !== undefined && proofRank(proofs[0]) < 50 && canTest) {
     const failed = view.endgame.active
       ? view.endgame.proofHistory.filter((proof) => proof.currentArtifact).length
       : 0;
@@ -1171,12 +1253,12 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
     return planner.take(retirement ?? proofs[0]);
   }
 
-  // Two responses at most: each one extends the sprint while rivals race, so
-  // take the ones that add control and security, and never proceed blind.
-  const responseOrder = [
-    "evidence-backed-operating-envelope",
-    "deception-aware-containment",
-  ];
+  // Two fixes at most: each one takes weeks while rivals race, so take the ones that
+  // add control and security, and none at all when a rival is likely to launch first.
+  const responseOrder =
+    pace === "bold"
+      ? ["proceed-blind"]
+      : ["evidence-backed-operating-envelope", "deception-aware-containment"];
   const response = of("commit-candidate-safety-response")
     .filter(
       (candidate) =>
@@ -1194,31 +1276,47 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
 
   const finalReview = of("enter-final-review")[0];
   if (finalReview !== undefined) return planner.take(finalReview);
-  const collision = of("resolve-pressure-collision").find(
-    (candidate) =>
-      candidate.command.kind === "resolve-pressure-collision" &&
-      candidate.command.optionId === "comply",
-  );
+  const answer = { careful: "delay", steady: "comply", bold: "push-ahead" }[pace];
+  const collisions = of("resolve-pressure-collision");
+  const collision =
+    collisions.find(
+      (candidate) =>
+        candidate.command.kind === "resolve-pressure-collision" &&
+        candidate.command.optionId === answer,
+    ) ?? collisions[0];
   if (collision !== undefined) return planner.take(collision);
 
-  const modeOrder = [
-    "adaptive-monitored-rollout",
-    "government-licensed-deployment",
-    "fortress-contained-pilot",
-  ];
-  const modes = of("choose-deployment-mode").sort((left, right) => {
-    const rank = (candidate: AvailableCommandView) =>
-      candidate.command.kind === "choose-deployment-mode"
-        ? (modeOrder.indexOf(candidate.command.modeId) + 100) % 100
-        : 99;
-    return rank(left) - rank(right);
-  });
-  if (modes[0] !== undefined) return planner.take(modes[0]);
+  const routes = reviewedRoutes(view).sort(
+    pace === "bold"
+      ? (left, right) => left.weeks - right.weeks || left.risk - right.risk
+      : (left, right) => left.risk - right.risk || left.weeks - right.weeks,
+  );
+  const modes = of("choose-deployment-mode");
+  const mode =
+    routes
+      .map(({ id }) =>
+        modes.find(
+          (candidate) =>
+            candidate.command.kind === "choose-deployment-mode" &&
+            candidate.command.modeId === id,
+        ),
+      )
+      .find((candidate) => candidate !== undefined) ?? modes[0];
+  if (mode !== undefined) {
+    // Even the best case on the safest route is severe, and there is time to try again.
+    const hopeless =
+      pace === "careful" && routes[0]?.risk === RISK_SCORE.severe + RISK_SCORE.severe;
+    return planner.take((hopeless ? retire() : undefined) ?? mode);
+  }
 
+  const answers = of("resolve-rollout-decision");
+  const wanted = (
+    { careful: "cautious", steady: "balanced", bold: "aggressive" } as const
+  )[pace];
   const rollout =
-    of("resolve-rollout-decision").find((candidate) =>
-      candidate.tags.includes("cautious"),
-    ) ?? of("resolve-rollout-decision")[0];
+    answers.find((candidate) => candidate.tags.includes(wanted)) ??
+    answers.find((candidate) => candidate.tags.includes("cautious")) ??
+    answers[0];
   if (rollout !== undefined) return planner.take(rollout);
 
   const containment = of("resolve-containment-failure")[0];
@@ -1644,7 +1742,8 @@ export function expertDecisions(
     return planner.commands;
   }
   endgame(planner, available);
-  if (policyView.game.endgame.active) {
+  // Holding out for a better model means running the lab as usual meanwhile.
+  if (policyView.game.endgame.active && !waitsForBetterModel(policyView.game)) {
     fundraise(planner, 0);
     return planner.commands;
   }

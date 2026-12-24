@@ -126,7 +126,9 @@ test("the Deployment Crisis tab opens its persistent command workspace", async (
   await expect(
     proofDialog.getByText("ACCESS IS A PERSISTENT PERMISSION LEVEL"),
   ).toBeVisible();
-  await expect(proofDialog).toContainText(/stays raised until you reduce it/i);
+  await expect(proofDialog).toContainText(
+    "The candidate already has the access this test needs, so nothing changes.",
+  );
   await expect(proofDialog).toContainText("Rival window:");
   await proofDialog.getByRole("button", { name: "Begin capability proof" }).click();
   await expect(proofDialog).toHaveCount(0);
@@ -202,7 +204,7 @@ test("a manually transmitted False Dawn returns the lab to the race", async ({
   await expect(falseDawn).toBeFocused();
   await expect(falseDawn.getByText("FALSE DAWN // NOT GAME OVER")).toBeVisible();
   await expect(falseDawn.getByText("THE RACE CONTINUES")).toBeVisible();
-  await expect(falseDawn).toContainText("52-week nomination cooldown");
+  await expect(falseDawn).toContainText("78-week nomination cooldown");
   await expect(falseDawn).toContainText(
     "remains available for serving, productisation, evaluations, and RSI",
   );
@@ -230,7 +232,7 @@ test("a manually transmitted False Dawn returns the lab to the race", async ({
     "page",
   );
   await expect(
-    page.getByText(/CANDIDATE DECLARATIONS PAUSED · 52/).first(),
+    page.getByText(/CANDIDATE DECLARATIONS PAUSED · 78/).first(),
   ).toBeVisible();
   await expect(page.getByText("Aquarius-7", { exact: true }).first()).toBeVisible();
 });

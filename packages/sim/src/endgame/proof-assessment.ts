@@ -6,6 +6,7 @@ import type {
   ProsperityProgrammeId,
 } from "../model/state.ts";
 import { compareCodePoints } from "../random/oracle.ts";
+import { lineageFinding } from "./candidate-lifecycle.ts";
 
 export type FinalCapabilityProofResult = FinalReviewReportState["capabilityProofResult"];
 export type FinalCapabilityClaimScope = FinalReviewReportState["capabilityClaimScope"];
@@ -78,6 +79,17 @@ export function strongestCapabilityProof(
       challengeId: "no-capability-proof",
       summary: "No novel verified capability test supports the claim.",
       evidenceStrength: 0,
+    };
+  }
+  const settled = lineageFinding(state, state.endgame.candidateLineageId);
+  if (settled?.genuine === true) {
+    // A launch settles more than any exam could, and it settles it for every copy.
+    return {
+      resultId: "broadly-confirmed",
+      claimScope: "broad-superintelligence",
+      challengeId: "earlier-launch",
+      summary: `Launching ${state.models[settled.modelId]?.displayName ?? "an earlier copy"} already showed that this line of models is the real thing.`,
+      evidenceStrength: 100,
     };
   }
   // Capability proof attaches to exact weights, not merely to a lineage. A

@@ -13,7 +13,10 @@ import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { deploymentStrategies } from "../deployment-strategies.ts";
+import {
+  deploymentStrategies,
+  PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
+} from "../deployment-strategies.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -50,10 +53,10 @@ describe("endgame deployment strategy fit", () => {
     });
   });
 
-  it("improving control and security cannot worsen fortress fit", () => {
+  it("fits the narrow mission better when control and security improve", () => {
     const { state, modelId } = stateAndModel();
     const before = deploymentStrategies(state, content, modelId as never).find(
-      (candidate) => candidate.id === "fortress-contained-pilot",
+      (candidate) => candidate.id === "narrow-prosperity-mission",
     );
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined || before === undefined) throw new Error("Fixture missing");
@@ -61,10 +64,27 @@ describe("endgame deployment strategy fit", () => {
     lab.safety.securityPosture = rating(100);
     lab.safety.safetyCulture = rating(100);
     const after = deploymentStrategies(state, content, modelId as never).find(
-      (candidate) => candidate.id === "fortress-contained-pilot",
+      (candidate) => candidate.id === "narrow-prosperity-mission",
     );
     expect(after?.fitScore).toBeGreaterThan(before.fitScore);
-    expect(after?.fitGrade).toBe("Prepared");
+  });
+
+  it("no longer offers the contained pilot, which the narrow mission absorbed", () => {
+    const { state, modelId } = stateAndModel();
+    const ids = deploymentStrategies(state, content, modelId as never).map(
+      ({ id }) => id,
+    );
+    expect(ids).toEqual([
+      "deploy-now",
+      "guarded-public-demonstration",
+      "adaptive-monitored-rollout",
+      "government-licensed-deployment",
+      "negotiated-stewardship",
+      "narrow-prosperity-mission",
+    ]);
+    expect(PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS).not.toContain(
+      "fortress-contained-pilot",
+    );
   });
 
   it("does not use a coalition as a route or a fit input", () => {

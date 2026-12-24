@@ -1,6 +1,7 @@
 import type { ModelId } from "../model/ids.ts";
 import type {
   CrisisConfirmationState,
+  CrisisEvidenceSprintState,
   CrisisStartSnapshotState,
   GameState,
   ModelState,
@@ -15,7 +16,10 @@ import {
   isEligibleProgrammeCandidate,
   isValidFormalProgrammeCandidate,
 } from "./candidate-programme.ts";
-import { transitionCandidateArtifactLifecycle } from "./candidate-lifecycle.ts";
+import {
+  lineageFinding,
+  transitionCandidateArtifactLifecycle,
+} from "./candidate-lifecycle.ts";
 import { inFlightOrdinaryTrainingProjectIds } from "./training-commitment.ts";
 
 export interface EndgameTrigger {
@@ -110,6 +114,48 @@ function enterCandidateActivation(
   tx.requestAutoPause("agi-candidate");
 }
 
+/**
+ * A better model may qualify while the lab is still choosing. It joins the list the
+ * same week and stops the clock, so waiting for one is a real choice. The models
+ * already offered stay on the list to fall back on.
+ */
+function offerNewlyQualifiedModels(tx: SimulationTransaction, effectiveTick: Tick): void {
+  const state = tx.read();
+  if (state.run.status !== "active" || state.endgame.stage !== "candidate-activation") {
+    return;
+  }
+  const offered = state.endgame.eligibleModelIds;
+  const newcomers = eligibleProgrammeCandidateModelIds(
+    state,
+    state.run.playerLabId,
+    effectiveTick,
+  ).filter((modelId) => !offered.includes(modelId));
+  if (newcomers.length === 0) return;
+  tx.update((draft) => {
+    if (draft.endgame.stage !== "candidate-activation") {
+      throw new Error("Candidate activation closed while a model was joining it");
+    }
+    draft.endgame.eligibleModelIds.push(...newcomers);
+    for (const modelId of newcomers) {
+      draft.decisionLog.push({
+        tick: draft.run.tick,
+        summary: `${draft.models[modelId]?.displayName ?? "Another model"} also qualifies as a candidate and joins the list. The models already on it can still be nominated.`,
+        category: "narrative",
+        source: { kind: "system", id: "endgame.candidate-joined" },
+        relatedIds: [modelId],
+      });
+    }
+    draft.domainLog.push({
+      tick: effectiveTick,
+      code: `endgame:candidate-joined:${newcomers.join(",")}`,
+    });
+  });
+  for (const modelId of newcomers) {
+    tx.emit({ kind: "agi-candidate-detected", modelId });
+  }
+  tx.requestAutoPause("agi-candidate");
+}
+
 function createCrisisSnapshot(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
@@ -151,6 +197,11 @@ function createCrisisSnapshot(
   };
 }
 
+type SafetyPlanOpening = Pick<
+  CrisisEvidenceSprintState,
+  "stage" | "sprintStartedAt" | "minimumEndsAt"
+>;
+
 export function enterCrisisConfirmation(
   tx: SimulationTransaction,
   trigger: EndgameTrigger,
@@ -169,8 +220,18 @@ export function enterCrisisConfirmation(
   // explicitly and records the resulting high-water mark.
   const initialAccess = model.accessLevel;
   const enteredAt = tx.read().run.tick;
-  const next: CrisisConfirmationState = {
-    stage: "confirmation",
+  // A copy of the lab's own Caretaker needs no exam: a launch already answered it.
+  const alreadyProven = lineageFinding(tx.read(), model.lineageId)?.genuine === true;
+  const opening: Pick<CrisisConfirmationState, "stage"> | SafetyPlanOpening =
+    alreadyProven
+      ? {
+          stage: "evidence-sprint",
+          sprintStartedAt: enteredAt,
+          minimumEndsAt: enteredAt,
+        }
+      : { stage: "confirmation" };
+  const next: CrisisConfirmationState | CrisisEvidenceSprintState = {
+    ...opening,
     candidateModelId: model.id,
     candidateLineageId: model.lineageId,
     crisisStartedAt: enteredAt,
@@ -183,7 +244,7 @@ export function enterCrisisConfirmation(
     capabilityDisputeCount: 0,
     evidence: {
       confirmationIntegrityBonus: 0,
-      capabilityConfirmed: false,
+      capabilityConfirmed: alreadyProven,
       fabricatedPass: false,
       methodDiversity: [],
       reviewerIndependence: 0,
@@ -204,7 +265,7 @@ export function enterCrisisConfirmation(
   };
   const aiCharacter = createAiCharacterState(tx.read(), model, initialAccess);
   tx.update((draft) => {
-    draft.endgame = structuredClone(next) as DeepMutable<CrisisConfirmationState>;
+    draft.endgame = structuredClone(next) as DeepMutable<typeof next>;
     draft.run.phase = "crisis";
     // Defensive cleanup for directly constructed activation states and future
     // callers: a formal candidate must never inherit a standing access prompt.
@@ -224,7 +285,10 @@ export function enterCrisisConfirmation(
       tick: draft.run.tick,
       summary:
         `${model.displayName} meets the apparent AGI-candidate threshold. ` +
-        "Deployment Crisis procedures are now active.",
+        "Deployment Crisis procedures are now active." +
+        (alreadyProven
+          ? " An earlier launch already proved this line of models real, so it needs no new exam."
+          : ""),
       category: "narrative",
       source: { kind: "system", id: "endgame.crisis-start" },
       relatedIds: [model.id],
@@ -277,6 +341,7 @@ export function detectAndEnterDeploymentCrisis(
   tx: SimulationTransaction,
   effectiveTick: Tick = tx.read().run.tick,
 ): void {
+  offerNewlyQualifiedModels(tx, effectiveTick);
   if (detectEndgameTrigger(tx.read(), effectiveTick) !== null) {
     enterCandidateActivation(tx, effectiveTick);
   }

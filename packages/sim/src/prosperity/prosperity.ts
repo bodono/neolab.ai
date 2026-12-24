@@ -355,22 +355,36 @@ export function deriveProsperityProgrammes(
   });
 }
 
+/** Readiness counts for this much of a programme's public demonstration. */
+const READINESS_SHARE_OF_DEMONSTRATION = 0.3;
+
+/** The unlocked programmes, best chance of a successful demonstration first. */
+export function rankedProsperityProgrammes(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  crisisValidation = 0,
+): readonly ProsperityProgrammeReadiness[] {
+  const outlook = (programme: ProsperityProgrammeReadiness): number =>
+    READINESS_SHARE_OF_DEMONSTRATION * programme.readiness -
+    programme.demonstrationDifficulty;
+  return deriveProsperityProgrammes(state, content, crisisValidation)
+    .filter((programme) => programme.unlocked)
+    .sort(
+      (left, right) =>
+        outlook(right) - outlook(left) ||
+        PROSPERITY_PROGRAMME_IDS.indexOf(left.id) -
+          PROSPERITY_PROGRAMME_IDS.indexOf(right.id),
+    );
+}
+
 export function bestProsperityProgramme(
   state: Readonly<GameState>,
   content: CompiledContent,
   crisisValidation = 0,
 ): ProsperityProgrammeReadiness {
-  const programmes = deriveProsperityProgrammes(state, content, crisisValidation);
-  const best = [...programmes]
-    .filter((programme) => programme.unlocked)
-    .sort(
-      (left, right) =>
-        right.readiness - left.readiness ||
-        PROSPERITY_PROGRAMME_IDS.indexOf(left.id) -
-          PROSPERITY_PROGRAMME_IDS.indexOf(right.id),
-    )[0];
+  const [best] = rankedProsperityProgrammes(state, content, crisisValidation);
   if (best !== undefined) return best;
-  const fallback = programmes[0];
+  const [fallback] = deriveProsperityProgrammes(state, content, crisisValidation);
   if (fallback === undefined) throw new Error("Prosperity programme registry is empty");
   return fallback;
 }

@@ -3,6 +3,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 import { modelSafetyReadout, type SafetyTarget } from "../evaluations/safety-readout.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import type { DeploymentModeId, GameState } from "../model/state.ts";
+import { hasOpenAlarm } from "./candidate-lifecycle.ts";
 import {
   calculateDerivedEndgameScores,
   controlContest,
@@ -100,6 +101,7 @@ export function controlRiskEstimator(
   const capability = model.measuredCapability?.values ?? model.trueCapability;
   const known = deriveEndgameScoreInputs(state, content);
   const anomalyPressure = state.endgame.evidence.unresolvedAnomalyPressure;
+  const openAlarm = hasOpenAlarm(model);
 
   const traits = TRAITS.map((trait) => {
     const reading = readings[trait.target];
@@ -174,6 +176,7 @@ export function controlRiskEstimator(
               genuineSuperintelligence: true,
               labDefence: scores.defence,
               modeDefenceModifier: routeDefenceModifier(rule, route.fitScore),
+              openAlarm,
             }).lossProbability,
           ),
         ),

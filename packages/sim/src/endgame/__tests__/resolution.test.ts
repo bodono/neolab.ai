@@ -27,6 +27,8 @@ import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
 import { quoteCapabilityProof } from "../capability-proof.ts";
 import {
+  beginCapabilityProof,
+  completeCrisisProject,
   quoteCapabilityProofProject,
   resolvePressureCollision,
   selectPressureCollision,
@@ -48,6 +50,13 @@ import {
 } from "../resolution.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
+
+/** Every draw is the lowest, so a proof comes out as badly as it can. */
+class UnluckyOracle extends RandomOracleV1 {
+  override uniform(): number {
+    return 0;
+  }
+}
 
 const OPEN_ALARMS = [
   {
@@ -255,18 +264,28 @@ describe("Deployment Crisis capability-proof loop", () => {
       state,
       content,
       state.run.playerLabId,
-      "declare-from-benchmarks",
+      "generalist-gauntlet",
+      "blinded-internal",
     );
-    state = dispatch(state, {
-      kind: "commit-capability-proof",
-      challengeId: "declare-from-benchmarks",
+    const tx = createTransaction(state);
+    const projectId = beginCapabilityProof(
+      tx,
+      content,
+      "generalist-gauntlet",
+      "blinded-internal",
+    );
+    const proof = tx.read().projects[projectId];
+    if (proof === undefined) throw new Error("Proof project missing");
+    tx.update((draft) => {
+      const project = draft.projects[projectId];
+      if (project !== undefined) project.status = "completed";
     });
+    completeCrisisProject(tx, content, proof, new UnluckyOracle(state.run.seed));
+    state = tx.commit({ description: "fail a proof" }).state;
 
     expect(state.endgame.stage).toBe("confirmation");
     if (state.endgame.stage !== "confirmation") throw new Error("Proof loop closed");
-    expect(state.endgame.capabilityProofHistory.at(-1)?.resultId).toBe(
-      "fabricated-or-unverifiable",
-    );
+    expect(state.endgame.capabilityProofHistory.at(-1)?.resultId).toBe("disputed");
     const failedProof = state.endgame.capabilityProofHistory.at(-1);
     expect(state.presentationQueue).toEqual(
       expect.arrayContaining([
@@ -276,7 +295,7 @@ describe("Deployment Crisis capability-proof loop", () => {
           attention: "modal",
           modelId: failedProof?.modelId,
           historyId: failedProof?.historyId,
-          resultId: "fabricated-or-unverifiable",
+          resultId: "disputed",
           createdAt: failedProof?.resolvedAt,
         }),
       ]),
@@ -687,18 +706,18 @@ describe("Deployment Crisis final review and resolution", () => {
     const lowModifiers = effectiveDeploymentModeModifiers(
       lowFit,
       content,
-      "fortress-contained-pilot",
+      "narrow-prosperity-mission",
     );
     const highModifiers = effectiveDeploymentModeModifiers(
       highFit,
       content,
-      "fortress-contained-pilot",
+      "narrow-prosperity-mission",
     );
 
     expect(highModifiers.fitScore ?? 0).toBeGreaterThan(lowModifiers.fitScore ?? 0);
     expect(highModifiers.defenceModifier).toBeGreaterThan(lowModifiers.defenceModifier);
     expect(lowModifiers.defenceModifier).toBeLessThan(
-      DEPLOYMENT_MODE_RULES["fortress-contained-pilot"].defenceModifier,
+      DEPLOYMENT_MODE_RULES["narrow-prosperity-mission"].defenceModifier,
     );
   });
 
@@ -1162,6 +1181,15 @@ describe("Deployment Crisis final review and resolution", () => {
         epoch: artifact.incidentEpoch,
         triggeredAt: prepared.run.tick,
       };
+      // A lab that could pass the review has to do it first.
+      const lab = prepared.labs[prepared.run.playerLabId];
+      if (lab === undefined) throw new Error("Lab missing");
+      lab.safety.practicalControlStrength = rating(100);
+      lab.safety.securityPosture = rating(100);
+      lab.safety.evalQuality = rating(100);
+      lab.finance.cash = cashMillions(10_000);
+      lab.aura.spendable = 100;
+      lab.aura.lifetime = Math.max(100, lab.aura.lifetime);
       const selectRoute = command(prepared, {
         kind: "choose-deployment-mode",
         modeId: "guarded-public-demonstration",
