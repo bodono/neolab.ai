@@ -2,11 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import { loadCompiledContent } from "@neolab/content";
 import { contentId } from "@neolab/content-schema";
-import { LAB_MATURITY_STAGES, seed128 } from "@neolab/sim";
+import {
+  advanceOneTick,
+  applyCommand,
+  LAB_MATURITY_STAGES,
+  projectGameView,
+  seed128,
+  validateCommand,
+} from "@neolab/sim";
+import { createEndgamePlaytestState } from "@neolab/sim/debug";
 
+import { listAvailableCommands } from "../available-commands.ts";
 import { expertCapabilityWeights, resolveExpertFocus } from "../expert-policy.ts";
 import { EXPERT_POLICY } from "../policies.ts";
-import { runBalanceBatch } from "../runner.ts";
+import { playerContext, runBalanceBatch } from "../runner.ts";
 
 const content = loadCompiledContent();
 
@@ -67,6 +76,132 @@ describe("expert policy", () => {
       expect(run.status).toBe("incomplete");
     },
   );
+
+  describe("after a setback", () => {
+    const state = createEndgamePlaytestState(content, "endgame");
+    const projected = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    type Artifact = (typeof projected.models.candidateCustody.artifacts)[number];
+    const candidate = projected.models.candidateCustody.artifacts[0];
+
+    /**
+     * The training runs the expert orders in a late lab whose strongest model
+     * measures `strongest`, with every Candidate Programme work under way and
+     * nothing training. Every run on offer is expected to reach FC 97.4.
+     */
+    const trainingRuns = (strongest: number, custody: Partial<Artifact> | undefined) => {
+      expect(projected.endgame.active).toBe(false);
+      if (candidate === undefined) throw new Error("Fixture has no candidate");
+      const game = {
+        ...projected,
+        models: {
+          ...projected.models,
+          cards: projected.models.cards.map((card) => ({
+            ...card,
+            frontierCapabilityEstimate:
+              card.modelId === candidate.modelId ? strongest : 70,
+          })),
+          candidateCustody: {
+            ...projected.models.candidateCustody,
+            artifacts: custody === undefined ? [] : [{ ...candidate, ...custody }],
+          },
+        },
+      };
+      return EXPERT_POLICY.decide(
+        { game, seed: state.run.seed, policyId: EXPERT_POLICY.id },
+        [],
+        (command) => {
+          const validation = validateCommand(state, content, command);
+          if (!validation.ok || validation.preview.trainingQuote === undefined) {
+            return validation;
+          }
+          return {
+            ...validation,
+            preview: {
+              ...validation.preview,
+              trainingQuote: {
+                ...validation.preview.trainingQuote,
+                cashCostMillions: 0,
+                estimatedFrontierCapability: 97.4,
+                estimatedFrontierCapabilityRange: [83.9, 100] as const,
+              },
+            },
+          };
+        },
+      ).filter((command) => command.kind === "start-training-run").length;
+    };
+
+    it("judges a run by its estimate, not the middle of a range that stops at 100", () => {
+      // The middle of the range (92) is below the model the lab has (93.1).
+      expect(trainingRuns(93.1, undefined)).toBe(1);
+      expect(trainingRuns(97, undefined)).toBe(0);
+    });
+
+    it("does not ask a successor to beat a stronger model that can never launch again", () => {
+      const weak = { firstCrossingPriorPercent: 20 };
+      expect(trainingRuns(98.4, { ...weak, lifecycle: "terminal" })).toBe(1);
+      expect(trainingRuns(98.4, { ...weak, lifecycle: "verified-destroyed" })).toBe(1);
+      // An alarm on a launched Caretaker does not bring it back; its twin is unspent.
+      const caretaker = (modelDisplayName: string) => ({
+        ...weak,
+        lifecycle: "active-hazard",
+        lineageFinding: { genuine: true, modelDisplayName },
+      });
+      expect(trainingRuns(98.4, caretaker(candidate?.displayName ?? ""))).toBe(1);
+      expect(trainingRuns(98.4, caretaker("Its twin"))).toBe(0);
+      // One still waiting for its turn is worth beating, and a good one worth keeping.
+      const waiting = "capability-qualified-latent-candidate";
+      expect(trainingRuns(98.4, { ...weak, lifecycle: waiting })).toBe(0);
+      expect(
+        trainingRuns(93.1, { firstCrossingPriorPercent: 60, lifecycle: waiting }),
+      ).toBe(0);
+    });
+  });
+
+  it("retires a candidate that has failed two proofs instead of repeating them", () => {
+    let state = createEndgamePlaytestState(content, "endgame");
+    while (state.endgame.stage === "inactive") {
+      state = advanceOneTick(state, content).state;
+    }
+    const crisisCommand = (failedProofs: number) => {
+      const game = projectGameView(state, content, playerContext(state));
+      if (!game.endgame.active) throw new Error("The crisis never opened");
+      const proof = { currentArtifact: true, resultId: "disputed" };
+      const proofHistory = Array.from({ length: failedProofs }, () => proof);
+      return EXPERT_POLICY.decide(
+        {
+          game: {
+            ...game,
+            endgame: {
+              ...game.endgame,
+              proofHistory: proofHistory as unknown as typeof game.endgame.proofHistory,
+            },
+          },
+          seed: state.run.seed,
+          policyId: EXPERT_POLICY.id,
+        },
+        listAvailableCommands(state, content, EXPERT_POLICY.id),
+        (command) => validateCommand(state, content, command),
+      ).find((command) => /candidate|proof/.test(command.kind));
+    };
+    const play = (command: ReturnType<typeof crisisCommand>) => {
+      if (command === undefined) throw new Error("The expert did nothing");
+      state = applyCommand(state, content, command).state;
+    };
+    expect(crisisCommand(0)?.kind).toBe("nominate-candidate");
+    play(crisisCommand(0));
+    expect(crisisCommand(1)?.kind).toBe("commit-capability-proof");
+    expect(crisisCommand(2)).toMatchObject({
+      kind: "configure-candidate-retirement",
+      procedureId: "staged-isolated-shutdown",
+      archiveDisposition: "destroy-all-weights",
+    });
+    play(crisisCommand(2));
+    expect(crisisCommand(2)?.kind).toBe("transmit-candidate-retirement");
+  });
 
   it("refuses to decide without command previews", () => {
     expect(() =>

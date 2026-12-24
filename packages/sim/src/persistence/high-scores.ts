@@ -1,6 +1,7 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
 import type { GameCommand } from "../commands/types.ts";
+import { nominatedCrises } from "../endgame/crisis-history.ts";
 import { getEndingDefinition } from "../endgame/endings.ts";
 import type { GameState, ScoreCategoryId } from "../model/state.ts";
 import type { Seed128 } from "../random/seed.ts";
@@ -88,6 +89,12 @@ export function entriesForBoard(
     .map((entry) => structuredClone(entry));
 }
 
+/** Counted from the first crisis: a False Dawn or a retirement does not restart it. */
+function weeksSinceFirstCrisis(state: Readonly<GameState>): number {
+  const first = nominatedCrises(state)[0];
+  return first === undefined ? 0 : Math.max(0, state.run.tick - first.startedAt);
+}
+
 export function createHighScoreEntry(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -122,10 +129,7 @@ export function createHighScoreEntry(
     adjustedScore: final.adjustedScore,
     categoryTotals: structuredClone(final.categoryTotals),
     totalTicks: state.run.tick,
-    weeksAfterCrisisStart:
-      state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
-        ? 0
-        : Math.max(0, state.run.tick - state.endgame.crisisStartedAt),
+    weeksAfterCrisisStart: weeksSinceFirstCrisis(state),
     contentHash: content.manifest.bundleHash,
     engineRulesVersion: state.engineRulesVersion,
     victory: state.run.status === "won",

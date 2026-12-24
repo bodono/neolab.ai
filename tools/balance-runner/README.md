@@ -64,6 +64,20 @@ state is inspected only after decisions, for diagnostics and sampled replay hash
   writes `expert-ladder-guided-baseline.json` beside the aggregate (the `expert-ladder-guided`
   artifact) and only warns; commit that file to start comparing. The drift tool refuses to
   compare a guided ladder with a classic baseline, or the reverse.
+- `pnpm balance:crisis` — the endgame check. A whole game yields one endgame, so even the ladder says
+  little about it. This plays the expert once per game up to the week its first candidate waits for
+  nomination (five seeds on each of the four difficulties), keeps those positions in
+  `artifacts/balance/crisis/starts`, and then plays the endgame from each of them three times: once
+  on the game's own dice and twice on fresh ones, which draw again whether each undecided model is a
+  genuine superintelligence, at its recorded odds, and everything that happens from then on. The table
+  gives, per difficulty, how many games got a candidate at all, the chance the player is told it is
+  real, the weeks the leading rival had left, how the endgames finished ("other loss" is mostly a
+  rival's model escaping), and how many were second attempts after a False Dawn, a Caretaker or a
+  retirement. Local only: about fifty minutes on three processes. Later runs reuse the kept
+  positions, so a change to the endgame is measured from the same starting points in about half the
+  time; after a change to the earlier game add `--fresh`. `--seeds`, `--rolls`, `--weeks` (how long
+  each endgame may run, 160 by default), `--difficulties`, `--opening` and `--jobs` size it;
+  `crisis.json` keeps every start and every endgame.
 - `pnpm balance:expert-trace -- --seed 1` — one expert game with a yearly timeline and the week each
   era, key facility, work and crisis stage landed, plus the player's world-first papers overall
   and per programme, and a closing `events` line: ordinary decision events in all, the week of
@@ -135,7 +149,9 @@ Its plan, in order of what decides a run:
 
 - **Economy.** Fund every capability programme, serve enough of the fleet to meet demand, raise
   before runway runs short, and expand housing and compute continuously. It trains only runs
-  forecast to beat their parent, so an early lab spends on compute rather than repeat models.
+  forecast to beat their parent, so an early lab spends on compute rather than repeat models. The
+  forecast's own estimate decides that, not the middle of its range, which stops at 100 and so sits
+  below the estimate near the top.
 - **Hold the gate.** A lineage's chance of being a genuine superintelligence is fixed when it first
   crosses the candidacy gate (FC 88, every attribute 80), so crossing at 90 locks in about a 13%
   prior. Until every work is under way it trains only runs forecast to stay below the gate. Then it
@@ -148,7 +164,11 @@ Its plan, in order of what decides a run:
 - **The Deployment Crisis.** Nominate the highest-prior candidate, prove it with the generalist
   gauntlet under independent verification, take at most two sprint responses, comply with the
   pressure collision, deploy through adaptive monitored rollout, choose cautious rollout options,
-  and retire the candidate if the clock stops with nothing else legal.
+  and retire the candidate if the clock stops with nothing else legal. Two failed proofs also retire
+  it: each repeat is longer, dearer and harder to pass.
+- **Trying again.** After a False Dawn, a Caretaker or a retirement it trains a successor at once and
+  nominates it as soon as it may. The successor must be a strong candidate, but need not beat the
+  model that failed, which nobody can launch again.
 
 The runner keeps asking the policy at the same tick while an endgame beat stops the clock (the
 world-waiting reveal, a containment failure, a False Dawn or recovery choice, an unverified

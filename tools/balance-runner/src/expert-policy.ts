@@ -541,6 +541,46 @@ function bestModel(view: View) {
     )[0];
 }
 
+/** Where a candidate's story ends: a model at any of these can never be nominated again. */
+const SPENT_LIFECYCLES: ReadonlySet<string> = new Set([
+  "deployed",
+  "escaped",
+  "terminal",
+  "verified-destroyed",
+  "verified-isolated-archive",
+]);
+
+type CustodyArtifact = View["models"]["candidateCustody"]["artifacts"][number];
+
+/** Whether a model can never be nominated again, whatever it measures. */
+function isSpent(artifact: Readonly<CustodyArtifact>): boolean {
+  if (SPENT_LIFECYCLES.has(artifact.lifecycle)) return true;
+  // An alarm hides that a model was launched. Its line's public finding still says
+  // so; a twin of a launched superintelligence is itself still there to launch.
+  const finding = artifact.lineageFinding;
+  return (
+    finding !== undefined &&
+    (!finding.genuine || finding.modelDisplayName === artifact.displayName)
+  );
+}
+
+/** Frontier Capability of the strongest model a new run has to beat to be worth it. */
+function capabilityToBeat(view: View): number {
+  const spent = new Set(
+    view.models.candidateCustody.artifacts
+      .filter(isSpent)
+      .map((artifact) => artifact.modelId),
+  );
+  // A launch that failed leaves a strong model nobody can launch again. Its
+  // successor need not beat it, only be a strong candidate in its own right.
+  return Math.max(
+    0,
+    ...view.models.cards
+      .filter((card) => card.trainingParentEligible && !spent.has(card.modelId))
+      .map((card) => card.frontierCapabilityEstimate),
+  );
+}
+
 /** Frontier Capability and per-attribute floor of the Candidate Programme gate. */
 const GATE_FRONTIER_CAPABILITY = 88;
 
@@ -637,6 +677,7 @@ function train(planner: Planner): void {
   // costs its weeks and cash and produces nothing, so weigh capability by the
   // forecast chance of finishing. The final crossing run must be safe.
   const weeksLeft = rivalWeeksLeft(view);
+  const toBeat = capabilityToBeat(view);
   let best: { command: GameCommand; score: number } | undefined;
   for (const fraction of [0.9, 0.75, 0.5, 0.3, 0.15, 0.08]) {
     for (const posture of ["normal", "conservative"] as const) {
@@ -653,21 +694,23 @@ function train(planner: Planner): void {
         if (quote === undefined) continue;
         if (quote.cashCostMillions > planner.cash - Math.min(planner.reserve, 10))
           continue;
-        const [low, high] = quote.estimatedFrontierCapabilityRange;
-        // A run that cannot beat its parent only spends the cash an early lab
-        // needs for compute.
-        if ((low + high) / 2 < parent.frontierCapabilityEstimate + 1) continue;
+        const [, high] = quote.estimatedFrontierCapabilityRange;
+        const expected = quote.estimatedFrontierCapability;
+        // A run that improves on nothing only spends the cash an early lab
+        // needs for compute. Judge it by the quoted estimate, never the middle of
+        // the range: the range stops at 100, so near the top its middle sits well
+        // below the estimate, and a lab with a strong model would never train again.
+        if (expected < toBeat + 1) continue;
         if (!releaseGate && high >= GATE_FRONTIER_CAPABILITY - 0.5) continue;
         if (releaseGate && quote.reliability.totalLoss > 0.1) continue;
         if (
           releaseGate &&
-          quote.estimatedFrontierCapability < CROSSING_FRONTIER_CAPABILITY &&
+          expected < CROSSING_FRONTIER_CAPABILITY &&
           weeksLeft > durationWeeks + CRISIS_WEEKS
         ) {
           continue;
         }
-        const score =
-          (1 - quote.reliability.totalLoss) * ((low + high) / 2) - durationWeeks * 0.01;
+        const score = (1 - quote.reliability.totalLoss) * expected - durationWeeks * 0.01;
         if (best === undefined || score > best.score) best = { command, score };
       }
     }
@@ -1047,6 +1090,13 @@ function recruit(planner: Planner, available: readonly AvailableCommandView[]): 
 }
 
 /**
+ * Each failed proof makes the next one longer, dearer and harder to pass. After
+ * two, a third passes about one time in five for a real superintelligence and
+ * almost never for anything else, so the lab does better with a new model.
+ */
+const FAILED_PROOFS_BEFORE_RETIRING = 2;
+
+/**
  * The Deployment Crisis. Nominate the candidate whose lineage first crossed the
  * gate highest (the player-visible prior), prove it with the most credible
  * test available, review incidents rather than isolating, and deploy through
@@ -1063,6 +1113,16 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
   const mandatory = crisis.filter((candidate) => candidate.tags.includes("mandatory"));
   const of = <K extends GameCommand["kind"]>(kind: K) =>
     crisis.filter((candidate) => candidate.command.kind === kind);
+
+  /** The next step of the cleanest retirement, if one can be taken now. */
+  const retire = () =>
+    of("transmit-candidate-retirement")[0] ??
+    of("configure-candidate-retirement").find(
+      (candidate) =>
+        candidate.command.kind === "configure-candidate-retirement" &&
+        candidate.command.procedureId === "staged-isolated-shutdown" &&
+        candidate.command.archiveDisposition === "destroy-all-weights",
+    );
 
   const waiting = of("advance-world-waiting")[0];
   if (waiting !== undefined) return planner.take(waiting);
@@ -1103,8 +1163,13 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
   const proofs = of("commit-capability-proof").sort(
     (left, right) => proofRank(left) - proofRank(right),
   );
-  if (proofs[0] !== undefined && proofRank(proofs[0]) < 50)
-    return planner.take(proofs[0]);
+  if (proofs[0] !== undefined && proofRank(proofs[0]) < 50) {
+    const failed = view.endgame.active
+      ? view.endgame.proofHistory.filter((proof) => proof.currentArtifact).length
+      : 0;
+    const retirement = failed >= FAILED_PROOFS_BEFORE_RETIRING ? retire() : undefined;
+    return planner.take(retirement ?? proofs[0]);
+  }
 
   // Two responses at most: each one extends the sprint while rivals race, so
   // take the ones that add control and security, and never proceed blind.
@@ -1171,15 +1236,8 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
   // active resistance and cannot be deployed. Retire it cleanly and take the
   // successor programme rather than sit at the decision for ever.
   if (view.endgame.active && view.endgame.maxClockSpeed === "paused") {
-    const transmitRetirement = of("transmit-candidate-retirement")[0];
-    if (transmitRetirement !== undefined) return planner.take(transmitRetirement);
-    const configure = of("configure-candidate-retirement").find(
-      (candidate) =>
-        candidate.command.kind === "configure-candidate-retirement" &&
-        candidate.command.procedureId === "staged-isolated-shutdown" &&
-        candidate.command.archiveDisposition === "destroy-all-weights",
-    );
-    if (configure !== undefined) return planner.take(configure);
+    const retirement = retire();
+    if (retirement !== undefined) return planner.take(retirement);
   }
   // Last resort: a mandatory step we do not model yet.
   const fallback = mandatory.find(

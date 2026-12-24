@@ -35,6 +35,7 @@ import {
   reconcileAutonomyModifiers,
 } from "../../models/autonomy.ts";
 import { startProductisation } from "../../productisation/productisation.ts";
+import { createHighScoreEntry } from "../../persistence/high-scores.ts";
 import { completeReadyProjects } from "../../projects/project-framework.ts";
 import type { RandomKey } from "../../random/key.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
@@ -65,6 +66,7 @@ import {
 } from "../deployment-command.ts";
 import { nominateCandidate } from "../endgame-machine.ts";
 import { endgameClockStopReason } from "../clock-policy.ts";
+import { nominatedCrises } from "../crisis-history.ts";
 import { getEndingDefinition } from "../endings.ts";
 import {
   CARETAKER_ENDING_ID,
@@ -785,6 +787,18 @@ describe("typed final deployment and world-waiting reveal", () => {
       const ended = tx.commit({ description: "insolvent later" }).state;
       expect(() => validateGameState(structuredClone(ended))).not.toThrow();
       expect(collectInvariantViolations(ended)).toEqual([]);
+      // Play is back to normal, or in talks that reopened the same crisis: either
+      // way the run entered one crisis, and its weeks count from the start of it.
+      expect(nominatedCrises(ended)).toHaveLength(1);
+      expect(nominatedCrises(ended)[0]?.startedAt).toBe(launch?.crisisStartedAt);
+      const elsewhere = {
+        ...ended,
+        run: { ...ended.run, tick: tick(ended.run.tick + 40) },
+      };
+      expect(
+        createHighScoreEntry(elsewhere, content, "2026-07-22T12:00:00.000Z")
+          .weeksAfterCrisisStart,
+      ).toBe(elsewhere.run.tick - (launch?.crisisStartedAt ?? 0));
       return projectPostRunAudit(ended, content);
     };
     const chosen = (path: "successor-programme" | "durable-moratorium"): GameState => {

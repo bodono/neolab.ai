@@ -16,6 +16,7 @@ export {
   type ControlRiskEstimate,
   type ControlRiskLevel,
 } from "./control-risk.ts";
+export { nominatedCrises, type NominatedCrisis } from "./crisis-history.ts";
 export {
   CANDIDATE_ACCESS_RULES,
   candidateAccessAcceleration,
