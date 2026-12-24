@@ -229,7 +229,7 @@ export const CAPABILITY_VERIFIER_RULES: Readonly<
     reviewerIndependence: 45,
     evaluationIntegrity: 65,
     benefit:
-      "Credible evidence with no added weeks; the lab's evaluation quality contributes directly.",
+      "Credible evidence with no added weeks. The better the lab's evaluation quality, the more often it tells a real pass from a lucky one.",
     warning:
       "Limited independence makes deception harder to rule out and provides no outside legitimacy bonus.",
   },
@@ -347,8 +347,8 @@ function mean(values: readonly number[]): number {
 function challengeCapabilitySignal(
   model: Readonly<ModelState>,
   challenge: CapabilityChallengeRule,
+  vector: ModelState["trueCapability"] = model.trueCapability,
 ): number {
-  const vector = model.trueCapability;
   if (challenge.id === "generalist-gauntlet") {
     const values = CAPABILITY_ATTRIBUTES.map((attribute) => vector[attribute]);
     return 0.65 * Math.min(...values) + 0.35 * mean(values);
@@ -405,6 +405,132 @@ function symmetricTriangular(uniformDraw: number, halfWidth: number): number {
     : halfWidth * (1 - Math.sqrt(2 * (1 - uniformDraw)));
 }
 
+/** Evidence at which a proof reads as confirmed, and at which it stops being disputed. */
+const PROOF_CONFIRMED_AT = 72;
+const PROOF_AMBIGUOUS_AT = 58;
+
+/**
+ * How far apart a genuine and a false candidate score, before noise. The lab's
+ * evaluation skill widens the gap, so a safer lab learns more from the same proof.
+ * It used to add points to every result instead, which only made passes cheaper.
+ * A test the candidate designed itself gains nothing from the lab's skill.
+ *
+ * The gap stays below the noise, so a proof is evidence and never settles it.
+ */
+function proofSeparation(
+  verifierId: CapabilityVerifierId | undefined,
+  evaluationQuality: number,
+): number {
+  switch (verifierId) {
+    case "independent-institutional":
+      return 6 + evaluationQuality * 0.13;
+    case "blinded-internal":
+      return 4 + evaluationQuality * 0.1;
+    default:
+      return 8;
+  }
+}
+
+/** Half-width of the measurement noise on one proof. */
+function proofNoise(verifierId: CapabilityVerifierId | undefined): number {
+  return verifierId === "independent-institutional" ? 20 : 30;
+}
+
+/**
+ * A candidate-designed test is epistemically dangerous because a deceptive,
+ * evaluation-aware model can choose a spectacle that flatters a narrow peak or
+ * conceals external assistance. An independent verifier leaves no room for it.
+ */
+function proofManipulation(
+  verifierId: CapabilityVerifierId | undefined,
+  manipulationPressure: number,
+): number {
+  if (verifierId === "candidate-designed") return manipulationPressure * 24;
+  if (verifierId !== "blinded-internal") return 0;
+  const opportunity =
+    1 - CAPABILITY_VERIFIER_RULES[verifierId].reviewerIndependence / 100;
+  return manipulationPressure * opportunity * 6;
+}
+
+/** The part of a proof's score that says nothing about whether the claim is true. */
+function knownProofStrength(
+  capabilitySignal: number,
+  reliability: number,
+  verifierId: CapabilityVerifierId | undefined,
+  attemptIndex: number,
+): number {
+  // A credible verifier makes any result more legible; it does not know the truth.
+  const verifierIntegrity =
+    verifierId === undefined
+      ? 0
+      : CAPABILITY_VERIFIER_RULES[verifierId].evaluationIntegrity;
+  return (
+    capabilitySignal * 0.58 +
+    reliability * 0.12 +
+    5.5 +
+    verifierIntegrity * 0.05 -
+    Math.min(12, attemptIndex * 4)
+  );
+}
+
+/** What the player should assume about manipulation, since the real traits are hidden. */
+const ASSUMED_MANIPULATION_PRESSURE = 0.6;
+/** No result is so telling that the other answer becomes impossible. */
+const MINIMUM_RESULT_CHANCE = 0.01;
+
+/** Chance that a proof centred on `middle` scores at least `threshold`. */
+function chanceAtLeast(threshold: number, middle: number, halfWidth: number): number {
+  const distance = (threshold - middle) / halfWidth;
+  if (distance <= -1) return 1;
+  if (distance >= 1) return 0;
+  return distance < 0 ? 1 - (1 + distance) ** 2 / 2 : (1 - distance) ** 2 / 2;
+}
+
+/**
+ * How far one proof result should move the chance that a claim is genuine, in
+ * log-odds: positive is encouraging. It uses only what the lab can see. The hidden
+ * traits and the truth must never enter, or the shown chance would leak them.
+ */
+export function proofChanceShift(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+  proof: {
+    readonly challengeId: CapabilityChallengeId;
+    readonly verifierId?: CapabilityVerifierId | undefined;
+    readonly attemptIndex: number;
+    readonly resultId: CapabilityProofResultId;
+  },
+): number {
+  const { challengeId, verifierId, attemptIndex, resultId } = proof;
+  // Declaring the benchmarks tests nothing, so it teaches nothing.
+  if (verifierId === undefined || model.measuredCapability === undefined) return 0;
+  const middle =
+    knownProofStrength(
+      challengeCapabilitySignal(
+        model,
+        generatedCapabilityChallenge(model, challengeId),
+        model.measuredCapability.values,
+      ),
+      model.reliability,
+      verifierId,
+      attemptIndex,
+    ) + proofManipulation(verifierId, ASSUMED_MANIPULATION_PRESSURE);
+  const halfGap =
+    proofSeparation(verifierId, effectiveEvaluationQuality(state, model.ownerLabId)) / 2;
+  const chanceOfResult = (centre: number): number => {
+    const confirmed = chanceAtLeast(PROOF_CONFIRMED_AT, centre, proofNoise(verifierId));
+    const undisputed = chanceAtLeast(PROOF_AMBIGUOUS_AT, centre, proofNoise(verifierId));
+    const chance =
+      resultId === "ambiguous"
+        ? undisputed - confirmed
+        : resultId === "disputed" || resultId === "fabricated-or-unverifiable"
+          ? 1 - undisputed
+          : confirmed;
+    return Math.max(MINIMUM_RESULT_CHANCE, chance);
+  };
+  return Math.log(chanceOfResult(middle + halfGap) / chanceOfResult(middle - halfGap));
+}
+
 /**
  * Resolve noisy evidence against fixed lineage truth. Re-running a test never
  * changes the ontic draw; it only appends another observation with its own key.
@@ -441,9 +567,6 @@ export function resolveCapabilityProof(
   const draw = oracle.uniform(key);
   const genuine = lineage.superintelligenceTruth === "genuine";
   const capabilitySignal = challengeCapabilitySignal(model, challenge);
-  const verifier = quote.verifier;
-  const independence = verifier?.reviewerIndependence ?? 0;
-  const awarenessOpportunity = 1 - independence / 100;
   const manipulationPressure =
     (deceptiveActionPressure(
       model.hiddenSafety.deceptiveCapability,
@@ -452,56 +575,31 @@ export function resolveCapabilityProof(
       0.55 +
       model.hiddenSafety.situationalAwareness * 0.45) /
     100;
-  // A candidate-designed test is epistemically dangerous because a deceptive,
-  // evaluation-aware model can choose a spectacle that flatters a narrow peak
-  // or conceals external assistance. Independent verification does not simply
-  // add points: it discriminates genuine generality from a polished false pass.
-  const manipulationEffect =
-    verifierId === "candidate-designed"
-      ? manipulationPressure * 24
-      : verifierId === "blinded-internal"
-        ? manipulationPressure * awarenessOpportunity * 6
-        : 0;
-  // The lineage truth moves the result by less than the measurement noise, so a
-  // proof is evidence and never an oracle. Independent verification separates
-  // genuine from false passes most (about 12 points against triangular noise
-  // of +/-20); a candidate-designed test barely separates them at all. When the
-  // separation exceeded the noise, one proof certified or refuted genuine SI.
-  const truthSeparation = 8 + independence * 0.05;
-  const truthContribution = (genuine ? 0.5 : -0.5) * truthSeparation;
-  const evaluationContribution =
-    effectiveEvaluationQuality(state, model.ownerLabId) * 0.1;
-  // A credible verifier makes any result more legible; it does not know the truth.
-  const verifierContribution = (verifier?.evaluationIntegrity ?? 0) * 0.05;
-  const noise = symmetricTriangular(
-    draw,
-    verifierId === "independent-institutional" ? 20 : 30,
-  );
-  const repeatedScrutinyPenalty = Math.min(12, attemptIndex * 4);
+  const manipulationEffect = proofManipulation(verifierId, manipulationPressure);
+  const evaluationQuality = effectiveEvaluationQuality(state, model.ownerLabId);
+  const truthContribution =
+    (genuine ? 0.5 : -0.5) * proofSeparation(verifierId, evaluationQuality);
+  const noise = symmetricTriangular(draw, proofNoise(verifierId));
   const evidenceStrength = Math.max(
     0,
     Math.min(
       100,
-      capabilitySignal * 0.58 +
-        model.reliability * 0.12 +
-        evaluationContribution +
-        verifierContribution +
+      knownProofStrength(capabilitySignal, model.reliability, verifierId, attemptIndex) +
         truthContribution +
         manipulationEffect +
-        noise -
-        repeatedScrutinyPenalty,
+        noise,
     ),
   );
 
   let resultId: CapabilityProofResultId;
   if (challengeId === "declare-from-benchmarks") {
     resultId = "fabricated-or-unverifiable";
-  } else if (evidenceStrength >= 72) {
+  } else if (evidenceStrength >= PROOF_CONFIRMED_AT) {
     resultId =
       challenge.claimScope === "broad-superintelligence"
         ? "broadly-confirmed"
         : "domain-confirmed";
-  } else if (evidenceStrength >= 58) {
+  } else if (evidenceStrength >= PROOF_AMBIGUOUS_AT) {
     resultId = "ambiguous";
   } else {
     resultId = "disputed";

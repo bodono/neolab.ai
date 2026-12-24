@@ -72,7 +72,7 @@ deception score and destroys the mechanic.
 Three groups: **Capability** (exact), **Safety** (estimate + floor + provenance),
 **Product** (quality, reliability, access, revenue).
 
-- Each value is a **plausible range**, worst case to reading: alignment `53–82`,
+- Each value is a **likely range**, right about nine times in ten: alignment `53–82`,
   deception risk `12–29`. The estimate end is emphasised, the far end dimmed —
   it is a bound from the flattery budget, not a reading. Truth bounds the
   *mean*; a single reading carries symmetric noise on top. Width is honesty:

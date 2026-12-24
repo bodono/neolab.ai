@@ -42,6 +42,7 @@ export {
   type EndgameClockStopReason,
   type EndgameTrigger,
   type EndingConsequence,
+  type GenuineChanceEstimate,
 } from "./endgame/index.ts";
 export {
   FRONTIER_PHASE_FRONTIER_CAPABILITY,
@@ -437,6 +438,7 @@ export {
   projectRivalRelationships,
   projectRivalCandidateCountdowns,
   quoteRivalDiplomacy,
+  rivalIntelligenceRatings,
   RIVAL_DIPLOMACY_DISABLED_REASON,
   RIVAL_DIPLOMACY_ENABLED,
   RIVAL_DIPLOMACY_RULES,

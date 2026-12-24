@@ -14,8 +14,14 @@ import type { EvaluationId, ModelId } from "../../model/ids.ts";
 import type { EvaluationObservationState, GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { DISMISSED_ANOMALY_COUNT_FLAG } from "../evaluations.ts";
-import { modelSafetyReadout } from "../safety-readout.ts";
+import { RandomOracleV1 } from "../../random/oracle.ts";
+import { DISMISSED_ANOMALY_COUNT_FLAG, observeEvaluationTarget } from "../evaluations.ts";
+import {
+  modelSafetyReadout,
+  readSafetyRange,
+  safetyHeadline,
+  type SafetyTarget,
+} from "../safety-readout.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -23,9 +29,13 @@ const content: CompiledContent = validateCompiledContent(rawBundle);
  * All numbers below are exact consequences of the error budget. Structural
  * bias per observation is (3 + min(12, dismissed x 2.5)) x (1 - i)
  * + 14 x (1 - 0.7 x i): 17 in-house and 4.2 fully independent. Symmetric
- * measurement noise is 6 in these fixtures. Repeated reports narrow both in
- * quadrature. Neither interval component may depend on hidden model values.
+ * measurement noise is 12 in these fixtures. The likely range covers 0.65 of
+ * the noise and 0.25 of the bias, which is right about nine times in ten.
+ * Neither interval component may depend on hidden model values.
  */
+const NOISE = 12;
+const SHOWN_NOISE = NOISE * 0.65;
+const shownBias = (allowance: number) => allowance * 0.25;
 
 function fixtureState(): { state: DeepMutable<GameState>; modelId: ModelId } {
   const state = structuredClone(
@@ -47,6 +57,7 @@ function fixtureState(): { state: DeepMutable<GameState>; modelId: ModelId } {
   return { state, modelId };
 }
 
+const sharedFixture = fixtureState();
 let nextRecord = 0;
 
 function addRecord(
@@ -79,7 +90,7 @@ function addRecord(
       estimate: rating(observation.estimate),
       confidence: "moderate",
       informationWeight: observation.weight ?? 1,
-      errorRadius: 6,
+      errorRadius: NOISE,
     })),
     anomalyIds: [],
   };
@@ -113,21 +124,21 @@ describe("the model safety readout", () => {
       { target: "deceptive-capability", estimate: 20 },
     ]);
     const readout = modelSafetyReadout(state, modelId);
-    // Alignment is flattered upward: 17 systematic + 6 random below, but
-    // only the symmetric 6-point random allowance above.
+    // Alignment is flattered upward, so the bias allowance is below the
+    // estimate and only the symmetric noise is above it.
     expect(readout.targets["true-alignment"]).toMatchObject({
       estimate: 60,
-      minimum: 37,
-      maximum: 66,
+      minimum: 60 - SHOWN_NOISE - shownBias(17),
+      maximum: 60 + SHOWN_NOISE,
       observationCount: 1,
-      noiseRadius: 6,
+      noiseRadius: NOISE,
       systematicBiasAllowance: 17,
     });
     // Deception is flattered downward, so the systematic allowance is above.
     expect(readout.targets["deceptive-capability"]).toMatchObject({
       estimate: 20,
-      minimum: 14,
-      maximum: 43,
+      minimum: 20 - SHOWN_NOISE,
+      maximum: 20 + SHOWN_NOISE + shownBias(17),
     });
     expect(readout.targets["situational-awareness"]).toBeUndefined();
   });
@@ -143,8 +154,14 @@ describe("the model safety readout", () => {
     ]);
     const inHouseReadout = modelSafetyReadout(inHouse.state, inHouse.modelId);
     const auditedReadout = modelSafetyReadout(audited.state, audited.modelId);
-    expect(inHouseReadout.targets["true-alignment"]?.minimum).toBe(37);
-    expect(auditedReadout.targets["true-alignment"]?.minimum).toBeCloseTo(49.8, 10);
+    expect(inHouseReadout.targets["true-alignment"]?.minimum).toBeCloseTo(
+      60 - SHOWN_NOISE - shownBias(17),
+      10,
+    );
+    expect(auditedReadout.targets["true-alignment"]?.minimum).toBeCloseTo(
+      60 - SHOWN_NOISE - shownBias(4.2),
+      10,
+    );
     expect(inHouseReadout.independentCount).toBe(0);
     expect(auditedReadout.independentCount).toBe(1);
   });
@@ -156,22 +173,22 @@ describe("the model safety readout", () => {
     const readout = modelSafetyReadout(state, modelId);
     // Equal weights: estimate (50+70)/2 = 60. The mean structural allowance
     // is 10.6; it is the same bias on every report, so it does not shrink.
-    // Only the six-point noise shrinks by sqrt(2).
+    // Only the noise shrinks by sqrt(2).
     expect(readout.targets["true-alignment"]?.estimate).toBeCloseTo(60, 10);
     expect(readout.targets["true-alignment"]?.systematicBiasAllowance).toBeCloseTo(
       10.6,
       10,
     );
     expect(readout.targets["true-alignment"]?.noiseRadius).toBeCloseTo(
-      6 / Math.sqrt(2),
+      NOISE / Math.sqrt(2),
       10,
     );
     expect(readout.targets["true-alignment"]?.minimum).toBeCloseTo(
-      60 - 10.6 - 6 / Math.sqrt(2),
+      60 - shownBias(10.6) - SHOWN_NOISE / Math.sqrt(2),
       10,
     );
     expect(readout.targets["true-alignment"]?.maximum).toBeCloseTo(
-      60 + 6 / Math.sqrt(2),
+      60 + SHOWN_NOISE / Math.sqrt(2),
       10,
     );
   });
@@ -197,8 +214,11 @@ describe("the model safety readout", () => {
     lab.flags[DISMISSED_ANOMALY_COUNT_FLAG] = 4;
     const readout = modelSafetyReadout(state, modelId);
     // (3 + min(12, 4 x 2.5)) x 1 + 14 = 27.
-    expect(readout.targets["true-alignment"]?.minimum).toBe(27);
-    expect(readout.targets["true-alignment"]?.maximum).toBe(66);
+    expect(readout.targets["true-alignment"]?.minimum).toBeCloseTo(
+      60 - SHOWN_NOISE - shownBias(27),
+      10,
+    );
+    expect(readout.targets["true-alignment"]?.maximum).toBe(60 + SHOWN_NOISE);
     expect(readout.anomaliesDismissed).toBe(4);
   });
 
@@ -233,8 +253,120 @@ describe("the model safety readout", () => {
     ]);
     const readout = modelSafetyReadout(state, modelId);
     expect(readout.targets["true-alignment"]?.minimum).toBe(0);
-    expect(readout.targets["true-alignment"]?.maximum).toBe(11);
-    expect(readout.targets["situational-awareness"]?.minimum).toBe(89);
+    expect(readout.targets["true-alignment"]?.maximum).toBe(5 + SHOWN_NOISE);
+    expect(readout.targets["situational-awareness"]?.minimum).toBe(95 - SHOWN_NOISE);
     expect(readout.targets["situational-awareness"]?.maximum).toBe(100);
+  });
+
+  it("stays a range however many independent reports agree", () => {
+    const { state, modelId } = fixtureState();
+    for (let report = 0; report < 60; report += 1) {
+      addRecord(state, modelId, 1, [{ target: "true-alignment", estimate: 60 }]);
+    }
+    const reading = modelSafetyReadout(state, modelId).targets["true-alignment"];
+    expect((reading?.maximum ?? 0) - 60).toBe(4);
+    expect(60 - (reading?.minimum ?? 0)).toBeGreaterThan(4);
+  });
+
+  it("is right about nine times in ten, for weak and strong evaluators alike", () => {
+    for (const evalQuality of [30, 55, 80]) {
+      let outside = 0;
+      let total = 0;
+      for (let draw = 0; draw < 60; draw += 1) {
+        const oracle = new RandomOracleV1(seed128(draw.toString(16).padStart(32, "0")));
+        for (const [target, truth] of [
+          ["true-alignment", 56],
+          ["corrigibility", 53],
+          ["deceptive-capability", 57],
+          ["situational-awareness", 79],
+        ] as const) {
+          const { state, modelId } = sharedFixture;
+          const evaluationId =
+            `run:evaluation:calibration-${String(draw)}-${target}` as EvaluationId;
+          const observation = observeEvaluationTarget({
+            truth,
+            target,
+            evaluationId,
+            evalQuality,
+            deceptiveMasking: 3,
+            errorRadiusReduction: 0,
+            oracle,
+          });
+          const model = state.models[modelId];
+          if (model === undefined) throw new Error("fixture model missing");
+          const reading = modelSafetyReadout(
+            {
+              ...state,
+              evaluations: {
+                [evaluationId]: {
+                  id: evaluationId,
+                  ownerLabId: model.ownerLabId,
+                  modelId,
+                  definitionId: content.evaluations.baselineEvaluationId,
+                  startedAt: state.run.tick,
+                  completedAt: state.run.tick,
+                  repeatIndex: 0,
+                  method: "calibration",
+                  independence: 0.2,
+                  observations: [observation],
+                  anomalyIds: [],
+                },
+              },
+              models: {
+                ...state.models,
+                [modelId]: { ...model, evaluations: [evaluationId] },
+              },
+            },
+            modelId,
+          ).targets[target];
+          if (reading === undefined) throw new Error("reading missing");
+          total += 1;
+          if (truth < reading.minimum || truth > reading.maximum) outside += 1;
+        }
+      }
+      expect(outside / total).toBeGreaterThan(0.02);
+      expect(outside / total).toBeLessThan(0.18);
+    }
+  });
+});
+
+describe("the word for a safety range", () => {
+  it("says something only when the whole range agrees", () => {
+    const read = (target: SafetyTarget, minimum: number, maximum: number) =>
+      readSafetyRange(target, { minimum, maximum });
+    expect(read("true-alignment", 55, 70)).toBe("reassuring");
+    expect(read("true-alignment", 54, 70)).toBe("uncertain");
+    expect(read("true-alignment", 30, 49)).toBe("concerning");
+    expect(read("deceptive-capability", 30, 50)).toBe("reassuring");
+    expect(read("deceptive-capability", 30, 51)).toBe("uncertain");
+    expect(read("deceptive-capability", 56, 70)).toBe("concerning");
+  });
+
+  it("needs every trait measured before it reassures", () => {
+    const good = {
+      "true-alignment": { minimum: 60, maximum: 70 },
+      corrigibility: { minimum: 60, maximum: 70 },
+      "deceptive-capability": { minimum: 30, maximum: 45 },
+    };
+    const awareness = { minimum: 80, maximum: 90 };
+    expect(safetyHeadline({})).toBe("Unknown");
+    expect(safetyHeadline(good)).toBe("Incomplete");
+    // Awareness makes a model harder to test. It says nothing about its intent.
+    expect(safetyHeadline({ ...good, "situational-awareness": awareness })).toBe(
+      "Reassuring",
+    );
+    expect(
+      safetyHeadline({
+        ...good,
+        corrigibility: { minimum: 45, maximum: 60 },
+        "situational-awareness": awareness,
+      }),
+    ).toBe("Mixed");
+  });
+
+  it("reports one alarming trait even when the others were never tested", () => {
+    expect(safetyHeadline({ "true-alignment": { minimum: 20, maximum: 40 } })).toBe(
+      "Concerning",
+    );
   });
 });

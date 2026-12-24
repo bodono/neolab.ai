@@ -106,7 +106,6 @@ const proofResult: PresentationQueueItemView = {
   verifierName: "Independent institutional verification",
   claimScope: "Broad superintelligence",
   accessLevelAtProof: 2,
-  evidenceStrength: 46,
   integrityLabel: "Durable",
   summary: "The candidate did not produce a durable pass.",
   explanation: "The evidence did not clear the protocol standard.",

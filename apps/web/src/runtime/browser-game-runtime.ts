@@ -11,6 +11,7 @@ import {
   MemoryHighScoreRepository,
   MemorySaveRepository,
   projectGameView,
+  rivalIntelligenceRatings,
   RUN_AUTOSAVE_PREFIX,
   runAutosaveId,
   SaveLoadError,
@@ -1081,7 +1082,7 @@ function knowledgeContext(state: CanonicalGameState): PlayerKnowledgeContext {
   const models = lab?.models.modelIds.map((modelId) => state.models[modelId]) ?? [];
   return {
     viewerLabId: state.run.playerLabId,
-    intelligenceRatings: {},
+    intelligenceRatings: rivalIntelligenceRatings(state),
     evidenceAccess: {
       evaluationIds: models.flatMap((model) => model?.evaluations ?? []),
       anomalyIds: models.flatMap((model) => model?.anomalies ?? []),

@@ -15,12 +15,25 @@ function nextStep(
   outcome: CapabilityProofResultPresentationQueueItemView["outcome"],
 ): string {
   if (outcome === "confirmed") {
-    return "The evidence now favours the claim. It is still evidence, not certainty, and it says nothing about safety.";
+    return "This result supports the claim. It is evidence, not certainty, and it says nothing about safety.";
   }
   if (outcome === "inconclusive") {
     return "Capability remains uncertain. Continue, retire, or deploy with that uncertainty.";
   }
   return "The dispute is now part of the record. Another attempt costs more time.";
+}
+
+function chanceText(
+  chance: NonNullable<CapabilityProofResultPresentationQueueItemView["genuineChance"]>,
+): string {
+  const middle = (range: typeof chance.before) =>
+    range.minimumPercent + range.maximumPercent;
+  const change = middle(chance.after) - middle(chance.before);
+  if (Math.abs(change) < 4) {
+    return "This result tells the lab almost nothing new.";
+  }
+  const size = Math.abs(change) < 14 ? "a little " : "";
+  return `This result makes it ${size}${change > 0 ? "more" : "less"} likely that the candidate is the real thing.`;
 }
 
 export function CapabilityProofResultDialog({
@@ -61,6 +74,18 @@ export function CapabilityProofResultDialog({
           </strong>
         </div>
 
+        {item.genuineChance === undefined ? null : (
+          <section className="proof-result-chance" aria-label="Is it real?">
+            <span>Is it real?</span>
+            <strong>
+              {item.genuineChance.before.label === item.genuineChance.after.label
+                ? item.genuineChance.after.label
+                : `${item.genuineChance.before.label} → ${item.genuineChance.after.label}`}
+            </strong>
+            <small>{chanceText(item.genuineChance)}</small>
+          </section>
+        )}
+
         <dl className="proof-result-facts">
           <div>
             <dt>Challenge</dt>
@@ -72,10 +97,6 @@ export function CapabilityProofResultDialog({
           </div>
           <div>
             <dt>Evidence</dt>
-            <dd>{Math.round(item.evidenceStrength)}/100</dd>
-          </div>
-          <div>
-            <dt>Integrity</dt>
             <dd>{item.integrityLabel}</dd>
           </div>
           <div>

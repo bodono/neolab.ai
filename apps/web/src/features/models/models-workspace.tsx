@@ -43,6 +43,7 @@ import type { BrowserContent } from "../../app/runtime-provider.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import {
   CandidateNominationConfirmationContent,
+  genuineChanceLabel,
   lineageFindingDetail,
   lineageFindingTitle,
 } from "../endgame/candidate-nomination-confirmation.tsx";
@@ -400,13 +401,13 @@ export function CandidateCustodyPanel({
                     </b>
                     <MechanicHelp label="Chance of real superintelligence">
                       {artifact.lineageFinding === undefined
-                        ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. A proof tells you more.`
+                        ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. Every proof moves it, and better evaluation quality narrows it. It is never a certainty.`
                         : lineageFindingDetail(artifact.lineageFinding)}
                     </MechanicHelp>
                   </div>
                   <strong>
                     {artifact.lineageFinding === undefined
-                      ? `${String(artifact.firstCrossingPriorPercent)}%`
+                      ? genuineChanceLabel(artifact)
                       : lineageFindingTitle(artifact.lineageFinding)}
                   </strong>
                 </div>

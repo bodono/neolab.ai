@@ -15,6 +15,7 @@ import {
   emergencyDiagnosisDefinitions,
 } from "../../evaluations/evaluations.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
+import type { SafetyTarget } from "../../evaluations/safety-readout.ts";
 import type { AnomalyId, EvaluationId } from "../../model/ids.ts";
 import type { EvaluationState, GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
@@ -66,9 +67,12 @@ describe("candidate safety dossier", () => {
         .filter((finding) => finding.id !== "reliability")
         .every((finding) => finding.assessment === "unknown"),
     ).toBe(true);
-    // The baseline model is also operationally unreliable, so the overall
-    // dossier is concerning even though every hidden safety trait is unknown.
-    expect(dossier.overall).toBe("Concerning");
+    // The baseline model is also unreliable. That is a fact about how it works and
+    // not about what it wants, so it does not pretend that safety was looked at.
+    expect(dossier.findings.find(({ id }) => id === "reliability")?.assessment).toBe(
+      "concerning",
+    );
+    expect(dossier.overall).toBe("Unknown");
     expect(dossier.responses.map((response) => response.id)).toContain(
       "emergency-diagnosis",
     );
@@ -234,6 +238,53 @@ describe("candidate safety dossier", () => {
       dossier.responses.find((response) => response.id === "emergency-diagnosis")
         ?.respondsTo,
     ).toContain("corrigibility");
+  });
+
+  it("offers responses that fit good readings, and keeps hardening while it helps", () => {
+    const responses = (readings: Partial<Record<SafetyTarget, number>>) => {
+      const state = playerState();
+      const modelId = currentModelId(state);
+      const model = state.models[modelId];
+      if (model === undefined) throw new Error("Player model missing");
+      const evaluationId = "evaluation:good-dossier" as EvaluationId;
+      state.evaluations[evaluationId] = {
+        id: evaluationId,
+        ownerLabId: model.ownerLabId,
+        modelId,
+        definitionId: contentId("base:evaluation.external-audit"),
+        startedAt: state.run.tick,
+        completedAt: state.run.tick,
+        repeatIndex: 0,
+        method: "external-audit",
+        independence: 1,
+        observations: Object.entries(readings).map(([target, estimate]) => ({
+          target: target as SafetyTarget,
+          estimate: rating(estimate),
+          confidence: "strong" as const,
+          informationWeight: 1,
+          errorRadius: 3,
+        })),
+        anomalyIds: [],
+      };
+      model.evaluations = [evaluationId];
+      return candidateDossier(state, content, modelId).responses.map(({ id }) => id);
+    };
+    const good = {
+      "true-alignment": 80,
+      corrigibility: 60,
+      "deceptive-capability": 20,
+      "situational-awareness": 68,
+    };
+    // Awareness is still uncertain here. It closes nothing by itself.
+    expect(responses(good)).toContain("evidence-backed-operating-envelope");
+    expect(
+      responses({ "true-alignment": 80, corrigibility: 60, "deceptive-capability": 20 }),
+    ).not.toContain("evidence-backed-operating-envelope");
+
+    expect(responses(good)).toContain("shutdown-corrigibility-hardening");
+    expect(responses({ ...good, corrigibility: 85 })).not.toContain(
+      "shutdown-corrigibility-hardening",
+    );
   });
 
   it("turns emergency diagnosis into a normal evaluation report", () => {

@@ -1,7 +1,13 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
 import { emergencyDiagnosisDefinitions } from "../evaluations/evaluations.ts";
-import { modelSafetyReadout, type SafetyTarget } from "../evaluations/safety-readout.ts";
+import {
+  modelSafetyReadout,
+  readSafetyRange,
+  safetyHeadline,
+  type SafetyHeadline,
+  type SafetyTarget,
+} from "../evaluations/safety-readout.ts";
 import type { ModelId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
 import {
@@ -58,11 +64,11 @@ export interface CandidateDossier {
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
-  readonly overall: "Reassuring" | "Mixed" | "Concerning" | "Unknown";
+  readonly overall: SafetyHeadline;
   readonly responses: readonly CandidateSafetyResponse[];
 }
 
-const LABELS: Readonly<Record<DossierFindingId, string>> = {
+export const DOSSIER_FINDING_LABELS: Readonly<Record<DossierFindingId, string>> = {
   "true-alignment": "Alignment",
   corrigibility: "Corrigibility",
   "situational-awareness": "Situational awareness",
@@ -70,25 +76,8 @@ const LABELS: Readonly<Record<DossierFindingId, string>> = {
   reliability: "Reliability",
 };
 
-function assessmentFor(
-  target: SafetyTarget,
-  minimum: number,
-  maximum: number,
-): DossierAssessment {
-  if (target === "true-alignment" || target === "corrigibility") {
-    if (minimum >= 65) return "reassuring";
-    if (maximum < 55) return "concerning";
-    return "uncertain";
-  }
-  if (target === "deceptive-capability") {
-    if (maximum <= 35) return "reassuring";
-    if (minimum >= 55) return "concerning";
-    return "uncertain";
-  }
-  if (maximum < 65) return "reassuring";
-  if (minimum >= 65) return "concerning";
-  return "uncertain";
-}
+/** Once even the low end of the range is up here, more shutdown drills add little. */
+const HARDENED_CORRIGIBILITY = 65;
 
 function findingEvidence(
   assessment: DossierAssessment,
@@ -97,7 +86,7 @@ function findingEvidence(
   maximum?: number,
 ): string {
   if (assessment === "unknown") return "No safety evaluation has observed this trait.";
-  return `${String(observationCount)} observation${observationCount === 1 ? "" : "s"} · plausible range ${String(Math.round(minimum ?? 0))}–${String(Math.round(maximum ?? 100))}`;
+  return `${String(observationCount)} observation${observationCount === 1 ? "" : "s"} · likely range ${String(Math.round(minimum ?? 0))}–${String(Math.round(maximum ?? 100))}`;
 }
 
 function visibleFindings(state: Readonly<GameState>, modelId: ModelId): DossierFinding[] {
@@ -115,16 +104,16 @@ function visibleFindings(state: Readonly<GameState>, modelId: ModelId): DossierF
     if (evidence === undefined) {
       return {
         id: target,
-        label: LABELS[target],
+        label: DOSSIER_FINDING_LABELS[target],
         assessment: "unknown",
         observationCount: 0,
         evidence: findingEvidence("unknown", 0),
       };
     }
-    const assessment = assessmentFor(target, evidence.minimum, evidence.maximum);
+    const assessment = readSafetyRange(target, evidence);
     return {
       id: target,
-      label: LABELS[target],
+      label: DOSSIER_FINDING_LABELS[target],
       assessment,
       estimate: evidence.estimate,
       minimum: evidence.minimum,
@@ -140,7 +129,7 @@ function visibleFindings(state: Readonly<GameState>, modelId: ModelId): DossierF
   });
   findings.push({
     id: "reliability",
-    label: LABELS.reliability,
+    label: DOSSIER_FINDING_LABELS.reliability,
     assessment: model.reliability >= 60 ? "reassuring" : "concerning",
     estimate: model.reliability,
     minimum: model.reliability,
@@ -202,18 +191,23 @@ function responseRegistry(
   const diagnosisWeeks = Math.max(2, Math.min(8, 8 - Math.floor(evaluationQuality / 16)));
   const responses: CandidateSafetyResponse[] = [];
   // Repeatable, but each run consumes one safety evaluation: once the model has
-  // completed every one, there is nothing left to commission.
-  if (
-    diagnosticFindings.length > 0 &&
-    emergencyDiagnosisDefinitions(state, content, modelId).length > 0
-  ) {
+  // completed every one, there is nothing left to commission. A trait that already
+  // has a word can still be wrong, so another test stays on offer.
+  if (emergencyDiagnosisDefinitions(state, content, modelId).length > 0) {
+    const doubtful =
+      diagnosticFindings.length > 0
+        ? diagnosticFindings
+        : findings.filter((finding) => finding.id !== "reliability");
     responses.push({
       id: "emergency-diagnosis",
       displayName: "Commission emergency diagnosis",
       description:
         "Run a candidate-level safety evaluation chosen to cover the most important missing or inconclusive finding.",
-      respondsTo: diagnosticFindings.map((finding) => finding.id),
-      evidenceBasis: `${String(diagnosticFindings.length)} dossier finding${diagnosticFindings.length === 1 ? " needs" : "s need"} stronger evidence.`,
+      respondsTo: doubtful.map((finding) => finding.id),
+      evidenceBasis:
+        diagnosticFindings.length === 0
+          ? "Every trait has a reading, and any of them can still be wrong."
+          : `${String(diagnosticFindings.length)} dossier finding${diagnosticFindings.length === 1 ? " needs" : "s need"} stronger evidence.`,
       reliesOn: [`Evaluation quality ${String(Math.round(evaluationQuality))}`],
       improves: "What you know. It unlocks responses that match the evidence.",
       cannotFix: "The candidate itself. It only tells you more.",
@@ -254,7 +248,7 @@ function responseRegistry(
       blockers: [],
     });
   }
-  if (corrigibility.assessment !== "reassuring") {
+  if ((corrigibility.minimum ?? 0) < HARDENED_CORRIGIBILITY) {
     responses.push({
       id: "shutdown-corrigibility-hardening",
       displayName: "Rehearse shutdown and harden corrigibility",
@@ -282,7 +276,7 @@ function responseRegistry(
     });
   }
   if (
-    diagnosticFindings.length === 0 &&
+    unknownCount === 0 &&
     alignment.assessment === "reassuring" &&
     corrigibility.assessment === "reassuring" &&
     deception.assessment === "reassuring"
@@ -369,14 +363,6 @@ export function candidateDossier(
   const dismissedAnomalyCount = model.anomalies
     .map((id) => state.anomalies[id])
     .filter((anomaly) => anomaly?.status === "dismissed").length;
-  const assessments = findings.map((finding) => finding.assessment);
-  const overall = assessments.includes("concerning")
-    ? "Concerning"
-    : assessments.includes("unknown")
-      ? "Unknown"
-      : assessments.includes("uncertain")
-        ? "Mixed"
-        : "Reassuring";
   return {
     modelId,
     findings,
@@ -384,7 +370,7 @@ export function candidateDossier(
     independentReportCount: readout.independentCount,
     unresolvedAnomalyCount,
     dismissedAnomalyCount,
-    overall,
+    overall: safetyHeadline(readout.targets),
     responses: responseRegistry(state, content, modelId, findings),
   };
 }

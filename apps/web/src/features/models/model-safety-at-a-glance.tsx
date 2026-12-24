@@ -119,7 +119,7 @@ export function ModelSafetyAtAGlance({
           <span>SAFETY AT A GLANCE // VISIBLE EVIDENCE ONLY</span>
           <strong>Current risk: {assessment.currentRisk.label}</strong>
           {assessment.currentRisk.plausibleRange === undefined ? null : (
-            <small>Plausible range: {assessment.currentRisk.plausibleRange}</small>
+            <small>Likely range: {assessment.currentRisk.plausibleRange}</small>
           )}
         </div>
         <p>{assessment.currentRisk.summary}</p>
@@ -193,7 +193,10 @@ export function ModelSafetyAtAGlance({
               {assessment.modelSafety.totalTargets} traits observed
             </small>
           </summary>
-          <p>What the evidence says about the weights themselves.</p>
+          <p>
+            What the evidence says about the weights themselves. Each range is right about
+            nine times in ten.
+          </p>
           <dl>
             {safetyRows.map((row) => (
               <div key={row.id}>

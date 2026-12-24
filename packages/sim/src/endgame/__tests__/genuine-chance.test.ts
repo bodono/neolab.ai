@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  contentId,
+  validateCompiledContent,
+  type CompiledContent,
+} from "@neolab/content-schema";
+
+import rawBundle from "../../../../content/generated/content.bundle.json";
+import { createNewGame } from "../../engine/create-new-game.ts";
+import type { DeepMutable } from "../../engine/draft.ts";
+import { addBaselineModelsForTest } from "../../model/fixture.ts";
+import type {
+  CrisisCapabilityProofHistoryEntryState,
+  GameState,
+} from "../../model/state.ts";
+import { fraction, rating } from "../../model/units.ts";
+import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
+import { RandomOracleV1 } from "../../random/oracle.ts";
+import { seed128 } from "../../random/seed.ts";
+import {
+  proofChanceShift,
+  resolveCapabilityProof,
+  type CapabilityProofResultId,
+  type CapabilityVerifierId,
+} from "../capability-proof.ts";
+import { genuineChanceAroundProof, genuineChanceEstimate } from "../genuine-chance.ts";
+
+const content: CompiledContent = validateCompiledContent(rawBundle);
+
+function candidateState(
+  options: {
+    readonly truth?: "genuine" | "not-genuine";
+    readonly evaluationSkill?: number;
+    readonly crossedAt?: number;
+  } = {},
+) {
+  const state = structuredClone(
+    addBaselineModelsForTest(
+      createNewGame(
+        {
+          seed: seed128("abcdefabcdefabcdefabcdefabcdefab"),
+          difficultyId: contentId("base:difficulty.standard"),
+          leaderId: contentId("base:leader.thomas-hassabi"),
+          mandateId: contentId("base:mandate.build-the-science"),
+        },
+        content,
+      ),
+      content,
+    ),
+  ) as DeepMutable<GameState>;
+  const lab = state.labs[state.run.playerLabId];
+  const modelId = lab?.models.currentModelId;
+  const model = modelId === undefined ? undefined : state.models[modelId];
+  if (lab === undefined || model === undefined) throw new Error("Player model missing");
+  setEvaluationSkill(lab, options.evaluationSkill ?? 50);
+  for (const trait of Object.keys(model.trueCapability) as Array<
+    keyof typeof model.trueCapability
+  >) {
+    model.trueCapability[trait] = rating(92);
+  }
+  model.measuredCapability = {
+    values: structuredClone(model.trueCapability),
+    frontierCapability: rating(92),
+    confidence: "high",
+    evidenceFlags: [],
+  };
+  const crossedAt = rating(options.crossedAt ?? 94);
+  state.lineageSIRecords[model.lineageId] = {
+    lineageId: model.lineageId,
+    superintelligenceTruth: options.truth ?? "genuine",
+    probabilityAtFirstCrossing: fraction(0.3),
+    randomKey: "fixture/genuine-chance",
+    draw: fraction(0.5),
+    firstQualifyingModelId: model.id,
+    firstQualifyingFrontierCapability: crossedAt,
+    firstQualifyingMeasuredFrontierCapability: crossedAt,
+    firstQualifyingWeek: state.run.tick,
+    rulesVersion: state.engineRulesVersion,
+  };
+  return { state, model, lineageId: model.lineageId };
+}
+
+type Fixture = ReturnType<typeof candidateState>;
+
+/** The record a finished proof leaves behind, with the result the test asks for. */
+function proof(
+  { state, model }: Fixture,
+  resultId: CapabilityProofResultId,
+  attemptIndex = 0,
+  verifierId: CapabilityVerifierId = "independent-institutional",
+): CrisisCapabilityProofHistoryEntryState {
+  const result = {
+    challengeId: "generalist-gauntlet",
+    verifierId,
+    attemptIndex,
+    resultId,
+  } as const;
+  return {
+    ...result,
+    historyId: `proof:${String(attemptIndex)}`,
+    modelId: model.id,
+    chanceShift: proofChanceShift(state, model, result),
+  } as unknown as CrisisCapabilityProofHistoryEntryState;
+}
+
+function middle(estimate: ReturnType<typeof genuineChanceEstimate>): number {
+  if (estimate === undefined) throw new Error("Estimate missing");
+  return (estimate.minimumPercent + estimate.maximumPercent) / 2;
+}
+
+function width(estimate: ReturnType<typeof genuineChanceEstimate>): number {
+  if (estimate === undefined) throw new Error("Estimate missing");
+  return estimate.maximumPercent - estimate.minimumPercent;
+}
+
+describe("is it real?", () => {
+  it("has no answer for a lineage that never qualified", () => {
+    const { state, lineageId } = candidateState();
+    delete state.lineageSIRecords[lineageId];
+    expect(genuineChanceEstimate(state, lineageId)).toBeUndefined();
+  });
+
+  it("moves up after a confirmed proof and down after a disputed one", () => {
+    for (const verifierId of [
+      "independent-institutional",
+      "blinded-internal",
+      "candidate-designed",
+    ] as const) {
+      const fixture = candidateState();
+      const at = (...proofs: CrisisCapabilityProofHistoryEntryState[]) =>
+        middle(genuineChanceEstimate(fixture.state, fixture.lineageId, proofs));
+      const before = at();
+      expect(at(proof(fixture, "broadly-confirmed", 0, verifierId))).toBeGreaterThan(
+        before,
+      );
+      expect(at(proof(fixture, "disputed", 0, verifierId))).toBeLessThan(before);
+    }
+  });
+
+  it("learns nothing from declaring the benchmarks", () => {
+    const { state, model } = candidateState();
+    expect(
+      proofChanceShift(state, model, {
+        challengeId: "declare-from-benchmarks",
+        attemptIndex: 0,
+        resultId: "fabricated-or-unverifiable",
+      }),
+    ).toBe(0);
+  });
+
+  it("never reaches 0 or 100%, and always stays a range", () => {
+    for (const crossedAt of [88, 94, 100]) {
+      for (const resultId of ["broadly-confirmed", "disputed"] as const) {
+        const fixture = candidateState({ crossedAt, evaluationSkill: 100 });
+        const proofs = Array.from({ length: 12 }, (_, index) =>
+          proof(fixture, resultId, index),
+        );
+        const estimate = genuineChanceEstimate(fixture.state, fixture.lineageId, proofs);
+        expect(estimate?.minimumPercent).toBeGreaterThanOrEqual(3);
+        expect(estimate?.maximumPercent).toBeLessThanOrEqual(97);
+        expect(width(estimate)).toBeGreaterThanOrEqual(9);
+      }
+    }
+  });
+
+  it("is narrower, and moves further, for a lab with better evaluators", () => {
+    const novice = candidateState({ evaluationSkill: 10 });
+    const expert = candidateState({ evaluationSkill: 90 });
+    const estimate = ({ state, lineageId }: Fixture) =>
+      genuineChanceEstimate(state, lineageId);
+    expect(width(estimate(expert))).toBeLessThan(width(estimate(novice)));
+    expect(proof(expert, "broadly-confirmed").chanceShift).toBeGreaterThan(
+      proof(novice, "broadly-confirmed").chanceShift ?? 0,
+    );
+    expect(proof(expert, "disputed").chanceShift).toBeLessThan(
+      proof(novice, "disputed").chanceShift ?? 0,
+    );
+  });
+
+  it("is the same whatever the truth and the hidden traits are", () => {
+    const answers = (["genuine", "not-genuine"] as const).flatMap((truth) =>
+      [0, 100].map((hidden) => {
+        const fixture = candidateState({ truth });
+        fixture.model.hiddenSafety.deceptiveCapability = rating(hidden);
+        fixture.model.hiddenSafety.deceptiveIntent = rating(hidden);
+        fixture.model.hiddenSafety.situationalAwareness = rating(hidden);
+        // True ability can differ from the measured kind the player sees.
+        fixture.model.trueCapability.reasoning = rating(80 + hidden / 5);
+        return JSON.stringify(
+          genuineChanceEstimate(fixture.state, fixture.lineageId, [
+            proof(fixture, "ambiguous"),
+            proof(fixture, "broadly-confirmed", 1),
+          ]),
+        );
+      }),
+    );
+    expect(new Set(answers).size).toBe(1);
+  });
+
+  it("is honest: claims that end on a higher range are real more often", () => {
+    const shifts = { genuine: [] as number[], "not-genuine": [] as number[] };
+    for (const truth of ["genuine", "not-genuine"] as const) {
+      const fixture = candidateState({ truth, evaluationSkill: 80 });
+      for (let draw = 0; draw < 200; draw += 1) {
+        const result = resolveCapabilityProof(
+          fixture.state,
+          fixture.model.id,
+          "generalist-gauntlet",
+          "independent-institutional",
+          0,
+          new RandomOracleV1(seed128(draw.toString(16).padStart(32, "0"))),
+        );
+        shifts[truth].push(proofChanceShift(fixture.state, fixture.model, result));
+      }
+    }
+    const mean = (values: readonly number[]) =>
+      values.reduce((sum, value) => sum + value, 0) / values.length;
+    expect(mean(shifts.genuine)).toBeGreaterThan(0.1);
+    expect(mean(shifts["not-genuine"])).toBeLessThan(-0.1);
+    // Both answers can still produce every kind of news.
+    expect(Math.min(...shifts.genuine)).toBeLessThan(0);
+    expect(Math.max(...shifts["not-genuine"])).toBeGreaterThan(0);
+  });
+
+  it("counts a proof repeated in a later crisis once", () => {
+    const fixture = candidateState();
+    const { state, lineageId } = fixture;
+    const only = proof(fixture, "broadly-confirmed");
+    state.endgameHistory.closedCrises = [{ capabilityProofHistory: [only] }] as never;
+    const once = genuineChanceEstimate(state, lineageId);
+    state.endgameHistory.closedCrises = [
+      { capabilityProofHistory: [only] },
+      { capabilityProofHistory: [only] },
+    ] as never;
+    expect(genuineChanceEstimate(state, lineageId)).toEqual(once);
+    expect(once?.proofCount).toBe(1);
+  });
+
+  it("works out what a proof said in a save from before it was recorded", () => {
+    const fixture = candidateState();
+    const { chanceShift, ...old } = proof(fixture, "broadly-confirmed");
+    expect(chanceShift).toBeGreaterThan(0);
+    expect(genuineChanceEstimate(fixture.state, fixture.lineageId, [old])).toEqual(
+      genuineChanceEstimate(fixture.state, fixture.lineageId, [
+        proof(fixture, "broadly-confirmed"),
+      ]),
+    );
+  });
+
+  it("shows the range just before and just after one recorded proof", () => {
+    const fixture = candidateState();
+    const first = proof(fixture, "ambiguous");
+    const second = proof(fixture, "broadly-confirmed", 1);
+    fixture.state.endgameHistory.closedCrises = [
+      { capabilityProofHistory: [first, second] },
+    ] as never;
+    const { state, lineageId } = fixture;
+    const around = genuineChanceAroundProof(state, second.historyId, lineageId);
+    expect(around?.before).toEqual(genuineChanceEstimate(state, lineageId, [first]));
+    expect(around?.after).toEqual(genuineChanceEstimate(state, lineageId));
+    expect(around?.after.proofCount).toBe(2);
+    expect(genuineChanceAroundProof(state, "proof:unknown", lineageId)).toBeUndefined();
+  });
+});

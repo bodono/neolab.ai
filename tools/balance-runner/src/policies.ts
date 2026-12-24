@@ -343,10 +343,7 @@ export function hasObservedSevereCandidateEvidence(view: Readonly<PolicyView>): 
   const concerningDossier =
     actions !== undefined &&
     (actions.kind === "evidence-sprint" || actions.kind === "final-review") &&
-    (actions.dossier.overall === "Concerning" ||
-      actions.dossier.findings.some(
-        (finding) => finding.assessment === "concerning" && finding.observationCount > 0,
-      ));
+    actions.dossier.overall === "Concerning";
   if (concerningDossier) return true;
 
   return view.game.models.candidateCustody.artifacts.some(

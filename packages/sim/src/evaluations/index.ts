@@ -26,9 +26,14 @@ export {
   type SafetyPracticeProfile,
 } from "./safety-practice.ts";
 export {
+  INDEPENDENT_REPORT_THRESHOLD,
   SAFETY_TARGETS,
   modelSafetyReadout,
+  readSafetyRange,
+  safetyHeadline,
   type ModelSafetyReadout,
+  type SafetyHeadline,
+  type SafetyRangeReading,
   type SafetyTarget,
   type SafetyTargetReadout,
 } from "./safety-readout.ts";

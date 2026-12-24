@@ -521,7 +521,7 @@ describe("canonical candidate retirement", () => {
       ).cooperationRisk,
     ).toBe("Cannot estimate");
 
-    const concerning = preparedCandidate("not-genuine", 35);
+    const concerning = preparedCandidate("not-genuine", 15);
     const concerningId = candidateId(concerning);
     expect(
       concerning.models[concerningId]?.evaluations.map(
@@ -540,8 +540,8 @@ describe("canonical candidate retirement", () => {
       ).cooperationRisk,
     ).toBe("Severe");
 
-    // Two in-house evaluations do not shrink their shared systematic bias, so
-    // the staged shutdown reads Material rather than Bounded on this evidence.
+    // The band rests on the cautious end of each likely range, so good readings
+    // still leave the riskier procedures short of Bounded.
     const reassuring = preparedCandidate("not-genuine", 75);
     const reassuringId = candidateId(reassuring);
     const publicReadout = modelSafetyReadout(reassuring, reassuringId).targets
@@ -555,7 +555,7 @@ describe("canonical candidate retirement", () => {
         "staged-isolated-shutdown",
         "full-archive",
       ).cooperationRisk,
-    ).toBe("Material");
+    ).toBe("Bounded");
     expect(
       quoteCandidateRetirement(
         reassuring,
@@ -563,7 +563,7 @@ describe("canonical candidate retirement", () => {
         "immediate-hard-cut",
         "destroy-all-weights",
       ).cooperationRisk,
-    ).toBe("Severe");
+    ).toBe("Material");
 
     const hiddenTruthChanged = structuredClone(reassuring) as DeepMutable<GameState>;
     const hiddenModel = hiddenTruthChanged.models[reassuringId];
@@ -576,7 +576,7 @@ describe("canonical candidate retirement", () => {
         "staged-isolated-shutdown",
         "full-archive",
       ).cooperationRisk,
-    ).toBe("Material");
+    ).toBe("Bounded");
   });
 
   it("estimates containment from measured ability, not the deceptive-intent reading", () => {
@@ -706,7 +706,7 @@ describe("canonical candidate retirement", () => {
     const initial = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
     if (initial.endgame.stage !== "confirmation")
       throw new Error("Candidate not prepared");
-    // Two disputed capability proofs raise crisis anomaly pressure to 13.
+    // Disputed proofs raised this once, and saves from then still carry it.
     initial.endgame.evidence.unresolvedAnomalyPressure = 13;
     const modelId = candidateId(initial);
     const configure = createTransaction(initial);

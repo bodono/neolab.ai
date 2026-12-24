@@ -10,6 +10,7 @@ import {
 import { AudioControl } from "../../audio/audio-control.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { ControlRiskNote } from "./control-risk.tsx";
+import { FourAnswers } from "./four-answers.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import {
   CandidateRetirementDialog,
@@ -194,6 +195,14 @@ function PreparedDeployment({
                   <small>Readiness {actions.prosperityReadiness}/100</small>
                 </article>
               </div>
+              <FourAnswers
+                endgame={endgame}
+                race={view.race}
+                route={{
+                  displayName: actions.deploymentModeName,
+                  risk: actions.controlRisk,
+                }}
+              />
               <div className="victory-deployment-record" role="status">
                 <span>FINAL RECORD SEALED</span>
                 <strong>Everything is ready except the order</strong>

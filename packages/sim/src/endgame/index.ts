@@ -12,6 +12,13 @@ export {
   type EndgameClockStopReason,
 } from "./clock-policy.ts";
 export {
+  genuineChanceAroundProof,
+  genuineChanceEstimate,
+  genuineChanceMiddle,
+  lineageProofs,
+  type GenuineChanceEstimate,
+} from "./genuine-chance.ts";
+export {
   controlRiskEstimator,
   type ControlRiskEstimate,
   type ControlRiskLevel,

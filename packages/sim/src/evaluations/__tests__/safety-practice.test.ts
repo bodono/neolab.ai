@@ -13,10 +13,11 @@ import { resolveGpuReservations } from "../../compute/gpu-portfolio.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
-import type { ModelId, ModelLineageId } from "../../model/ids.ts";
+import type { ModelId, ModelLineageId, ModifierId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
+import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
 import {
   activateEligibleQueuedProjects,
@@ -540,6 +541,41 @@ function runRung(state: GameState, modelId: ModelId, draftId: string): GameState
   });
   return tx.commit({ description: `complete ${draftId}` }).state;
 }
+
+describe("bought evidence bonuses", () => {
+  it("count a quarter as much as the lab's own evaluation skill", () => {
+    const radius = (skill: number, bonus: number) => {
+      const { state, modelId } = evaluationFixture();
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("fixture missing");
+      setEvaluationSkill(lab, skill);
+      const id = "modifier:evidence-bonus" as ModifierId;
+      state.modifiers[id] = {
+        id,
+        source: { kind: "system", id: "test" },
+        labId: state.run.playerLabId,
+        target: "lab.evidence.displayedQuality",
+        operation: "add",
+        value: bonus,
+        startsAt: state.run.tick,
+        tags: [],
+      };
+      const done = runRung(state, modelId, "base:evaluation.alignment-interview");
+      const evaluationId = done.models[modelId]?.evaluations.at(-1);
+      const observation =
+        evaluationId === undefined
+          ? undefined
+          : done.evaluations[evaluationId]?.observations[0];
+      if (observation === undefined) throw new Error("Observation missing");
+      return observation.errorRadius;
+    };
+    // Papers alone reached the cap, so a lab with no safety work measured as
+    // sharply as one that had spent everything on it.
+    expect(radius(20, 40)).toBeCloseTo(radius(30, 0), 6);
+    expect(radius(20, 40)).toBeLessThan(radius(20, 0));
+    expect(radius(20, 80)).toBeGreaterThan(radius(60, 0));
+  });
+});
 
 function addNovelEvaluationModel(
   state: GameState,

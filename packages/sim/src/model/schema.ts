@@ -2292,6 +2292,7 @@ const crisisBaseShape = {
         resultId: nonEmpty,
         claimScope: nonEmpty,
         evidenceStrength: finite,
+        chanceShift: finite.optional(),
         integrityLabel: nonEmpty,
         summary: nonEmpty,
         resolvedAt: tickSchema,

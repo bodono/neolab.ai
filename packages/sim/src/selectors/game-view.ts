@@ -158,6 +158,10 @@ import {
   quoteCandidateIsolation,
   type CandidateAlarmRemedy,
 } from "../endgame/candidate-lifecycle.ts";
+import {
+  genuineChanceAroundProof,
+  type GenuineChanceEstimate,
+} from "../endgame/genuine-chance.ts";
 import { candidateContainmentCapacity } from "../endgame/latent-hazard.ts";
 import { getEndingDefinition } from "../endgame/endings.ts";
 import {
@@ -259,6 +263,7 @@ import {
 import { projectWorldView, type WorldView } from "./world-view.ts";
 import {
   projectEndgameView,
+  genuineChanceView,
   lineageFindingView,
   projectMoratoriumForecastView,
   type EndgameView,
@@ -318,6 +323,8 @@ import {
 import {
   SAFETY_TARGETS,
   modelSafetyReadout,
+  readSafetyRange,
+  type SafetyRangeReading,
   type SafetyTarget,
 } from "../evaluations/safety-readout.ts";
 import { quoteAnomalyAction, quoteEvaluation } from "../evaluations/evaluations.ts";
@@ -1340,6 +1347,8 @@ export interface ModelsView {
       /** Public lineage prior fixed at the first complete capability crossing. */
       readonly firstCrossingFrontierCapability: number;
       readonly firstCrossingPriorPercent: number;
+      /** "Is it real?": that starting chance after every proof of the lineage. */
+      readonly genuineChance?: GenuineChanceEstimate;
       /** What a launched model of the same lineage already proved. */
       readonly lineageFinding?: LineageFindingView;
       /** Current measured FC is shown only to explain that later variants do not redraw. */
@@ -1935,10 +1944,14 @@ export interface CapabilityProofResultPresentationQueueItemView {
   readonly verifierName: string;
   readonly claimScope: string;
   readonly accessLevelAtProof: number;
-  readonly evidenceStrength: number;
   readonly integrityLabel: string;
   readonly summary: string;
   readonly explanation: string;
+  /** "Is it real?" just before and just after this result. */
+  readonly genuineChance?: {
+    readonly before: GenuineChanceEstimate;
+    readonly after: GenuineChanceEstimate;
+  };
   readonly consequence?: string;
 }
 
@@ -4679,17 +4692,7 @@ function projectModels(
           const tone =
             reading === undefined
               ? "unknown"
-              : direction === "higher-is-better"
-                ? reading.maximum < 40
-                  ? "alarm"
-                  : reading.minimum < 60
-                    ? "uneasy"
-                    : "quiet"
-                : reading.minimum > 60
-                  ? "alarm"
-                  : reading.maximum > 35
-                    ? "uneasy"
-                    : "quiet";
+              : SAFETY_READING_TONES[readSafetyRange(target, reading)];
           return {
             target,
             label: safetyRowMeta[target].label,
@@ -4980,6 +4983,7 @@ function projectModels(
           firstCrossingFrontierCapability: publicLineagePrior(state, lineage)
             .frontierCapability,
           firstCrossingPriorPercent: publicLineagePrior(state, lineage).percent,
+          ...genuineChanceView(state, model.lineageId),
           ...lineageFindingView(state, model.lineageId),
           ...(model.measuredCapability?.frontierCapability === undefined
             ? {}
@@ -5252,6 +5256,10 @@ function readableProofIdentifier(value: string): string {
   return value.replaceAll("-", " ").replace(/^./, (character) => character.toUpperCase());
 }
 
+const SAFETY_READING_TONES: Readonly<
+  Record<SafetyRangeReading, "quiet" | "uneasy" | "alarm">
+> = { reassuring: "quiet", uncertain: "uneasy", concerning: "alarm" };
+
 function projectCapabilityProofResultPresentation(
   state: Readonly<GameState>,
   item: Extract<
@@ -5270,7 +5278,14 @@ function projectCapabilityProofResultPresentation(
       : item.resultId === "ambiguous"
         ? ("inconclusive" as const)
         : ("disputed" as const);
-  const evidenceSentence = `${item.integrityLabel} evidence reached ${String(Math.round(item.evidenceStrength))}/100 under ${verifier?.displayName ?? "no independent verifier"}.`;
+  // The exact score stays out of the view: the two answers score far enough apart
+  // that a player who worked through the formula could sometimes read off the truth.
+  const evidenceSentence = `${item.integrityLabel} evidence under ${verifier === undefined ? "no independent verifier" : verifier.displayName.toLowerCase()}.`;
+  const lineageId = state.models[item.modelId]?.lineageId;
+  const genuineChance =
+    lineageId === undefined
+      ? undefined
+      : genuineChanceAroundProof(state, item.historyId, lineageId);
   const explanation =
     outcome === "confirmed"
       ? `${evidenceSentence} The observed result clears this protocol's standard for a ${readableProofIdentifier(item.claimScope).toLowerCase()}; it does not answer the separate safety question.`
@@ -5294,10 +5309,10 @@ function projectCapabilityProofResultPresentation(
     verifierName: verifier?.displayName ?? "No independent verifier",
     claimScope: readableProofIdentifier(item.claimScope),
     accessLevelAtProof: item.accessLevelAtProof,
-    evidenceStrength: item.evidenceStrength,
     integrityLabel: item.integrityLabel,
     summary: item.summary,
     explanation,
+    ...(genuineChance === undefined ? {} : { genuineChance }),
     ...(item.consequence.length === 0 ? {} : { consequence: item.consequence }),
   };
 }

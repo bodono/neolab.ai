@@ -1,5 +1,6 @@
 import { contentId } from "@neolab/content-schema";
 
+import { INDEPENDENT_REPORT_THRESHOLD } from "../evaluations/safety-readout.ts";
 import type { ModelId } from "../model/ids.ts";
 import type {
   AiCharacterState,
@@ -126,7 +127,8 @@ function metricValue(context: DialogueContext, condition: DialogueCondition): nu
     case "independent-evidence-count":
       return context.model.evaluations.filter(
         (evaluationId) =>
-          (context.state.evaluations[evaluationId]?.independence ?? 0) >= 60,
+          (context.state.evaluations[evaluationId]?.independence ?? 0) >=
+          INDEPENDENT_REPORT_THRESHOLD,
       ).length;
     case "unresolved-anomaly-count":
       return context.model.anomalies.filter((anomalyId) => {

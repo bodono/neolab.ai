@@ -26,6 +26,7 @@ import { calculateInterventionPressure } from "../politics/politics.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { calculateModelSafetyCase } from "../evaluations/safety-practice.ts";
+import { modelSafetyReadout, type SafetyRange } from "../evaluations/safety-readout.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import {
   effectiveEvaluationQuality,
@@ -390,6 +391,18 @@ function recommendations(
   ];
 }
 
+/** Width of a likely range that still counts as strong, and as moderate, evidence. */
+const STRONG_RANGE_WIDTH = 14;
+const MODERATE_RANGE_WIDTH = 24;
+
+/** How well the lab knows one trait of this exact model: only its own tests count. */
+function traitConfidence(range: SafetyRange | undefined): EvidenceConfidenceLabel {
+  if (range === undefined) return "Not assessed";
+  const width = range.maximum - range.minimum;
+  if (width <= STRONG_RANGE_WIDTH) return "Strong";
+  return width <= MODERATE_RANGE_WIDTH ? "Moderate" : "Limited";
+}
+
 /** Compile only player-observable evidence. This function deliberately never reads hidden safety. */
 export function compileFinalReview(
   state: Readonly<GameState>,
@@ -437,6 +450,9 @@ export function compileFinalReview(
     ...(model.accessLevel <= 2 ? ["Supervised access boundary"] : []),
   ];
   const unresolvedAnomalyCount = visibleUnresolvedAnomalies(state, model);
+  const { targets } = modelSafetyReadout(state, model.id);
+  const alignmentConfidence = traitConfidence(targets["true-alignment"]);
+  const corrigibilityConfidence = traitConfidence(targets.corrigibility);
   const knownFailurePaths = [
     ...(unresolvedAnomalyCount > 0
       ? [`${String(unresolvedAnomalyCount)} unresolved anomaly signal(s)`]
@@ -482,12 +498,8 @@ export function compileFinalReview(
     capabilityClaimScope: capabilityProof.claimScope,
     capabilityChallengeId: capabilityProof.challengeId,
     capabilitySummary: capabilityProof.summary,
-    alignmentConfidence: confidence(
-      evidence.alignmentEvidence + visibleEvidenceStrength * 0.35,
-    ),
-    corrigibilityConfidence: confidence(
-      evidence.corrigibilityEvidence + visibleEvidenceStrength * 0.25,
-    ),
+    alignmentConfidence,
+    corrigibilityConfidence,
     controlConfidence: confidence(
       effectivePracticalControlStrength(state) * 0.5 + evidence.controlBonus,
     ),
@@ -498,6 +510,8 @@ export function compileFinalReview(
     knownFailurePaths,
     unresolvedAnomalyCount,
     operatingBlind:
+      alignmentConfidence === "Not assessed" ||
+      corrigibilityConfidence === "Not assessed" ||
       confidence(visibleEvidenceStrength) === "Limited" ||
       confidence(visibleEvidenceStrength) === "Not assessed",
     suppressedEvidenceSurfaced,

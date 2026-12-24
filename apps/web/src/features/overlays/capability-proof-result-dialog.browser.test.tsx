@@ -26,10 +26,13 @@ const base: CapabilityProofResultPresentationQueueItemView = {
   verifierName: "Independent institutional verification",
   claimScope: "Broad superintelligence",
   accessLevelAtProof: 2,
-  evidenceStrength: 84,
   integrityLabel: "Durable",
   summary: "Novel generalist tasks support a broad superintelligence claim.",
-  explanation: "Durable evidence reached 84/100. This supports capability, not safety.",
+  explanation: "Durable evidence. This supports capability, not safety.",
+  genuineChance: {
+    before: { minimumPercent: 12, maximumPercent: 34, label: "12–34%", proofCount: 0 },
+    after: { minimumPercent: 25, maximumPercent: 52, label: "25–52%", proofCount: 1 },
+  },
 };
 
 describe("CapabilityProofResultDialog", () => {
@@ -87,12 +90,41 @@ describe("CapabilityProofResultDialog", () => {
     expect(dialog?.textContent).toContain("WHY THIS RESULT");
     expect(dialog?.textContent).toContain("Generalist gauntlet");
     expect(dialog?.textContent).toContain("Independent institutional verification");
-    expect(dialog?.textContent).toContain("84/100");
+    expect(dialog?.textContent).toContain("12–34% → 25–52%");
+    expect(dialog?.textContent).toContain("more likely that the candidate is the real");
+    expect(dialog?.textContent).not.toMatch(/\d\/100/);
     expect(dialog?.textContent).toContain("WHAT HAPPENS NEXT");
     expect(dialog?.textContent).toContain("Saved to the proof record.");
 
     const button = document.querySelector<HTMLButtonElement>("button");
     act(() => button?.click());
     expect(onContinue).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [[25, 52], "12–34% → 25–52%", "makes it more likely"],
+    [[14, 38], "12–34% → 14–38%", "makes it a little more likely"],
+    [[8, 26], "12–34% → 8–26%", "makes it a little less likely"],
+    [[3, 13], "12–34% → 3–13%", "makes it less likely"],
+    [[12, 34], "12–34%", "tells the lab almost nothing new"],
+  ] as const)("matches its words to a move to %s", ([low, high], shown, words) => {
+    const { before } = base.genuineChance!;
+    const after = {
+      minimumPercent: low,
+      maximumPercent: high,
+      label: `${String(low)}–${String(high)}%`,
+      proofCount: 1,
+    };
+    act(() =>
+      root.render(
+        <CapabilityProofResultDialog
+          item={{ ...base, genuineChance: { before, after } }}
+          onContinue={vi.fn()}
+        />,
+      ),
+    );
+    const chance = document.querySelector(".proof-result-chance");
+    expect(chance?.querySelector("strong")?.textContent).toBe(shown);
+    expect(chance?.textContent).toContain(words);
   });
 });

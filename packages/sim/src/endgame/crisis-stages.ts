@@ -57,6 +57,7 @@ import {
 import {
   CAPABILITY_VERIFIER_RULES,
   quoteCapabilityProof,
+  proofChanceShift,
   resolveCapabilityProof,
   type CapabilityChallengeId,
   type CapabilityProofQuote,
@@ -512,6 +513,9 @@ function resolveFixedTruthCapabilityProof(
     attemptIndex,
     oracle,
   );
+  const testedModel = state.models[payload.modelId];
+  if (testedModel === undefined) throw new Error("Proof artifact missing");
+  const chanceShift = proofChanceShift(state, testedModel, result);
   const verifier =
     verifierId === undefined ? undefined : CAPABILITY_VERIFIER_RULES[verifierId];
   const confirmed =
@@ -559,9 +563,6 @@ function resolveFixedTruthCapabilityProof(
       legitimacyBonus:
         current.evidence.legitimacyBonus +
         (verifierId === "independent-institutional" ? 7 : fabricated ? -8 : 0),
-      unresolvedAnomalyPressure:
-        current.evidence.unresolvedAnomalyPressure +
-        (dispute ? 5 + current.capabilityDisputeCount * 3 : 0),
       completedProjectTypes: [...current.evidence.completedProjectTypes, "confirmation"],
       projectRepeatCounts: {
         ...current.evidence.projectRepeatCounts,
@@ -576,6 +577,7 @@ function resolveFixedTruthCapabilityProof(
       ...structuredClone(result),
       historyId: `proof:${payload.modelId}:${String(attemptIndex)}:${challengeId}:${verifierId ?? "internal"}`,
       accessLevelAtProof,
+      chanceShift,
       draw: fraction(result.draw),
       resolvedAt: completedAt,
     };
@@ -1529,6 +1531,15 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
   },
 ];
 
+/**
+ * How hard staff and the board press after disputed proofs: 5, then 13, then 24.
+ * A failed proof says the claim is weak, not that the model is harder to hold, so
+ * it counts here and never in the control or emergency checks.
+ */
+function disputeScrutiny(disputeCount: number): number {
+  return 5 * disputeCount + (3 * disputeCount * (disputeCount - 1)) / 2;
+}
+
 function pressureScores(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1553,7 +1564,12 @@ function pressureScores(
   const anomalyPressure =
     state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
       ? 0
-      : Math.min(100, state.endgame.evidence.unresolvedAnomalyPressure * 6);
+      : Math.min(
+          100,
+          (state.endgame.evidence.unresolvedAnomalyPressure +
+            disputeScrutiny(state.endgame.capabilityDisputeCount)) *
+            6,
+        );
   return {
     rival: rating(bestRival),
     political: rating(political),

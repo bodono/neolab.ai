@@ -2545,6 +2545,8 @@ The player sees:
 
 The displayed label is derived from the posterior estimate, then can be shifted by organisational bias or deceptive masking. High Eval Quality narrows the chance of a wrong label but never eliminates it.
 
+**Likely ranges.** Each trait shows one range that is right about nine times in ten. It narrows with evaluation skill and with more evaluations, never below four points either side. A trait gets a word (“reassuring” or “concerning”) only when the whole range agrees, and every screen uses the same lines. Evidence bonuses from papers, facilities and abilities count a quarter as much as the lab's own evaluation skill, so knowledge has to be earned with safety work.
+
 ### 36.6 Autonomy access ladder
 
 Access is granted per model. Moving upward is immediate if infrastructure permits; moving downward can trigger resistance or operational disruption but is always an available order.
@@ -3164,7 +3166,7 @@ Relationships are tracked per rival from `−100` to `+100`, but are not simple 
 
 ### 39.5 Rival victory countdown
 
-When a rival trains an AGI candidate, it starts a hidden deployment process lasting a base `26 weeks`, modified by its safety commitment, aggression, politics, and incidents. The player receives an estimated range such as `four to eight months`; better intelligence narrows the range.
+When a rival trains an AGI candidate, it starts a hidden deployment process lasting a base `26 weeks`, modified by its safety commitment, aggression, politics, and incidents. The player receives an estimated range such as `four to eight months`; better intelligence narrows the range. Intelligence is 60% effective security and 40% government trust. The range holds the real date about nine times in ten, narrows in the last 13 weeks, and is never exact.
 
 During the countdown the player can still:
 
@@ -3653,7 +3655,14 @@ The nominated artifact begins at the access level it actually held before nomina
 - **Challenge:** what kind of generality or domain claim the candidate must demonstrate.
 - **Verifier:** who designs and witnesses the protocol, trading time, secrecy, independence, and vulnerability to evaluation gaming.
 
-Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated. They become durable evidence for the final review; a weak or failed proof does not reveal the lineage's hidden ontic status and does not itself produce False Dawn. The player may continue gathering evidence, retire the artifact, or transmit an immediate deployment with the uncertainty intact.
+Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated. They become durable evidence for the final review; a weak or failed proof does not reveal the lineage's hidden ontic status and does not itself produce False Dawn. The player may continue gathering evidence, retire the artifact, or transmit an immediate deployment with the uncertainty intact. A disputed proof draws institutional scrutiny. It never makes the model harder to control, because it says the claim is weak and nothing about containment.
+
+**The four answers.** Every endgame decision shows the same four estimates: *Is it real?*, *Is it safe?*, *Can we stop it?* and *How close are the rivals?* None is ever a certainty.
+
+- *Is it real?* starts from the public chance at the first crossing and moves after every proof. Evaluation skill makes each proof tell a genuine candidate from a false one more often, and narrows the range. It stays between 3% and 97%, and it reads nothing hidden.
+- *Is it safe?* is one word from the likely ranges in section 36.5, plus the traits nobody has tested.
+- *Can we stop it?* is low, medium or severe for the route being decided.
+- *How close are the rivals?* is the nearest rival launch, as a range.
 
 **False Dawn is a post-deployment result.** After catastrophe, loss-of-control, and mission-capture outcomes take precedence, a deployed lineage whose fixed truth is `not-genuine` produces the named non-terminal setback. The exact artifact's candidacy closes permanently and the lab enters a 52-week candidate-declaration cooldown, but the model remains ordinary Near-AGI for serving, productisation, evaluation, and RSI. A blocking dossier then offers two futures: return to the race, or—provided executable weights have not already been irreversibly released—seal the model at Access 0 and attempt a durable international moratorium. Custody is sealed before diplomacy begins; the moratorium can fail, and the archive remains sealed if it does.
 

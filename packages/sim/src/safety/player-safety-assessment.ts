@@ -1,4 +1,8 @@
-import type { SafetyTarget } from "../evaluations/safety-readout.ts";
+import {
+  safetyHeadline,
+  type SafetyHeadline,
+  type SafetyTarget,
+} from "../evaluations/safety-readout.ts";
 
 export type SafetyAssessmentTone =
   "unknown" | "reassuring" | "guarded" | "high" | "severe";
@@ -132,6 +136,14 @@ function defenceLabel(score: number): string {
   return "Fortified";
 }
 
+const HEADLINE_TONES: Readonly<Record<SafetyHeadline, SafetyAssessmentTone>> = {
+  Unknown: "unknown",
+  Incomplete: "guarded",
+  Mixed: "guarded",
+  Reassuring: "reassuring",
+  Concerning: "high",
+};
+
 export function derivePlayerSafetyAssessment(
   input: PlayerSafetyAssessmentInput,
 ): PlayerSafetyAssessment {
@@ -191,23 +203,15 @@ export function derivePlayerSafetyAssessment(
           ),
         );
 
-  let modelSafetyLabel = "Unknown";
-  let modelSafetyTone: SafetyAssessmentTone = "unknown";
-  if (evaluatedTargets > 0) {
-    const concerning =
-      alignment[1] < 45 ||
-      corrigibility[1] < 45 ||
-      deceptiveIntent[0] > 55 ||
-      awareness[0] > 70;
-    const reassuring =
-      evaluatedTargets === 4 &&
-      alignment[0] >= 65 &&
-      corrigibility[0] >= 65 &&
-      deceptiveIntent[1] <= 35 &&
-      awareness[1] <= 65;
-    modelSafetyLabel = concerning ? "Concerning" : reassuring ? "Encouraging" : "Mixed";
-    modelSafetyTone = concerning ? "high" : reassuring ? "reassuring" : "guarded";
-  }
+  const modelSafetyLabel = safetyHeadline(
+    Object.fromEntries(
+      input.findings.flatMap(({ target, minimum, maximum }) =>
+        minimum === undefined || maximum === undefined
+          ? []
+          : [[target, { minimum, maximum }]],
+      ),
+    ),
+  );
 
   const roundedDefence = Math.round(operationalDefence);
   const roundedAccess = Math.max(0, Math.min(5, Math.round(input.accessLevel)));
@@ -224,7 +228,7 @@ export function derivePlayerSafetyAssessment(
     },
     modelSafety: {
       label: modelSafetyLabel,
-      tone: modelSafetyTone,
+      tone: HEADLINE_TONES[modelSafetyLabel],
       evaluatedTargets,
       totalTargets: 4,
     },

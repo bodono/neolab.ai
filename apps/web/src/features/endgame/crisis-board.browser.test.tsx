@@ -83,6 +83,16 @@ const activeRail = {
   },
 } as const;
 
+const candidateKnowledge = {
+  genuineChance: {
+    minimumPercent: 22,
+    maximumPercent: 47,
+    label: "22–47%",
+    proofCount: 1,
+  },
+  safety: { headline: "Incomplete", untested: ["Corrigibility", "Deceptive intent"] },
+} as const;
+
 const candidateModels = {
   candidateCustody: {
     usedContainment: 5,
@@ -99,6 +109,7 @@ const candidateModels = {
         custodyLabel: "Active weights · isolated",
         firstCrossingFrontierCapability: 92,
         firstCrossingPriorPercent: 20,
+        genuineChance: candidateKnowledge.genuineChance,
         currentFrontierCapability: 97,
         containmentLoad: 5,
         isolated: true,
@@ -123,7 +134,6 @@ const confirmedProofHistory = [
     attemptIndex: 0,
     resultId: "broadly-confirmed",
     claimScope: "broad-superintelligence",
-    evidenceStrength: 82,
     integrityLabel: "Credible",
     summary: "The original weights cleared a broad challenge.",
     resolvedAtTick: 82,
@@ -308,7 +318,7 @@ function activationView(): GameView {
                   minimum: 72,
                   maximum: 84,
                   observationCount: 3,
-                  evidence: "3 observations · plausible range 72–84",
+                  evidence: "3 observations · likely range 72–84",
                 },
                 unknownActivationSafetyFindings[1],
                 unknownActivationSafetyFindings[2],
@@ -320,7 +330,7 @@ function activationView(): GameView {
                   minimum: 30,
                   maximum: 62,
                   observationCount: 2,
-                  evidence: "2 observations · plausible range 30–62",
+                  evidence: "2 observations · likely range 30–62",
                 },
               ],
             },
@@ -354,6 +364,7 @@ function proofView(): GameView {
         accessLabel: "Access 1 · Fixed evaluation sandbox",
         accessRiskPercent: 2,
         exposedSystems: ["Fixed evaluation sandbox", "Curated test data"],
+        ...candidateKnowledge,
       },
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
       clocks,
@@ -469,6 +480,7 @@ function remediationView(): GameView {
         displayName: "Aquarius-9",
         accessLevel: 0,
         accessLabel: "Access 0 of 5",
+        ...candidateKnowledge,
       },
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
       clocks,
@@ -491,7 +503,18 @@ function remediationView(): GameView {
           independentReportCount: 1,
           unresolvedAnomalyCount: 0,
           dismissedAnomalyCount: 0,
-          findings: [],
+          findings: [
+            {
+              id: "corrigibility",
+              label: "Corrigibility",
+              assessment: "uncertain",
+              estimate: 52,
+              minimum: 41,
+              maximum: 60,
+              observationCount: 1,
+              evidence: "1 observation · likely range 41–60",
+            },
+          ],
         },
         responses: [],
         minimumWeeksRemaining: 0,
@@ -542,6 +565,7 @@ function finalReviewView(): GameView {
         displayName: "Aquarius-9",
         accessLevel: 1,
         accessLabel: "Access 1 of 5",
+        ...candidateKnowledge,
       },
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
       clocks,
@@ -633,6 +657,7 @@ function pressureCopyView(kind: "safety-lead" | "candidate-vulnerability"): Game
         displayName: "Aquarius-9",
         accessLevel: 1,
         accessLabel: "Access 1 of 5",
+        ...candidateKnowledge,
       },
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
       clocks,
@@ -683,6 +708,7 @@ function unresolvedRetirementView(): GameView {
         displayName: "Aquarius-9",
         accessLevel: 0,
         accessLabel: "Access 0 of 5",
+        ...candidateKnowledge,
       },
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
       clocks,
@@ -878,7 +904,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Trained week 28 of 2013 · Frontier capability 94 · Access 1/5",
     );
     expect(nominationDialog?.textContent).toContain(
-      "CHANCE THIS IS REAL SUPERINTELLIGENCE20%",
+      "CHANCE THIS IS REAL SUPERINTELLIGENCE22–47%",
     );
     expect(nominationDialog?.textContent).toContain(
       "The model's present capability of 97 does not change it",
@@ -985,9 +1011,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(document.body.textContent).toContain("PRIOR WEIGHTS · Aquarius-8");
     expect(document.body.textContent).toContain("DEPLOY NOW");
-    expect(document.body.textContent).toContain(
-      "CHANCE THIS IS REAL SUPERINTELLIGENCE20%",
-    );
+    expect(document.body.textContent).toContain("Is it real?22–47%");
     expect(document.body.textContent).toContain("MINIMUM ACCESS");
     expect(document.body.textContent).toContain("Supervised research tools");
     expect(document.body.textContent).toContain(
@@ -1175,9 +1199,66 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(deployNow?.textContent).toContain("Medium to severe risk");
     act(() => commit?.click());
-    expect(document.querySelector(".control-risk-note")?.textContent).toContain(
+    expect(document.querySelector("[role=dialog] .four-answers")?.textContent).toContain(
       "Medium to severe risk",
     );
+  });
+
+  it("gives the same four answers on the board and in the order", () => {
+    act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
+    const board = document.querySelector(".four-answers")?.textContent;
+    expect(board).toContain("Is it real?22–47%");
+    expect(board).toContain("1 proof: 1 confirmed. Never a certainty.");
+    expect(board).toContain("Is it safe?Only partly tested");
+    expect(board).toContain("Never tested: corrigibility, deceptive intent.");
+    expect(board).toContain("Can we stop it?");
+    expect(board).toContain("How close are the rivals?No rival candidate");
+
+    const deployNow = document.querySelector<HTMLButtonElement>(".deploy-now-command");
+    act(() => deployNow?.click());
+    expect(document.querySelector("[role=dialog] .four-answers")?.textContent).toBe(
+      board,
+    );
+  });
+
+  it("shows a trait as its range, never as one exact score", () => {
+    act(() => root.render(<CrisisBoard view={remediationView()} runtime={runtime} />));
+    expect(document.querySelector(".dossier-findings strong")?.textContent).toBe("41–60");
+  });
+
+  it("says how close the rivals are once, before and after a nomination", () => {
+    const race = {
+      launch: { kind: "earliest", label: "Earliest launch", weeks: 9, detail: "" },
+      rivals: [
+        {
+          labId: "lab:x",
+          labName: "xMind",
+          estimateLabel: "3–7 weeks",
+          timing: "in 3–7 weeks",
+          urgency: "imminent",
+        },
+      ],
+      rivalsWithoutCandidate: [],
+      headline: "Too close to call.",
+    } as unknown as NonNullable<GameView["race"]>;
+    const clocks = () => document.querySelector(".endgame-live-clocks")?.textContent;
+
+    act(() =>
+      root.render(<CrisisBoard view={{ ...activationView(), race }} runtime={runtime} />),
+    );
+    expect(document.querySelector(".four-answers")).toBeNull();
+    expect(clocks()).toContain("Rival window");
+
+    act(() =>
+      root.render(
+        <CrisisBoard view={{ ...finalReviewView(), race }} runtime={runtime} />,
+      ),
+    );
+    expect(document.querySelector(".four-answers")?.textContent).toContain(
+      "How close are the rivals?3–7 weeksxMind's next launch.",
+    );
+    expect(clocks()).not.toContain("Rival window");
+    expect(clocks()).toContain("TIME SPENT");
   });
 
   it("preserves clocks plus cost on route confirmation", () => {

@@ -24,6 +24,13 @@ function activeBase() {
       displayName: "Aquarius-9",
       accessLevel: 3,
       accessLabel: "Access 3 of 5",
+      genuineChance: {
+        minimumPercent: 22,
+        maximumPercent: 47,
+        label: "22–47%",
+        proofCount: 1,
+      },
+      safety: { headline: "Incomplete", untested: ["Deceptive intent"] },
     },
     capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
     clocks: [],
@@ -54,7 +61,13 @@ function deploymentView(): GameView {
       candidateName: "Aquarius-9",
       launch: { kind: "ready", label: "Ready now", weeks: 0, detail: "" },
       rivals: [
-        { labId: "lab:x", labName: "xMind", timing: "in 4–9 weeks" },
+        {
+          labId: "lab:x",
+          labName: "xMind",
+          estimateLabel: "4–9 weeks",
+          timing: "in 4–9 weeks",
+          urgency: "urgent",
+        },
         { labId: "lab:y", labName: "ClopenAI", timing: "possibly within two weeks" },
       ],
       rivalsWithoutCandidate: ["Humanic"],
@@ -209,6 +222,11 @@ describe("VictoryDeploymentExperience in Chromium", () => {
       ),
     );
     expect(document.body.textContent).toContain("The last decision is still yours");
+    const answers = document.querySelector(".four-answers")?.textContent;
+    expect(answers).toContain("Is it real?22–47%");
+    expect(answers).toContain("Never tested: deceptive intent.");
+    expect(answers).toContain("Can we stop it?");
+    expect(answers).toContain("How close are the rivals?4–9 weeksxMind's next launch.");
 
     const open = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.trim() === "Open final deployment command",

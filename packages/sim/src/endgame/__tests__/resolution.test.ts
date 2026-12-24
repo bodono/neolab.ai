@@ -15,7 +15,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame, type NewGameConfig } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
-import type { AnomalyId, EvaluationId } from "../../model/ids.ts";
+import type { AnomalyId, EvaluationId, ModelId } from "../../model/ids.ts";
 import type { GameState, GateResolutionState, ModelState } from "../../model/state.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import { validateGameState } from "../../model/schema.ts";
@@ -282,6 +282,8 @@ describe("Deployment Crisis capability-proof loop", () => {
       ]),
     );
     expect(state.endgame.capabilityDisputeCount).toBe(1);
+    // A failed proof says the claim is weak, not that the model is harder to hold.
+    expect(state.endgame.evidence.unresolvedAnomalyPressure).toBe(0);
 
     const repeatQuote = quoteCapabilityProofProject(
       state,
@@ -379,6 +381,26 @@ describe("Deployment Crisis final review and resolution", () => {
     }).not.toThrow();
     expect(state.run.tick).toBe(responseStartedAt + 4);
     expect(state.endgame.stage).not.toBe("evidence-sprint");
+  });
+
+  it("lets disputed proofs bring staff and board pressure", () => {
+    const scoreAfter = (disputes: number): number => {
+      const state = structuredClone(
+        reachSafetyPlanning().state,
+      ) as DeepMutable<GameState>;
+      if (state.endgame.stage !== "evidence-sprint") {
+        throw new Error("Safety planning missing");
+      }
+      state.endgame.capabilityDisputeCount = disputes;
+      const tx = createTransaction(state);
+      selectPressureCollision(tx, content);
+      const { endgame } = tx.read();
+      if (endgame.stage !== "pressure-collision") throw new Error("No collision");
+      return endgame.pressureScores.institutional;
+    };
+    expect(scoreAfter(4)).toBe(100);
+    expect(scoreAfter(2)).toBeGreaterThanOrEqual(13 * 6);
+    expect(scoreAfter(0)).toBeLessThan(13 * 6);
   });
 
   it("does not invent physical anomaly pressure when the lab proceeds blind", () => {
@@ -912,6 +934,50 @@ describe("Deployment Crisis final review and resolution", () => {
       kind: "spend",
       category: "politics",
       appliedDelta: -6,
+    });
+  });
+
+  it("rates its safety evidence from this model's own tests, and says when it is blind", () => {
+    const { state: prepared, modelId } = reachFinalReview();
+    const state = structuredClone(prepared) as DeepMutable<GameState>;
+    const model = state.models[modelId as ModelId];
+    if (model === undefined) throw new Error("Candidate missing");
+    const test = (index: number, errorRadius: number) => {
+      const id = `evaluation:final-review-${String(index)}` as EvaluationId;
+      state.evaluations[id] = {
+        id,
+        ownerLabId: model.ownerLabId,
+        modelId: model.id,
+        definitionId: contentId("base:evaluation.external-audit"),
+        startedAt: state.run.tick,
+        completedAt: state.run.tick,
+        repeatIndex: 0,
+        method: "external-audit",
+        independence: 1,
+        observations: (["true-alignment", "corrigibility"] as const).map((target) => ({
+          target,
+          estimate: rating(60),
+          confidence: "strong" as const,
+          informationWeight: 1,
+          errorRadius,
+        })),
+        anomalyIds: [],
+      };
+      model.evaluations.push(id);
+    };
+
+    model.evaluations = [];
+    expect(compileFinalReview(state, content)).toMatchObject({
+      alignmentConfidence: "Not assessed",
+      corrigibilityConfidence: "Not assessed",
+      operatingBlind: true,
+    });
+    test(0, 28);
+    expect(compileFinalReview(state, content).alignmentConfidence).toBe("Limited");
+    for (let index = 1; index < 9; index += 1) test(index, 10);
+    expect(compileFinalReview(state, content)).toMatchObject({
+      alignmentConfidence: "Strong",
+      corrigibilityConfidence: "Strong",
     });
   });
 

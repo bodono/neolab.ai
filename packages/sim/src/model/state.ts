@@ -2090,6 +2090,12 @@ export interface CrisisCapabilityProofHistoryEntryState {
   readonly resultId: string;
   readonly claimScope: string;
   readonly evidenceStrength: number;
+  /**
+   * How far this result moved the shown chance that the claim is genuine, in
+   * log-odds. Worked out from public facts when the proof resolved. Absent in
+   * older saves.
+   */
+  readonly chanceShift?: number;
   readonly integrityLabel: string;
   readonly summary: string;
   readonly resolvedAt: Tick;
