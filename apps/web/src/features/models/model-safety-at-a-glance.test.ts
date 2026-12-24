@@ -60,7 +60,7 @@ describe("ModelSafetyAtAGlance", () => {
     );
 
     expect(markup).toContain("Current risk: Uncertain");
-    expect(markup).toContain("Plausible range: Guarded–High");
+    expect(markup).toContain("Likely range: Guarded–High");
     expect(markup).toContain("MODEL SAFETY");
     expect(markup).toContain("LAB DEFENCE");
     expect(markup).toContain("EVIDENCE");

@@ -165,6 +165,7 @@ export function ModelEvidenceProfile({
           {dismissedAnomalyCount > 0
             ? ` · ${String(dismissedAnomalyCount)} dismissed ${dismissedAnomalyCount === 1 ? "anomaly widens" : "anomalies widen"} these ranges`
             : ""}
+          . Each range is right about nine times in ten.
         </p>
       </section>
     </div>

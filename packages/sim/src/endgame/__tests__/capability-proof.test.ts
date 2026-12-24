@@ -14,6 +14,7 @@ import type { GameState, ModelState } from "../../model/state.ts";
 import { fraction, rating } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
+import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
 import {
   CAPABILITY_VERIFIER_RULES,
   generatedCapabilityChallenge,
@@ -292,5 +293,33 @@ describe("endgame capability proof composer", () => {
       independent.evidenceStrength + 15,
     );
     expect(candidateDesigned.hiddenAudit.manipulationEffect).toBeGreaterThan(20);
+  });
+
+  it("tells real passes from lucky ones more often as the lab's skill grows", () => {
+    const confirmed = (truth: "genuine" | "not-genuine", evaluationSkill: number) => {
+      const { state, model } = candidateState(truth);
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("Player lab missing");
+      setEvaluationSkill(lab, evaluationSkill);
+      return Array.from({ length: 101 }, (_, index) => {
+        class FixedOracle extends RandomOracleV1 {
+          override uniform(): number {
+            return index / 101;
+          }
+        }
+        return resolveCapabilityProof(
+          state,
+          model.id,
+          "generalist-gauntlet",
+          "blinded-internal",
+          0,
+          new FixedOracle(state.run.seed),
+        ).resultId;
+      }).filter((resultId) => resultId === "broadly-confirmed").length;
+    };
+    // Skill used to add points to every result, so a safer lab only passed more.
+    expect(confirmed("genuine", 100)).toBeGreaterThan(confirmed("genuine", 0));
+    expect(confirmed("not-genuine", 100)).toBeLessThan(confirmed("not-genuine", 0));
+    expect(confirmed("not-genuine", 100)).toBeGreaterThan(0);
   });
 });

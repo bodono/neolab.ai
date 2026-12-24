@@ -54,7 +54,7 @@ describe("player safety assessment", () => {
       exposurePercent: 10,
     });
 
-    expect(assessment.modelSafety.label).toBe("Encouraging");
+    expect(assessment.modelSafety.label).toBe("Reassuring");
     expect(assessment.evidence.label).toBe("Exceptional");
     expect(assessment.labDefence).toMatchObject({
       score: 77,

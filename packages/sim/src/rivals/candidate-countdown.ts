@@ -219,6 +219,31 @@ function countdownEstimateRadius(intelligence: number): number {
   return Math.max(2, Math.round(10 * (1 - clamp(intelligence, 0, 100) * 0.008)));
 }
 
+/** How much of the largest possible error a shown range covers: nine times in ten. */
+const SHOWN_ERROR_SHARE = 0.9;
+/** Signs of a launch are easier to read once it is this close. */
+const CLOSING_WEEKS = 13;
+
+/** The largest error of an estimate made this many weeks before the launch. */
+function countdownErrorAt(remainingWeeks: number, radius: number): number {
+  return Math.max(2, radius * Math.min(1, remainingWeeks / CLOSING_WEEKS));
+}
+
+/**
+ * Every number of weeks that could have produced this estimate. The range depends
+ * on the estimate alone, so its width never gives away the real date.
+ */
+function countdownRange(estimate: number, radius: number): readonly [number, number] {
+  const fits = (weeks: number): boolean =>
+    Math.abs(weeks - estimate) <= SHOWN_ERROR_SHARE * countdownErrorAt(weeks, radius);
+  const nearest = Math.max(0, Math.round(estimate));
+  let minimum = nearest;
+  let maximum = nearest;
+  while (minimum > 0 && fits(minimum - 1)) minimum -= 1;
+  while (fits(maximum + 1)) maximum += 1;
+  return [minimum, maximum];
+}
+
 /**
  * The completion week the player's default-intelligence estimate implies.
  * Stage announcements and the final-year warning follow this rather than the
@@ -814,11 +839,11 @@ export function projectRivalCandidateCountdowns(
     );
     const radius = countdownEstimateRadius(intelligence);
     const actualRemaining = Math.max(0, countdown.completesAt - state.run.tick);
-    const estimate = Math.max(0, actualRemaining + countdown.estimateNoiseUnit * radius);
-    const range: readonly [number, number] = [
-      Math.max(0, Math.round(estimate - radius)),
-      Math.max(0, Math.round(estimate + radius)),
-    ];
+    const range = countdownRange(
+      actualRemaining +
+        countdown.estimateNoiseUnit * countdownErrorAt(actualRemaining, radius),
+      radius,
+    );
     return [
       {
         labId,

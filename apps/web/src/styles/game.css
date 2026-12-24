@@ -4035,6 +4035,79 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   font-size: 12px;
   line-height: 1.5;
 }
+.four-answers {
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 900px) {
+  .four-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.four-answers > div {
+  min-width: 0;
+  padding: 10px 12px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  color: #d6e4df;
+  border: 1px solid #3e5650;
+  border-top: 4px solid var(--answer-color, #69c3d6);
+  background: #101d1b;
+}
+.four-answers > :is(.stop-low, .safety-reassuring, .urgency-monitoring) {
+  --answer-color: #70d3af;
+}
+.four-answers
+  > :is(
+    .stop-medium,
+    .safety-mixed,
+    .safety-unknown,
+    .safety-incomplete,
+    .urgency-urgent
+  ) {
+  --answer-color: #e7bb55;
+}
+.four-answers > :is(.stop-severe, .safety-concerning, .urgency-imminent) {
+  --answer-color: #ff7a68;
+}
+.four-answers span {
+  color: #b9cfc8;
+  font: 800 11px/1.3 var(--font-mono);
+}
+.four-answers strong {
+  overflow-wrap: anywhere;
+  color: #f4fcf9;
+  font: 800 16px/1.25 var(--font-mono);
+}
+.four-answers small {
+  color: #b9cfc8;
+  font: 12px/1.45 var(--font-sans);
+}
+.proof-result-chance {
+  margin: 12px 0;
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+  color: #d8e8e2;
+  border: 1px solid #55746b;
+  border-left: 5px solid #69c3d6;
+  background: #132724;
+}
+.proof-result-chance > span {
+  color: #9ed8e4;
+  font: 800 11px/1.3 var(--font-mono);
+}
+.proof-result-chance > strong {
+  color: #f4fcf9;
+  font: 850 20px/1.25 var(--font-mono);
+}
+.proof-result-chance > small {
+  color: #b8cbc5;
+  font: 12px/1.45 var(--font-sans);
+}
 .deployment-strategy-grid > article > header {
   display: flex;
   justify-content: space-between;
@@ -4885,17 +4958,6 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   }
 }
 @media (max-width: 700px) {
-  .proof-result-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .proof-result-verdict,
-  .capability-proof-result-dialog > footer {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .proof-result-verdict strong {
-    text-align: left;
-  }
   .endgame-stage-heading,
   .candidate-dossier > header {
     flex-direction: column;
@@ -5669,6 +5731,22 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   border-right: 1px solid #405851;
   border-bottom: 1px solid #405851;
   background: #152421;
+}
+.proof-result-facts > div:last-child:nth-child(5) {
+  grid-column: span 2;
+}
+@media (max-width: 700px) {
+  .proof-result-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .proof-result-verdict,
+  .capability-proof-result-dialog > footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .proof-result-verdict strong {
+    text-align: left;
+  }
 }
 .proof-result-facts dt {
   color: #91aaa3;

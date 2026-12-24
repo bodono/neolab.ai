@@ -43,13 +43,27 @@ import {
   type CapabilityChallengeId,
   type CapabilityVerifierId,
 } from "../endgame/capability-proof.ts";
-import { candidateDossier } from "../endgame/candidate-dossier.ts";
+import {
+  DOSSIER_FINDING_LABELS,
+  candidateDossier,
+} from "../endgame/candidate-dossier.ts";
 import {
   lineageFinding,
   openAlarmBlocker,
   publicLineagePrior,
 } from "../endgame/candidate-lifecycle.ts";
-import { SAFETY_TARGETS } from "../evaluations/safety-readout.ts";
+import {
+  genuineChanceAroundProof,
+  genuineChanceEstimate,
+  genuineChanceMiddle,
+  type GenuineChanceEstimate,
+} from "../endgame/genuine-chance.ts";
+import {
+  SAFETY_TARGETS,
+  modelSafetyReadout,
+  safetyHeadline,
+  type SafetyHeadline,
+} from "../evaluations/safety-readout.ts";
 import {
   effectiveEvaluationQuality,
   effectivePracticalControlStrength,
@@ -126,10 +140,11 @@ interface CapabilityProofHistoryView {
   readonly attemptIndex: number;
   readonly resultId: string;
   readonly claimScope: string;
-  readonly evidenceStrength: number;
   readonly integrityLabel: string;
   readonly summary: string;
   readonly consequence?: string;
+  /** "Is it real?" as it stood after this result. */
+  readonly genuineChance?: GenuineChanceEstimate;
   readonly resolvedAtTick: number;
 }
 
@@ -247,7 +262,7 @@ export function projectMoratoriumForecastView(
 }
 
 interface CandidateDossierView {
-  readonly overall: "Reassuring" | "Mixed" | "Concerning" | "Unknown";
+  readonly overall: SafetyHeadline;
   readonly safetyReportCount: number;
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
@@ -340,6 +355,8 @@ export type CrisisStageActionsView =
           readonly percent: number;
           readonly firstCrossingFrontierCapability: number;
         };
+        /** "Is it real?": the starting chance after every proof of the lineage. */
+        readonly genuineChance?: GenuineChanceEstimate;
         readonly lineageFinding?: LineageFindingView;
         readonly safetyDossier: CandidateDossierView;
         readonly lifecycle: string;
@@ -711,6 +728,14 @@ interface CandidateView {
   readonly accessLabel: string;
   readonly accessRiskPercent: number;
   readonly exposedSystems: readonly string[];
+  /** "Is it real?", unless an earlier launch already settled it. */
+  readonly genuineChance?: GenuineChanceEstimate;
+  readonly lineageFinding?: LineageFindingView;
+  /** "Is it safe?", in one word, and the traits nobody has measured. */
+  readonly safety: {
+    readonly headline: SafetyHeadline;
+    readonly untested: readonly string[];
+  };
 }
 
 interface AiCharacterView {
@@ -921,7 +946,6 @@ function playerSafeProofHistory(
       readonly attemptIndex: number;
       readonly resultId: string;
       readonly claimScope: string;
-      readonly evidenceStrength: number;
       readonly integrityLabel: string;
       readonly summary: string;
       readonly consequence: string;
@@ -929,26 +953,33 @@ function playerSafeProofHistory(
     }[]
   >,
 ): readonly CapabilityProofHistoryView[] {
-  return history.map((attempt) => ({
-    historyId: attempt.historyId,
-    modelDisplayName:
-      state.models[attempt.modelId]?.displayName ?? "Unknown weight artifact",
-    currentArtifact:
-      state.endgame.stage !== "inactive" &&
-      state.endgame.stage !== "candidate-activation" &&
-      attempt.modelId === state.endgame.candidateModelId,
-    accessLevelAtProof: attempt.accessLevelAtProof,
-    challengeId: attempt.challengeId,
-    ...(attempt.verifierId === undefined ? {} : { verifierId: attempt.verifierId }),
-    attemptIndex: attempt.attemptIndex,
-    resultId: attempt.resultId,
-    claimScope: attempt.claimScope,
-    evidenceStrength: attempt.evidenceStrength,
-    integrityLabel: attempt.integrityLabel,
-    summary: attempt.summary,
-    ...(attempt.consequence.length === 0 ? {} : { consequence: attempt.consequence }),
-    resolvedAtTick: attempt.resolvedAt,
-  }));
+  return history.map((attempt) => {
+    const lineageId = state.models[attempt.modelId]?.lineageId;
+    const chance =
+      lineageId === undefined
+        ? undefined
+        : genuineChanceAroundProof(state, attempt.historyId, lineageId)?.after;
+    return {
+      historyId: attempt.historyId,
+      modelDisplayName:
+        state.models[attempt.modelId]?.displayName ?? "Unknown weight artifact",
+      currentArtifact:
+        state.endgame.stage !== "inactive" &&
+        state.endgame.stage !== "candidate-activation" &&
+        attempt.modelId === state.endgame.candidateModelId,
+      accessLevelAtProof: attempt.accessLevelAtProof,
+      challengeId: attempt.challengeId,
+      ...(attempt.verifierId === undefined ? {} : { verifierId: attempt.verifierId }),
+      attemptIndex: attempt.attemptIndex,
+      resultId: attempt.resultId,
+      claimScope: attempt.claimScope,
+      integrityLabel: attempt.integrityLabel,
+      summary: attempt.summary,
+      ...(attempt.consequence.length === 0 ? {} : { consequence: attempt.consequence }),
+      ...(chance === undefined ? {} : { genuineChance: chance }),
+      resolvedAtTick: attempt.resolvedAt,
+    };
+  });
 }
 
 function projectDossier(
@@ -1156,6 +1187,16 @@ function capabilityProofActions(
   };
 }
 
+/** Present until a launch settles the question for the whole lineage. */
+export function genuineChanceView(
+  state: Readonly<GameState>,
+  lineageId: ModelLineageId,
+): { readonly genuineChance?: GenuineChanceEstimate } {
+  if (lineageFinding(state, lineageId) !== undefined) return {};
+  const genuineChance = genuineChanceEstimate(state, lineageId);
+  return genuineChance === undefined ? {} : { genuineChance };
+}
+
 export interface LineageFindingView {
   readonly genuine: boolean;
   readonly modelDisplayName: string;
@@ -1188,8 +1229,8 @@ function byPrior(
       lineageId === undefined ? undefined : state.lineageSIRecords[lineageId];
     if (lineage === undefined) return 0;
     return lineageFinding(state, lineage.lineageId)?.genuine === true
-      ? 100
-      : publicLineagePrior(state, lineage).percent;
+      ? 1
+      : genuineChanceMiddle(state, lineage.lineageId);
   };
   return [...modelIds].sort((left, right) => prior(right) - prior(left));
 }
@@ -1247,6 +1288,7 @@ function stageActions(
                       firstCrossingFrontierCapability: publicLineagePrior(state, lineage)
                         .frontierCapability,
                     },
+                    ...genuineChanceView(state, model.lineageId),
                     ...lineageFindingView(state, model.lineageId),
                   }),
               safetyDossier: projectDossier(state, content, model.id),
@@ -1942,6 +1984,19 @@ function projectAiCharacter(
   };
 }
 
+function candidateSafetyView(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): CandidateView["safety"] {
+  const { targets } = modelSafetyReadout(state, modelId);
+  return {
+    headline: safetyHeadline(targets),
+    untested: SAFETY_TARGETS.filter((target) => targets[target] === undefined).map(
+      (target) => DOSSIER_FINDING_LABELS[target],
+    ),
+  };
+}
+
 function activeModelId(state: Readonly<GameState>): ModelId | undefined {
   if (
     state.endgame.stage === "inactive" ||
@@ -1999,6 +2054,9 @@ export function projectEndgameView(
               CANDIDATE_ACCESS_RULES[model.accessLevel].exposure * 100,
             ),
             exposedSystems: [...CANDIDATE_ACCESS_RULES[model.accessLevel].exposedSystems],
+            ...genuineChanceView(state, model.lineageId),
+            ...lineageFindingView(state, model.lineageId),
+            safety: candidateSafetyView(state, model.id),
           },
         }),
     capacity: {

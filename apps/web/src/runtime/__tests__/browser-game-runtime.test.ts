@@ -1013,6 +1013,39 @@ describe("BrowserGameRuntime", () => {
     runtime.dispose();
   });
 
+  it("reads rivals better with more security and government trust", () => {
+    const rangeWidth = (standing: number): number => {
+      const state = structuredClone(
+        withBaselineModels(createNewGame(newGameConfig(), content), content),
+      );
+      const [rivalId, rival] = Object.entries(state.world.rivals)[0] ?? [];
+      const modelId =
+        state.labs[rivalId as keyof typeof state.labs]?.models.currentModelId;
+      const lab = state.labs[state.run.playerLabId];
+      if (rival === undefined || modelId === undefined || lab === undefined) {
+        throw new Error("rival fixture missing");
+      }
+      (lab.safety as unknown as Record<string, number>)["securityPosture"] = standing;
+      (lab.politics as unknown as Record<string, number>)["governmentTrust"] = standing;
+      (rival as unknown as { candidateCountdown: unknown }).candidateCountdown = {
+        modelId,
+        startedAt: state.run.tick,
+        completesAt: state.run.tick + 30,
+        status: "active",
+        estimateNoiseUnit: 0,
+        finalYearWarningIssued: false,
+      };
+      const runtime = new BrowserGameRuntime(state, content, {
+        scheduler: inertScheduler,
+      });
+      const range = runtime.getView().race?.rivals[0]?.estimateRangeWeeks;
+      runtime.dispose();
+      if (range === undefined) throw new Error("race missing");
+      return range[1] - range[0];
+    };
+    expect(rangeWidth(90)).toBeLessThan(rangeWidth(0));
+  });
+
   it("finalises before the run-ended autosave and records one independent high score", async () => {
     const state = structuredClone(
       withBaselineModels(createNewGame(newGameConfig(), content), content),

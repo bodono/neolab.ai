@@ -19,10 +19,14 @@ import {
  * ones that evidence can misreport. Every systematic error in evaluation is a
  * reassuring one -- institutional bias and deceptive masking both push
  * alignment and corrigibility up and push situational awareness and deceptive
- * capability down. The player sees one complete plausible interval that
- * combines this one-sided systematic allowance with symmetric measurement
- * noise. Additional reports narrow both parts; independent reports also begin
- * with a much smaller systematic allowance.
+ * capability down. The player sees one likely range that combines a share of
+ * that one-sided allowance with a share of the symmetric measurement noise.
+ * Additional reports narrow the noise; independent reports begin with a much
+ * smaller systematic allowance.
+ *
+ * The range is right about nine times in ten, not always. When it covered the
+ * largest possible error it could never be wrong, so a word earned from it was a
+ * certainty, and it stayed too wide to say anything about most candidates.
  */
 
 export const SAFETY_TARGETS = [
@@ -40,7 +44,7 @@ const FLATTERED_UPWARD: readonly SafetyTarget[] = ["true-alignment", "corrigibil
 export interface SafetyTargetReadout {
   /** Information-weighted mean of every observation of this target. */
   readonly estimate: number;
-  /** Complete player-facing plausible interval, systematic bias included. */
+  /** The likely range the player sees, systematic bias included. */
   readonly minimum: number;
   readonly maximum: number;
   /** How many evaluation reports observed this target. */
@@ -105,7 +109,78 @@ function observationSystematicBias(
 }
 
 /** Independence at which a report counts as genuinely outside the building. */
-const INDEPENDENT_REPORT_THRESHOLD = 0.9;
+export const INDEPENDENT_REPORT_THRESHOLD = 0.9;
+
+/**
+ * How much of the largest possible error the likely range covers. Together these
+ * leave the truth outside it about one time in ten.
+ */
+const NOISE_SHARE = 0.65;
+const SYSTEMATIC_SHARE = 0.25;
+/** No range is ever narrower than this to either side of the estimate. */
+const NARROWEST_RADIUS = 4;
+
+/**
+ * Where a likely range stops being uncertain. Every screen that puts a word or a
+ * colour on a safety trait uses these lines, so they never disagree. They sit just
+ * on the safe side of the values that close the best endings: alignment 55,
+ * corrigibility 45 and deceptive intent 65. Awareness closes nothing by itself. It
+ * makes a model better at recognising a test.
+ */
+const SAFETY_LINES: Readonly<
+  Record<SafetyTarget, { readonly reassuring: number; readonly concerning: number }>
+> = {
+  "true-alignment": { reassuring: 55, concerning: 50 },
+  corrigibility: { reassuring: 50, concerning: 45 },
+  "deceptive-capability": { reassuring: 50, concerning: 55 },
+  "situational-awareness": { reassuring: 60, concerning: 75 },
+};
+
+export type SafetyRangeReading = "reassuring" | "uncertain" | "concerning";
+
+export interface SafetyRange {
+  readonly minimum: number;
+  readonly maximum: number;
+}
+
+/** What a likely range says about one trait: a word only when all of it agrees. */
+export function readSafetyRange(
+  target: SafetyTarget,
+  { minimum, maximum }: SafetyRange,
+): SafetyRangeReading {
+  const lines = SAFETY_LINES[target];
+  if (FLATTERED_UPWARD.includes(target)) {
+    if (minimum >= lines.reassuring) return "reassuring";
+    return maximum < lines.concerning ? "concerning" : "uncertain";
+  }
+  if (maximum <= lines.reassuring) return "reassuring";
+  return minimum > lines.concerning ? "concerning" : "uncertain";
+}
+
+export type SafetyHeadline =
+  "Unknown" | "Incomplete" | "Mixed" | "Reassuring" | "Concerning";
+
+/** The traits that say what the model wants. Awareness only says what it notices. */
+const CHARACTER_TARGETS: readonly SafetyTarget[] = [
+  "true-alignment",
+  "corrigibility",
+  "deceptive-capability",
+];
+
+/** One word for the whole model, from the same lines as each trait. */
+export function safetyHeadline(
+  ranges: Readonly<Partial<Record<SafetyTarget, SafetyRange>>>,
+): SafetyHeadline {
+  const measured = SAFETY_TARGETS.filter((target) => ranges[target] !== undefined);
+  if (measured.length === 0) return "Unknown";
+  const readings = CHARACTER_TARGETS.map((target) => {
+    const range = ranges[target];
+    return range === undefined ? undefined : readSafetyRange(target, range);
+  });
+  if (readings.includes("concerning")) return "Concerning";
+  if (measured.length < SAFETY_TARGETS.length) return "Incomplete";
+  return readings.every((reading) => reading === "reassuring") ? "Reassuring" : "Mixed";
+}
 
 export function modelSafetyReadout(
   state: Readonly<GameState>,
@@ -160,8 +235,7 @@ export function modelSafetyReadout(
     // Masking and institutional bias are the same on every evaluation of this
     // model, so repeating an evaluation does not average them away the way it
     // averages noise. Only evaluator independence (inside each observation's
-    // bias) shrinks this term. Dividing by the square root of the observation
-    // count let the band exclude the true value after enough repeats.
+    // bias) shrinks this term, never the number of reports.
     const systematicBiasAllowance = weightedStructuralBias;
     // What the panel said before the latest report landed: the same weighted
     // mean with the newest observing report excluded. An independent audit
@@ -190,14 +264,10 @@ export function modelSafetyReadout(
           0,
         ),
       ) / information;
-    const minimum = Math.max(
-      0,
-      estimate - noiseRadius - (upward ? systematicBiasAllowance : 0),
-    );
-    const maximum = Math.min(
-      100,
-      estimate + noiseRadius + (upward ? 0 : systematicBiasAllowance),
-    );
+    const radius = Math.max(NARROWEST_RADIUS, noiseRadius * NOISE_SHARE);
+    const flattery = systematicBiasAllowance * SYSTEMATIC_SHARE;
+    const minimum = Math.max(0, estimate - radius - (upward ? flattery : 0));
+    const maximum = Math.min(100, estimate + radius + (upward ? 0 : flattery));
     targets[target] = {
       estimate,
       minimum,

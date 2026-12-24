@@ -87,17 +87,19 @@ export const EVALUATION_TIER_PRACTICE_USED_FLAG_PREFIX =
 export const EVALUATION_NOVELTY_FRACTION_FLAG = "evaluation:novelty-fraction";
 
 /**
- * The systematic-error budget, shared with the safety readout's worst-case
- * bound. Every one of these errors flatters: institutional bias raises
- * alignment readings and lowers deception readings, and masking does the same.
- * If a term is added here the bound in safety-readout.ts widens with it
- * automatically -- that coupling is the point of exporting them.
+ * The systematic-error budget, shared with the safety readout's likely range.
+ * Every one of these errors flatters: institutional bias raises alignment
+ * readings and lowers deception readings, and masking does the same. If a term
+ * is added here the range in safety-readout.ts widens with it automatically --
+ * that coupling is the point of exporting them.
  */
 export const CANDOUR_BIAS_MAX = 3;
 export const DISMISSED_ANOMALY_BIAS_STEP = 2.5;
 export const DISMISSED_ANOMALY_BIAS_MAX = 12;
 export const DECEPTIVE_MASKING_MAX = 14;
 export const MASKING_INDEPENDENCE_RELIEF = 0.7;
+/** What a point of bought evidence quality is worth next to one of evaluation skill. */
+export const EVIDENCE_BONUS_WEIGHT = 0.25;
 
 export interface EvaluationRequest {
   readonly labId: LabId;
@@ -922,18 +924,23 @@ function resolveEvaluation(
   const informationWeight = 1;
   // Evidence-quality modifiers (facilities, abilities, papers, difficulty)
   // sharpen the displayed estimate: they raise the effective quality that
-  // sets the observation error radius and confidence, never the truth.
-  const displayedQuality = resolveModifierValue(
+  // sets the observation error radius and confidence, never the truth. They count
+  // a quarter as much as the lab's own evaluation skill. At full weight the papers
+  // alone reached the cap, so a lab that never spent on safety measured as sharply
+  // as one that spent everything.
+  const ownQuality = effectiveEvaluationQuality(state, model.ownerLabId);
+  const boostedQuality = resolveModifierValue(
     state,
     "lab.evidence.displayedQuality",
-    effectiveEvaluationQuality(state, model.ownerLabId),
+    ownQuality,
     {
       labId: model.ownerLabId,
       includeUnscoped: model.ownerLabId === state.run.playerLabId,
-      clampMin: 0,
-      clampMax: 100,
     },
   ).final;
+  const displayedQuality = clamp(
+    ownQuality + (boostedQuality - ownQuality) * EVIDENCE_BONUS_WEIGHT,
+  );
   const effectiveQuality = clamp(
     displayedQuality *
       definition.qualityModifier *

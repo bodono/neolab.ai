@@ -1507,7 +1507,7 @@ export function compileContent(repoRoot: string): CompileResult {
   // tier-scaled dossier budget, then applies capability novelty. The ladder is
   // an investment that compounds across genuinely new frontier generations.
   // Independence is the scarce resource:
-  // it alone lifts the floor of the safety readout's plausible range, and the
+  // it alone lifts the floor of the safety readout's likely range, and the
   // only evaluation at independence 1.0 is the one a racing player will
   // never want to buy.
   //

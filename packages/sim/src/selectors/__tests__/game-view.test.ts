@@ -1643,11 +1643,11 @@ describe("projectGameView", () => {
       resultId: "disputed",
       challengeName: "Generalist gauntlet",
       verifierName: "Independent institutional verification",
-      evidenceStrength: 46,
       consequence: "Regulators opened an inquiry.",
     });
+    // The exact score can give the hidden truth away, so it never leaves the state.
     expect(JSON.stringify(view.presentationQueue.at(-1))).not.toMatch(
-      /hiddenAudit|draw|genuineSuperintelligence|trueCapability/,
+      /evidenceStrength|46|hiddenAudit|draw|genuineSuperintelligence|trueCapability/,
     );
   });
 

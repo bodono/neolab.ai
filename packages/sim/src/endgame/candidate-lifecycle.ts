@@ -346,23 +346,27 @@ export function registerDerivedCandidateArtifact(
 export function publicLineagePrior(
   state: Readonly<GameState>,
   lineage: Readonly<LineageSIRecord>,
-): { readonly frontierCapability: number; readonly percent: number } {
+): {
+  readonly frontierCapability: number;
+  readonly probability: number;
+  readonly percent: number;
+} {
   const frontierCapability =
     lineage.firstQualifyingMeasuredFrontierCapability ??
     state.models[lineage.firstQualifyingModelId]?.measuredCapability
       ?.frontierCapability ??
     AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY;
+  const probability = superintelligenceProbability(
+    frontierCapability,
+    genuineCandidateFloor(
+      state,
+      state.models[lineage.firstQualifyingModelId]?.ownerLabId,
+    ),
+  );
   return {
     frontierCapability: Math.round(frontierCapability * 10) / 10,
-    percent: Math.round(
-      superintelligenceProbability(
-        frontierCapability,
-        genuineCandidateFloor(
-          state,
-          state.models[lineage.firstQualifyingModelId]?.ownerLabId,
-        ),
-      ) * 100,
-    ),
+    probability,
+    percent: Math.round(probability * 100),
   };
 }
 

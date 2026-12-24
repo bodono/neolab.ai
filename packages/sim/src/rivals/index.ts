@@ -13,6 +13,7 @@ export {
   type RivalPolicy,
   type RivalPolicyCommand,
 } from "./policy.ts";
+export { rivalIntelligenceRatings } from "./intelligence.ts";
 export {
   projectRivalPublicSignals,
   recordRivalPublicSignal,

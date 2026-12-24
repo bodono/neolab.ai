@@ -28,6 +28,15 @@ export function lineageFindingDetail(finding: LineageFinding): string {
     : `${finding.modelDisplayName} was a False Dawn. Every model in its lineage shares that result, so none of them can be nominated.`;
 }
 
+/** The estimate as a range. Older views only carry the starting chance. */
+export function genuineChanceLabel(
+  artifact: Pick<CandidatePrior, "firstCrossingPriorPercent" | "genuineChance">,
+): string {
+  return (
+    artifact.genuineChance?.label ?? `${String(artifact.firstCrossingPriorPercent)}%`
+  );
+}
+
 export function CandidatePriorNotice({
   artifact,
 }: {
@@ -51,11 +60,13 @@ export function CandidatePriorNotice({
       aria-label="Candidate lineage prior"
     >
       <span>CHANCE THIS IS REAL SUPERINTELLIGENCE</span>
-      <strong>{artifact.firstCrossingPriorPercent}%</strong>
+      <strong>{genuineChanceLabel(artifact)}</strong>
       <small>
         Set when this lineage first qualified, at frontier capability{" "}
-        {capabilityLabel(artifact.firstCrossingFrontierCapability)}. It is a starting
-        chance, not a finding.{" "}
+        {capabilityLabel(artifact.firstCrossingFrontierCapability)}.{" "}
+        {(artifact.genuineChance?.proofCount ?? 0) === 0
+          ? "It is a starting chance, not a finding. Every proof moves it, and a better evaluation team narrows it."
+          : "Its proofs have moved it since. It is still a range, never a certainty."}{" "}
         {artifact.currentFrontierCapability === undefined
           ? "Later variants and higher capability do not change it."
           : `The model's present capability of ${capabilityLabel(artifact.currentFrontierCapability)} does not change it.`}

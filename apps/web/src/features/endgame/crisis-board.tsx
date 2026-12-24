@@ -33,7 +33,6 @@ import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import { CandidateAlarmPanel } from "./candidate-alarm-panel.tsx";
 import {
   CandidateNominationConfirmationContent,
-  CandidatePriorNotice,
   lineageFindingDetail,
   lineageFindingTitle,
   ConfirmationDecisionContext,
@@ -43,7 +42,8 @@ import {
   type CandidateRetirementDisposition,
   type CandidateRetirementProcedureId,
 } from "./candidate-retirement-dialog.tsx";
-import { ControlRiskLegend, ControlRiskNote, controlRiskText } from "./control-risk.tsx";
+import { ControlRiskLegend, controlRiskText } from "./control-risk.tsx";
+import { FourAnswers } from "./four-answers.tsx";
 import { MoratoriumForecast } from "./moratorium-forecast.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
@@ -125,11 +125,11 @@ function assessmentValue(finding: {
   readonly minimum?: number;
   readonly maximum?: number;
 }): string {
-  if (finding.estimate !== undefined)
-    return `${String(Math.round(finding.estimate))}/100`;
   if (finding.minimum !== undefined && finding.maximum !== undefined) {
     return `${String(Math.round(finding.minimum))}–${String(Math.round(finding.maximum))}`;
   }
+  if (finding.estimate !== undefined)
+    return `${String(Math.round(finding.estimate))}/100`;
   return "UNKNOWN";
 }
 
@@ -144,19 +144,17 @@ const ACTIVATION_SAFETY_ORDER = [
   "deceptive-capability",
 ] as const;
 
-function activationSafetyTone(
-  finding: ActivationDossier["findings"][number],
-): SafetyProfileReading["tone"] {
-  if (finding.minimum === undefined || finding.maximum === undefined) return "unknown";
-  if (finding.id === "true-alignment" || finding.id === "corrigibility") {
-    if (finding.maximum < 40) return "alarm";
-    if (finding.minimum < 60) return "uneasy";
-    return "quiet";
-  }
-  if (finding.minimum > 60) return "alarm";
-  if (finding.maximum > 35) return "uneasy";
-  return "quiet";
-}
+const ASSESSMENT_TONES: Readonly<
+  Record<
+    ActivationDossier["findings"][number]["assessment"],
+    SafetyProfileReading["tone"]
+  >
+> = {
+  unknown: "unknown",
+  reassuring: "quiet",
+  uncertain: "uneasy",
+  concerning: "alarm",
+};
 
 function activationSafetyRows(dossier: ActivationDossier): SafetyProfileReading[] {
   return ACTIVATION_SAFETY_ORDER.flatMap((id) => {
@@ -167,7 +165,7 @@ function activationSafetyRows(dossier: ActivationDossier): SafetyProfileReading[
         id: finding.id,
         label: finding.label,
         evaluated: finding.minimum !== undefined && finding.maximum !== undefined,
-        tone: activationSafetyTone(finding),
+        tone: ASSESSMENT_TONES[finding.assessment],
         ...(finding.minimum === undefined
           ? {}
           : { minimum: Math.round(finding.minimum) }),
@@ -197,7 +195,16 @@ function executeCommand(
   return true;
 }
 
-function CrisisClocks({ endgame }: { readonly endgame: ActiveEndgame }): ReactElement {
+function CrisisClocks({
+  endgame,
+  race,
+}: {
+  readonly endgame: ActiveEndgame;
+  readonly race: GameView["race"];
+}): ReactElement {
+  // Once a candidate is chosen, the four answers say how close the rivals are.
+  const answered = race !== undefined && endgame.candidate !== undefined;
+  const clocks = endgame.clocks.filter((clock) => clock.kind !== "rival" || !answered);
   return (
     <aside className="endgame-live-clocks" aria-label="Live endgame clocks">
       <div>
@@ -205,7 +212,7 @@ function CrisisClocks({ endgame }: { readonly endgame: ActiveEndgame }): ReactEl
         <strong>{String(endgame.weeksInCrisis)} weeks</strong>
         <small>Every preparation week is purchased.</small>
       </div>
-      {endgame.clocks.map((clock) => (
+      {clocks.map((clock) => (
         <div className={`urgency-${clock.urgency}`} key={clock.kind}>
           <span>{clock.label}</span>
           <strong>{clock.estimateLabel}</strong>
@@ -339,18 +346,21 @@ function ActivationBoard({
               </aside>
             ) : option.capabilityDerivedPrior === undefined ? null : (
               <aside className="activation-prior" aria-label="Capability-derived prior">
-                <span>CAPABILITY-DERIVED ESTIMATE // NOT PROOF</span>
+                <span>IS IT REAL? // ESTIMATE, NOT PROOF</span>
                 <strong>
-                  {String(option.capabilityDerivedPrior.percent)}% chance of genuine
-                  superintelligence
+                  {option.genuineChance?.label ??
+                    `${String(option.capabilityDerivedPrior.percent)}%`}{" "}
+                  chance of genuine superintelligence
                 </strong>
                 <small>
                   Fixed when this lineage first qualified at FC{" "}
                   {capabilityLabel(
                     option.capabilityDerivedPrior.firstCrossingFrontierCapability,
                   )}
-                  . Capability established candidacy; the proof programme can test and
-                  produce evidence about what these exact weights actually are.
+                  .{" "}
+                  {(option.genuineChance?.proofCount ?? 0) === 0
+                    ? "Every proof moves it, and a better evaluation team narrows it."
+                    : "Its proofs have moved it since. It is never a certainty."}
                 </small>
               </aside>
             )}
@@ -424,9 +434,11 @@ function ProofHistory({
           <p>{attempt.summary}</p>
           <small>
             {attempt.currentArtifact ? "CURRENT WEIGHTS" : "PRIOR WEIGHTS"} ·{" "}
-            {attempt.modelDisplayName} · {attempt.integrityLabel} · evidence{" "}
-            {Math.round(attempt.evidenceStrength)}/100 · resolved{" "}
-            {formatGameWeekInText(attempt.resolvedAtTick)}
+            {attempt.modelDisplayName} · {attempt.integrityLabel} evidence
+            {attempt.genuineChance === undefined
+              ? ""
+              : ` · is it real? ${attempt.genuineChance.label}`}{" "}
+            · resolved {formatGameWeekInText(attempt.resolvedAtTick)}
           </small>
           {attempt.consequence === undefined ? null : <em>{attempt.consequence}</em>}
         </article>
@@ -1666,6 +1678,19 @@ export function CrisisBoard({
         />
       )}
 
+      <FourAnswers
+        endgame={endgame}
+        race={view.race}
+        {...(actions.kind === "rollout"
+          ? {
+              route: {
+                displayName: actions.deploymentModeName,
+                risk: actions.controlRisk,
+              },
+            }
+          : {})}
+      />
+
       {actions.kind === "candidate-activation" ? (
         <ActivationBoard
           actions={actions}
@@ -1776,10 +1801,7 @@ export function CrisisBoard({
         </p>
       )}
 
-      <CrisisClocks endgame={endgame} />
-      {nominatedArtifact === undefined ? null : (
-        <CandidatePriorNotice artifact={nominatedArtifact} />
-      )}
+      <CrisisClocks endgame={endgame} race={view.race} />
       <ProofHistory history={endgame.proofHistory} />
       <CommandRail
         endgame={endgame}
@@ -2002,9 +2024,7 @@ export function CrisisBoard({
                     <li>The candidate receives root and external-network access.</li>
                     <li>The order cannot be recalled once it is sent.</li>
                   </ul>
-                  {endgame.commandRail.deployNow.controlRisk === undefined ? null : (
-                    <ControlRiskNote risk={endgame.commandRail.deployNow.controlRisk} />
-                  )}
+                  <FourAnswers endgame={endgame} race={view.race} />
                   <ConfirmationDecisionContext
                     endgame={endgame}
                     actionCost="Immediate · zero preparation weeks · 0 Aura"
@@ -2058,7 +2078,14 @@ export function CrisisBoard({
                   </p>
                   <h2 id="endgame-command-title">{commandModal.route.displayName}</h2>
                   <p>{commandModal.route.limitation}</p>
-                  <ControlRiskNote risk={commandModal.route.controlRisk} />
+                  <FourAnswers
+                    endgame={endgame}
+                    race={view.race}
+                    route={{
+                      displayName: commandModal.route.displayName,
+                      risk: commandModal.route.controlRisk,
+                    }}
+                  />
                   <ConfirmationDecisionContext
                     endgame={endgame}
                     actionCost={formatCost({
