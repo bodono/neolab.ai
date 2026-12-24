@@ -148,6 +148,7 @@ pnpm content:links      # non-mutating external-source health report
 pnpm invariant:smoke    # deterministic random-legal invariant campaign
 pnpm balance:smoke      # small strategy/balance matrix
 pnpm balance:endings    # 70 full-horizon core-strategy ending runs
+pnpm balance:crisis     # the endgame, replayed on fresh dice on all four difficulties
 pnpm playtest:report    # validate and summarise recorded human-playtest evidence
 pnpm release:check      # static release, privacy, security, licence, and bundle audit
 pnpm save:inspect -- exported.neolab-save.json

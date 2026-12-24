@@ -559,6 +559,10 @@ describe("runBalanceBatch", () => {
     expect(runSummaryCsv(report)).toContain("rival_false_dawns");
     expect(runSummaryCsv(report)).toContain("ending_outcome");
     expect(runSummaryCsv(report).split("\n")).toHaveLength(12);
+    const [header, ...rows] = runSummaryCsv(report).trim().split("\n");
+    expect(header).toContain("crisis_started_at,crisis_outcomes");
+    const columns = header?.split(",").length;
+    expect(rows.every((row) => row.split(",").length === columns)).toBe(true);
     expect(dimensionSummaryCsv(report)).toContain("mean_estimated_real_minutes");
     expect(resourceCurvesCsv(report)).toContain("mean_physical_gpus");
     expect(targetSummaryCsv(report)).toContain("harness.minimum-seeded-runs");

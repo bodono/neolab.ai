@@ -3197,6 +3197,7 @@ pnpm content:check       Full content validation and report
 pnpm content:branches    Force every compiled event option/outcome; write coverage evidence
 pnpm balance:smoke       Small deterministic strategy matrix
 pnpm balance:endings     70-run core-strategy ending calibration
+pnpm balance:crisis      The endgame replayed on fresh dice, on all four difficulties
 pnpm balance:full        Large local/nightly batch
 pnpm save:inspect FILE   Validate and summarise exported save
 ```

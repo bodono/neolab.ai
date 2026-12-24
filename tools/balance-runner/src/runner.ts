@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 
 import { loadCompiledContent } from "@neolab/content";
+import type { CompiledContent } from "@neolab/content-schema";
 import { assertNoHiddenKeys } from "@neolab/testkit";
 import { deriveEndingResolutionInputs } from "@neolab/sim/debug";
 import {
@@ -14,11 +15,13 @@ import {
   endgameClockStopReason,
   isProgressiveCampaign,
   labMaturityStage,
+  nominatedCrises,
   projectGameView,
   projectLabMaturity,
   stateHash,
   validateCommand,
   type AlignmentEvidenceLabel,
+  type GameCommand,
   type GamePhase,
   type GameState,
   type LabId,
@@ -26,6 +29,7 @@ import {
   type LabState,
   type ModelId,
   type PlayerKnowledgeContext,
+  type RuleViolation,
 } from "@neolab/sim";
 
 import { listAvailableCommands } from "./available-commands.ts";
@@ -52,7 +56,7 @@ import {
   type SimulationPolicy,
 } from "./types.ts";
 
-function playerContext(state: Readonly<GameState>): PlayerKnowledgeContext {
+export function playerContext(state: Readonly<GameState>): PlayerKnowledgeContext {
   const lab = state.labs[state.run.playerLabId];
   const models = lab?.models.modelIds.map((modelId) => state.models[modelId]) ?? [];
   return {
@@ -128,7 +132,7 @@ function rivalPlausibility(
   };
 }
 
-function rivalResponseWindow(
+export function rivalResponseWindow(
   state: Readonly<GameState>,
 ): RivalResponseWindowSnapshot | undefined {
   const leading = Object.entries(state.world.rivals)
@@ -413,7 +417,53 @@ function tracePoint(state: Readonly<GameState>): BalanceTracePoint {
   };
 }
 
-function policyDecisionDue(state: Readonly<GameState>): boolean {
+export type PolicyDecisionStep =
+  | { readonly command: GameCommand; readonly state: GameState; readonly errors?: never }
+  | {
+      readonly command: GameCommand;
+      /** Why the simulation refused a command the policy built itself. */
+      readonly errors: readonly RuleViolation[];
+    };
+
+/**
+ * Everything a policy does with one decision, command by command. It sees the
+ * player view only, and each yielded state is the one its command produced.
+ */
+export function* policyDecisions(
+  start: GameState,
+  content: CompiledContent,
+  policy: SimulationPolicy,
+): Generator<PolicyDecisionStep> {
+  const view = projectGameView(start, content, playerContext(start));
+  assertNoHiddenKeys(view);
+  const available = listAvailableCommands(start, content, policy.id);
+  const plannedCommandIds = new Set(
+    available.map((candidate) => candidate.command.meta.commandId),
+  );
+  let state = start;
+  for (const command of policy.decide(
+    { game: view, seed: start.run.seed, policyId: policy.id },
+    available,
+    (candidate) => validateCommand(start, content, candidate),
+  )) {
+    const validation = validateCommand(state, content, command);
+    if (!validation.ok) {
+      // Policies plan against one coherent weekly snapshot. An earlier
+      // command in the same batch may legitimately change demand, Aura,
+      // or project capacity and make a later, originally legal action
+      // stale. Defer that action until the next policy tick rather than
+      // misreporting it as an illegal policy command.
+      if (plannedCommandIds.has(command.meta.commandId)) continue;
+      yield { command, errors: validation.errors };
+      continue;
+    }
+    state = applyCommand(state, content, command).state;
+    yield { command, state };
+  }
+}
+
+/** Whether the game would stop here for a player, or a routine review is due. */
+export function policyDecisionDue(state: Readonly<GameState>): boolean {
   if (state.run.tick % 4 === 0 || state.run.tick % 13 === 0) return true;
   if (endgameClockStopReason(state) !== undefined) return true;
   if (state.endgame.stage !== "inactive" && state.endgame.stage !== "resolved")
@@ -498,8 +548,11 @@ function specificationFor(
  * or the "Guided chapters" opening the new-game screen defaults to (apps/web
  * `BrowserGameRuntime.createNew` hands either function the same configuration).
  */
-function newGame(
-  specification: BalanceRunSpecification,
+export function newGame(
+  specification: Pick<
+    BalanceRunSpecification,
+    "seed" | "difficultyId" | "leaderId" | "mandateId" | "opening"
+  >,
   content: NonNullable<BalanceRunRequest["content"]>,
 ): GameState {
   const config = {
@@ -635,7 +688,10 @@ function phaseCompetitiveness(state: Readonly<GameState>): boolean {
   return Math.max(...strengths, 0) - labRaceStrength(state, player) <= 15;
 }
 
-function lossFamily(endingId: string, status: BalanceRunResult["status"]): LossFamily {
+export function lossFamily(
+  endingId: string,
+  status: BalanceRunResult["status"],
+): LossFamily {
   if (status !== "lost") return "not-a-loss";
   if (endingId.endsWith("rival-ascendance") || endingId.endsWith("the-long-pause")) {
     return "rival-ascendance";
@@ -910,12 +966,13 @@ export function stalledEndgameStages(
     .sort();
 }
 
-function endgameMetrics(
+export function endgameMetrics(
   state: Readonly<GameState>,
   furthestStage: string,
   stageDwellWeeks: Readonly<Record<string, number>>,
   content: NonNullable<BalanceRunRequest["content"]>,
 ): EndgameRunMetrics {
+  const crises = nominatedCrises(state);
   const gateResults: Record<string, string> = {};
   const gateProbabilities: Record<string, number> = {};
   if (state.endgame.stage === "rollout" || state.endgame.stage === "resolved") {
@@ -930,9 +987,8 @@ function endgameMetrics(
     furthestStage,
     stageDwellWeeks,
     stalledStageIds: stalledEndgameStages(stageDwellWeeks),
-    ...(state.endgame.stage === "inactive" || !("crisisStartedAt" in state.endgame)
-      ? {}
-      : { crisisStartedAt: state.endgame.crisisStartedAt }),
+    ...(crises[0] === undefined ? {} : { crisisStartedAt: crises[0].startedAt }),
+    crisisOutcomes: crises.map((crisis) => crisis.outcome ?? "open"),
     gateResults,
     gateProbabilities,
     // Only a deployment produces resolution inputs. A containment failure,
@@ -1145,38 +1201,23 @@ function runOne(
       // Progress the policy's own commands make (a recruit signed, the rival
       // race reviewed) is seen next week, when the game would pause for it.
       decidedOpeningProgress = openingProgress;
-      const view = projectGameView(state, content, playerContext(state));
-      assertNoHiddenKeys(view);
-      const available = listAvailableCommands(state, content, policy.id);
-      const plannedCommandIds = new Set(
-        available.map((candidate) => candidate.command.meta.commandId),
-      );
-      const snapshot = state;
-      for (const command of policy.decide(
-        { game: view, seed: specification.seed, policyId: policy.id },
-        available,
-        (candidate) => validateCommand(snapshot, content, candidate),
-      )) {
-        const validation = validateCommand(state, content, command);
-        if (!validation.ok) {
-          // Policies plan against one coherent weekly snapshot. An earlier
-          // command in the same batch may legitimately change demand, Aura,
-          // or project capacity and make a later, originally legal action
-          // stale. Defer that action until the next policy tick rather than
-          // misreporting it as an illegal policy command.
-          if (plannedCommandIds.has(command.meta.commandId)) continue;
+      for (const step of policyDecisions(state, content, policy)) {
+        if (step.errors !== undefined) {
           rejectedPolicyCommands += 1;
-          for (const error of validation.errors) {
-            const key = `${command.kind}:${error.code}`;
+          for (const error of step.errors) {
+            const key = `${step.command.kind}:${error.code}`;
             rejectedPolicyCommandReasons[key] =
               (rejectedPolicyCommandReasons[key] ?? 0) + 1;
           }
           continue;
         }
         if (traceThisRun)
-          commands.push({ tick: state.run.tick, command: structuredClone(command) });
-        if (isHumanDecisionCommand(command)) decisionCommands += 1;
-        state = applyCommand(state, content, command).state;
+          commands.push({
+            tick: state.run.tick,
+            command: structuredClone(step.command),
+          });
+        if (isHumanDecisionCommand(step.command)) decisionCommands += 1;
+        state = step.state;
         commandsAppliedThisCycle += 1;
         observeEndgameStage();
       }

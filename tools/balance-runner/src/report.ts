@@ -571,6 +571,7 @@ export function buildBalanceReport(
   const likelihoodPromiseTrials: Record<string, number> = {};
   const likelihoodPromiseSuccesses: Record<string, number> = {};
   const furthestStages: Record<string, number> = {};
+  const crisisOutcomes: Record<string, number> = {};
   const gateResults: Record<string, number> = {};
   const stalledStages: Record<string, number> = {};
   const lossFamilies: Record<LossFamily, number> = {
@@ -648,6 +649,7 @@ export function buildBalanceReport(
     warnedCatastrophes += run.hiddenInformation.catastrophesWithLegibleWarning;
     fairCatastrophes += run.hiddenInformation.fairCatastrophes;
     increment(furthestStages, run.endgame.furthestStage);
+    for (const outcome of run.endgame.crisisOutcomes) increment(crisisOutcomes, outcome);
     for (const [gate, result] of Object.entries(run.endgame.gateResults)) {
       increment(gateResults, `${gate}/${result}`);
     }
@@ -894,7 +896,14 @@ export function buildBalanceReport(
         0,
       ),
     },
-    endgame: { furthestStages, gateResults, stalledStages },
+    endgame: {
+      furthestStages,
+      crisisOutcomes,
+      runsWithSecondCrisis: runs.filter((run) => run.endgame.crisisOutcomes.length > 1)
+        .length,
+      gateResults,
+      stalledStages,
+    },
     anomalyCounts,
     targets,
     flags,
@@ -1003,6 +1012,8 @@ export function runSummaryCsv(report: BalanceReport): string {
       "facilities_built",
       "ordinary_events",
       "furthest_endgame_stage",
+      "crisis_started_at",
+      "crisis_outcomes",
       "stalled_endgame_stages",
       "impossible_projects",
       "invalid_allocations",
@@ -1064,6 +1075,8 @@ export function runSummaryCsv(report: BalanceReport): string {
       run.facilities.length,
       run.events.ordinaryDecisionCount,
       run.endgame.furthestStage,
+      run.endgame.crisisStartedAt ?? null,
+      run.endgame.crisisOutcomes.join("|"),
       run.endgame.stalledStageIds.join("|"),
       run.anomalies.impossibleProjects,
       run.anomalies.invalidAllocations,

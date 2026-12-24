@@ -21,6 +21,7 @@ export {
   isEndgamePlaytestScenarioId,
   type EndgamePlaytestScenarioId,
 } from "./developer/scenarios.ts";
+export { rerollHiddenDice } from "./developer/reroll.ts";
 export {
   deriveEndingResolutionInputs,
   type EndingResolutionInputs,

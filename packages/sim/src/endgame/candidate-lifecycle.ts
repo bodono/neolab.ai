@@ -47,7 +47,8 @@ function clamp(value: number, minimum = 0, maximum = 100): number {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
-function thresholdAudit(
+/** The hidden draw that decides when an artifact next raises an alarm. */
+export function candidateIncidentThreshold(
   state: Readonly<GameState>,
   modelId: ModelId,
   epoch: number,
@@ -76,7 +77,11 @@ function thresholdAudit(
   };
 }
 
-function lineageDrawKey(state: Readonly<GameState>, model: Readonly<ModelState>) {
+/** The hidden draw that decides whether a lineage is a genuine superintelligence. */
+export function lineageDrawKey(
+  state: Readonly<GameState>,
+  model: Readonly<Pick<ModelState, "lineageId">>,
+) {
   return randomKey(
     "endgame-si-v1",
     state.engineRulesVersion,
@@ -208,7 +213,7 @@ function registerCandidateArtifact(
     genuineSuperintelligence = lineageRecord.superintelligenceTruth === "genuine";
   }
 
-  const threshold = thresholdAudit(state, model.id, 0, oracle);
+  const threshold = candidateIncidentThreshold(state, model.id, 0, oracle);
   const trainingExposure = initialTrainingExposure(model, genuineSuperintelligence);
   const candidateArtifact: CandidateArtifactRecord = {
     modelId: model.id,
@@ -1043,7 +1048,7 @@ export function resolveCandidatePressureCrossing(
     !artifact.benignFalseAlarmClasses.includes(incidentClass) &&
     oracle.uniform(falseAlarmKey) < BENIGN_FALSE_ALARM_PROBABILITY;
   const nextEpoch = artifact.incidentEpoch + 1;
-  const nextThreshold = thresholdAudit(state, model.id, nextEpoch, oracle);
+  const nextThreshold = candidateIncidentThreshold(state, model.id, nextEpoch, oracle);
   // A benign signal and a confirmed suspicious signal must be observationally
   // identical until review. The hidden independent draw is retained on the
   // incident, never in its initial kind, log copy, or emitted event.

@@ -308,9 +308,15 @@ export interface HiddenInformationRunMetrics {
   readonly fairCatastrophes: number;
 }
 
+/** `open`: the crisis was still live when the run ended, whatever ended it. */
+export type EndgameCrisisOutcome = "false-dawn" | "the-caretaker" | "retired" | "open";
+
 export interface EndgameRunMetrics {
   readonly furthestStage: string;
+  /** Week the first candidate was nominated, whether or not play later returned to normal. */
   readonly crisisStartedAt?: number;
+  /** How each nominated candidate's crisis ended, oldest first; `open` is the last one's. */
+  readonly crisisOutcomes: readonly EndgameCrisisOutcome[];
   /** Maximum contiguous simulation weeks spent in each observed endgame stage. */
   readonly stageDwellWeeks: Readonly<Record<string, number>>;
   /** Stages whose dwell exceeded the stage-specific harness allowance. */
@@ -566,6 +572,10 @@ export interface BalanceReport {
   };
   readonly endgame: {
     readonly furthestStages: Readonly<Record<string, number>>;
+    /** How every nominated candidate's crisis ended, over all runs. */
+    readonly crisisOutcomes: Readonly<Record<string, number>>;
+    /** Runs that nominated another candidate after an earlier one's crisis closed. */
+    readonly runsWithSecondCrisis: number;
     readonly gateResults: Readonly<Record<string, number>>;
     readonly stalledStages: Readonly<Record<string, number>>;
   };
