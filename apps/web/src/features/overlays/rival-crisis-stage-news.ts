@@ -2,6 +2,16 @@ import type { GameView } from "../../runtime/index.ts";
 
 type Announcement = GameView["world"]["crisisStageAnnouncements"][number];
 
+/**
+ * Only the start and the end of a rival's crisis open a window. The stages between
+ * them move the race bar, and stopping for each one would stop the race itself.
+ */
+export function rivalStageOpensWindow(
+  announcement: Announcement,
+): announcement is Announcement & { readonly kind: "entered" | "completed" } {
+  return announcement.kind !== "advanced";
+}
+
 export function rivalCrisisStageKey(announcement: Announcement): string {
   return `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`;
 }

@@ -65,6 +65,7 @@ describe("the player's candidate on the World page", () => {
 
   function shown(
     playerCandidate: GameView["meta"]["raceEscalation"]["playerCandidate"],
+    leader?: GameView["meta"]["raceEscalation"]["leader"],
   ): string {
     const view = runtime.getSnapshot().gameView;
     const race = { ...view.meta.raceEscalation };
@@ -78,6 +79,7 @@ describe("the player's candidate on the World page", () => {
               raceEscalation: {
                 ...race,
                 ...(playerCandidate === undefined ? {} : { playerCandidate }),
+                ...(leader === undefined ? {} : { leader }),
               },
             },
           }}
@@ -98,5 +100,17 @@ describe("the player's candidate on the World page", () => {
     const waiting = shown({ nominated: false, stageLabel: "ready to nominate" });
     expect(waiting).toContain("Ready to nominate");
     expect(waiting).not.toContain("Your candidate is live");
+  });
+
+  it("sets the closest rival candidate beside the player's", () => {
+    const { leader } = runtime.getSnapshot().gameView.meta.raceEscalation;
+    if (leader === undefined) throw new Error("No rival is in the field");
+    const text = shown(
+      { nominated: true, stageLabel: "proving the claim" },
+      { ...leader, phase: "countdown", countdownLabel: "2–18 weeks" },
+    );
+    expect(text).toContain(
+      `Your candidate is live: proving the claim. ${leader.labName} has one too: 2–18 weeks`,
+    );
   });
 });

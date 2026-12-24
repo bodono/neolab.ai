@@ -1,4 +1,10 @@
-import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 const FOCUSABLE_SELECTOR = [
   "button:not([disabled])",
@@ -100,6 +106,25 @@ function unlockInert(element: HTMLElement): void {
 // press would reach all of them: one Escape would close a confirmation and the
 // dialog behind it, and Tab would be fought over. Only the top one answers.
 const openBoundaries: HTMLElement[] = [];
+const boundaryListeners = new Set<() => void>();
+
+function announceBoundaries(): void {
+  for (const listener of boundaryListeners) listener();
+}
+
+function subscribeToBoundaries(listener: () => void): () => void {
+  boundaryListeners.add(listener);
+  return () => boundaryListeners.delete(listener);
+}
+
+export function isModalOpen(): boolean {
+  return openBoundaries.length > 0;
+}
+
+/** Follows whether any window is open. One replacing another does not count as closing. */
+export function useModalOpen(): boolean {
+  return useSyncExternalStore(subscribeToBoundaries, isModalOpen, () => false);
+}
 
 function isTopBoundary(boundary: HTMLElement): boolean {
   // Opened last is on top, except that a dialog rendered inside another is
@@ -194,6 +219,7 @@ export function ModalFocusBoundary({
     window.visualViewport?.addEventListener("scroll", syncVisualViewport);
     lockDocumentScroll();
     openBoundaries.push(boundary);
+    announceBoundaries();
 
     const siblings: HTMLElement[] = [];
     let branch: HTMLElement = boundary;
@@ -261,6 +287,7 @@ export function ModalFocusBoundary({
     return () => {
       document.removeEventListener("keydown", handleKeyDown, true);
       openBoundaries.splice(openBoundaries.indexOf(boundary), 1);
+      announceBoundaries();
       window.removeEventListener("resize", syncVisualViewport);
       window.visualViewport?.removeEventListener("resize", syncVisualViewport);
       window.visualViewport?.removeEventListener("scroll", syncVisualViewport);

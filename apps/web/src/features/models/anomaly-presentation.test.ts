@@ -11,6 +11,7 @@ function anomaly(status: PresentableAnomaly["status"]): PresentableAnomaly {
     anomalyId: "anomaly:test",
     sourceEvaluationId: "evaluation:test",
     underlyingCase: "alignment",
+    heldByCrisis: false,
     observationCount: 1,
     createdAtTick: 12,
     observedSeverity: 80,
@@ -73,6 +74,21 @@ describe("anomaly popup selection", () => {
     ).toBeUndefined();
   });
 
+  it("holds a warning that can wait for the crisis, unless the player asks for it", () => {
+    const held = { ...anomaly("unresolved"), heldByCrisis: true };
+    const choose = (activeAnomalyId: string | undefined) =>
+      selectAnomalyForPresentation({
+        acknowledgedKeys: new Set(),
+        activeAnomalyId,
+        anomalyDetectionPending: true,
+        investigationCompletionPending: false,
+        models: [{ anomalies: [held] }],
+      })?.anomaly;
+
+    expect(choose(undefined)).toBeUndefined();
+    expect(choose(held.anomalyId)).toBe(held);
+  });
+
   it("still presents newly detected unresolved anomalies immediately", () => {
     expect(
       selectAnomalyForPresentation({
@@ -87,7 +103,7 @@ describe("anomaly popup selection", () => {
 
   it("presents a reproduced case after its earlier lifecycle was acknowledged", () => {
     const original = anomaly("unresolved");
-    const reproduced = { ...original, observationCount: 2 };
+    const reproduced = { ...original, heldByCrisis: false, observationCount: 2 };
 
     expect(
       selectAnomalyForPresentation({
@@ -102,7 +118,7 @@ describe("anomaly popup selection", () => {
 
   it("presents a reproduced mitigated case as confirmed on its detection pause", () => {
     const original = anomaly("confirmed");
-    const reproduced = { ...original, observationCount: 2 };
+    const reproduced = { ...original, heldByCrisis: false, observationCount: 2 };
 
     expect(
       selectAnomalyForPresentation({

@@ -5,7 +5,17 @@ export {
   nominateCandidate,
   type EndgameTrigger,
 } from "./endgame-machine.ts";
-export { endgameClockStopReason, type EndgameClockStopReason } from "./clock-policy.ts";
+export {
+  crisisHoldsLabBusiness,
+  crisisHoldsModelWarning,
+  endgameClockStopReason,
+  type EndgameClockStopReason,
+} from "./clock-policy.ts";
+export {
+  controlRiskEstimator,
+  type ControlRiskEstimate,
+  type ControlRiskLevel,
+} from "./control-risk.ts";
 export {
   CANDIDATE_ACCESS_RULES,
   candidateAccessAcceleration,
@@ -61,6 +71,7 @@ export {
   calculateDerivedEndgameScores,
   chooseDeploymentMode,
   compileFinalReview,
+  controlContest,
   DEPLOYMENT_MODE_RULES,
   deriveEndgameScoreInputs,
   effectiveEvaluationQuality,

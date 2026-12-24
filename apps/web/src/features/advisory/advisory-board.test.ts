@@ -57,6 +57,7 @@ function viewWithAnomaly(): GameView {
                   anomalyId: "anomaly:test",
                   sourceEvaluationId: "evaluation:test",
                   underlyingCase: "alignment" as const,
+                  heldByCrisis: false,
                   observationCount: 1,
                   createdAtTick: view.meta.tick,
                   observedSeverity: 80,

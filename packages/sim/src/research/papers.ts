@@ -9,6 +9,7 @@ import type {
 import { calculateAuraGain } from "../aura/aura.ts";
 import { isModifierTarget } from "../engine/modifier-targets.ts";
 import { CAPABILITY_CONTEXT_SWITCH_PENALTY_FLAG } from "../compute/gpu-portfolio.ts";
+import { crisisHoldsLabBusiness } from "../endgame/clock-policy.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { awardScore } from "../engine/score.ts";
 import { isFlavourUnlockTarget } from "../engine/consumed-targets.ts";
@@ -789,7 +790,9 @@ function recordDiscovery(
   tx.emit({ kind: "paper-discovered", paperId: paper.id, labId, worldFirst });
   // A world-first discovery still needs the player's publication decision.
   // Rediscoveries are informational and surface through the side-notice lane.
-  if (isPlayer && worldFirst) tx.requestAutoPause("paper-discovered");
+  if (isPlayer && worldFirst && !crisisHoldsLabBusiness(tx.read())) {
+    tx.requestAutoPause("paper-discovered");
+  }
 }
 
 /**

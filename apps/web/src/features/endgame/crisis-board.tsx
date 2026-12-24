@@ -43,6 +43,7 @@ import {
   type CandidateRetirementDisposition,
   type CandidateRetirementProcedureId,
 } from "./candidate-retirement-dialog.tsx";
+import { ControlRiskLegend, ControlRiskNote, controlRiskText } from "./control-risk.tsx";
 import { MoratoriumForecast } from "./moratorium-forecast.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
@@ -846,6 +847,14 @@ function FinalReview({
   readonly onProgramme: (id: string) => void;
   readonly onRoute: (route: RouteAction) => void;
 }): ReactElement {
+  const routes = (actions.deploymentModesByProgramme[selectedProgrammeId] ?? []).filter(
+    (route) => route.id !== "deploy-now",
+  );
+  // The words mean the same on every card, so the widest answer explains them all.
+  const legendRisk = (
+    routes.find((route) => route.controlRisk.lowest !== route.controlRisk.highest) ??
+    routes[0]
+  )?.controlRisk;
   return (
     <div className="final-review-redesign">
       <header className="endgame-chapter-brief gravity-violet">
@@ -854,10 +863,11 @@ function FinalReview({
           <h3>Lean on what this lab can actually hold.</h3>
         </div>
         <p>
-          A route is not a generic bonus. It succeeds when the candidate's evidence and
-          the lab's institutional strengths fit the role being authorised.
+          Each route changes how well the lab could stop the model, and how long the
+          launch takes. Every extra week is one more in which a rival could go first.
         </p>
       </header>
+      {legendRisk === undefined ? null : <ControlRiskLegend risk={legendRisk} />}
       <div className="final-review-redesign-layout">
         <aside>
           <Dossier dossier={actions.dossier} />
@@ -923,68 +933,64 @@ function FinalReview({
             </div>
           </fieldset>
           <div className="deployment-strategy-grid">
-            {(actions.deploymentModesByProgramme[selectedProgrammeId] ?? [])
-              .filter((route) => route.id !== "deploy-now")
-              .map((route) => (
-                <article
-                  className={`fit-${route.fitGrade.toLowerCase()} risk-${route.exposureBand}`}
-                  key={route.id}
+            {routes.map((route) => (
+              <article
+                className={`stop-${route.controlRisk.highest} risk-${route.exposureBand}`}
+                key={route.id}
+              >
+                <header>
+                  <span>
+                    Can we stop it? <strong>{controlRiskText(route.controlRisk)}</strong>
+                  </span>
+                  <b>
+                    {route.rolloutWeeks === 0
+                      ? "DEPLOY NOW"
+                      : `${route.rolloutWeeks} WEEKS`}
+                  </b>
+                </header>
+                <h3>{route.displayName}</h3>
+                <p>{route.description}</p>
+                <p className="route-preparation">{route.preparation}</p>
+                <dl>
+                  <div>
+                    <dt>Relies on</dt>
+                    <dd>{route.reliesOn.join(" · ") || "No defensive strength"}</dd>
+                  </div>
+                  <div className="route-benefit">
+                    <dt>Principal benefit</dt>
+                    <dd>{route.principalBenefit}</dd>
+                  </div>
+                  <div className="route-limit">
+                    <dt>Limit</dt>
+                    <dd>{route.limitation}</dd>
+                  </div>
+                  {route.auraCost > 0 ? (
+                    <div className="route-cost">
+                      <dt>Cost</dt>
+                      <dd>{route.auraCost} Aura, charged on commitment</dd>
+                    </div>
+                  ) : null}
+                </dl>
+                <footer>
+                  <span>
+                    Access {route.accessLevel} · {humanLabel(route.exposureBand)} exposure
+                  </span>
+                  <strong>{route.scopeCap}</strong>
+                </footer>
+                {route.blockers.length === 0 ? null : (
+                  <p className="route-blockers">{route.blockers.join(" · ")}</p>
+                )}
+                <button
+                  type="button"
+                  disabled={!route.available}
+                  onClick={() => onRoute(route)}
                 >
-                  <header>
-                    <span>
-                      {route.fitGrade.toUpperCase()} FIT · {Math.round(route.fitScore)}
-                      /100
-                    </span>
-                    <b>
-                      {route.rolloutWeeks === 0
-                        ? "DEPLOY NOW"
-                        : `${route.rolloutWeeks} WEEKS`}
-                    </b>
-                  </header>
-                  <h3>{route.displayName}</h3>
-                  <p>{route.description}</p>
-                  <p className="fit-explanation">{route.fitExplanation}</p>
-                  <dl>
-                    <div>
-                      <dt>Relies on</dt>
-                      <dd>{route.reliesOn.join(" · ") || "No defensive strength"}</dd>
-                    </div>
-                    <div className="route-benefit">
-                      <dt>Principal benefit</dt>
-                      <dd>{route.principalBenefit}</dd>
-                    </div>
-                    <div className="route-limit">
-                      <dt>Limit</dt>
-                      <dd>{route.limitation}</dd>
-                    </div>
-                    {route.auraCost > 0 ? (
-                      <div className="route-cost">
-                        <dt>Cost</dt>
-                        <dd>{route.auraCost} Aura, charged on commitment</dd>
-                      </div>
-                    ) : null}
-                  </dl>
-                  <footer>
-                    <span>
-                      Access {route.accessLevel} · {humanLabel(route.exposureBand)}{" "}
-                      exposure
-                    </span>
-                    <strong>{route.scopeCap}</strong>
-                  </footer>
-                  {route.blockers.length === 0 ? null : (
-                    <p className="route-blockers">{route.blockers.join(" · ")}</p>
-                  )}
-                  <button
-                    type="button"
-                    disabled={!route.available}
-                    onClick={() => onRoute(route)}
-                  >
-                    {route.auraCost > 0
-                      ? `Commit this route · ${String(route.auraCost)} Aura`
-                      : "Commit this route"}
-                  </button>
-                </article>
-              ))}
+                  {route.auraCost > 0
+                    ? `Commit this route · ${String(route.auraCost)} Aura`
+                    : "Commit this route"}
+                </button>
+              </article>
+            ))}
           </div>
         </main>
       </div>
@@ -1427,6 +1433,9 @@ function CommandRail({
             ? "Zero preparation weeks. Carry every unresolved uncertainty forward."
             : (rail.deployNow.blockers[0] ?? "Deployment is unavailable.")}
         </small>
+        {!rail.deployNow.available || rail.deployNow.controlRisk === undefined ? null : (
+          <b>Can we stop it? {controlRiskText(rail.deployNow.controlRisk)}</b>
+        )}
       </button>
     </aside>
   );
@@ -1623,7 +1632,7 @@ export function CrisisBoard({
           : actions.kind === "pressure-collision"
             ? "The evidence has met the world"
             : actions.kind === "final-review"
-              ? "Choose a route that fits"
+              ? "Choose how to launch it"
               : actions.kind === "retirement-attempt"
                 ? actions.archiveDisposition === "destroy-all-weights"
                   ? "The shutdown is not proven. Order it again."
@@ -1793,7 +1802,7 @@ export function CrisisBoard({
             `RETIRE ${endgame.candidate?.displayName ?? "CANDIDATE"}`
           }
           confirmationText={confirmationText}
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onClose={closeModal}
           onProcedureChange={setRetirementProcedure}
           onDispositionChange={setRetirementDisposition}
@@ -1818,7 +1827,7 @@ export function CrisisBoard({
           }}
         />
       ) : (
-        <ModalFocusBoundary onOpen={() => runtime.pause()} onEscape={closeModal}>
+        <ModalFocusBoundary onOpen={() => runtime.pause("window")} onEscape={closeModal}>
           <div
             className={`critical-access-backdrop endgame-command-backdrop command-${commandModal.kind}`}
           >
@@ -1993,6 +2002,9 @@ export function CrisisBoard({
                     <li>The candidate receives root and external-network access.</li>
                     <li>The order cannot be recalled once it is sent.</li>
                   </ul>
+                  {endgame.commandRail.deployNow.controlRisk === undefined ? null : (
+                    <ControlRiskNote risk={endgame.commandRail.deployNow.controlRisk} />
+                  )}
                   <ConfirmationDecisionContext
                     endgame={endgame}
                     actionCost="Immediate · zero preparation weeks · 0 Aura"
@@ -2046,6 +2058,7 @@ export function CrisisBoard({
                   </p>
                   <h2 id="endgame-command-title">{commandModal.route.displayName}</h2>
                   <p>{commandModal.route.limitation}</p>
+                  <ControlRiskNote risk={commandModal.route.controlRisk} />
                   <ConfirmationDecisionContext
                     endgame={endgame}
                     actionCost={formatCost({

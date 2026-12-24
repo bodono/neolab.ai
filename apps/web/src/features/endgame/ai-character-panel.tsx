@@ -108,7 +108,7 @@ export function AiCharacterPanel({
       )}
       {pending === undefined ? null : (
         <ModalFocusBoundary
-          onOpen={() => runtime.pause()}
+          onOpen={() => runtime.pause("window")}
           onEscape={() => setPending(undefined)}
         >
           <div className="critical-access-backdrop endgame-command-backdrop command-access">

@@ -93,6 +93,6 @@ describe("endgame deployment strategy fit", () => {
       (candidate) => candidate.id === "government-licensed-deployment",
     );
     expect(after?.fitScore).toBe(before.fitScore + 25);
-    expect(after?.reliesOn).toContain("Standing programme fit +25");
+    expect(after?.reliesOn).toContain("Standing programme bonus +25");
   });
 });

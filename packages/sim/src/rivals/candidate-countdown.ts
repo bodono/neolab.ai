@@ -304,7 +304,9 @@ function announceRivalCrisisStage(
     ...(input.previousStage === undefined ? {} : { previousStage: input.previousStage }),
     transition: input.kind,
   });
-  tx.requestAutoPause("rival-crisis-stage");
+  // A rival moving from one stage to the next shows on the race bar. Only a new
+  // candidate and a finished launch are worth stopping the game for.
+  if (input.kind !== "advanced") tx.requestAutoPause("rival-crisis-stage");
 }
 
 /** Rival candidacy uses hidden rival truth plus the same four works as the player. */
@@ -784,10 +786,14 @@ export function advanceRivalCandidateCountdowns(
 function rangeLabel(range: readonly [number, number]): string {
   const [minimum, maximum] = range;
   if (maximum <= 2) return "possibly within two weeks";
-  if (maximum <= 8) return `${String(minimum)}–${String(maximum)} weeks`;
-  const minMonths = Math.max(1, Math.round(minimum / 4.33));
-  const maxMonths = Math.max(minMonths, Math.round(maximum / 4.33));
-  return `${String(minMonths)}–${String(maxMonths)} months`;
+  return minimum === maximum
+    ? `about ${String(maximum)} weeks`
+    : `${String(minimum)}–${String(maximum)} weeks`;
+}
+
+/** Places an estimate inside a sentence: "in 12–28 weeks", "possibly within two weeks". */
+export function rivalLaunchTiming(estimateLabel: string): string {
+  return estimateLabel.startsWith("possibly") ? estimateLabel : `in ${estimateLabel}`;
 }
 
 /** Player-safe countdown projection: exact dates and stored noise never cross this boundary. */

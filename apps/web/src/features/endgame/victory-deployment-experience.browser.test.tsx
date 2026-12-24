@@ -50,6 +50,17 @@ function deploymentView(): GameView {
   return {
     meta: { tick: 104 },
     identity: { labId: "lab:player" },
+    race: {
+      candidateName: "Aquarius-9",
+      launch: { kind: "ready", label: "Ready now", weeks: 0, detail: "" },
+      rivals: [
+        { labId: "lab:x", labName: "xMind", timing: "in 4–9 weeks" },
+        { labId: "lab:y", labName: "ClopenAI", timing: "possibly within two weeks" },
+      ],
+      rivalsWithoutCandidate: ["Humanic"],
+      position: "close",
+      headline: "Too close to call.",
+    },
     endgame: {
       ...activeBase(),
       clocks: [
@@ -81,6 +92,13 @@ function deploymentView(): GameView {
       stageActions: {
         kind: "rollout",
         deploymentModeName: "Guarded public demonstration",
+        controlRisk: {
+          lowest: "low",
+          highest: "severe",
+          label: "Low to severe",
+          traitsMeasured: 1,
+          traitsTotal: 4,
+        },
         prosperityProgrammeName: "Medicine and biological discovery",
         prosperityReadiness: 84,
         currentBeat: "settlement",
@@ -205,8 +223,17 @@ describe("VictoryDeploymentExperience in Chromium", () => {
     );
     expect(
       document.querySelectorAll(".victory-deployment-context dl > div"),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(document.body.textContent).toContain("Cashflow currently self-sustaining");
+    // Every rival by name, in place of one nameless window.
+    expect(document.body.textContent).toContain("xMind could launchin 4–9 weeks");
+    expect(document.body.textContent).toContain(
+      "ClopenAI could launchpossibly within two weeks",
+    );
+    expect(document.body.textContent).not.toContain("Rival window");
+    expect(document.querySelector(".control-risk-note")?.textContent).toContain(
+      "Low to severe risk",
+    );
 
     const deploy = document.querySelector<HTMLButtonElement>(
       "[data-testid='deploy-superintelligence']",

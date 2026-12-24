@@ -19,10 +19,12 @@ function humanLabel(value: string): string {
 
 export function RolloutDecisionDialog({
   actions,
+  raceHeadline,
   onChoose,
   onDefer,
 }: {
   readonly actions: RolloutAction;
+  readonly raceHeadline?: string | undefined;
   readonly onChoose: (id: string) => void;
   readonly onDefer: () => void;
 }): ReactElement {
@@ -55,7 +57,10 @@ export function RolloutDecisionDialog({
 
         <div className="rollout-decision-clock-warning">
           <span>{humanLabel(actions.currentBeat)} · route held</span>
-          <strong>Decide now or defer. World clocks resume after this window.</strong>
+          <strong>
+            {raceHeadline ??
+              "Decide now or defer. World clocks resume after this window."}
+          </strong>
         </div>
 
         <div className="rollout-decision-options">

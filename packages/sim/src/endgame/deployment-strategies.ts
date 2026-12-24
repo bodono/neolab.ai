@@ -282,8 +282,7 @@ export function deploymentStrategies(
       score: clamp(
         0.3 * control + 0.2 * security + 0.25 * evaluations + 0.25 * governmentTrust,
       ),
-      explanation:
-        "Fit combines control, security, evaluation quality, and public trust.",
+      explanation: "Leans on control, security, evaluation quality, and public trust.",
       reliesOn: [
         `Control ${String(Math.round(control))}`,
         `Evaluation quality ${String(Math.round(evaluations))}`,
@@ -297,8 +296,7 @@ export function deploymentStrategies(
           0.2 * safetyCulture +
           Math.min(12, secureFacilities * 4),
       ),
-      explanation:
-        "Fit is dominated by practical control, security, and secure facilities.",
+      explanation: "Leans mostly on practical control, security, and secure facilities.",
       reliesOn: [
         `Control ${String(Math.round(control))}`,
         `Security ${String(Math.round(security))}`,
@@ -310,7 +308,7 @@ export function deploymentStrategies(
         0.45 * evaluations + 0.25 * safetyCulture + 0.2 * control + 0.1 * security,
       ),
       explanation:
-        "Fit rewards the lab's ability to notice change, stop work, and respond honestly.",
+        "Leans on the lab noticing change, stopping work, and responding honestly.",
       reliesOn: [
         `Evaluation quality ${String(Math.round(evaluations))}`,
         `Safety culture ${String(Math.round(safetyCulture))}`,
@@ -326,10 +324,10 @@ export function deploymentStrategies(
           governmentProgrammeFit,
       ),
       explanation:
-        "Fit relies on government trust, independent review, and an enforceable security boundary.",
+        "Leans on government trust, independent review, and an enforceable security boundary.",
       reliesOn: [
         `Government trust ${String(Math.round(governmentTrust))}`,
-        `Standing programme fit +${String(governmentProgrammeFit)}`,
+        `Standing programme bonus +${String(governmentProgrammeFit)}`,
         `${String(independentReports)} independent candidate report${independentReports === 1 ? "" : "s"}`,
         `Security ${String(Math.round(security))}`,
       ],
@@ -337,7 +335,7 @@ export function deploymentStrategies(
     "negotiated-stewardship": {
       score: clamp(0.55 * safetyEvidence.score + 0.3 * relationship + 0.15 * control),
       explanation:
-        "Fit requires conservative evidence of cooperation and durable pre-crisis relationship practice.",
+        "Leans on careful evidence of cooperation and a good relationship from before the crisis.",
       reliesOn: [
         safetyEvidence.label,
         `Relationship practice ${String(Math.round(relationship))}`,
@@ -351,7 +349,7 @@ export function deploymentStrategies(
           0.2 * model.productQuality +
           0.1 * control,
       ),
-      explanation: `Fit matches ${prosperity.shortName.toLowerCase()} readiness to scientific capability and delivery quality.`,
+      explanation: `Leans on ${prosperity.shortName.toLowerCase()} readiness, scientific ability, and delivery quality.`,
       reliesOn: [
         `Scientific ability ${String(Math.round(capability.scientificAbility))}`,
         `${prosperity.shortName} readiness ${String(Math.round(prosperity.readiness))}`,

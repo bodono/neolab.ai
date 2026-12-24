@@ -41,9 +41,31 @@ describe("selectUnacknowledgedPlayerPaper", () => {
         pendingPublicationPaperIds: [],
         acknowledgedPaperIds: new Set(),
         currentTick: 42,
+        heldByCrisis: false,
         paperDiscoveryPauseActive: true,
       }),
     ).toBeUndefined();
+  });
+
+  it("holds a world first until the crisis is over", () => {
+    const worldFirst = paper({
+      paperId: "paper:world-first",
+      playerHasDiscovered: true,
+      worldFirst: true,
+      playerDiscoveredAtTick: 42,
+    });
+    const choose = (heldByCrisis: boolean) =>
+      selectUnacknowledgedPlayerPaper({
+        papers: [worldFirst],
+        pendingPublicationPaperIds: [worldFirst.paperId],
+        acknowledgedPaperIds: new Set(),
+        currentTick: 42,
+        heldByCrisis,
+        paperDiscoveryPauseActive: true,
+      });
+
+    expect(choose(true)).toBeUndefined();
+    expect(choose(false)).toBe(worldFirst);
   });
 
   it("does not revive historical rediscoveries or show rival-only discoveries", () => {
@@ -66,6 +88,7 @@ describe("selectUnacknowledgedPlayerPaper", () => {
         pendingPublicationPaperIds: [],
         acknowledgedPaperIds: new Set(),
         currentTick: 42,
+        heldByCrisis: false,
         paperDiscoveryPauseActive: true,
       }),
     ).toBeUndefined();
@@ -86,6 +109,7 @@ describe("selectUnacknowledgedPlayerPaper", () => {
         pendingPublicationPaperIds: [worldFirst.paperId],
         acknowledgedPaperIds: new Set(),
         currentTick: 99,
+        heldByCrisis: false,
         paperDiscoveryPauseActive: false,
       }),
     ).toBe(worldFirst);

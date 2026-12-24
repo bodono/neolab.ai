@@ -345,3 +345,39 @@ for (const theme of ["light", "dark"] as const) {
     ).toHaveCount(0);
   });
 }
+
+test("the race stays on screen and its clock restarts when a window closes", async ({
+  page,
+}) => {
+  await page.goto("/?scenario=endgame-rival");
+  const race = page.getByRole("region", { name: "The race to launch" });
+  await expect(page.getByRole("button", { name: "Step one week" })).toBeVisible();
+  await expect(race).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Step one week" }).click();
+  await clearBlockingModals(page);
+  await expect(race).toBeVisible();
+  await expect(race).toContainText(/could launch in \d+–\d+ weeks/);
+  await expect(race).toContainText("You have no candidate in the race.");
+  await page.evaluate(() => window.scrollTo(0, 1_500));
+  await expect(race).toBeInViewport();
+
+  const pause = page.getByRole("button", { name: "Pause game" });
+  const visitFundraising = async (): Promise<void> => {
+    await page.getByRole("button", { name: "Fundraise", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Fundraising" });
+    await expect(dialog).toBeVisible();
+    await expect(pause).toHaveAttribute("aria-pressed", "true");
+    await dialog.getByRole("button", { name: /close/i }).first().click();
+    await expect(dialog).toHaveCount(0);
+  };
+
+  await page.getByRole("button", { name: "1x", exact: true }).click();
+  await visitFundraising();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+
+  // A pause by hand is the player's own, so closing a window leaves it alone.
+  await pause.click();
+  await visitFundraising();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+});

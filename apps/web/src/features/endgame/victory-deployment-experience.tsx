@@ -9,6 +9,7 @@ import {
 } from "../../app/command-builders.ts";
 import { AudioControl } from "../../audio/audio-control.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { ControlRiskNote } from "./control-risk.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import {
   CandidateRetirementDialog,
@@ -83,7 +84,7 @@ function RetireInstead({
       confirmationPhrase={plan.confirmationPhrase ?? `RETIRE ${candidate.displayName}`}
       confirmationText={confirmation}
       error={error}
-      onOpen={() => runtime.pause()}
+      onOpen={() => runtime.pause("window")}
       onClose={onClose}
       onProcedureChange={setProcedureId}
       onDispositionChange={setDispositionId}
@@ -154,7 +155,7 @@ function PreparedDeployment({
   }
 
   return (
-    <ModalFocusBoundary onOpen={() => runtime.pause()}>
+    <ModalFocusBoundary onOpen={() => runtime.pause("window")}>
       <section
         className={`victory-deployment-experience screen-${screen}`}
         role="dialog"
@@ -254,25 +255,31 @@ function PreparedDeployment({
                     <dt>Crisis week</dt>
                     <dd>{String(endgame.weeksInCrisis)}</dd>
                   </div>
-                  {endgame.clocks.length === 0 ? (
-                    <div>
-                      <dt>External clocks</dt>
-                      <dd>No current estimate</dd>
+                  {(view.race?.rivals ?? []).map((rival) => (
+                    <div key={rival.labId}>
+                      <dt>{rival.labName} could launch</dt>
+                      <dd>{rival.timing}</dd>
                     </div>
-                  ) : (
-                    endgame.clocks.map((clock) => (
+                  ))}
+                  {endgame.clocks
+                    .filter(
+                      // The rival clock is only needed when no rival can be named.
+                      (clock) =>
+                        clock.kind !== "rival" || (view.race?.rivals.length ?? 0) === 0,
+                    )
+                    .map((clock) => (
                       <div key={clock.kind}>
                         <dt>{clock.label}</dt>
                         <dd>{clock.estimateLabel}</dd>
                       </div>
-                    ))
-                  )}
+                    ))}
                 </dl>
                 <p>
                   No incremental time, cash, or Aura cost. The clocks remain stopped until
                   you transmit or return to the briefing.
                 </p>
               </section>
+              <ControlRiskNote risk={actions.controlRisk} finalOrder />
               <p className="victory-deployment-warning">
                 Nothing launches until you send this order. Once it is sent, it cannot be
                 recalled.
@@ -358,7 +365,7 @@ function WorldWaiting({
 
   const pendingCount = Math.max(0, actions.totalCalloutCount - actions.revealedCount);
   return (
-    <ModalFocusBoundary onOpen={() => runtime.pause()}>
+    <ModalFocusBoundary onOpen={() => runtime.pause("window")}>
       <section
         className="world-waiting-experience"
         role="dialog"

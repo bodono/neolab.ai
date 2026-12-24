@@ -2,13 +2,17 @@ import type { AutoPauseReason } from "@neolab/sim/public";
 
 export type ActiveClockSpeed = "1x" | "2x" | "4x";
 export type ClockSpeed = "paused" | ActiveClockSpeed;
-export type ClockPauseReason = "manual" | "auto-pause" | "run-ended" | "runtime-fault";
+/** `window` is a pop-up that stopped a running clock only for as long as it is open. */
+export type ClockPauseReason =
+  "manual" | "window" | "auto-pause" | "run-ended" | "runtime-fault";
 
 export interface ClockView {
   readonly speed: ClockSpeed;
   readonly selectedSpeed: ActiveClockSpeed;
   readonly paused: boolean;
   readonly pauseReason?: ClockPauseReason;
+  /** The player stopped the clock on purpose, so nothing else may restart it. */
+  readonly pausedByHand: boolean;
   readonly accumulatedDebtMs: number;
   readonly autoPauseReasons: readonly AutoPauseReason[];
 }
@@ -66,6 +70,7 @@ export class AnimationFrameClockDriver {
   #selectedSpeed: ActiveClockSpeed = "1x";
   #paused = true;
   #pauseReason: ClockPauseReason | undefined = "manual";
+  #pausedByHand = true;
   #autoPauseReasons: readonly AutoPauseReason[] = Object.freeze([]);
   /** Unconsumed simulation time, measured in ticks at any speed. */
   #tickDebt = 0;
@@ -100,6 +105,7 @@ export class AnimationFrameClockDriver {
       selectedSpeed: this.#selectedSpeed,
       paused: this.#paused,
       ...(this.#pauseReason === undefined ? {} : { pauseReason: this.#pauseReason }),
+      pausedByHand: this.#pausedByHand,
       accumulatedDebtMs:
         this.#tickDebt * this.#balance.millisecondsPerTick[this.#selectedSpeed],
       autoPauseReasons: Object.freeze([...this.#autoPauseReasons]),
@@ -128,6 +134,7 @@ export class AnimationFrameClockDriver {
 
     this.#paused = false;
     this.#pauseReason = undefined;
+    this.#pausedByHand = false;
     this.#autoPauseReasons = Object.freeze([]);
     this.#lastFrameMs = this.#scheduler.now();
     this.#scheduleFrame();
@@ -137,6 +144,9 @@ export class AnimationFrameClockDriver {
 
   pause(reason: ClockPauseReason = "manual"): void {
     this.#assertUsable();
+    // A window over a stopped clock changes nothing: whatever stopped it still has.
+    if (reason === "window" && this.#paused) return;
+    if (reason === "manual") this.#pausedByHand = true;
     this.#stop(reason, this.#autoPauseReasons);
     this.#onChange();
   }
