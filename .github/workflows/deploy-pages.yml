@@ -27,6 +27,9 @@ env:
   # workflow built and uploaded an artifact on every push and then skipped the
   # deploy -- all of the cost, none of the publishing.
   PAGES_DEPLOYMENT_ENABLED: "true"
+  # Give up on a stalled checkout after a minute and try again. See ci.yml.
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
 
 concurrency:
   group: github-pages
