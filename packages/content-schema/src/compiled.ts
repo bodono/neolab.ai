@@ -903,7 +903,8 @@ export type MandatoryEventDetector =
   | "autonomy-intrusion"
   | "autonomy-exfiltration"
   | "autonomy-egress-postmortem"
-  | "autonomy-infrastructure";
+  | "autonomy-infrastructure"
+  | "milestone";
 
 export type EventTriggerDefinition =
   | { readonly kind: "opportunity" }
@@ -1366,6 +1367,7 @@ export const eventDefinitionSchema = z
             "autonomy-exfiltration",
             "autonomy-egress-postmortem",
             "autonomy-infrastructure",
+            "milestone",
           ]),
           priority: eventFinite,
         })

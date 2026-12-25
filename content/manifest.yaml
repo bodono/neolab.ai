@@ -7,13 +7,13 @@ targets:
   leaders: 5
   aiCapabilityTiers: 9
   papers:
-    total: 130
+    total: 134
     real: 105
-    fictionalFuture: 25
+    fictionalFuture: 29
   starResearchers: 118
   facilityFamilies: 20
   facilityDefinitionsIncludingUpgrades: 44
-  ordinaryDecisionEvents: 341
+  ordinaryDecisionEvents: 358
   endings: 18
 
 packs:
@@ -78,6 +78,15 @@ packs:
     status: draft
     contains:
       additionalOrdinaryDecisionEvents: 27
+  - id: forecast
+    status: draft
+    contains:
+      additionalOrdinaryDecisionEvents: 11
+  - id: mathematics
+    status: draft
+    contains:
+      additionalOrdinaryDecisionEvents: 6
+      additionalFictionalFuturePapers: 4
   - id: replayability
     status: outline
     contains:

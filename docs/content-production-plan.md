@@ -18,17 +18,17 @@ The content files become the source of truth. The design documents explain rules
 |---|---:|---|---|
 | Playable leaders and labs | 5 | All mechanical, each with a full voice package | Five designed in the GDD |
 | AI capability tiers | 9 | All mechanical presentation bands | Initial ladder specified below |
-| Discoverable papers | 100+ | Current catalogue: 88 real, 23 fictional future papers | Authored; editorial review ongoing |
+| Discoverable papers | 100+ | Current catalogue: 112 real, 30 fictional future papers | Authored; editorial review ongoing |
 | Star researchers | 56 | All mechanical, each with biography and hooks | 24 mechanical identities drafted |
 | Facility families | 20 | 44 total build/upgrade definitions | Complete: 26 families, 44 definitions |
-| Ordinary decision events | 341 | All mechanical; 119 are personal to one star researcher, 15 are visits from the government's office, 10 are offers from rival leaders, 8 are the pacing storyline and 27 are about Twitter, podcasts and conferences | Authored; whole catalogue edited December 2026 |
+| Ordinary decision events | 358 | All mechanical; 119 are personal to one star researcher, 15 are visits from the government's office, 10 are offers from rival leaders, 8 are the pacing storyline, 27 are about Twitter, podcasts and conferences, 11 are the "AI Next Year" storyline and 6 are about famous mathematics problems | Authored; whole catalogue edited December 2026 |
 | Lab-leader banter scenes | 90 | No effect: pop-ups with no choice | Authored; engine-side in `packages/sim/src/rivals/leader-banter-lines.ts` |
 | Crisis chains | 30 | All mechanical, 2–5 beats each | Engine-side; see §12 note |
 | Endgame decision nodes | 48 | All mechanical and state-reactive | Engine-side; stage machine built |
 | Endgame crisis inserts | 12 | Modular, not present every run | Engine-side; see §12 note |
 | Distinct endings / epilogues | 18 | Mechanical result plus reactive prose | Ending families exist |
 | Lab-feed templates | 600 | At least 400 have no direct effect | Engine-side; ~170 written (see §12) |
-| Educational paper summaries | 72 | One accurate short and one expanded explanation each | Authored for all 138 papers |
+| Educational paper summaries | 72 | One accurate short and one expanded explanation each | Authored for all 142 papers |
 | Portraits | 61 | Five leaders plus 56 researchers | Art direction only |
 | Facility/campus modules | 20 families | Construction, normal, overloaded, incident states | Art direction only |
 
@@ -138,8 +138,8 @@ Player-facing copy must say `apparent` at Levels 7 and 8. Level 8 is not a victo
 
 ### 6.1 Composition
 
-The catalogue target is now at least 100 landmark works. The current authored pack contains 111:
-88 real works and 23 fictional future works. It spans foundations, deep learning, reinforcement
+The catalogue target is now at least 100 landmark works. The current authored pack contains 142:
+112 real works and 30 fictional future works. It spans foundations, deep learning, reinforcement
 learning and robotics, transformers and generative models, scientific AI, safety and
 interpretability, future capability methods, and prosperity breakthroughs.
 
@@ -173,6 +173,12 @@ are separate from the theorem result. Every unresolved real-world problem carrie
 fictional-future labels as the fictional paper catalogue and must not have a fabricated real-world
 citation. The mechanical and verification rules are specified in GDD §41.1.1 and
 `docs/future-scenario-mechanics.md`.
+
+Until that track exists, the famous problems are ordinary fictional late-game papers. All six Clay
+Millennium problems that are still open have one: the Riemann hypothesis, P versus NP,
+Navier-Stokes, Birch and Swinnerton-Dyer, Yang-Mills and the Hodge conjecture. The seventh, the
+Poincaré conjecture, was solved by a person and is only mentioned in an event. Six events in
+`content/events/mathematics.yaml` cover a false alarm and what follows the proofs.
 
 ### 6.2 Order without historical handcuffs
 
@@ -227,18 +233,18 @@ Most families have two levels; Headquarters, Research Campus, Data Centre, and S
 
 ### 9.1 Event portfolio
 
-The 341 ordinary decision events are distributed as follows:
+The 358 ordinary decision events are distributed as follows:
 
 | Category | Count |
 |---|---:|
-| Research, publication, and benchmarks | 41 |
+| Research, publication, and benchmarks | 44 |
 | Researchers' personal events, one each | 119 |
-| Hiring, morale, and culture | 17 |
-| Products, customers, and fundraising | 37 |
+| Hiring, morale, and culture | 20 |
+| Products, customers, and fundraising | 39 |
 | Compute, facilities, and supply chain | 25 |
-| Safety, evaluations, and security | 32 |
-| Government, lobbying, rivals, and coalitions | 59 |
-| AI-character requests and behaviour | 11 |
+| Safety, evaluations, and security | 37 |
+| Government, lobbying, rivals, and coalitions | 61 |
+| AI-character requests and behaviour | 13 |
 
 Each normal run should expose only 24–36 of them. Eligibility tags, cooldowns, lab voice, people present, paper history, AI tier, and prior choices create variety; low-value pure randomness does not.
 

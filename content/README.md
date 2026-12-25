@@ -8,7 +8,7 @@ Current authored packs:
 
 - `labs/launch.yaml` and `ai-levels.yaml`: five launch identities and the capability ladder.
 - `research/domains.yaml` and `research/papers-a.yaml`: research-programme rules and the
-  current 111-paper landmark catalogue (88 real works and 23 clearly fictional future works),
+  current 142-paper landmark catalogue (112 real works and 30 clearly fictional future works),
   including a safety canon spanning foundational arguments, technical safety research, and
   frontier alignment results.
 - `researchers/rules.yaml`, `foundation.yaml`, `deep-learning.yaml`, `scaling.yaml`, and `frontier.yaml`: the complete twenty-four-person People Pack A.
