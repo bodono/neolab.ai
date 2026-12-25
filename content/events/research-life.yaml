@@ -999,7 +999,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unreadable-proof] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
