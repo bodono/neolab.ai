@@ -173,14 +173,14 @@ export function nominateCandidateCommand(
 export function capabilityProofCommand(
   view: GameView,
   challengeId: CommitCapabilityProofCommand["challengeId"],
-  verifierId?: CommitCapabilityProofCommand["verifierId"],
+  verifierId: CommitCapabilityProofCommand["verifierId"],
 ): CommitCapabilityProofCommand {
   return {
     kind: "commit-capability-proof",
     meta: meta(view),
     labId: labId(view),
     challengeId,
-    ...(verifierId === undefined ? {} : { verifierId }),
+    verifierId,
   };
 }
 

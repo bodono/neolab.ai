@@ -10,7 +10,9 @@ type CandidateArtifact = NonNullable<
 
 /**
  * An open alarm bars the final order, so the crisis board itself has to offer the
- * way out: clear the alarm in one step, or retire a candidate that never can be.
+ * way out: clear the alarm in one step, or retire a candidate that never can be. A lab
+ * too weak to review the alarm may launch with it open, and has to be told what that
+ * costs.
  */
 export function CandidateAlarmPanel({
   artifact,
@@ -27,6 +29,7 @@ export function CandidateAlarmPanel({
   if (review === undefined) return null;
   const reviewable = review.closedBy === "review";
   const blockers = reviewable ? review.blockersAfterIsolation : [];
+  const launchable = blockers.length > 0;
   const cost = [
     formatValuation(review.cashCostMillions),
     `${String(review.auraCost)} Aura`,
@@ -38,20 +41,30 @@ export function CandidateAlarmPanel({
     >
       <div>
         <p className="eyebrow">
-          {reviewable
-            ? "OPEN ALARM // LAUNCH ORDER BLOCKED"
-            : "CONTAINMENT BREACH // LAUNCH RULED OUT"}
+          {launchable
+            ? "OPEN ALARM // THE LAB CANNOT REVIEW IT YET"
+            : reviewable
+              ? "OPEN ALARM // LAUNCH ORDER BLOCKED"
+              : "CONTAINMENT BREACH // LAUNCH RULED OUT"}
         </p>
         <h3 id="crisis-alarm-title">
-          {reviewable
-            ? `${artifact.displayName} cannot launch with an alarm open.`
-            : `${artifact.displayName} can never be launched now.`}
+          {launchable
+            ? `${artifact.displayName} has an alarm the lab is too weak to review.`
+            : reviewable
+              ? `${artifact.displayName} cannot launch with an alarm open.`
+              : `${artifact.displayName} can never be launched now.`}
         </h3>
         <p>
           {reviewable
             ? `A containment review closes the alarm${review.isolationRequired ? ", and needs the candidate cut to Access 0 first" : ""}.${review.routeAccessAfterReview === undefined ? "" : ` The route then resumes at ${review.routeAccessAfterReview}.`} It does not make the candidate any safer.`
             : "It broke containment, and no review can undo that. The launch order will not open for this candidate. Retiring it is the way out."}
         </p>
+        {launchable ? (
+          <p>
+            You may strengthen the lab and review it, retire the model, or launch with the
+            alarm open. That last choice makes losing control much more likely.
+          </p>
+        ) : null}
         {blockers.length === 0 ? null : (
           <ul>
             {blockers.map((blocker) => (
@@ -65,7 +78,7 @@ export function CandidateAlarmPanel({
           <button
             className="clear-alarm-command"
             type="button"
-            disabled={blockers.length > 0}
+            disabled={launchable}
             onClick={onClear}
           >
             <strong>
@@ -76,7 +89,7 @@ export function CandidateAlarmPanel({
             <small>{cost}</small>
           </button>
         ) : null}
-        {!reviewable || blockers.length > 0 ? (
+        {!reviewable || launchable ? (
           <button
             className="danger"
             type="button"

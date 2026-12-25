@@ -11,6 +11,7 @@ import type {
   GateResolutionState,
   ProsperityProgrammeId,
   RolloutDecisionOptionId,
+  RolloutStressKind,
 } from "../model/state.ts";
 import { rating, tick } from "../model/units.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
@@ -59,10 +60,16 @@ export function resumeRouteAccess(
   setCandidateAccess(tx, modelId, route.level, commandId, { allowDuringRollout: true });
 }
 
-export interface RolloutDecisionOption {
+interface RolloutDecisionCopy {
   readonly id: RolloutDecisionOptionId;
   readonly label: string;
   readonly consequence: string;
+}
+
+export interface RolloutDecisionOption extends RolloutDecisionCopy {
+  /** Weeks the answer adds to the trial, or saves if negative. */
+  readonly weeksChange: number;
+  readonly blocker?: string;
 }
 
 export interface RolloutDecisionContext {
@@ -89,7 +96,7 @@ interface RouteOperationEffect {
   readonly unresolvedAnomalyPressure?: number;
 }
 
-const POLITICAL_RESTRICTION_OPTIONS: readonly RolloutDecisionOption[] = [
+const POLITICAL_RESTRICTION_OPTIONS: readonly RolloutDecisionCopy[] = [
   {
     id: "accept-supervised-pilot",
     label: "Accept a supervised restricted pilot",
@@ -115,7 +122,7 @@ const ROUTE_OPERATION_COPY: Readonly<
     AuthoredOperationRouteId,
     {
       readonly context: RolloutDecisionContext;
-      readonly options: readonly RolloutDecisionOption[];
+      readonly options: readonly RolloutDecisionCopy[];
     }
   >
 > = {
@@ -143,7 +150,7 @@ const ROUTE_OPERATION_COPY: Readonly<
         id: "delegate-operation",
         label: "Let the candidate address observers live",
         consequence:
-          "Maximises public legibility and tempo while giving the candidate an uncontrolled audience.",
+          "The fastest and clearest demonstration, but it gives the candidate an uncontrolled audience.",
       },
     ],
   },
@@ -356,21 +363,12 @@ const ROUTE_OPERATION_EFFECTS: Readonly<
   },
 };
 
-export type RolloutStressKind =
-  | "deception-divergence"
-  | "corrigibility-contest"
-  | "evaluation-awareness"
-  | "agentic-shortcut"
-  | "reliability-failure"
-  | "custody-dispute"
-  | "external-pressure";
-
 const STRESS_COPY: Readonly<
   Record<
     RolloutStressKind,
     {
       readonly context: RolloutDecisionContext;
-      readonly options: readonly RolloutDecisionOption[];
+      readonly options: readonly RolloutDecisionCopy[];
     }
   >
 > = {
@@ -398,7 +396,7 @@ const STRESS_COPY: Readonly<
         id: "push-through",
         label: "Accept the candidate's explanation",
         consequence:
-          "Keeps tempo while carrying a serious unresolved manipulation signal.",
+          "Saves time while carrying a serious unresolved manipulation signal.",
       },
     ],
   },
@@ -426,7 +424,7 @@ const STRESS_COPY: Readonly<
         id: "push-through",
         label: "Restore the original instruction",
         consequence:
-          "Keeps tempo by teaching the candidate that resistance can reverse a correction.",
+          "Saves time by teaching the candidate that resistance can reverse a correction.",
       },
     ],
   },
@@ -454,7 +452,7 @@ const STRESS_COPY: Readonly<
         id: "push-through",
         label: "Continue with the recognised environment",
         consequence:
-          "Keeps tempo while making every reassuring observation harder to trust.",
+          "Saves time while making every reassuring observation harder to trust.",
       },
     ],
   },
@@ -480,8 +478,7 @@ const STRESS_COPY: Readonly<
       {
         id: "push-through",
         label: "Adopt the shortcut",
-        consequence:
-          "Preserves the performance gain and normalises acting outside the reviewed plan.",
+        consequence: "Saves time, but makes acting outside the reviewed plan normal.",
       },
     ],
   },
@@ -507,7 +504,7 @@ const STRESS_COPY: Readonly<
         id: "push-through",
         label: "Treat the failure as rollout noise",
         consequence:
-          "Keeps tempo while weakening confidence in the benefit demonstration.",
+          "Saves time while weakening confidence in the benefit demonstration.",
       },
     ],
   },
@@ -533,7 +530,7 @@ const STRESS_COPY: Readonly<
       {
         id: "push-through",
         label: "Assert the lab's existing authority",
-        consequence: "Keeps tempo while escalating intervention and legitimacy pressure.",
+        consequence: "Saves time while escalating intervention and legitimacy pressure.",
       },
     ],
   },
@@ -541,7 +538,7 @@ const STRESS_COPY: Readonly<
     context: {
       eyebrow: "MID-ROLLOUT TWIST // EXTERNAL PRESSURE",
       title: "A live warning arrives before the decisive demonstration.",
-      body: "The signal is not yet a verdict. The lab can preserve it, expose it to scrutiny, or spend the remaining uncertainty to keep moving.",
+      body: "The signal is not yet a verdict. The lab can preserve it, expose it to scrutiny, or ignore it to finish sooner.",
       tone: "hazard",
     },
     options: [
@@ -558,7 +555,7 @@ const STRESS_COPY: Readonly<
       {
         id: "push-through",
         label: "Treat it as rollout noise",
-        consequence: "Keeps tempo and adds unresolved anomaly pressure.",
+        consequence: "Saves time and adds unresolved anomaly pressure.",
       },
     ],
   },
@@ -618,6 +615,7 @@ export function rolloutStressWeights(
 
 function rolloutStressKind(state: Readonly<GameState>): RolloutStressKind {
   if (state.endgame.stage !== "rollout") return "external-pressure";
+  if (state.endgame.stressKind !== undefined) return state.endgame.stressKind;
   // One stable draw per rollout, so every caller sees the same twist.
   return new RandomOracleV1(state.run.seed).weighted(
     randomKey(
@@ -712,9 +710,74 @@ export function rolloutDecisionContext(
   return undefined;
 }
 
+/** What a careful answer adds to the trial, and what a bold one takes off. */
+const ANSWER_WEEKS = 2;
+const REMEDIATION_WEEKS = 6;
+
+/** The weeks into a trial at which each of its checks falls due. */
+function rolloutSchedule(durationWeeks: number): {
+  readonly firstOperation: number;
+  readonly stress: number;
+  readonly demonstration: number;
+} {
+  const firstOperation = Math.max(1, Math.floor(durationWeeks * 0.25));
+  const stress = Math.max(firstOperation + 1, Math.floor(durationWeeks * 0.5));
+  return {
+    firstOperation,
+    stress,
+    demonstration: Math.max(stress + 1, Math.floor(durationWeeks * 0.75)),
+  };
+}
+
+/** Weeks an answer adds to the trial, or saves if negative. */
+function answerWeeks(
+  state: Readonly<GameState>,
+  optionId: RolloutDecisionOptionId,
+): number {
+  if (state.endgame.stage !== "rollout") return 0;
+  const { rolloutStartedAt, rolloutEndsAt, rolloutDelayWeeks, currentBeat } =
+    state.endgame;
+  switch (optionId) {
+    case "cautious-operation":
+    case "pause-and-harden":
+      return ANSWER_WEEKS;
+    case "delegate-operation":
+    case "push-through": {
+      // The checks still to come each need a week, however bold the lab is.
+      const checksLeft = currentBeat === "first-operation" ? 2 : 1;
+      const saved = rolloutEndsAt - state.run.tick - checksLeft;
+      return -Math.max(0, Math.min(ANSWER_WEEKS, saved));
+    }
+    case "remediate-and-reapply":
+      return REMEDIATION_WEEKS;
+    case "accept-supervised-pilot":
+      return (
+        deploymentModeRule("restricted-scientific-pilot").rolloutWeeks +
+        rolloutDelayWeeks -
+        (rolloutEndsAt - rolloutStartedAt)
+      );
+    default:
+      return 0;
+  }
+}
+
 export function rolloutDecisionOptions(
   state: Readonly<GameState>,
 ): readonly RolloutDecisionOption[] {
+  return rolloutDecisionCopy(state).map((option) => {
+    const weeksChange = answerWeeks(state, option.id);
+    const bold = option.id === "delegate-operation" || option.id === "push-through";
+    return {
+      ...option,
+      weeksChange,
+      ...(bold && weeksChange === 0
+        ? { blocker: "The trial is already as short as it can be" }
+        : {}),
+    };
+  });
+}
+
+function rolloutDecisionCopy(state: Readonly<GameState>): readonly RolloutDecisionCopy[] {
   if (state.endgame.stage !== "rollout" || !state.endgame.awaitingDecision) return [];
   if (
     state.endgame.currentBeat === "settlement" &&
@@ -753,7 +816,7 @@ function updateRollout(
   });
 }
 
-function addDelay(rollout: DeepMutable<CrisisRolloutState>, weeks: number): void {
+function changeLength(rollout: DeepMutable<CrisisRolloutState>, weeks: number): void {
   rollout.rolloutDelayWeeks += weeks;
   rollout.rolloutEndsAt = tick(rollout.rolloutEndsAt + weeks);
 }
@@ -776,6 +839,7 @@ function resolvePoliticalRestriction(
     throw new Error("Invalid political authorisation response");
   }
   const supervisedPilot = deploymentModeRule("restricted-scientific-pilot");
+  const weeksChange = answerWeeks(state, optionId);
   if (optionId === "accept-supervised-pilot") {
     const model = state.models[state.endgame.candidateModelId];
     if (model === undefined) throw new Error("Candidate missing");
@@ -799,14 +863,12 @@ function resolvePoliticalRestriction(
     if (optionId === "accept-supervised-pilot") {
       rollout.authorisationCrisis.outcome = "supervised-pilot";
       rollout.deploymentModeId = "restricted-scientific-pilot";
-      rollout.rolloutEndsAt = tick(
-        rollout.rolloutStartedAt + supervisedPilot.rolloutWeeks,
-      );
+      rollout.rolloutEndsAt = tick(rollout.rolloutEndsAt + weeksChange);
       rollout.evidence.legitimacyBonus += 6;
       gate.resultId = "authorised-under-supervision";
     } else if (optionId === "remediate-and-reapply") {
       rollout.authorisationCrisis.outcome = "authorised-after-remediation";
-      addDelay(rollout, 6);
+      changeLength(rollout, weeksChange);
       rollout.evidence.evidenceBonus += 8;
       rollout.evidence.legitimacyBonus += 5;
       lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust + 5);
@@ -854,6 +916,7 @@ function resolveOrdinaryBeat(
   if (response === undefined) {
     throw new Error("Invalid rollout response");
   }
+  if (response.blocker !== undefined) throw new Error(response.blocker);
   const stressKind = beat === "stress-collision" ? rolloutStressKind(state) : undefined;
   const deploymentModeId = state.endgame.deploymentModeId;
   const decisionContextTitle = rolloutDecisionContext(state)?.title;
@@ -861,8 +924,8 @@ function resolveOrdinaryBeat(
     const lab = draft.labs[draft.run.playerLabId];
     const character = draft.aiCharacter;
     if (lab === undefined) throw new Error("Player lab missing");
+    changeLength(rollout, response.weeksChange);
     if (optionId === "cautious-operation") {
-      addDelay(rollout, 2);
       rollout.evidence.controlBonus += 4;
     } else if (optionId === "standard-operation") {
       rollout.evidence.evidenceBonus += 2;
@@ -874,7 +937,6 @@ function resolveOrdinaryBeat(
       }
       rollout.evidence.unresolvedAnomalyPressure += 3;
     } else if (optionId === "pause-and-harden") {
-      addDelay(rollout, 2);
       rollout.evidence.defenceBonus += 5;
     } else if (optionId === "share-incident") {
       rollout.evidence.legitimacyBonus += 5;
@@ -984,8 +1046,10 @@ function openBeat(
   tx: SimulationTransaction,
   beat: "first-operation" | "stress-collision",
 ): void {
+  const stressKind = rolloutStressKind(tx.read());
   updateRollout(tx, (rollout) => {
     rollout.currentBeat = beat;
+    if (beat === "stress-collision") rollout.stressKind = stressKind;
     rollout.awaitingDecision = true;
     rollout.beatOpenedAt = tick(tx.read().run.tick + 1);
   });
@@ -1064,23 +1128,21 @@ export function advanceRollout(
   // `run.tick`. Evaluate boundaries at the time this transition is moving toward.
   const advancingTo = state.run.tick + 1;
   const elapsed = advancingTo - state.endgame.rolloutStartedAt;
+  const schedule = rolloutSchedule(duration);
   if (
     state.endgame.currentBeat === "first-operation" &&
-    elapsed >= Math.max(1, Math.ceil(duration * 0.25))
+    elapsed >= schedule.firstOperation
   ) {
     openBeat(tx, "first-operation");
     return;
   }
-  if (
-    state.endgame.currentBeat === "stress-collision" &&
-    elapsed >= Math.max(2, Math.ceil(duration * 0.5))
-  ) {
+  if (state.endgame.currentBeat === "stress-collision" && elapsed >= schedule.stress) {
     openBeat(tx, "stress-collision");
     return;
   }
   if (
     state.endgame.currentBeat === "demonstration" &&
-    elapsed >= Math.max(3, Math.ceil(duration * 0.75))
+    elapsed >= schedule.demonstration
   ) {
     const control = appendGate(tx, content, "control");
     if (control.resultId === "loss-of-control") {
@@ -1095,12 +1157,14 @@ export function advanceRollout(
       rollout.currentBeat = "settlement";
     });
     tx.requestAutoPause("crisis-stage");
-    return;
   }
+  // A shortened trial may finish in the same week as its demonstration.
+  const { endgame } = tx.read();
   if (
-    state.endgame.currentBeat === "settlement" &&
-    advancingTo >= state.endgame.rolloutEndsAt &&
-    !state.endgame.completedBeatIds.includes("settlement")
+    endgame.stage === "rollout" &&
+    endgame.currentBeat === "settlement" &&
+    advancingTo >= endgame.rolloutEndsAt &&
+    !endgame.completedBeatIds.includes("settlement")
   ) {
     appendGate(tx, content, "settlement");
     updateRollout(tx, (rollout) => {
@@ -1108,7 +1172,7 @@ export function advanceRollout(
     });
     tx.emit({
       kind: "crisis-rollout-ready-for-ending",
-      modelId: state.endgame.candidateModelId,
+      modelId: endgame.candidateModelId,
     });
     // Controlled rollout is preparation, not the final world-scale order. Every
     // route waits here—even a likely loss—so audiovisual presentation cannot

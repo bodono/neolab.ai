@@ -100,11 +100,7 @@ import {
   shouldShowOperatingMilestone,
 } from "./operating-milestone.ts";
 import { selectUnacknowledgedPlayerPaper } from "./player-paper-discovery.ts";
-import {
-  crisisDecisionDeferred,
-  crisisDecisionKey,
-  crisisDecisionWait,
-} from "./crisis-decision-key.ts";
+import { crisisDecisionKey, crisisDecisionWait } from "./crisis-decision-key.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
 function formatSignedCashflow(millions: number): string {
@@ -217,8 +213,8 @@ export function GameShell({
     () => new Set<string>(),
   );
   const [deferredCrisisDecisions, setDeferredCrisisDecisions] = useState<
-    ReadonlyMap<string, number>
-  >(() => new Map());
+    ReadonlySet<string>
+  >(new Set());
   const crisisSelectionState = useState<CrisisSelection>();
   const [activeAnomalyId, setActiveAnomalyId] = useState<string>();
   const [openedResearchDirection, setOpenedResearchDirection] = useState<string>();
@@ -287,7 +283,7 @@ export function GameShell({
         ),
         crisisDecisionOpen:
           openCrisisDecisionKey !== undefined &&
-          !crisisDecisionDeferred(view, openCrisisDecisionKey, deferredCrisisDecisions),
+          !deferredCrisisDecisions.has(openCrisisDecisionKey),
         view,
       }),
   });
@@ -831,12 +827,12 @@ export function GameShell({
       safeView.endgame.stageActions.kind === "rollout" &&
       safeView.endgame.stageActions.awaitingDecision &&
       safeView.endgame.stageActions.options.length > 0 &&
-      !crisisDecisionDeferred(safeView, pendingCrisisDecisionKey, deferredCrisisDecisions)
+      !deferredCrisisDecisions.has(pendingCrisisDecisionKey)
     ) {
       const actions = safeView.endgame.stageActions;
       const deferCrisisDecision = (): void => {
         setDeferredCrisisDecisions((current) =>
-          new Map(current).set(pendingCrisisDecisionKey, safeView.meta.tick),
+          new Set(current).add(pendingCrisisDecisionKey),
         );
       };
       return {
@@ -862,11 +858,11 @@ export function GameShell({
     if (
       section !== "crisis" &&
       pendingCrisisDecisionKey !== undefined &&
-      !crisisDecisionDeferred(safeView, pendingCrisisDecisionKey, deferredCrisisDecisions)
+      !deferredCrisisDecisions.has(pendingCrisisDecisionKey)
     ) {
       const deferCrisisDecision = (): void => {
         setDeferredCrisisDecisions((current) =>
-          new Map(current).set(pendingCrisisDecisionKey, safeView.meta.tick),
+          new Set(current).add(pendingCrisisDecisionKey),
         );
       };
       return {
@@ -2012,7 +2008,7 @@ export function GameShell({
                         const key = crisisDecisionKey(view);
                         if (key === undefined) return;
                         setDeferredCrisisDecisions((current) => {
-                          const next = new Map(current);
+                          const next = new Set(current);
                           next.delete(key);
                           return next;
                         });

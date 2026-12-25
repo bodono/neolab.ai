@@ -922,6 +922,7 @@ export function advanceOneTick(
         "Cannot advance time while candidate retirement remains unverified",
       "recovery-path-decision":
         "Cannot advance time until the post-retirement path is chosen",
+      "rollout-decision": "Cannot advance time while the trial waits for an answer",
       "final-deployment-decision":
         "Cannot advance time while final deployment awaits human authorisation",
     } satisfies Record<typeof clockStopReason, string>;

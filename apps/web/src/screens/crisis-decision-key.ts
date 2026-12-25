@@ -1,3 +1,4 @@
+import { isDisputedClaim } from "../features/endgame/disputed-claim.ts";
 import type { GameView } from "../runtime/index.ts";
 
 /**
@@ -21,9 +22,10 @@ export function crisisDecisionKey(view: GameView): string | undefined {
       return `${prefix}:remediation:${actions.pendingRemediation.result.modelId}`;
     }
     if (actions.committed) return undefined;
-    // One key per finished response, so each result asks for the next step.
+    // One key per finished test and response, so each result asks for the next step.
     const finished = actions.responses.filter((response) => response.completed).length;
-    return `${prefix}:safety-response:${String(finished)}`;
+    const tests = view.endgame.proofHistory.length;
+    return `${prefix}:next-step:${String(tests)}:${String(finished)}`;
   }
   if (actions.kind === "pressure-collision") {
     if (!actions.resolved) return `${prefix}:pressure-collision`;
@@ -54,23 +56,28 @@ export interface CrisisDecisionWait {
 
 /**
  * Names the crisis decision the player still owes, for the banner that stays up
- * while it is open. Waiting is legal and the clock keeps running, so the reminder
- * has to outlast the window that first asked.
+ * while it is open. Most of them may wait while the clock runs, so the reminder has
+ * to outlast the window that first asked.
  */
 export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefined {
   if (!view.endgame.active || crisisDecisionKey(view) === undefined) return undefined;
   const actions = view.endgame.stageActions;
   switch (actions.kind) {
     case "confirmation":
-      return {
-        headline: "Choose how to prove the capability claim",
-        actionLabel: "Choose your proof",
-      };
+      return isDisputedClaim(actions)
+        ? {
+            headline: "The claim is disputed. Test it again, launch it, or withdraw it?",
+            actionLabel: "Decide the next step",
+          }
+        : {
+            headline: "Choose how to prove the capability claim",
+            actionLabel: "Choose your proof",
+          };
     case "evidence-sprint":
       return actions.pendingRemediation === undefined
         ? {
-            headline: "Choose a safety response",
-            actionLabel: "Choose a safety response",
+            headline: "Fix the model, launch it, or withdraw it?",
+            actionLabel: "Decide the next step",
           }
         : {
             headline: "Choose which weights stay the candidate",
@@ -90,7 +97,7 @@ export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefin
       };
     case "rollout":
       return {
-        headline: "The rollout is held until you answer",
+        headline: "Time is stopped until you answer the trial's question",
         actionLabel: "Answer the rollout question",
       };
     case "retirement-attempt":
@@ -101,22 +108,4 @@ export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefin
     default:
       return undefined;
   }
-}
-
-/** How long a deferred rollout question stays closed while it holds the route. */
-const ROLLOUT_QUESTION_RETURNS_AFTER_WEEKS = 2;
-
-/**
- * A deferred decision stays closed, except a rollout question: that one is holding
- * the player's own launch, so it comes back.
- */
-export function crisisDecisionDeferred(
-  view: GameView,
-  key: string,
-  deferredAtTick: ReadonlyMap<string, number>,
-): boolean {
-  const deferredAt = deferredAtTick.get(key);
-  if (deferredAt === undefined) return false;
-  if (!view.endgame.active || view.endgame.stageActions.kind !== "rollout") return true;
-  return view.meta.tick - deferredAt < ROLLOUT_QUESTION_RETURNS_AFTER_WEEKS;
 }

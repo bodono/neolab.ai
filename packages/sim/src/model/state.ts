@@ -1255,7 +1255,7 @@ export interface CandidateActiveIncidentState {
   readonly reviewOutcome?: "benign-operational-cause" | "confirmed-safety-signal";
 }
 
-/** Append-only artifact-local record of signals whose review has completed. */
+/** Append-only artifact-local record of signals that a review or a launch closed. */
 export interface CandidateIncidentHistoryEntryState {
   readonly id: string;
   readonly epoch: number;
@@ -1266,6 +1266,8 @@ export interface CandidateIncidentHistoryEntryState {
   readonly origin: "training-completion" | "weekly-pressure";
   readonly priorLifecycle: CandidateArtifactLifecycle;
   readonly reviewOutcome?: "benign-operational-cause" | "confirmed-safety-signal";
+  /** The lab launched the model with this alarm open, so nobody ever reviewed it. */
+  readonly overtakenByLaunch?: true;
 }
 
 /** Immutable reason that this weight artifact belongs to the candidate lineage. */
@@ -1367,6 +1369,8 @@ export interface CandidateRecoveryObligationState {
   readonly contested: boolean;
   /** Best continuity retained across every retirement covered by this obligation. */
   readonly successorEfficiencyRate: number;
+  /** Every weight was destroyed, so nothing is left to guard and training may go on. */
+  readonly trainingOpen?: true;
   readonly retirementGateResolutions: readonly GateResolutionState[];
   readonly postRetirementChoice?: "successor-programme" | "durable-moratorium";
   readonly moratoriumNegotiation?: MoratoriumNegotiationState;
@@ -2139,6 +2143,8 @@ export interface CrisisEvidenceLedgerState {
   readonly benefitBonus: number;
   readonly prosperityReadinessBonus: number;
   readonly unresolvedAnomalyPressure: number;
+  /** Weeks a bold answer under pressure takes off whichever trial the lab picks. */
+  readonly rolloutWeeksSaved?: number;
   readonly completedProjectTypes: readonly CrisisProjectType[];
   readonly projectRepeatCounts: Readonly<Record<string, number>>;
 }
@@ -2305,6 +2311,15 @@ export interface CrisisFinalReviewState extends CrisisBaseState {
   readonly selectedDeploymentModeId?: DeploymentModeId;
 }
 
+export type RolloutStressKind =
+  | "deception-divergence"
+  | "corrigibility-contest"
+  | "evaluation-awareness"
+  | "agentic-shortcut"
+  | "reliability-failure"
+  | "custody-dispute"
+  | "external-pressure";
+
 export interface CrisisRolloutState extends CrisisBaseState {
   readonly stage: "rollout";
   readonly deploymentModeId: DeploymentModeId;
@@ -2321,7 +2336,12 @@ export interface CrisisRolloutState extends CrisisBaseState {
   readonly gateResolutions: readonly GateResolutionState[];
   readonly awaitingDecision: boolean;
   readonly beatOpenedAt?: Tick;
+  /** Weeks added to the route's usual length by the player's answers, or saved if negative. */
   readonly rolloutDelayWeeks: number;
+  /** The mid-trial event, fixed when it opens so that nothing can swap it for another. */
+  readonly stressKind?: RolloutStressKind;
+  /** The final order went out while a safety alarm about the model was still open. */
+  readonly launchedUnderAlarm?: true;
   readonly preDeploymentAccessLevel: AutonomyAccessLevel;
   readonly deploymentTransmittedAtWeek?: Tick;
   /** Frozen evidence packet retained through rollout for ending selection and audit. */

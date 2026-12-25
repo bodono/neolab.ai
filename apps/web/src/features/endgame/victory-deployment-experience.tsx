@@ -11,11 +11,12 @@ import { AudioControl } from "../../audio/audio-control.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { ControlRiskNote } from "./control-risk.tsx";
 import { FourAnswers } from "./four-answers.tsx";
+import { LaunchStakes } from "./launch-stakes.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import {
   CandidateRetirementDialog,
-  type CandidateRetirementDisposition,
-  type CandidateRetirementProcedureId,
+  DEFAULT_RETIREMENT_DISPOSITION,
+  DEFAULT_RETIREMENT_PROCEDURE,
 } from "./candidate-retirement-dialog.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
@@ -63,12 +64,8 @@ function RetireInstead({
   readonly runtime: BrowserGameRuntime;
   readonly onClose: () => void;
 }): ReactElement | null {
-  const [procedureId, setProcedureId] = useState<CandidateRetirementProcedureId>(
-    "staged-isolated-shutdown",
-  );
-  const [dispositionId, setDispositionId] = useState<CandidateRetirementDisposition>(
-    "filtered-technical-note",
-  );
+  const [procedureId, setProcedureId] = useState(DEFAULT_RETIREMENT_PROCEDURE);
+  const [dispositionId, setDispositionId] = useState(DEFAULT_RETIREMENT_DISPOSITION);
   const [reviewed, setReviewed] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string>();
@@ -203,6 +200,7 @@ function PreparedDeployment({
                   risk: actions.controlRisk,
                 }}
               />
+              <LaunchStakes deployNow={endgame.commandRail.deployNow} />
               <div className="victory-deployment-record" role="status">
                 <span>FINAL RECORD SEALED</span>
                 <strong>Everything is ready except the order</strong>
@@ -289,6 +287,7 @@ function PreparedDeployment({
                 </p>
               </section>
               <ControlRiskNote risk={actions.controlRisk} finalOrder />
+              <LaunchStakes deployNow={endgame.commandRail.deployNow} />
               <p className="victory-deployment-warning">
                 Nothing launches until you send this order. Once it is sent, it cannot be
                 recalled.

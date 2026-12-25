@@ -678,6 +678,27 @@ export function reviewBlockersAfterIsolation(
   return quote.blockers.filter((blocker) => blocker !== ISOLATE_BEFORE_REVIEW);
 }
 
+export function hasOpenAlarm(candidate: Readonly<ModelState> | undefined): boolean {
+  return candidate?.candidateArtifact?.activeIncident?.status === "unresolved";
+}
+
+/**
+ * Why an open alarm bars a launch. An alarm that the lab could close must be closed
+ * first. When the lab cannot pass the review, waiting may never fix that, so it may
+ * launch with the alarm still open and carry the danger. A breach always bars it.
+ */
+export function launchAlarmBlocker(
+  state: Readonly<GameState>,
+  candidate: Readonly<ModelState> | undefined,
+): string | undefined {
+  const blocker = openAlarmBlocker(candidate);
+  if (blocker === undefined || candidate === undefined) return undefined;
+  const review = quoteCandidateIncidentReview(state, candidate.id);
+  return review.closedBy === "review" && reviewBlockersAfterIsolation(review).length > 0
+    ? undefined
+    : blocker;
+}
+
 /** Resolve a reviewed signal without altering hidden capability or safety traits. */
 export function resolveCandidateIncident(
   tx: SimulationTransaction,
@@ -907,6 +928,8 @@ const ALLOWED_LIFECYCLE_TRANSITIONS: Readonly<
   "active-hazard": [
     "capability-qualified-latent-candidate",
     "formal-candidate",
+    // A lab too weak to pass the review may launch with the alarm still open.
+    "deployed",
     "retirement-attempt",
     "verified-destroyed",
     "verified-isolated-archive",

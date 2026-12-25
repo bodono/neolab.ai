@@ -1078,13 +1078,16 @@ function applyCandidateDeclarationPosture(
   if (instance.definitionId !== CANDIDATE_DECLARATION_EVENT_ID) return;
   const modelId = instance.tokens["MODEL_ID"];
   const state = tx.read();
+  if (typeof modelId !== "string") {
+    throw new Error("The candidate declaration is missing its model");
+  }
+  // Launched or withdrawn before anyone answered: no first proof is left to change.
   if (
-    typeof modelId !== "string" ||
     state.endgame.stage === "inactive" ||
     state.endgame.stage === "candidate-activation" ||
     state.endgame.candidateModelId !== modelId
   ) {
-    throw new Error("The declared candidate artifact is no longer active");
+    return;
   }
   const candidateModelId = modelId as ModelId;
   if (optionId === CANDIDATE_DECLARATION_OPTION_IDS.quietReview) {

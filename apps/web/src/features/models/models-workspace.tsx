@@ -56,6 +56,7 @@ import {
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import { formatCapabilityScore } from "./capability-format.ts";
 import { ModelEvidenceProfile } from "./model-evidence-profile.tsx";
+import { provenCopyText, type NominationPause } from "./nomination-pause.ts";
 import { trainingParentOptions } from "./training-parent-options.ts";
 import { TrainingLossChart } from "./training-loss-chart.tsx";
 
@@ -226,10 +227,7 @@ export function CandidateCustodyPanel({
 }: {
   readonly className?: string;
   readonly custody: CandidateCustody;
-  readonly declarationCooldown?: {
-    readonly untilTick: number;
-    readonly remainingWeeks: number;
-  };
+  readonly declarationCooldown?: NominationPause;
   readonly formalProgrammeReady: boolean;
   readonly onEvaluate: (modelId: string) => void;
   readonly onIsolate: (modelId: string) => void;
@@ -298,7 +296,7 @@ export function CandidateCustodyPanel({
             ? formalProgrammeReady
               ? "Nomination available."
               : "Complete all four works to nominate."
-            : `Nominations reopen in ${formatGameWeekInText(declarationCooldown.untilTick)}.`}
+            : `Nominations reopen in ${formatGameWeekInText(declarationCooldown.untilTick)}. ${provenCopyText(declarationCooldown) ?? ""}`.trimEnd()}
         </small>
       </div>
 
@@ -2767,7 +2765,10 @@ function TrainingDialog({
                         {formatGameWeekInText(
                           view.models.candidateProgramme.declarationCooldown.untilTick,
                         )}{" "}
-                        to be nominated.
+                        to be nominated.{" "}
+                        {provenCopyText(
+                          view.models.candidateProgramme.declarationCooldown,
+                        )}
                       </span>
                     </div>
                   )}

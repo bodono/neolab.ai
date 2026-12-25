@@ -179,7 +179,7 @@ Normal play
 │              └── Rollout decisions and hidden resolution checks
 │                  ├── A causal victory, mission loss, control loss, or catastrophe
 │                  └── Non-genuine lineage → False Dawn
-│                      ├── Return to the Race → 52-week declaration cooldown
+│                      ├── Return to the Race → 26, 52 or 78-week declaration cooldown
 │                      └── Seal archive and seek The Long Pause → uncertain moratorium gate
 │
 └── External terminal conditions can interrupt normal play or the crisis
@@ -247,10 +247,10 @@ When a completed deployment reaches resolution, catastrophe, loss of control, an
 - is marked as Near-AGI;
 - gains 8 Product Quality;
 - permanently closes that exact artifact's candidacy;
-- enters a 52-week lab-wide candidate-declaration cooldown; and
+- enters a lab-wide candidate-declaration cooldown of 26 weeks after an independent test, 52 after an internal one, or 78 after a self-set test or none; and
 - returns the player to ordinary frontier play.
 
-A blocking outcome dossier offers two honest futures: return to the race and begin a successor lineage, or seal the model at Access 0 and seek a durable international moratorium. Long Pause is unavailable if executable weights were already irreversibly released, because external copies cannot honestly be sealed. Otherwise custody is established before the diplomacy check; the moratorium can fail, and the archive remains sealed if it does. Training and evaluation continue during the 52-week review; a different qualified artifact is offered for nomination exactly when the cooldown expires.
+A blocking outcome dossier offers two honest futures: return to the race and begin a successor lineage, or seal the model at Access 0 and seek a durable international moratorium. Long Pause is unavailable if executable weights were already irreversibly released, because external copies cannot honestly be sealed. Otherwise custody is established before the diplomacy check; the moratorium can fail, and the archive remains sealed if it does. Training and evaluation continue during the cooldown; a different qualified artifact is offered for nomination exactly when the cooldown expires.
 
 ## 6. Stage 2 — Containment posture
 
@@ -791,7 +791,7 @@ durable or broadly legitimate settlement. Route-specific epilogue text explains 
 transformation.
 
 The candidate is marked as a bounded caretaker, receives a 52-week candidate cooldown, and ceases
-to be the active endgame candidate. The lab can continue researching and eventually try again.
+to be the active endgame candidate. A copy of it, known to be real, may return after 26 weeks. The lab can continue researching and eventually try again.
 
 #### 7. False Dawn
 
@@ -805,8 +805,8 @@ to be the active endgame candidate. The lab can continue researching and eventua
 **Narrative:** the model is remarkable and useful, but it was not the superintelligence the lab
 claimed.
 
-The candidate loses AGI-candidate status permanently, receives a 52-week lab-wide declaration
-cooldown, and the lab returns to the frontier race. The failed artifact remains a regular model for
+The candidate loses AGI-candidate status permanently, the lab receives a declaration cooldown of 26,
+52 or 78 weeks, and it returns to the frontier race. The failed artifact remains a regular model for
 serving, productisation, evaluation, and RSI unless the player instead seals it to pursue The Long
 Pause. Other qualifying artifacts wait in custody and become nominatable exactly when the cooldown
 expires.

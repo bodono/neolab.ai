@@ -257,6 +257,12 @@ for (const fixture of ["classic-year-four", "guided-garage", "endgame-rollout"])
     for (let guard = 0; guard < 10; guard += 1) {
       const modal = page.locator('[role="dialog"], [role="alertdialog"]').first();
       if (!(await modal.isVisible().catch(() => false))) break;
+      // A trial that waits for an answer holds the clock until it gets one.
+      const answer = modal.getByRole("button", { name: /Commit response/i }).first();
+      if (await answer.isVisible().catch(() => false)) {
+        await answer.click();
+        continue;
+      }
       const exit = modal
         .getByRole("button", {
           name: /^(Decide later|Not now|Continue|Close|Acknowledge|Understood|Dismiss|Open the garage)/,

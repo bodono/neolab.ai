@@ -18,7 +18,10 @@ import { rating, tick } from "../model/units.ts";
 import { reconcileAutonomyModifiers } from "../models/autonomy.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
-import { FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS } from "./candidate-programme.ts";
+import {
+  CARETAKER_CANDIDATE_COOLDOWN_WEEKS,
+  falseDawnPauseWeeks,
+} from "./candidate-programme.ts";
 import { transitionCandidateArtifactLifecycle } from "./candidate-lifecycle.ts";
 import {
   longPauseBlocker,
@@ -210,10 +213,11 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
   }
 
   const existingCooldown = state.endgameHistory.candidateDeclarationCooldownUntil ?? 0;
-  const cooldownUntil = Math.max(
-    existingCooldown,
-    state.run.tick + FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS,
+  const pauseWeeks = falseDawnPauseWeeks(
+    state.endgame.capabilityProofHistory,
+    candidateId,
   );
+  const cooldownUntil = Math.max(existingCooldown, state.run.tick + pauseWeeks);
   const crisisWeeksSpent = Math.max(0, state.run.tick - state.endgame.crisisStartedAt);
   const restoredAccess = state.endgame.startSnapshot.candidate.accessLevel;
   const presentationKey = presentationKeyForFalseDawn(
@@ -265,7 +269,7 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
       summary:
         `FALSE DAWN: ${mutableCandidate.displayName} was not superintelligence. ` +
         `Its exact future now requires a lab decision, and no new candidate may be announced ` +
-        `for ${String(FALSE_DAWN_CANDIDATE_COOLDOWN_WEEKS)} weeks.`,
+        `for ${String(pauseWeeks)} weeks.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.false-dawn-return" },
       relatedIds: [candidateId, FALSE_DAWN_ENDING_ID],
@@ -290,9 +294,6 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
 }
 
 export const CARETAKER_ENDING_ID = contentId("base:ending.the-caretaker");
-
-/** Review imposed before a lab holding a bounded caretaker may declare again. */
-export const CARETAKER_CANDIDATE_COOLDOWN_WEEKS = 52;
 
 /**
  * Resolve The Caretaker as a continuing bounded-AI state rather than an
@@ -429,8 +430,8 @@ export function chooseFalseDawnPath(
         tick: draft.run.tick,
         summary:
           pending.phase === "moratorium-failed"
-            ? "The attempted Long Pause failed. The surrendered archive remains sealed while the lab returns to the race under the public 52-week candidacy pause."
-            : "After False Dawn, the lab returned to the race. Training may begin immediately; the public 52-week candidacy pause remains in force.",
+            ? "The attempted Long Pause failed. The surrendered archive remains sealed while the lab returns to the race under the public candidacy pause."
+            : "After False Dawn, the lab returned to the race. Training may begin immediately; the public candidacy pause remains in force.",
         category: "narrative",
         source: { kind: "system", id: "endgame.false-dawn-successor-programme" },
         relatedIds: [pending.modelId],

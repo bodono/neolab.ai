@@ -18,6 +18,7 @@ import { DEPLOYMENT_MODE_RULES, deploymentModeRule } from "../endgame/resolution
 import { formatEventMessage } from "../events/message-format.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
+  CandidateIncidentHistoryEntryState,
   ClosedCrisisState,
   CrisisBaseState,
   DecisionLogEntry,
@@ -638,6 +639,18 @@ function projectCrisisProofs(
   });
 }
 
+function closedAlarmDescription(
+  alarm: Pick<CandidateIncidentHistoryEntryState, "reviewOutcome" | "overtakenByLaunch">,
+): string {
+  const benign = alarm.reviewOutcome === "benign-operational-cause";
+  if (alarm.overtakenByLaunch === true) {
+    return `the launch went ahead before any review; ${benign ? "the cause was harmless all along" : "the warning was real"}`;
+  }
+  return benign
+    ? "review found a benign operational cause"
+    : "review confirmed a safety signal";
+}
+
 function candidateBasisDescription(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
@@ -688,7 +701,7 @@ function projectArtifactCustody(
           kind: "signal",
           detail:
             `${incident.incidentClass.replaceAll("-", " ")} triggered in ${formatGameWeekInText(incident.triggeredAt)}; ` +
-            `${incident.reviewOutcome === "benign-operational-cause" ? "review found a benign operational cause" : "review confirmed a safety signal"}.`,
+            `${closedAlarmDescription(incident)}.`,
         });
       }
       for (const entry of state.endgameHistory.relationshipPracticeLedger) {

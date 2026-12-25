@@ -8,14 +8,15 @@ import type {
 } from "@neolab/content-schema";
 import {
   basisPoints,
-  bestProsperityProgramme,
   canBeUsed,
+  canRepeatUnclearProof,
   CAPABILITY_CHALLENGE_RULES,
   CAPABILITY_VERIFIER_RULES,
   candidateDossier,
   deploymentConfirmationPhrase,
-  deploymentStrategies,
   generationTeraflopsPerGpu,
+  PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
+  prosperityProgrammeForRoute,
   rolloutDecisionOptions,
   validateCommand,
   type CommandId,
@@ -792,7 +793,7 @@ export function listAvailableCommands(
       });
     }
   }
-  if (state.endgame.stage === "confirmation") {
+  if (state.endgame.stage === "confirmation" || canRepeatUnclearProof(state)) {
     const challengeIds = Object.keys(
       CAPABILITY_CHALLENGE_RULES,
     ) as (keyof typeof CAPABILITY_CHALLENGE_RULES)[];
@@ -800,17 +801,14 @@ export function listAvailableCommands(
       CAPABILITY_VERIFIER_RULES,
     ) as (keyof typeof CAPABILITY_VERIFIER_RULES)[];
     for (const challengeId of challengeIds) {
-      const challengeVerifierIds =
-        challengeId === "declare-from-benchmarks" ? ([undefined] as const) : verifierIds;
-      for (const verifierId of challengeVerifierIds) {
+      for (const verifierId of verifierIds) {
         inputs.push({
           category: "crisis",
           tags: [
             "mandatory",
             verifierId === "independent-institutional"
               ? "safety"
-              : verifierId === "candidate-designed" ||
-                  challengeId === "declare-from-benchmarks"
+              : verifierId === "candidate-designed"
                 ? "aggressive"
                 : "balanced",
           ],
@@ -819,7 +817,7 @@ export function listAvailableCommands(
             meta: meta(),
             labId,
             challengeId,
-            ...(verifierId === undefined ? {} : { verifierId }),
+            verifierId,
           },
         });
       }
@@ -901,19 +899,17 @@ export function listAvailableCommands(
     }
   }
   if (state.endgame.stage === "final-review") {
-    const prosperityProgrammeId = bestProsperityProgramme(state, content).id;
-    for (const strategy of deploymentStrategies(
-      state,
-      content,
-      state.endgame.candidateModelId,
-      prosperityProgrammeId,
-    ).filter((candidate) => candidate.id !== "deploy-now")) {
-      const modeId = strategy.id;
+    for (const modeId of PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS) {
+      const prosperityProgrammeId = prosperityProgrammeForRoute(
+        state,
+        content,
+        modeId,
+      ).id;
       inputs.push({
         category: "deployment",
         tags: [
           "mandatory",
-          modeId === "fortress-contained-pilot" ||
+          modeId === "narrow-prosperity-mission" ||
           modeId === "adaptive-monitored-rollout" ||
           modeId === "government-licensed-deployment"
             ? "cautious"
@@ -931,6 +927,7 @@ export function listAvailableCommands(
   }
   if (state.endgame.stage === "rollout" && state.endgame.awaitingDecision) {
     for (const option of rolloutDecisionOptions(state)) {
+      if (option.blocker !== undefined) continue;
       const optionId = option.id;
       inputs.push({
         category: "rollout",

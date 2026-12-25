@@ -1,8 +1,8 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
-import { openAlarmBlocker } from "../endgame/candidate-lifecycle.ts";
+import { launchAlarmBlocker } from "../endgame/candidate-lifecycle.ts";
 import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
-import { deploymentRouteBlockers } from "../endgame/resolution.ts";
+import { deploymentRouteBlockers, rolloutWeeksFor } from "../endgame/resolution.ts";
 import type { ModelId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
 import { compareCodePoints } from "../random/oracle.ts";
@@ -95,6 +95,7 @@ function fastestRoute(
   )) {
     for (const strategy of deploymentStrategies(state, content, modelId, programme.id)) {
       if (strategy.id === "deploy-now") continue;
+      const weeks = rolloutWeeksFor(state, strategy.id);
       const blocker = [
         ...strategy.blockers,
         ...deploymentRouteBlockers(
@@ -106,17 +107,11 @@ function fastestRoute(
         ),
       ][0];
       if (blocker !== undefined) {
-        if (
-          quickestBlocked === undefined ||
-          strategy.durationWeeks < quickestBlocked.weeks
-        ) {
-          quickestBlocked = { weeks: strategy.durationWeeks, blocker };
+        if (quickestBlocked === undefined || weeks < quickestBlocked.weeks) {
+          quickestBlocked = { weeks, blocker };
         }
-      } else if (fastest === undefined || strategy.durationWeeks < fastest.weeks) {
-        fastest = {
-          name: routeName(strategy.displayName),
-          weeks: strategy.durationWeeks,
-        };
+      } else if (fastest === undefined || weeks < fastest.weeks) {
+        fastest = { name: routeName(strategy.displayName), weeks };
       }
     }
   }
@@ -213,7 +208,7 @@ function projectLaunch(
       const alarm =
         candidateId === undefined
           ? undefined
-          : openAlarmBlocker(state.models[candidateId]);
+          : launchAlarmBlocker(state, state.models[candidateId]);
       if (alarm !== undefined) {
         return { kind: "held", label: "Launch blocked", detail: `${alarm}.` };
       }

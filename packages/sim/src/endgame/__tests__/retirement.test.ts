@@ -2513,6 +2513,88 @@ describe("canonical candidate retirement", () => {
     expect(supervised.endgameHistory.successorEfficiencyGrantConsumed).toBe(false);
   });
 
+  it("lets a lab that destroyed every copy train at full size at once", () => {
+    const limits = (state: GameState) =>
+      ([9, 8] as const).flatMap((durationWeeks) => {
+        const request = {
+          labId: state.run.playerLabId,
+          posture: "normal" as const,
+          durationWeeks,
+        };
+        const { availableTeraflops } = quoteTrainingRun(state, content, request);
+        return quoteTrainingRun(state, content, {
+          ...request,
+          ...(durationWeeks === 8 ? { committedTeraflops: availableTeraflops } : {}),
+        }).blockers.filter((blocker) => /postmortem|supervised/.test(blocker));
+      });
+    const destroyed = retirePreparedCandidate("destroy-all-weights");
+    expect(destroyed.endgameHistory.recoveryObligation?.trainingOpen).toBe(true);
+    expect(limits(destroyed)).toEqual([]);
+    const recoveryPage = (state: GameState) => {
+      const view = projectEndgameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      });
+      if (!view.active || view.stageActions.kind !== "recovery") {
+        throw new Error("Recovery page missing");
+      }
+      return view.stageActions;
+    };
+    expect(recoveryPage(destroyed).trainingOpen).toBe(true);
+    for (const disposition of ["filtered-technical-note", "full-archive"] as const) {
+      const kept = retirePreparedCandidate(disposition);
+      expect(kept.endgameHistory.recoveryObligation?.trainingOpen).toBe(undefined);
+      expect(limits(kept).length, disposition).toBeGreaterThan(0);
+      expect(recoveryPage(kept).trainingOpen).toBe(false);
+    }
+
+    // The order says so before it is sent.
+    const before = preparedCandidate();
+    const warning = (disposition: "destroy-all-weights" | "full-archive") =>
+      quoteCandidateRetirement(
+        before,
+        candidateId(before),
+        "staged-isolated-shutdown",
+        disposition,
+      ).warnings.join(" ");
+    expect(warning("destroy-all-weights")).toContain(
+      "training of any size can start straight away",
+    );
+    expect(warning("full-archive")).toContain("or start a frontier training run");
+
+    // One archive still in recovery keeps the limits on, whatever is destroyed next.
+    const mixed = structuredClone(before) as DeepMutable<GameState>;
+    const obligation =
+      retirePreparedCandidate("full-archive").endgameHistory.recoveryObligation;
+    if (obligation === undefined) throw new Error("Recovery missing");
+    mixed.endgameHistory.recoveryObligation = structuredClone(obligation) as DeepMutable<
+      typeof obligation
+    >;
+    expect(
+      quoteCandidateRetirement(
+        mixed,
+        candidateId(mixed),
+        "staged-isolated-shutdown",
+        "destroy-all-weights",
+      ).warnings.join(" "),
+    ).toContain("or start a frontier training run");
+
+    // Released weights are beyond the lab's reach, so there is still a model to guard.
+    const released = structuredClone(before) as DeepMutable<GameState>;
+    const model = released.models[candidateId(released)];
+    if (model === undefined) throw new Error("Candidate missing");
+    model.deployment.irreversible = true;
+    expect(
+      quoteCandidateRetirement(
+        released,
+        candidateId(released),
+        "staged-isolated-shutdown",
+        "destroy-all-weights",
+      ).warnings.join(" "),
+    ).not.toContain("training of any size can start straight away");
+  });
+
   it("holds a launch that finishes during containment and releases it afterwards", () => {
     const quarantine = retirePreparedCandidate("full-archive");
     if (quarantine.endgame.stage !== "recovery") {

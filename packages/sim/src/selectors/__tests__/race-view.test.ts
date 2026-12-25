@@ -9,8 +9,10 @@ import {
   type EndgamePlaytestScenarioId,
 } from "../../developer/scenarios.ts";
 import { advanceOneTick } from "../../engine/advance-tick.ts";
+import { resolveRolloutDecision } from "../../endgame/rollout.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
-import type { LabId } from "../../model/ids.ts";
+import { createTransaction } from "../../engine/transaction.ts";
+import type { CommandId, LabId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { tick } from "../../model/units.ts";
 import { projectGameView } from "../game-view.ts";
@@ -126,7 +128,20 @@ describe("the race view", () => {
   });
 
   it("counts a committed route down, and shows when only the order is missing", () => {
-    const state = scenario("endgame-route-twist");
+    const waiting = scenario("endgame-route-twist");
+    expect(race(waiting).launch.kind).toBe("scheduled");
+    // The trial's clock stands still until its question is answered.
+    expect(() => advanceOneTick(waiting, content)).toThrow(/waits for an answer/);
+    const answer = createTransaction(waiting);
+    resolveRolloutDecision(
+      answer,
+      content,
+      "standard-operation",
+      "test:race-answer" as CommandId,
+    );
+    const state = structuredClone(
+      answer.commit({ description: "answer the trial" }).state,
+    ) as DeepMutable<GameState>;
     const first = race(state).launch;
     expect(first.kind).toBe("scheduled");
     const next = race(advanceOneTick(state, content).state).launch;

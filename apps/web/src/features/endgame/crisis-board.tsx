@@ -1,4 +1,11 @@
-import { useEffect, useId, useMemo, useState, type ReactElement } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import {
   formatGameWeekInText,
@@ -39,11 +46,15 @@ import {
 } from "./candidate-nomination-confirmation.tsx";
 import {
   CandidateRetirementDialog,
+  DEFAULT_RETIREMENT_DISPOSITION,
+  DEFAULT_RETIREMENT_PROCEDURE,
   type CandidateRetirementDisposition,
   type CandidateRetirementProcedureId,
 } from "./candidate-retirement-dialog.tsx";
 import { ControlRiskLegend, controlRiskText } from "./control-risk.tsx";
+import { isDisputedClaim } from "./disputed-claim.ts";
 import { FourAnswers } from "./four-answers.tsx";
+import { LaunchStakes } from "./launch-stakes.tsx";
 import { MoratoriumForecast } from "./moratorium-forecast.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
@@ -390,6 +401,10 @@ function ActivationBoard({
   );
 }
 
+function weeksText(weeks: number): string {
+  return `${String(weeks)} ${weeks === 1 ? "week" : "weeks"}`;
+}
+
 type ProofHistoryEntry = ActiveEndgame["proofHistory"][number];
 
 function proofResultTone(resultId: string): "confirmed" | "uncertain" | "disputed" {
@@ -452,11 +467,14 @@ function ProofComposer({
   combination,
   selectedChallengeId,
   selectedVerifierId,
+  repeat = false,
   onChallenge,
   onVerifier,
   onCommit,
 }: {
   readonly actions: ProofActions;
+  /** The one extra test an unclear result allows. */
+  readonly repeat?: boolean;
   readonly combination: ProofCombination | undefined;
   readonly selectedChallengeId: CapabilityChallengeId | undefined;
   readonly selectedVerifierId: CapabilityVerifierId | undefined;
@@ -474,7 +492,11 @@ function ProofComposer({
           <p className="eyebrow">CHAPTER ONE // CAPABILITY PROOF</p>
           <h3>What will you prove—and who gets to judge?</h3>
         </div>
-        <p>Choose what to prove and who verifies it. Broader claims are harder.</p>
+        <p>
+          {repeat
+            ? "The last result was unclear, so the lab may test the same model once more. A result against the claim closes the launch plan until another test supports it."
+            : "Choose what to prove and who verifies it. Broader claims are harder."}
+        </p>
       </header>
 
       <dl className="proof-concept-key" aria-label="How capability proof choices work">
@@ -504,7 +526,7 @@ function ProofComposer({
           <div className="proof-card-list">
             {actions.challenges.map((challenge) => (
               <label
-                className={`${selectedChallengeId === challenge.id ? "selected" : ""}${challenge.id === "declare-from-benchmarks" ? " reckless-proof" : ""}`}
+                className={selectedChallengeId === challenge.id ? "selected" : ""}
                 key={challenge.id}
               >
                 <input
@@ -518,11 +540,7 @@ function ProofComposer({
                   <strong>{challenge.displayName}</strong>
                   <small>{challenge.description}</small>
                 </span>
-                <em>
-                  {challenge.durationWeeks === 0
-                    ? "NOW"
-                    : `${String(challenge.durationWeeks)}W`}
-                </em>
+                <em>{`${String(challenge.durationWeeks)}W`}</em>
                 <p className="proof-card-claim">
                   <b>PROVES</b> {capabilityClaimLabel(challenge.claimScope)}
                 </p>
@@ -543,57 +561,47 @@ function ProofComposer({
           </div>
         </fieldset>
 
-        <fieldset
-          className={
-            selectedChallengeId === "declare-from-benchmarks" ? "disabled-composer" : ""
-          }
-        >
+        <fieldset>
           <legend>02 · Verifier</legend>
-          {selectedChallengeId === "declare-from-benchmarks" ? (
-            <div className="benchmark-declaration-warning" role="status">
-              <strong>NO VERIFIER</strong>
-              <p>
-                The lab will declare from its benchmark. This preserves time and creates
-                no independent proof.
-              </p>
-            </div>
-          ) : (
-            <div className="proof-card-list verifier-list">
-              {actions.verifiers.map((verifier) => (
-                <label
-                  className={selectedVerifierId === verifier.id ? "selected" : ""}
-                  key={verifier.id}
-                >
-                  <input
-                    type="radio"
-                    name={verifierGroupName}
-                    checked={selectedVerifierId === verifier.id}
-                    onChange={() => onVerifier(verifier.id)}
-                  />
-                  <span>
-                    <strong>{verifier.displayName}</strong>
-                    <small>{verifier.description}</small>
-                  </span>
-                  <em>{verifierTimeLabel(verifier.durationWeeks)}</em>
-                  <p className="proof-card-integrity">
-                    <b>EVIDENCE</b> {verifier.integrityLabel}
-                  </p>
-                  <p className="proof-card-benefit">
-                    <b>BENEFIT</b> {verifier.benefit}
-                  </p>
-                  <p className="proof-card-tradeoff">
-                    <b>TRADEOFF</b> {verifier.warning}
-                  </p>
-                  <p className="proof-card-cost">
-                    <b>COST</b> {formatValuation(verifier.cashCostMillions)}
-                    {verifier.auraCost > 0
-                      ? ` · ${String(verifier.auraCost)} Aura`
-                      : " · no Aura"}
-                  </p>
-                </label>
-              ))}
-            </div>
-          )}
+          <div className="proof-card-list verifier-list">
+            {actions.verifiers.map((verifier) => (
+              <label
+                className={selectedVerifierId === verifier.id ? "selected" : ""}
+                key={verifier.id}
+              >
+                <input
+                  type="radio"
+                  name={verifierGroupName}
+                  checked={selectedVerifierId === verifier.id}
+                  onChange={() => onVerifier(verifier.id)}
+                />
+                <span>
+                  <strong>{verifier.displayName}</strong>
+                  <small>{verifier.description}</small>
+                </span>
+                <em>{verifierTimeLabel(verifier.durationWeeks)}</em>
+                <p className="proof-card-integrity">
+                  <b>EVIDENCE</b> {verifier.integrityLabel}
+                </p>
+                <p className="proof-card-benefit">
+                  <b>BENEFIT</b> {verifier.benefit}
+                </p>
+                <p className="proof-card-tradeoff">
+                  <b>TRADEOFF</b> {verifier.warning}
+                </p>
+                <p className="proof-card-false-dawn">
+                  <b>IF IT IS A FALSE DAWN</b> You wait{" "}
+                  {String(verifier.falseDawnPauseWeeks)} weeks to nominate again
+                </p>
+                <p className="proof-card-cost">
+                  <b>COST</b> {formatValuation(verifier.cashCostMillions)}
+                  {verifier.auraCost > 0
+                    ? ` · ${String(verifier.auraCost)} Aura`
+                    : " · no Aura"}
+                </p>
+              </label>
+            ))}
+          </div>
         </fieldset>
       </div>
 
@@ -681,14 +689,181 @@ function ProofInProgress({
   );
 }
 
+type SafetyPlanActions = Extract<StageActions, { readonly kind: "evidence-sprint" }>;
+type SafetyNextStep = "fix" | "test";
+
+/** Launching as it is: the one answer that fixes nothing. */
+const LAUNCH_AS_IT_IS = "proceed-blind";
+
+/** The question every test result ends with: fix it, launch it, or withdraw it? */
+function NextStep({
+  actions,
+  retirement,
+  chosen,
+  onChoose,
+  onLaunch,
+  onWithdraw,
+}: {
+  readonly actions: SafetyPlanActions;
+  readonly retirement: ActiveEndgame["commandRail"]["retirement"];
+  readonly chosen: SafetyNextStep | undefined;
+  readonly onChoose: (step: SafetyNextStep) => void;
+  readonly onLaunch: () => void;
+  readonly onWithdraw: () => void;
+}): ReactElement {
+  const fixes = actions.responses.filter(
+    (response) => response.id !== LAUNCH_AS_IT_IS && response.available,
+  );
+  const launch = actions.responses.find((response) => response.id === LAUNCH_AS_IT_IS);
+  const quickest = Math.min(...fixes.map((fix) => fix.durationWeeks));
+  return (
+    <section className="crisis-next-step" aria-labelledby="crisis-next-step-title">
+      <header>
+        <p className="eyebrow">CHAPTER TWO // WHAT NEXT?</p>
+        <h3 id="crisis-next-step-title">Fix it, launch it, or withdraw it?</h3>
+        <p>
+          Every week spent on safety is a week the rivals also get. Nothing here can make
+          the launch certain.
+        </p>
+      </header>
+      <div>
+        <article>
+          <h4>Fix it first</h4>
+          <p>
+            Strengthen control, containment or scope before the launch.{" "}
+            {fixes.length === 0
+              ? "Nothing is open to this lab now."
+              : `${String(fixes.length)} ${fixes.length === 1 ? "option" : "options"}, from ${String(quickest)} ${quickest === 1 ? "week" : "weeks"}.`}
+          </p>
+          <button
+            type="button"
+            aria-pressed={chosen === "fix"}
+            onClick={() => onChoose("fix")}
+          >
+            See the fixes
+          </button>
+        </article>
+        {actions.repeatProof === undefined ? null : (
+          <article>
+            <h4>Test it again</h4>
+            <p>
+              The last result was unclear. One more test of the same model is allowed, and
+              it takes longer than the first.
+            </p>
+            <button
+              type="button"
+              aria-pressed={chosen === "test"}
+              onClick={() => onChoose("test")}
+            >
+              Choose the test
+            </button>
+          </article>
+        )}
+        <article className="launch">
+          <h4>Plan the launch</h4>
+          <p>
+            {launch?.blockers[0] ??
+              "Go ahead with what you know now. Every weakness stays as it is."}
+          </p>
+          <button type="button" disabled={launch?.available !== true} onClick={onLaunch}>
+            Plan the launch
+          </button>
+        </article>
+        <WithdrawChoice retirement={retirement} onWithdraw={onWithdraw} />
+      </div>
+    </section>
+  );
+}
+
+/** The same question after a result against the claim, when no launch can be planned. */
+function DisputedStep({
+  rail,
+  testing,
+  onTest,
+  onDeploy,
+  onWithdraw,
+}: {
+  readonly rail: ActiveEndgame["commandRail"];
+  readonly testing: boolean;
+  readonly onTest: () => void;
+  readonly onDeploy: () => void;
+  readonly onWithdraw: () => void;
+}): ReactElement {
+  return (
+    <section className="crisis-next-step" aria-labelledby="crisis-disputed-step-title">
+      <header>
+        <p className="eyebrow">THE CLAIM IS DISPUTED // WHAT NEXT?</p>
+        <h3 id="crisis-disputed-step-title">
+          Test it again, launch it anyway, or withdraw it?
+        </h3>
+        <p>
+          The lab cannot plan a launch until a test supports the claim. A real model can
+          still fail one.
+        </p>
+      </header>
+      <div>
+        <article>
+          <h4>Test it again</h4>
+          <p>
+            Every further test takes longer and costs more. A narrower claim is easier.
+          </p>
+          <button type="button" aria-pressed={testing} onClick={onTest}>
+            Choose the test
+          </button>
+        </article>
+        <article className="launch">
+          <h4>Launch it anyway</h4>
+          <p>
+            {rail.deployNow.blockers[0] ??
+              "No preparation and no trial. Every weakness goes into the launch."}
+          </p>
+          <button type="button" disabled={!rail.deployNow.available} onClick={onDeploy}>
+            Open the deploy order
+          </button>
+        </article>
+        <WithdrawChoice retirement={rail.retirement} onWithdraw={onWithdraw} />
+      </div>
+    </section>
+  );
+}
+
+function WithdrawChoice({
+  retirement,
+  onWithdraw,
+}: {
+  readonly retirement: ActiveEndgame["commandRail"]["retirement"];
+  readonly onWithdraw: () => void;
+}): ReactElement {
+  return (
+    <article className="withdraw">
+      <h4>Withdraw it</h4>
+      <p>
+        {retirement.available
+          ? "Shut it down for good and build a better one. Nominations stay closed while the lab recovers."
+          : (retirement.blockers[0] ?? "Retirement is unavailable.")}
+      </p>
+      <button type="button" disabled={!retirement.available} onClick={onWithdraw}>
+        Open the shutdown order
+      </button>
+    </article>
+  );
+}
+
 function SafetyPlan({
   actions,
+  nextStep,
+  fixing,
   onAdopt,
   onCommit,
+  children,
 }: {
-  readonly actions: Extract<StageActions, { readonly kind: "evidence-sprint" }>;
+  readonly actions: SafetyPlanActions;
+  /** The question itself, and whatever the player has opened under it. */
+  readonly nextStep: ReactElement;
+  readonly fixing: boolean;
   readonly onAdopt: (modelId: string) => void;
   readonly onCommit: (id: string) => void;
+  readonly children?: ReactNode;
 }): ReactElement {
   return (
     <div className="candidate-safety-plan">
@@ -754,97 +929,120 @@ function SafetyPlan({
           </small>
         </section>
       )}
-      <section className="targeted-safety-responses">
-        <header className="endgame-chapter-brief gravity-mint">
-          <div>
-            <p className="eyebrow">CHAPTER TWO // RESPOND TO WHAT YOU FOUND</p>
-            <h3>Turn evidence into optionality.</h3>
-          </div>
-          <p>
-            These actions can strengthen observation, control, containment, or scope. They
-            cannot make an unsafe mind safe by decree.
-          </p>
-        </header>
-        <div className="safety-response-grid">
-          {actions.responses.map((response) => (
-            <article
-              className={`${response.active ? "active" : ""} ${response.completed ? "completed" : ""} ${response.id === "proceed-blind" ? "reckless" : ""}`}
-              key={response.id}
-            >
-              <header>
-                <span>
-                  {response.completed
-                    ? "COMPLETE"
-                    : response.active
-                      ? "UNDER WAY"
-                      : "AVAILABLE RESPONSE"}
-                </span>
-                <b>{formatCost(response)}</b>
-              </header>
-              <h3>{response.displayName}</h3>
-              <p>{response.description}</p>
-              <dl>
-                <div>
-                  <dt>Evidence basis</dt>
-                  <dd>{response.evidenceBasis}</dd>
-                </div>
-                <div>
-                  <dt>Responds to</dt>
-                  <dd>
-                    {response.respondsTo
-                      .map(
-                        (id) =>
-                          actions.dossier.findings.find((finding) => finding.id === id)
-                            ?.label ?? humanLabel(id),
-                      )
-                      .join(" · ") || "General uncertainty"}
-                  </dd>
-                </div>
-                <div className="improves">
-                  <dt>Improves</dt>
-                  <dd>{response.improves}</dd>
-                </div>
-                <div className="limit">
-                  <dt>Cannot fix</dt>
-                  <dd>{response.cannotFix}</dd>
-                </div>
-              </dl>
-              <p className="response-relies">
-                Relies on: {response.reliesOn.join(" · ") || "No lab strength"}
-              </p>
-              {response.active ? (
-                <div
-                  className="response-progress"
-                  role="progressbar"
-                  aria-valuenow={response.progressPercent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
+      {actions.committed ? null : nextStep}
+      {children}
+      {actions.committed || fixing ? (
+        <section className="targeted-safety-responses">
+          <header className="endgame-chapter-brief gravity-mint">
+            <div>
+              <p className="eyebrow">FIX IT FIRST // RESPOND TO WHAT YOU FOUND</p>
+              <h3>{actions.committed ? "The work is under way." : "Choose a fix."}</h3>
+            </div>
+            <p>
+              These actions can strengthen observation, control, containment, or scope.
+              They cannot make an unsafe mind safe by decree.
+            </p>
+          </header>
+          <div className="safety-response-grid">
+            {actions.responses
+              .filter((response) => response.id !== LAUNCH_AS_IT_IS)
+              .map((response) => (
+                <article
+                  className={`${response.active ? "active" : ""} ${response.completed ? "completed" : ""}`}
+                  key={response.id}
                 >
-                  <span style={{ width: `${String(response.progressPercent)}%` }} />
-                  <b>{response.progressPercent}%</b>
-                </div>
-              ) : null}
-              {response.blockers.length === 0 ? null : (
-                <p className="response-blockers">{response.blockers.join(" · ")}</p>
-              )}
-              <button
-                type="button"
-                className={response.id === "proceed-blind" ? "danger" : undefined}
-                disabled={!response.available || actions.committed || response.completed}
-                onClick={() => onCommit(response.id)}
-              >
-                {response.completed
-                  ? "Response complete"
-                  : response.active
-                    ? "Response committed"
-                    : `Choose ${response.displayName}`}
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
+                  <header>
+                    <span>
+                      {response.completed
+                        ? "COMPLETE"
+                        : response.active
+                          ? "UNDER WAY"
+                          : "AVAILABLE RESPONSE"}
+                    </span>
+                    <b>{formatCost(response)}</b>
+                  </header>
+                  <h3>{response.displayName}</h3>
+                  <p>{response.description}</p>
+                  <dl>
+                    <div>
+                      <dt>Evidence basis</dt>
+                      <dd>{response.evidenceBasis}</dd>
+                    </div>
+                    <div>
+                      <dt>Responds to</dt>
+                      <dd>
+                        {response.respondsTo
+                          .map(
+                            (id) =>
+                              actions.dossier.findings.find(
+                                (finding) => finding.id === id,
+                              )?.label ?? humanLabel(id),
+                          )
+                          .join(" · ") || "General uncertainty"}
+                      </dd>
+                    </div>
+                    <div className="improves">
+                      <dt>Improves</dt>
+                      <dd>{response.improves}</dd>
+                    </div>
+                    <div className="limit">
+                      <dt>Cannot fix</dt>
+                      <dd>{response.cannotFix}</dd>
+                    </div>
+                  </dl>
+                  <p className="response-relies">
+                    Relies on: {response.reliesOn.join(" · ") || "No lab strength"}
+                  </p>
+                  {response.active ? (
+                    <div
+                      className="response-progress"
+                      role="progressbar"
+                      aria-valuenow={response.progressPercent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <span style={{ width: `${String(response.progressPercent)}%` }} />
+                      <b>{response.progressPercent}%</b>
+                    </div>
+                  ) : null}
+                  {response.blockers.length === 0 ? null : (
+                    <p className="response-blockers">{response.blockers.join(" · ")}</p>
+                  )}
+                  <button
+                    type="button"
+                    disabled={
+                      !response.available || actions.committed || response.completed
+                    }
+                    onClick={() => onCommit(response.id)}
+                  >
+                    {response.completed
+                      ? "Response complete"
+                      : response.active
+                        ? "Response committed"
+                        : `Choose ${response.displayName}`}
+                  </button>
+                </article>
+              ))}
+          </div>
+        </section>
+      ) : null}
       <Dossier dossier={actions.dossier} />
     </div>
+  );
+}
+
+type FinalReviewActions = Extract<StageActions, { readonly kind: "final-review" }>;
+
+/** The benefit programme a route will run: the player's pick, or the one that suits it. */
+function routeProgrammeId(
+  actions: FinalReviewActions,
+  routeId: string,
+  selectedProgrammeId: string | undefined,
+): string {
+  return (
+    selectedProgrammeId ??
+    actions.programmeByRoute[routeId] ??
+    actions.recommendedProsperityProgrammeId
   );
 }
 
@@ -854,14 +1052,20 @@ function FinalReview({
   onProgramme,
   onRoute,
 }: {
-  readonly actions: Extract<StageActions, { readonly kind: "final-review" }>;
-  readonly selectedProgrammeId: string;
-  readonly onProgramme: (id: string) => void;
+  readonly actions: FinalReviewActions;
+  /** Undefined lets every route use the programme that suits it. */
+  readonly selectedProgrammeId: string | undefined;
+  readonly onProgramme: (id: string | undefined) => void;
   readonly onRoute: (route: RouteAction) => void;
 }): ReactElement {
-  const routes = (actions.deploymentModesByProgramme[selectedProgrammeId] ?? []).filter(
-    (route) => route.id !== "deploy-now",
-  );
+  const routes = Object.keys(actions.programmeByRoute).flatMap((routeId) => {
+    const programmeId = routeProgrammeId(actions, routeId, selectedProgrammeId);
+    const route = actions.deploymentModesByProgramme[programmeId]?.find(
+      ({ id }) => id === routeId,
+    );
+    const programme = actions.prosperityProgrammes.find(({ id }) => id === programmeId);
+    return route === undefined ? [] : [{ ...route, programme }];
+  });
   // The words mean the same on every card, so the widest answer explains them all.
   const legendRisk = (
     routes.find((route) => route.controlRisk.lowest !== route.controlRisk.highest) ??
@@ -920,30 +1124,51 @@ function FinalReview({
           </section>
         </aside>
         <main>
-          <fieldset className="prosperity-selector endgame-prosperity-selector">
-            <legend>First public mandate</legend>
-            <div>
-              {actions.prosperityProgrammes.map((programme) => (
-                <label
-                  className={selectedProgrammeId === programme.id ? "selected" : ""}
-                  key={programme.id}
-                >
+          <details className="prosperity-details">
+            <summary>
+              Change the benefit programme
+              <small>
+                {actions.prosperityProgrammes.find(({ id }) => id === selectedProgrammeId)
+                  ?.displayName ?? "Best programme for each route"}
+              </small>
+            </summary>
+            <fieldset className="prosperity-selector endgame-prosperity-selector">
+              <legend>Benefit programme</legend>
+              <div>
+                <label className={selectedProgrammeId === undefined ? "selected" : ""}>
                   <input
                     type="radio"
                     name="prosperity-programme"
-                    checked={selectedProgrammeId === programme.id}
-                    disabled={!programme.unlocked}
-                    onChange={() => onProgramme(programme.id)}
+                    checked={selectedProgrammeId === undefined}
+                    onChange={() => onProgramme(undefined)}
                   />
                   <span>
-                    <strong>{programme.displayName}</strong>
-                    <small>{programme.outcomeBand}</small>
+                    <strong>Best programme for each route</strong>
+                    <small>The programme with the best prospects on that route.</small>
                   </span>
-                  <b>{programme.readiness}/100</b>
                 </label>
-              ))}
-            </div>
-          </fieldset>
+                {actions.prosperityProgrammes.map((programme) => (
+                  <label
+                    className={selectedProgrammeId === programme.id ? "selected" : ""}
+                    key={programme.id}
+                  >
+                    <input
+                      type="radio"
+                      name="prosperity-programme"
+                      checked={selectedProgrammeId === programme.id}
+                      disabled={!programme.unlocked}
+                      onChange={() => onProgramme(programme.id)}
+                    />
+                    <span>
+                      <strong>{programme.displayName}</strong>
+                      <small>{programme.outcomeBand}</small>
+                    </span>
+                    <b>{programme.readiness}/100</b>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </details>
           <div className="deployment-strategy-grid">
             {routes.map((route) => (
               <article
@@ -954,16 +1179,21 @@ function FinalReview({
                   <span>
                     Can we stop it? <strong>{controlRiskText(route.controlRisk)}</strong>
                   </span>
-                  <b>
-                    {route.rolloutWeeks === 0
-                      ? "DEPLOY NOW"
-                      : `${route.rolloutWeeks} WEEKS`}
-                  </b>
+                  <b>{route.rolloutWeeks} WEEKS</b>
                 </header>
                 <h3>{route.displayName}</h3>
                 <p>{route.description}</p>
                 <p className="route-preparation">{route.preparation}</p>
                 <dl>
+                  {route.programme === undefined ? null : (
+                    <div>
+                      <dt>Benefit programme</dt>
+                      <dd>
+                        {route.programme.displayName} · readiness{" "}
+                        {route.programme.readiness}/100
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Relies on</dt>
                     <dd>{route.reliesOn.join(" · ") || "No defensive strength"}</dd>
@@ -1039,6 +1269,13 @@ function PressureBoard({
           >
             <strong>{option.label}</strong>
             <small>{option.consequence}</small>
+            <b className="choice-weeks">
+              {option.waitsWeeks > 0
+                ? `The launch waits ${weeksText(option.waitsWeeks)}`
+                : option.savesWeeks > 0
+                  ? `Up to ${weeksText(option.savesWeeks)} off the trial`
+                  : "No change to the timetable"}
+            </b>
             <span className="pressure-choice-status">
               {actions.selectedOptionId === option.id
                 ? "Response recorded"
@@ -1107,7 +1344,7 @@ function RolloutBoard({
       <section className="rollout-overview">
         <header>
           <div>
-            <p className="eyebrow">ROUTE COMMITTED // CLOCKS STILL LIVE</p>
+            <p className="eyebrow">ROUTE COMMITTED // THE TRIAL</p>
             <h3>{humanLabel(actions.currentBeat)}</h3>
           </div>
           <strong className="rollout-countdown">{rolloutCountdown(actions)}</strong>
@@ -1172,7 +1409,7 @@ function RolloutBoard({
               <h3>{actions.decisionContext?.title ?? "The route has met the world."}</h3>
               <p>
                 {actions.decisionContext?.body ??
-                  "Commitment did not remove human judgement. The route is held here while world clocks may continue."}
+                  "Commitment did not remove human judgement. Time stands still until you answer."}
               </p>
             </div>
             <span>ROUTE DECISION OPEN</span>
@@ -1311,8 +1548,10 @@ function RecoveryBoard({
         </>
       ) : actions.phase !== "awaiting-path" ? (
         <p className="recovery-waiting">
-          Normal candidate work remains suspended. Rival, political, and financial clocks
-          continue.
+          {actions.trainingOpen
+            ? "Nominations stay closed until the recovery ends, but training is open at any size: nothing was kept that needs guarding."
+            : "Nominations stay closed and large training runs wait until the recovery ends. A run already under way continues."}{" "}
+          Rival, political, and financial clocks continue.
         </p>
       ) : (
         <div className="recovery-paths">
@@ -1442,7 +1681,9 @@ function CommandRail({
         <span>DEPLOY NOW</span>
         <small>
           {rail.deployNow.available
-            ? "Zero preparation weeks. Carry every unresolved uncertainty forward."
+            ? rail.deployNow.underAlarm
+              ? "Zero preparation weeks, with a safety alarm still open."
+              : "Zero preparation weeks. Carry every unresolved uncertainty forward."
             : (rail.deployNow.blockers[0] ?? "Deployment is unavailable.")}
         </small>
         {!rail.deployNow.available || rail.deployNow.controlRisk === undefined ? null : (
@@ -1458,7 +1699,10 @@ export interface CrisisSelection {
   readonly candidateKey: string;
   readonly challengeId?: CapabilityChallengeId | undefined;
   readonly verifierId?: CapabilityVerifierId | undefined;
+  /** Undefined lets every route use the programme that suits it. */
   readonly prosperityProgrammeId?: string | undefined;
+  /** What the player opened under "What next?" but has not committed to. */
+  readonly nextStep?: SafetyNextStep | undefined;
 }
 export type CrisisSelectionState = readonly [
   CrisisSelection | undefined,
@@ -1504,34 +1748,33 @@ export function CrisisBoard({
   const retirementProcedure =
     chosenProcedure ??
     configuredRetirement?.configuredProcedureId ??
-    "staged-isolated-shutdown";
+    DEFAULT_RETIREMENT_PROCEDURE;
   const retirementDisposition =
     chosenDisposition ??
     configuredRetirement?.configuredArchiveDisposition ??
-    "filtered-technical-note";
+    DEFAULT_RETIREMENT_DISPOSITION;
 
   const actions = view.endgame.active ? view.endgame.stageActions : undefined;
+  const proofActions =
+    actions?.kind === "confirmation"
+      ? actions
+      : actions?.kind === "evidence-sprint" && selection.nextStep === "test"
+        ? actions.repeatProof
+        : undefined;
   const proofDefaults = useMemo(() => {
-    if (actions?.kind !== "confirmation") return undefined;
-    const firstAvailable = actions.combinations.find((item) => item.available);
+    const firstAvailable = proofActions?.combinations.find((item) => item.available);
     return {
       challenge: firstAvailable?.challengeId,
       verifier: firstAvailable?.verifierId,
     };
-  }, [actions]);
-  const effectiveChallenge = selection.challengeId ?? proofDefaults?.challenge;
-  const effectiveVerifier = selection.verifierId ?? proofDefaults?.verifier;
-  const selectedProofCombination =
-    actions?.kind === "confirmation"
-      ? actions.combinations.find(
-          (option) =>
-            option.challengeId === effectiveChallenge &&
-            option.verifierId ===
-              (effectiveChallenge === "declare-from-benchmarks"
-                ? undefined
-                : effectiveVerifier),
-        )
-      : undefined;
+  }, [proofActions]);
+  const effectiveChallenge = selection.challengeId ?? proofDefaults.challenge;
+  const effectiveVerifier = selection.verifierId ?? proofDefaults.verifier;
+  const selectedProofCombination = proofActions?.combinations.find(
+    (option) =>
+      option.challengeId === effectiveChallenge &&
+      option.verifierId === effectiveVerifier,
+  );
 
   useEffect(() => {
     if (requestedRetirementModelId === undefined) return;
@@ -1562,10 +1805,6 @@ export function CrisisBoard({
   )
     return null;
   const endgame = view.endgame;
-  const chosenProgramme =
-    actions.kind === "final-review"
-      ? (selection.prosperityProgrammeId ?? actions.recommendedProsperityProgrammeId)
-      : undefined;
   const nominatedArtifact =
     endgame.candidate === undefined
       ? undefined
@@ -1592,6 +1831,11 @@ export function CrisisBoard({
     setCommandModal({ kind: "retire", step: "configure" });
   }
 
+  function openDeployNow(): void {
+    setConfirmationText("");
+    setCommandModal({ kind: "deploy" });
+  }
+
   function clearCandidateAlarm(artifact: NonNullable<typeof nominatedArtifact>): void {
     if (
       artifact.incidentReview?.isolationRequired === true &&
@@ -1600,6 +1844,13 @@ export function CrisisBoard({
       return;
     }
     execute(resolveCandidateIncidentCommand(view, artifact.modelId));
+  }
+
+  function respond(id: string): void {
+    const response = id as Parameters<typeof candidateSafetyResponseCommand>[1];
+    if (execute(candidateSafetyResponseCommand(view, response))) {
+      setHeldSelection({ ...selection, nextStep: undefined });
+    }
   }
 
   function configureRetirement(): void {
@@ -1620,27 +1871,60 @@ export function CrisisBoard({
   }
 
   function commitRoute(route: RouteAction, suppliedConfirmation?: string): void {
-    if (chosenProgramme === undefined) return;
+    if (actions?.kind !== "final-review") return;
     if (
       execute(
         deploymentModeCommand(
           view,
           route.id as ChooseDeploymentModeCommand["modeId"],
           suppliedConfirmation,
-          chosenProgramme as ChooseDeploymentModeCommand["prosperityProgrammeId"],
+          routeProgrammeId(
+            actions,
+            route.id,
+            selection.prosperityProgrammeId,
+          ) as ChooseDeploymentModeCommand["prosperityProgrammeId"],
         ),
       )
     )
       closeModal();
   }
 
+  // Only a result against the claim leaves the tested model waiting for a new proof.
+  const disputed = isDisputedClaim(actions);
+  const proofComposer =
+    proofActions !== undefined && !proofActions.committed ? (
+      <ProofComposer
+        actions={proofActions}
+        repeat={actions.kind === "evidence-sprint"}
+        combination={selectedProofCombination}
+        selectedChallengeId={effectiveChallenge}
+        selectedVerifierId={effectiveVerifier}
+        onChallenge={(challengeId) =>
+          setHeldSelection({
+            ...selection,
+            challengeId,
+            ...(effectiveVerifier === undefined
+              ? { verifierId: proofActions.verifiers[0]?.id }
+              : {}),
+          })
+        }
+        onVerifier={(verifierId) => setHeldSelection({ ...selection, verifierId })}
+        onCommit={(combination) => {
+          setConfirmationText("");
+          setCommandModal({ kind: "proof", combination });
+        }}
+      />
+    ) : null;
+
   const stageTitle =
     actions.kind === "candidate-activation"
       ? "Choose the candidate artifact"
       : actions.kind === "confirmation"
-        ? "Prove the capability claim"
+        ? disputed
+          ? "The claim is disputed"
+          : "Prove the capability claim"
         : actions.kind === "evidence-sprint"
-          ? "Read the dossier. Choose a response."
+          ? "Decide what to do with it"
           : actions.kind === "pressure-collision"
             ? "The evidence has met the world"
             : actions.kind === "final-review"
@@ -1678,18 +1962,21 @@ export function CrisisBoard({
         />
       )}
 
-      <FourAnswers
-        endgame={endgame}
-        race={view.race}
-        {...(actions.kind === "rollout"
-          ? {
-              route: {
-                displayName: actions.deploymentModeName,
-                risk: actions.controlRisk,
-              },
-            }
-          : {})}
-      />
+      {/* A model that was shut down leaves nothing to launch, so nothing to ask. */}
+      {actions.kind === "recovery" ? null : (
+        <FourAnswers
+          endgame={endgame}
+          race={view.race}
+          {...(actions.kind === "rollout"
+            ? {
+                route: {
+                  displayName: actions.deploymentModeName,
+                  risk: actions.controlRisk,
+                },
+              }
+            : {})}
+        />
+      )}
 
       {actions.kind === "candidate-activation" ? (
         <ActivationBoard
@@ -1712,45 +1999,40 @@ export function CrisisBoard({
           }}
         />
       ) : null}
-      {actions.kind === "confirmation" && !actions.committed ? (
-        <ProofComposer
-          actions={actions}
-          combination={selectedProofCombination}
-          selectedChallengeId={effectiveChallenge}
-          selectedVerifierId={effectiveVerifier}
-          onChallenge={(challengeId) =>
-            setHeldSelection({
-              ...selection,
-              challengeId,
-              ...(challengeId !== "declare-from-benchmarks" &&
-              effectiveVerifier === undefined
-                ? { verifierId: actions.verifiers[0]?.id }
-                : {}),
-            })
-          }
-          onVerifier={(verifierId) => setHeldSelection({ ...selection, verifierId })}
-          onCommit={(combination) => {
-            setConfirmationText("");
-            setCommandModal({ kind: "proof", combination });
-          }}
+      {disputed ? (
+        <DisputedStep
+          rail={endgame.commandRail}
+          testing={selection.nextStep === "test"}
+          onTest={() => setHeldSelection({ ...selection, nextStep: "test" })}
+          onDeploy={openDeployNow}
+          onWithdraw={openRetirement}
         />
       ) : null}
+      {actions.kind === "confirmation" && (!disputed || selection.nextStep === "test")
+        ? proofComposer
+        : null}
       {actions.kind === "confirmation" && actions.committed ? (
         <ProofInProgress actions={actions} candidate={endgame.candidate} />
       ) : null}
       {actions.kind === "evidence-sprint" ? (
         <SafetyPlan
           actions={actions}
-          onAdopt={(modelId) => execute(nominateCandidateCommand(view, modelId))}
-          onCommit={(id) =>
-            execute(
-              candidateSafetyResponseCommand(
-                view,
-                id as Parameters<typeof candidateSafetyResponseCommand>[1],
-              ),
-            )
+          fixing={selection.nextStep === "fix"}
+          nextStep={
+            <NextStep
+              actions={actions}
+              retirement={endgame.commandRail.retirement}
+              chosen={selection.nextStep}
+              onChoose={(nextStep) => setHeldSelection({ ...selection, nextStep })}
+              onLaunch={() => respond(LAUNCH_AS_IT_IS)}
+              onWithdraw={openRetirement}
+            />
           }
-        />
+          onAdopt={(modelId) => execute(nominateCandidateCommand(view, modelId))}
+          onCommit={respond}
+        >
+          {proofComposer}
+        </SafetyPlan>
       ) : null}
       {actions.kind === "pressure-collision" ? (
         <PressureBoard
@@ -1762,9 +2044,7 @@ export function CrisisBoard({
       {actions.kind === "final-review" ? (
         <FinalReview
           actions={actions}
-          selectedProgrammeId={
-            chosenProgramme ?? actions.recommendedProsperityProgrammeId
-          }
+          selectedProgrammeId={selection.prosperityProgrammeId}
           onProgramme={(prosperityProgrammeId) =>
             setHeldSelection({ ...selection, prosperityProgrammeId })
           }
@@ -1803,14 +2083,7 @@ export function CrisisBoard({
 
       <CrisisClocks endgame={endgame} race={view.race} />
       <ProofHistory history={endgame.proofHistory} />
-      <CommandRail
-        endgame={endgame}
-        onRetire={openRetirement}
-        onDeploy={() => {
-          setConfirmationText("");
-          setCommandModal({ kind: "deploy" });
-        }}
-      />
+      <CommandRail endgame={endgame} onRetire={openRetirement} onDeploy={openDeployNow} />
 
       {commandModal === undefined ? null : commandModal.kind === "retire" ? (
         <CandidateRetirementDialog
@@ -1861,21 +2134,11 @@ export function CrisisBoard({
             >
               {commandModal.kind === "proof" ? (
                 <>
-                  <p className="eyebrow">
-                    {commandModal.combination.challengeId === "declare-from-benchmarks"
-                      ? "UNVERIFIED DECLARATION // AUTHORISATION"
-                      : "CAPABILITY PROOF // AUTHORISATION"}
-                  </p>
+                  <p className="eyebrow">CAPABILITY PROOF // AUTHORISATION</p>
                   <h2 id="endgame-command-title">
-                    {commandModal.combination.challengeId === "declare-from-benchmarks"
-                      ? "Declare from existing benchmarks now?"
-                      : `Authorise ${commandModal.combination.displayName}?`}
+                    {`Authorise ${commandModal.combination.displayName}?`}
                   </h2>
-                  <p>
-                    {commandModal.combination.challengeId === "declare-from-benchmarks"
-                      ? "Declare immediately with no new proof. Legitimacy falls and the claim is disputed."
-                      : "Spend the quoted resources and start the proof project now."}
-                  </p>
+                  <p>Spend the quoted resources and start the proof project now.</p>
                   <dl className="proof-confirmation-summary">
                     <div>
                       <dt>CLAIM IF CONFIRMED</dt>
@@ -1888,6 +2151,17 @@ export function CrisisBoard({
                     <div>
                       <dt>TIME AND COST</dt>
                       <dd>{formatCost(commandModal.combination)}</dd>
+                    </div>
+                    <div>
+                      <dt>IF IT IS A FALSE DAWN</dt>
+                      <dd>
+                        {String(
+                          proofActions?.verifiers.find(
+                            ({ id }) => id === commandModal.combination.verifierId,
+                          )?.falseDawnPauseWeeks ?? 0,
+                        )}{" "}
+                        weeks before another nomination
+                      </dd>
                     </div>
                     <div>
                       <dt>PERMISSION CHANGE</dt>
@@ -1911,24 +2185,23 @@ export function CrisisBoard({
                       </dd>
                     </div>
                   </dl>
-                  {commandModal.combination.challengeId ===
-                  "declare-from-benchmarks" ? null : (
-                    <div className="proof-access-warning">
-                      <strong>ACCESS IS A PERSISTENT PERMISSION LEVEL</strong>
-                      <p>
-                        The protocol raises access automatically. It stays raised until
-                        you reduce it after the proof.
-                      </p>
-                      <small>
-                        Systems in scope:{" "}
-                        {((endgame.candidate?.accessLevel ?? 0) >=
-                        commandModal.combination.accessRequired
-                          ? endgame.candidate?.exposedSystems
-                          : commandModal.combination.accessSystems
-                        )?.join(" · ") ?? "Unavailable"}
-                      </small>
-                    </div>
-                  )}
+                  <div className="proof-access-warning">
+                    <strong>ACCESS IS A PERSISTENT PERMISSION LEVEL</strong>
+                    <p>
+                      {(endgame.candidate?.accessLevel ?? 0) >=
+                      commandModal.combination.accessRequired
+                        ? "The candidate already has the access this test needs, so nothing changes."
+                        : "The protocol raises access automatically. It stays raised until you reduce it after the proof."}
+                    </p>
+                    <small>
+                      Systems in scope:{" "}
+                      {((endgame.candidate?.accessLevel ?? 0) >=
+                      commandModal.combination.accessRequired
+                        ? endgame.candidate?.exposedSystems
+                        : commandModal.combination.accessSystems
+                      )?.join(" · ") ?? "Unavailable"}
+                    </small>
+                  </div>
                   <ul className="manual-command-warnings">
                     {commandModal.combination.warnings.map((warning) => (
                       <li key={warning}>{warning}</li>
@@ -1957,13 +2230,12 @@ export function CrisisBoard({
                           )
                         ) {
                           closeModal();
+                          setHeldSelection({ ...selection, nextStep: undefined });
                           onDecisionCommitted?.();
                         }
                       }}
                     >
-                      {commandModal.combination.challengeId === "declare-from-benchmarks"
-                        ? "Declare without novel proof"
-                        : "Begin capability proof"}
+                      Begin capability proof
                     </button>
                   </footer>
                 </>
@@ -2025,6 +2297,7 @@ export function CrisisBoard({
                     <li>The order cannot be recalled once it is sent.</li>
                   </ul>
                   <FourAnswers endgame={endgame} race={view.race} />
+                  <LaunchStakes deployNow={endgame.commandRail.deployNow} />
                   <ConfirmationDecisionContext
                     endgame={endgame}
                     actionCost="Immediate · zero preparation weeks · 0 Aura"
@@ -2086,6 +2359,7 @@ export function CrisisBoard({
                       risk: commandModal.route.controlRisk,
                     }}
                   />
+                  <LaunchStakes deployNow={endgame.commandRail.deployNow} />
                   <ConfirmationDecisionContext
                     endgame={endgame}
                     actionCost={formatCost({

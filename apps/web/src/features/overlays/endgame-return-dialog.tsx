@@ -151,6 +151,10 @@ export function EndgameReturnDialog({
               {item.remainingCooldownWeeks} weeks remain. Training continues; qualifying
               weights wait in custody.
             </p>
+            <p>
+              The best test behind the claim sets the wait: independent 26 weeks, your own
+              52, the model&apos;s own or none 78.
+            </p>
           </section>
         </div>
 

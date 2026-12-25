@@ -14,6 +14,7 @@ import {
 import { majorProjectActionLabel } from "../../app/major-projects.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { formatCapabilityScore } from "../models/capability-format.ts";
+import { provenCopyText } from "../models/nomination-pause.ts";
 import { CriticalAutonomyConfirmationDialog } from "./critical-autonomy-confirmation-dialog.tsx";
 
 function formatMultiplier(value: number): string {
@@ -144,7 +145,8 @@ export function AgiWorkspace({
               </div>
               <p>
                 New nominations reopen in{" "}
-                {formatGameWeekInText(programme.declarationCooldown.untilTick)}.
+                {formatGameWeekInText(programme.declarationCooldown.untilTick)}.{" "}
+                {provenCopyText(programme.declarationCooldown)}
               </p>
             </div>
           )}

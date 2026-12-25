@@ -3610,11 +3610,13 @@ A completed model which satisfies the capability and Candidate Programme gates e
 2. Snapshots the candidate and institutional state for the after-action report.
 3. Opens Stage One.
 
+The player may also wait. The clock keeps running, rivals keep working, and every qualified model stays dangerous to hold, but a better model that qualifies meanwhile joins the list. Once one is nominated the list is closed.
+
 A rival candidate alone does not create the player's Deployment Crisis. It starts the rival countdown and a **Race Emergency** event; the player's lab must still nominate its own qualifying artifact.
 
 ### 44.3 Crisis clock and capacity
 
-- Maximum speed is reduced to 2×.
+- The clock runs at up to 4×, and stops for the decisions that only the player can make.
 - Every stage transition of the player's own crisis auto-pauses. A rival's candidacy and its finished launch pause too; the stages between them only move the race bar.
 - While any lab has a live candidate, a race bar on every page shows the player's next possible launch beside each rival's estimate, by name and in weeks.
 - While the race is on, the clock restarts by itself when the last window closes or a crisis decision is answered. It stays stopped after a pause by hand, after a window that sends the player to another page, and while anything still needs an answer.
@@ -3625,6 +3627,7 @@ A rival candidate alone does not create the player's Deployment Crisis. It start
 - Rivals continue research and deployment countdowns.
 - The government can still intervene.
 - The candidate's access level is always visible in the crisis header.
+- A trial's question stops the clock until it is answered. Every answer says how many weeks it adds or saves.
 
 Three pressures are shown as clocks rather than exact hidden scores:
 
@@ -3657,6 +3660,10 @@ The nominated artifact begins at the access level it actually held before nomina
 
 Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated. They become durable evidence for the final review; a weak or failed proof does not reveal the lineage's hidden ontic status and does not itself produce False Dawn. The player may continue gathering evidence, retire the artifact, or transmit an immediate deployment with the uncertainty intact. A disputed proof draws institutional scrutiny. It never makes the model harder to control, because it says the claim is weak and nothing about containment.
 
+**An unclear result allows one more test** of the same model, at the usual extra time and money. There is no way to declare a claim without a test: a lab in that much of a hurry can deploy now.
+
+**A proven lineage needs no test.** After The Caretaker, a copy of that model is known to be real. It may be nominated after 26 weeks, where any other model waits 52, and it goes straight to the safety plan. Its danger is unchanged.
+
 **The four answers.** Every endgame decision shows the same four estimates: *Is it real?*, *Is it safe?*, *Can we stop it?* and *How close are the rivals?* None is ever a certainty.
 
 - *Is it real?* starts from the public chance at the first crossing and moves after every proof. Evaluation skill makes each proof tell a genuine candidate from a false one more often, and narrows the range. It stays between 3% and 97%, and it reads nothing hidden.
@@ -3664,7 +3671,7 @@ Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated.
 - *Can we stop it?* is low, medium or severe for the route being decided.
 - *How close are the rivals?* is the nearest rival launch, as a range.
 
-**False Dawn is a post-deployment result.** After catastrophe, loss-of-control, and mission-capture outcomes take precedence, a deployed lineage whose fixed truth is `not-genuine` produces the named non-terminal setback. The exact artifact's candidacy closes permanently and the lab enters a 52-week candidate-declaration cooldown, but the model remains ordinary Near-AGI for serving, productisation, evaluation, and RSI. A blocking dossier then offers two futures: return to the race, or—provided executable weights have not already been irreversibly released—seal the model at Access 0 and attempt a durable international moratorium. Custody is sealed before diplomacy begins; the moratorium can fail, and the archive remains sealed if it does.
+**False Dawn is a post-deployment result.** After catastrophe, loss-of-control, and mission-capture outcomes take precedence, a deployed lineage whose fixed truth is `not-genuine` produces the named non-terminal setback. The whole lineage's candidacy closes permanently and nominations pause, for as long as the best test behind the claim deserves: 26 weeks with an independent one, 52 with the lab's own, and 78 with the model's own or none. A test that disputed the claim earns no credit. The model remains ordinary Near-AGI for serving, productisation, evaluation, and RSI. A blocking dossier then offers two futures: return to the race, or—provided executable weights have not already been irreversibly released—seal the model at Access 0 and attempt a durable international moratorium. Custody is sealed before diplomacy begins; the moratorium can fail, and the archive remains sealed if it does.
 
 ### 44.6 Stage Two — Containment posture and first request
 
@@ -3685,6 +3692,8 @@ The player sets an initial posture:
 The choice is not permanently locked. Access can be raised or reduced later. Every first transition to levels 4 or 5 is a critical event with confirmation and an honest list of systems exposed.
 
 ### 44.7 Stage Three — Evidence sprint
+
+After each test, and after each finished fix, the game asks one question: **fix it, launch it, or withdraw it?** Testing again joins the list when the result was unclear. Withdrawing opens the shutdown order, set to destroy every copy.
 
 The Evidence Sprint lasts at least eight weeks. It ends when eight weeks have passed and at least two crisis projects have completed, one of which must concern safety, control, or independent evidence. The player can continue longer unless a rival, finance, or political clock expires.
 
@@ -3724,6 +3733,8 @@ Possible collisions include:
 
 The player resolves the event and may run additional projects afterward. At least one choice in every pressure event permits delay, but delay may allow another clock to expire.
 
+Waiting holds the launch for three weeks and strengthens containment. Pushing ahead takes up to three weeks off the trial, which never runs for less than three. Each answer shows its weeks.
+
 ### 44.9 Stage Five — Final review
 
 The final review compiles evidence without revealing true hidden values. It contains:
@@ -3746,16 +3757,21 @@ If evidence confidence is below `Limited`, the deployment confirmation states th
 
 The available choices depend on preparation:
 
-| Choice | Access and time | Requirements | Strategic character |
-|---|---|---|---|
-| Shut down and retrain | Access 0; 13-week lockout | Always available if shutdown control still functions | Lowest immediate AI risk; rival and finance clocks continue |
-| Restricted scientific pilot | Access 3; 13-week rollout | Prosperity readiness 45; Control 50 | Lowest-risk path to a full win, but slow |
-| Guarded public deployment | Access 4; 8-week rollout | Product Quality 55; Control 55; political authorisation or Trust 55 | Balanced independent route |
-| Accelerated autonomous deployment | Access 5; 4-week rollout | Capability confirmed | Fastest; highest loss-of-control and intervention risk |
-| Coalition deployment | Access 3–4; 12-week rollout | All coalition prerequisites | Best evidence and legitimacy; governance can fracture |
-| Transfer to government custody | Access set by government | Government willing | Normally a control loss; becomes coalition route only under a signed charter |
+| Choice | Access and time | Strategic character |
+|---|---|---|
+| Withdraw it | Access 0; nominations pause while the lab recovers | No danger from this model; rival and finance clocks continue |
+| Narrow prosperity mission | Access 2; 6-week trial | Hardened boundary and a capped mandate; the safest route |
+| Guarded public demonstration | Access 3; 5-week trial | Fastest prepared route; outside observers, more exposure |
+| Adaptive monitored rollout | Access 3; 8-week trial | Grows in reversible steps |
+| Negotiated stewardship | Access 3; 8-week trial | Leans on the candidate's cooperation |
+| Government-licensed deployment | Access 3; 11-week trial; 6 Aura | Best chance of lasting benefit; slow |
+| Deploy now | Access 5; no trial | Carries every weakness into the launch |
+
+Each route picks the benefit programme with the best prospects on it. The player may choose another, but need not.
 
 There is no “do nothing forever” option. Continuing evaluation is represented by returning to the Evidence Sprint while clocks continue.
+
+**Launching under an alarm.** An open safety alarm on the nominated model must be reviewed before any launch. A lab too weak to pass that review may launch anyway: the order says so, and the alarm adds danger, with at least a 40% chance of losing control if the model is real. A containment breach still rules the launch out.
 
 ### 44.11 Derived endgame scores
 
@@ -3845,13 +3861,15 @@ Deployment duration is played, not skipped by a single results screen:
 4. **Demonstration:** Gates B through E resolve as their evidence becomes relevant.
 5. **Settlement:** Gate F and the ending epilogue.
 
+Two of these beats ask a question. A careful answer adds weeks and lowers the danger; a bold one saves weeks and raises it, and is unavailable once the trial cannot get any shorter.
+
 Later choices can alter later thresholds. The entire ending is therefore not secretly determined when the candidate is trained.
 
 ### 44.14 Shutdown and retry
 
 Choosing shutdown is a valid strategic retreat, not an immediate loss.
 
-- A successful shutdown archives the candidate and returns to normal play after a thirteen-week organisational recovery.
+- A successful shutdown returns the lab to normal play, with nominations closed while it recovers. If every copy was destroyed, training of any size may start at once; if anything was kept, large runs wait. A run already under way continues either way.
 - The lab keeps research and most evaluation knowledge.
 - Cash, rival, political, and researcher time continue.
 - A new candidate must be a materially different generation or safety-trained variant.
@@ -3897,7 +3915,7 @@ Terminal survival without victory:
 Non-terminal setbacks:
 
 - **The Caretaker:** safe control holds, but the system or institutions cannot yet produce broad
-  prosperity; ordinary play resumes. Any later custody alarm on the deployed model stays open until
+  prosperity; ordinary play resumes. A copy of the model may be nominated after 26 weeks. Any later custody alarm on the deployed model stays open until
   the model is retired.
 - **False Dawn:** the candidate was impressive but not general enough; ordinary play resumes after
   its review cooldown.

@@ -138,11 +138,11 @@ describe("is it real?", () => {
     }
   });
 
-  it("learns nothing from declaring the benchmarks", () => {
+  it("learns nothing from a proof without an examiner, which only old saves hold", () => {
     const { state, model } = candidateState();
     expect(
       proofChanceShift(state, model, {
-        challengeId: "declare-from-benchmarks",
+        challengeId: "generalist-gauntlet",
         attemptIndex: 0,
         resultId: "fabricated-or-unverifiable",
       }),

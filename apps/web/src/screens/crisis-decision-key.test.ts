@@ -1,22 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import type { GameView } from "../runtime/index.ts";
-import {
-  crisisDecisionDeferred,
-  crisisDecisionKey,
-  crisisDecisionWait,
-} from "./crisis-decision-key.ts";
+import { isDisputedClaim } from "../features/endgame/disputed-claim.ts";
+import { crisisDecisionKey, crisisDecisionWait } from "./crisis-decision-key.ts";
 
 type ActiveEndgameView = Extract<GameView["endgame"], { readonly active: true }>;
 type StageActions = ActiveEndgameView["stageActions"];
 
-function crisisView(actions: StageActions, tick = 100): GameView {
+function crisisView(actions: StageActions): GameView {
   return {
-    meta: { tick },
+    meta: { tick: 100 },
     endgame: {
       active: true,
       candidate: { modelId: "model:player:7" },
       crisisStartedAtTick: 88,
+      proofHistory: [{}],
       stageActions: actions,
     },
   } as unknown as GameView;
@@ -31,6 +29,7 @@ function confirmationActions(input: {
     committed: input.committed,
     history: Array.from({ length: input.historyLength }, (_, index) => ({
       id: `proof:${String(index)}`,
+      currentArtifact: true,
     })),
   } as unknown as StageActions;
 }
@@ -55,6 +54,22 @@ describe("crisisDecisionKey", () => {
     expect(firstAttempt).toBe("model:player:7:88:confirmation:0");
     expect(secondAttempt).toBe("model:player:7:88:confirmation:1");
     expect(secondAttempt).not.toBe(firstAttempt);
+
+    const headline = (historyLength: number) =>
+      crisisDecisionWait(
+        crisisView(confirmationActions({ committed: false, historyLength })),
+      )?.headline;
+    expect(headline(0)).toBe("Choose how to prove the capability claim");
+    expect(headline(1)).toBe(
+      "The claim is disputed. Test it again, launch it, or withdraw it?",
+    );
+  });
+
+  it("stops asking about a disputed claim once another test is under way", () => {
+    const disputed = (committed: boolean) =>
+      isDisputedClaim(confirmationActions({ committed, historyLength: 1 }));
+    expect(disputed(false)).toBe(true);
+    expect(disputed(true)).toBe(false);
   });
 
   it("retains stable keys for other blocking crisis stages", () => {
@@ -65,7 +80,7 @@ describe("crisisDecisionKey", () => {
     expect(key).toBe("model:player:7:88:pressure-collision");
   });
 
-  it("asks for a safety response again after each finished one", () => {
+  it("asks for the next step again after each finished test or response", () => {
     const sprint = (finished: number, committed: boolean): GameView =>
       crisisView({
         kind: "evidence-sprint",
@@ -76,16 +91,12 @@ describe("crisisDecisionKey", () => {
         ],
       } as unknown as StageActions);
 
-    expect(crisisDecisionKey(sprint(0, false))).toBe(
-      "model:player:7:88:safety-response:0",
-    );
-    expect(crisisDecisionKey(sprint(1, false))).toBe(
-      "model:player:7:88:safety-response:1",
-    );
+    expect(crisisDecisionKey(sprint(0, false))).toBe("model:player:7:88:next-step:1:0");
+    expect(crisisDecisionKey(sprint(1, false))).toBe("model:player:7:88:next-step:1:1");
     expect(crisisDecisionKey(sprint(0, true))).toBeUndefined();
     expect(crisisDecisionWait(sprint(0, true))).toBeUndefined();
     expect(crisisDecisionWait(sprint(0, false))?.headline).toBe(
-      "Choose a safety response",
+      "Fix the model, launch it, or withdraw it?",
     );
   });
 
@@ -133,28 +144,5 @@ describe("crisisDecisionKey", () => {
       headline: "The shutdown is not proven. Time is stopped until you order it again",
       actionLabel: "Order the shutdown again",
     });
-  });
-
-  it("brings a deferred rollout question back after two weeks, and nothing else", () => {
-    const rollout = {
-      kind: "rollout",
-      awaitingDecision: true,
-      currentBeat: "authorisation",
-      options: [{ id: "comply" }],
-    } as unknown as StageActions;
-    const review = { kind: "final-review" } as unknown as StageActions;
-    const deferred = (actions: StageActions, tick: number): boolean => {
-      const view = crisisView(actions, tick);
-      const key = crisisDecisionKey(view);
-      if (key === undefined) throw new Error("Nothing to defer");
-      return crisisDecisionDeferred(view, key, new Map([[key, 100]]));
-    };
-
-    expect(deferred(rollout, 101)).toBe(true);
-    expect(deferred(rollout, 102)).toBe(false);
-    expect(deferred(review, 140)).toBe(true);
-    expect(crisisDecisionDeferred(crisisView(review), "never-deferred", new Map())).toBe(
-      false,
-    );
   });
 });

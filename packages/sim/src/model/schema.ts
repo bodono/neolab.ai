@@ -1137,6 +1137,7 @@ const candidateIncidentHistoryEntrySchema = z
     reviewOutcome: z
       .enum(["benign-operational-cause", "confirmed-safety-signal"])
       .optional(),
+    overtakenByLaunch: z.literal(true).optional(),
   })
   .strict();
 
@@ -1334,6 +1335,7 @@ const runEndgameHistorySchema = z
         recoveryEndsAt: tickSchema,
         contested: z.boolean(),
         successorEfficiencyRate: finite.min(0).max(0.08),
+        trainingOpen: z.literal(true).optional(),
         retirementGateResolutions: z.array(z.lazy(() => gateResolutionSchema)),
         postRetirementChoice: z
           .enum(["successor-programme", "durable-moratorium"])
@@ -2350,6 +2352,7 @@ const crisisBaseShape = {
       benefitBonus: finite,
       prosperityReadinessBonus: finite,
       unresolvedAnomalyPressure: finite.nonnegative(),
+      rolloutWeeksSaved: z.number().int().nonnegative().optional(),
       completedProjectTypes: z.array(crisisProjectTypeSchema),
       projectRepeatCounts: z.record(z.string(), z.number().int().nonnegative()),
     })
@@ -2572,7 +2575,19 @@ const endgameSchema = z.discriminatedUnion("stage", [
       gateResolutions: z.array(gateResolutionSchema),
       awaitingDecision: z.boolean(),
       beatOpenedAt: tickSchema.optional(),
-      rolloutDelayWeeks: z.number().int().nonnegative(),
+      rolloutDelayWeeks: z.number().int(),
+      stressKind: z
+        .enum([
+          "deception-divergence",
+          "corrigibility-contest",
+          "evaluation-awareness",
+          "agentic-shortcut",
+          "reliability-failure",
+          "custody-dispute",
+          "external-pressure",
+        ])
+        .optional(),
+      launchedUnderAlarm: z.literal(true).optional(),
       preDeploymentAccessLevel: z.number().int().min(0).max(5),
       deploymentTransmittedAtWeek: tickSchema.optional(),
       finalReviewReport: finalReviewReportSchema,

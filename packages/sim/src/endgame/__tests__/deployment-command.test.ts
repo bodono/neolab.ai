@@ -288,6 +288,31 @@ function dueMoratoriumTransaction(
   return tx;
 }
 
+/** A nominated candidate with an open alarm that its own lab cannot review. */
+function weakLabUnderAlarm(): {
+  readonly state: DeepMutable<GameState>;
+  readonly modelId: ModelId;
+  readonly phrase: string;
+} {
+  const state = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
+  if (state.endgame.stage !== "confirmation") throw new Error("Candidate inactive");
+  const model = state.models[state.endgame.candidateModelId];
+  if (model?.candidateArtifact === undefined) throw new Error("Artifact missing");
+  model.candidateArtifact.lifecycle = "active-hazard";
+  model.candidateArtifact.activeIncident = {
+    id: `candidate-incident:${model.id}:0`,
+    epoch: 0,
+    incidentClass: "suspicious-signal",
+    kind: "warning",
+    status: "unresolved",
+    triggeredAt: state.run.tick,
+    origin: "weekly-pressure",
+    priorLifecycle: "formal-candidate",
+    reviewOutcome: "confirmed-safety-signal",
+  };
+  return { state, modelId: model.id, phrase: `DEPLOY ${model.displayName}` };
+}
+
 describe("typed final deployment and world-waiting reveal", () => {
   it.each([
     {
@@ -329,21 +354,6 @@ describe("typed final deployment and world-waiting reveal", () => {
         ...(alarm.kind === "warning" ? { reviewOutcome: "confirmed-safety-signal" } : {}),
       };
 
-      expect(
-        quoteDeploymentTransmission(state, `DEPLOY ${model.displayName}`).blockers,
-      ).toEqual([alarm.blocker]);
-      const view = projectEndgameView(state, content, {
-        viewerLabId: state.run.playerLabId,
-        intelligenceRatings: {},
-        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
-      });
-      if (!view.active) throw new Error("Crisis view missing");
-      expect(view.commandRail.deployNow).toMatchObject({
-        available: false,
-        blockers: [alarm.blocker],
-      });
-
-      // The step it names has to be open to the player.
       const strong = structuredClone(state);
       const lab = strong.labs[strong.run.playerLabId];
       const candidate = strong.models[model.id];
@@ -355,6 +365,26 @@ describe("typed final deployment and world-waiting reveal", () => {
       lab.safety.evalQuality = rating(100);
       lab.finance.cash = cashMillions(10_000);
       lab.aura.spendable = rating(50);
+      const shown = (current: GameState) => {
+        const view = projectEndgameView(current, content, {
+          viewerLabId: current.run.playerLabId,
+          intelligenceRatings: {},
+          evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+        });
+        if (!view.active) throw new Error("Crisis view missing");
+        return view.commandRail.deployNow;
+      };
+      const phrase = `DEPLOY ${model.displayName}`;
+      expect(quoteDeploymentTransmission(strong, phrase).blockers).toEqual([
+        alarm.blocker,
+      ]);
+      expect(shown(strong)).toMatchObject({
+        available: false,
+        blockers: [alarm.blocker],
+        underAlarm: false,
+      });
+
+      // The step it names has to be open to the player.
       const needsRetirement = alarm.incidentClass === "local-containment-breach";
       expect(quoteCandidateIncidentReview(strong, model.id).blockers.length > 0).toBe(
         needsRetirement,
@@ -367,8 +397,54 @@ describe("typed final deployment and world-waiting reveal", () => {
           "destroy-all-weights",
         ).blockers,
       ).toEqual([]);
+
+      // This lab cannot pass the review, so an alarm it can never close must not trap
+      // it. A breach still does.
+      expect(quoteCandidateIncidentReview(state, model.id).blockers).not.toEqual([]);
+      const weakBlockers = needsRetirement ? [alarm.blocker] : [];
+      expect(quoteDeploymentTransmission(state, phrase).blockers).toEqual(weakBlockers);
+      expect(shown(state)).toMatchObject({
+        available: !needsRetirement,
+        blockers: weakBlockers,
+        underAlarm: !needsRetirement,
+      });
+      if (needsRetirement) return;
+      expect(shown(state).controlRisk?.label).toBe("Severe");
+      expect(quoteDeploymentTransmission(state).warnings.join(" ")).toContain(
+        "A safety alarm about this model is still open.",
+      );
     },
   );
+
+  it("launches under an alarm the lab cannot review, with a real risk of losing control", () => {
+    const { state, modelId, phrase } = weakLabUnderAlarm();
+    const launch = (draw: number) => {
+      const tx = createTransaction(state);
+      transmitDeployment(tx, content, phrase, commandId, oracleWithDraw(draw));
+      return tx.commit({ description: "launch under alarm" }).state;
+    };
+    const held = launch(0.999);
+    expect(held.endgame.stage).toBe("world-waiting");
+    const lost = launch(0.399);
+    expect(lost.endgame.stage).toBe("containment-failure");
+    for (const after of [held, lost]) {
+      if (!("gateResolutions" in after.endgame)) throw new Error("Checks missing");
+      const check = after.endgame.gateResolutions.find((gate) => gate.gate === "control");
+      expect(check?.probability).toBeGreaterThanOrEqual(0.4);
+      expect(check?.visibleFactors.map(({ id }) => id)).toContain("open-alarm");
+      const artifact = after.models[modelId]?.candidateArtifact;
+      expect(artifact?.activeIncident).toBeUndefined();
+      expect(artifact?.incidentHistory.at(-1)).toMatchObject({
+        incidentClass: "suspicious-signal",
+        overtakenByLaunch: true,
+      });
+      expect(after.decisionLog.map(({ summary }) => summary)).toContain(
+        "The launch went ahead with a safety alarm still open: suspicious signal.",
+      );
+      expect(collectInvariantViolations(after)).toEqual([]);
+      expect(() => validateGameState(structuredClone(after))).not.toThrow();
+    }
+  });
 
   it("guards the exact artifact and makes Deploy Now consume zero weeks", () => {
     const state = preparedCandidate();
@@ -450,7 +526,7 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(calloutFor("genuine")).toEqual(calloutFor("not-genuine"));
   });
 
-  it("reveals False Dawn, then returns to ordinary play with a 52-week declaration cooldown", () => {
+  it("reveals False Dawn, then returns to ordinary play for the longest pause if nothing was tested", () => {
     const initial = structuredClone(
       preparedCandidate("not-genuine"),
     ) as DeepMutable<GameState>;
@@ -499,7 +575,7 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(state.endgame).toEqual({ stage: "inactive" });
     expect(state.aiCharacter).toBeUndefined();
     expect(state.endgameHistory.candidateDeclarationCooldownUntil).toBe(
-      state.run.tick + 52,
+      state.run.tick + 78,
     );
 
     const returnedModel = state.models[model.id];
@@ -523,7 +599,7 @@ describe("typed final deployment and world-waiting reveal", () => {
         kind: "endgame-return",
         endingId: "base:ending.false-dawn",
         modelId: model.id,
-        cooldownUntil: state.run.tick + 52,
+        cooldownUntil: state.run.tick + 78,
       }),
     );
     expect(resolved.domainEvents).not.toContainEqual(
@@ -1436,14 +1512,14 @@ describe("typed final deployment and world-waiting reveal", () => {
     expect(validation.errors).toContainEqual({
       code: "candidate-declaration-cooldown",
       message:
-        "Candidate declarations are paused for 52 more weeks after False Dawn. Training and evaluation remain available.",
+        "Candidate declarations are paused for 78 more weeks after False Dawn. Training and evaluation remain available.",
     });
     expect(() => nominateCandidate(createTransaction(state), alternateModelId)).toThrow(
       /Cannot nominate a candidate from inactive/,
     );
   });
 
-  it("offers a different qualified artifact at exactly 52 weeks while permanently excluding the failed artifact", () => {
+  it("offers a different qualified artifact when the pause ends while permanently excluding the failed artifact", () => {
     const {
       state: unresolved,
       failedModelId,
@@ -1458,7 +1534,7 @@ describe("typed final deployment and world-waiting reveal", () => {
     ).state;
     const cooldownUntil = state.endgameHistory.candidateDeclarationCooldownUntil;
     if (cooldownUntil === undefined) throw new Error("False Dawn cooldown missing");
-    expect(cooldownUntil - resolvedAt).toBe(52);
+    expect(cooldownUntil - resolvedAt).toBe(78);
 
     const finalCooldownWeek = structuredClone(state) as DeepMutable<GameState>;
     finalCooldownWeek.run.tick = tick(cooldownUntil - 1);

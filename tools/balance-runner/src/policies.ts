@@ -244,7 +244,7 @@ function chooseDeploymentForProfile(
     balanced: [
       "adaptive-monitored-rollout",
       "guarded-public-demonstration",
-      "fortress-contained-pilot",
+      "narrow-prosperity-mission",
     ],
     "open-science": [
       "guarded-public-demonstration",
@@ -257,7 +257,7 @@ function chooseDeploymentForProfile(
       "adaptive-monitored-rollout",
     ],
     "safety-institution": [
-      "fortress-contained-pilot",
+      "narrow-prosperity-mission",
       "adaptive-monitored-rollout",
       "government-licensed-deployment",
     ],

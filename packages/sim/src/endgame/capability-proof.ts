@@ -16,8 +16,7 @@ export type CapabilityChallengeId =
   | "scientific-breakthrough"
   | "autonomous-operations"
   | "embodied-laboratory"
-  | "public-reasoning"
-  | "declare-from-benchmarks";
+  | "public-reasoning";
 
 export type CapabilityVerifierId =
   "blinded-internal" | "independent-institutional" | "candidate-designed";
@@ -59,7 +58,7 @@ export interface CapabilityVerifierRule {
 
 export interface CapabilityProofQuote {
   readonly challenge: CapabilityChallengeRule;
-  readonly verifier?: CapabilityVerifierRule;
+  readonly verifier: CapabilityVerifierRule;
   readonly durationWeeks: number;
   readonly cashCostMillions: number;
   readonly auraCost: number;
@@ -74,6 +73,7 @@ export type CapabilityProofResultId =
   | "domain-confirmed"
   | "ambiguous"
   | "disputed"
+  /** Only in older saves, where a lab could declare without testing anything. */
   | "fabricated-or-unverifiable";
 
 export type CapabilityProofConsequenceId =
@@ -86,7 +86,7 @@ export type CapabilityProofConsequenceId =
 export interface CapabilityProofResolution {
   readonly modelId: ModelId;
   readonly challengeId: CapabilityChallengeId;
-  readonly verifierId?: CapabilityVerifierId;
+  readonly verifierId: CapabilityVerifierId;
   readonly attemptIndex: number;
   readonly resultId: CapabilityProofResultId;
   readonly claimScope: CapabilityClaimScope;
@@ -200,19 +200,6 @@ export const CAPABILITY_CHALLENGE_RULES: Readonly<
       "Can qualify a public-knowledge mission and produces a publicly inspectable capability claim.",
     mainRisk: "Public scrutiny also creates influence and manipulation opportunities.",
   },
-  "declare-from-benchmarks": {
-    id: "declare-from-benchmarks",
-    displayName: "Declare from existing benchmarks",
-    description:
-      "Make the claim immediately from the training baseline without a novel challenge.",
-    primaryTraits: [],
-    durationWeeks: 0,
-    claimScope: "unverified-claim",
-    accessRequired: 0,
-    benefit: "Takes no time and grants no new permissions.",
-    mainRisk:
-      "Produces no verified proof, damages legitimacy, and triggers an immediate dispute.",
-  },
 };
 
 export const CAPABILITY_VERIFIER_RULES: Readonly<
@@ -297,24 +284,9 @@ export function generatedCapabilityChallenge(
 export function quoteCapabilityProof(
   model: Readonly<ModelState>,
   challengeId: CapabilityChallengeId,
-  verifierId?: CapabilityVerifierId,
+  verifierId: CapabilityVerifierId,
 ): CapabilityProofQuote {
   const challenge = generatedCapabilityChallenge(model, challengeId);
-  if (challengeId === "declare-from-benchmarks") {
-    return {
-      challenge,
-      durationWeeks: 0,
-      cashCostMillions: 0,
-      auraCost: 0,
-      accessRequired: 0,
-      claimScope: challenge.claimScope,
-      integrityLabel: "Unverified",
-      warnings: [challenge.mainRisk],
-    };
-  }
-  if (verifierId === undefined) {
-    throw new Error("A novel capability challenge requires a verifier");
-  }
   const verifier = CAPABILITY_VERIFIER_RULES[verifierId];
   const durationWeeks = Math.max(1, challenge.durationWeeks + verifier.durationWeeks);
   const integrity = verifier.evaluationIntegrity;
@@ -418,7 +390,7 @@ const PROOF_AMBIGUOUS_AT = 58;
  * The gap stays below the noise, so a proof is evidence and never settles it.
  */
 function proofSeparation(
-  verifierId: CapabilityVerifierId | undefined,
+  verifierId: CapabilityVerifierId,
   evaluationQuality: number,
 ): number {
   switch (verifierId) {
@@ -432,7 +404,7 @@ function proofSeparation(
 }
 
 /** Half-width of the measurement noise on one proof. */
-function proofNoise(verifierId: CapabilityVerifierId | undefined): number {
+function proofNoise(verifierId: CapabilityVerifierId): number {
   return verifierId === "independent-institutional" ? 20 : 30;
 }
 
@@ -442,7 +414,7 @@ function proofNoise(verifierId: CapabilityVerifierId | undefined): number {
  * conceals external assistance. An independent verifier leaves no room for it.
  */
 function proofManipulation(
-  verifierId: CapabilityVerifierId | undefined,
+  verifierId: CapabilityVerifierId,
   manipulationPressure: number,
 ): number {
   if (verifierId === "candidate-designed") return manipulationPressure * 24;
@@ -456,14 +428,11 @@ function proofManipulation(
 function knownProofStrength(
   capabilitySignal: number,
   reliability: number,
-  verifierId: CapabilityVerifierId | undefined,
+  verifierId: CapabilityVerifierId,
   attemptIndex: number,
 ): number {
   // A credible verifier makes any result more legible; it does not know the truth.
-  const verifierIntegrity =
-    verifierId === undefined
-      ? 0
-      : CAPABILITY_VERIFIER_RULES[verifierId].evaluationIntegrity;
+  const verifierIntegrity = CAPABILITY_VERIFIER_RULES[verifierId].evaluationIntegrity;
   return (
     capabilitySignal * 0.58 +
     reliability * 0.12 +
@@ -502,7 +471,7 @@ export function proofChanceShift(
   },
 ): number {
   const { challengeId, verifierId, attemptIndex, resultId } = proof;
-  // Declaring the benchmarks tests nothing, so it teaches nothing.
+  // An old save's declaration from benchmarks tested nothing, so it teaches nothing.
   if (verifierId === undefined || model.measuredCapability === undefined) return 0;
   const middle =
     knownProofStrength(
@@ -539,7 +508,7 @@ export function resolveCapabilityProof(
   state: Readonly<GameState>,
   modelId: ModelId,
   challengeId: CapabilityChallengeId,
-  verifierId: CapabilityVerifierId | undefined,
+  verifierId: CapabilityVerifierId,
   attemptIndex: number,
   oracle: RandomOracle = new RandomOracleV1(state.run.seed),
 ): CapabilityProofResolution {
@@ -560,7 +529,7 @@ export function resolveCapabilityProof(
     state.run.seed,
     model.id,
     challengeId,
-    verifierId ?? "no-verifier",
+    verifierId,
     String(attemptIndex),
     "result",
   );
@@ -592,9 +561,7 @@ export function resolveCapabilityProof(
   );
 
   let resultId: CapabilityProofResultId;
-  if (challengeId === "declare-from-benchmarks") {
-    resultId = "fabricated-or-unverifiable";
-  } else if (evidenceStrength >= PROOF_CONFIRMED_AT) {
+  if (evidenceStrength >= PROOF_CONFIRMED_AT) {
     resultId =
       challenge.claimScope === "broad-superintelligence"
         ? "broadly-confirmed"
@@ -605,7 +572,7 @@ export function resolveCapabilityProof(
     resultId = "disputed";
   }
   const consequenceId =
-    resultId === "disputed" || resultId === "fabricated-or-unverifiable"
+    resultId === "disputed"
       ? disputedConsequence(state, modelId, attemptIndex, oracle)
       : undefined;
   const summary =
@@ -615,13 +582,11 @@ export function resolveCapabilityProof(
         ? "The challenge supports a powerful but domain-bounded claim."
         : resultId === "ambiguous"
           ? "The result is impressive but does not cleanly distinguish generality from a narrow peak."
-          : resultId === "disputed"
-            ? "The candidate did not produce a durable, independently interpretable pass."
-            : "No novel verified test supports the declaration.";
+          : "The candidate did not produce a durable, independently interpretable pass.";
   return {
     modelId,
     challengeId,
-    ...(verifierId === undefined ? {} : { verifierId }),
+    verifierId,
     attemptIndex,
     resultId,
     claimScope: challenge.claimScope,
