@@ -37,6 +37,7 @@ import {
 import { ModelSafetyAtAGlance } from "../models/model-safety-at-a-glance.tsx";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
 import { CandidateAlarmPanel } from "./candidate-alarm-panel.tsx";
 import {
   CandidateNominationConfirmationContent,
@@ -629,6 +630,12 @@ function ProofComposer({
           )}
         </div>
         <div className="proof-commit-warning">
+          {combination?.internallyReviewed === true ? (
+            <p className="proof-commit-review">
+              After your internal review, this first proof takes 2 weeks longer and has a
+              fifth less measurement error.
+            </p>
+          ) : null}
           {combination?.warnings.map((warning) => (
             <p key={warning}>{warning}</p>
           ))}
@@ -1612,7 +1619,7 @@ type CommandModal =
   | { readonly kind: "proof"; readonly combination: ProofCombination }
   | { readonly kind: "deploy" }
   | { readonly kind: "retire"; readonly step: "configure" | "command" }
-  | { readonly kind: "route"; readonly route: RouteAction }
+  | { readonly kind: "route"; readonly route: RouteAction; readonly phrase: string }
   | {
       readonly kind: "nominate";
       readonly modelId: string;
@@ -1889,6 +1896,18 @@ export function CrisisBoard({
     }
   }
 
+  const deployPhrase =
+    endgame.commandRail.deployNow.confirmationPhrase ??
+    `DEPLOY ${endgame.candidate?.displayName ?? "CANDIDATE"}`;
+
+  function deployNow(): void {
+    if (
+      endgame.candidate !== undefined &&
+      execute(transmitDeploymentCommand(view, endgame.candidate.modelId, deployPhrase))
+    )
+      closeModal();
+  }
+
   function commitRoute(route: RouteAction, suppliedConfirmation?: string): void {
     if (actions?.kind !== "final-review") return;
     if (
@@ -2073,7 +2092,12 @@ export function CrisisBoard({
           onRoute={(route) =>
             route.confirmationPhrase === undefined
               ? commitRoute(route)
-              : (setConfirmationText(""), setCommandModal({ kind: "route", route }))
+              : (setConfirmationText(""),
+                setCommandModal({
+                  kind: "route",
+                  route,
+                  phrase: route.confirmationPhrase,
+                }))
           }
         />
       ) : null}
@@ -2130,14 +2154,14 @@ export function CrisisBoard({
             setConfirmationText("");
           }}
           onConfirmationChange={setConfirmationText}
-          onTransmit={() => {
+          onTransmit={(order) => {
             if (
               endgame.candidate !== undefined &&
               execute(
                 transmitCandidateRetirementCommand(
                   view,
                   endgame.candidate.modelId,
-                  confirmationText,
+                  order,
                 ),
               )
             )
@@ -2325,18 +2349,14 @@ export function CrisisBoard({
                     endgame={endgame}
                     actionCost="Immediate · zero preparation weeks · 0 Aura"
                   />
-                  <label>
-                    Type{" "}
-                    <strong>{endgame.commandRail.deployNow.confirmationPhrase}</strong> to
-                    transmit
-                    <input
-                      autoFocus
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={confirmationText}
-                      onChange={(event) => setConfirmationText(event.currentTarget.value)}
-                    />
-                  </label>
+                  <TypedOrder
+                    phrase={deployPhrase}
+                    value={confirmationText}
+                    onChange={setConfirmationText}
+                    onSubmit={deployNow}
+                  >
+                    Type <strong>{deployPhrase}</strong> to transmit
+                  </TypedOrder>
                   <footer>
                     <button type="button" className="secondary" onClick={closeModal}>
                       Keep preparing
@@ -2344,23 +2364,8 @@ export function CrisisBoard({
                     <button
                       type="button"
                       className="danger deploy-order"
-                      disabled={
-                        confirmationText !==
-                        endgame.commandRail.deployNow.confirmationPhrase
-                      }
-                      onClick={() => {
-                        if (
-                          endgame.candidate !== undefined &&
-                          execute(
-                            transmitDeploymentCommand(
-                              view,
-                              endgame.candidate.modelId,
-                              confirmationText,
-                            ),
-                          )
-                        )
-                          closeModal();
-                      }}
+                      disabled={!typedOrderMatches(confirmationText, deployPhrase)}
+                      onClick={deployNow}
                     >
                       Transmit DEPLOY order
                     </button>
@@ -2391,17 +2396,14 @@ export function CrisisBoard({
                       auraCost: commandModal.route.auraCost,
                     })}
                   />
-                  <label>
-                    Type <strong>{commandModal.route.confirmationPhrase}</strong> to
-                    commit
-                    <input
-                      autoFocus
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={confirmationText}
-                      onChange={(event) => setConfirmationText(event.currentTarget.value)}
-                    />
-                  </label>
+                  <TypedOrder
+                    phrase={commandModal.phrase}
+                    value={confirmationText}
+                    onChange={setConfirmationText}
+                    onSubmit={() => commitRoute(commandModal.route, commandModal.phrase)}
+                  >
+                    Type <strong>{commandModal.phrase}</strong> to commit
+                  </TypedOrder>
                   <footer>
                     <button type="button" className="secondary" onClick={closeModal}>
                       Return to review
@@ -2409,10 +2411,8 @@ export function CrisisBoard({
                     <button
                       type="button"
                       className="danger"
-                      disabled={
-                        confirmationText !== commandModal.route.confirmationPhrase
-                      }
-                      onClick={() => commitRoute(commandModal.route, confirmationText)}
+                      disabled={!typedOrderMatches(confirmationText, commandModal.phrase)}
+                      onClick={() => commitRoute(commandModal.route, commandModal.phrase)}
                     >
                       Commit route
                     </button>

@@ -24,7 +24,11 @@ import {
   type CapabilityProofResultId,
   type CapabilityVerifierId,
 } from "../capability-proof.ts";
-import { genuineChanceAroundProof, genuineChanceEstimate } from "../genuine-chance.ts";
+import {
+  genuineChanceAroundProof,
+  genuineChanceEstimate,
+  lineageProofs,
+} from "../genuine-chance.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -147,6 +151,43 @@ describe("is it real?", () => {
         resultId: "fabricated-or-unverifiable",
       }),
     ).toBe(0);
+  });
+
+  it("learns more from a first proof that followed an internal review", () => {
+    const { state, model } = candidateState();
+    for (const verifierId of ["independent-institutional", "blinded-internal"] as const) {
+      const shift = (
+        resultId: CapabilityProofResultId,
+        internallyReviewed: boolean | undefined,
+      ) =>
+        proofChanceShift(state, model, {
+          challengeId: "generalist-gauntlet",
+          verifierId,
+          attemptIndex: 0,
+          resultId,
+          internallyReviewed,
+        });
+      expect(shift("broadly-confirmed", true)).toBeGreaterThan(
+        shift("broadly-confirmed", false),
+      );
+      expect(shift("disputed", true)).toBeLessThan(shift("disputed", false));
+      // Saves from before the review counted carry no mark, and read as they did.
+      expect(shift("disputed", undefined)).toBe(shift("disputed", false));
+    }
+  });
+
+  it("counts the same test once, and keeps the reviewed reading of it", () => {
+    const fixture = candidateState();
+    const plain = proof(fixture, "ambiguous");
+    const reviewed = { ...plain, internallyReviewed: true as const };
+    const kept = (...runs: CrisisCapabilityProofHistoryEntryState[]) => {
+      fixture.state.endgameHistory.closedCrises = runs.map((run) => ({
+        capabilityProofHistory: [run],
+      })) as never;
+      return lineageProofs(fixture.state, fixture.lineageId);
+    };
+    expect(kept(plain, reviewed)).toEqual([reviewed]);
+    expect(kept(reviewed, plain)).toEqual([reviewed]);
   });
 
   it("never reaches 0 or 100%, and always stays a range", () => {

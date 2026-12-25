@@ -88,6 +88,7 @@ export interface CapabilityProofResolution {
   readonly challengeId: CapabilityChallengeId;
   readonly verifierId: CapabilityVerifierId;
   readonly attemptIndex: number;
+  readonly internallyReviewed?: boolean;
   readonly resultId: CapabilityProofResultId;
   readonly claimScope: CapabilityClaimScope;
   readonly evidenceStrength: number;
@@ -388,7 +389,8 @@ const PROOF_AMBIGUOUS_AT = 58;
  * It used to add points to every result instead, which only made passes cheaper.
  * A test the candidate designed itself gains nothing from the lab's skill.
  *
- * The gap stays below the noise, so a proof is evidence and never settles it.
+ * The gap stays well inside the spread of the noise, even after an internal review,
+ * so a proof is evidence and never settles it.
  */
 function proofSeparation(
   verifierId: CapabilityVerifierId,
@@ -404,9 +406,18 @@ function proofSeparation(
   }
 }
 
+/** What the weeks of internal review buy: a first proof with a fifth less error. */
+const REVIEWED_NOISE_MULTIPLIER = 0.8;
+
 /** Half-width of the measurement noise on one proof. */
-function proofNoise(verifierId: CapabilityVerifierId): number {
-  return verifierId === "independent-institutional" ? 20 : 30;
+function proofNoise(
+  verifierId: CapabilityVerifierId,
+  internallyReviewed: boolean,
+): number {
+  return (
+    (verifierId === "independent-institutional" ? 20 : 30) *
+    (internallyReviewed ? REVIEWED_NOISE_MULTIPLIER : 1)
+  );
 }
 
 /**
@@ -469,6 +480,7 @@ export function proofChanceShift(
     readonly verifierId?: CapabilityVerifierId | undefined;
     readonly attemptIndex: number;
     readonly resultId: CapabilityProofResultId;
+    readonly internallyReviewed?: boolean | undefined;
   },
 ): number {
   const { challengeId, verifierId, attemptIndex, resultId } = proof;
@@ -487,9 +499,10 @@ export function proofChanceShift(
     ) + proofManipulation(verifierId, ASSUMED_MANIPULATION_PRESSURE);
   const halfGap =
     proofSeparation(verifierId, effectiveEvaluationQuality(state, model.ownerLabId)) / 2;
+  const noise = proofNoise(verifierId, proof.internallyReviewed === true);
   const chanceOfResult = (centre: number): number => {
-    const confirmed = chanceAtLeast(PROOF_CONFIRMED_AT, centre, proofNoise(verifierId));
-    const undisputed = chanceAtLeast(PROOF_AMBIGUOUS_AT, centre, proofNoise(verifierId));
+    const confirmed = chanceAtLeast(PROOF_CONFIRMED_AT, centre, noise);
+    const undisputed = chanceAtLeast(PROOF_AMBIGUOUS_AT, centre, noise);
     const chance =
       resultId === "ambiguous"
         ? undisputed - confirmed
@@ -512,6 +525,7 @@ export function resolveCapabilityProof(
   verifierId: CapabilityVerifierId,
   attemptIndex: number,
   oracle: RandomOracle = new RandomOracleV1(state.run.seed),
+  internallyReviewed = false,
 ): CapabilityProofResolution {
   const model = state.models[modelId];
   if (model === undefined) throw new Error(`Unknown model ${modelId}`);
@@ -549,7 +563,7 @@ export function resolveCapabilityProof(
   const evaluationQuality = effectiveEvaluationQuality(state, model.ownerLabId);
   const truthContribution =
     (genuine ? 0.5 : -0.5) * proofSeparation(verifierId, evaluationQuality);
-  const noise = symmetricTriangular(draw, proofNoise(verifierId));
+  const noise = symmetricTriangular(draw, proofNoise(verifierId, internallyReviewed));
   const evidenceStrength = Math.max(
     0,
     Math.min(
@@ -589,6 +603,7 @@ export function resolveCapabilityProof(
     challengeId,
     verifierId,
     attemptIndex,
+    ...(internallyReviewed ? { internallyReviewed } : {}),
     resultId,
     claimScope: challenge.claimScope,
     evidenceStrength,

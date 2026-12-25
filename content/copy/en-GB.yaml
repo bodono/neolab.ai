@@ -263,8 +263,8 @@ messages:
     Bring regulators in now. Gain legitimacy and trust, but draw heavy state attention.
   event.endgame.candidate.quiet.label: Continue internal review
   event.endgame.candidate.quiet.preview: >-
-    Spend two weeks strengthening the first proof. Gain better internal evidence but no
-    outside legitimacy.
+    Spend two weeks checking your own measurements before the first proof, so its result
+    tells you more. It wins no outside legitimacy, and the race does not wait.
   event.endgame.candidate.rapid.label: Press forward at emergency speed
   event.endgame.candidate.rapid.preview: >-
     Raise {MODEL_NAME} to Access 3 and accelerate the first proof. Faster, with severe

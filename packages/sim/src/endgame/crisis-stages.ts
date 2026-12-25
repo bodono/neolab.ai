@@ -159,6 +159,8 @@ export interface CapabilityProofProjectQuote extends CrisisProjectQuote {
   readonly proof: CapabilityProofQuote;
   readonly challengeId: CapabilityChallengeId;
   readonly verifierId: CapabilityVerifierId;
+  /** The extra weeks of an internal review also cut this proof's measurement error. */
+  readonly internallyReviewed: boolean;
 }
 
 /**
@@ -270,6 +272,7 @@ export function quoteCapabilityProofProject(
     proof,
     challengeId,
     verifierId,
+    internallyReviewed: openingAdjustment > 0,
   };
 }
 
@@ -380,6 +383,7 @@ function spendProjectCosts(
 interface CrisisProjectMetadata {
   readonly capabilityChallengeId?: CapabilityChallengeId;
   readonly capabilityVerifierId?: CapabilityVerifierId;
+  readonly internallyReviewed?: boolean;
   readonly candidateSafetyResponseId?: CandidateSafetyResponseId;
 }
 
@@ -416,6 +420,7 @@ function createCrisisProject(
       ...(metadata.capabilityVerifierId === undefined
         ? {}
         : { capabilityVerifierId: metadata.capabilityVerifierId }),
+      ...(metadata.internallyReviewed === true ? { internallyReviewed: true } : {}),
       ...(metadata.candidateSafetyResponseId === undefined
         ? {}
         : { candidateSafetyResponseId: metadata.candidateSafetyResponseId }),
@@ -491,6 +496,7 @@ export function beginCapabilityProof(
   const project = createCrisisProject(tx, quote, candidateModelId, {
     capabilityChallengeId: challengeId,
     capabilityVerifierId: verifierId,
+    internallyReviewed: quote.internallyReviewed,
   });
   tx.update((draft) => {
     const candidate = draft.models[candidateModelId];
@@ -548,6 +554,7 @@ function resolveFixedTruthCapabilityProof(
     verifierId,
     attemptIndex,
     oracle,
+    payload.internallyReviewed === true,
   );
   const testedModel = state.models[payload.modelId];
   if (testedModel === undefined) throw new Error("Proof artifact missing");

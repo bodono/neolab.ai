@@ -3483,6 +3483,9 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 .proof-commit-warning p.blocker {
   color: #ff9c85;
 }
+.proof-commit-warning p.proof-commit-review {
+  color: #9fe0c6;
+}
 .proof-in-progress {
   padding: clamp(18px, 3vw, 34px);
   border: 1px solid #4a7f72;
@@ -4687,7 +4690,7 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
     var(--font-mono);
   letter-spacing: -0.06em;
 }
-.endgame-manual-command > p:not(.eyebrow) {
+.endgame-manual-command > p:not(.eyebrow, .typed-order-hint) {
   color: #b9cbc5;
   line-height: 1.55;
 }
@@ -4834,6 +4837,20 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 }
 
 /* Prepared deployment and the sealed world-waiting readout */
+/* Keeps its line so the buttons below do not jump when the hint appears. */
+.typed-order-hint {
+  min-height: 1.45em;
+  margin: 6px 0 0;
+  color: #ffb4a3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* The one typed order that sits on a light window. */
+html:not([data-theme="dark"])
+  .critical-access-dialog:not(.endgame-manual-command)
+  .typed-order-hint {
+  color: #a52c1a;
+}
 .victory-command-input {
   margin-top: 18px;
   display: grid;
@@ -25925,7 +25942,6 @@ html[data-theme="dark"] .event-education p {
 }
 .audit-draws span {
   color: #aabfb9;
-  text-transform: capitalize;
 }
 .audit-forensics {
   margin-top: 26px;

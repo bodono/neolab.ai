@@ -17,6 +17,7 @@ export {
   weeklyProgressVariationScope,
 } from "./presentation/modifier-copy.ts";
 export { formatGameWeek, formatGameWeekInText } from "./presentation/calendar-copy.ts";
+export { reportLabel, reportWords } from "./presentation/report-copy.ts";
 export { createNewGame, type NewGameConfig } from "./engine/create-new-game.ts";
 export {
   createProgressiveNewGame,

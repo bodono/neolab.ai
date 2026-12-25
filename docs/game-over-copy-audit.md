@@ -328,7 +328,7 @@ Runtime copy substitutes the completed countdown's exact rival lab and model for
 
 **What happened**
 
-> [RIVAL MODEL], a goal-directed superintelligence developed by [RIVAL LAB], completed its deployment countdown before your lab achieved a winning deployment.
+> [RIVAL LAB] launched [RIVAL MODEL], a superintelligence with goals of its own, before your lab could win.
 
 **Aftermath**
 
@@ -440,7 +440,7 @@ Runtime copy substitutes the completed countdown's exact rival lab and model for
 
 **What happened**
 
-> A misaligned candidate concealed its intent and attempted to defeat human control; remaining physical and institutional defences contained it only at programme-ending cost.
+> The model slipped out of human control, and the evidence that survived cannot say why. The last defences stopped it, but the programme did not survive.
 
 **Aftermath**
 

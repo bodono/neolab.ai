@@ -50,7 +50,6 @@ events:
         knownCosts: []
         previewKey: event.endgame.candidate.quiet.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 15 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
         checks: []
         memories:

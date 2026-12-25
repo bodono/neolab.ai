@@ -31,14 +31,13 @@ function auditFixture(): BrowserPostRunAudit {
       strategicAlternatives: [],
     },
     epilogueAudit: {
-      belief: "The lab's latest proof was disputed; the starting chance was 32%.",
-      truth:
-        "Aquarius-7's lineage had not crossed the threshold, nor had any later variant.",
+      belief: "The latest capability proof came back disputed.",
+      truth: "Aquarius-7 was not a superintelligence. Nor was any later version of it.",
       pivotalMoment: {
         week: 118,
         title: "Aquarius-7: disputed",
         observableEvidence: "Independent teams reproduced only part of the broad claim.",
-        remainingChoice: "Deployment had not yet become irreversible.",
+        remainingChoice: "The launch could still have been stopped.",
       },
     },
     lineageTruth: [
@@ -82,6 +81,7 @@ function auditFixture(): BrowserPostRunAudit {
         challengeId: "generalist-gauntlet",
         verifierId: "independent-institutional",
         attemptIndex: 1,
+        internallyReviewed: false,
         accessLevelAtProof: 3,
         resultId: "disputed",
         claimScope: "broad-superintelligence",
@@ -93,8 +93,7 @@ function auditFixture(): BrowserPostRunAudit {
         fixedTruth: "not-genuine",
         truthComparison: "inconclusive",
         decisionWindow: "open",
-        decisionWindowExplanation:
-          "The irreversible deployment boundary had not yet closed.",
+        decisionWindowExplanation: "The lab could still have cut the model's access.",
         hiddenFactors: {
           capabilitySignal: 61,
           manipulationEffect: 7,
@@ -110,7 +109,7 @@ function auditFixture(): BrowserPostRunAudit {
         ownerLabName: "Neolab",
         lineageId: "lineage:aquarius",
         isNominatedArtifact: true,
-        basis: "Direct qualification in week 104 at FC 92.0.",
+        basis: "It became a candidate in week 104, with a Frontier Capability of 92.0.",
         lifecycle: "verified-isolated-archive",
         publicCopiesOnly: false,
         trainedAtWeek: 104,
@@ -140,7 +139,7 @@ function auditFixture(): BrowserPostRunAudit {
             week: 130,
             kind: "retirement-attempt",
             detail:
-              "Attempt 1 · staged isolated shutdown · full archive · verified · candidate resistance observed.",
+              "Attempt 1, by staged isolated shutdown. The model resisted. It worked, and somebody checked.",
           },
           {
             week: 132,
@@ -197,10 +196,24 @@ describe("terminal post-run audit in Chromium", () => {
 
     expect(document.body.textContent).toContain("WHAT THE LAB BELIEVED");
     expect(document.body.textContent).toContain("WHAT WAS TRUE");
-    expect(document.body.textContent).toContain("THRESHOLD NOT CROSSED");
-    expect(document.body.textContent).toContain("33% capability class");
-    expect(document.body.textContent).toContain("disputed");
-    expect(document.body.textContent).toContain("DECISION WINDOW WAS OPEN");
+    expect(document.body.textContent).toContain("NOT THE REAL THING");
+    const facts = [
+      ...document.querySelectorAll<HTMLElement>(".audit-proof-ledger dl > div"),
+    ].map((row) => [
+      row.querySelector("dt")?.textContent,
+      row.querySelector("dd")?.textContent,
+    ]);
+    expect(facts).toEqual([
+      ["Starting chance", "33%"],
+      ["Result", "Disputed"],
+      ["Evidence", "Credible"],
+      ["Truth", "Not the real thing"],
+    ]);
+    // The first test is number 1 to a player, so this second one is number 2.
+    expect(document.querySelector(".audit-proof-ledger")?.textContent).toContain(
+      "TEST 2",
+    );
+    expect(document.body.textContent).toContain("THERE WAS STILL TIME");
     const beats = document.querySelector<HTMLElement>(".audit-epilogue-beats");
     expect(beats).not.toBeNull();
     expect(window.getComputedStyle(beats!).display).toBe("grid");
@@ -210,12 +223,31 @@ describe("terminal post-run audit in Chromium", () => {
     act(() => root.render(<PostRunAudit audit={auditFixture()} />));
 
     expect(document.body.textContent).toContain("What happened to the weights");
-    expect(document.body.textContent).toContain("Verified isolated archive");
-    expect(document.body.textContent).toContain("candidate resistance observed");
+    expect(document.body.textContent).toContain("Locked in an archive, and checked");
+    expect(document.body.textContent).toContain("The model resisted.");
     expect(document.body.textContent).toContain("independent custody verification");
-    expect(document.body.textContent).toContain("Fixed lineage threshold draws");
+    expect(document.body.textContent).toContain("How each candidate was decided");
     expect(document.body.textContent).toContain("0.7300");
     expect(document.body.textContent?.toLowerCase()).not.toContain("coalition");
+  });
+
+  it("says when an internal review came before a test", () => {
+    const audit = auditFixture();
+    const [proof] = audit.capabilityProofLedger;
+    if (proof === undefined) throw new Error("Proof fixture missing");
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...audit,
+            capabilityProofLedger: [{ ...proof, internallyReviewed: true }],
+          }}
+        />,
+      ),
+    );
+    expect(document.querySelector(".audit-proof-ledger")?.textContent).toContain(
+      "Credible, after an internal review",
+    );
   });
 
   it("keeps a launch the lab came back from in the final report", () => {
@@ -272,7 +304,7 @@ describe("terminal post-run audit in Chromium", () => {
       ),
     );
     expect(document.body.textContent).toContain(
-      "Final schedule: 83 weeks · 6 weeks later after you withdrew your model",
+      "83 weeks in the end · 6 weeks later after you withdrew your model",
     );
   });
 
@@ -291,7 +323,7 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent).toContain(
       "Lab copies destroyed · released weights still public",
     );
-    expect(document.body.textContent).not.toContain("Verified destroyed");
+    expect(document.body.textContent).not.toContain("Destroyed, and checked");
   });
 
   it("reports network and public-serving exposure without double-counting either", () => {
@@ -301,17 +333,15 @@ describe("terminal post-run audit in Chromium", () => {
       ...document.querySelectorAll<HTMLElement>(".audit-custody dl > div"),
     ];
     const network = metricRows.find(
-      (row) =>
-        row.querySelector("dt")?.textContent ===
-        "Network-exposed weeks (includes serving)",
+      (row) => row.querySelector("dt")?.textContent === "Connected to a network",
     );
     const serving = metricRows.find(
-      (row) => row.querySelector("dt")?.textContent === "Of which public serving",
+      (row) => row.querySelector("dt")?.textContent === "Of that, open to customers",
     );
     expect(network?.querySelector("dd")?.textContent).toBe("5 weeks");
     expect(serving?.querySelector("dd")?.textContent).toBe("3 weeks");
     expect(document.body.textContent).toContain(
-      "network 3w · of which public serving 2w",
+      "3 weeks connected to a network, 2 of them open to customers",
     );
   });
 

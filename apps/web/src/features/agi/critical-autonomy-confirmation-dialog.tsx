@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
 
 export function CriticalAutonomyConfirmationDialog({
   confirmationPhrase,
@@ -42,14 +43,14 @@ export function CriticalAutonomyConfirmationDialog({
               <li key={system}>{system}</li>
             ))}
           </ul>
-          <label>
+          <TypedOrder
+            phrase={confirmationPhrase}
+            value={confirmation}
+            onChange={setConfirmation}
+            onSubmit={() => onConfirm(confirmationPhrase)}
+          >
             Type <strong>{confirmationPhrase}</strong> to confirm
-            <input
-              autoFocus
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.currentTarget.value)}
-            />
-          </label>
+          </TypedOrder>
           <footer>
             <button className="secondary" type="button" onClick={onCancel}>
               Keep current boundary
@@ -57,8 +58,8 @@ export function CriticalAutonomyConfirmationDialog({
             <button
               className="danger"
               type="button"
-              disabled={confirmation !== confirmationPhrase}
-              onClick={() => onConfirm(confirmation)}
+              disabled={!typedOrderMatches(confirmation, confirmationPhrase)}
+              onClick={() => onConfirm(confirmationPhrase)}
             >
               Confirm critical access
             </button>

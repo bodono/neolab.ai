@@ -21,7 +21,10 @@ const AUTONOMY_ESCALATION_EVENT_PREFIX = "base:event.autonomy.";
 
 function candidatePostureEffects(optionId: string): readonly string[] {
   if (optionId === "quiet-review") {
-    return ["First capability proof: +2 weeks for deeper internal review"];
+    return [
+      "First capability proof: 2 weeks longer",
+      "First capability proof: a fifth less measurement error",
+    ];
   }
   if (optionId === "rapid-push") {
     return [

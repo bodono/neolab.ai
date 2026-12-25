@@ -1125,7 +1125,8 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Rival window: 4–9 weeks",
     );
     expect(transmit.disabled).toBe(true);
-    setInputValue(input, "DEPLOY Aquarius-9");
+    // Typed in lower case with a stray space, the order still goes out as written.
+    setInputValue(input, " deploy aquarius-9");
     act(() => transmit.click());
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1743,7 +1744,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     const input = document.querySelector<HTMLInputElement>(
       ".candidate-retirement-transmission input",
     )!;
-    setInputValue(input, "RETIRE Aquarius-9");
+    setInputValue(input, "retire aquarius-9 ");
     const transmit = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.trim() === "Transmit RETIRE order",
     );

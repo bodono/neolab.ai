@@ -13,6 +13,7 @@ import { ControlRiskNote } from "./control-risk.tsx";
 import { FourAnswers } from "./four-answers.tsx";
 import { LaunchStakes } from "./launch-stakes.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
 import {
   CandidateRetirementDialog,
   DEFAULT_RETIREMENT_DISPOSITION,
@@ -105,10 +106,10 @@ function RetireInstead({
         setConfirmation("");
       }}
       onConfirmationChange={setConfirmation}
-      onTransmit={() => {
+      onTransmit={(order) => {
         dispatchValidated(
           runtime,
-          transmitCandidateRetirementCommand(view, candidate.modelId, confirmation),
+          transmitCandidateRetirementCommand(view, candidate.modelId, order),
           setError,
         );
       }}
@@ -131,13 +132,15 @@ function PreparedDeployment({
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string>();
   const candidate = endgame.candidate;
-  const phrase = endgame.commandRail.deployNow.confirmationPhrase;
+  const phrase =
+    endgame.commandRail.deployNow.confirmationPhrase ??
+    `DEPLOY ${candidate?.displayName ?? "CANDIDATE"}`;
 
   function deploy(): void {
-    if (candidate === undefined || phrase === undefined) return;
+    if (candidate === undefined) return;
     dispatchValidated(
       runtime,
-      transmitDeploymentCommand(view, candidate.modelId, confirmation),
+      transmitDeploymentCommand(view, candidate.modelId, phrase),
       setError,
     );
   }
@@ -293,16 +296,15 @@ function PreparedDeployment({
                 Nothing launches until you send this order. Once it is sent, it cannot be
                 recalled.
               </p>
-              <label className="victory-command-input">
+              <TypedOrder
+                className="victory-command-input"
+                phrase={phrase}
+                value={confirmation}
+                onChange={setConfirmation}
+                onSubmit={deploy}
+              >
                 Type <strong>{phrase}</strong> to transmit
-                <input
-                  autoFocus
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.currentTarget.value)}
-                />
-              </label>
+              </TypedOrder>
               {error === undefined ? null : (
                 <p className="victory-deployment-error" role="alert">
                   {error}
@@ -322,7 +324,7 @@ function PreparedDeployment({
                 <button
                   className="victory-deployment-primary final"
                   type="button"
-                  disabled={confirmation !== phrase}
+                  disabled={!typedOrderMatches(confirmation, phrase)}
                   data-testid="deploy-superintelligence"
                   onClick={deploy}
                 >

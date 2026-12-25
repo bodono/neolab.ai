@@ -128,11 +128,11 @@ Progress to the next tier is shown as an uncertain estimate such as `early`, `de
 | 5 | Autonomous Researcher | 65–79 | Scientific Ability or Reasoning 55+, Agency 50+, replicated novel task | AI research assistance becomes substantial; root-access and containment events intensify |
 | 6 | General Problem Solver | 80–87 | Descriptive capability band | Near-AGI model; prosperity projects accelerate; rival emergency likely |
 | 7 | Apparent AGI Candidate | 88–94 | All GDD section 35.6 candidate criteria | Deployment Crisis begins; classification is explicitly unconfirmed |
-| 8 | Superintelligence | 95–100 | Candidate confirmed plus superhuman cross-domain evaluations | Endgame-only tier; capability exceeds ordinary institutional decision speed |
+| 8 | Apparent Superintelligence | 95–100 | Candidate confirmed plus superhuman cross-domain evaluations | Endgame-only tier; capability exceeds ordinary institutional decision speed |
 
 Tier changes create a presentation event, a new model-card frame, fresh customer segments, lab-feed reactions, and new event eligibility. They do not grant a generic research bonus by themselves; all mechanical effects come from the demonstrated capabilities and unlocked content.
 
-Player-facing copy must say `apparent` or `candidate` at Level 7. Level 8 is not a victory state: a highly capable system may still be unaligned, uncontrolled, politically illegitimate, or useless for broad prosperity.
+Player-facing copy must say `apparent` at Levels 7 and 8. Level 8 is not a victory state: a highly capable system may still be unaligned, uncontrolled, politically illegitimate, or useless for broad prosperity.
 
 ## 6. Paper catalogue plan
 
