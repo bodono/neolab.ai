@@ -135,6 +135,9 @@ describe("crash reports", () => {
  * The tests above assume what a released stack looks like. This one builds a
  * crash with the site's own configuration, so a build change that loses the
  * names fails here instead of silently making every report "unknown".
+ *
+ * Both functions are passed as callbacks because the minifier may fold a function
+ * with a single direct call into its caller, name and all.
  */
 describe("crash reports from the release build", () => {
   const webDirectory = resolve(import.meta.dirname, "../..");
@@ -159,7 +162,7 @@ describe("crash reports from the release build", () => {
               ? `import { Children } from "react";
                  function readMissingLab(lab) { return lab.name.length + 1; }
                  function describeLab(lab) {
-                   const size = readMissingLab(lab.missing);
+                   const [size] = [lab.missing].map(readMissingLab);
                    return size * 2;
                  }
                  try { Children.map([{ $$typeof: Symbol.for("react.transitional.element") }], describeLab); }
