@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "measuredAt": "e49d17a7763ab33df4b6ac19b255e7d2d59e3423",
-  "contentHash": "24d182e338a456a4dd58b6dd57fed12b2e26823e62ed101c647d9d15bdc2e292",
+  "measuredAt": "2b84ce2b8dafb53d3770dc006f21767f19cadd42",
+  "contentHash": "aed95e21fe41db9d37a0d8954134665c005644e97ab09a97cbf95f3c256cf08e",
   "ladder": {
     "opening": "guided",
     "seeds": 20,
@@ -14,58 +14,58 @@
   "statistics": {
     "fellowship": {
       "runs": 20,
-      "wins": 9,
+      "wins": 6,
       "crisisReached": 20,
-      "emergencyShutdowns": 4,
-      "rivalAscendance": 5,
-      "medianEndWeek": 1060,
+      "emergencyShutdowns": 2,
+      "rivalAscendance": 11,
+      "medianEndWeek": 1057,
       "meanOrdinaryEvents": 34.4,
-      "meanPlayerWorldFirstShare": 0.159,
-      "meanRivalCrossingCapability": 95.4
+      "meanPlayerWorldFirstShare": 0.19,
+      "meanRivalCrossingCapability": 95.2
     },
     "frontier": {
       "runs": 20,
-      "wins": 4,
-      "crisisReached": 14,
-      "emergencyShutdowns": 2,
-      "rivalAscendance": 13,
-      "medianEndWeek": 972,
-      "meanOrdinaryEvents": 32,
-      "meanPlayerWorldFirstShare": 0.082,
-      "meanRivalCrossingCapability": 95.1
+      "wins": 1,
+      "crisisReached": 16,
+      "emergencyShutdowns": 1,
+      "rivalAscendance": 17,
+      "medianEndWeek": 963,
+      "meanOrdinaryEvents": 32.1,
+      "meanPlayerWorldFirstShare": 0.119,
+      "meanRivalCrossingCapability": 94.9
     },
     "standard": {
       "runs": 20,
-      "wins": 9,
+      "wins": 6,
       "crisisReached": 20,
-      "emergencyShutdowns": 2,
-      "rivalAscendance": 9,
-      "medianEndWeek": 1025,
-      "meanOrdinaryEvents": 33.7,
-      "meanPlayerWorldFirstShare": 0.155,
-      "meanRivalCrossingCapability": 95.6
+      "emergencyShutdowns": 6,
+      "rivalAscendance": 7,
+      "medianEndWeek": 998,
+      "meanOrdinaryEvents": 33.2,
+      "meanPlayerWorldFirstShare": 0.176,
+      "meanRivalCrossingCapability": 94.9
     },
     "unhinged-scaling": {
       "runs": 20,
-      "wins": 2,
-      "crisisReached": 13,
-      "emergencyShutdowns": 2,
-      "rivalAscendance": 13,
-      "medianEndWeek": 995,
+      "wins": 0,
+      "crisisReached": 12,
+      "emergencyShutdowns": 3,
+      "rivalAscendance": 15,
+      "medianEndWeek": 965,
       "meanOrdinaryEvents": 32,
-      "meanPlayerWorldFirstShare": 0.077,
-      "meanRivalCrossingCapability": 94.4
+      "meanPlayerWorldFirstShare": 0.087,
+      "meanRivalCrossingCapability": 94.3
     },
     "all": {
       "runs": 80,
-      "wins": 24,
-      "crisisReached": 67,
-      "emergencyShutdowns": 10,
-      "rivalAscendance": 40,
-      "medianEndWeek": 1005,
-      "meanOrdinaryEvents": 33,
-      "meanPlayerWorldFirstShare": 0.118,
-      "meanRivalCrossingCapability": 95.1
+      "wins": 13,
+      "crisisReached": 68,
+      "emergencyShutdowns": 12,
+      "rivalAscendance": 50,
+      "medianEndWeek": 995,
+      "meanOrdinaryEvents": 32.9,
+      "meanPlayerWorldFirstShare": 0.143,
+      "meanRivalCrossingCapability": 94.8
     }
   }
 }
