@@ -844,6 +844,7 @@ export type EventLikelihoodLabel = (typeof EVENT_LIKELIHOOD_LABELS)[number];
 
 export type EventMetricKey =
   | "run.tick"
+  | "run.weekOfYear"
   | "player.cash"
   | "player.aura.spendable"
   | "player.safety.safetyCulture"
@@ -1136,6 +1137,7 @@ export const eventPredicateDefinitionSchema: z.ZodType = z.lazy(() =>
         type: z.literal("compare"),
         metric: z.enum([
           "run.tick",
+          "run.weekOfYear",
           "player.cash",
           "player.aura.spendable",
           "player.safety.safetyCulture",
@@ -1400,6 +1402,7 @@ export const eventDefinitionSchema = z
           metric: z
             .enum([
               "run.tick",
+              "run.weekOfYear",
               "player.cash",
               "player.aura.spendable",
               "player.safety.safetyCulture",

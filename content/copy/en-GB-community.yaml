@@ -1,0 +1,546 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/community.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke
+# is always the situation or the machine: never a host, a guest or a reviewer.
+messages:
+  event.market.twitter-viral-thread.title: "A stranger has explained {AI} in 43 posts"
+  event.market.twitter-viral-thread.body: >-
+    A Twitter thread called 'How {AI} really works' has had nine million views. Posts 1
+    and 2 are right. Post 3 says that {AI} is a very large spreadsheet.
+  event.market.twitter-viral-thread.education: >-
+    A 2018 study of about 126,000 stories shared on Twitter found that false news
+    travelled farther and faster than true news.
+  event.market.twitter-viral-thread.correct-it-kindly.label: >-
+    Reply, kindly, from post 3 onwards
+  event.market.twitter-viral-thread.correct-it-kindly.preview: >-
+    Forty-one polite corrections. Eleven people read them all, and nine of those apply
+    for jobs.
+  event.market.twitter-viral-thread.invite-the-author.label: >-
+    Invite the author to spend a week here
+  event.market.twitter-viral-thread.invite-the-author.preview: >-
+    The next thread has 61 posts, and every one is right. It gets nine hundred views.
+  event.market.twitter-viral-thread.share-it-anyway.label: >-
+    Share it. Nine million is nine million
+  event.market.twitter-viral-thread.share-it-anyway.preview: >-
+    Customers arrive in crowds. Several ask to see the spreadsheet.
+
+  event.people.twitter-one-word.title: "A researcher has posted the word 'soon'"
+  event.people.twitter-one-word.body: >-
+    One of {LAB}'s researchers posted 'soon' on Twitter, and nothing else. The internet
+    has decided that it's about {AI}. It was about a sandwich.
+  event.people.twitter-one-word.education: >-
+    Twitter posts were first limited to 140 characters, so that one would fit in a
+    single text message. The limit was doubled to 280 in 2017.
+  event.people.twitter-one-word.say-it-was-lunch.label: >-
+    Explain that it was about lunch
+  event.people.twitter-one-word.say-it-was-lunch.preview: >-
+    Nobody believes it. The sandwich shop has a queue round the block.
+  event.people.twitter-one-word.say-nothing.label: "Say nothing, mysteriously"
+  event.people.twitter-one-word.say-nothing.preview: >-
+    Rumour does the marketing. It has also promised something by Friday.
+  event.people.twitter-one-word.ship-something-soon.label: "Ship something soon"
+  event.people.twitter-one-word.ship-something-soon.preview: >-
+    The team has a deadline it didn't set. The something is small, but real.
+
+  event.people.twitter-wrong-account.title: "{LAB}'s account has been to the dentist"
+  event.people.twitter-wrong-account.body: >-
+    'Can't feel my face, do NOT let me buy a boat,' says {LAB}'s official Twitter
+    account. The person who runs it has just been to the dentist.
+  event.people.twitter-wrong-account.education: >-
+    In 2011, a charity worker's post about beer went out from the charity's own account.
+    The charity replied with a joke, and the brewer's fans offered donations.
+  event.people.twitter-wrong-account.reply-with-small-boat.label: >-
+    Reply with a photo of a very small boat
+  event.people.twitter-wrong-account.reply-with-small-boat.preview: >-
+    It's four inches long and has a name. Everyone is charmed. A minister asks where to
+    look for the serious announcements.
+  event.people.twitter-wrong-account.two-people-check.label: >-
+    Have two people check every post
+  event.people.twitter-wrong-account.two-people-check.preview: >-
+    No more accidents, and no more jokes. The account now reads like a manual for a
+    kettle.
+  event.people.twitter-wrong-account.let-them-carry-on.label: >-
+    Let them carry on exactly like that
+  event.people.twitter-wrong-account.let-them-carry-on.preview: >-
+    Followers triple. So does the number of boats.
+
+  event.market.twitter-name-poll.title: "Twitter would like to name the next model"
+  event.market.twitter-name-poll.body: >-
+    Someone at {LAB} let Twitter vote on a name for the next model. With two days to go,
+    'Modely McModelface' has 71% of the vote.
+  event.market.twitter-name-poll.education: >-
+    In 2016, the public voted to call a British polar ship Boaty McBoatface. The ship
+    was given another name, but one of its robot submarines got that one.
+  event.market.twitter-name-poll.honour-the-vote.label: "Honour the result"
+  event.market.twitter-name-poll.honour-the-vote.preview: >-
+    The press release writes itself. A bank asks whether its contract could say
+    something else.
+  event.market.twitter-name-poll.name-the-cleaning-robot.label: >-
+    Give the name to the cleaning robot
+  event.market.twitter-name-poll.name-the-cleaning-robot.preview: >-
+    A fair compromise. It soon has more followers than {AI}, and it never misses a
+    corner.
+  event.market.twitter-name-poll.extend-the-poll.label: >-
+    Extend the poll until it goes better
+  event.market.twitter-name-poll.extend-the-poll.preview: >-
+    It doesn't go better. It goes to 84%, and everybody comes to watch.
+
+  event.market.twitter-new-name.title: "Twitter isn't called Twitter any more"
+  event.market.twitter-new-name.body: >-
+    Twitter has a new name, and it's one letter long. {LAB} has 4,000 mugs that say
+    'Find us on Twitter', and nobody has stopped calling it that.
+  event.market.twitter-new-name.education: >-
+    Twitter was renamed X in July 2023. News reports went on adding 'formerly Twitter'
+    for a long time afterwards.
+  event.market.twitter-new-name.sell-them-as-antiques.label: "Sell the mugs as antiques"
+  event.market.twitter-new-name.sell-them-as-antiques.preview: >-
+    They're gone by lunchtime. Marketing would like it known that it had other plans.
+  event.market.twitter-new-name.reprint-everything.label: "Reprint everything"
+  event.market.twitter-new-name.reprint-everything.preview: >-
+    Forty crates of mugs and one very small letter. Investors like a lab that keeps up.
+  event.market.twitter-new-name.start-a-newsletter.label: "Start a newsletter instead"
+  event.market.twitter-new-name.start-a-newsletter.preview: >-
+    It comes out on Tuesdays and nobody can rename it. It has eleven readers, and two
+    are ministers.
+
+  event.research.twitter-better-summary.title: "The summary is better than the paper"
+  event.research.twitter-better-summary.body: >-
+    Somebody on Twitter has summed up {LAB}'s 94-page paper in four sentences and a
+    rocket. Far more people have read that than will ever open the paper.
+  event.research.twitter-better-summary.education: >-
+    A study of more than 8,000 AI papers found that those shared by two popular accounts
+    were typically cited two to three times as often as similar papers.
+  event.research.twitter-better-summary.ask-for-next-abstract.label: >-
+    Ask them to write the next abstract
+  event.research.twitter-better-summary.ask-for-next-abstract.preview: >-
+    It's one line long, and wonderful. Two reviewers complain that they understood it.
+  event.research.twitter-better-summary.four-sentences-each.label: >-
+    Ask every team for four sentences
+  event.research.twitter-better-summary.four-sentences-each.preview: >-
+    Two projects turn out not to need the other ninety pages. One turns out not to be a
+    project.
+  event.research.twitter-better-summary.defend-the-appendix.label: >-
+    Say that the good part is in Appendix G
+  event.research.twitter-better-summary.defend-the-appendix.preview: >-
+    It is, too. Six people go and find it, and two of them are rivals.
+
+  event.market.twitter-crooked-chart.title: "{LAB}'s bar chart has gone viral"
+  event.market.twitter-crooked-chart.body: >-
+    In {LAB}'s launch slides, the bar for 52 is taller than the bar for 69. Twitter has
+    noticed. So has a primary school teacher, who has a ruler.
+  event.market.twitter-crooked-chart.education: >-
+    In 2025, an AI lab's launch charts were teased online because some of the bars
+    didn't match their numbers. The lab said sorry and corrected them.
+  event.market.twitter-crooked-chart.thank-the-teacher.label: >-
+    Fix it, and thank the teacher
+  event.market.twitter-crooked-chart.thank-the-teacher.preview: >-
+    The teacher now marks every slide in red pen. 'Good effort. See me about the axes.'
+  event.market.twitter-crooked-chart.print-it-on-shirts.label: >-
+    Print the chart on T-shirts
+  event.market.twitter-crooked-chart.print-it-on-shirts.preview: >-
+    They sell out. The large is slightly smaller than the medium.
+  event.market.twitter-crooked-chart.say-it-was-a-test.label: >-
+    Say it was a test of who was listening
+  event.market.twitter-crooked-chart.say-it-was-a-test.preview: >-
+    The boldest sentence in the history of bar charts. It might even work.
+
+  event.people.twitter-someone-is-wrong.title: >-
+    A scientist is winning an argument on Twitter
+  event.people.twitter-someone-is-wrong.body: >-
+    One of {LAB}'s best scientists has spent four days on Twitter, arguing about
+    intelligence with somebody whose picture is a duck. The duck makes good points.
+  event.people.twitter-someone-is-wrong.education: >-
+    In a well-loved web comic from 2008, somebody can't come to bed because someone else
+    is wrong on the internet. It's still passed around today.
+  event.people.twitter-someone-is-wrong.invite-the-duck.label: >-
+    Invite the duck to give a talk
+  event.people.twitter-someone-is-wrong.invite-the-duck.preview: >-
+    The duck is a retired geologist, and is excellent. The questions are still going on.
+  event.people.twitter-someone-is-wrong.hide-the-router.label: "Hide the router"
+  event.people.twitter-someone-is-wrong.hide-the-router.preview: >-
+    Three quiet days and a very good paper. The duck declares victory.
+  event.people.twitter-someone-is-wrong.let-them-finish.label: >-
+    Let them finish. It's nearly over
+  event.people.twitter-someone-is-wrong.let-them-finish.preview: >-
+    It isn't. But 200,000 people now know what {LAB} thinks about intelligence.
+
+  event.people.podcast-dwarkash.title: "The Dwarkash Podcast has done the reading"
+  event.people.podcast-dwarkash.body: >-
+    The Dwarkash Podcast would like {LEADER} as a guest. It has read every paper that
+    {LAB} ever wrote, and the footnotes, and it has made flashcards.
+  event.people.podcast-dwarkash.education: >-
+    Flashcards work best if you go back to them after longer and longer gaps.
+    Psychologists have known about this 'spacing effect' since the 1880s.
+  event.people.podcast-dwarkash.cancel-and-revise.label: "Cancel everything and revise"
+  event.people.podcast-dwarkash.cancel-and-revise.preview: >-
+    Three weeks of flashcards. {LEADER} is asked about a footnote from years ago, and is
+    magnificent.
+  event.people.podcast-dwarkash.send-footnote-author.label: >-
+    Send whoever wrote the footnotes
+  event.people.podcast-dwarkash.send-footnote-author.preview: >-
+    Four of the happiest hours of their life. Students take notes everywhere, and so do
+    the rivals.
+  event.people.podcast-dwarkash.just-turn-up.label: "Just turn up and talk"
+  event.people.podcast-dwarkash.just-turn-up.preview: >-
+    {LEADER} says it's always better unprepared. The flashcards may not agree.
+
+  event.finance.podcast-all-inn.title: "The All-Inn Podcast has dealt {LAB} a hand"
+  event.finance.podcast-all-inn.body: >-
+    The All-Inn Podcast is four good friends, four microphones and a pack of cards. This
+    week they'll discuss what {LAB} is worth. Every investor listens.
+  event.finance.podcast-all-inn.education: >-
+    In 2017, an AI beat four leading professionals at no-limit Texas hold'em, over
+    120,000 hands of poker.
+  event.finance.podcast-all-inn.sit-down-and-play.label: "Take a seat at the table"
+  event.finance.podcast-all-inn.sit-down-and-play.preview: >-
+    The jokes go well, and so does the price. {LEADER} leaves with three new investors
+    and no watch.
+  event.finance.podcast-all-inn.deal-ai-in.label: "Deal {AI} in instead"
+  event.finance.podcast-all-inn.deal-ai-in.preview: >-
+    It folds every hand and explains why, beautifully. Listeners sign up. Investors
+    would have liked a raise.
+  event.finance.podcast-all-inn.send-real-accounts.label: "Send them the real accounts"
+  event.finance.podcast-all-inn.send-real-accounts.preview: >-
+    All four read them aloud. It's the calmest episode they've ever made.
+
+  event.people.podcast-rex-freedman.title: "Rex Freedman would like to ask about love"
+  event.people.podcast-rex-freedman.body: >-
+    The Rex Freedman Podcast has invited {LEADER} to talk about {AI}, the universe and
+    love. Bring sandwiches: episodes are longer than some flights.
+  event.people.podcast-rex-freedman.education: >-
+    In 2024, a popular science and technology podcast released an episode that lasts for
+    about eight and a half hours.
+  event.people.podcast-rex-freedman.talk-about-love.label: >-
+    Answer the question about love
+  event.people.podcast-rex-freedman.talk-about-love.preview: >-
+    Hour four is lovely. Half the lab rings home, and nobody does much else that day.
+  event.people.podcast-rex-freedman.bring-the-safety-team.label: "Bring the safety team"
+  event.people.podcast-rex-freedman.bring-the-safety-team.preview: >-
+    They get two whole hours on what could go wrong. Listeners feel oddly better, and
+    buy a little less.
+  event.people.podcast-rex-freedman.stick-to-benchmarks.label: >-
+    Talk only about benchmarks
+  event.people.podcast-rex-freedman.stick-to-benchmarks.preview: >-
+    {AI} is explained very thoroughly. By hour three, so is a spreadsheet.
+
+  event.market.podcast-hard-spork.title: "Hard Spork has let {AI} run its week"
+  event.market.podcast-hard-spork.body: >-
+    The hosts of the Hard Spork podcast are letting {AI} plan their whole week. It's
+    Tuesday, and they've had soup for every meal so far.
+  event.market.podcast-hard-spork.education: >-
+    In software, a 'hard fork' is a change so big that one project splits into two, and
+    the two no longer work together.
+  event.market.podcast-hard-spork.send-a-cookbook.label: >-
+    Send {AI} a cookbook, live on air
+  event.market.podcast-hard-spork.send-a-cookbook.preview: >-
+    By Friday there may be a risotto. There may also be more soup.
+  event.market.podcast-hard-spork.find-out-why-soup.label: "Find out why it was soup"
+  event.market.podcast-hard-spork.find-out-why-soup.preview: >-
+    Somebody had asked for 'something warm'. {AI} now knows to ask a second question.
+  event.market.podcast-hard-spork.sponsor-the-soup.label: "Sponsor the soup"
+  event.market.podcast-hard-spork.sponsor-the-soup.preview: >-
+    The soup has its own fans now. {AI} does the adverts.
+
+  event.research.podcast-latent-spice.title: "Latent Spice would like to see the engine"
+  event.research.podcast-latent-spice.body: >-
+    Latent Spice, a podcast for people who build things, has asked how {AI} really runs.
+    Its listeners will know at once if {LAB} is making it up.
+  event.research.podcast-latent-spice.education: >-
+    A model's 'latent space' is its inner map of ideas. Things with similar meanings sit
+    close together, so 'cat' is nearer to 'dog' than to 'Tuesday'.
+  event.research.podcast-latent-spice.open-the-bonnet.label: "Open the bonnet"
+  event.research.podcast-latent-spice.open-the-bonnet.preview: >-
+    A listener spots a cheaper way to run it and sends in a drawing. The rivals were
+    listening too.
+  event.research.podcast-latent-spice.hold-a-build-day.label: >-
+    Hold a build day for the listeners
+  event.research.podcast-latent-spice.hold-a-build-day.preview: >-
+    Two hundred builders, forty-one useful tools and one very confusing chessboard.
+  event.research.podcast-latent-spice.say-its-complicated.label: >-
+    Say that it's complicated
+  event.research.podcast-latent-spice.say-its-complicated.preview: >-
+    It is. The secrets are safe, and the listeners go and build with something that has
+    a manual.
+
+  event.research.podcast-information-bottle-opener.title: >-
+    The Information Bottle Opener wants one sentence
+  event.research.podcast-information-bottle-opener.body: >-
+    The Information Bottle Opener, a podcast by researchers for researchers, asks {LAB}
+    to squeeze everything it knows about {AI} into one sentence.
+  event.research.podcast-information-bottle-opener.education: >-
+    The 'information bottleneck' is an idea from 1999: squeeze data down as far as you
+    can, but keep whatever helps you to predict the answer.
+  event.research.podcast-information-bottle-opener.squeeze-it-down.label: >-
+    Squeeze it into one sentence
+  event.research.podcast-information-bottle-opener.squeeze-it-down.preview: >-
+    It takes the team three weeks. The sentence is so clear that everybody starts using
+    it.
+  event.research.podcast-information-bottle-opener.bring-the-long-version.label: >-
+    Bring the long version
+  event.research.podcast-information-bottle-opener.bring-the-long-version.preview: >-
+    Two joyful hours on how {AI} picks its next word. Nobody looks at the clock,
+    including the rivals.
+  event.research.podcast-information-bottle-opener.let-ai-squeeze-it.label: >-
+    Let {AI} do the squeezing
+  event.research.podcast-information-bottle-opener.let-ai-squeeze-it.preview: >-
+    It gets the whole thing down to one word. Nobody is sure yet whether it's the right
+    word.
+
+  event.market.podcast-strong-priors.title: "Strong Priors would like a date, please"
+  event.market.podcast-strong-priors.body: >-
+    The Strong Priors podcast asks every guest when AGI will arrive, and {LEADER} is
+    next. Whatever the answer is, somebody will put it on a mug.
+  event.market.podcast-strong-priors.education: >-
+    In statistics, a 'prior' is what you believe before you see the evidence. Bayes'
+    rule says how far each new fact should move you.
+  event.market.podcast-strong-priors.name-the-month.label: "Name the month"
+  event.market.podcast-strong-priors.name-the-month.preview: >-
+    Investors love a month. Everyone will remember it, especially that month.
+  event.market.podcast-strong-priors.give-a-range.label: "Give a range, with error bars"
+  event.market.podcast-strong-priors.give-a-range.preview: >-
+    'Between four and thirty years' won't go on a mug. Two statisticians weep with joy.
+  event.market.podcast-strong-priors.ask-ai-live.label: "Ask {AI}, live on air"
+  event.market.podcast-strong-priors.ask-ai-live.preview: >-
+    It asks what you mean by 'arrive'. The next forty minutes are the best the show has
+    had.
+
+  event.people.podcast-everyone-has-one.title: "Everyone at {LAB} has started a podcast"
+  event.people.podcast-everyone-has-one.body: >-
+    There are now eleven podcasts on one corridor at {LAB}. The cleaners' one is the
+    most popular. Nobody can hear themselves think, except in episode 4.
+  event.people.podcast-everyone-has-one.education: >-
+    The word 'podcast' first appeared in a newspaper article in 2004. It joins 'iPod' to
+    'broadcast'.
+  event.people.podcast-everyone-has-one.build-a-studio.label: >-
+    Build them a proper studio
+  event.people.podcast-everyone-has-one.build-a-studio.preview: >-
+    It has foam walls and a waiting list. Everyone who comes for an interview asks to
+    see it.
+  event.people.podcast-everyone-has-one.back-the-cleaners.label: >-
+    Keep one: the cleaners'
+  event.people.podcast-everyone-has-one.back-the-cleaners.preview: >-
+    'What We Found Under the Desks' is number one in nine countries. The other ten are
+    being brave.
+  event.people.podcast-everyone-has-one.make-it-quiet.label: "Make it a quiet corridor"
+  event.people.podcast-everyone-has-one.make-it-quiet.preview: >-
+    The research comes back, and so does the hum of the lights.
+
+  event.research.neurips-deadline.title: "The NeurIPS deadline is at midnight"
+  event.research.neurips-deadline.body: >-
+    NeurIPS stops taking papers tonight. {LAB} has nineteen, and seventeen of them end
+    in the middle of a sentence. Someone has ordered a hundred pizzas.
+  event.research.neurips-deadline.education: >-
+    Deadlines are often midnight 'anywhere on Earth': still open while it's the right
+    day somewhere. NeurIPS got 9,467 papers in 2020, and 21,575 in 2025.
+  event.research.neurips-deadline.everybody-writes.label: "Everybody writes"
+  event.research.neurips-deadline.everybody-writes.preview: >-
+    All nineteen go in, with four minutes and one pizza to spare. The lab sleeps until
+    Thursday.
+  event.research.neurips-deadline.send-the-two.label: >-
+    Send in the two that are finished
+  event.research.neurips-deadline.send-the-two.preview: >-
+    Both are excellent. The other seventeen, and their authors, are glad of the rest.
+  event.research.neurips-deadline.let-ai-finish-them.label: >-
+    Let {AI} finish the sentences
+  event.research.neurips-deadline.let-ai-finish-them.preview: >-
+    It finishes all seventeen in a minute. Somebody ought to read them.
+
+  event.research.neurips-lost-poster.title: "The NeurIPS poster has gone to Belgium"
+  event.research.neurips-lost-poster.body: >-
+    {LAB}'s best poster is due on the wall at NeurIPS in an hour. The airline says that
+    it's in Belgium, and having a nice time.
+  event.research.neurips-lost-poster.education: >-
+    NeurIPS is one of the biggest AI conferences. In 2025 it accepted 5,290 papers for
+    its main track, and about 24,500 people signed up to go in person.
+  event.research.neurips-lost-poster.draw-it-on-tablecloths.label: >-
+    Draw it again, on tablecloths
+  event.research.neurips-lost-poster.draw-it-on-tablecloths.preview: >-
+    The axes wobble and the crowd is six deep. A museum has asked about the tablecloths.
+  event.research.neurips-lost-poster.explain-it-without.label: >-
+    Explain it with no poster at all
+  event.research.neurips-lost-poster.explain-it-without.preview: >-
+    Two hours of waving. People go away understanding it, which posters rarely manage.
+  event.research.neurips-lost-poster.send-someone-to-belgium.label: >-
+    Send someone to Belgium
+  event.research.neurips-lost-poster.send-someone-to-belgium.preview: >-
+    They miss NeurIPS, and come home with the poster, some chocolate and a new
+    collaborator.
+
+  event.people.neurips-party.title: "1,900 people are coming to {LAB}'s party"
+  event.people.neurips-party.body: >-
+    {LAB} booked a room for 200 for its NeurIPS party. So far 1,900 people have said
+    yes, some of them twice, in a false moustache.
+  event.people.neurips-party.education: >-
+    Companies hold parties at NeurIPS to meet researchers they'd like to hire. At one in
+    2017, a chip maker's guests were entertained by a famous rapper.
+  event.people.neurips-party.hire-the-aquarium.label: "Hire the aquarium"
+  event.people.neurips-party.hire-the-aquarium.preview: >-
+    There's room for everybody, and the octopus wins the quiz. Forty people ask about
+    jobs.
+  event.people.neurips-party.let-ai-pick-guests.label: "Let {AI} choose the guests"
+  event.people.neurips-party.let-ai-pick-guests.preview: >-
+    It asks each of them for one good question. This is either genius or a very quiet
+    party.
+  event.people.neurips-party.use-the-car-park.label: "Hold it in the car park"
+  event.people.neurips-party.use-the-car-park.preview: >-
+    It's cold, there are crisps, and people talk about it for years. Some of {LAB}'s own
+    team stay in the car.
+
+  event.research.icml-wrong-prize.title: "The wrong paper has won at ICML"
+  event.research.icml-wrong-prize.body: >-
+    {LAB} took two papers to ICML: three years' work by forty people, and something that
+    two of them wrote on a train. The train one has won a prize.
+  event.research.icml-wrong-prize.education: >-
+    The big AI conferences also give 'test of time' awards. They go to papers from about
+    ten years before that turned out to matter.
+  event.research.icml-wrong-prize.buy-train-tickets.label: >-
+    Buy everybody a train ticket
+  event.research.icml-wrong-prize.buy-train-tickets.preview: >-
+    Four more ideas before the second station.
+  event.research.icml-wrong-prize.thank-the-forty.label: >-
+    Spend the speech on the big paper
+  event.research.icml-wrong-prize.thank-the-forty.preview: >-
+    It's a generous speech, and a long one. The forty are touched. The hall is mostly
+    asleep.
+  event.research.icml-wrong-prize.ship-the-train-paper.label: >-
+    Turn the train paper into a product
+  event.research.icml-wrong-prize.ship-the-train-paper.preview: >-
+    It ships in no time. The forty would like to know what they did wrong.
+
+  event.people.icml-karaoke.title: "ICML has ended in karaoke"
+  event.people.icml-karaoke.body: >-
+    It's the last night of ICML. {LAB}'s team is in a karaoke room with three rival
+    labs, and somebody has chosen a duet.
+  event.people.icml-karaoke.education: >-
+    In 2004, an inventor of karaoke won the Ig Nobel Peace Prize, for giving people a
+    whole new way to learn to put up with each other.
+  event.people.icml-karaoke.sing-the-duet.label: "Sing the duet"
+  event.people.icml-karaoke.sing-the-duet.preview: >-
+    It's terrible, and everyone cries. Two old feuds end in the key change, and some
+    phone numbers are swapped.
+  event.people.icml-karaoke.hand-ai-the-microphone.label: "Hand {AI} the microphone"
+  event.people.icml-karaoke.hand-ai-the-microphone.preview: >-
+    It's perfect, which everyone agrees is cheating. The video does very well.
+  event.people.icml-karaoke.have-an-early-night.label: "Have an early night"
+  event.people.icml-karaoke.have-an-early-night.preview: >-
+    On Friday, {LAB} is the only lab that can still talk, so it gets all the good
+    questions.
+
+  event.research.iclr-open-reviews.title: "Everyone can read {LAB}'s reviews"
+  event.research.iclr-open-reviews.body: >-
+    ICLR puts its reviews online for anybody to read. Reviewer 4 has given {LAB}'s paper
+    3 out of 10 and called it 'brave'. There are 212 comments.
+  event.research.iclr-open-reviews.education: >-
+    ICLR has used open review since it began in 2013. Reviews, and the authors' replies
+    to them, go online where anybody can read them.
+  event.research.iclr-open-reviews.run-what-they-asked.label: >-
+    Run the test that Reviewer 4 wanted
+  event.research.iclr-open-reviews.run-what-they-asked.preview: >-
+    Reviewer 4 was right, and is very nice about it, in public, twice.
+  event.research.iclr-open-reviews.answer-every-comment.label: "Answer all 212 comments"
+  event.research.iclr-open-reviews.answer-every-comment.preview: >-
+    By the last one, {LAB} has a much better paper and no weekend.
+  event.research.iclr-open-reviews.make-brave-the-motto.label: >-
+    Make 'brave' the lab's motto
+  event.research.iclr-open-reviews.make-brave-the-motto.preview: >-
+    It's on the mugs by Monday. Reviewer 4 has asked for one.
+
+  event.people.iclr-long-way.title: "ICLR is eleven time zones away"
+  event.people.iclr-long-way.body: >-
+    ICLR likes to see the world, and this year it's on the far side of it. Sixty people
+    at {LAB} would like to go. There's a budget for nine.
+  event.people.iclr-long-way.education: >-
+    In 2023, ICLR was held in Kigali, Rwanda. Its organisers called it the first major
+    AI conference to be held in Africa.
+  event.people.iclr-long-way.send-all-sixty.label: "Send all sixty"
+  event.people.iclr-long-way.send-all-sixty.preview: >-
+    They come back sunburnt and inspired, with eleven words of the language and nine new
+    co-authors.
+  event.people.iclr-long-way.send-nine-newcomers.label: "Send nine who have never been"
+  event.people.iclr-long-way.send-nine-newcomers.preview: >-
+    They meet everybody. Three come home with ideas. The other fifty-one say it's fine.
+  event.people.iclr-long-way.watch-it-at-three.label: >-
+    Watch it here, at three in the morning
+  event.people.iclr-long-way.watch-it-at-three.preview: >-
+    Blankets, popcorn and a talk on optimisers. Several people dream about it, and all
+    of them are late.
+
+  event.rival.iclr-napkin.title: "The best idea at the ICLR party is on a napkin"
+  event.rival.iclr-napkin.body: >-
+    At the ICLR party, two of {LAB}'s people solved something big on a napkin. Somebody
+    from a rival lab has since used it to mop up some soup.
+  event.rival.iclr-napkin.education: >-
+    The idea for generative adversarial networks came up in a Montreal bar in 2014. The
+    first version was written that same night, and it worked.
+  event.rival.iclr-napkin.ask-for-it-back.label: "Ask for the napkin back"
+  event.rival.iclr-napkin.ask-for-it-back.preview: >-
+    The rival returns it, washed and ironed, with a small correction.
+  event.rival.iclr-napkin.remember-it.label: "Work it out again from memory"
+  event.rival.iclr-napkin.remember-it.preview: >-
+    They remember the music, the joy and about half of the equation.
+  event.rival.iclr-napkin.publish-it-together.label: "Publish it together"
+  event.rival.iclr-napkin.publish-it-together.preview: >-
+    Four authors, two labs, and the napkin is Figure 1.
+
+  event.market.cvpr-giraffes.title: "{AI} has seen a giraffe at CVPR"
+  event.market.cvpr-giraffes.body: >-
+    At CVPR, {AI} is describing the visitors to {LAB}'s stand, live, on a very big
+    screen. So far it has found eleven people and four giraffes. There are no giraffes.
+  event.market.cvpr-giraffes.education: >-
+    Some early image systems saw giraffes in empty fields. A model can learn what people
+    like to photograph, instead of what's really there.
+  event.market.cvpr-giraffes.hire-a-giraffe.label: "Put someone in a giraffe costume"
+  event.market.cvpr-giraffes.hire-a-giraffe.preview: >-
+    {AI} is now correct, and the queue goes out of the door.
+  event.market.cvpr-giraffes.fix-it-with-the-crowd.label: >-
+    Fix it there, with the crowd helping
+  event.market.cvpr-giraffes.fix-it-with-the-crowd.preview: >-
+    Three hundred experts shout suggestions. One of them is right.
+  event.market.cvpr-giraffes.give-out-badges.label: >-
+    Give out 'I was a giraffe at CVPR' badges
+  event.market.cvpr-giraffes.give-out-badges.preview: >-
+    They're the thing to have this year. People keep asking {LAB} when the real model
+    comes out.
+
+  event.people.cvpr-socks.title: "The socks were the hit of CVPR"
+  event.people.cvpr-socks.body: >-
+    {LAB} took a new vision model and 3,000 pairs of socks to CVPR. The socks were gone
+    in an hour. Nobody has asked about the model.
+  event.people.cvpr-socks.education: >-
+    CVPR is a leading conference on computer vision. In 2024 it had more than 12,000
+    participants, and 11,532 papers were sent in.
+  event.people.cvpr-socks.fly-in-more-socks.label: "Fly in more socks"
+  event.people.cvpr-socks.fly-in-more-socks.preview: >-
+    Six thousand more ankles say {LAB}. The applications for jobs smell faintly of wool.
+  event.people.cvpr-socks.one-sock-each.label: >-
+    Give out one sock. The other is at the talk
+  event.people.cvpr-socks.one-sock-each.preview: >-
+    The hall is full, and for twenty minutes they have to listen. Some of them still
+    bring it up.
+  event.people.cvpr-socks.print-the-results.label: "Print the results on the socks"
+  event.people.cvpr-socks.print-the-results.preview: >-
+    The error bars go all the way round the ankle. It takes the team a week, and it's
+    lovely work.
+
+  event.ai.aistats-random-number.title: "{AI} has said 42 again"
+  event.ai.aistats-random-number.body: >-
+    On stage at AISTATS, {AI} is asked for random numbers from 1 to 100. It has said 42
+    nine times in a row. Six hundred statisticians are taking notes.
+  event.ai.aistats-random-number.education: >-
+    In a 2024 experiment, chatbots were asked for random numbers up to 100. They kept
+    going back to a few favourites, such as 42 and 47, much as people do.
+  event.ai.aistats-random-number.buy-it-some-dice.label: "Buy it some dice"
+  event.ai.aistats-random-number.buy-it-some-dice.preview: >-
+    {AI} now rolls before it answers. It's perfectly fair, and rather proud of the dice.
+  event.ai.aistats-random-number.let-them-study-it.label: >-
+    Let the statisticians study it
+  event.ai.aistats-random-number.let-them-study-it.preview: >-
+    Four hundred analyses by teatime. They all agree that it isn't random, and so do the
+    newspapers.
+  event.ai.aistats-random-number.call-it-a-favourite.label: >-
+    Say that 42 is its favourite number
+  event.ai.aistats-random-number.call-it-a-favourite.preview: >-
+    The audience loves it. The T-shirts say 42, and that's also the only size.

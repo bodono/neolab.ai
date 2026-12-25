@@ -45,6 +45,8 @@ function playerBestMeasuredCapability(state: GameState): number {
 
 export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
   "run.tick": { playerVisible: true, read: (state) => state.run.tick },
+  // 1 to 52, for events tied to a time of year, such as a conference.
+  "run.weekOfYear": { playerVisible: true, read: (state) => state.run.calendar.week },
   "player.cash": { playerVisible: true, read: (state) => playerLab(state).finance.cash },
   "player.aura.spendable": {
     playerVisible: true,
