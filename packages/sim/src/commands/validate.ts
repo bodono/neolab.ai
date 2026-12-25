@@ -50,6 +50,7 @@ import {
   quoteGovernmentProgrammeExit,
   quoteLobbyingProject,
 } from "../politics/politics.ts";
+import { quoteOwnUp } from "../politics/whistleblowers.ts";
 import {
   quoteRivalDiplomacy,
   RIVAL_DIPLOMACY_DISABLED_REASON,
@@ -1872,6 +1873,14 @@ export function validateCommand(
         }
         break;
       }
+      case "own-up-to-secret": {
+        if (!validatePlayerLab(state, command.labId, errors)) break;
+        const { blocker } = quoteOwnUp(state, command.secretId);
+        if (blocker !== undefined) {
+          errors.push({ code: "secret-not-tellable", message: blocker });
+        }
+        break;
+      }
       case "leave-government-programme": {
         if (!validatePlayerLab(state, command.labId, errors)) break;
         const lab = state.labs[command.labId];
@@ -2081,6 +2090,10 @@ export function validateCommand(
       }
       case "join-government-programme":
         return `Joined ${GOVERNMENT_PROGRAMMES[command.programmeId].displayName}; standing effects apply immediately`;
+      case "own-up-to-secret": {
+        const quote = quoteOwnUp(state, command.secretId);
+        return `You told everybody yourself: Aura -${String(quote.auraCost)}, government trust ${quote.trustChange < 0 ? "" : "+"}${String(quote.trustChange)}`;
+      }
       case "leave-government-programme": {
         const exit = quoteGovernmentProgrammeExit(
           state,
@@ -2386,7 +2399,8 @@ export function validateCommand(
                   : command.kind === "start-agi-component"
                     ? tick(state.run.tick + 1)
                     : command.kind === "join-government-programme" ||
-                        command.kind === "leave-government-programme"
+                        command.kind === "leave-government-programme" ||
+                        command.kind === "own-up-to-secret"
                       ? state.run.tick
                       : command.kind === "start-lobbying-project"
                         ? tick(state.run.tick + 1)

@@ -367,7 +367,7 @@ events:
         memories:
           - key: autonomy.egress.buried
             subjects: [{ type: player-lab }]
-            tags: [autonomy-response:ignored, cover-up]
+            tags: [autonomy-response:ignored, cover-up, secret]
         confirmationRequired: true
     followUps: []
     telemetryTags: [safety, autonomy, escalation]

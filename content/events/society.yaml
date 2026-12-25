@@ -94,7 +94,7 @@ events:
                 memories:
                   - key: research.benchmark-leak.published
                     subjects: [{ type: player-lab }]
-                    tags: [benchmark-contamination, inflated-claim]
+                    tags: [benchmark-contamination, inflated-claim, secret]
               - id: exposed
                 minimumInclusive: 0.7
                 maximumExclusive: 1
@@ -190,7 +190,7 @@ events:
                 memories:
                   - key: research.doubling-time.kept-internal
                     subjects: [{ type: player-lab }]
-                    tags: [withheld-forecast]
+                    tags: [withheld-forecast, secret]
               - id: surfaced
                 minimumInclusive: 0.7
                 maximumExclusive: 1
@@ -961,7 +961,7 @@ events:
                 memories:
                   - key: security.universal-jailbreak.fixed-quietly
                     subjects: [{ type: player-lab }]
-                    tags: [quiet-fix]
+                    tags: [quiet-fix, secret]
                     expiresInWeeks: 156
               - id: goes-public
                 minimumInclusive: 0.7

@@ -67,7 +67,7 @@ events:
         memories:
           - key: research.adversarial-turtle.fixed
             subjects: [{ type: player-lab }]
-            tags: [adversarial-training, quiet-fix]
+            tags: [adversarial-training, quiet-fix, secret]
         confirmationRequired: false
       - id: ignore-it
         labelKey: event.research.adversarial-turtle.ignore.label

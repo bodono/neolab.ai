@@ -1,0 +1,199 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/pact.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation, never a real person.
+messages:
+  event.rival.pact-first.title: "Every lab has agreed to slow down"
+  event.rival.pact-first.body: >-
+    There's one sheet of paper, one pen, and a group photo at four. Every big lab will
+    slow its research for half a year. {LEADER} is asked to sign. Everybody watches the
+    pen.
+  event.rival.pact-first.education: >-
+    In 1974, leading biologists asked the world to hold off on some gene-splicing
+    experiments. The pause was widely kept, and ended with agreed safety rules in 1975.
+  event.rival.pact-first.evidence.culture: "Safety culture"
+  event.rival.pact-first.evidence.trust: "Current government trust"
+  event.rival.pact-first.agree.label: "Sign it, and slow down"
+  event.rival.pact-first.agree.preview: >-
+    The research floor goes so quiet that you can hear the plants. The safety team finds
+    the good chairs.
+  event.rival.pact-first.refuse.label: "Put the pen down"
+  event.rival.pact-first.refuse.preview: >-
+    You say, politely, that somebody would cheat. Everybody looks at their shoes. The
+    photo is cancelled.
+  event.rival.pact-first.sign-only.label: "Sign it, and carry on"
+  event.rival.pact-first.sign-only.preview: >-
+    You smile for the photo and go back to work by the side door. Your staff use the
+    side door too, and they can read.
+
+  event.rival.pact-second.title: "This time they really mean it"
+  event.rival.pact-second.body: >-
+    The labs want a new pact, twice as long and far stricter. The last attempt is now
+    called 'a very useful first draft'. This time there are two pens.
+  event.rival.pact-second.education: >-
+    In 1922, five navies agreed to limit their battleships. It slowed the race for
+    years, although some ships came out heavier than promised. The treaty lapsed at the
+    end of 1936.
+  event.rival.pact-second.evidence.culture: "Safety culture"
+  event.rival.pact-second.evidence.trust: "Current government trust"
+  event.rival.pact-second.agree.label: "Sign it, and halve your research"
+  event.rival.pact-second.agree.preview: >-
+    Half the research floor goes home at lunch. The safety team gets to the end of its
+    reading list, and has notes.
+  event.rival.pact-second.refuse.label: "Say no, and say why"
+  event.rival.pact-second.refuse.preview: >-
+    You say that somebody careful has to be in front. It's a good speech. Four other
+    people had planned to give it.
+  event.rival.pact-second.sign-only.label: "Sign with the spare pen"
+  event.rival.pact-second.sign-only.preview: >-
+    Nobody asks why. The research floor keeps its lights on and closes its curtains,
+    which everybody notices.
+
+  event.rival.pact-rival-caught.title: "Somebody else's lights are on"
+  event.rival.pact-rival-caught.body: >-
+    A rival that signed the pact has been seen ordering chips, pizza and forty camp
+    beds. It says they're for a sleepover.
+  event.rival.pact-rival-caught.education: >-
+    The arms treaties of 1972 let each side check on the other by satellite, politely
+    called 'national technical means'. Both promised not to hide from the cameras.
+  event.rival.pact-rival-caught.evidence.trust: "Current government trust"
+  event.rival.pact-rival-caught.keep-your-word.label: "Keep your word anyway"
+  event.rival.pact-rival-caught.keep-your-word.preview: >-
+    Your staff are proud of you, and slightly behind. The rival sends a card with no
+    return address.
+  event.rival.pact-rival-caught.leave.label: "Go back to full speed too"
+  event.rival.pact-rival-caught.leave.preview: >-
+    The pact lasts until lunchtime. By two o'clock every car park is full.
+  event.rival.pact-rival-caught.show-everyone.label: "Show everybody the camp beds"
+  event.rival.pact-rival-caught.show-everyone.preview: >-
+    With luck they blush, and every lab slows down properly. Or it really was a
+    sleepover, and you look unkind.
+
+  event.rival.pact-found-out.title: "The papers have found your side door"
+  event.rival.pact-found-out.body: >-
+    Somebody from {LAB} has told a newspaper that {LAB} signed the pact and never slowed
+    down. There's a chart. It's a very clear chart.
+  event.rival.pact-found-out.education: >-
+    In 2015, it came out that millions of diesel cars had software that could tell when
+    they were being tested. They ran cleanly for the test, and not on the road.
+  event.rival.pact-found-out.evidence.culture: "Safety culture"
+  event.rival.pact-found-out.evidence.trust: "Current government trust"
+  event.rival.pact-found-out.leave-pact.label: "Say sorry, and leave the pact"
+  event.rival.pact-found-out.leave-pact.preview: >-
+    You're honest about it, a little late. The other labs thank you for your candour and
+    start their engines.
+  event.rival.pact-found-out.question-the-chart.label: "Question the chart"
+  event.rival.pact-found-out.question-the-chart.preview: >-
+    You say it depends what 'slow' means. It might work. If it doesn't, there's a second
+    chart, and that one has an arrow.
+  event.rival.pact-found-out.slow-down-now.label: "Slow down now, and mean it"
+  event.rival.pact-found-out.slow-down-now.preview: >-
+    The lights go off at last. The photographer from the group photo asks whether you'd
+    like to try again.
+
+  event.people.pact-inside.title: "Somebody would like a word about the pact"
+  event.people.pact-inside.body: >-
+    An engineer is at your door with a laptop and a cake. {LAB} signed the pact, says
+    the laptop, and never slowed down. The cake is there to help.
+  event.people.pact-inside.education: >-
+    A US law from 1863 pays people who expose fraud against the government a share of
+    the money it gets back. It's still used today.
+  event.people.pact-inside.evidence.culture: "Safety culture"
+  event.people.pact-inside.keep-your-word.label: "Have some cake, and slow down"
+  event.people.pact-inside.keep-your-word.preview: >-
+    The lab keeps its word from today, and nobody outside ever hears about the days
+    before. It's lemon.
+  event.people.pact-inside.one-more-month.label: "Ask for one more month"
+  event.people.pact-inside.one-more-month.preview: >-
+    They nod, and take the cake home. Next time they'll tell somebody who finishes it.
+  event.people.pact-inside.tell-the-labs.label: "Tell the other labs, and leave"
+  event.people.pact-inside.tell-the-labs.preview: >-
+    You ring round before anybody else can. It's an awkward afternoon, and then the race
+    is back on.
+
+  event.people.whistle-inside.title: "Somebody has closed the door behind them"
+  event.people.whistle-inside.body: >-
+    They've worked here for years and never sat down in this office. They know that
+    {SECRET}. They'd rather you put it right than read about it.
+  event.people.whistle-inside.education: >-
+    A California law signed in 2025 protects staff at the largest AI developers who
+    report serious safety risks, and makes those labs give them a way to do it.
+  event.people.whistle-inside.evidence.culture: "Safety culture"
+  event.people.whistle-inside.fix-it.label: "Thank them, and put it right"
+  event.people.whistle-inside.fix-it.preview: >-
+    It costs money, and nobody outside will ever clap. They say that's fine, and lean
+    back in the chair.
+  event.people.whistle-inside.keep-it-quiet.label: "Ask them to keep it to themselves"
+  event.people.whistle-inside.keep-it-quiet.preview: >-
+    They stand up and thank you for your time. It's the politest sentence you'll ever
+    hear from them.
+  event.people.whistle-inside.tell-everybody.label: "Thank them, and tell everybody"
+  event.people.whistle-inside.tell-everybody.preview: >-
+    It's one bad day, and you chose which one. The whole building notices who was
+    thanked.
+
+  event.people.whistle-outside.title: "You're in the papers, and not the nice part"
+  event.people.whistle-outside.body: >-
+    Somebody from {LAB} has told a reporter that {SECRET}. The reporter would like your
+    comment by six. It's ten to six.
+  event.people.whistle-outside.education: >-
+    In 2021, a former employee of a social media company gave regulators and reporters
+    thousands of its internal documents. The story was what its own research had said.
+  event.people.whistle-outside.evidence.culture: "Safety culture"
+  event.people.whistle-outside.evidence.trust: "Current government trust"
+  event.people.whistle-outside.admit-it.label: "Say yes, it's true"
+  event.people.whistle-outside.admit-it.preview: >-
+    You use the word 'sorry' without the word 'if'. The story lasts two days instead of
+    two weeks.
+  event.people.whistle-outside.find-out-who.label: "Find out who it was"
+  event.people.whistle-outside.find-out-who.preview: >-
+    You never do. You do find out how many people now eat lunch in the car park.
+  event.people.whistle-outside.no-comment.label: "Say nothing at all"
+  event.people.whistle-outside.no-comment.preview: >-
+    The paper prints 'declined to comment' eleven times, each a little larger than the
+    last.
+
+  event.people.speaking-up.title: "There's a note under the door"
+  event.people.speaking-up.body: >-
+    It isn't signed. It says people would like somewhere to say when something is wrong,
+    and that a note under the door isn't it.
+  event.people.speaking-up.education: >-
+    Since 1976, NASA has run a confidential line where air crews can report near misses
+    and their own mistakes. It has had well over a million reports.
+  event.people.speaking-up.evidence.culture: "Safety culture"
+  event.people.speaking-up.outside-line.label: "Pay somebody outside to listen"
+  event.people.speaking-up.outside-line.preview: >-
+    A kind retired judge answers the phone. Most calls are about the lift. A few of them
+    really aren't.
+  event.people.speaking-up.reminder.label: "Send a reminder about secrets"
+  event.people.speaking-up.reminder.preview: >-
+    Everybody signs it, and investors sleep better. The next note goes under a different
+    door, across the street.
+  event.people.speaking-up.suggestion-box.label: "Put up a suggestion box"
+  event.people.speaking-up.suggestion-box.preview: >-
+    It's full in a day. Nine in ten are about the coffee, so you fix the coffee.
+
+  event.rival.whistle-next-door.title: "A visitor has brought a box from next door"
+  event.rival.whistle-next-door.body: >-
+    Somebody from a rival lab is in reception with a box of papers. Their lab won't
+    listen, they say. They'd like some tea, and for you to read page nine.
+  event.rival.whistle-next-door.education: >-
+    In July 1778, the American Congress said that everybody had a duty to report
+    wrongdoing by the people who served it. The year before, ten sailors had reported
+    their own commander.
+  event.rival.whistle-next-door.evidence.trust: "Current government trust"
+  event.rival.whistle-next-door.offer-a-desk.label: "Offer them a desk"
+  event.rival.whistle-next-door.offer-a-desk.preview: >-
+    They're very good, and they ask about everything. On day two they ask about your own
+    page nine.
+  event.rival.whistle-next-door.send-it-back.label: "Send the box back, unread"
+  event.rival.whistle-next-door.send-it-back.preview: >-
+    You ring the other lab and suggest that it listens. It's grateful, and a bit shaken.
+    So is your receptionist.
+  event.rival.whistle-next-door.walk-them-over.label: "Walk them to the government"
+  event.rival.whistle-next-door.walk-them-over.preview: >-
+    They tell it all to somebody with a notepad. The rival loses half a year to
+    meetings.

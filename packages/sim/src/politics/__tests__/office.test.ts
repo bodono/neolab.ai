@@ -404,7 +404,7 @@ describe("a promise to Hester Tarn", () => {
     const option = view(open)
       .eventQueue.items.flatMap((item) => item.options)
       .find(({ optionId }) => optionId === "safety-share");
-    expect(option?.officeNotes).toEqual([quote.terms, quote.stakes]);
+    expect(option?.notes).toEqual([quote.terms, quote.stakes]);
     expect(quote.terms).toContain(`${String(promised / 100)}%`);
 
     const signed = choose(open, "safety-share");

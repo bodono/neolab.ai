@@ -512,7 +512,7 @@ events:
         memories:
           - key: model-behaviour.sandbagging.trusted
             subjects: [{ type: player-lab }]
-            tags: [trusted-low-score, shipped-anyway]
+            tags: [trusted-low-score, shipped-anyway, secret]
         confirmationRequired: true
     followUps: []
     telemetryTags: [model-behaviour, sandbagging, dangerous-capabilities]
@@ -585,7 +585,7 @@ events:
                 memories:
                   - key: model-behaviour.alignment-faking.studied
                     subjects: [{ type: player-lab }]
-                    tags: [studied-quietly]
+                    tags: [studied-quietly, secret]
               - id: leaked
                 minimumInclusive: 0.75
                 maximumExclusive: 1
@@ -941,7 +941,7 @@ events:
         memories:
           - key: model-behaviour.shutdown-script.filed-as-bug
             subjects: [{ type: player-lab }]
-            tags: [filed-as-bug, ignored-warning]
+            tags: [filed-as-bug, ignored-warning, secret]
         confirmationRequired: true
     followUps: []
     telemetryTags: [model-behaviour, shutdown-resistance, agents]
@@ -1170,7 +1170,7 @@ events:
                 memories:
                   - key: model-behaviour.invented-citations.compensated
                     subjects: [{ type: player-lab }]
-                    tags: [compensated-quietly]
+                    tags: [compensated-quietly, secret]
               - id: story
                 minimumInclusive: 0.7
                 maximumExclusive: 1

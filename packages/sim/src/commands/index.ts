@@ -14,6 +14,7 @@ export type {
   SetModelAutonomyCommand,
   JoinGovernmentProgrammeCommand,
   LeaveGovernmentProgrammeCommand,
+  OwnUpToSecretCommand,
   StartLobbyingProjectCommand,
   ConductRivalDiplomacyCommand,
   ProposeCoalitionCommand,

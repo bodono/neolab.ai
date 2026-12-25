@@ -1180,6 +1180,13 @@ interface EventEngine {
 
 Selection uses the GDD pity chance, category suppression, weight modifiers, stable candidate ordering, and a semantic random key. Mandatory triggers are explicit rule detectors, not events with an arbitrarily huge weight.
 
+The pact and the whistleblowers are two such detectors (`pacing-pact` and `whistleblower`), with their rules in `packages/sim/src/politics/pact.ts` and `whistleblowers.ts`. Authors work with them through content alone:
+
+- A memory tagged `secret` is something the lab keeps quiet. Its key needs an entry in `SECRETS`, which holds the words that follow "that" in an event and how serious it is. A test fails if either half is missing. Put the memory on the outcome that stayed hidden, not on an option that may leak at once.
+- Every option of a `whistleblower` event sets `whistle:answer` to `settled` or `hushed`. Without it, the person who spoke up would never leave the office.
+- An option that changes the pact sets `pact:answer`. The engine reads the flag once, after the option and its outcomes have run, and then removes it.
+- The player's own slowdown is an ordinary modifier tagged `pacing-pact`, so that ending the pact can remove it. It must match `PACT_TERMS`, which a test also checks.
+
 ### 13.4 Example authored option
 
 ```yaml
@@ -3331,7 +3338,7 @@ No step begins by constructing the entire UI. Build vertical evidence that the r
 ### Milestone 8 — Content-complete alpha
 
 - Five lab voice/leader packages; nine capability tiers; at least 100 papers spanning capability
-  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 341 ordinary
+  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 350 ordinary
   events; 30 crisis chains; 600 feed templates; 48 endgame nodes; 12 endgame inserts; four
   prosperity programmes; and 18 ending/epilogue families.
 - Legal/source metadata and content review.

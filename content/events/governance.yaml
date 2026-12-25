@@ -189,7 +189,7 @@ events:
                 memories:
                   - key: governance.uplift-eval.unexamined
                     subjects: [{ type: player-lab }]
-                    tags: [bio-risk, shipped-anyway]
+                    tags: [bio-risk, shipped-anyway, secret]
               - id: flagged-publicly
                 minimumInclusive: 0.6
                 maximumExclusive: 1
@@ -270,7 +270,7 @@ events:
                 memories:
                   - key: governance.zero-days.still-private
                     subjects: [{ type: player-lab }]
-                    tags: [cyber, stockpiled]
+                    tags: [cyber, stockpiled, secret]
               - id: exploited-elsewhere
                 minimumInclusive: 0.75
                 maximumExclusive: 1
@@ -916,7 +916,7 @@ events:
                 memories:
                   - key: governance.pause-letter.unnoticed
                     subjects: [{ type: player-lab }]
-                    tags: [pause-letter, broken-promise]
+                    tags: [pause-letter, broken-promise, secret]
               - id: called-out
                 minimumInclusive: 0.5
                 maximumExclusive: 1

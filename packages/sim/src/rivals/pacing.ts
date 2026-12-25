@@ -1,5 +1,7 @@
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
+import type { LabId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
+import { pactResearchPace } from "../politics/pact.ts";
 
 /**
  * Baseline rival research, AGI-works and construction pace. Authored modifiers
@@ -18,6 +20,17 @@ export function calculateRivalProgressMultiplier(state: Readonly<GameState>): nu
     RIVAL_BASELINE_PROGRESS_MULTIPLIER *
     resolveModifierValue(state, "world.rival.progress", 1).final
   );
+}
+
+/**
+ * How fast one rival researches. The pact slows research and nothing else, for the
+ * player as for the rivals: building goes on, and a launch ends the pact.
+ */
+export function calculateRivalResearchPace(
+  state: Readonly<GameState>,
+  labId: LabId,
+): number {
+  return calculateRivalProgressMultiplier(state) * pactResearchPace(state, labId);
 }
 
 /**

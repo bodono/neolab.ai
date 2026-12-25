@@ -14,6 +14,8 @@ import {
   officeName,
   officeOptionNotes,
 } from "../politics/office.ts";
+import { pactOptionNotes } from "../politics/pact.ts";
+import { secretOptionNotes } from "../politics/whistleblowers.ts";
 import { evaluationQualityRecordEffect } from "../safety/effective-safety.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
@@ -52,8 +54,8 @@ export interface EventQueueOptionView {
   readonly knownCosts: readonly EventEffectDefinition[];
   /** Guaranteed authored effects; random outcome branches remain hidden. */
   readonly immediateEffects: readonly EventEffectDefinition[];
-  /** What the choice does to the favour, promise or question on record. */
-  readonly officeNotes: readonly string[];
+  /** What the choice does beyond its listed effects: to her memory, the pact or a secret. */
+  readonly notes: readonly string[];
   readonly uncertainty: "none" | "precommitted-checks";
   readonly likelihoodPromises: readonly {
     readonly checkId: string;
@@ -208,7 +210,11 @@ export function projectEventQueueView(
               immediateEffects: preview.immediateEffects.map((effect) =>
                 shownEffect(state, effect),
               ),
-              officeNotes: officeOptionNotes(state, option),
+              notes: [
+                ...officeOptionNotes(state, option),
+                ...pactOptionNotes(state, option),
+                ...secretOptionNotes(option),
+              ],
               uncertainty: preview.uncertainty,
               likelihoodPromises: preview.likelihoodPromises.map((promise) => ({
                 ...promise,

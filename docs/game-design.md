@@ -464,6 +464,18 @@ Government should be a strategic actor, not merely a random game-over meter.
 
 The government is one invented civil servant, Hester Tarn, who runs an office that grows from a desk to an authority as the world's best models improve. She is warm, dry and overworked, and the joke is always the job, never her. Every contact is incoming. She remembers at most one favour she owes the lab, one promise it made and one question it dodged.
 
+**The pact.** Twice in a game, every lab offers to slow its capability research at the same time: once when the world frontier reaches FC 58, for 26 weeks at 60% speed, and again from FC 74 and at least 40 weeks later, for 52 weeks at 50% speed. The player has three answers.
+
+- **Sign and keep it.** The lab's own capability research slows by exactly as much as the rivals' does, safety research speeds up, and government trust rises.
+- **Refuse.** Nobody slows down. It costs Aura and trust.
+- **Sign and carry on.** Rivals that keep their word slow down and the player does not. Safety Culture and Internal Candour fall at once, the level that Safety Culture recovers to falls for one or two years, and the lab now has a secret.
+
+Each rival makes the same choice in private, from its safety commitment and its hurry, so signing never guarantees a slower world. The World page lists who signed, and never who means it. After six weeks a cheating rival may be caught; the player can then shame it, leave too, or keep their word anyway. Only research slows: buildings, training runs and launches do not. A pact ends early as soon as any lab has a candidate, because by then the race is a matter of weeks.
+
+**Secrets and whistleblowers.** A secret comes from one of two places. Some event options end with something kept quiet: a buried egress report, a benchmark that leaked, a pact signed in bad faith. And while the model on sale has serious or critical warnings (50 or more) that the player dismissed, that is a secret too, until the warnings are looked into or a newer model goes on sale. Somebody at the lab always knows. From four weeks later, each secret adds a small weekly chance that somebody speaks up: 0.2% to 0.6% for a decision, 0.4% for each dismissed warning up to 1.2%, and 1.8% for a pact that is being broken now, up to 5% in all. A safe way to speak up raises the chance by half, and reminders about confidentiality cut it by two fifths. Internal Candour decides who hears first. In a candid lab it is the player, who can put the matter right, tell everybody, or ask for quiet, which makes the next person likelier to go outside. In a frightened lab it is a newspaper, which costs several times as much. After each one there are 26 quiet weeks.
+
+The World page lists the lab's secrets, the chance that one comes out within a year in steps of five points, and a guess at who would hear first. The guess is made from Safety Culture, because Internal Candour is hidden: a lab that says the right things may still be afraid to talk. The player can own up to any secret at any time for less than a newspaper would cost. Speaking up is never the wrong thing to do in these events, and nobody who does it is ever the joke.
+
 Possible actions include:
 
 - Lobby for permissive or restrictive regulation
@@ -773,7 +785,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 341 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 350 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -1587,7 +1599,7 @@ These ratings are distinct and must not be collapsed into a generic “good lab�
 | Security Posture | Shown with uncertainty | Theft, leaks, external attacks, containment effectiveness |
 | Government Trust | Shown | Regulation, contracts, coalition approval, intervention risk |
 | Board Patience | Shown | Tolerance for losses, delays, and mission-first choices |
-| Internal Candour | Hidden; signalled | Accuracy of reports and whether alarming evidence reaches the player |
+| Internal Candour | Hidden; signalled | Accuracy of reports, whether alarming evidence reaches the player, and whether a whistleblower comes to the player first |
 
 Safety Culture and Internal Candour are related but not identical. A lab can publicly value safety while suppressing bad news, or be commercially reckless while maintaining unusually honest internal measurements.
 
@@ -3552,6 +3564,8 @@ Mandatory events bypass the opportunity check. Examples include:
 - Three unresolved severe anomalies
 - Coalition charter reaching a ratification point
 - A visit from the government's office falling due
+- An offer of a pact between the labs, or news of a rival that broke it
+- Somebody at the lab speaking up about a secret
 
 If several mandatory events occur together, all are queued, but the player resolves only one overlay at a time. Consequences of the first can invalidate a later event; invalid events are archived with a one-line explanation.
 
@@ -4385,14 +4399,14 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
 | Research and papers | 41 | 1 | 130 |
-| Researchers and culture | 136 | 5 | 110 |
+| Researchers and culture | 140 | 5 | 110 |
 | Compute and facilities | 25 | 6 | 75 |
 | Market and finance | 37 | 4 | 85 |
 | Safety and security | 32 | 6 | 50 |
 | Politics and regulation | 35 | 4 | 30 |
-| Rival and coalition | 24 | 2 | 40 |
+| Rival and coalition | 29 | 2 | 40 |
 | AI-character | 11 | 2 | 80 |
-| **Total** | **341** | **30** | **600** |
+| **Total** | **350** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 

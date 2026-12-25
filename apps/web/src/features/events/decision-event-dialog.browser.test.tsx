@@ -48,7 +48,7 @@ const item = {
       blockers: [],
       knownCosts: [],
       immediateEffects: [{ kind: "add-researcher-rating", rating: "morale", amount: 10 }],
-      officeNotes: [],
+      notes: [],
       uncertainty: "none",
       likelihoodPromises: [],
       confirmationRequired: false,

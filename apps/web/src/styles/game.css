@@ -12947,6 +12947,76 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
 .regulation-board .programme-card > button {
   align-self: start;
 }
+/* The pact between the labs, and what this one is hiding */
+.pact-and-secrets {
+  display: grid;
+  gap: 16px;
+}
+.pact-and-secrets h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.pact-status {
+  padding: 11px 13px;
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--blue);
+  background: var(--paper);
+}
+.pact-status.failing {
+  border-top-color: var(--orange);
+}
+.pact-status.failing .office-promise-bar i {
+  background: var(--orange);
+}
+.pact-status p,
+.lab-secrets p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pact-status small,
+.lab-secrets small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lab-secrets {
+  display: grid;
+  gap: 8px;
+}
+.lab-secrets > header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab-secrets ul {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.lab-secrets li {
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.lab-secrets li > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.lab-secrets li > button {
+  flex: none;
+  max-width: 100%;
+}
 /* The government's office: Hester Tarn, what she remembers, what comes next */
 .office-panel {
   display: grid;

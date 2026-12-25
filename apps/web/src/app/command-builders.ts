@@ -6,6 +6,7 @@ import type {
   StartAgiComponentCommand,
   SetModelAutonomyCommand,
   LeaveGovernmentProgrammeCommand,
+  OwnUpToSecretCommand,
   SellGpusCommand,
   AcceptFundingOfferCommand,
   SetGpuAllocationCommand,
@@ -409,6 +410,18 @@ export function joinProgrammeCommand(
     meta: meta(view),
     labId: labId(view),
     programmeId: programmeId as JoinGovernmentProgrammeCommand["programmeId"],
+  };
+}
+
+export function ownUpToSecretCommand(
+  view: GameView,
+  secretId: string,
+): OwnUpToSecretCommand {
+  return {
+    kind: "own-up-to-secret",
+    meta: meta(view),
+    labId: labId(view),
+    secretId,
   };
 }
 

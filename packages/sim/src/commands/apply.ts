@@ -49,6 +49,8 @@ import {
   leaveGovernmentProgramme,
   startLobbyingProject,
 } from "../politics/politics.ts";
+import { endPact } from "../politics/pact.ts";
+import { ownUpToSecret } from "../politics/whistleblowers.ts";
 import { resolveRivalDiplomacy } from "../rivals/diplomacy.ts";
 import {
   proposeCoalition,
@@ -188,6 +190,10 @@ export function applyCommand(
     }
     case "join-government-programme": {
       joinGovernmentProgramme(tx, content, command.labId, command.programmeId);
+      break;
+    }
+    case "own-up-to-secret": {
+      if (ownUpToSecret(tx, command.secretId)) endPact(tx, "player-left");
       break;
     }
     case "leave-government-programme": {
