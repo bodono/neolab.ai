@@ -554,6 +554,16 @@ function count(amount: number, one: string, many = `${one}s`): string {
   return `${String(amount)} ${amount === 1 ? one : many}`;
 }
 
+function custodyLabel(artifact: BrowserPostRunAudit["artifactCustody"][number]): string {
+  if (artifact.publicCopiesOnly) {
+    return "Lab copies destroyed · released weights still public";
+  }
+  return artifact.endedRun &&
+    (artifact.lifecycle === "terminal" || artifact.lifecycle === "deployed")
+    ? "The one that ended the run"
+    : reportLabel(artifact.lifecycle);
+}
+
 /** What a rival's launch plan came to, once its hidden date can be told. */
 function rivalLaunchStory(week: number, status: string): string {
   const due = `It was due to launch in ${formatGameWeekInText(week)}`;
@@ -1132,11 +1142,7 @@ export function PostRunAudit({
                     <span>{artifact.ownerLabName}</span>
                     <h4>{artifact.displayName}</h4>
                   </div>
-                  <strong>
-                    {artifact.publicCopiesOnly
-                      ? "Lab copies destroyed · released weights still public"
-                      : reportLabel(artifact.lifecycle)}
-                  </strong>
+                  <strong>{custodyLabel(artifact)}</strong>
                 </header>
                 <p>{artifact.basis}</p>
                 <dl>

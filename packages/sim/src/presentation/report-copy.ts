@@ -19,7 +19,8 @@ const REPORT_WORDS: Readonly<Record<string, string>> = {
   "retirement-attempt": "being shut down",
   "verified-destroyed": "destroyed, and checked",
   "verified-isolated-archive": "locked in an archive, and checked",
-  terminal: "out in the world at the end",
+  // The one that ended the run is terminal too, and is named separately.
+  terminal: "launched, but not the real thing",
   // Whether the shutdown was checked.
   "not-attempted": "never tried",
   pending: "still being checked",

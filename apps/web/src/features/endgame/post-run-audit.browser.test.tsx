@@ -109,6 +109,7 @@ function auditFixture(): BrowserPostRunAudit {
         ownerLabName: "Neolab",
         lineageId: "lineage:aquarius",
         isNominatedArtifact: true,
+        endedRun: true,
         basis: "It became a candidate in week 104, with a Frontier Capability of 92.0.",
         lifecycle: "verified-isolated-archive",
         publicCopiesOnly: false,
@@ -229,6 +230,37 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent).toContain("How each candidate was decided");
     expect(document.body.textContent).toContain("0.7300");
     expect(document.body.textContent?.toLowerCase()).not.toContain("coalition");
+  });
+
+  it("names the model that ended the run, and says when another was not real", () => {
+    const audit = auditFixture();
+    const [custody] = audit.artifactCustody;
+    if (custody === undefined) throw new Error("Custody fixture missing");
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...audit,
+            artifactCustody: [
+              { ...custody, lifecycle: "terminal" },
+              {
+                ...custody,
+                modelId: "model:aquarius-6",
+                isNominatedArtifact: false,
+                endedRun: false,
+                lifecycle: "terminal",
+              },
+            ],
+          }}
+        />,
+      ),
+    );
+
+    expect(
+      [...document.querySelectorAll(".audit-custody article > header > strong")].map(
+        (label) => label.textContent,
+      ),
+    ).toEqual(["The one that ended the run", "Launched, but not the real thing"]);
   });
 
   it("says when an internal review came before a test", () => {

@@ -19,6 +19,7 @@ import type {
   GateResolutionState,
 } from "../../model/state.ts";
 import { fraction, rating, tick } from "../../model/units.ts";
+import { reportLabel } from "../../presentation/report-copy.ts";
 import { seed128 } from "../../random/seed.ts";
 import { projectPostRunAudit } from "../post-run-audit.ts";
 
@@ -648,5 +649,59 @@ describe("post-run candidate reconstruction", () => {
         ],
       }),
     ]);
+  });
+
+  it("tells the model that ended the run from one that launched and was not real", () => {
+    const state = terminalCandidateState();
+    const rivals = Object.values(state.world.rivals);
+    const mine = Object.values(state.models).find(
+      (model) => model.candidateArtifact !== undefined,
+    );
+    const record =
+      mine === undefined ? undefined : state.lineageSIRecords[mine.lineageId];
+    if (mine?.candidateArtifact === undefined || record === undefined) {
+      throw new Error("no candidate");
+    }
+    const theirs = rivals.flatMap((rival) => {
+      const modelId = state.labs[rival.labId]?.models.currentModelId;
+      const model = modelId === undefined ? undefined : state.models[modelId];
+      return model === undefined ? [] : [{ rival, model }];
+    });
+    const [winner, failed] = theirs;
+    if (winner === undefined || failed === undefined) throw new Error("no rivals");
+    for (const { model } of [winner, failed]) {
+      model.candidateArtifact = structuredClone(mine.candidateArtifact);
+      model.candidateArtifact.lifecycle = "terminal";
+      state.lineageSIRecords[model.lineageId] = {
+        ...structuredClone(record),
+        lineageId: model.lineageId,
+      };
+    }
+    winner.rival.candidateCountdown = {
+      modelId: winner.model.id,
+      startedAt: tick(60),
+      completesAt: tick(143),
+      completedAt: tick(143),
+      status: "completed",
+      modifiers: {
+        baseWeeks: 78,
+        safetyCommitmentWeeks: 0,
+        raceUrgencyWeeks: 0,
+        politicalProcessWeeks: 0,
+        incidentDelayWeeks: 0,
+        sharedStandardsWeeks: 0,
+        finalWeeks: 83,
+      },
+      estimateNoiseUnit: 0,
+      finalYearWarningIssued: false,
+      resolutionAttemptCount: 0,
+    };
+
+    const ended = projectPostRunAudit(state, content)
+      .artifactCustody.filter((artifact) => artifact.endedRun)
+      .map((artifact) => artifact.modelId);
+
+    expect(ended).toEqual([winner.model.id]);
+    expect(reportLabel("terminal")).toBe("Launched, but not the real thing");
   });
 });

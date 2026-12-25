@@ -106,6 +106,8 @@ export interface PostRunArtifactCustodyAudit {
   readonly ownerLabName: string;
   readonly lineageId: string;
   readonly isNominatedArtifact: boolean;
+  /** This model's launch is what ended the run, whoever built it. */
+  readonly endedRun: boolean;
   readonly basis: string;
   readonly lifecycle: string;
   /** The lab's copies were destroyed, but the weights had been released. */
@@ -719,6 +721,7 @@ function projectArtifactCustody(
   content: CompiledContent,
 ): PostRunAuditView["artifactCustody"] {
   const nomination = nominatedCandidateModelId(state);
+  const endedBy = runEndingModelId(state, content);
   const retirementGateIds = new Set(["moratorium"]);
   return Object.values(state.models)
     .flatMap((model): PostRunArtifactCustodyAudit[] => {
@@ -829,6 +832,7 @@ function projectArtifactCustody(
           ownerLabName: labName(state, content, model.ownerLabId),
           lineageId: model.lineageId,
           isNominatedArtifact: model.id === nomination,
+          endedRun: model.id === endedBy,
           basis: candidateBasisDescription(state, model),
           lifecycle: artifact.lifecycle,
           publicCopiesOnly: onlyPublicCopiesRemain(model),
@@ -1778,7 +1782,13 @@ function modularEpilogue(
 function rivalAscendanceIdentity(
   state: Readonly<GameState>,
   content: CompiledContent,
-): { readonly labName: string; readonly modelName: string } | undefined {
+):
+  | {
+      readonly labName: string;
+      readonly modelId: ModelId;
+      readonly modelName: string;
+    }
+  | undefined {
   const completed = Object.entries(state.world.rivals)
     .flatMap(([labId, rival]) => {
       const countdown = rival.candidateCountdown;
@@ -1801,8 +1811,18 @@ function rivalAscendanceIdentity(
       content.labs[completed.rival.labDefinitionId]?.displayName ??
       content.labs[lab?.definitionId ?? ""]?.displayName ??
       completed.labId,
+    modelId: completed.countdown.modelId,
     modelName: model?.displayName ?? completed.countdown.modelId,
   };
+}
+
+function runEndingModelId(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): ModelId | undefined {
+  return state.endgame.stage === "resolved"
+    ? state.endgame.candidateModelId
+    : rivalAscendanceIdentity(state, content)?.modelId;
 }
 
 function terminalEndingSafetyProfile(
