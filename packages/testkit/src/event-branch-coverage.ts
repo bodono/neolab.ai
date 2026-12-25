@@ -26,6 +26,7 @@ import {
   stateHash,
   tick,
   validateGameState,
+  WEEKS_PER_YEAR,
   type DeepMutable,
   type GameState,
   type LabId,
@@ -145,6 +146,11 @@ function candidatesForMetric(
   baseline: number,
   minimumCost: number,
 ): readonly number[] {
+  if (metric === "run.weekOfYear") {
+    return uniqueValues([baseline, ...thresholds, 1, WEEKS_PER_YEAR]).filter(
+      (week) => week >= 1 && week <= WEEKS_PER_YEAR,
+    );
+  }
   if (metric === "run.tick" || metric === "player.gpus.total") {
     return uniqueValues(
       [
@@ -244,6 +250,14 @@ function applyMetric(
   switch (metric) {
     case "run.tick":
       draft.run.tick = Math.max(0, Math.round(value)) as typeof draft.run.tick;
+      draft.run.calendar = calendarFromTick(draft.run.tick);
+      return;
+    case "run.weekOfYear":
+      // Keep the year that `run.tick`, which sorts first, has already chosen.
+      draft.run.tick = (draft.run.tick -
+        (draft.run.tick % WEEKS_PER_YEAR) +
+        value -
+        1) as typeof draft.run.tick;
       draft.run.calendar = calendarFromTick(draft.run.tick);
       return;
     case "player.cash":

@@ -1,0 +1,1806 @@
+draftSchema: 1
+contentType: decision-events
+pack: community
+
+# Where AI people talk: Twitter, podcasts, conferences and conference parties.
+# Podcasts have parody names, like the labs, because real people present them.
+# Each happens at most once a game, and each kind has a shared cooldown, so no
+# conference comes round every year. Conferences have high weights because each
+# can only appear for a few weeks a year; so do the events that start latest.
+events:
+  # Twitter
+  - id: event.market.twitter-viral-thread
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: correct-it-kindly
+    titleKey: event.market.twitter-viral-thread.title
+    bodyKey: event.market.twitter-viral-thread.body
+    educationKey: event.market.twitter-viral-thread.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: correct-it-kindly
+        labelKey: event.market.twitter-viral-thread.correct-it-kindly.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-viral-thread.correct-it-kindly.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [twitter-viral-thread] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: invite-the-author
+        labelKey: event.market.twitter-viral-thread.invite-the-author.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.market.twitter-viral-thread.invite-the-author.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: share-it-anyway
+        labelKey: event.market.twitter-viral-thread.share-it-anyway.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-viral-thread.share-it-anyway.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [twitter-viral-thread] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-twitter, twitter-viral-thread]
+
+  - id: event.people.twitter-one-word
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 5 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: say-it-was-lunch
+    titleKey: event.people.twitter-one-word.title
+    bodyKey: event.people.twitter-one-word.body
+    educationKey: event.people.twitter-one-word.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: say-it-was-lunch
+        labelKey: event.people.twitter-one-word.say-it-was-lunch.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-one-word.say-it-was-lunch.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: say-nothing
+        labelKey: event.people.twitter-one-word.say-nothing.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-one-word.say-nothing.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-one-word] }
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.55
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.55
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: ship-something-soon
+        labelKey: event.people.twitter-one-word.ship-something-soon.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-one-word.ship-something-soon.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [twitter-one-word] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 13, tags: [twitter-one-word] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-twitter, twitter-one-word]
+
+  - id: event.people.twitter-wrong-account
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: reply-with-small-boat
+    titleKey: event.people.twitter-wrong-account.title
+    bodyKey: event.people.twitter-wrong-account.body
+    educationKey: event.people.twitter-wrong-account.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: reply-with-small-boat
+        labelKey: event.people.twitter-wrong-account.reply-with-small-boat.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-wrong-account.reply-with-small-boat.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: two-people-check
+        labelKey: event.people.twitter-wrong-account.two-people-check.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-wrong-account.two-people-check.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-them-carry-on
+        labelKey: event.people.twitter-wrong-account.let-them-carry-on.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-wrong-account.let-them-carry-on.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-wrong-account] }
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.6
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.6
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-twitter, twitter-wrong-account]
+
+  - id: event.market.twitter-name-poll
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 5 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: name-the-cleaning-robot
+    titleKey: event.market.twitter-name-poll.title
+    bodyKey: event.market.twitter-name-poll.body
+    educationKey: event.market.twitter-name-poll.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: honour-the-vote
+        labelKey: event.market.twitter-name-poll.honour-the-vote.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-name-poll.honour-the-vote.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.95, durationWeeks: 26, tags: [twitter-name-poll] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: name-the-cleaning-robot
+        labelKey: event.market.twitter-name-poll.name-the-cleaning-robot.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.market.twitter-name-poll.name-the-cleaning-robot.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 26, tags: [twitter-name-poll] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: extend-the-poll
+        labelKey: event.market.twitter-name-poll.extend-the-poll.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-name-poll.extend-the-poll.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-name-poll] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-twitter, twitter-name-poll]
+
+  - id: event.market.twitter-new-name
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.tick, op: gte, value: 604 }
+    baseWeight: 27
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: start-a-newsletter
+    titleKey: event.market.twitter-new-name.title
+    bodyKey: event.market.twitter-new-name.body
+    educationKey: event.market.twitter-new-name.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: sell-them-as-antiques
+        labelKey: event.market.twitter-new-name.sell-them-as-antiques.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-new-name.sell-them-as-antiques.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 3 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [twitter-new-name] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: reprint-everything
+        labelKey: event.market.twitter-new-name.reprint-everything.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.market.twitter-new-name.reprint-everything.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-new-name] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: start-a-newsletter
+        labelKey: event.market.twitter-new-name.start-a-newsletter.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-new-name.start-a-newsletter.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 4 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [twitter-new-name] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-twitter, twitter-new-name]
+
+  - id: event.research.twitter-better-summary
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: defend-the-appendix
+    titleKey: event.research.twitter-better-summary.title
+    bodyKey: event.research.twitter-better-summary.body
+    educationKey: event.research.twitter-better-summary.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: ask-for-next-abstract
+        labelKey: event.research.twitter-better-summary.ask-for-next-abstract.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.twitter-better-summary.ask-for-next-abstract.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: four-sentences-each
+        labelKey: event.research.twitter-better-summary.four-sentences-each.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.twitter-better-summary.four-sentences-each.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-better-summary] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [twitter-better-summary] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: defend-the-appendix
+        labelKey: event.research.twitter-better-summary.defend-the-appendix.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.twitter-better-summary.defend-the-appendix.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [twitter-better-summary] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-twitter, twitter-better-summary]
+
+  - id: event.market.twitter-crooked-chart
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: thank-the-teacher
+    titleKey: event.market.twitter-crooked-chart.title
+    bodyKey: event.market.twitter-crooked-chart.body
+    educationKey: event.market.twitter-crooked-chart.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: thank-the-teacher
+        labelKey: event.market.twitter-crooked-chart.thank-the-teacher.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-crooked-chart.thank-the-teacher.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 2 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 13, tags: [twitter-crooked-chart] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: print-it-on-shirts
+        labelKey: event.market.twitter-crooked-chart.print-it-on-shirts.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-crooked-chart.print-it-on-shirts.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: say-it-was-a-test
+        labelKey: event.market.twitter-crooked-chart.say-it-was-a-test.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.twitter-crooked-chart.say-it-was-a-test.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.4
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.4
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-twitter, twitter-crooked-chart]
+
+  - id: event.people.twitter-someone-is-wrong
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    baseWeight: 9
+    weightModifiers: []
+    cooldown: { group: community-twitter, weeks: 78 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: let-them-finish
+    titleKey: event.people.twitter-someone-is-wrong.title
+    bodyKey: event.people.twitter-someone-is-wrong.body
+    educationKey: event.people.twitter-someone-is-wrong.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: invite-the-duck
+        labelKey: event.people.twitter-someone-is-wrong.invite-the-duck.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.people.twitter-someone-is-wrong.invite-the-duck.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-someone-is-wrong] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hide-the-router
+        labelKey: event.people.twitter-someone-is-wrong.hide-the-router.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-someone-is-wrong.hide-the-router.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-someone-is-wrong] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-them-finish
+        labelKey: event.people.twitter-someone-is-wrong.let-them-finish.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.twitter-someone-is-wrong.let-them-finish.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [twitter-someone-is-wrong] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [twitter-someone-is-wrong] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-twitter, twitter-someone-is-wrong]
+
+  # Podcasts
+  - id: event.people.podcast-dwarkash
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+        - { type: compare, metric: run.tick, op: gte, value: 440 }
+    baseWeight: 34
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: send-footnote-author
+    titleKey: event.people.podcast-dwarkash.title
+    bodyKey: event.people.podcast-dwarkash.body
+    educationKey: event.people.podcast-dwarkash.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: LEADER, source: player-leader-name }
+    options:
+      - id: cancel-and-revise
+        labelKey: event.people.podcast-dwarkash.cancel-and-revise.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-dwarkash.cancel-and-revise.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-dwarkash] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-footnote-author
+        labelKey: event.people.podcast-dwarkash.send-footnote-author.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-dwarkash.send-footnote-author.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [podcast-dwarkash] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [podcast-dwarkash] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: just-turn-up
+        labelKey: event.people.podcast-dwarkash.just-turn-up.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-dwarkash.just-turn-up.preview
+        immediateEffects: []
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                  - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-dwarkash] }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-podcast, podcast-dwarkash]
+
+  - id: event.finance.podcast-all-inn
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+        - { type: compare, metric: run.tick, op: gte, value: 432 }
+    baseWeight: 34
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: send-real-accounts
+    titleKey: event.finance.podcast-all-inn.title
+    bodyKey: event.finance.podcast-all-inn.body
+    educationKey: event.finance.podcast-all-inn.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: LEADER, source: player-leader-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: sit-down-and-play
+        labelKey: event.finance.podcast-all-inn.sit-down-and-play.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.finance.podcast-all-inn.sit-down-and-play.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [podcast-all-inn] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: deal-ai-in
+        labelKey: event.finance.podcast-all-inn.deal-ai-in.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.podcast-all-inn.deal-ai-in.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-all-inn] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-all-inn] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-real-accounts
+        labelKey: event.finance.podcast-all-inn.send-real-accounts.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.podcast-all-inn.send-real-accounts.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 4 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [finance, community-podcast, podcast-all-inn]
+
+  - id: event.people.podcast-rex-freedman
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
+        - { type: compare, metric: run.tick, op: gte, value: 344 }
+    baseWeight: 34
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: bring-the-safety-team
+    titleKey: event.people.podcast-rex-freedman.title
+    bodyKey: event.people.podcast-rex-freedman.body
+    educationKey: event.people.podcast-rex-freedman.education
+    evidence: []
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: talk-about-love
+        labelKey: event.people.podcast-rex-freedman.talk-about-love.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-rex-freedman.talk-about-love.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 5, durationWeeks: 26, tags: [podcast-rex-freedman] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-rex-freedman] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: bring-the-safety-team
+        labelKey: event.people.podcast-rex-freedman.bring-the-safety-team.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-rex-freedman.bring-the-safety-team.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-rex-freedman] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: stick-to-benchmarks
+        labelKey: event.people.podcast-rex-freedman.stick-to-benchmarks.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-rex-freedman.stick-to-benchmarks.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [podcast-rex-freedman] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [podcast-rex-freedman] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-podcast, podcast-rex-freedman]
+
+  - id: event.market.podcast-hard-spork
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: run.tick, op: gte, value: 564 }
+    baseWeight: 68
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: find-out-why-soup
+    titleKey: event.market.podcast-hard-spork.title
+    bodyKey: event.market.podcast-hard-spork.body
+    educationKey: event.market.podcast-hard-spork.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: send-a-cookbook
+        labelKey: event.market.podcast-hard-spork.send-a-cookbook.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.podcast-hard-spork.send-a-cookbook.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-hard-spork] }
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.6
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.6
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: find-out-why-soup
+        labelKey: event.market.podcast-hard-spork.find-out-why-soup.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.podcast-hard-spork.find-out-why-soup.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-hard-spork] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sponsor-the-soup
+        labelKey: event.market.podcast-hard-spork.sponsor-the-soup.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.market.podcast-hard-spork.sponsor-the-soup.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-hard-spork] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-podcast, podcast-hard-spork]
+
+  - id: event.research.podcast-latent-spice
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: compare, metric: run.tick, op: gte, value: 580 }
+    baseWeight: 68
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: say-its-complicated
+    titleKey: event.research.podcast-latent-spice.title
+    bodyKey: event.research.podcast-latent-spice.body
+    educationKey: event.research.podcast-latent-spice.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: open-the-bonnet
+        labelKey: event.research.podcast-latent-spice.open-the-bonnet.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.podcast-latent-spice.open-the-bonnet.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.95, durationWeeks: 52, tags: [podcast-latent-spice] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-latent-spice] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hold-a-build-day
+        labelKey: event.research.podcast-latent-spice.hold-a-build-day.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.research.podcast-latent-spice.hold-a-build-day.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [podcast-latent-spice] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: say-its-complicated
+        labelKey: event.research.podcast-latent-spice.say-its-complicated.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.podcast-latent-spice.say-its-complicated.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-latent-spice] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-podcast, podcast-latent-spice]
+
+  - id: event.research.podcast-information-bottle-opener
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: run.tick, op: gte, value: 580 }
+    baseWeight: 68
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: squeeze-it-down
+    titleKey: event.research.podcast-information-bottle-opener.title
+    bodyKey: event.research.podcast-information-bottle-opener.body
+    educationKey: event.research.podcast-information-bottle-opener.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: squeeze-it-down
+        labelKey: event.research.podcast-information-bottle-opener.squeeze-it-down.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.podcast-information-bottle-opener.squeeze-it-down.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [podcast-information-bottle-opener] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-information-bottle-opener] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: bring-the-long-version
+        labelKey: event.research.podcast-information-bottle-opener.bring-the-long-version.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.podcast-information-bottle-opener.bring-the-long-version.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [podcast-information-bottle-opener] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [podcast-information-bottle-opener] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-ai-squeeze-it
+        labelKey: event.research.podcast-information-bottle-opener.let-ai-squeeze-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.podcast-information-bottle-opener.let-ai-squeeze-it.preview
+        immediateEffects: []
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-podcast, podcast-information-bottle-opener]
+
+  - id: event.market.podcast-strong-priors
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: run.tick, op: gte, value: 580 }
+    baseWeight: 68
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: give-a-range
+    titleKey: event.market.podcast-strong-priors.title
+    bodyKey: event.market.podcast-strong-priors.body
+    educationKey: event.market.podcast-strong-priors.education
+    evidence: []
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: name-the-month
+        labelKey: event.market.podcast-strong-priors.name-the-month.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.podcast-strong-priors.name-the-month.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.10, durationWeeks: 26, tags: [podcast-strong-priors] }
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.4
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.4
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: give-a-range
+        labelKey: event.market.podcast-strong-priors.give-a-range.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.podcast-strong-priors.give-a-range.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-strong-priors] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ask-ai-live
+        labelKey: event.market.podcast-strong-priors.ask-ai-live.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.podcast-strong-priors.ask-ai-live.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.research.alignment.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-strong-priors] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [podcast-strong-priors] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-podcast, podcast-strong-priors]
+
+  - id: event.people.podcast-everyone-has-one
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.tick, op: gte, value: 440 }
+    baseWeight: 34
+    weightModifiers: []
+    cooldown: { group: community-podcast, weeks: 52 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: make-it-quiet
+    titleKey: event.people.podcast-everyone-has-one.title
+    bodyKey: event.people.podcast-everyone-has-one.body
+    educationKey: event.people.podcast-everyone-has-one.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: build-a-studio
+        labelKey: event.people.podcast-everyone-has-one.build-a-studio.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.people.podcast-everyone-has-one.build-a-studio.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [podcast-everyone-has-one] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: back-the-cleaners
+        labelKey: event.people.podcast-everyone-has-one.back-the-cleaners.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-everyone-has-one.back-the-cleaners.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [podcast-everyone-has-one] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: make-it-quiet
+        labelKey: event.people.podcast-everyone-has-one.make-it-quiet.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.podcast-everyone-has-one.make-it-quiet.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [podcast-everyone-has-one] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [podcast-everyone-has-one] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-podcast, podcast-everyone-has-one]
+
+  # Conferences, each near its real time of year, and their parties
+  - id: event.research.neurips-deadline
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 15 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 17 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 20 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: send-the-two
+    titleKey: event.research.neurips-deadline.title
+    bodyKey: event.research.neurips-deadline.body
+    educationKey: event.research.neurips-deadline.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: everybody-writes
+        labelKey: event.research.neurips-deadline.everybody-writes.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.neurips-deadline.everybody-writes.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [neurips-deadline] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-the-two
+        labelKey: event.research.neurips-deadline.send-the-two.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.neurips-deadline.send-the-two.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 4 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 26, tags: [neurips-deadline] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-ai-finish-them
+        labelKey: event.research.neurips-deadline.let-ai-finish-them.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.neurips-deadline.let-ai-finish-them.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 13, tags: [neurips-deadline] }
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -4 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-conference, neurips-deadline]
+
+  - id: event.research.neurips-lost-poster
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 46 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 50 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: draw-it-on-tablecloths
+    titleKey: event.research.neurips-lost-poster.title
+    bodyKey: event.research.neurips-lost-poster.body
+    educationKey: event.research.neurips-lost-poster.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: draw-it-on-tablecloths
+        labelKey: event.research.neurips-lost-poster.draw-it-on-tablecloths.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.neurips-lost-poster.draw-it-on-tablecloths.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: explain-it-without
+        labelKey: event.research.neurips-lost-poster.explain-it-without.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.neurips-lost-poster.explain-it-without.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [neurips-lost-poster] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [neurips-lost-poster] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-someone-to-belgium
+        labelKey: event.research.neurips-lost-poster.send-someone-to-belgium.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.research.neurips-lost-poster.send-someone-to-belgium.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.alignment.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [neurips-lost-poster] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [neurips-lost-poster] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-conference, neurips-lost-poster]
+
+  - id: event.people.neurips-party
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 15 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 46 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 50 }
+    baseWeight: 195
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: use-the-car-park
+    titleKey: event.people.neurips-party.title
+    bodyKey: event.people.neurips-party.body
+    educationKey: event.people.neurips-party.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: hire-the-aquarium
+        labelKey: event.people.neurips-party.hire-the-aquarium.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.people.neurips-party.hire-the-aquarium.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [neurips-party] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-ai-pick-guests
+        labelKey: event.people.neurips-party.let-ai-pick-guests.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.neurips-party.let-ai-pick-guests.preview
+        immediateEffects: []
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+                  - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [neurips-party] }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: use-the-car-park
+        labelKey: event.people.neurips-party.use-the-car-park.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.neurips-party.use-the-car-park.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [neurips-party] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-conference, neurips-party]
+
+  - id: event.research.icml-wrong-prize
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 5 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 27 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 31 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: thank-the-forty
+    titleKey: event.research.icml-wrong-prize.title
+    bodyKey: event.research.icml-wrong-prize.body
+    educationKey: event.research.icml-wrong-prize.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: buy-train-tickets
+        labelKey: event.research.icml-wrong-prize.buy-train-tickets.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.research.icml-wrong-prize.buy-train-tickets.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [icml-wrong-prize] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 26, tags: [icml-wrong-prize] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: thank-the-forty
+        labelKey: event.research.icml-wrong-prize.thank-the-forty.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.icml-wrong-prize.thank-the-forty.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 5, durationWeeks: 26, tags: [icml-wrong-prize] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ship-the-train-paper
+        labelKey: event.research.icml-wrong-prize.ship-the-train-paper.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.icml-wrong-prize.ship-the-train-paper.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [icml-wrong-prize] }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [icml-wrong-prize] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -4, durationWeeks: 26, tags: [icml-wrong-prize] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-conference, icml-wrong-prize]
+
+  - id: event.people.icml-karaoke
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 15 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 27 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 31 }
+    baseWeight: 195
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: have-an-early-night
+    titleKey: event.people.icml-karaoke.title
+    bodyKey: event.people.icml-karaoke.body
+    educationKey: event.people.icml-karaoke.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: sing-the-duet
+        labelKey: event.people.icml-karaoke.sing-the-duet.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.icml-karaoke.sing-the-duet.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [icml-karaoke] }
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 4, durationWeeks: 26, tags: [icml-karaoke] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hand-ai-the-microphone
+        labelKey: event.people.icml-karaoke.hand-ai-the-microphone.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.icml-karaoke.hand-ai-the-microphone.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [icml-karaoke] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [icml-karaoke] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: have-an-early-night
+        labelKey: event.people.icml-karaoke.have-an-early-night.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.icml-karaoke.have-an-early-night.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [icml-karaoke] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 13, tags: [icml-karaoke] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-conference, icml-karaoke]
+
+  - id: event.research.iclr-open-reviews
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 44 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 47 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: answer-every-comment
+    titleKey: event.research.iclr-open-reviews.title
+    bodyKey: event.research.iclr-open-reviews.body
+    educationKey: event.research.iclr-open-reviews.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: run-what-they-asked
+        labelKey: event.research.iclr-open-reviews.run-what-they-asked.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.research.iclr-open-reviews.run-what-they-asked.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: answer-every-comment
+        labelKey: event.research.iclr-open-reviews.answer-every-comment.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.iclr-open-reviews.answer-every-comment.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [iclr-open-reviews] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 13, tags: [iclr-open-reviews] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: make-brave-the-motto
+        labelKey: event.research.iclr-open-reviews.make-brave-the-motto.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.iclr-open-reviews.make-brave-the-motto.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [research, community-conference, iclr-open-reviews]
+
+  - id: event.people.iclr-long-way
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 14 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 18 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: send-nine-newcomers
+    titleKey: event.people.iclr-long-way.title
+    bodyKey: event.people.iclr-long-way.body
+    educationKey: event.people.iclr-long-way.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: send-all-sixty
+        labelKey: event.people.iclr-long-way.send-all-sixty.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -6 }
+        previewKey: event.people.iclr-long-way.send-all-sixty.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 5, durationWeeks: 26, tags: [iclr-long-way] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [iclr-long-way] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-nine-newcomers
+        labelKey: event.people.iclr-long-way.send-nine-newcomers.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.iclr-long-way.send-nine-newcomers.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [iclr-long-way] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 13, tags: [iclr-long-way] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: watch-it-at-three
+        labelKey: event.people.iclr-long-way.watch-it-at-three.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.iclr-long-way.watch-it-at-three.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [iclr-long-way] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [iclr-long-way] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-conference, iclr-long-way]
+
+  - id: event.rival.iclr-napkin
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 5 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 15 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 19 }
+    baseWeight: 195
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: publish-it-together
+    titleKey: event.rival.iclr-napkin.title
+    bodyKey: event.rival.iclr-napkin.body
+    educationKey: event.rival.iclr-napkin.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: ask-for-it-back
+        labelKey: event.rival.iclr-napkin.ask-for-it-back.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.iclr-napkin.ask-for-it-back.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [iclr-napkin] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [iclr-napkin] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: remember-it
+        labelKey: event.rival.iclr-napkin.remember-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.iclr-napkin.remember-it.preview
+        immediateEffects: []
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [well] }
+            outcomes:
+              - id: well
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [iclr-napkin] }
+                memories: []
+              - id: badly
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [iclr-napkin] }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: publish-it-together
+        labelKey: event.rival.iclr-napkin.publish-it-together.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.iclr-napkin.publish-it-together.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [iclr-napkin] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [rival, community-conference, iclr-napkin]
+
+  - id: event.market.cvpr-giraffes
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 15 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 22 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 26 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: fix-it-with-the-crowd
+    titleKey: event.market.cvpr-giraffes.title
+    bodyKey: event.market.cvpr-giraffes.body
+    educationKey: event.market.cvpr-giraffes.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: hire-a-giraffe
+        labelKey: event.market.cvpr-giraffes.hire-a-giraffe.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.market.cvpr-giraffes.hire-a-giraffe.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [cvpr-giraffes] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: fix-it-with-the-crowd
+        labelKey: event.market.cvpr-giraffes.fix-it-with-the-crowd.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.cvpr-giraffes.fix-it-with-the-crowd.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.multimodality.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [cvpr-giraffes] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: give-out-badges
+        labelKey: event.market.cvpr-giraffes.give-out-badges.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.cvpr-giraffes.give-out-badges.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 13, tags: [cvpr-giraffes] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [market, community-conference, cvpr-giraffes]
+
+  - id: event.people.cvpr-socks
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 5 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 22 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 26 }
+    baseWeight: 130
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: print-the-results
+    titleKey: event.people.cvpr-socks.title
+    bodyKey: event.people.cvpr-socks.body
+    educationKey: event.people.cvpr-socks.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: fly-in-more-socks
+        labelKey: event.people.cvpr-socks.fly-in-more-socks.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.people.cvpr-socks.fly-in-more-socks.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [cvpr-socks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: one-sock-each
+        labelKey: event.people.cvpr-socks.one-sock-each.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.cvpr-socks.one-sock-each.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [cvpr-socks] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: print-the-results
+        labelKey: event.people.cvpr-socks.print-the-results.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.cvpr-socks.print-the-results.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 4 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+          - { kind: add-modifier, target: lab.research.program.base:domain.multimodality.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [cvpr-socks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, community-conference, cvpr-socks]
+
+  - id: event.ai.aistats-random-number
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: run.weekOfYear, op: gte, value: 15 }
+        - { type: compare, metric: run.weekOfYear, op: lte, value: 18 }
+    baseWeight: 260
+    weightModifiers: []
+    cooldown: { group: community-conference, weeks: 78 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: buy-it-some-dice
+    titleKey: event.ai.aistats-random-number.title
+    bodyKey: event.ai.aistats-random-number.body
+    educationKey: event.ai.aistats-random-number.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: buy-it-some-dice
+        labelKey: event.ai.aistats-random-number.buy-it-some-dice.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.ai.aistats-random-number.buy-it-some-dice.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [aistats-random-number] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-them-study-it
+        labelKey: event.ai.aistats-random-number.let-them-study-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.aistats-random-number.let-them-study-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [aistats-random-number] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: call-it-a-favourite
+        labelKey: event.ai.aistats-random-number.call-it-a-favourite.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.aistats-random-number.call-it-a-favourite.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 13, tags: [aistats-random-number] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [ai, community-conference, aistats-random-number]

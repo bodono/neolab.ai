@@ -773,7 +773,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 314 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 341 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -3537,6 +3537,8 @@ Every ordinary event fires at most once a game (`unique: true`; the compiler blo
 
 **Storylines.** An answered event may name follow-ups. Once a follow-up's delay is over and it is eligible, one in four ordinary opportunities is drawn from the waiting follow-ups alone. The event that opens a storyline joins that pool as soon as it is eligible, so a whole chapter of the game never depends on one lucky draw. Storyline events sit outside the variety rule: they do not wait for it, and they do not push out ordinary events of the same category. The pacing storyline uses this: eight events that begin with a staff letter once the world frontier reaches FC 55. They ask who builds the brakes for AI, whether they work, and what the lab does if it goes first. Racing is always argued fairly, and slowing down always has a cost.
 
+**Twitter, podcasts and conferences.** Twenty-seven events show how the AI community really talks: eight about Twitter, eight about podcasts, and eleven about NeurIPS, ICML, ICLR, CVPR and AISTATS and the parties around them. Twitter events share a cooldown of a year and a half, podcasts one of a year, and conferences one of a year and a half, so no conference comes up every year. A normal game sees about five or six of them, and just over half of games see a conference party. A conference event can only appear near that conference's real deadline, reviews or date, which it checks with the `run.weekOfYear` condition (1–52); because that window is short, conference events carry a much higher `baseWeight` than the table above suggests, and so do podcasts, which start late. A podcast cannot appear before shows like it existed. Some of these events are good news and some are bad, but all of them are friendly: the joke is always the situation or the machine. Conferences and Twitter keep their own names. Podcasts have parody names, as labs and leaders do, because real people present them, and the copy never quotes a presenter or gives anyone a gender.
+
 ### 43.4 Mandatory events
 
 Mandatory events bypass the opportunity check. Examples include:
@@ -4355,15 +4357,15 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
-| Research and papers | 34 | 1 | 130 |
-| Researchers and culture | 126 | 5 | 110 |
+| Research and papers | 41 | 1 | 130 |
+| Researchers and culture | 136 | 5 | 110 |
 | Compute and facilities | 25 | 6 | 75 |
-| Market and finance | 29 | 4 | 85 |
+| Market and finance | 37 | 4 | 85 |
 | Safety and security | 32 | 6 | 50 |
 | Politics and regulation | 35 | 4 | 30 |
-| Rival and coalition | 23 | 2 | 40 |
-| AI-character | 10 | 2 | 80 |
-| **Total** | **314** | **30** | **600** |
+| Rival and coalition | 24 | 2 | 40 |
+| AI-character | 11 | 2 | 80 |
+| **Total** | **341** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 
