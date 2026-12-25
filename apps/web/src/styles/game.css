@@ -25347,7 +25347,8 @@ html[data-theme="dark"] .event-education p {
   background: #172321;
 }
 .audit-lineages > div,
-.audit-custody > div {
+.audit-custody > div,
+.audit-fold > div {
   margin-top: 13px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -25947,7 +25948,8 @@ html[data-theme="dark"] .event-education p {
   margin-top: 26px;
   border-top: 1px solid #3c544e;
 }
-.audit-forensics > summary {
+.audit-forensics > summary,
+.audit-fold > summary {
   padding: 16px 14px;
   display: flex;
   align-items: center;
@@ -25960,14 +25962,27 @@ html[data-theme="dark"] .event-education p {
   font-family: var(--font-mono);
   cursor: pointer;
 }
-.audit-forensics > summary span {
+.audit-forensics > summary span,
+.audit-fold > summary span {
   font-weight: 800;
 }
-.audit-forensics > summary small {
+.audit-forensics > summary small,
+.audit-fold > summary small {
   color: #91aaa3;
   text-align: right;
 }
-.audit-forensics[open] > summary {
+.audit-fold {
+  margin-top: 13px;
+}
+.audit-fold > summary span::before {
+  content: "\25B8\00A0" / "";
+  color: #63b9ff;
+}
+.audit-fold[open] > summary span::before {
+  content: "\25BE\00A0" / "";
+}
+.audit-forensics[open] > summary,
+.audit-fold[open] > summary {
   background: #20312d;
 }
 .audit-forensics > .audit-grid {
@@ -27991,6 +28006,7 @@ html[data-theme="dark"] .danger-link {
   .audit-epilogue-beats,
   .audit-story,
   .audit-lineages > div,
+  .audit-fold > div,
   .audit-proof-ledger > ol,
   .audit-custody > div,
   .audit-targeted-responses ul,
@@ -28012,6 +28028,7 @@ html[data-theme="dark"] .danger-link {
     gap: 5px;
   }
   .audit-forensics > summary,
+  .audit-fold > summary,
   .audit-lineages > header,
   .audit-proof-ledger > header,
   .audit-custody > header,
@@ -28020,7 +28037,8 @@ html[data-theme="dark"] .danger-link {
     align-items: flex-start;
     display: grid;
   }
-  .audit-forensics > summary small {
+  .audit-forensics > summary small,
+  .audit-fold > summary small {
     text-align: left;
   }
   .audit-wide {
