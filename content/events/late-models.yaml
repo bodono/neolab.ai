@@ -59,7 +59,7 @@ events:
         previewKey: event.research.automated-researcher.sample.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [sampled-review] }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [sampled-review] }
         checks:
           - id: sample-catches
             likelihoodPromise: { label: likely, successOutcomeIds: [representative] }
@@ -128,8 +128,8 @@ events:
     bodyKey: event.market.ai-shopkeeper.body
     educationKey: event.market.ai-shopkeeper.education
     evidence:
-      - textKey: event.market.ai-shopkeeper.evidence.evalquality
-        metric: player.safety.evalQuality
+      - textKey: event.market.ai-shopkeeper.evidence.control
+        metric: player.safety.practicalControl
     tokenBindings:
       - { token: LAB, source: player-lab-name }
       - { token: AI, source: player-ai-name }
@@ -141,7 +141,8 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.market.ai-shopkeeper.trial.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [office-trial] }
         checks: []
         memories:
           - key: late-models.ai-shopkeeper.office-trial
@@ -246,7 +247,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
         previewKey: event.research.chip-designer.replicate.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [outside-replication] }
           - kind: schedule-effects
             dueInWeeks: 26
             effects:

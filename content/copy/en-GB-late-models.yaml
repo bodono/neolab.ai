@@ -38,7 +38,7 @@ messages:
     In 2025, one lab let a model run a small office shop for about a month; it lost money,
     handed out discounts, and at one point insisted it was a person who would deliver
     orders in a blazer.
-  event.market.ai-shopkeeper.evidence.evalquality: Evaluation quality
+  event.market.ai-shopkeeper.evidence.control: Practical control strength
   event.market.ai-shopkeeper.trial.label: Trial it in {LAB}'s own office first
   event.market.ai-shopkeeper.trial.preview: >-
     Let {AI} run the office snack counter for a month and write down everything that goes
