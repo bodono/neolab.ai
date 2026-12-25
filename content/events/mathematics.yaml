@@ -1,0 +1,384 @@
+draftSchema: 1
+contentType: decision-events
+pack: mathematics
+
+# What happens around the famous unsolved problems: a false alarm before the
+# fictional Riemann paper, and what follows once it and the other Millennium
+# Problems papers are out. Two of them (milestone) always follow: the visitors after
+# the player's own Riemann proof and the broken passwords after anybody's P = NP. An
+# event about the player's own proof needs two flags, paper.policy (the player's own
+# discovery) and paper-public-effects-applied (published), so neither a rival's proof
+# nor one kept secret ever brings it.
+events:
+  - id: event.research.claimed-proof
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: not, item: { type: has-flag, flag: "research.family.machine-proof-mathematics" } }
+    baseWeight: 240
+    weightModifiers: []
+    cooldown: { group: mathematics, weeks: 8 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: ring-a-mathematician
+    titleKey: event.research.claimed-proof.title
+    bodyKey: event.research.claimed-proof.body
+    educationKey: event.research.claimed-proof.education
+    evidence:
+      - textKey: event.research.claimed-proof.evidence.safety-culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: check-every-line
+        labelKey: event.research.claimed-proof.check-every-line.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.claimed-proof.check-every-line.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 2 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [claimed-proof] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ring-a-mathematician
+        labelKey: event.research.claimed-proof.ring-a-mathematician.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.research.claimed-proof.ring-a-mathematician.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 39, tags: [claimed-proof] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: announce-it
+        labelKey: event.research.claimed-proof.announce-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.claimed-proof.announce-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.10, durationWeeks: 26, tags: [claimed-proof] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps:
+      - { eventId: event.market.anticlockwise-tea, delayWeeks: 4 }
+    telemetryTags: [storyline, mathematics, research, claimed-proof, storyline-opener]
+
+  - id: event.people.chapter-nine
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "paper.policy.base:paper.machine-verified-riemann-proof" }
+        - { type: has-flag, flag: "paper-public-effects-applied:base:paper.machine-verified-riemann-proof" }
+    baseWeight: 200
+    weightModifiers: []
+    cooldown: { group: mathematics, weeks: 8 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: ask-ai-to-teach
+    titleKey: event.people.chapter-nine.title
+    bodyKey: event.people.chapter-nine.body
+    educationKey: event.people.chapter-nine.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: whole-top-floor
+        labelKey: event.people.chapter-nine.whole-top-floor.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.people.chapter-nine.whole-top-floor.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.10, durationWeeks: 39, tags: [chapter-nine] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ask-ai-to-teach
+        labelKey: event.people.chapter-nine.ask-ai-to-teach.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.chapter-nine.ask-ai-to-teach.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [chapter-nine] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [chapter-nine] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: next-problem
+        labelKey: event.people.chapter-nine.next-problem.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.chapter-nine.next-problem.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [chapter-nine] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps:
+      - { eventId: event.research.million-dollars, delayWeeks: 4 }
+      - { eventId: event.ai.already-crossed-out, delayWeeks: 4 }
+    telemetryTags: [storyline, mathematics, people, chapter-nine]
+
+  - id: event.research.million-dollars
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "paper.policy.base:paper.machine-verified-riemann-proof" }
+        - { type: has-flag, flag: "paper-public-effects-applied:base:paper.machine-verified-riemann-proof" }
+    baseWeight: 200
+    weightModifiers: []
+    cooldown: { group: mathematics, weeks: 8 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: maths-teachers
+    titleKey: event.research.million-dollars.title
+    bodyKey: event.research.million-dollars.body
+    educationKey: event.research.million-dollars.education
+    evidence: []
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: maths-teachers
+        labelKey: event.research.million-dollars.maths-teachers.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.million-dollars.maths-teachers.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: share-with-team
+        labelKey: event.research.million-dollars.share-with-team.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.million-dollars.share-with-team.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 39, tags: [million-dollars] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ask-ai
+        labelKey: event.research.million-dollars.ask-ai.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.million-dollars.ask-ai.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 39, tags: [million-dollars] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: alignmentScience, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, mathematics, research, million-dollars]
+
+  - id: event.market.anticlockwise-tea
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "paper.policy.base:paper.navier-stokes-blow-up" }
+        - { type: has-flag, flag: "paper-public-effects-applied:base:paper.navier-stokes-blow-up" }
+    baseWeight: 200
+    weightModifiers: []
+    cooldown: { group: mathematics, weeks: 8 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: sell-the-mug
+    titleKey: event.market.anticlockwise-tea.title
+    bodyKey: event.market.anticlockwise-tea.body
+    educationKey: event.market.anticlockwise-tea.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: clockwise-only
+        labelKey: event.market.anticlockwise-tea.clockwise-only.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.anticlockwise-tea.clockwise-only.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 4 }
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 1.05, durationWeeks: 13, tags: [anticlockwise-tea] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: sell-the-mug
+        labelKey: event.market.anticlockwise-tea.sell-the-mug.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.market.anticlockwise-tea.sell-the-mug.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [anticlockwise-tea] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: try-it
+        labelKey: event.market.anticlockwise-tea.try-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.anticlockwise-tea.try-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [anticlockwise-tea] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [anticlockwise-tea] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, mathematics, market, anticlockwise-tea, storyline-opener]
+
+  - id: event.security.sealing-wax
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "paper-public-effects-applied:base:paper.constructive-p-equals-np" }
+    baseWeight: 200
+    weightModifiers: []
+    cooldown: { group: mathematics, weeks: 8 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: everyone-elses-first
+    titleKey: event.security.sealing-wax.title
+    bodyKey: event.security.sealing-wax.body
+    educationKey: event.security.sealing-wax.education
+    evidence:
+      - textKey: event.security.sealing-wax.evidence.security-posture
+        metric: player.safety.securityPosture
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: everyone-elses-first
+        labelKey: event.security.sealing-wax.everyone-elses-first.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.security.sealing-wax.everyone-elses-first.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [sealing-wax] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: ours-first
+        labelKey: event.security.sealing-wax.ours-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.sealing-wax.ours-first.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-the-wax
+        labelKey: event.security.sealing-wax.keep-the-wax.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.sealing-wax.keep-the-wax.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 4 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [sealing-wax] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 26, tags: [sealing-wax] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, mathematics, security, sealing-wax]
+
+  - id: event.ai.already-crossed-out
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "research.family.explained-algebraic-cycles" }
+    baseWeight: 250
+    weightModifiers: []
+    cooldown: { group: mathematics, weeks: 8 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: frame-the-list
+    titleKey: event.ai.already-crossed-out.title
+    bodyKey: event.ai.already-crossed-out.body
+    educationKey: event.ai.already-crossed-out.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: give-it-the-papers
+        labelKey: event.ai.already-crossed-out.give-it-the-papers.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.already-crossed-out.give-it-the-papers.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.10, durationWeeks: 39, tags: [already-crossed-out] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: frame-the-list
+        labelKey: event.ai.already-crossed-out.frame-the-list.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.already-crossed-out.frame-the-list.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 5, durationWeeks: 39, tags: [already-crossed-out] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: new-list
+        labelKey: event.ai.already-crossed-out.new-list.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.already-crossed-out.new-list.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [already-crossed-out] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, mathematics, ai, already-crossed-out]

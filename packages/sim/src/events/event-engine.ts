@@ -93,7 +93,7 @@ const LEADER_OFFER_SHARE = 0.2;
  * opener of a storyline, which a pool this size would otherwise bury. Kept low
  * enough that the ordinary late-game events still get most opportunities.
  */
-const STORYLINE_SHARE = 0.25;
+const STORYLINE_SHARE = 1 / 3;
 const STORYLINE_TAG = "storyline";
 const STORYLINE_OPENER_TAG = "storyline-opener";
 const CANDIDATE_DECLARATION_EVENT_ID = contentId(
@@ -784,6 +784,18 @@ function mandatoryOccurrences(
       const visit = officeVisitOccurrence(state);
       return visit === undefined ? [] : [visit];
     }
+    case "milestone":
+      // Certain to follow what its prerequisites describe, but never on top of
+      // the Deployment Crisis. Milestones of one cooldown group share a key in
+      // any one week, so when two come due together the second waits its turn.
+      return state.endgame.stage === "inactive"
+        ? [
+            {
+              triggerKey: `milestone:${definition.cooldown.group}:${String(state.run.tick)}`,
+              tokens: {},
+            },
+          ]
+        : [];
     case "pacing-pact": {
       const occurrence = pactOccurrence(state);
       return occurrence === undefined ? [] : [occurrence];

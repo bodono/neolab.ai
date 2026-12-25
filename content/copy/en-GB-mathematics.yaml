@@ -1,0 +1,124 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/mathematics.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation or the machine, never a real person.
+messages:
+  event.research.claimed-proof.title: >-
+    {AI} says that it has proved the Riemann hypothesis
+  event.research.claimed-proof.body: >-
+    {AI} announced this at 3:40 in the morning. It has marked its own work and given
+    itself ten out of ten. The question has been open since 1859.
+  event.research.claimed-proof.education: >-
+    The first proof of Fermat's Last Theorem, announced in 1993, had a gap in it.
+    Closing the gap took about another year.
+  event.research.claimed-proof.evidence.safety-culture: "Safety culture"
+  event.research.claimed-proof.check-every-line.label: >-
+    Check every line before telling anyone
+  event.research.claimed-proof.check-every-line.preview: >-
+    Page 2 assumes that the Riemann hypothesis is true. {AI} is mortified, and starts
+    again.
+  event.research.claimed-proof.ring-a-mathematician.label: "Ring a mathematician"
+  event.research.claimed-proof.ring-a-mathematician.preview: >-
+    They find the mistake in nine minutes, and stay for three days because it's such an
+    interesting one.
+  event.research.claimed-proof.announce-it.label: "Announce it at breakfast"
+  event.research.claimed-proof.announce-it.preview: >-
+    By breakfast you're on every front page. By lunch you're on them again, for page 2.
+
+  event.people.chapter-nine.title: "Four mathematicians have moved in to read Chapter 9"
+  event.people.chapter-nine.body: >-
+    {AI}'s proof of the Riemann hypothesis is right, and nobody knows why. Four
+    mathematicians have come to find out. They'd like blackboards, silence and
+    sandwiches.
+  event.people.chapter-nine.education: >-
+    In 1976, the four-colour theorem became the first famous theorem to be proved with a
+    computer's help. It had too many cases for anyone to check by hand.
+  event.people.chapter-nine.whole-top-floor.label: "Give them the whole top floor"
+  event.people.chapter-nine.whole-top-floor.preview: >-
+    They learn to read what {AI} writes, which turns out to be useful on other days as
+    well.
+  event.people.chapter-nine.ask-ai-to-teach.label: "Ask {AI} to teach it to them"
+  event.people.chapter-nine.ask-ai-to-teach.preview: >-
+    It starts again from counting. By Thursday everybody is in tears, happily.
+  event.people.chapter-nine.next-problem.label: "It's been checked. On to the next one"
+  event.people.chapter-nine.next-problem.preview: >-
+    There's always a next one. The sandwiches are put down to Chapter 10.
+
+  event.research.million-dollars.title: >-
+    There's a million dollars for whoever solved it
+  event.research.million-dollars.body: >-
+    A prize fund owes a million dollars for the Riemann proof. {AI} did the work, the
+    team asked the question, and {LEADER} paid for the electricity.
+  event.research.million-dollars.education: >-
+    In 2000, an American institute offered a million dollars for each of seven maths
+    problems. People have solved one so far, and that prize was turned down.
+  event.research.million-dollars.maths-teachers.label: "Give it to maths teachers"
+  event.research.million-dollars.maths-teachers.preview: >-
+    It reaches nine hundred classrooms. One of them sends back a harder problem.
+  event.research.million-dollars.share-with-team.label: "Share it out among the team"
+  event.research.million-dollars.share-with-team.preview: >-
+    It would pay for a very good holiday. They spend theirs arguing about Chapter 9.
+  event.research.million-dollars.ask-ai.label: "Ask {AI} what it would like"
+  event.research.million-dollars.ask-ai.preview: "More problems, please."
+
+  event.market.anticlockwise-tea.title: "The canteen has stopped stirring the tea"
+  event.market.anticlockwise-tea.body: >-
+    {LAB}'s Navier-Stokes paper found one way to stir a liquid that the equations can't
+    cope with. It looks a lot like a cup of tea, stirred anticlockwise, in a hurry.
+  event.market.anticlockwise-tea.education: >-
+    The Navier-Stokes equations describe how liquids and gases move, and help to predict
+    the weather. Nobody has proved that their answers always stay sensible.
+  event.market.anticlockwise-tea.clockwise-only.label: "Clockwise only, to be safe"
+  event.market.anticlockwise-tea.clockwise-only.preview: >-
+    There's a sign, a laminated diagram and a training course. The canteen has never
+    been so carefully run.
+  event.market.anticlockwise-tea.sell-the-mug.label: "Sell a mug with an arrow on it"
+  event.market.anticlockwise-tea.sell-the-mug.preview: >-
+    It's {LAB}'s third most popular product. The arrow points the wrong way on the first
+    forty thousand.
+  event.market.anticlockwise-tea.try-it.label: "Try it, in the basement"
+  event.market.anticlockwise-tea.try-it.preview: >-
+    Nothing happens for eleven seconds. Physics is delighted with the twelfth.
+
+  event.security.sealing-wax.title: "Every password on Earth has stopped working"
+  event.security.sealing-wax.body: >-
+    Since the P = NP paper, no code is safe. {LAB} is running on paper, sealing wax and
+    one very tired courier.
+  event.security.sealing-wax.education: >-
+    Most online security rests on sums that are easy to do and very hard to undo. In
+    2024, new standards were published in case future computers can undo today's.
+  event.security.sealing-wax.evidence.security-posture: "Security posture"
+  event.security.sealing-wax.everyone-elses-first.label: >-
+    Help everyone else change their locks first
+  event.security.sealing-wax.everyone-elses-first.preview: >-
+    Hospitals, then banks, then you. Ministers write to say thank you, in invisible ink.
+  event.security.sealing-wax.ours-first.label: "Change {LAB}'s locks first"
+  event.security.sealing-wax.ours-first.preview: >-
+    By Friday it's the safest building in the world. The queue outside is also a record.
+  event.security.sealing-wax.keep-the-wax.label: "Keep the wax. It works"
+  event.security.sealing-wax.keep-the-wax.preview: >-
+    Nobody has ever hacked an envelope. Everything takes a week, and the handwriting
+    improves.
+
+  event.ai.already-crossed-out.title: "Somebody got to one of them first"
+  event.ai.already-crossed-out.body: >-
+    {AI} is working through the famous list, and asks why one problem was already
+    crossed out. A person solved it, years ago, and said no to the money.
+  event.ai.already-crossed-out.education: >-
+    The proof of the Poincaré conjecture was posted online in 2002 and 2003. Its author
+    turned down a Fields Medal, and later the million dollars.
+  event.ai.already-crossed-out.give-it-the-papers.label: "Give {AI} the papers to read"
+  event.ai.already-crossed-out.give-it-the-papers.preview: >-
+    It has never needed to read anything twice before. It reads these four hundred
+    times, and sends a thank-you letter.
+  event.ai.already-crossed-out.frame-the-list.label: >-
+    Frame the list, with that one at the top
+  event.ai.already-crossed-out.frame-the-list.preview: >-
+    It hangs in the lobby. People stop in front of it, and stand up a little straighter.
+  event.ai.already-crossed-out.new-list.label: "Ask {AI} for a list of its own"
+  event.ai.already-crossed-out.new-list.preview: >-
+    It sends seven questions. Nobody understands the fourth, and somebody has already
+    offered a prize for it.
