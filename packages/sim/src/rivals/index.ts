@@ -59,13 +59,15 @@ export {
   advanceRivalCandidateCountdowns,
   calculateRivalCandidateDuration,
   isRivalAgiCandidate,
+  RIVAL_ASCENDANCE_ENDING_ID,
+  RIVAL_CANDIDATE_BASE_WEEKS,
+} from "./candidate-countdown.ts";
+export {
   projectRivalCandidateCountdowns,
   rivalDeploymentCrisisStageAt,
   rivalDeploymentCrisisStageLabel,
-  RIVAL_ASCENDANCE_ENDING_ID,
-  RIVAL_CANDIDATE_BASE_WEEKS,
   type RivalCandidateCountdownView,
-} from "./candidate-countdown.ts";
+} from "./candidate-forecast.ts";
 
 export {
   advanceLeaderBanter,

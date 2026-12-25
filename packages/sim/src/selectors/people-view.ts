@@ -334,7 +334,7 @@ function effectTargetLabel(target: string): string {
     return "Productisation duration for every model (weeks)";
   if (target === "lab.product.firstProject.durationWeeks")
     return "First productisation duration (weeks)";
-  if (target === "world.rival.progress") return "Rival research progress";
+  if (target === "world.rival.progress") return "Rival research and launch speed";
   if (target === "researcher.moraleTarget") return "Lab-wide researcher morale";
   if (target === "researcher.loyalty") return "Lab-wide researcher loyalty";
   // Runtime programme targets, e.g.

@@ -91,6 +91,8 @@ newGame:
 # and the other levers left the four difficulties nearly indistinguishable.
 # genuineCandidateFloor is the chance a first AGI candidate is genuine at the
 # gate (FC 88), rising to certainty at FC 100; that draw decides most games.
+# Standard is tuned for the scripted expert to win about a third of endgames
+# (pnpm balance:crisis); the new-game screen compares the others with it.
 difficulties:
   - id: difficulty.fellowship
     displayName: Fellowship
@@ -105,9 +107,9 @@ difficulties:
     displayName: Standard
     revenueMultiplier: 1.00
     fixedCostMultiplier: 1.00
-    rivalProgressMultiplier: 1.00
+    rivalProgressMultiplier: 0.90
     researchMultiplier: 1.00
-    genuineCandidateFloor: 0.10
+    genuineCandidateFloor: 0.15
     incidentPressureMultiplier: 1.00
     displayedEstimateQualityBonus: 0
   - id: difficulty.frontier

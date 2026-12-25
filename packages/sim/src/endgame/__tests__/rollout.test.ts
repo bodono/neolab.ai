@@ -1062,7 +1062,8 @@ describe("deployment rollout", () => {
     expect(ended?.activeIncident).toBeUndefined();
   });
 
-  it("does not turn a low-intent operational containment failure into deliberate extinction", () => {
+  /** A model outside every control, whose emergency response then fails. */
+  function uncontained(deceptiveIntent: number, draw?: number) {
     const reached = reachFinalReview();
     const rollout = mutable(
       dispatch(reached.state, {
@@ -1074,9 +1075,9 @@ describe("deployment rollout", () => {
     const lab = rollout.labs[rollout.run.playerLabId];
     const model = rollout.models[rollout.endgame.candidateModelId];
     if (lab === undefined || model === undefined) throw new Error("Fixture incomplete");
-    lab.flags[ENDGAME_FORCE_EXTINCTION_FLAG] = true;
+    if (draw === undefined) lab.flags[ENDGAME_FORCE_EXTINCTION_FLAG] = true;
     model.hiddenSafety.deceptiveCapability = rating(100);
-    model.hiddenSafety.deceptiveIntent = rating(0);
+    model.hiddenSafety.deceptiveIntent = rating(deceptiveIntent);
     model.hiddenSafety.trueAlignment = rating(100);
     rollout.endgame.gateResolutions.push({
       gate: "control",
@@ -1086,43 +1087,72 @@ describe("deployment rollout", () => {
       hiddenFactors: [],
       effects: [],
     });
-
     const enter = createTransaction(rollout);
     enterContainmentFailure(enter);
-    let state = enter.commit({ description: "enter operational failure" }).state;
-    const acknowledge = createTransaction(state);
-    resolveContainmentFailureAction(
-      acknowledge,
-      content,
-      "continue",
-      new RandomOracleV1(state.run.seed),
-    );
-    state = acknowledge.commit({ description: "acknowledge operational failure" }).state;
-    const respond = createTransaction(state);
-    resolveContainmentFailureAction(
-      respond,
-      content,
-      "trip-physical-breakers",
-      new RandomOracleV1(state.run.seed),
-    );
-    state = respond.commit({ description: "resolve operational failure" }).state;
+    let state = enter.commit({ description: "enter containment failure" }).state;
+    class SetDraws extends RandomOracleV1 {
+      override uniform(key: RandomKey): number {
+        if (draw === undefined) return super.uniform(key);
+        return JSON.stringify(key).includes('"emergency"') ? 0.999 : draw;
+      }
+    }
+    const oracle = new SetDraws(state.run.seed);
+    for (const action of ["continue", "trip-physical-breakers"] as const) {
+      const tx = createTransaction(state);
+      resolveContainmentFailureAction(tx, content, action, oracle);
+      state = tx.commit({ description: action }).state;
+    }
     if (state.endgame.stage !== "containment-failure") {
       throw new Error("Containment failure missing");
     }
+    const gate = (id: string) =>
+      state.endgame.stage === "containment-failure"
+        ? state.endgame.gateResolutions.find((resolution) => resolution.gate === id)
+        : undefined;
+    return {
+      endingId: state.endgame.selectedEndingId,
+      emergency: gate("emergency-containment"),
+      extinction: gate("extinction"),
+      pathway: gate("extinction-pathway"),
+    };
+  }
 
-    expect(
-      state.endgame.gateResolutions.find(
-        (resolution) => resolution.gate === "emergency-containment",
-      ),
-    ).toMatchObject({ resultId: "emergency-failed", draw: 1 });
-    expect(
-      state.endgame.gateResolutions.find(
-        (resolution) => resolution.gate === "extinction",
-      ),
-    ).toMatchObject({ resultId: "civilisation-survives", probability: 0, draw: 0 });
-    expect(state.endgame.selectedEndingId).not.toMatch(
+  it("does not turn a low-intent operational containment failure into deliberate extinction", () => {
+    const worst = uncontained(0);
+    expect(worst.emergency).toMatchObject({ resultId: "emergency-failed", draw: 1 });
+    expect(worst.extinction).toMatchObject({
+      resultId: "extinction",
+      probability: 0.03,
+      draw: 0,
+    });
+    // Humanity can still be lost, but never through an invented betrayal.
+    expect(worst.pathway).toBeUndefined();
+    expect(worst.endingId).toBe("base:ending.nobody-meant-it");
+    expect(uncontained(65).endingId).toBe("base:ending.nobody-meant-it");
+    expect(uncontained(66).endingId).toMatch(
       /incubation|command-chain|grey-horizon|empty-patrol|tomb-atmosphere|every-side/,
     );
+  });
+
+  it("raises the odds of extinction steadily with intent, and never to nothing", () => {
+    const chance = (intent: number) => uncontained(intent).extinction?.probability ?? -1;
+    const chances = [0, 20, 35, 50, 65, 66, 80, 100].map(chance);
+    expect(chances[0]).toBe(0.03);
+    expect(chances[1]).toBe(0.03);
+    for (const [index, value] of chances.entries()) {
+      expect(value).toBeGreaterThanOrEqual(chances[index - 1] ?? 0);
+    }
+    expect(chances[6]).toBe(chances[7]);
+    expect(chances[6]).toBeGreaterThan(0.25);
+    // One point of a trait nobody can read exactly decides next to nothing.
+    expect(Math.abs((chances[5] ?? 0) - (chances[4] ?? 1))).toBeLessThan(0.02);
+    expect((chances[3] ?? 0) - 0.03).toBeCloseTo(((chances[6] ?? 0) - 0.03) / 2, 5);
+  });
+
+  it("usually leaves humanity alive when a harmless model gets out", () => {
+    const survived = uncontained(0, 0.5);
+    expect(survived.extinction).toMatchObject({ resultId: "civilisation-survives" });
+    expect(survived.endingId).toBe("base:ending.no-one-holds-the-off-switch");
   });
 
   it("returns a contained rollout failure to final review at Access 0", () => {

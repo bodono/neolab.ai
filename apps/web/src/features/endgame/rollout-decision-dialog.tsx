@@ -25,12 +25,12 @@ function weeksChangeText(weeks: number): string {
 
 export function RolloutDecisionDialog({
   actions,
-  raceHeadline,
+  raceLine,
   onChoose,
   onDefer,
 }: {
   readonly actions: RolloutAction;
-  readonly raceHeadline?: string | undefined;
+  readonly raceLine?: string | undefined;
   readonly onChoose: (id: string) => void;
   readonly onDefer: () => void;
 }): ReactElement {
@@ -63,7 +63,7 @@ export function RolloutDecisionDialog({
 
         <div className="rollout-decision-clock-warning">
           <span>{humanLabel(actions.currentBeat)} · route held</span>
-          <strong>{raceHeadline ?? "Time stands still until you answer."}</strong>
+          <strong>{raceLine ?? "Time stands still until you answer."}</strong>
         </div>
 
         <div className="rollout-decision-options">

@@ -1,4 +1,4 @@
-import { effectiveTeraflopsPerGpu } from "../compute/flops.ts";
+import { effectiveTeraflopsPerGpu, fleetThroughputMultiplier } from "../compute/flops.ts";
 import type {
   AuthoredActivation,
   AuthoredEffect,
@@ -378,6 +378,7 @@ export function calculateDomainOutput(
     ContentId,
     { physicalGpus: number; effectiveTeraflops: number }
   >();
+  const throughput = fleetThroughputMultiplier(state, labId);
   for (const line of portfolio.allocation.lots) {
     const allocated =
       program.kind === "capability"
@@ -399,7 +400,7 @@ export function calculateDomainOutput(
       effectiveTeraflops:
         existing.effectiveTeraflops +
         allocated *
-          effectiveTeraflopsPerGpu(state, labId, generation) *
+          effectiveTeraflopsPerGpu(state, labId, generation, throughput) *
           lot.availableFraction,
     });
   }

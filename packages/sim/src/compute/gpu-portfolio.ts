@@ -1,4 +1,8 @@
-import { THROUGHPUT_TARGET, effectiveTeraflopsPerGpu } from "./flops.ts";
+import {
+  THROUGHPUT_TARGET,
+  effectiveTeraflopsPerGpu,
+  fleetThroughputMultiplier,
+} from "./flops.ts";
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
 import type { GpuLotId, LabId } from "../model/ids.ts";
@@ -634,6 +638,7 @@ export function calculateAllocationTeraflops(
   let capabilities = 0;
   let safety = 0;
 
+  const throughput = fleetThroughputMultiplier(state, labId);
   for (const line of allocation.lots) {
     const lot = lab.compute.lots.find((candidate) => candidate.id === line.lotId);
     if (lot === undefined) {
@@ -644,7 +649,8 @@ export function calculateAllocationTeraflops(
       throw new Error(`Unknown GPU generation ${lot.generationId} on lot ${lot.id}`);
     }
     const deliveredTeraflopsPerGpu =
-      effectiveTeraflopsPerGpu(state, labId, generation) * lot.availableFraction;
+      effectiveTeraflopsPerGpu(state, labId, generation, throughput) *
+      lot.availableFraction;
     serving += line.servingPhysicalGpus * deliveredTeraflopsPerGpu;
     research += line.researchPhysicalGpus * deliveredTeraflopsPerGpu;
     capabilities += line.capabilityPhysicalGpus * deliveredTeraflopsPerGpu;

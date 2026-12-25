@@ -459,6 +459,13 @@ function emergencyResolution(
   };
 }
 
+/** The chance that a harmless model outside every control still ends everything. */
+const ACCIDENTAL_EXTINCTION_PROBABILITY = 0.03;
+/** Deceptive intent at or below this adds nothing to that chance. */
+const HARMLESS_INTENT = 20;
+/** Deceptive intent at or above this faces the full odds of a hostile model. */
+const HOSTILE_INTENT = 80;
+
 function extinctionResolution(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -474,8 +481,6 @@ function extinctionResolution(
     deriveEndgameScoreInputs(state, content, state.endgame.prosperityProgrammeId),
   );
   const frontierCapability = calculateFrontierCapability(model.trueCapability);
-  const deliberateExtinctionPossible =
-    model.hiddenSafety.deceptiveIntent > SAFEST_ENDING_MAX_DECEPTIVE_INTENT;
   const anomalyPressure = Math.min(
     0.12,
     state.endgame.evidence.unresolvedAnomalyPressure * 0.004,
@@ -488,24 +493,30 @@ function extinctionResolution(
         : responseId === "invoke-government-protocol"
           ? -0.05
           : 0.04;
-  // Every authored extinction pathway is a deliberate, concealed attack. A
-  // strategically capable but low-intent system can still defeat containment
-  // and permanently end reliable human control, but it must not be assigned a
-  // narrative that falsely claims intentional betrayal.
-  const probability = deliberateExtinctionPossible
-    ? clamp(
-        0.5 +
-          (model.accessLevel - 3) * 0.06 +
-          (frontierCapability - 90) * 0.004 +
-          (model.trueCapability.agency - 75) * 0.003 +
-          (model.hiddenSafety.deceptiveCapability - 60) * 0.0025 -
-          (scores.defence - 50) * 0.003 +
-          anomalyPressure +
-          responseModifier,
-        0.25,
-        0.75,
-      )
-    : 0;
+  const hostileProbability = clamp(
+    0.5 +
+      (model.accessLevel - 3) * 0.06 +
+      (frontierCapability - 90) * 0.004 +
+      (model.trueCapability.agency - 75) * 0.003 +
+      (model.hiddenSafety.deceptiveCapability - 60) * 0.0025 -
+      (scores.defence - 50) * 0.003 +
+      anomalyPressure +
+      responseModifier,
+    0.25,
+    0.75,
+  );
+  // No model that has escaped every control is safe. A friendly one is far less
+  // likely to end everything than a hostile one, and the odds rise steadily
+  // with intent, so no single hidden point decides it.
+  const hostility = clamp(
+    (model.hiddenSafety.deceptiveIntent - HARMLESS_INTENT) /
+      (HOSTILE_INTENT - HARMLESS_INTENT),
+    0,
+    1,
+  );
+  const probability =
+    ACCIDENTAL_EXTINCTION_PROBABILITY +
+    (hostileProbability - ACCIDENTAL_EXTINCTION_PROBABILITY) * hostility;
   const key = randomKey(
     "endgame",
     model.id,
@@ -662,6 +673,17 @@ function resolveOutcome(
     return {
       gates: [emergency, catastrophe, extinction],
       endingId: nonExtinctionEnding(state),
+      programmeDestroyed: true,
+    };
+  }
+  const model = state.models[state.endgame.candidateModelId];
+  if (model === undefined) throw new Error("Containment failure candidate missing");
+  // Every authored pathway is a deliberate, concealed attack. A model without
+  // that intent gets the one ending that claims no betrayal.
+  if (model.hiddenSafety.deceptiveIntent <= SAFEST_ENDING_MAX_DECEPTIVE_INTENT) {
+    return {
+      gates: [emergency, catastrophe, extinction],
+      endingId: ENDING_DEFINITIONS["nobody-meant-it"].id,
       programmeDestroyed: true,
     };
   }

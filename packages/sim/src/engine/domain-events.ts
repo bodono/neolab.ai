@@ -238,6 +238,13 @@ export type DomainEvent =
       readonly modelId: ModelId;
     }
   | {
+      readonly kind: "rival-race-reaction";
+      readonly labId: LabId;
+      readonly reaction: import("../model/state.ts").RivalRaceReactionState["kind"];
+      readonly cause: import("../model/state.ts").RivalRaceReactionCause;
+      readonly weeks: number;
+    }
+  | {
       readonly kind: "rival-candidate-countdown-completed";
       readonly labId: LabId;
       readonly modelId: ModelId;

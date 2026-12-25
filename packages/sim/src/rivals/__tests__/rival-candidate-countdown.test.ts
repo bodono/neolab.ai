@@ -32,12 +32,14 @@ import {
   advanceRivalCandidateCountdowns,
   calculateRivalCandidateDuration,
   isRivalAgiCandidate,
-  projectRivalCandidateCountdowns,
   rivalCandidateResolutionProbabilities,
   RIVAL_ASCENDANCE_ENDING_ID,
   RIVAL_CATASTROPHE_ENDING_ID,
-  rivalDeploymentCrisisStageAt,
 } from "../candidate-countdown.ts";
+import {
+  projectRivalCandidateCountdowns,
+  rivalDeploymentCrisisStageAt,
+} from "../candidate-forecast.ts";
 import {
   AGI_COMPONENT_TYPES,
   agiComponentFlag,

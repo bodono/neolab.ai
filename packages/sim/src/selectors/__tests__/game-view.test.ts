@@ -2110,7 +2110,7 @@ describe("projectGameView", () => {
     );
     expect(projected).toMatchObject({
       firstCrossingFrontierCapability: 92,
-      firstCrossingPriorPercent: 20,
+      firstCrossingPriorPercent: 24,
       currentFrontierCapability: 97,
     });
     expect(JSON.stringify(projected)).not.toMatch(
@@ -2158,10 +2158,10 @@ describe("projectGameView", () => {
     );
     expect(projected?.firstCrossingFrontierCapability).toBe(90);
     expect(projected?.firstCrossingPriorPercent).toBe(
-      Math.round(superintelligenceProbability(90) * 100),
+      Math.round(superintelligenceProbability(90, 0.15) * 100),
     );
     expect(projected?.firstCrossingPriorPercent).not.toBe(
-      Math.round(superintelligenceProbability(97) * 100),
+      Math.round(superintelligenceProbability(97, 0.15) * 100),
     );
   });
 

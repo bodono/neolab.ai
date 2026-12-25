@@ -33,6 +33,7 @@ import {
   resolvePressureCollision,
   selectPressureCollision,
 } from "../crisis-stages.ts";
+import { PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS } from "../deployment-strategies.ts";
 import {
   calculateDerivedEndgameScores,
   compileFinalReview,
@@ -719,6 +720,47 @@ describe("Deployment Crisis final review and resolution", () => {
     expect(lowModifiers.defenceModifier).toBeLessThan(
       DEPLOYMENT_MODE_RULES["narrow-prosperity-mission"].defenceModifier,
     );
+  });
+
+  it("offers no prepared route that is better than another in every way", () => {
+    const offered = PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS.map(
+      (id) => DEPLOYMENT_MODE_RULES[id],
+    );
+    const merits = offered.map((rule) => ({
+      id: rule.id,
+      scores: [
+        -rule.accessLevel,
+        rule.defenceModifier,
+        rule.stewardshipModeBonus,
+        -rule.benefitDifficultyModifier,
+        -rule.rolloutWeeks,
+        -rule.auraCost,
+      ],
+    }));
+    expect(merits).toHaveLength(5);
+    for (const route of merits) {
+      const beatenBy = merits.filter(
+        (other) =>
+          other.id !== route.id &&
+          other.scores.every((score, index) => score >= (route.scores[index] ?? 0)),
+      );
+      expect(
+        beatenBy.map(({ id }) => id),
+        route.id,
+      ).toEqual([]);
+    }
+
+    // The narrow mission is the safest route, and the least likely to last.
+    const { "narrow-prosperity-mission": narrow } = DEPLOYMENT_MODE_RULES;
+    const others = offered.filter(({ id }) => id !== narrow.id);
+    for (const other of others) {
+      expect(narrow.accessLevel).toBeLessThan(other.accessLevel);
+      expect(narrow.defenceModifier).toBeGreaterThan(other.defenceModifier);
+      expect(narrow.stewardshipModeBonus).toBeLessThan(other.stewardshipModeBonus);
+      expect(narrow.benefitDifficultyModifier).toBeGreaterThan(
+        other.benefitDifficultyModifier,
+      );
+    }
   });
 
   it("makes deception materially reduce recovery odds after control is lost", () => {

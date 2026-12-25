@@ -30,6 +30,7 @@ import { withdrawModelFromService } from "../models/serving.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
+import { reactToPublicNews } from "../rivals/race-reactions.ts";
 import {
   effectiveEvaluationQuality,
   effectivePracticalControlStrength,
@@ -1346,6 +1347,7 @@ function enterVerifiedRetirement(
     archiveDisposition,
     contested,
   });
+  reactToPublicNews(tx, "withdrawal");
   tx.requestAutoPause(otherEligible.length > 0 ? "agi-candidate" : "crisis-stage");
 }
 

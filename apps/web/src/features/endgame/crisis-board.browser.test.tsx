@@ -1406,6 +1406,54 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(clocks()).toContain("TIME SPENT");
   });
 
+  it("warns what a rival would do before each choice it would hear of", () => {
+    const race = {
+      rivals: [],
+      rivalsWithoutCandidate: [],
+      wouldReact: {
+        "confirmed-claim": "If they confirm it, xMind will hurry.",
+        "public-trial": "xMind will hurry.",
+        withdrawal: "Your rivals would slow down.",
+      },
+    } as unknown as NonNullable<GameView["race"]>;
+    act(() =>
+      root.render(<CrisisBoard view={{ ...proofView(), race }} runtime={runtime} />),
+    );
+    const warned = [...document.querySelectorAll(".proof-card-race")];
+    expect(warned.map((item) => item.textContent)).toEqual([
+      "THE RACE If they confirm it, xMind will hurry.",
+    ]);
+    expect(warned[0]?.closest("label")?.textContent).toContain(
+      "Independent institutional verification",
+    );
+
+    const card = () => document.querySelector(".deployment-strategy-grid")?.textContent;
+    act(() =>
+      root.render(
+        <CrisisBoard view={{ ...finalReviewView(), race }} runtime={runtime} />,
+      ),
+    );
+    expect(card()).not.toContain("xMind will hurry.");
+    const publicTrial = JSON.parse(
+      JSON.stringify(finalReviewView()).replaceAll(
+        "narrow-prosperity-corridor",
+        "guarded-public-demonstration",
+      ),
+    ) as GameView;
+    act(() =>
+      root.render(<CrisisBoard view={{ ...publicTrial, race }} runtime={runtime} />),
+    );
+    expect(card()).toContain("The racexMind will hurry.");
+
+    const retire = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => /retire/i.test(button.textContent),
+    );
+    act(() => retire?.click());
+    expect(document.querySelector(".candidate-retirement-race")?.textContent).toBe(
+      "THE RACE Your rivals would slow down.",
+    );
+  });
+
   it("preserves clocks plus cost on route confirmation", () => {
     act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
     expect(document.body.textContent).toContain(

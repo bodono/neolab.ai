@@ -73,6 +73,7 @@ function deploymentView(): GameView {
       rivalsWithoutCandidate: ["Humanic"],
       position: "close",
       headline: "Too close to call.",
+      wouldReact: { withdrawal: "Your rivals would slow down." },
     },
     endgame: {
       ...activeBase(),
@@ -356,6 +357,7 @@ describe("VictoryDeploymentExperience in Chromium", () => {
 
     press("Retire the candidate instead");
     expect(document.body.textContent).toContain("Retire Aquarius-9");
+    expect(document.body.textContent).toContain("THE RACE Your rivals would slow down.");
     press("Close");
     expect(document.body.textContent).toContain("The last decision is still yours");
     expect(dispatch).not.toHaveBeenCalled();

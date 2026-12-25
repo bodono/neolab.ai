@@ -198,6 +198,30 @@ describe("endgame capability proof composer", () => {
     expect(first.hiddenAudit.genuineSuperintelligence).toBe(true);
   });
 
+  it("never blames a first dispute on a rival's announcement that nobody made", () => {
+    const { state, model } = candidateState("not-genuine");
+    model.reliability = rating(0);
+    model.hiddenSafety.deceptiveCapability = rating(100);
+    model.hiddenSafety.situationalAwareness = rating(100);
+    const consequences = new Set<string>();
+    for (let seed = 1; seed <= 60; seed += 1) {
+      state.run.seed = seed128(seed.toString(16).padStart(32, "0"));
+      const result = resolveCapabilityProof(
+        state,
+        model.id,
+        "generalist-gauntlet",
+        "independent-institutional",
+        0,
+      );
+      if (result.consequenceId !== undefined) consequences.add(result.consequenceId);
+    }
+    expect([...consequences].sort()).toEqual([
+      "candidate-objection",
+      "internal-leak",
+      "regulatory-inquiry",
+    ]);
+  });
+
   it("escalates repeated disputes instead of offering a free loop", () => {
     const { state, model } = candidateState("not-genuine");
     model.reliability = rating(0);

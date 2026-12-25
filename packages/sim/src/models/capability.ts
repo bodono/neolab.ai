@@ -82,7 +82,7 @@ export function superintelligenceProbability(
 /**
  * The player's difficulty sets the chance at the gate (FC 88) that a first
  * candidate is genuine, stamped on the player lab at the start of a run.
- * Rivals, and saves from before the stamp, use the standard 10%.
+ * Rivals, and saves from before the stamp, use 10% on every difficulty.
  */
 export const GENUINE_CANDIDATE_FLOOR_FLAG = "difficulty:genuine-candidate-floor";
 

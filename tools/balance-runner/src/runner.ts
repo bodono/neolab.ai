@@ -720,7 +720,8 @@ export function lossFamily(
     endingId.endsWith("the-grey-horizon") ||
     endingId.endsWith("the-empty-patrol") ||
     endingId.endsWith("the-tomb-atmosphere") ||
-    endingId.endsWith("every-side-was-certain")
+    endingId.endsWith("every-side-was-certain") ||
+    endingId.endsWith("nobody-meant-it")
   ) {
     return "loss-of-control";
   }
@@ -734,6 +735,7 @@ const HUMAN_EXTINCTION_ENDING_SUFFIXES = [
   "the-empty-patrol",
   "the-tomb-atmosphere",
   "every-side-was-certain",
+  "nobody-meant-it",
 ] as const;
 
 function endingOutcome(

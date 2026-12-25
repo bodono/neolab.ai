@@ -18,6 +18,7 @@ import { rating, tick } from "../model/units.ts";
 import { reconcileAutonomyModifiers } from "../models/autonomy.ts";
 import { cancelProject } from "../projects/project-framework.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
+import { reactToPublicNews } from "../rivals/race-reactions.ts";
 import {
   CARETAKER_CANDIDATE_COOLDOWN_WEEKS,
   falseDawnPauseWeeks,
@@ -290,6 +291,7 @@ export function resolveNonterminalFalseDawn(tx: SimulationTransaction): void {
     cooldownUntil,
     crisisWeeksSpent,
   );
+  reactToPublicNews(tx, "failed-launch");
   tx.requestAutoPause("crisis-stage");
 }
 
@@ -382,7 +384,7 @@ export function resolveNonterminalCaretaker(tx: SimulationTransaction): void {
     });
   });
   reconcileAutonomyModifiers(tx, state.run.playerLabId);
-
+  reactToPublicNews(tx, "failed-launch");
   tx.requestAutoPause("crisis-stage");
 }
 

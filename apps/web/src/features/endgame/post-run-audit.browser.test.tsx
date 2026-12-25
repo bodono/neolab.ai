@@ -254,6 +254,28 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent).toContain("YOUR LAUNCH");
   });
 
+  it("shows how each rival answered the player beside its schedule", () => {
+    const rivalTimeline = {
+      labId: "lab:rival",
+      labName: "Rival Lab",
+      modelName: "Rival-9",
+      modelId: "model:rival-9",
+      startedAtTick: 60,
+      scheduledCompletionTick: 143,
+      status: "active",
+      finalWeeks: 83,
+      reactions: ["6 weeks later after you withdrew your model"],
+    };
+    act(() =>
+      root.render(
+        <PostRunAudit audit={{ ...auditFixture(), rivalTimelines: [rivalTimeline] }} />,
+      ),
+    );
+    expect(document.body.textContent).toContain(
+      "Final schedule: 83 weeks · 6 weeks later after you withdrew your model",
+    );
+  });
+
   it("says so when only the public copies of a retired model remain", () => {
     const audit = auditFixture();
     const [custody] = audit.artifactCustody;

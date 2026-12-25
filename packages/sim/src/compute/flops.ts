@@ -60,13 +60,17 @@ export function fleetThroughputMultiplier(
   return Math.max(0, external * researchers);
 }
 
-/** What one of this lab's GPUs of a given generation actually delivers. */
+/**
+ * What one of this lab's GPUs of a given generation actually delivers. The multiplier
+ * is slow to work out, so a loop over a fleet works it out once and passes it in.
+ */
 export function effectiveTeraflopsPerGpu(
   state: Readonly<GameState>,
   labId: LabId,
   generation: { readonly trainingFactor: number },
+  throughput: number = fleetThroughputMultiplier(state, labId),
 ): number {
-  return generationTeraflopsPerGpu(generation) * fleetThroughputMultiplier(state, labId);
+  return generationTeraflopsPerGpu(generation) * throughput;
 }
 
 function requireGeneration(
@@ -227,6 +231,7 @@ export function planFlopsReservation(
     { physicalGpus: number; usableTeraflops: number }
   >();
   let availableTeraflops = 0;
+  const throughput = fleetThroughputMultiplier(state, labId);
   for (const lot of lab.compute.lots) {
     const generation = content.gpuGenerations[lot.generationId];
     if (generation === undefined) continue;
@@ -234,7 +239,7 @@ export function planFlopsReservation(
     const usableTeraflops =
       remaining *
       lot.availableFraction *
-      effectiveTeraflopsPerGpu(state, labId, generation);
+      effectiveTeraflopsPerGpu(state, labId, generation, throughput);
     const current = remainingByGeneration.get(lot.generationId) ?? {
       physicalGpus: 0,
       usableTeraflops: 0,

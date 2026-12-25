@@ -7,7 +7,11 @@ import type { ModelId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
 import { compareCodePoints } from "../random/oracle.ts";
 import { deriveProsperityProgrammes } from "../prosperity/prosperity.ts";
-import { rivalLaunchTiming } from "../rivals/candidate-countdown.ts";
+import { rivalLaunchTiming } from "../rivals/candidate-forecast.ts";
+import {
+  describeExpectedReactions,
+  describeRecentReactions,
+} from "../rivals/race-reactions.ts";
 import {
   isCrisisProject,
   isLiveCrisisProject,
@@ -28,6 +32,8 @@ export interface RaceRivalView {
   readonly timing: string;
   readonly confidence: "low" | "medium" | "high";
   readonly urgency: "monitoring" | "urgent" | "imminent";
+  /** How it last answered what the player did in public. */
+  readonly latestReaction?: "hurried" | "slowed";
 }
 
 export interface RaceLaunchView {
@@ -54,6 +60,12 @@ export interface RaceView {
   /** Who is likely to launch first. Absent when there is nothing to compare. */
   readonly position?: "ahead" | "close" | "behind";
   readonly headline: string;
+  /** What a rival has just done about something the player did in public. */
+  readonly news?: string;
+  /** What rivals would do about each choice, to read before making it. */
+  readonly wouldReact: Partial<
+    Record<"confirmed-claim" | "public-trial" | "withdrawal", string>
+  >;
 }
 
 function weekCount(weeks: number): string {
@@ -340,6 +352,9 @@ export function projectRaceView(
               timing: rivalLaunchTiming(candidateCountdown.estimateLabel),
               confidence: candidateCountdown.confidence,
               urgency: candidateCountdown.urgency,
+              ...(candidateCountdown.latestReaction === undefined
+                ? {}
+                : { latestReaction: candidateCountdown.latestReaction }),
             },
           ],
     )
@@ -356,7 +371,18 @@ export function projectRaceView(
         label: "No candidate yet",
         detail: "You need a model ready to nominate.",
       };
+  const nameOf = (labId: string): string =>
+    labs.find((lab) => lab.labId === labId)?.labName ?? "A rival";
+  const news = describeRecentReactions(state, nameOf);
+  const wouldReact = Object.fromEntries(
+    (["confirmed-claim", "public-trial", "withdrawal"] as const).flatMap((cause) => {
+      const warning = describeExpectedReactions(state, cause, nameOf);
+      return warning === undefined ? [] : [[cause, warning]];
+    }),
+  );
   return {
+    ...(news === undefined ? {} : { news }),
+    wouldReact,
     ...(crisisActive && endgame.candidate !== undefined
       ? { candidateName: endgame.candidate.displayName }
       : {}),

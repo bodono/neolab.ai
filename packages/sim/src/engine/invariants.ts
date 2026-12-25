@@ -705,7 +705,9 @@ export function collectInvariantViolations(
       }
       if (
         countdown.startedAt > countdown.completesAt ||
-        countdown.completesAt - countdown.startedAt !== countdown.modifiers.finalWeeks ||
+        !Number.isInteger(countdown.movedWeeks ?? 0) ||
+        countdown.completesAt - countdown.startedAt !==
+          countdown.modifiers.finalWeeks + (countdown.movedWeeks ?? 0) ||
         countdown.modifiers.baseWeeks !== 78 ||
         countdown.modifiers.finalWeeks < 26 ||
         countdown.modifiers.finalWeeks > 104 ||

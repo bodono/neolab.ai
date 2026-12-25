@@ -37,6 +37,7 @@ const ENDING_CLASS_BY_ID: Readonly<Record<string, EndingClass>> = Object.freeze(
   "base:ending.the-empty-patrol": "loss",
   "base:ending.the-tomb-atmosphere": "loss",
   "base:ending.every-side-was-certain": "loss",
+  "base:ending.nobody-meant-it": "loss",
 });
 
 export function endingClassForId(endingId: ContentId): EndingClass {

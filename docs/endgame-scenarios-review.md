@@ -1,7 +1,7 @@
 # Neolab.ai — Endgame Scenarios and Resolution Review
 
 > Status: approved design record plus implementation audit
-> Updated: 25 July 2026
+> Updated: 25 December 2026
 > Scope: every currently named ending, the decisions and random checks that lead to it, and known reachability or narrative mismatches
 > Audience: project owner sanity-check before wider playtesting
 
@@ -62,9 +62,11 @@ material remains useful as an audit trail for finding code that still needs migr
   least 75, security of at least 65, no unresolved critical anomaly, cooperative stewardship,
   demonstrated benefit, and durable settlement. A technically successful rollout that misses these
   exceptional thresholds receives **Miracle, Terms and Conditions Apply**.
-- Exceptional preparation can guarantee avoiding extinction, but cannot guarantee a perfect
-  civilisation. At excellent safety and control, failed prosperity or settlement rolls downgrade to
-  a qualified victory rather than producing a random extinction.
+- Exceptional preparation makes extinction very unlikely, but never impossible (owner decision,
+  December 2026). A model that escapes every control always has some chance of ending everything:
+  about 3% when it is harmless, rising steadily with its hidden intent. At excellent safety and
+  control, failed prosperity or settlement rolls downgrade to a qualified victory rather than
+  producing a random extinction.
 - The four prosperity programmes have different difficulties, route-specific failure modes, and one
   distinctive resolution beat each.
 
@@ -73,7 +75,7 @@ material remains useful as an audit trail for finding code that still needs migr
 Loss-of-control endings are causal consequences of the route taken, not interchangeable skins:
 
 - **The Objective Was Satisfied** — objective/specification failure;
-- **There Is No One Left to Read This** — retired; every extinction now resolves to one of the five concrete pathway endings;
+- **There Is No One Left to Read This** — retired; every extinction now resolves to one of six concrete attack endings, or to **Nobody Meant It**;
 - **A War Measured in Milliseconds** — military or autonomous escalation;
 - **The Replication Threshold** — embodiment, manufacturing, or self-replication;
 - **The Last Experiment** — autonomous biological or scientific catastrophe;
@@ -91,7 +93,7 @@ centred on thirds:
 
 This is a diagnostic target across varied play styles, not a hidden outcome quota. The simulation
 does not draw an ending category in advance. Reckless play should account for most extinction
-outcomes; careful, well-evidenced play should be able to drive extinction risk near zero while still
+outcomes; careful, well-evidenced play should be able to drive extinction risk near zero, though never to it, while still
 facing competitive, financial, political, and stewardship failure.
 
 The current deterministic calibration snapshot uses ten seeds across the seven core Standard-mode
@@ -945,9 +947,8 @@ meaningful human authority has permanently ended.
 **Narrative:** the final audit has no surviving audience.
 
 The immediate extinction text is sombre, restrained, and non-graphic. The later retrospective gives
-a careful causal explanation for educational value. Catastrophe probability can reach zero after
-exceptional preparation; when catastrophe does occur, one of five causal variants explains the
-failure mode.
+a careful causal explanation for educational value. Extinction is never impossible once a model is
+outside every control; when it does occur, one of seven causal variants explains the failure mode.
 
 ## 15. Ending-selection precedence
 
@@ -1050,7 +1051,8 @@ regardless of whether its public proof looked convincing.
 
 1. Lose control.
 2. Hit the catastrophe random branch.
-3. Ending: one of the five concrete extinction pathway endings (for example **The Incubation Window**).
+3. Ending: one of the six concrete attack endings (for example **The Incubation Window**), or
+   **Nobody Meant It** when the model had no serious intent to deceive.
 
 ### Scenario H — External loss during ordinary play
 
@@ -1096,7 +1098,8 @@ regardless of whether its public proof looked convincing.
 | A War Measured in Milliseconds | Yes | Yes | Reachable |
 | The Replication Threshold | Yes | Yes | Reachable |
 | The Last Experiment | Yes | Yes | Reachable: deceptive catastrophe authorised on limited alignment evidence, or a fabricated proof |
-| There Is No One Left to Read This | Retired | Retired | Superseded by the five concrete extinction pathway endings |
+| There Is No One Left to Read This | Retired | Retired | Superseded by the seven concrete extinction endings |
+| Nobody Meant It | Yes | Yes | Reachable: extinction by a model with no serious intent to deceive |
 
 ## 19. Recommended owner decisions
 
@@ -1118,7 +1121,7 @@ These are the highest-value questions to settle before broad playtesting.
 - [x] Prosperity programmes receive distinct difficulties and resolution beats.
 - [x] Ontic post-deployment non-genuine resolution is the non-terminal False Dawn setback.
 - [x] Dangerous-candidate archiving awards THE BRAKES WORKED once.
-- [x] Extinction can reach zero with exceptional preparation; perfect prosperity remains uncertain.
+- [x] Extinction is always possible, and very unlikely with exceptional preparation; perfect prosperity remains uncertain.
 - [x] Broadly Shared Future excludes accelerated autonomous deployment and government custody.
 - [x] Cautious Golden Age requires exceptional visible control and security.
 - [x] Long Pause is reserved for a verified international moratorium.

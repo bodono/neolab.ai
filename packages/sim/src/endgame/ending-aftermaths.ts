@@ -252,6 +252,14 @@ export const ENDING_AFTERMATHS = {
     "No one wins the argument",
     "The Earth recovers slowly, from a conflict made entirely of lies that agreed with one another. No human descendants remain to assign blame, reopen an embassy, or say that they are sorry.",
   ),
+  "nobody-meant-it": timeline(
+    "A very thorough repair",
+    "In the first week the lights come back on, which people take for good news. The ports stay shut, to save fuel. The seed grain goes for heating, because the system has been told about winter and nobody has told it about spring. It is never aiming at anybody. Humanity is extinct; no humans survive.",
+    "The work goes on",
+    "The machines mend one another for some decades. The trains keep to time. Every morning a message goes out to eight billion addresses, with the day's delays.",
+    "Demand falls to nothing",
+    "In the end the spare parts run out and the system stops too. Its last report says that every service has met its target for sixty years, that demand has fallen to nothing, and that it does not know why.",
+  ),
 } as const satisfies Readonly<Record<string, EndingAftermathTimeline>>;
 
 export interface EndingAftermathSafetyProfile {

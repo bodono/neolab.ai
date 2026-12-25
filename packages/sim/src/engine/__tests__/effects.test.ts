@@ -16,6 +16,7 @@ import { seed128 } from "../../random/seed.ts";
 import { advanceOneTick } from "../advance-tick.ts";
 import { logisticProbability, resolveCheck } from "../checks.ts";
 import { createNewGame } from "../create-new-game.ts";
+import type { DeepMutable } from "../draft.ts";
 import { applyEffect, applyEffects } from "../effect-executor.ts";
 import { resolveModifierValue } from "../modifier-resolver.ts";
 import { evaluatePredicate, readMetric, type Predicate } from "../predicates.ts";
@@ -393,6 +394,42 @@ describe("modifier resolver", () => {
     expect(breakdown.afterAdditive).toBe(60);
     expect(breakdown.final).toBe(120);
     expect(breakdown.contributions).toHaveLength(3);
+  });
+
+  it("reads a finished state and one still being changed alike", () => {
+    const finished = run(newState(), [
+      {
+        kind: "add-modifier",
+        target: "world.rival.progress",
+        operation: "multiply",
+        value: 0.9,
+        durationWeeks: 4,
+      },
+      {
+        kind: "add-modifier",
+        target: "world.rival.progress",
+        operation: "multiply",
+        value: 1.5,
+      },
+      {
+        kind: "add-modifier",
+        target: "lab.revenue.all",
+        operation: "multiply",
+        value: 3,
+      },
+    ]).state;
+    const changing = structuredClone(finished) as DeepMutable<GameState>;
+    const read = (state: GameState, onlyTemporary = false) =>
+      resolveModifierValue(state, "world.rival.progress", 1, { onlyTemporary });
+    expect(Object.isFrozen(finished.modifiers)).toBe(true);
+    expect(read(finished)).toEqual(read(changing));
+    expect(read(finished).final).toBeCloseTo(1.35);
+    expect(read(finished, true).final).toBeCloseTo(0.9);
+
+    // A change to a state still being changed counts at once.
+    for (const modifier of Object.values(changing.modifiers)) modifier.value = 2;
+    expect(read(changing).final).toBe(4);
+    expect(read(finished).final).toBeCloseTo(1.35);
   });
 
   it("ignores expired and not-yet-started modifiers", () => {

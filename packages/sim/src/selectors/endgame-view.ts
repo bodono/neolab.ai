@@ -2,7 +2,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import { forecastFinance } from "../finance/finance.ts";
 import { resolveCheckProbability } from "../engine/checks.ts";
-import type { ModelId, ModelLineageId } from "../model/ids.ts";
+import type { LabId, ModelId, ModelLineageId } from "../model/ids.ts";
 import type {
   CandidateArchiveDisposition,
   CrisisRolloutState,
@@ -17,11 +17,11 @@ import {
 } from "../models/capability.ts";
 import { isModelIsolated } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
-import { compareCodePoints } from "../random/oracle.ts";
 import {
   projectRivalCandidateCountdowns,
+  rivalLaunchesByDistance,
   rivalLaunchTiming,
-} from "../rivals/candidate-countdown.ts";
+} from "../rivals/candidate-forecast.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
 import {
   isCurrentCapabilityReport,
@@ -864,26 +864,25 @@ function urgency(range: readonly [number, number]): CrisisClockView["urgency"] {
   return range[1] <= 4 ? "imminent" : range[0] <= 13 ? "urgent" : "monitoring";
 }
 
+function rivalLabName(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId | undefined,
+): string {
+  const lab = labId === undefined ? undefined : state.labs[labId];
+  const name =
+    lab === undefined ? undefined : content.labs[lab.definitionId]?.displayName;
+  return name ?? "A rival";
+}
+
 function projectClocks(
   state: Readonly<GameState>,
   content: CompiledContent,
   context: PlayerKnowledgeContext,
 ): readonly CrisisClockView[] {
   // The same rival the race bar puts first.
-  const rival = [
-    ...projectRivalCandidateCountdowns(state, context.intelligenceRatings),
-  ].sort(
-    (left, right) =>
-      left.estimateRangeWeeks[0] +
-        left.estimateRangeWeeks[1] -
-        (right.estimateRangeWeeks[0] + right.estimateRangeWeeks[1]) ||
-      compareCodePoints(left.labId, right.labId),
-  )[0];
-  const rivalLab = rival === undefined ? undefined : state.labs[rival.labId];
-  const rivalName =
-    (rivalLab === undefined
-      ? undefined
-      : content.labs[rivalLab.definitionId]?.displayName) ?? "A rival";
+  const [rival] = rivalLaunchesByDistance(state, context.intelligenceRatings);
+  const rivalName = rivalLabName(state, content, rival?.labId);
   const rivalClock: CrisisClockView =
     rival === undefined
       ? {
@@ -1470,7 +1469,17 @@ function stageActions(
       return {
         kind: "pressure-collision",
         title: definition.title,
-        body: definition.body,
+        body:
+          definition.category === "rival"
+            ? definition.body.replace(
+                /^A rival(?: lab)?/,
+                rivalLabName(
+                  state,
+                  content,
+                  rivalLaunchesByDistance(state, context.intelligenceRatings)[0]?.labId,
+                ),
+              )
+            : definition.body,
         category: definition.category,
         resolved: collision.resolved,
         canEnterFinalReview:

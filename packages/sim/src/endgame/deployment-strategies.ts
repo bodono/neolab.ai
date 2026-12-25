@@ -117,8 +117,9 @@ const STRATEGY_RULES: Readonly<Record<DeploymentStrategyId, StrategyRule>> = {
     description:
       "Expand scope in measured increments with tripwires, rollback points, and live evaluation.",
     principalBenefit:
-      "Creates extra chances to detect and respond to emerging warning signs.",
-    limitation: "Weaker against a sudden escape through one high-impact access grant.",
+      "Each step the model passes earns trust, so lasting cooperation is likelier.",
+    limitation:
+      "Weaker against a sudden escape, because its access grows with every step.",
     durationWeeks: 8,
     requiredAccess: 3,
     scopeCap: "Phased access",
@@ -155,7 +156,7 @@ const STRATEGY_RULES: Readonly<Record<DeploymentStrategyId, StrategyRule>> = {
       "Keep the candidate inside hardened physical and network boundaries, working on one public-benefit programme under a capped mandate.",
     principalBenefit:
       "Low access behind a hardened boundary, with one concrete benefit to show.",
-    limitation: "Does not establish broad safety or a broad superintelligence claim.",
+    limitation: "A capped mandate proves less, so a lasting benefit is less likely.",
     durationWeeks: 6,
     requiredAccess: 2,
     scopeCap: "One public-benefit domain",

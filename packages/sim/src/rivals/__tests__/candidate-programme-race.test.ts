@@ -247,11 +247,11 @@ describe("the rival Candidate Programme race", () => {
 
   it("applies the difficulty pace to rival Candidate Programme works", () => {
     const state = finalEraState();
-    // Standard has no rival pace modifier, so works take their authored time.
-    expect(rivalAgiComponentDurationWeeks(state, "project-panopticon")).toBe(20);
-    expect(rivalAgiComponentDurationWeeks(state, "world-engine")).toBe(26);
-    expect(rivalAgiComponentDurationWeeks(state, "oracle-grid")).toBe(16);
-    expect(rivalAgiComponentDurationWeeks(state, "mirror-test")).toBe(20);
+    // Standard's rivals work at 0.9 pace: 20, 26, 16 and 20 authored weeks.
+    expect(rivalAgiComponentDurationWeeks(state, "project-panopticon")).toBe(22);
+    expect(rivalAgiComponentDurationWeeks(state, "world-engine")).toBe(29);
+    expect(rivalAgiComponentDurationWeeks(state, "oracle-grid")).toBe(18);
+    expect(rivalAgiComponentDurationWeeks(state, "mirror-test")).toBe(22);
   });
 
   it("slows a Fellowship rival's works but not its research", () => {

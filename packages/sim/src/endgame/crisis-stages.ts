@@ -48,6 +48,7 @@ import { calculateInterventionPressure } from "../politics/politics.ts";
 import type { ProjectHandler } from "../projects/project-handler.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
+import { reactToPublicNews } from "../rivals/race-reactions.ts";
 import {
   CANDIDATE_ACCESS_RULES,
   criticalAccessConfirmationPhrase,
@@ -700,6 +701,10 @@ function resolveFixedTruthCapabilityProof(
       relatedIds: [payload.modelId, project.id],
     });
   });
+  // Outside examiners publish what they saw. The lab's own test stays its own business.
+  if (confirmed && verifierId === "independent-institutional") {
+    reactToPublicNews(tx, "confirmed-claim");
+  }
   if (confirmed && resumesCompletedResponse) {
     selectPressureCollision(tx, content, oracle);
   }
@@ -1610,8 +1615,9 @@ function pressureScores(
     .map((rival) => rival.candidateCountdown)
     .filter((countdown) => countdown?.status === "active")
     .map((countdown) => Math.max(0, (countdown?.completesAt ?? 104) - state.run.tick));
+  // With no launch under way there is no rival news to answer.
   const bestRival =
-    rivalWeeks.length === 0 ? 25 : Math.max(0, 100 - Math.min(...rivalWeeks) * 3);
+    rivalWeeks.length === 0 ? 0 : Math.max(0, 100 - Math.min(...rivalWeeks) * 3);
   const political = calculateInterventionPressure(state, state.run.playerLabId).final;
   const runway = forecastFinance(state, content, state.run.playerLabId).runway;
   const financial = runway.isInfinite ? 5 : Math.max(0, 100 - (runway.weeks ?? 0) * 3);
