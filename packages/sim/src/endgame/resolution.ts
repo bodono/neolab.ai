@@ -457,15 +457,21 @@ export function compileFinalReview(
   const corrigibilityConfidence = traitConfidence(targets.corrigibility);
   const knownFailurePaths = [
     ...(unresolvedAnomalyCount > 0
-      ? [`${String(unresolvedAnomalyCount)} unresolved anomaly signal(s)`]
+      ? [
+          `${String(unresolvedAnomalyCount)} ${unresolvedAnomalyCount === 1 ? "warning sign is" : "warning signs are"} still open`,
+        ]
       : []),
-    ...(model.accessLevel >= 4 ? ["Privileged laboratory access"] : []),
-    ...(evidence.reviewerIndependence < 40 ? ["Limited independent replication"] : []),
+    ...(model.accessLevel >= 4
+      ? ["The model has deep access to the lab's own systems"]
+      : []),
+    ...(evidence.reviewerIndependence < 40
+      ? ["Few outsiders have repeated the tests"]
+      : []),
     ...(evidence.agencyEvidence < 35
-      ? ["Autonomous action envelope remains poorly characterised"]
+      ? ["Nobody knows how it behaves when left to act alone"]
       : []),
     ...(suppressedEvidenceSurfaced
-      ? ["Previously suppressed or dismissed evidence"]
+      ? ["Evidence was held back or dismissed earlier"]
       : []),
   ];
   // Recommendations use only the same observable proxy packet. Hidden-score fields are

@@ -281,6 +281,35 @@ describe("endgame capability proof composer", () => {
     }
   });
 
+  it("reads the same truth with a fifth less error after an internal review", () => {
+    const { state, model } = candidateState("genuine");
+    const strengthAt = (draw: number, internallyReviewed: boolean) => {
+      class FixedOracle extends RandomOracleV1 {
+        override uniform(): number {
+          return draw;
+        }
+      }
+      return resolveCapabilityProof(
+        state,
+        model.id,
+        "generalist-gauntlet",
+        "independent-institutional",
+        0,
+        new FixedOracle(state.run.seed),
+        internallyReviewed,
+      );
+    };
+    // Median noise is none at all, so a review moves nothing there: it buys
+    // accuracy, not a better result.
+    const centre = strengthAt(0.5, false).evidenceStrength;
+    expect(strengthAt(0.5, true).evidenceStrength).toBeCloseTo(centre, 5);
+    const unlucky = centre - strengthAt(0.1, false).evidenceStrength;
+    expect(unlucky).toBeGreaterThan(1);
+    expect(centre - strengthAt(0.1, true).evidenceStrength).toBeCloseTo(unlucky * 0.8, 5);
+    expect(strengthAt(0.1, true).internallyReviewed).toBe(true);
+    expect(strengthAt(0.1, false)).not.toHaveProperty("internallyReviewed");
+  });
+
   it("makes independent review discriminating while candidate-designed tests permit deceptive false positives", () => {
     const { state, model } = candidateState("not-genuine");
     const lab = state.labs[state.run.playerLabId];

@@ -1843,6 +1843,8 @@ export type ProjectPayload =
       /** Fixed-truth endgame proof inputs. Both are player choices, not hidden state. */
       readonly capabilityChallengeId?: string;
       readonly capabilityVerifierId?: string;
+      /** The lab spent extra weeks checking its own measurements for this proof. */
+      readonly internallyReviewed?: boolean;
       /** Dossier-driven response performed by an evidence-sprint project. */
       readonly candidateSafetyResponseId?: string;
       readonly quotedAt: Tick;
@@ -2118,6 +2120,8 @@ export interface CrisisCapabilityProofHistoryEntryState {
    * older saves.
    */
   readonly chanceShift?: number;
+  /** Set when an internal review cut the measurement error of this proof. */
+  readonly internallyReviewed?: boolean;
   readonly integrityLabel: string;
   readonly summary: string;
   readonly resolvedAt: Tick;

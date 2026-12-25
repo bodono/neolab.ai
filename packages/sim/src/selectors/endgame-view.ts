@@ -442,6 +442,8 @@ export type CrisisStageActionsView =
         readonly accessSystems: readonly string[];
         readonly claimScope: string;
         readonly integrityLabel: string;
+        /** Whether the internal review's extra weeks and accuracy apply to this proof. */
+        readonly internallyReviewed: boolean;
         readonly warnings: readonly string[];
         readonly available: boolean;
         readonly blockers: readonly string[];
@@ -1135,6 +1137,7 @@ function capabilityProofActions(
         accessSystems: [...accessRule.exposedSystems],
         claimScope: quote.proof.claimScope,
         integrityLabel: quote.proof.integrityLabel,
+        internallyReviewed: quote.internallyReviewed,
         warnings: [...quote.proof.warnings],
         available: quote.blockers.length === 0,
         blockers: [...quote.blockers],

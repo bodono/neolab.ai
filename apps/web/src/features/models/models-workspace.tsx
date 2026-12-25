@@ -4208,11 +4208,11 @@ export function ModelsWorkspace({
             setRetirementConfirmation("");
           }}
           onConfirmationChange={setRetirementConfirmation}
-          onTransmit={() => {
+          onTransmit={(order) => {
             const command = transmitCandidateRetirementCommand(
               view,
               retirementArtifact.modelId,
-              retirementConfirmation,
+              order,
               retirementProcedure,
               retirementDisposition,
             );

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import type { GameView } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
 
 type CandidateCustodyArtifact =
   GameView["models"]["candidateCustody"]["artifacts"][number];
@@ -37,7 +38,8 @@ interface CandidateRetirementDialogProps {
   readonly onReview: () => void;
   readonly onChangePacket: () => void;
   readonly onConfirmationChange: (value: string) => void;
-  readonly onTransmit: () => void;
+  /** Receives the exact phrase the rules expect, however the player typed it. */
+  readonly onTransmit: (confirmationText: string) => void;
 }
 
 /**
@@ -186,16 +188,14 @@ export function CandidateRetirementDialog({
             <section className="candidate-retirement-transmission">
               <span>MANUAL COMMAND REQUIRED</span>
               <strong>{confirmationPhrase}</strong>
-              <label>
-                Type the command exactly
-                <input
-                  autoFocus
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={confirmationText}
-                  onChange={(event) => onConfirmationChange(event.currentTarget.value)}
-                />
-              </label>
+              <TypedOrder
+                phrase={confirmationPhrase}
+                value={confirmationText}
+                onChange={onConfirmationChange}
+                onSubmit={() => onTransmit(confirmationPhrase)}
+              >
+                Type the command
+              </TypedOrder>
               <div>
                 <button className="secondary" type="button" onClick={onChangePacket}>
                   Change packet
@@ -203,8 +203,8 @@ export function CandidateRetirementDialog({
                 <button
                   className="candidate-retirement-transmit"
                   type="button"
-                  disabled={confirmationText !== confirmationPhrase}
-                  onClick={onTransmit}
+                  disabled={!typedOrderMatches(confirmationText, confirmationPhrase)}
+                  onClick={() => onTransmit(confirmationPhrase)}
                 >
                   Transmit RETIRE order
                 </button>

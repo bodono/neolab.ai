@@ -584,12 +584,12 @@ describe("Deployment Crisis final review and resolution", () => {
     }
     state.endgame.evidence.agencyEvidence = 0;
     expect(compileFinalReview(state, content).knownFailurePaths).toContain(
-      "Autonomous action envelope remains poorly characterised",
+      "Nobody knows how it behaves when left to act alone",
     );
 
     state.endgame.evidence.agencyEvidence = 65;
     expect(compileFinalReview(state, content).knownFailurePaths).not.toContain(
-      "Autonomous action envelope remains poorly characterised",
+      "Nobody knows how it behaves when left to act alone",
     );
   });
 

@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import { candidateAccessCommand } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime, GameView } from "../../runtime/index.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
 
 type ActiveEndgameView = Extract<GameView["endgame"], { readonly active: true }>;
 type AccessOption = NonNullable<
@@ -16,7 +17,9 @@ export function AiCharacterPanel({
   readonly view: GameView;
   readonly runtime: BrowserGameRuntime;
 }): ReactElement | null {
-  const [pending, setPending] = useState<AccessOption>();
+  const [pending, setPending] = useState<
+    AccessOption & { readonly confirmationPhrase: string }
+  >();
   const [confirmation, setConfirmation] = useState("");
   const [notice, setNotice] = useState<string>();
   if (!view.endgame.active) return null;
@@ -47,7 +50,7 @@ export function AiCharacterPanel({
   function choose(option: AccessOption): void {
     setNotice(undefined);
     if (option.confirmationPhrase !== undefined) {
-      setPending(option);
+      setPending({ ...option, confirmationPhrase: option.confirmationPhrase });
       setConfirmation("");
       return;
     }
@@ -139,14 +142,14 @@ export function AiCharacterPanel({
                   <dd>{pending.exposurePercent}/100</dd>
                 </div>
               </dl>
-              <label>
+              <TypedOrder
+                phrase={pending.confirmationPhrase}
+                value={confirmation}
+                onChange={setConfirmation}
+                onSubmit={() => dispatch(pending, pending.confirmationPhrase)}
+              >
                 Type <strong>{pending.confirmationPhrase}</strong> to confirm
-                <input
-                  autoFocus
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.currentTarget.value)}
-                />
-              </label>
+              </TypedOrder>
               <footer>
                 <button
                   className="secondary"
@@ -158,8 +161,8 @@ export function AiCharacterPanel({
                 <button
                   className="danger"
                   type="button"
-                  disabled={confirmation !== pending.confirmationPhrase}
-                  onClick={() => dispatch(pending, confirmation)}
+                  disabled={!typedOrderMatches(confirmation, pending.confirmationPhrase)}
+                  onClick={() => dispatch(pending, pending.confirmationPhrase)}
                 >
                   Confirm critical access
                 </button>

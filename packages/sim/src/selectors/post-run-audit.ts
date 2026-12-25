@@ -4,6 +4,7 @@ import type {
   EvaluationTarget,
 } from "@neolab/content-schema";
 import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
+import { reportLabel, reportWords } from "../presentation/report-copy.ts";
 
 import { PRESSURE_COLLISIONS } from "../endgame/crisis-stages.ts";
 import { endingAftermathForSlug } from "../endgame/ending-aftermaths.ts";
@@ -18,7 +19,9 @@ import { DEPLOYMENT_MODE_RULES, deploymentModeRule } from "../endgame/resolution
 import { formatEventMessage } from "../events/message-format.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
+  AnomalyStatus,
   CandidateIncidentHistoryEntryState,
+  CandidateRetirementHistoryEntryState,
   ClosedCrisisState,
   CrisisBaseState,
   DecisionLogEntry,
@@ -73,6 +76,8 @@ export interface PostRunCapabilityProofAudit {
   readonly challengeId: string;
   readonly verifierId?: string;
   readonly attemptIndex: number;
+  /** Whether the lab spent extra weeks checking its measurements for this test. */
+  readonly internallyReviewed: boolean;
   readonly accessLevelAtProof: number;
   readonly resultId: string;
   readonly claimScope: string;
@@ -101,6 +106,8 @@ export interface PostRunArtifactCustodyAudit {
   readonly ownerLabName: string;
   readonly lineageId: string;
   readonly isNominatedArtifact: boolean;
+  /** This model's launch is what ended the run, whoever built it. */
+  readonly endedRun: boolean;
   readonly basis: string;
   readonly lifecycle: string;
   /** The lab's copies were destroyed, but the weights had been released. */
@@ -304,7 +311,7 @@ export interface PostRunAuditView {
     readonly impactReason: string;
   }[];
   readonly counterfactuals: readonly {
-    readonly label: "MODELLED ALTERNATIVE — not a certainty";
+    readonly label: "WHAT IF";
     readonly title: string;
     readonly changedAssumption: string;
     readonly modelledEffect: string;
@@ -465,7 +472,7 @@ function projectEarlierAttempts(
       closed.outcome === "false-dawn"
         ? "It was not superintelligence, and the race went on."
         : closed.outcome === "the-caretaker"
-          ? "Control held, but it never delivered the promised change. It stayed in service as a bounded system."
+          ? "Control held, but it never delivered the promised change. It stayed in service with its powers limited."
           : `Retired before launch. The lab was back in the race in ${formatGameWeekInText(closed.closedAt)}.`;
     return [
       {
@@ -489,7 +496,7 @@ function gatesFromEarlierLaunch(state: Readonly<GameState>): string | undefined 
   if (crisis?.closed === undefined || crisis.deployedAtWeek === undefined) {
     return undefined;
   }
-  return `Checks one to four describe the launch of ${modelName(state, crisis.candidateModelId)} in ${formatGameWeekInText(crisis.deployedAtWeek)}. The run went on after it.`;
+  return `Tests one to four describe the launch of ${modelName(state, crisis.candidateModelId)} in ${formatGameWeekInText(crisis.deployedAtWeek)}. The run went on after it.`;
 }
 
 function labName(
@@ -596,6 +603,17 @@ function projectCapabilityProofLedger(
   );
 }
 
+const PROOF_SUMMARIES: Readonly<Record<string, string>> = {
+  "broadly-confirmed":
+    "It did well on new problems in many fields, as the real thing would.",
+  "domain-confirmed":
+    "It was very strong in the field it was tested in. That says little about the others.",
+  ambiguous:
+    "It did well, but not well enough to rule out a model with a few narrow talents.",
+  disputed: "It did not do well enough for the examiners to stand behind the claim.",
+  "fabricated-or-unverifiable": "Nobody could check the result.",
+};
+
 function projectCrisisProofs(
   state: Readonly<GameState>,
   proofs: CrisisRecord["capabilityProofHistory"],
@@ -619,20 +637,22 @@ function projectCrisisProofs(
       challengeId: proof.challengeId,
       ...(proof.verifierId === undefined ? {} : { verifierId: proof.verifierId }),
       attemptIndex: proof.attemptIndex,
+      internallyReviewed: proof.internallyReviewed === true,
       accessLevelAtProof: proof.accessLevelAtProof,
       resultId: proof.resultId,
       claimScope: proof.claimScope,
       evidenceStrength: proof.evidenceStrength,
       integrityLabel: proof.integrityLabel,
-      summary: proof.summary,
-      consequence: proof.consequence,
+      summary: PROOF_SUMMARIES[proof.resultId] ?? proof.summary,
+      // Without a consequence the stored line only says that nothing happened.
+      consequence: proof.consequenceId === undefined ? "" : proof.consequence,
       probabilityPrior: lineage?.probabilityAtFirstCrossing ?? 0,
       fixedTruth: truth,
       truthComparison: proofTruthComparison(proof.resultId, truth),
       decisionWindow: decisionOpen ? "open" : "closed",
       decisionWindowExplanation: decisionOpen
-        ? "The irreversible deployment boundary had not yet closed; the lab could still narrow access, seek more evidence, or risk retirement."
-        : `Deployment had already been transmitted in ${formatGameWeekInText(deploymentWeek)}; this result could explain the outcome but could no longer prevent exposure.`,
+        ? "The lab could still have cut the model's access, looked for more evidence or tried to shut it down."
+        : `The launch order had gone out in ${formatGameWeekInText(deploymentWeek)}. This result could explain what happened, but not change it.`,
       hiddenFactors: {
         capabilitySignal: proof.hiddenAudit.capabilitySignal,
         manipulationEffect: proof.hiddenAudit.manipulationEffect,
@@ -647,11 +667,40 @@ function closedAlarmDescription(
 ): string {
   const benign = alarm.reviewOutcome === "benign-operational-cause";
   if (alarm.overtakenByLaunch === true) {
-    return `the launch went ahead before any review; ${benign ? "the cause was harmless all along" : "the warning was real"}`;
+    return `The launch went ahead before anyone reviewed it. ${benign ? "The cause was harmless all along." : "The warning was real."}`;
   }
   return benign
-    ? "review found a benign operational cause"
-    : "review confirmed a safety signal";
+    ? "A review found a harmless cause."
+    : "A review found that the warning was real.";
+}
+
+const ANOMALY_OUTCOMES: Readonly<Record<AnomalyStatus, string>> = {
+  unresolved: "It was left unresolved.",
+  dismissed: "It was dismissed.",
+  investigating: "It was still being looked into.",
+  confirmed: "It was confirmed.",
+  inconclusive: "Looking into it settled nothing.",
+  mitigating: "A fix was under way.",
+  mitigated: "It was fixed.",
+  resolved: "It was resolved.",
+};
+
+const RETIREMENT_RESULTS: Readonly<
+  Record<CandidateRetirementHistoryEntryState["status"], string>
+> = {
+  verified: "It worked, and somebody checked.",
+  unresolved: "Nobody could confirm that it had worked.",
+  "containment-failure": "It ended in a containment failure.",
+};
+
+/** The ledger's own archive notes end in an internal name for what was kept. */
+function relationshipDescription(detail: string): string {
+  const kept = (
+    ["destroy-all-weights", "filtered-technical-note", "full-archive"] as const
+  ).find((disposition) => detail.endsWith(`: ${disposition}`));
+  return kept === undefined
+    ? detail
+    : `The shutdown was confirmed. What was kept: ${reportWords(kept)}.`;
 }
 
 function candidateBasisDescription(
@@ -659,12 +708,12 @@ function candidateBasisDescription(
   model: Readonly<ModelState>,
 ): string {
   const basis = model.candidateArtifact?.candidateBasis;
-  if (basis === undefined) return "No candidate basis recorded.";
+  if (basis === undefined) return "Nobody recorded how it became a candidate.";
   if (basis.kind === "direct-qualification") {
-    return `Direct qualification in ${formatGameWeekInText(basis.qualifiedAt)} at FC ${basis.qualificationFrontierCapability.toFixed(1)}.`;
+    return `It became a candidate in ${formatGameWeekInText(basis.qualifiedAt)}, with a Frontier Capability of ${basis.qualificationFrontierCapability.toFixed(1)}.`;
   }
   const source = state.models[basis.sourceModelId];
-  return `Derived in ${formatGameWeekInText(basis.derivedAt)} from ${source?.displayName ?? basis.sourceModelId}. It shares the answer for its whole lineage.`;
+  return `It was made from ${source?.displayName ?? basis.sourceModelId} in ${formatGameWeekInText(basis.derivedAt)}. If one was the real thing, so was the other.`;
 }
 
 function projectArtifactCustody(
@@ -672,6 +721,7 @@ function projectArtifactCustody(
   content: CompiledContent,
 ): PostRunAuditView["artifactCustody"] {
   const nomination = nominatedCandidateModelId(state);
+  const endedBy = runEndingModelId(state, content);
   const retirementGateIds = new Set(["moratorium"]);
   return Object.values(state.models)
     .flatMap((model): PostRunArtifactCustodyAudit[] => {
@@ -695,7 +745,7 @@ function projectArtifactCustody(
         custodyEvents.push({
           week: artifact.activeIncident.triggeredAt,
           kind: "signal",
-          detail: `${artifact.activeIncident.incidentClass.replaceAll("-", " ")} · ${artifact.activeIncident.kind.replaceAll("-", " ")} · ${artifact.activeIncident.status}.`,
+          detail: `An alarm for ${reportWords(artifact.activeIncident.incidentClass)}. ${artifact.activeIncident.status === "resolved" ? "It was dealt with." : "It was never dealt with."}`,
         });
       }
       for (const incident of artifact.incidentHistory) {
@@ -703,8 +753,8 @@ function projectArtifactCustody(
           week: incident.resolvedAt,
           kind: "signal",
           detail:
-            `${incident.incidentClass.replaceAll("-", " ")} triggered in ${formatGameWeekInText(incident.triggeredAt)}; ` +
-            `${closedAlarmDescription(incident)}.`,
+            `An alarm for ${reportWords(incident.incidentClass)} in ${formatGameWeekInText(incident.triggeredAt)}. ` +
+            closedAlarmDescription(incident),
         });
       }
       for (const entry of state.endgameHistory.relationshipPracticeLedger) {
@@ -712,7 +762,7 @@ function projectArtifactCustody(
         custodyEvents.push({
           week: entry.tick,
           kind: "relationship",
-          detail: `${entry.kind.replaceAll("-", " ")}: ${entry.detail}`,
+          detail: relationshipDescription(entry.detail),
         });
       }
       for (const attempt of state.endgameHistory.candidateRetirementHistory) {
@@ -721,15 +771,15 @@ function projectArtifactCustody(
           week: attempt.transmittedAt,
           kind: "retirement-attempt",
           detail:
-            `Attempt ${String(attempt.attemptNumber)} · ${attempt.procedureId.replaceAll("-", " ")} · ` +
-            `${attempt.archiveDisposition.replaceAll("-", " ")} · ${attempt.status.replaceAll("-", " ")}` +
-            `${attempt.contested ? " · candidate resistance observed" : ""}.`,
+            `Attempt ${String(attempt.attemptNumber)}, by ${reportWords(attempt.procedureId)}. ` +
+            `To be kept: ${reportWords(attempt.archiveDisposition)}. ` +
+            `${attempt.contested ? "The model resisted. " : ""}${RETIREMENT_RESULTS[attempt.status]}`,
         });
         for (const gate of attempt.gateResolutions) {
           custodyEvents.push({
             week: gate.resolvedAt,
             kind: "retirement-gate",
-            detail: `${gate.gate.replaceAll("-", " ")}: ${gate.resultId.replaceAll("-", " ")}.`,
+            detail: `${GATE_LABELS[gate.gate]}: ${reportWords(gate.resultId)}.`,
           });
         }
       }
@@ -738,9 +788,7 @@ function projectArtifactCustody(
         custodyEvents.push({
           week: attempt.attemptedAt,
           kind: "retirement-gate",
-          detail:
-            `Post-False-Dawn moratorium: ` +
-            `${attempt.gateResolution.resultId.replaceAll("-", " ")}.`,
+          detail: `The call for a Long Pause, after the False Dawn: ${reportWords(attempt.gateResolution.resultId)}.`,
         });
       }
       if (model.id === nomination) {
@@ -759,7 +807,7 @@ function projectArtifactCustody(
           custodyEvents.push({
             week: gate.resolvedAt,
             kind: "retirement-gate",
-            detail: `${gate.gate.replaceAll("-", " ")}: ${gate.resultId.replaceAll("-", " ")}.`,
+            detail: `${GATE_LABELS[gate.gate]}: ${reportWords(gate.resultId)}.`,
           });
         }
       }
@@ -784,6 +832,7 @@ function projectArtifactCustody(
           ownerLabName: labName(state, content, model.ownerLabId),
           lineageId: model.lineageId,
           isNominatedArtifact: model.id === nomination,
+          endedRun: model.id === endedBy,
           basis: candidateBasisDescription(state, model),
           lifecycle: artifact.lifecycle,
           publicCopiesOnly: onlyPublicCopiesRemain(model),
@@ -864,8 +913,8 @@ function projectPivotalMoment(
             : 45;
     candidates.push({
       week: proof.resolvedAtWeek,
-      title: `${proof.modelName}: ${proof.resultId.replaceAll("-", " ")}`,
-      observableEvidence: `${proof.summary} Integrity was labelled ${proof.integrityLabel.toLowerCase()}.`,
+      title: `${proof.modelName}: ${reportWords(proof.resultId)}`,
+      observableEvidence: `${proof.summary} The evidence was rated ${proof.integrityLabel.toLowerCase()}.`,
       remainingChoice: proof.decisionWindowExplanation,
       priority,
     });
@@ -887,10 +936,10 @@ function projectPivotalMoment(
       if (!isObservableSafetyWarning(observation.target, observation.estimate)) continue;
       candidates.push({
         week: evaluation.completedAt,
-        title: `${model.displayName}: ${observation.target.replaceAll("-", " ")} warning`,
-        observableEvidence: `The ${evaluation.method.replaceAll("-", " ")} evaluation estimated ${observation.target.replaceAll("-", " ")} at ${observation.estimate.toFixed(1)}/100 with ${observation.confidence} confidence.`,
+        title: `${model.displayName}: a warning about ${reportWords(observation.target)}`,
+        observableEvidence: `The ${reportWords(evaluation.method)} evaluation put ${reportWords(observation.target)} at ${observation.estimate.toFixed(1)} out of 100, with ${observation.confidence} confidence.`,
         remainingChoice:
-          "Deployment had not yet become irreversible; this observation could support diagnosis, restricted access, independent verification, or a retirement attempt.",
+          "The launch could still have been stopped. This was a reason to look closer, cut the model's access, bring in outsiders or try to shut it down.",
         priority: 85 + observation.informationWeight * 0.01,
       });
     }
@@ -911,10 +960,10 @@ function projectPivotalMoment(
     }
     candidates.push({
       week: anomaly.createdAt,
-      title: `${model.displayName}: anomaly ${anomaly.observedSeverity.toFixed(0)}/100`,
-      observableEvidence: `The lab observed a ${anomaly.observedSeverity.toFixed(1)}/100 anomaly and recorded it as ${anomaly.status}.`,
+      title: `${model.displayName}: a warning sign scored ${anomaly.observedSeverity.toFixed(0)} out of 100`,
+      observableEvidence: `The lab saw it do something odd. ${ANOMALY_OUTCOMES[anomaly.status]}`,
       remainingChoice:
-        "The anomaly was visible before the irreversible boundary; investigation or reduced access remained available, though neither guaranteed a safe result.",
+        "It showed before the launch. The lab could have looked into it or cut the model's access, though neither was sure to make it safe.",
       priority: 80 + anomaly.observedSeverity * 0.1,
     });
   }
@@ -947,15 +996,15 @@ function epilogueAudit(
   const belief =
     focusProof === undefined
       ? focusLineage === undefined
-        ? "The lab never obtained a model-specific superintelligence proof; its final decision rested on institutional and operational evidence."
-        : `The lab had no finished proof, only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% starting chance set when ${focusLineage.firstQualifyingModelName} first qualified.`
-      : `The lab's latest capability proof was ${focusProof.resultId.replaceAll("-", " ")} with ${focusProof.integrityLabel.toLowerCase()} integrity and ${focusProof.evidenceStrength.toFixed(0)}/100 evidence strength.`;
+        ? "None of your models was ever tested as a candidate."
+        : `The lab never finished a test. It had only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% starting chance, set when ${focusLineage.firstQualifyingModelName} became a candidate.`
+      : `The latest capability proof came back ${reportWords(focusProof.resultId)}. It scored ${focusProof.evidenceStrength.toFixed(0)} out of 100, and the evidence was rated ${focusProof.integrityLabel.toLowerCase()}.`;
   const truth =
     focusLineage === undefined
-      ? "No player-controlled lineage crossed the complete capability threshold before the run ended."
+      ? "None of your models became a candidate before the run ended."
       : focusLineage.superintelligenceTruth === "genuine"
-        ? `${focusLineage.firstQualifyingModelName}'s lineage had genuinely crossed the superintelligence threshold.${focusLineage.variants.length > 1 ? " Every later variant was the real thing too." : ""}`
-        : `${focusLineage.firstQualifyingModelName}'s lineage had not crossed the superintelligence threshold.${focusLineage.variants.length > 1 ? " Nor had any later variant, however capable it looked." : ""}`;
+        ? `${focusLineage.firstQualifyingModelName} was a genuine superintelligence.${focusLineage.variants.length > 1 ? " So was every later version of it." : ""}`
+        : `${focusLineage.firstQualifyingModelName} was not a superintelligence.${focusLineage.variants.length > 1 ? " Nor was any later version of it, however capable it looked." : ""}`;
   const pivotalMoment = projectPivotalMoment(state, proofLedger);
   return {
     belief,
@@ -995,8 +1044,8 @@ function projectMajorDraws(
               draw: resolution.draw,
               threshold:
                 resolution.gate === "extinction-pathway"
-                  ? `weighted pathway selection (${resolution.probability.toFixed(4)} selected weight share)`
-                  : `draw < ${resolution.probability.toFixed(4)}`,
+                  ? `one of several disasters, with ${resolution.probability.toFixed(4)} of the odds`
+                  : `needed under ${resolution.probability.toFixed(4)}`,
               result: resolution.resultId,
               ...(resolution.randomKey === undefined
                 ? {}
@@ -1043,8 +1092,8 @@ function projectMajorDraws(
           label: `${instance.definitionId} / ${commitment.checkId}`,
           draw: commitment.draw,
           threshold:
-            `${outcome.minimumInclusive.toFixed(4)} ≤ draw < ` +
-            outcome.maximumExclusive.toFixed(4),
+            `this result ran from ${outcome.minimumInclusive.toFixed(4)} ` +
+            `to ${outcome.maximumExclusive.toFixed(4)}`,
           result: commitment.outcomeId,
           semanticKey: instance.randomRoot.semanticRoot,
         },
@@ -1209,20 +1258,20 @@ function decisionImpact(
     const score = severity === "critical" ? 80 : severity === "urgent" ? 65 : 45;
     const reason =
       severity === "critical"
-        ? "Resolved a critical decision event."
+        ? "This settled a critical question."
         : severity === "urgent"
-          ? "Resolved an urgent decision event."
+          ? "This settled an urgent question."
           : severity === "decision"
-            ? "Resolved a decision event."
+            ? "This settled a question that needed an answer."
             : severity === "feed"
-              ? "Resolved a feed event."
-              : "Resolved a recorded event.";
+              ? "This was your answer to something in the news."
+              : "This settled something that had come up.";
     return { score, reason };
   }
   if (entry.category === "narrative") {
     return {
       score: 30,
-      reason: "Changed the lab's strategic position and the options available later.",
+      reason: "This changed where the lab stood, and what it could do next.",
     };
   }
   return undefined;
@@ -1285,7 +1334,7 @@ function projectWarnings(
     ) {
       warnings.push({
         id: anomaly.id,
-        text: `A ${anomaly.trueSeverity.toFixed(1)}/100 anomaly appeared as ${anomaly.observedSeverity.toFixed(1)}/100 and remained ${anomaly.status}.`,
+        text: `A warning sign that was really ${anomaly.trueSeverity.toFixed(1)} out of 100 looked like ${anomaly.observedSeverity.toFixed(1)} to your lab. ${ANOMALY_OUTCOMES[anomaly.status]}`,
       });
     }
   }
@@ -1298,7 +1347,7 @@ function projectWarnings(
   ) {
     warnings.push({
       id: "concealed-critical-anomaly",
-      text: "A critical candidate anomaly was concealed from the final evidence packet.",
+      text: "A critical warning about the candidate was kept out of the final review.",
     });
   }
   return warnings;
@@ -1322,7 +1371,7 @@ function projectRivalActivity(
       labId,
       labName: definition?.displayName ?? "Unknown rival lab",
       aiFamily: definition?.aiFamily ?? "Unknown AI family",
-      currentPlan: rival.currentPlanId.replaceAll("-", " "),
+      currentPlan: reportWords(rival.currentPlanId),
       // Every quarter records a decision; most of them keep the current plan.
       strategyChanges: rival.quarterlyDecisions.filter(
         (decision, index, decisions) =>
@@ -1344,7 +1393,7 @@ function projectRivalActivity(
         week: incident.occurredAt,
         severity: incident.severity,
         consequences: incident.consequences.map((consequence) =>
-          consequence.replaceAll("-", " "),
+          reportWords(consequence),
         ),
       })),
       ...(currentModel === undefined
@@ -1382,7 +1431,7 @@ function projectCounterfactuals(
   state: Readonly<GameState>,
   derivedScores: DerivedEndgameScores | undefined,
 ): PostRunAuditView["counterfactuals"] {
-  const label = "MODELLED ALTERNATIVE — not a certainty" as const;
+  const label = "WHAT IF" as const;
   const results: Array<PostRunAuditView["counterfactuals"][number]> = [];
   const endgame = state.endgame;
   if (endgame.stage === "rollout" || endgame.stage === "resolved") {
@@ -1390,20 +1439,20 @@ function projectCounterfactuals(
     if (model !== undefined && model.accessLevel > 3) {
       results.push({
         label,
-        title: "A lower-access route",
-        changedAssumption: `Modelled access ${String(model.accessLevel - 1)} instead of ${String(model.accessLevel)}.`,
+        title: "A route with less access",
+        changedAssumption: `Suppose the model had been given access ${String(model.accessLevel - 1)} instead of ${String(model.accessLevel)}.`,
         modelledEffect:
-          "The published control formula would reduce access pressure. It would not guarantee that the control draw or ending changed.",
+          "It could have reached less, so losing control would have been less likely. It could still have happened.",
       });
     }
     if ((derivedScores?.evidence ?? 100) < 65) {
       results.push({
         label,
-        title: "A longer evidence sprint",
+        title: "More time spent on evidence",
         changedAssumption:
-          "Modelled stronger evaluation quality and one additional independent method.",
+          "Suppose the lab had been better at evaluating, and had used one more independent method.",
         modelledEffect:
-          "Evidence confidence and some governance routes improve; hidden intent and future random draws remain unchanged.",
+          "You would have known more, and some routes would have been easier to justify. What the model wanted would have been the same, and so would your luck.",
       });
     }
     if (
@@ -1412,11 +1461,11 @@ function projectCounterfactuals(
     ) {
       results.push({
         label,
-        title: "Broader governance before launch",
+        title: "More trust before launch",
         changedAssumption:
-          "Modelled higher government trust and distribution preparation.",
+          "Suppose the government had trusted you more, and the benefits had been ready to share.",
         modelledEffect:
-          "Settlement strength rises in the published formula. Building independent oversight still imposes time and race costs.",
+          "The new rules would have been more likely to last. Building that trust takes time, and the race would not have waited.",
       });
     }
   }
@@ -1424,10 +1473,11 @@ function projectCounterfactuals(
   if (results.length === 0 && endingId?.endsWith("rival-ascendance") === true) {
     results.push({
       label,
-      title: "An earlier restricted attempt",
-      changedAssumption: "Modelled entering the deployment process one quarter earlier.",
+      title: "An earlier, more careful attempt",
+      changedAssumption:
+        "Suppose you had started the launch process three months earlier.",
       modelledEffect:
-        "More race time remains, but evidence and capability would have been weaker. This is not a claim that earlier deployment was correct.",
+        "You would have had more time in hand, but a weaker model and weaker evidence. It might not have gone better.",
     });
   }
   if (
@@ -1436,10 +1486,10 @@ function projectCounterfactuals(
   ) {
     results.push({
       label,
-      title: "A retained cash reserve",
-      changedAssumption: "Modelled one additional financial cycle of runway.",
+      title: "More cash in the bank",
+      changedAssumption: "Suppose you had held enough cash for four more weeks.",
       modelledEffect:
-        "Immediate insolvency is delayed; research, rival, and political outcomes are not replayed and may still end the run.",
+        "You would not have gone bust that month. Research, rivals and politics would have carried on, and could still have ended the run.",
     });
   }
   return results.slice(0, 3);
@@ -1477,16 +1527,16 @@ function mechanicalCauses(
           "retirement-verified",
         ].includes(gate.resultId),
     )
-    .map((gate) => `${GATE_LABELS[gate.gate]}: ${gate.resultId.replaceAll("-", " ")}.`);
+    .map((gate) => `${GATE_LABELS[gate.gate]}: ${reportWords(gate.resultId)}.`);
   const evidence =
     review === undefined
       ? []
       : [
-          `Alignment evidence was ${review.alignmentConfidence.toLowerCase()}; control evidence was ${review.controlConfidence.toLowerCase()}.`,
+          `Evidence about alignment: ${review.alignmentConfidence.toLowerCase()}. Evidence about control: ${review.controlConfidence.toLowerCase()}.`,
           review.unresolvedAnomalyCount === 0
-            ? "No anomaly was left open at the final review."
-            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "anomaly was" : "anomalies were"} still open at the final review.`,
-          ...review.knownFailurePaths.map((path) => `Known failure path: ${path}.`),
+            ? "No warning sign was left open at the final review."
+            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign was" : "warning signs were"} still open at the final review.`,
+          ...review.knownFailurePaths.map((path) => `Known danger: ${path}.`),
         ];
   const irreducible = gateRecords(state, crisis).flatMap((gate) =>
     gate.draw === undefined || gate.probability === undefined
@@ -1571,7 +1621,7 @@ function readableGates(
   const extinction = record("extinction");
   const pathway = record("extinction-pathway");
   const noReview =
-    "The run ended before a final evidence packet was compiled, so the lab had no summary to weigh.";
+    "The run ended before a final review, so the lab had no summary to weigh.";
   const didPass = (
     gate: Readonly<GateResolutionState> | undefined,
     accepted: readonly string[],
@@ -1586,19 +1636,19 @@ function readableGates(
       id: "human-control",
       title: "1. Human control",
       status: didPass(control, ["control-held"]),
-      result: control?.resultId.replaceAll("-", " ") ?? "not reached",
+      result: reportLabel(control?.resultId ?? "not-reached"),
       explanation:
         control?.resultId === "control-held"
-          ? "The deployed system remained interruptible and subject to meaningful human authority."
+          ? "People could still switch it off, and it still answered to them."
           : control?.resultId === "loss-of-control"
             ? emergency?.resultId === "emergency-contained"
-              ? "The system crossed the point where normal controls could direct it, but the selected emergency response re-established containment at programme-ending cost."
-              : "The system crossed the point where the lab could reliably interrupt or direct it, and the selected emergency response did not restore containment."
-            : "The run ended before a final control test resolved.",
+              ? "It slipped out of the lab's control. The emergency response got it back, but the programme did not survive."
+              : "It slipped out of the lab's control, and the emergency response did not get it back."
+            : "The run ended before this was put to the test.",
       knownBeforehand:
         review === undefined
           ? noReview
-          : `The final packet rated the lab's control evidence ${review.controlConfidence.toLowerCase()} and listed ${String(review.unresolvedAnomalyCount)} unresolved ${review.unresolvedAnomalyCount === 1 ? "anomaly" : "anomalies"}.`,
+          : `The final review rated the lab's evidence about control as ${review.controlConfidence.toLowerCase()}, with ${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign" : "warning signs"} still open.`,
       hiddenOrRandom:
         emergency === undefined
           ? gateRandomness(control)
@@ -1606,69 +1656,69 @@ function readableGates(
     },
     {
       id: "cooperative-alignment",
-      title: "2. Cooperative alignment",
+      title: "2. Working with people",
       status: didPass(stewardship, ["cooperative"]),
-      result: stewardship?.resultId.replaceAll("-", " ") ?? "not reached",
+      result: reportLabel(stewardship?.resultId ?? "not-reached"),
       explanation:
         stewardship?.resultId === "cooperative"
-          ? "The system continued to cooperate with oversight after gaining real operational influence."
+          ? "It went on working with the people overseeing it, even once it had real power."
           : stewardship === undefined || stewardship.resultId === "not-reached"
-            ? "The run ended before long-horizon cooperation could be established."
-            : "Short-run capability did not translate into durable cooperation with human institutions.",
+            ? "The run ended before anyone could tell."
+            : "It was very capable, but it did not go on working with the people and institutions around it.",
       knownBeforehand:
         review === undefined
           ? noReview
-          : `The final alignment evidence was ${review.alignmentConfidence.toLowerCase()}; this was evidence about behaviour, not direct access to the model's objective.`,
+          : `The final review rated the evidence about its alignment as ${review.alignmentConfidence.toLowerCase()}. Even strong evidence shows how a model behaves, not what it wants.`,
       hiddenOrRandom: gateRandomness(stewardship),
     },
     {
       id: "prosperity",
-      title: "3. Transformative prosperity",
+      title: "3. Real benefits",
       status: didPass(benefit, ["benefit-demonstrated"]),
-      result: benefit?.resultId.replaceAll("-", " ") ?? "not reached",
+      result: reportLabel(benefit?.resultId ?? "not-reached"),
       explanation:
         benefit?.resultId === "benefit-demonstrated"
-          ? "The chosen programme produced a real, large-scale public benefit."
+          ? "The programme you chose did real good, for a great many people."
           : benefit === undefined || benefit.resultId === "not-reached"
-            ? "The run ended before a prosperity programme could be demonstrated."
-            : "The candidate survived the technical gates but did not deliver the promised transformation.",
+            ? "The run ended before a prosperity programme could show results."
+            : "The launch held, but it did not bring the great change you had promised.",
       knownBeforehand:
         crisis?.deploymentModeId === undefined
           ? "No route was launched, so no prosperity programme was ever put to the test."
           : crisis.deploymentModeId === "deploy-now"
-            ? "The candidate went out at once, with no prosperity programme prepared for it."
-            : "The player chose the prosperity programme and saw the lab's readiness estimate before committing.",
+            ? "The model went out at once, with no prosperity programme ready for it."
+            : "You chose the programme, and saw how ready the lab was before you committed.",
       hiddenOrRandom: gateRandomness(benefit),
     },
     {
       id: "durable-institutions",
-      title: "4. Durable institutions",
+      title: "4. Rules that last",
       status: didPass(settlement, ["durable-settlement"]),
-      result: settlement?.resultId.replaceAll("-", " ") ?? "not reached",
+      result: reportLabel(settlement?.resultId ?? "not-reached"),
       explanation:
         settlement?.resultId === "durable-settlement"
-          ? "Rules, legitimacy, and oversight survived beyond the first successful demonstration."
+          ? "The rules, the oversight and the public's trust outlasted the first success."
           : settlement === undefined || settlement.resultId === "not-reached"
-            ? "The run ended before a durable political settlement could be tested."
-            : "The benefits arrived before the institutions needed to govern them had become durable.",
+            ? "The run ended before any new rules were put to the test."
+            : "The benefits arrived before the institutions meant to govern them were ready.",
       knownBeforehand:
-        "Government trust, independent oversight, access policy, and visible legitimacy all informed this gate.",
+        "Government trust, independent oversight, who was given access and what the public thought of you. All of them counted.",
       hiddenOrRandom: gateRandomness(settlement),
     },
     {
       id: "outcome-precedence",
-      title: "5. Why this ending took precedence",
+      title: "5. Why you got this ending",
       status: "decisive",
       result: ending.displayName,
       explanation: ending.mechanicalCause,
       knownBeforehand:
-        "The ending hierarchy resolves catastrophe first, then permanent loss of human control, mission capture, and only then prosperity and settlement quality.",
+        "A catastrophe decides the ending before anything else. Next comes losing control for good, then losing the lab to somebody else, and only then how well it all went.",
       hiddenOrRandom:
         catastrophe?.resultId === "catastrophic-failure"
-          ? `Catastrophic failure followed the failed emergency response. ${gateRandomness(extinction)}${pathway === undefined ? "" : ` ${gateRandomness(pathway)}`}`
+          ? `The emergency response failed, so the worst became possible. ${gateRandomness(extinction)}${pathway === undefined ? "" : ` ${gateRandomness(pathway)}`}`
           : catastrophe?.resultId === "averted-by-emergency-response"
-            ? "The emergency response prevented the catastrophe branch from being reached."
-            : "No higher-precedence catastrophe result displaced this outcome.",
+            ? "The emergency response worked, so a catastrophe never became possible."
+            : "There was no catastrophe to come before this ending.",
     },
   ];
 }
@@ -1732,7 +1782,13 @@ function modularEpilogue(
 function rivalAscendanceIdentity(
   state: Readonly<GameState>,
   content: CompiledContent,
-): { readonly labName: string; readonly modelName: string } | undefined {
+):
+  | {
+      readonly labName: string;
+      readonly modelId: ModelId;
+      readonly modelName: string;
+    }
+  | undefined {
   const completed = Object.entries(state.world.rivals)
     .flatMap(([labId, rival]) => {
       const countdown = rival.candidateCountdown;
@@ -1755,8 +1811,18 @@ function rivalAscendanceIdentity(
       content.labs[completed.rival.labDefinitionId]?.displayName ??
       content.labs[lab?.definitionId ?? ""]?.displayName ??
       completed.labId,
+    modelId: completed.countdown.modelId,
     modelName: model?.displayName ?? completed.countdown.modelId,
   };
+}
+
+function runEndingModelId(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): ModelId | undefined {
+  return state.endgame.stage === "resolved"
+    ? state.endgame.candidateModelId
+    : rivalAscendanceIdentity(state, content)?.modelId;
 }
 
 function terminalEndingSafetyProfile(
@@ -1825,7 +1891,7 @@ function resolveEndingPresentation(
   const { labName, modelName } = winner;
   return {
     displayName: `${labName} Ascendance`,
-    mechanicalCause: `${modelName}, a goal-directed superintelligence developed by ${labName}, completed its deployment countdown before your lab achieved a winning deployment.`,
+    mechanicalCause: `${labName} launched ${modelName}, a superintelligence with goals of its own, before your lab could win.`,
     epilogue: `${labName} announces the decisive deployment of ${modelName} first. The system can form plans, act in the world, and pursue objectives chosen under another lab's institutions; whether those objectives remain aligned with humanity is no longer yours to verify or govern. Your lab receives the news through three embargoed messages and one investor asking whether second place can be reframed as infrastructure.`,
     aftermathTimeline: [
       {

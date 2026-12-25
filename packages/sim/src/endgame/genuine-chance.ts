@@ -64,7 +64,8 @@ export function lineageProofs(
   for (const proof of [...closed, ...live]) {
     if (state.models[proof.modelId]?.lineageId !== lineageId) continue;
     // The same test of the same weights in a later crisis repeats the same draw, so
-    // it is one piece of evidence and not two.
+    // it is one piece of evidence and not two. A reviewed run read that draw better.
+    if (proofs.get(proof.historyId)?.internallyReviewed === true) continue;
     proofs.set(proof.historyId, proof);
   }
   return [...proofs.values()];
@@ -84,6 +85,7 @@ function shiftOf(
         verifierId: proof.verifierId as CapabilityVerifierId | undefined,
         attemptIndex: proof.attemptIndex,
         resultId: proof.resultId as CapabilityProofResultId,
+        internallyReviewed: proof.internallyReviewed,
       });
 }
 

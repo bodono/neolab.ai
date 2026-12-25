@@ -80,7 +80,7 @@ tiers:
 
   - id: capability-tier-8-superhuman-general-intelligence
     level: 8
-    name: Superintelligence
+    name: Apparent Superintelligence
     nominalFrontierCapability: { min: 95, max: 100 }
-    summary: More capable than people across the board, and faster than any committee can convene. None of that makes it aligned, controlled, legitimate or beneficial.
+    summary: "Outscores people across the board, faster than any committee can convene. Scores are not proof of the real thing, and none of this makes it aligned, controlled, legitimate or beneficial."
     unlockTags: [endgame-only, transformative-capability]

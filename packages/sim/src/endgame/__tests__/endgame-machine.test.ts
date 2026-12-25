@@ -22,7 +22,7 @@ import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { EventInstanceId, ModelId, ModelLineageId } from "../../model/ids.ts";
 import type { GameState, ModelState } from "../../model/state.ts";
 import { validateGameState } from "../../model/schema.ts";
-import { rating } from "../../model/units.ts";
+import { cashMillions, rating } from "../../model/units.ts";
 import {
   reconcileAutonomyModifiers,
   updateAutonomyWeekly,
@@ -547,9 +547,7 @@ describe("Deployment Crisis candidate lifecycle", () => {
     });
     const quietLab = quiet.labs[quiet.run.playerLabId];
     expect(quiet.models[quietFixture.modelId]?.accessLevel).toBe(0);
-    expect(quietLab?.safety.evalQuality).toBe(
-      Math.min(100, (quietLabBefore?.safety.evalQuality ?? 0) + 15),
-    );
+    expect(quietLab?.safety.evalQuality).toBe(quietLabBefore?.safety.evalQuality);
     expect(quietLab?.organisation.hiddenInternalCandour).toBe(
       Math.min(100, (quietLabBefore?.organisation.hiddenInternalCandour ?? 0) + 5),
     );
@@ -562,6 +560,40 @@ describe("Deployment Crisis candidate lifecycle", () => {
         "blinded-internal",
       ).durationWeeks,
     ).toBe(6);
+    // The two extra weeks have to buy something: a more accurate first proof.
+    const quoteFor = (state: GameState) =>
+      quoteCapabilityProofProject(
+        state,
+        content,
+        state.run.playerLabId,
+        "generalist-gauntlet",
+        "blinded-internal",
+      );
+    expect(quoteFor(quiet).internallyReviewed).toBe(true);
+    expect(quoteFor(rapid).internallyReviewed).toBe(false);
+    expect(quoteFor(quietFixture.state).internallyReviewed).toBe(false);
+    const proofsOf = (state: GameState) =>
+      "capabilityProofHistory" in state.endgame
+        ? state.endgame.capabilityProofHistory
+        : [];
+    const funded = structuredClone(quiet) as DeepMutable<GameState>;
+    const fundedLab = funded.labs[funded.run.playerLabId];
+    if (fundedLab === undefined) throw new Error("Player lab missing");
+    fundedLab.finance.cash = cashMillions(30_000);
+    const testing = dispatch(funded, {
+      kind: "commit-capability-proof",
+      challengeId: "generalist-gauntlet",
+      verifierId: "blinded-internal",
+    });
+    let tested = testing;
+    for (let week = 0; week < 8; week += 1) {
+      if (proofsOf(tested).length > 0) break;
+      tested = advanceOneTick(tested, content).state;
+    }
+    expect(proofsOf(tested)).toEqual([
+      expect.objectContaining({ attemptIndex: 0, internallyReviewed: true }),
+    ]);
+    expect(quoteFor(tested).internallyReviewed).toBe(false);
 
     const regulatorFixture = declarationState();
     const regulatorLabBefore =

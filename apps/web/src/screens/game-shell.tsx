@@ -838,6 +838,7 @@ export function GameShell({
       };
       return {
         key: `rollout-decision:${pendingCrisisDecisionKey}`,
+        onEscape: deferCrisisDecision,
         node: (
           <RolloutDecisionDialog
             actions={actions}
@@ -868,6 +869,7 @@ export function GameShell({
       };
       return {
         key: `crisis-decision:${pendingCrisisDecisionKey}`,
+        onEscape: deferCrisisDecision,
         node: (
           <div className="modal-backdrop crisis-decision-backdrop">
             <section

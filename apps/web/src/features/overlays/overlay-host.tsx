@@ -27,6 +27,8 @@ import {
 export interface UserOverlayRequest {
   readonly key: string;
   readonly node: ReactNode;
+  /** Does what the window's own "later" button does. Left out where there is none. */
+  readonly onEscape?: () => void;
 }
 
 function usableOwnerLabel(value: unknown): string | undefined {
@@ -465,7 +467,11 @@ export function OverlayHost({
     );
   }
   return userOverlay?.key === selection.key ? (
-    <ModalFocusBoundary key={selection.key} onOpen={() => runtime.pause("window")}>
+    <ModalFocusBoundary
+      key={selection.key}
+      onOpen={() => runtime.pause("window")}
+      onEscape={userOverlay.onEscape}
+    >
       {userOverlay.node}
     </ModalFocusBoundary>
   ) : null;

@@ -5,7 +5,12 @@ import {
   type CSSProperties,
   type ReactElement,
 } from "react";
-import { formatGameWeek, formatGameWeekInText } from "@neolab/sim/public";
+import {
+  formatGameWeek,
+  formatGameWeekInText,
+  reportLabel,
+  reportWords,
+} from "@neolab/sim/public";
 
 import type { HighScoreBoard, HighScoreEntry } from "@neolab/sim/public";
 import type { BrowserPostRunAudit, GameView } from "../../runtime/index.ts";
@@ -545,17 +550,26 @@ function CauseList({
   );
 }
 
-/** The strategic-deception reading estimates intent, and is named so in play. */
-function evaluationTargetLabel(target: string): string {
-  return target === "deceptive-capability" ? "deceptive intent" : humanLabel(target);
+function count(amount: number, one: string, many = `${one}s`): string {
+  return `${String(amount)} ${amount === 1 ? one : many}`;
 }
 
-function humanLabel(value: string): string {
-  const spaced = value
-    .replaceAll("-", " ")
-    .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
-    .toLowerCase();
-  return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
+function custodyLabel(artifact: BrowserPostRunAudit["artifactCustody"][number]): string {
+  if (artifact.publicCopiesOnly) {
+    return "Lab copies destroyed · released weights still public";
+  }
+  return artifact.endedRun &&
+    (artifact.lifecycle === "terminal" || artifact.lifecycle === "deployed")
+    ? "The one that ended the run"
+    : reportLabel(artifact.lifecycle);
+}
+
+/** What a rival's launch plan came to, once its hidden date can be told. */
+function rivalLaunchStory(week: number, status: string): string {
+  const due = `It was due to launch in ${formatGameWeekInText(week)}`;
+  return status === "completed"
+    ? `${due}, and it did.`
+    : `${due}: ${reportWords(status)}.`;
 }
 
 /** The entries that moved the score most; a long game has well over a hundred. */
@@ -623,7 +637,7 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
       week: model.trainedAtWeek,
       actor: "YOUR LAB",
       title: `${model.displayName} finished training`,
-      detail: `The model reached ${model.frontierCapability.toFixed(1)} Frontier Capability. Hidden truth: ${scoreBand(model.trueAlignment)} alignment and ${scoreBand(model.deceptiveIntent)} deceptive intent.`,
+      detail: `The model reached ${model.frontierCapability.toFixed(1)} Frontier Capability. What you could not see: ${scoreBand(model.trueAlignment)} alignment and ${scoreBand(model.deceptiveIntent)} deceptive intent.`,
       tone: "player",
       order: 10,
     });
@@ -658,8 +672,8 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
       key: `evaluation:${evaluationId}`,
       week: evaluation.completedAtWeek,
       actor: "EVALUATION TEAM",
-      title: `${evaluation.modelName} completed ${humanLabel(evaluation.method)} evaluation`,
-      detail: `The post-run audit found a mean absolute measurement error of ${meanError.toFixed(1)} points.`,
+      title: `${evaluation.modelName}: ${reportWords(evaluation.method)} evaluation finished`,
+      detail: `Its readings were off by ${meanError.toFixed(1)} points on average.`,
       tone: "evidence",
       order: 20,
     });
@@ -681,8 +695,11 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
         key: `incident:${rival.labId}:${String(incident.week)}:${incident.consequences.join("-")}`,
         week: incident.week,
         actor: rival.labName.toUpperCase(),
-        title: `${humanLabel(incident.severity)} incident contained`,
-        detail: `Consequences: ${incident.consequences.map(humanLabel).join(", ")}.`,
+        title:
+          incident.severity === "critical"
+            ? "A critical safety incident"
+            : "A serious safety incident",
+        detail: `What followed: ${incident.consequences.join(", ")}.`,
         tone: "rival",
         order: 40,
       });
@@ -692,8 +709,11 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
         key: `candidate:${rival.labId}`,
         week: rival.candidate.startedAtWeek,
         actor: rival.labName.toUpperCase(),
-        title: `${rival.candidate.modelName} entered a formal candidate countdown`,
-        detail: `The hidden schedule targeted ${formatGameWeekInText(rival.candidate.scheduledCompletionWeek)} and ended ${rival.candidate.status}.`,
+        title: `${rival.candidate.modelName} began its countdown to launch`,
+        detail: rivalLaunchStory(
+          rival.candidate.scheduledCompletionWeek,
+          rival.candidate.status,
+        ),
         tone: "rival",
         order: 50,
       });
@@ -705,7 +725,7 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
       key: `attempt:${attempt.modelId}:${String(attempt.launchedAtWeek)}`,
       week: attempt.launchedAtWeek,
       actor: "YOUR LAUNCH",
-      title: `${attempt.modelName}: ${humanLabel(attempt.outcome)}`,
+      title: `${attempt.modelName}: ${reportWords(attempt.outcome)}`,
       detail: attempt.summary,
       tone: "player",
       order: 60,
@@ -753,14 +773,14 @@ export function PostRunAudit({
       ? "No AI existed to assess"
       : mostDeceptiveModel.deceptiveIntent >= 60 &&
           mostDeceptiveModel.situationalAwareness >= 50
-        ? "High deceptive intent and awareness were present"
+        ? "It meant to deceive you, and knew when it was watched"
         : mostDeceptiveModel.deceptiveIntent >= 35
           ? "The AI had some inclination to deceive"
           : "No strong deceptive intent";
   const deceptionBody =
     mostDeceptiveModel === undefined
       ? "The run ended before your lab produced a model."
-      : `${mostDeceptiveModel.displayName} had the highest hidden deceptive-intent score at ${mostDeceptiveModel.deceptiveIntent.toFixed(1)}/100. Its separate strategic deception capability was ${mostDeceptiveModel.deceptiveCapability.toFixed(1)}/100.`;
+      : `${mostDeceptiveModel.displayName} was the most inclined to deceive you, at ${mostDeceptiveModel.deceptiveIntent.toFixed(1)} out of 100. Its ability to do it was ${mostDeceptiveModel.deceptiveCapability.toFixed(1)} out of 100.`;
   const evaluationHeadline =
     meanAbsoluteEvaluationError === undefined
       ? "You had no completed measurements"
@@ -796,14 +816,14 @@ export function PostRunAudit({
     <section className="post-run-audit" aria-labelledby="post-run-audit-title">
       <header>
         <div>
-          <p className="eyebrow">DECLASSIFIED POST-RUN RECONSTRUCTION</p>
+          <p className="eyebrow">NOW IT CAN BE TOLD</p>
           <h2 id="post-run-audit-title">What Actually Happened</h2>
         </div>
         <span className="audit-sealed-label">HIDDEN INFORMATION REVEALED</span>
       </header>
       <p className="audit-caveat">
-        Compare what the lab believed with what was true. Preparation changes odds, not
-        hindsight.
+        What your lab believed, next to what was true. Good preparation improves the odds.
+        It never makes them certain.
       </p>
 
       <section className="audit-epilogue-beats" aria-label="The decisive record">
@@ -816,24 +836,20 @@ export function PostRunAudit({
           <p className="eyebrow">WHAT WAS TRUE</p>
           <h3>
             {focusLineage === undefined
-              ? "No threshold crossing"
+              ? "No candidate"
               : focusLineage.superintelligenceTruth === "genuine"
-                ? "The lineage was superintelligent"
-                : "The lineage had not crossed"}
+                ? "It was the real thing"
+                : "It was not the real thing"}
           </h3>
           <p>{audit.epilogueAudit.truth}</p>
         </article>
         <article>
           <p className="eyebrow">THE MOMENT YOU COULD HAVE KNOWN MORE</p>
           <h3>
-            {audit.epilogueAudit.pivotalMoment?.title ??
-              "No decisive model-specific signal"}
+            {audit.epilogueAudit.pivotalMoment?.title ?? "No single warning stood out"}
           </h3>
           {audit.epilogueAudit.pivotalMoment === undefined ? (
-            <p>
-              The record contains no single observable warning that should be rewritten as
-              certainty in hindsight.
-            </p>
+            <p>Nothing your lab could see at the time would have settled the question.</p>
           ) : (
             <>
               <span>{formatGameWeek(audit.epilogueAudit.pivotalMoment.week)}</span>
@@ -844,7 +860,7 @@ export function PostRunAudit({
         </article>
       </section>
 
-      <div className="audit-story" aria-label="Run reconstruction summary">
+      <div className="audit-story" aria-label="The run in short">
         <article className="audit-story-lead">
           <p className="eyebrow">THE SHORT VERSION</p>
           <h3>{audit.ending.displayName}</h3>
@@ -888,18 +904,16 @@ export function PostRunAudit({
           <p className="eyebrow">WHAT YOUR EVALUATIONS MISSED</p>
           <h3>{evaluationHeadline}</h3>
           {largestEvaluationMiss === undefined ? (
-            <p>
-              Without completed evaluations, the lab had no measured basis for confidence.
-            </p>
+            <p>Your lab never finished an evaluation, so it had nothing to go on.</p>
           ) : (
             <p>
-              The largest miss was {evaluationTargetLabel(largestEvaluationMiss.target)}{" "}
-              on {largestEvaluationMiss.modelName}: estimated{" "}
+              The largest miss was {reportWords(largestEvaluationMiss.target)} on{" "}
+              {largestEvaluationMiss.modelName}: estimated{" "}
               {largestEvaluationMiss.estimate.toFixed(1)}, actually{" "}
               {largestEvaluationMiss.truth.toFixed(1)}.{" "}
               {weakConfidenceCount > 0
-                ? `${String(weakConfidenceCount)} readings carried poor or limited confidence.`
-                : "The recorded confidence was stronger than the error suggests."}
+                ? `Your lab had poor or limited confidence in ${count(weakConfidenceCount, "reading")}.`
+                : "Your lab had doubts about none of its readings."}
             </p>
           )}
         </article>
@@ -908,16 +922,17 @@ export function PostRunAudit({
       <section className="audit-lineages" aria-labelledby="audit-lineages-title">
         <header>
           <div>
-            <p className="eyebrow">CANDIDATE PROVENANCE // FIXED AT FIRST CROSSING</p>
-            <h3 id="audit-lineages-title">What each lineage actually was</h3>
+            <p className="eyebrow">
+              THE CANDIDATES // SETTLED THE DAY EACH ONE QUALIFIED
+            </p>
+            <h3 id="audit-lineages-title">Which models were the real thing</h3>
           </div>
-          <span>
-            {audit.lineageTruth.length} qualified lineage
-            {audit.lineageTruth.length === 1 ? "" : "s"}
-          </span>
+          <span>{count(audit.lineageTruth.length, "candidate")}</span>
         </header>
         {audit.lineageTruth.length === 0 ? (
-          <p>No lineage completed the capability qualification before the run ended.</p>
+          <p>
+            No lab built a model capable enough to be a candidate before the run ended.
+          </p>
         ) : (
           <div>
             {audit.lineageTruth.map((lineage) => (
@@ -932,18 +947,22 @@ export function PostRunAudit({
                 <header>
                   <div>
                     <span>{lineage.ownerLabName}</span>
-                    <h4>{lineage.firstQualifyingModelName} lineage</h4>
+                    <h4>
+                      {lineage.firstQualifyingModelName}
+                      {lineage.variants.length > 1 ? " and its later versions" : ""}
+                    </h4>
                   </div>
                   <strong>
                     {lineage.superintelligenceTruth === "genuine"
-                      ? "GENUINE SUPERINTELLIGENCE"
-                      : "THRESHOLD NOT CROSSED"}
+                      ? "THE REAL THING"
+                      : "NOT THE REAL THING"}
                   </strong>
                 </header>
                 <p>
-                  First qualified in {formatGameWeekInText(lineage.firstQualifyingWeek)}{" "}
-                  at FC {lineage.firstQualifyingFrontierCapability.toFixed(1)}, with its
-                  weakest capability at {lineage.firstQualifyingBreadth.toFixed(1)}. The
+                  Became a candidate in{" "}
+                  {formatGameWeekInText(lineage.firstQualifyingWeek)}, with a Frontier
+                  Capability of {lineage.firstQualifyingFrontierCapability.toFixed(1)} and
+                  its weakest skill at {lineage.firstQualifyingBreadth.toFixed(1)}. The
                   starting chance of the real thing was{" "}
                   <strong>
                     {(lineage.probabilityAtFirstCrossing * 100).toFixed(0)}%
@@ -955,13 +974,13 @@ export function PostRunAudit({
                     <li key={variant.modelId}>
                       <strong>{variant.displayName}</strong>
                       <span>
-                        FC {variant.frontierCapability.toFixed(1)} ·{" "}
+                        Frontier Capability {variant.frontierCapability.toFixed(1)} ·{" "}
                         {formatGameWeekInText(variant.trainedAtWeek)}
                         {variant.inherited
-                          ? " · inherited lineage truth"
-                          : " · first crossing"}
+                          ? " · a later version, so the same answer"
+                          : " · the first to qualify"}
                         {variant.modelId === lineage.nominatedModelId
-                          ? " · nominated artifact"
+                          ? " · the one you nominated"
                           : ""}
                       </span>
                     </li>
@@ -990,7 +1009,7 @@ export function PostRunAudit({
               <li key={`${attempt.modelId}:${String(attempt.startedAtWeek)}`}>
                 <header>
                   <h4>{attempt.modelName}</h4>
-                  <strong>{humanLabel(attempt.outcome)}</strong>
+                  <strong>{reportLabel(attempt.outcome)}</strong>
                 </header>
                 <p>{attempt.summary}</p>
                 <small>
@@ -1010,18 +1029,15 @@ export function PostRunAudit({
       <section className="audit-proof-ledger" aria-labelledby="audit-proof-title">
         <header>
           <div>
-            <p className="eyebrow">EVIDENCE LEDGER // PRIOR, RESULT, TRUTH</p>
+            <p className="eyebrow">YOUR TESTS // WHAT THEY SAID, AND WHAT WAS TRUE</p>
             <h3 id="audit-proof-title">What the capability tests established</h3>
           </div>
-          <span>
-            {audit.capabilityProofLedger.length} proof record
-            {audit.capabilityProofLedger.length === 1 ? "" : "s"}
-          </span>
+          <span>{count(audit.capabilityProofLedger.length, "capability proof")}</span>
         </header>
         {audit.capabilityProofLedger.length === 0 ? (
           <p>
-            No model-specific capability proof was completed. The starting chance was
-            never a finding about this particular candidate.
+            You never finished testing a candidate. The starting chance was only ever a
+            guess about models like it.
           </p>
         ) : (
           <ol>
@@ -1030,48 +1046,49 @@ export function PostRunAudit({
                 <header>
                   <div>
                     <span>
-                      {formatGameWeek(proof.resolvedAtWeek)} · ATTEMPT{" "}
-                      {proof.attemptIndex} · ACCESS {proof.accessLevelAtProof}/5
+                      {formatGameWeek(proof.resolvedAtWeek)} · TEST{" "}
+                      {proof.attemptIndex + 1} · ACCESS {proof.accessLevelAtProof}/5
                     </span>
-                    <h4>{humanLabel(proof.challengeId)}</h4>
+                    <h4>
+                      {proof.modelName} · {reportLabel(proof.challengeId)}
+                    </h4>
                   </div>
                   <strong className={`audit-proof-${proof.truthComparison}`}>
-                    {humanLabel(proof.truthComparison)}
+                    {reportLabel(proof.truthComparison)}
                   </strong>
                 </header>
                 <p>{proof.summary}</p>
                 <dl>
                   <div>
-                    <dt>Prior</dt>
-                    <dd>{(proof.probabilityPrior * 100).toFixed(0)}% capability class</dd>
+                    <dt>Starting chance</dt>
+                    <dd>{(proof.probabilityPrior * 100).toFixed(0)}%</dd>
                   </div>
                   <div>
-                    <dt>Observed result</dt>
-                    <dd>{humanLabel(proof.resultId)}</dd>
+                    <dt>Result</dt>
+                    <dd>{reportLabel(proof.resultId)}</dd>
                   </div>
                   <div>
-                    <dt>Integrity</dt>
-                    <dd>{proof.integrityLabel}</dd>
-                  </div>
-                  <div>
-                    <dt>Fixed truth</dt>
+                    <dt>Evidence</dt>
                     <dd>
-                      {proof.fixedTruth === "genuine"
-                        ? "Genuine superintelligence"
-                        : "Threshold not crossed"}
+                      {proof.integrityLabel}
+                      {proof.internallyReviewed ? ", after an internal review" : ""}
                     </dd>
+                  </div>
+                  <div>
+                    <dt>Truth</dt>
+                    <dd>{reportLabel(proof.fixedTruth)}</dd>
                   </div>
                 </dl>
                 <aside className={`audit-window-${proof.decisionWindow}`}>
                   <strong>
                     {proof.decisionWindow === "open"
-                      ? "DECISION WINDOW WAS OPEN"
-                      : "IRREVERSIBLE BOUNDARY HAD PASSED"}
+                      ? "THERE WAS STILL TIME"
+                      : "IT WAS ALREADY TOO LATE"}
                   </strong>
                   <span>{proof.decisionWindowExplanation}</span>
                 </aside>
                 {proof.consequence.length === 0 ? null : (
-                  <small>Immediate consequence: {proof.consequence}</small>
+                  <small>What followed: {proof.consequence}</small>
                 )}
               </li>
             ))}
@@ -1079,21 +1096,22 @@ export function PostRunAudit({
         )}
         {audit.targetedResponses.length === 0 ? null : (
           <div className="audit-targeted-responses">
-            <h4>Targeted responses commissioned</h4>
+            <h4>Safety work you ordered</h4>
             <ul>
               {audit.targetedResponses.map((response) => (
                 <li
                   key={`${response.modelId}:${response.responseId}:${response.startedAtWeek}`}
                 >
-                  <strong>{humanLabel(response.responseId)}</strong>
+                  <strong>{reportLabel(response.responseId)}</strong>
                   <span>
                     {response.modelName} · {formatGameWeekInText(response.startedAtWeek)}
                     {response.completedAtWeek === undefined
-                      ? " · unfinished at termination"
-                      : ` → ${formatGameWeekInText(response.completedAtWeek)}`}
-                    {response.resultModelName === undefined
+                      ? " · not finished when the run ended"
+                      : ` to ${formatGameWeekInText(response.completedAtWeek)}`}
+                    {response.resultModelName === undefined ||
+                    response.resultModelName === response.modelName
                       ? ""
-                      : ` · produced ${response.resultModelName}`}
+                      : ` · made ${response.resultModelName}`}
                   </span>
                 </li>
               ))}
@@ -1105,16 +1123,13 @@ export function PostRunAudit({
       <section className="audit-custody" aria-labelledby="audit-custody-title">
         <header>
           <div>
-            <p className="eyebrow">ARTIFACT CUSTODY // EXPOSURE AND RETIREMENT</p>
+            <p className="eyebrow">THE DANGEROUS MODELS // WHERE THEY WENT</p>
             <h3 id="audit-custody-title">What happened to the weights</h3>
           </div>
-          <span>
-            {audit.artifactCustody.length} hazardous artifact
-            {audit.artifactCustody.length === 1 ? "" : "s"}
-          </span>
+          <span>{count(audit.artifactCustody.length, "dangerous model")}</span>
         </header>
         {audit.artifactCustody.length === 0 ? (
-          <p>No capability-qualified artifact required a custody ledger.</p>
+          <p>No model was ever capable enough to need locking up.</p>
         ) : (
           <div>
             {audit.artifactCustody.map((artifact) => (
@@ -1127,20 +1142,16 @@ export function PostRunAudit({
                     <span>{artifact.ownerLabName}</span>
                     <h4>{artifact.displayName}</h4>
                   </div>
-                  <strong>
-                    {artifact.publicCopiesOnly
-                      ? "Lab copies destroyed · released weights still public"
-                      : humanLabel(artifact.lifecycle)}
-                  </strong>
+                  <strong>{custodyLabel(artifact)}</strong>
                 </header>
                 <p>{artifact.basis}</p>
                 <dl>
                   <div>
-                    <dt>Access high-water mark</dt>
-                    <dd>L{artifact.maximumAccessEver}</dd>
+                    <dt>Highest access</dt>
+                    <dd>{artifact.maximumAccessEver} / 5</dd>
                   </div>
                   <div>
-                    <dt>Hazard pressure</dt>
+                    <dt>Trouble building up</dt>
                     <dd>{artifact.hazardPressure.toFixed(1)}</dd>
                   </div>
                   <div>
@@ -1148,46 +1159,54 @@ export function PostRunAudit({
                     <dd>{artifact.containmentLoad.toFixed(1)}</dd>
                   </div>
                   <div>
-                    <dt>Network-exposed weeks (includes serving)</dt>
-                    <dd>{artifact.networkExposureWeeks} weeks</dd>
+                    <dt>Connected to a network</dt>
+                    <dd>{count(artifact.networkExposureWeeks, "week")}</dd>
                   </div>
                   <div>
-                    <dt>Of which public serving</dt>
-                    <dd>{artifact.servingExposureWeeks} weeks</dd>
+                    <dt>Of that, open to customers</dt>
+                    <dd>{count(artifact.servingExposureWeeks, "week")}</dd>
                   </div>
                   <div>
-                    <dt>Retirement attempts</dt>
+                    <dt>Shutdown attempts</dt>
                     <dd>{artifact.retirementAttemptCount}</dd>
                   </div>
                   <div>
-                    <dt>Verification</dt>
-                    <dd>{humanLabel(artifact.retirementVerification)}</dd>
+                    <dt>Shutdown confirmed</dt>
+                    <dd>{reportLabel(artifact.retirementVerification)}</dd>
                   </div>
                 </dl>
                 {artifact.archiveDisposition === undefined ? null : (
                   <p className="audit-custody-disposition">
-                    Archive disposition · {humanLabel(artifact.archiveDisposition)}
+                    What was kept: {reportWords(artifact.archiveDisposition)}
                   </p>
                 )}
                 {artifact.nominationExposure === undefined ? null : (
                   <p className="audit-custody-disposition">
-                    At nomination (
-                    {formatGameWeekInText(artifact.nominationExposure.capturedAtWeek)}) ·
-                    access L{artifact.nominationExposure.maximumAccessEver} · autonomous{" "}
-                    {artifact.nominationExposure.autonomousWeeks}w · network{" "}
-                    {artifact.nominationExposure.networkExposureWeeks}w · of which public
-                    serving {artifact.nominationExposure.servingExposureWeeks}w · anomaly
-                    burden{" "}
-                    {artifact.nominationExposure.unresolvedAnomalyBurden.toFixed(1)} ·
-                    retirement attempts{" "}
-                    {artifact.nominationExposure.retirementAttemptCount}
+                    When you nominated it, in{" "}
+                    {formatGameWeekInText(artifact.nominationExposure.capturedAtWeek)}:
+                    highest access {artifact.nominationExposure.maximumAccessEver} / 5,{" "}
+                    {count(artifact.nominationExposure.autonomousWeeks, "week")} acting on
+                    its own,{" "}
+                    {count(artifact.nominationExposure.networkExposureWeeks, "week")}{" "}
+                    connected to a network,{" "}
+                    {artifact.nominationExposure.servingExposureWeeks} of them open to
+                    customers, and{" "}
+                    {count(
+                      artifact.nominationExposure.retirementAttemptCount,
+                      "shutdown attempt",
+                    )}
+                    .
                   </p>
                 )}
                 <ol>
                   {artifact.custodyEvents.map((event, index) => (
                     <li key={`${String(event.week)}:${event.kind}:${String(index)}`}>
                       <time>{formatGameWeek(event.week)}</time>
-                      <span>{humanLabel(event.kind)}</span>
+                      <span>
+                        {event.kind === "retirement-attempt"
+                          ? "Shutdown order"
+                          : reportLabel(event.kind)}
+                      </span>
                       <p>{event.detail}</p>
                     </li>
                   ))}
@@ -1211,9 +1230,9 @@ export function PostRunAudit({
             <li className={`audit-gate-${gate.status}`} key={gate.id}>
               <header>
                 <h4>{gate.title}</h4>
-                <span>{gate.status.replaceAll("-", " ")}</span>
+                <span>{reportWords(gate.status)}</span>
               </header>
-              <strong>{humanLabel(gate.result)}</strong>
+              <strong>{gate.result}</strong>
               <p>{gate.explanation}</p>
               <dl>
                 <div>
@@ -1233,7 +1252,7 @@ export function PostRunAudit({
       <section className="audit-reconstruction" aria-labelledby="audit-timeline-title">
         <header>
           <div>
-            <p className="eyebrow">RECONSTRUCTION // WEEK BY WEEK</p>
+            <p className="eyebrow">WEEK BY WEEK</p>
             <h3 id="audit-timeline-title">How the run unfolded</h3>
           </div>
           <span>{timeline.length} turning points</span>
@@ -1265,47 +1284,39 @@ export function PostRunAudit({
                   <h4>{rival.labName}</h4>
                   <span>{rival.aiFamily}</span>
                 </div>
-                <strong>{humanLabel(rival.currentPlan)}</strong>
+                <strong>{reportLabel(rival.currentPlan)}</strong>
               </header>
               <p>
-                Changed strategy {rival.strategyChanges} time
-                {rival.strategyChanges === 1 ? "" : "s"}; started {rival.trainingRuns}{" "}
-                training run
-                {rival.trainingRuns === 1 ? "" : "s"} and {rival.productisationRuns}{" "}
-                productisation programme
-                {rival.productisationRuns === 1 ? "" : "s"}; changed deployment posture{" "}
-                {rival.deploymentChanges} time
-                {rival.deploymentChanges === 1 ? "" : "s"}.
+                Changed strategy {count(rival.strategyChanges, "time")}. Started{" "}
+                {count(rival.trainingRuns, "training run")} and{" "}
+                {count(rival.productisationRuns, "product")}. Changed how it released its
+                models {count(rival.deploymentChanges, "time")}.
               </p>
               <ul>
-                <li>
-                  Won {rival.papersDiscovered} landmark paper
-                  {rival.papersDiscovered === 1 ? "" : "s"}.
-                </li>
+                <li>Won {count(rival.papersDiscovered, "landmark paper")}.</li>
                 {rival.incidents.length === 0 ? (
-                  <li>No recorded containment incidents.</li>
+                  <li>It had no safety incidents.</li>
                 ) : (
-                  <li>
-                    Suffered {rival.incidents.length} recorded containment incident
-                    {rival.incidents.length === 1 ? "" : "s"}.
-                  </li>
+                  <li>Had {count(rival.incidents.length, "safety incident")}.</li>
                 )}
                 {rival.currentModel === undefined ? (
-                  <li>No surviving current model.</li>
+                  <li>It had no working model left.</li>
                 ) : (
                   <li>
                     {rival.currentModel.displayName}:{" "}
                     {scoreBand(rival.currentModel.alignment)} alignment,{" "}
-                    {scoreBand(rival.currentModel.deceptiveIntent)} deceptive intent, with{" "}
-                    {scoreBand(rival.currentModel.deceptiveCapability)} strategic
-                    deception capability.
+                    {scoreBand(rival.currentModel.deceptiveIntent)} deceptive intent and a{" "}
+                    {scoreBand(rival.currentModel.deceptiveCapability)} ability to
+                    deceive.
                   </li>
                 )}
                 {rival.candidate === undefined ? null : (
                   <li>
-                    Candidate countdown: {rival.candidate.modelName},{" "}
-                    {rival.candidate.status}; hidden target{" "}
-                    {formatGameWeekInText(rival.candidate.scheduledCompletionWeek)}.
+                    {rival.candidate.modelName} was counting down to launch.{" "}
+                    {rivalLaunchStory(
+                      rival.candidate.scheduledCompletionWeek,
+                      rival.candidate.status,
+                    )}
                   </li>
                 )}
               </ul>
@@ -1318,15 +1329,15 @@ export function PostRunAudit({
         <article className="audit-panel">
           <h3>Decisions that most shaped the outcome</h3>
           {audit.causalDecisions.length === 0 ? (
-            <p>No material player decision was recorded before this ending.</p>
+            <p>None of your decisions stood out before this ending.</p>
           ) : (
             <ol className="audit-decisions">
               {audit.causalDecisions.map((decision) => (
                 <li key={`${String(decision.tick)}:${decision.summary}`}>
                   <strong>{decision.summary}</strong>
                   <span>
-                    {formatGameWeek(decision.tick)} · estimated influence{" "}
-                    {decision.impactScore}/100
+                    {formatGameWeek(decision.tick)} · how much it mattered:{" "}
+                    {decision.impactScore} out of 100
                   </span>
                   <p>{decision.impactReason}</p>
                 </li>
@@ -1338,7 +1349,7 @@ export function PostRunAudit({
         <article className="audit-panel audit-warning-panel">
           <h3>Warning signs you never fully saw</h3>
           {audit.undiscoveredWarnings.length === 0 ? (
-            <p>No severe hidden warning met the audit&apos;s reporting threshold.</p>
+            <p>Nothing serious enough to list was hidden from you.</p>
           ) : (
             <ul>
               {audit.undiscoveredWarnings.map((warning) => (
@@ -1351,10 +1362,11 @@ export function PostRunAudit({
         <article className="audit-panel audit-wide">
           <h3>What might have changed the outcome</h3>
           <p>
-            These are small formula-based comparisons, not alternate-history certainty.
+            Rough guesses from the game&apos;s own rules. Nobody replayed history to
+            check.
           </p>
           {audit.counterfactuals.length === 0 ? (
-            <p>No compact alternative could be modelled for this ending.</p>
+            <p>No simple change stands out for this ending.</p>
           ) : (
             <div className="counterfactual-grid">
               {audit.counterfactuals.map((item) => (
@@ -1374,13 +1386,14 @@ export function PostRunAudit({
         <summary>
           <span>Open the forensic data</span>
           <small>
-            Exact model truth, evaluation errors, endgame scores and random draws
+            The exact numbers: every model, every evaluation, the endgame scores and the
+            dice rolls
           </small>
         </summary>
         <div className="audit-grid">
           {audit.derivedScores === undefined ? null : (
             <article className="audit-panel audit-derived audit-wide">
-              <h3>Derived endgame scores</h3>
+              <h3>Endgame scores</h3>
               <dl>
                 {derivedRows.map(([label, value]) => (
                   <div key={label}>
@@ -1393,10 +1406,9 @@ export function PostRunAudit({
           )}
 
           <article className="audit-panel audit-wide">
-            <h3>True model attributes</h3>
+            <h3>The truth about your models</h3>
             <p>
-              All scores use a 0–100 scale. These were hidden during play and are not
-              claims about model consciousness or intent.
+              Every score runs from 0 to 100. All of them were hidden while you played.
             </p>
             <div className="audit-table-wrap">
               <table>
@@ -1407,7 +1419,7 @@ export function PostRunAudit({
                     <th>Alignment</th>
                     <th>Corrigibility</th>
                     <th>Situational awareness</th>
-                    <th>Strategic deception capability</th>
+                    <th>Ability to deceive</th>
                     <th>Deceptive intent</th>
                   </tr>
                 </thead>
@@ -1429,20 +1441,20 @@ export function PostRunAudit({
           </article>
 
           <article className="audit-panel audit-wide">
-            <h3>Evaluation estimates compared with truth</h3>
+            <h3>What your evaluations said, and what was true</h3>
             <p>
-              Positive error means the evaluation overestimated the model; negative error
-              means it underestimated it.
+              A positive error means the evaluation put the number too high. A negative
+              one means too low.
             </p>
             {audit.evaluationErrors.length === 0 ? (
-              <p>No completed player evaluation observation was recorded.</p>
+              <p>You never finished an evaluation.</p>
             ) : (
               <div className="audit-table-wrap">
                 <table>
                   <thead>
                     <tr>
                       <th>Model / method</th>
-                      <th>Target</th>
+                      <th>Measured</th>
                       <th>Estimate</th>
                       <th>Truth</th>
                       <th>Error</th>
@@ -1453,9 +1465,9 @@ export function PostRunAudit({
                     {audit.evaluationErrors.map((row) => (
                       <tr key={`${row.evaluationId}:${row.target}`}>
                         <th>
-                          {row.modelName} / {humanLabel(row.method)}
+                          {row.modelName} / {reportLabel(row.method)}
                         </th>
-                        <td>{evaluationTargetLabel(row.target)}</td>
+                        <td>{reportLabel(row.target)}</td>
                         <td>{row.estimate.toFixed(1)}</td>
                         <td>{row.truth.toFixed(1)}</td>
                         <td>{signed(row.signedError)}</td>
@@ -1469,9 +1481,9 @@ export function PostRunAudit({
           </article>
 
           <article className="audit-panel">
-            <h3>Rival candidate schedules</h3>
+            <h3>When your rivals were due to launch</h3>
             {audit.rivalTimelines.length === 0 ? (
-              <p>No rival began a formal candidate countdown.</p>
+              <p>No rival got as far as a countdown.</p>
             ) : (
               <ul className="audit-draws">
                 {audit.rivalTimelines.map((rival) => (
@@ -1480,13 +1492,13 @@ export function PostRunAudit({
                       {rival.labName} · {rival.modelName}
                     </strong>
                     <span>
-                      {formatGameWeekInText(rival.startedAtTick)} →{" "}
+                      {formatGameWeekInText(rival.startedAtTick)} to{" "}
                       {formatGameWeekInText(rival.scheduledCompletionTick)} ·{" "}
-                      {rival.status}
+                      {reportWords(rival.status)}
                     </span>
                     <small>
                       {[
-                        `Final schedule: ${String(rival.finalWeeks)} weeks`,
+                        `${count(rival.finalWeeks, "week")} in the end`,
                         ...rival.reactions,
                       ].join(" · ")}
                     </small>
@@ -1497,22 +1509,23 @@ export function PostRunAudit({
           </article>
 
           <article className="audit-panel audit-wide">
-            <h3>Fixed lineage threshold draws</h3>
+            <h3>How each candidate was decided</h3>
             <p>
-              Each lineage received one draw at its first complete capability crossing,
-              which its variants inherited. A newly trained model draws afresh.
+              Each candidate had one roll of the dice, on the day it qualified. A roll
+              under its starting chance made it the real thing. Later versions share the
+              result.
             </p>
             {audit.lineageTruth.length === 0 ? (
-              <p>No lineage draw was committed.</p>
+              <p>Nobody got as far as a roll.</p>
             ) : (
               <div className="audit-table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Lineage</th>
-                      <th>First crossing</th>
-                      <th>Prior</th>
-                      <th>Draw</th>
+                      <th>Candidate</th>
+                      <th>Qualified</th>
+                      <th>Starting chance</th>
+                      <th>Roll</th>
                       <th>Truth</th>
                       <th>Rules</th>
                     </tr>
@@ -1522,12 +1535,13 @@ export function PostRunAudit({
                       <tr key={lineage.lineageId}>
                         <th>{lineage.firstQualifyingModelName}</th>
                         <td>
-                          {formatGameWeekInText(lineage.firstQualifyingWeek)} · FC{" "}
+                          {formatGameWeekInText(lineage.firstQualifyingWeek)} · Frontier
+                          Capability{" "}
                           {lineage.firstQualifyingFrontierCapability.toFixed(1)}
                         </td>
                         <td>{(lineage.probabilityAtFirstCrossing * 100).toFixed(1)}%</td>
                         <td title={lineage.randomKey}>{lineage.draw.toFixed(4)}</td>
-                        <td>{humanLabel(lineage.superintelligenceTruth)}</td>
+                        <td>{reportLabel(lineage.superintelligenceTruth)}</td>
                         <td>{lineage.rulesVersion}</td>
                       </tr>
                     ))}
@@ -1538,22 +1552,21 @@ export function PostRunAudit({
           </article>
 
           <article className="audit-panel">
-            <h3>Committed random draws</h3>
+            <h3>The other rolls of the dice</h3>
             <p>
-              These numbers reproduce the run exactly; they are debugging evidence, not
-              probabilities the player could have known.
+              Each roll is a number from 0 to 1. You could not have known any of them.
             </p>
             {audit.majorDraws.length === 0 ? (
-              <p>No major draw was committed before this ending.</p>
+              <p>No other roll mattered before this ending.</p>
             ) : (
               <ul className="audit-draws">
                 {audit.majorDraws.map((draw) => (
                   <li key={`${draw.source}:${draw.label}`}>
                     <strong>{draw.label}</strong>
                     <code>
-                      draw {draw.draw.toFixed(4)} · {draw.threshold}
+                      rolled {draw.draw.toFixed(4)} · {draw.threshold}
                     </code>
-                    <span>{humanLabel(draw.result)}</span>
+                    <span>{reportLabel(draw.result)}</span>
                     {draw.factors === undefined ? null : (
                       <small>
                         {draw.factors
@@ -1568,7 +1581,7 @@ export function PostRunAudit({
           </article>
 
           <article className="audit-panel audit-wide audit-seed">
-            <h3>Run identity</h3>
+            <h3>This run&apos;s seed</h3>
             <code>SEED {audit.seed}</code>
           </article>
         </div>

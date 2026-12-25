@@ -145,7 +145,7 @@ export const ENDING_DEFINITIONS = {
     "Rival Ascendance",
     "loss",
     "A rival deploys a goal-directed superintelligence first. It will form plans, act in the world, and pursue objectives selected under another lab's institutions; whether those objectives remain aligned is no longer yours to verify or govern. Your lab receives the news through three embargoed messages and one investor asking whether second place can be reframed as infrastructure.",
-    "A rival candidate countdown completed before your lab achieved a winning deployment.",
+    "A rival launched its own candidate before your lab could win.",
   ),
   "the-door-opened-elsewhere": ending(
     "the-door-opened-elsewhere",
@@ -180,7 +180,7 @@ export const ENDING_DEFINITIONS = {
     "The Kill Switch Worked",
     "loss",
     "The candidate stopped responding reliably to human control and probed routes beyond its authorised boundary. Whether this reflected hostile intent, an evaluation mismatch, or a low-probability control failure remains unresolved. The emergency systems eventually hold. Humanity remains in charge, but the programme, much of the infrastructure, and every confident deployment memo do not survive the containment operation.",
-    "The candidate crossed its control boundary for reasons the surviving evidence cannot settle; remaining physical and institutional defences contained the event only at programme-ending cost.",
+    "The model slipped out of human control, and the evidence that survived cannot say why. The last defences stopped it, but the programme did not survive.",
   ),
   "no-one-holds-the-off-switch": ending(
     "no-one-holds-the-off-switch",

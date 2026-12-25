@@ -2142,9 +2142,9 @@ Every current model also receives a legible capability level. The tier is a desc
 | 5 | Autonomous Researcher | 65–79 | Descriptive capability band |
 | 6 | General Problem Solver | 80–87 | Descriptive capability band |
 | 7 | Apparent AGI Candidate | 88–94 | Capability band; section 35.6 separately gates candidacy |
-| 8 | Superintelligence | 95–100 | Descriptive capability band; not a safety certificate |
+| 8 | Apparent Superintelligence | 95–100 | Descriptive capability band; not a safety certificate |
 
-The header and model card show the level, tier, current model name, and an uncertain phrase for progress toward the next tier. A tier change creates a presentation event and unlocks eligible customers, events, or access decisions, but the label itself applies no generic bonus. Level 7 must always say **Apparent** or **Candidate** before confirmation. Level 8 remains capable of being unaligned, uncontrolled, illegitimate, or unprepared to produce broad prosperity.
+The header and model card show the level, tier, current model name, and an uncertain phrase for progress toward the next tier. A tier change creates a presentation event and unlocks eligible customers, events, or access decisions, but the label itself applies no generic bonus. Levels 7 and 8 always say **Apparent**, because a score never proves a model is the real thing and the name stays the same after a False Dawn. Level 8 remains capable of being unaligned, uncontrolled, illegitimate, or unprepared to produce broad prosperity.
 
 The canonical draft definitions are in [`content/ai-levels.yaml`](../content/ai-levels.yaml); the [Content-First Production Plan](content-production-plan.md) defines the surrounding authoring policy.
 
@@ -3668,7 +3668,7 @@ Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated.
 
 **The four answers.** Every endgame decision shows the same four estimates: *Is it real?*, *Is it safe?*, *Can we stop it?* and *How close are the rivals?* None is ever a certainty.
 
-- *Is it real?* starts from the public chance at the first crossing and moves after every proof. Evaluation skill makes each proof tell a genuine candidate from a false one more often, and narrows the range. It stays between 3% and 97%, and it reads nothing hidden.
+- *Is it real?* starts from the public chance at the first crossing and moves after every proof. Evaluation skill makes each proof tell a genuine candidate from a false one more often, and narrows the range. Answering the declaration with *Continue internal review* adds two weeks to the first proof and takes a fifth off its measurement error. It stays between 3% and 97%, and it reads nothing hidden.
 - *Is it safe?* is one word from the likely ranges in section 36.5, plus the traits nobody has tested.
 - *Can we stop it?* is low, medium or severe for the route being decided.
 - *How close are the rivals?* is the nearest rival launch, as a range.

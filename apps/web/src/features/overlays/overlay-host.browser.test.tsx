@@ -239,4 +239,48 @@ describe("OverlayHost training completion actions", () => {
     expect(mount.textContent).toContain("NEW LAB BEST");
     expect(mount.textContent).toContain("+1 tier · +5.3 FC vs DeepSearch-1.");
   });
+
+  it("lets Escape do what a window's own later button does, where it has one", () => {
+    const later = vi.fn();
+    const show = (onEscape?: () => void) =>
+      act(() =>
+        root.render(
+          <OverlayHost
+            view={{ ...completionView(true), presentationQueue: [] }}
+            runtime={runtime}
+            deferredEventIds={new Set()}
+            requestedEventId={undefined}
+            exclusiveSequenceActive={false}
+            userOverlay={{
+              key: "crisis-decision:1",
+              node: (
+                <section role="dialog" aria-modal="true" aria-label="The crisis">
+                  <button type="button">Decide</button>
+                </section>
+              ),
+              ...(onEscape === undefined ? {} : { onEscape }),
+            }}
+            onAcknowledgePresentation={vi.fn()}
+            onDeferEvent={vi.fn()}
+            onCloseRequestedEvent={vi.fn()}
+            onEventResolved={vi.fn()}
+            onResolveEndgameReturn={vi.fn()}
+            onInspectPresentation={vi.fn()}
+            onProductisePresentation={vi.fn()}
+          />,
+        ),
+      );
+    const escape = () =>
+      act(() => {
+        document
+          .querySelector("button")
+          ?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      });
+    show();
+    escape();
+    expect(later).not.toHaveBeenCalled();
+    show(later);
+    escape();
+    expect(later).toHaveBeenCalledTimes(1);
+  });
 });
