@@ -7,7 +7,6 @@ import type {
   GameState,
   ModelState,
   RivalCandidateCountdownModifiersState,
-  RivalCandidateCountdownState,
   RivalDeploymentCrisisStage,
 } from "../model/state.ts";
 import { fraction, rating, tick } from "../model/units.ts";
@@ -27,9 +26,18 @@ import {
   isValidFormalProgrammeCandidate,
 } from "../endgame/candidate-programme.ts";
 import { transitionCandidateArtifactLifecycle } from "../endgame/candidate-lifecycle.ts";
+import {
+  perceivedCompletesAt,
+  RIVAL_LAUNCH_WARNING_WEEKS,
+  rivalDeploymentCrisisStageAt,
+  rivalDeploymentCrisisStageLabel,
+  rivalStageFollows,
+} from "./candidate-forecast.ts";
 import { queueRivalCandidateSetback } from "./candidate-setback.ts";
 import { newestRivalModel } from "./newest-model.ts";
-import { DEFAULT_RIVAL_INTELLIGENCE, recordRivalPublicSignal } from "./signals.ts";
+import { calculateRivalLaunchPace } from "./pacing.ts";
+import { moveRivalLaunch } from "./race-reactions.ts";
+import { recordRivalPublicSignal } from "./signals.ts";
 
 // A credible rival candidate should create a race emergency, not an already
 // decided game. One frontier training run plus the minimum evidence needed to
@@ -65,6 +73,9 @@ const RIVAL_CATASTROPHE_RISK_OFFSET = 60;
 const RIVAL_CATASTROPHE_FLOOR = 0.1;
 const RIVAL_ORDINARY_MAX_TERMINAL_CATASTROPHE_SHARE = 0.35;
 const RIVAL_EXTREME_CATASTROPHE_PRESSURE = 1.2;
+/** A rival that hurried cut its own checks: more of its launches fail, both ways. */
+const HASTE_CONTAINED_SHARE = 0.1;
+const HASTE_CATASTROPHE_SHARE = 0.1;
 
 export interface RivalCandidateResolutionProbabilities {
   readonly catastrophe: number;
@@ -75,41 +86,7 @@ export interface RivalCandidateResolutionProbabilities {
   readonly institutionalDefence: number;
 }
 
-export interface RivalCandidateCountdownView {
-  readonly labId: LabId;
-  readonly modelId: ModelId;
-  readonly modelName: string;
-  readonly estimateRangeWeeks: readonly [number, number];
-  readonly estimateLabel: string;
-  readonly confidence: "low" | "medium" | "high";
-  readonly urgency: "monitoring" | "urgent" | "imminent";
-  readonly finalDeploymentWarningActive: boolean;
-  readonly stage: RivalDeploymentCrisisStage;
-  readonly stageLabel: string;
-}
-
 const MAX_CRISIS_ANNOUNCEMENTS = 64;
-
-const RIVAL_DEPLOYMENT_CRISIS_STAGES: readonly {
-  readonly stage: RivalDeploymentCrisisStage;
-  readonly beginsAtFraction: number;
-  readonly label: string;
-}[] = [
-  { stage: "confirmation", beginsAtFraction: 0, label: "Confirmation" },
-  {
-    stage: "containment-posture",
-    beginsAtFraction: 0.15,
-    label: "Containment posture",
-  },
-  { stage: "evidence-sprint", beginsAtFraction: 0.3, label: "Evidence sprint" },
-  {
-    stage: "pressure-collision",
-    beginsAtFraction: 0.6,
-    label: "Pressure collision",
-  },
-  { stage: "final-review", beginsAtFraction: 0.75, label: "Final review" },
-  { stage: "rollout", beginsAtFraction: 0.85, label: "Rollout" },
-];
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
@@ -126,6 +103,7 @@ export function rivalCandidateResolutionProbabilities(
   labId: LabId,
   model: Readonly<ModelState>,
   resolutionAttemptCount = 0,
+  hurried = false,
 ): RivalCandidateResolutionProbabilities {
   const lab = state.labs[labId];
   const strategy = state.world.rivals[labId];
@@ -173,7 +151,8 @@ export function rivalCandidateResolutionProbabilities(
   );
   const contained = clamp(
     (Math.max(0, hiddenRisk - 35) / 100) *
-      ((institutionalDefence + evaluationQuality) / 120),
+      ((institutionalDefence + evaluationQuality) / 120) +
+      (hurried ? HASTE_CONTAINED_SHARE : 0),
     0,
     0.5,
   );
@@ -189,11 +168,12 @@ export function rivalCandidateResolutionProbabilities(
         );
   const lossPressure = hiddenRisk - institutionalDefence + recklessPressure * 0.35;
   const terminalCatastropheShare =
-    lossPressure >= RIVAL_EXTREME_CATASTROPHE_PRESSURE * 100
+    (lossPressure >= RIVAL_EXTREME_CATASTROPHE_PRESSURE * 100
       ? rawCatastrophePressure
-      : Math.min(rawCatastrophePressure, RIVAL_ORDINARY_MAX_TERMINAL_CATASTROPHE_SHARE);
+      : Math.min(rawCatastrophePressure, RIVAL_ORDINARY_MAX_TERMINAL_CATASTROPHE_SHARE)) +
+    (hurried ? HASTE_CATASTROPHE_SHARE : 0);
   const terminalMass = Math.max(0, 1 - contained - delayed);
-  const catastrophe = terminalMass * terminalCatastropheShare;
+  const catastrophe = terminalMass * Math.min(1, terminalCatastropheShare);
   const ascendance = terminalMass - catastrophe;
   return {
     catastrophe,
@@ -205,73 +185,14 @@ export function rivalCandidateResolutionProbabilities(
   };
 }
 
-export function rivalDeploymentCrisisStageLabel(
-  stage: RivalDeploymentCrisisStage,
-): string {
-  return (
-    RIVAL_DEPLOYMENT_CRISIS_STAGES.find((candidate) => candidate.stage === stage)
-      ?.label ?? stage
-  );
-}
-
-/** Half-width of the player's countdown estimate at an intelligence rating. */
-function countdownEstimateRadius(intelligence: number): number {
-  return Math.max(2, Math.round(10 * (1 - clamp(intelligence, 0, 100) * 0.008)));
-}
-
-/** How much of the largest possible error a shown range covers: nine times in ten. */
-const SHOWN_ERROR_SHARE = 0.9;
-/** Signs of a launch are easier to read once it is this close. */
-const CLOSING_WEEKS = 13;
-
-/** The largest error of an estimate made this many weeks before the launch. */
-function countdownErrorAt(remainingWeeks: number, radius: number): number {
-  return Math.max(2, radius * Math.min(1, remainingWeeks / CLOSING_WEEKS));
-}
-
-/**
- * Every number of weeks that could have produced this estimate. The range depends
- * on the estimate alone, so its width never gives away the real date.
- */
-function countdownRange(estimate: number, radius: number): readonly [number, number] {
-  const fits = (weeks: number): boolean =>
-    Math.abs(weeks - estimate) <= SHOWN_ERROR_SHARE * countdownErrorAt(weeks, radius);
-  const nearest = Math.max(0, Math.round(estimate));
-  let minimum = nearest;
-  let maximum = nearest;
-  while (minimum > 0 && fits(minimum - 1)) minimum -= 1;
-  while (fits(maximum + 1)) maximum += 1;
-  return [minimum, maximum];
-}
-
-/**
- * The completion week the player's default-intelligence estimate implies.
- * Stage announcements and the final-year warning follow this rather than the
- * true date. Timed from the true date, they fired at fixed fractions of the
- * real duration and at exactly 13 weeks left, which pinned the deadline to
- * about a week while the displayed range stayed +/-8.
- */
-function perceivedCompletesAt(countdown: Readonly<RivalCandidateCountdownState>): number {
-  return (
-    countdown.completesAt +
-    countdown.estimateNoiseUnit * countdownEstimateRadius(DEFAULT_RIVAL_INTELLIGENCE)
-  );
-}
-
-export function rivalDeploymentCrisisStageAt(
-  countdown: Readonly<RivalCandidateCountdownState>,
-  atTick: number,
-): RivalDeploymentCrisisStage {
-  // A delayed rival was already publicly in rollout when its reviewers held it.
-  if ((countdown.resolutionAttemptCount ?? 0) > 0) return "rollout";
-  const duration = Math.max(1, perceivedCompletesAt(countdown) - countdown.startedAt);
-  const progress = clamp((atTick - countdown.startedAt) / duration, 0, 1);
-  return (
-    [...RIVAL_DEPLOYMENT_CRISIS_STAGES]
-      .reverse()
-      .find((candidate) => progress >= candidate.beginsAtFraction)?.stage ??
-    "confirmation"
-  );
+function latestAnnouncedStage(
+  state: Readonly<GameState>,
+  labId: LabId,
+  modelId: ModelId,
+): RivalDeploymentCrisisStage | undefined {
+  return state.world.rivalCrisisStageAnnouncements.findLast(
+    (announcement) => announcement.labId === labId && announcement.modelId === modelId,
+  )?.stage;
 }
 
 function announceRivalCrisisStage(
@@ -515,6 +436,28 @@ function startCountdown(
   tx.requestAutoPause("race-emergency");
 }
 
+/**
+ * Deals and events that speed or slow the rivals count during a countdown too: at 95%
+ * pace a week of work takes a little over a week. Whole weeks move the launch.
+ */
+function followRivalPace(tx: SimulationTransaction, labId: LabId): void {
+  const countdown = tx.read().world.rivals[labId]?.candidateCountdown;
+  if (countdown?.status !== "active" || countdown.startedAt === tx.read().run.tick) {
+    return;
+  }
+  const lost = 1 - calculateRivalLaunchPace(tx.read());
+  if (lost === 0) return;
+  // Rounded, so that ten weeks at 90% pace cost one whole week and not 0.999...
+  const drift = Math.round(((countdown.paceDriftWeeks ?? 0) + lost) * 1e6) / 1e6;
+  const wholeWeeks = Math.trunc(drift);
+  tx.update((draft) => {
+    const live = draft.world.rivals[labId]?.candidateCountdown;
+    if (live === undefined) throw new Error(`Missing countdown for ${labId}`);
+    if (wholeWeeks !== 0) moveRivalLaunch(live, wholeWeeks, draft.run.tick);
+    live.paceDriftWeeks = drift - wholeWeeks;
+  });
+}
+
 /** Detects new rival candidates, warns in the final deployment window, and resolves the race. */
 export function advanceRivalCandidateCountdowns(
   tx: SimulationTransaction,
@@ -547,14 +490,19 @@ export function advanceRivalCandidateCountdowns(
       // both enforce capability plus all four Candidate Programme works.
       startCountdown(tx, labId, model, random);
     }
+    followRivalPace(tx, labId);
     const countdown = tx.read().world.rivals[labId]?.candidateCountdown;
     if (countdown === undefined || countdown.status !== "active") continue;
     const currentStage = rivalDeploymentCrisisStageAt(countdown, tx.read().run.tick);
-    const previousStage = rivalDeploymentCrisisStageAt(
-      countdown,
-      Math.max(countdown.startedAt, tx.read().run.tick - 1),
-    );
-    if (currentStage !== previousStage) {
+    // A launch that moved can skip a stage or fall back into one: each stage is
+    // announced once, when the rival first gets that far.
+    const previousStage =
+      latestAnnouncedStage(tx.read(), labId, countdown.modelId) ??
+      rivalDeploymentCrisisStageAt(
+        countdown,
+        Math.max(countdown.startedAt, tx.read().run.tick - 1),
+      );
+    if (rivalStageFollows(currentStage, previousStage)) {
       announceRivalCrisisStage(tx, {
         labId,
         modelId: countdown.modelId,
@@ -565,7 +513,10 @@ export function advanceRivalCandidateCountdowns(
     }
     const remainingWeeks = countdown.completesAt - tx.read().run.tick;
     const perceivedRemainingWeeks = perceivedCompletesAt(countdown) - tx.read().run.tick;
-    if (perceivedRemainingWeeks <= 13 && !countdown.finalYearWarningIssued) {
+    if (
+      perceivedRemainingWeeks <= RIVAL_LAUNCH_WARNING_WEEKS &&
+      !countdown.finalYearWarningIssued
+    ) {
       tx.update((draft) => {
         const live = draft.world.rivals[labId]?.candidateCountdown;
         if (live !== undefined) live.finalYearWarningIssued = true;
@@ -617,6 +568,7 @@ export function advanceRivalCandidateCountdowns(
       labId,
       model,
       resolutionAttemptCount,
+      countdown.reactions?.some((reaction) => reaction.kind === "hurried") === true,
     );
     const resolutionKey = randomKey(
       "rival-candidate-resolution-v1",
@@ -739,6 +691,7 @@ export function advanceRivalCandidateCountdowns(
         live.startedAt = tick(Math.max(0, draft.run.tick - rolloutElapsed));
         live.completesAt = delayedUntil;
         live.modifiers.finalWeeks = live.completesAt - live.startedAt;
+        delete live.movedWeeks;
         // The setback window already says how long is left.
         live.finalYearWarningIssued = true;
         live.resolutionAttemptCount = resolutionAttemptCount + 1;
@@ -806,59 +759,4 @@ export function advanceRivalCandidateCountdowns(
       { kind: "ending", id: endingId },
     );
   }
-}
-
-function rangeLabel(range: readonly [number, number]): string {
-  const [minimum, maximum] = range;
-  if (maximum <= 2) return "possibly within two weeks";
-  return minimum === maximum
-    ? `about ${String(maximum)} weeks`
-    : `${String(minimum)}–${String(maximum)} weeks`;
-}
-
-/** Places an estimate inside a sentence: "in 12–28 weeks", "possibly within two weeks". */
-export function rivalLaunchTiming(estimateLabel: string): string {
-  return estimateLabel.startsWith("possibly") ? estimateLabel : `in ${estimateLabel}`;
-}
-
-/** Player-safe countdown projection: exact dates and stored noise never cross this boundary. */
-export function projectRivalCandidateCountdowns(
-  state: Readonly<GameState>,
-  intelligenceRatings: Readonly<Record<string, number>>,
-): readonly RivalCandidateCountdownView[] {
-  return (Object.keys(state.world.rivals).sort() as LabId[]).flatMap((labId) => {
-    const countdown = state.world.rivals[labId]?.candidateCountdown;
-    const model = countdown === undefined ? undefined : state.models[countdown.modelId];
-    if (countdown === undefined || countdown.status !== "active" || model === undefined) {
-      return [];
-    }
-    const intelligence = clamp(
-      intelligenceRatings[labId] ?? DEFAULT_RIVAL_INTELLIGENCE,
-      0,
-      100,
-    );
-    const radius = countdownEstimateRadius(intelligence);
-    const actualRemaining = Math.max(0, countdown.completesAt - state.run.tick);
-    const range = countdownRange(
-      actualRemaining +
-        countdown.estimateNoiseUnit * countdownErrorAt(actualRemaining, radius),
-      radius,
-    );
-    return [
-      {
-        labId,
-        modelId: model.id,
-        modelName: model.displayName,
-        estimateRangeWeeks: range,
-        estimateLabel: rangeLabel(range),
-        confidence: intelligence >= 75 ? "high" : intelligence >= 45 ? "medium" : "low",
-        urgency: range[1] <= 4 ? "imminent" : range[0] <= 13 ? "urgent" : "monitoring",
-        finalDeploymentWarningActive: countdown.finalYearWarningIssued,
-        stage: rivalDeploymentCrisisStageAt(countdown, state.run.tick),
-        stageLabel: rivalDeploymentCrisisStageLabel(
-          rivalDeploymentCrisisStageAt(countdown, state.run.tick),
-        ),
-      },
-    ];
-  });
 }

@@ -14,6 +14,7 @@ import {
   formatTeraflops,
   generationTeraflopsPerGpu,
   effectiveTeraflopsPerGpu,
+  fleetThroughputMultiplier,
 } from "../compute/flops.ts";
 import {
   FOUNDATION_SUCCESSOR_CHECKPOINT_DIFFICULTY_REDUCTION,
@@ -715,13 +716,14 @@ export function quoteTrainingRun(
     request.labId,
     "committed",
   );
+  const throughput = fleetThroughputMultiplier(state, request.labId);
   const availableTeraflops = lab.compute.lots.reduce((sum, lot) => {
     const generation = content.gpuGenerations[lot.generationId];
     if (generation === undefined) return sum;
     return (
       sum +
       (existingReservations.remainingByLot[lot.id] ?? 0) *
-        effectiveTeraflopsPerGpu(state, request.labId, generation)
+        effectiveTeraflopsPerGpu(state, request.labId, generation, throughput)
     );
   }, 0);
   // Omitting the commitment means "a high-end prototype for this era", not the

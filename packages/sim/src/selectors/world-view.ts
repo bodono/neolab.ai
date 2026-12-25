@@ -95,6 +95,7 @@ export interface RivalWorldView {
     readonly finalDeploymentWarningActive: boolean;
     readonly stage: RivalDeploymentCrisisStage;
     readonly stageLabel: string;
+    readonly latestReaction?: "hurried" | "slowed";
   };
   readonly diplomacyOptions: readonly {
     readonly action: RivalDiplomacyAction;
@@ -341,6 +342,9 @@ export function projectWorldView(
                 finalDeploymentWarningActive: countdown.finalDeploymentWarningActive,
                 stage: countdown.stage,
                 stageLabel: countdown.stageLabel,
+                ...(countdown.latestReaction === undefined
+                  ? {}
+                  : { latestReaction: countdown.latestReaction }),
               },
             }),
         diplomacyOptions: DIPLOMACY_ACTIONS.map((action) => {

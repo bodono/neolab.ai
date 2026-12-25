@@ -1484,7 +1484,12 @@ export function PostRunAudit({
                       {formatGameWeekInText(rival.scheduledCompletionTick)} ·{" "}
                       {rival.status}
                     </span>
-                    <small>Final schedule: {rival.finalWeeks} weeks</small>
+                    <small>
+                      {[
+                        `Final schedule: ${String(rival.finalWeeks)} weeks`,
+                        ...rival.reactions,
+                      ].join(" · ")}
+                    </small>
                   </li>
                 ))}
               </ul>

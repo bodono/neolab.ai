@@ -48,6 +48,7 @@ import {
   findProsperityProgramme,
   type ProsperityProgrammeReadiness,
 } from "../prosperity/prosperity.ts";
+import { reactToPublicNews } from "../rivals/race-reactions.ts";
 
 export {
   evaluationQualityBreakdown,
@@ -670,7 +671,7 @@ export const DEPLOYMENT_MODE_RULES = {
     accessLevel: 3,
     rolloutWeeks: 8,
     defenceModifier: 9,
-    stewardshipModeBonus: 7,
+    stewardshipModeBonus: 9,
     benefitDifficultyModifier: 0,
     auraCost: 0,
   },
@@ -705,8 +706,8 @@ export const DEPLOYMENT_MODE_RULES = {
     accessLevel: 2,
     rolloutWeeks: 6,
     defenceModifier: 11,
-    stewardshipModeBonus: 4,
-    benefitDifficultyModifier: -6,
+    stewardshipModeBonus: 2,
+    benefitDifficultyModifier: 6,
     auraCost: 0,
   },
 } as const satisfies Readonly<Partial<Record<DeploymentModeId, DeploymentModeRule>>>;
@@ -1510,5 +1511,8 @@ export function chooseDeploymentMode(
     modeId,
     rolloutEndsAt: next.rolloutEndsAt,
   });
+  if (modeId === "guarded-public-demonstration" && !authorisationRejected) {
+    reactToPublicNews(tx, "public-trial");
+  }
   tx.requestAutoPause("crisis-stage");
 }

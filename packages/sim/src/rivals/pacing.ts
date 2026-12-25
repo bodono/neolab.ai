@@ -21,6 +21,15 @@ export function calculateRivalProgressMultiplier(state: Readonly<GameState>): nu
 }
 
 /**
+ * How fast rivals work on a launch. The length of a countdown already allows for what
+ * is permanent, so only the deals and events of the moment count.
+ */
+export function calculateRivalLaunchPace(state: Readonly<GameState>): number {
+  return resolveModifierValue(state, "world.rival.progress", 1, { onlyTemporary: true })
+    .final;
+}
+
+/**
  * Pace of a rival's Candidate Programme: its works and the facilities they
  * need. Difficulty scales this, not research, so every difficulty keeps the
  * same world clock (phases and hardware eras follow the world frontier) and an

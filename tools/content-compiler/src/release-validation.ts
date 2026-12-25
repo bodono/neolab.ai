@@ -220,6 +220,7 @@ const CANONICAL_ENDING_IDS = [
   "base:ending.the-empty-patrol",
   "base:ending.the-tomb-atmosphere",
   "base:ending.every-side-was-certain",
+  "base:ending.nobody-meant-it",
 ] as const;
 
 function issue(

@@ -15,6 +15,7 @@ import { BrowserGameRuntime } from "../../runtime/index.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import { useClockRestart } from "./clock-restart.ts";
 import { RaceBar } from "./race-bar.tsx";
+import { raceLine } from "./race-line.ts";
 import "../../styles/game.css";
 
 (
@@ -65,6 +66,7 @@ const race: NonNullable<GameView["race"]> = {
   position: "close",
   headline:
     "Too close to call. xMind could launch in 2–18 weeks; your fastest launch takes 5.",
+  wouldReact: {},
 };
 
 describe("the race on every page", () => {
@@ -98,6 +100,42 @@ describe("the race on every page", () => {
       "Too close to call.",
     );
     expect(document.querySelector(".race-idle")?.textContent).toContain("Humanic");
+  });
+
+  it("says how a rival answered the player, and why", () => {
+    act(() => root.render(<RaceBar labName="DeepBrain" race={race} />));
+    expect(document.querySelector(".race-headline em")).toBeNull();
+    expect(document.querySelector(".race-bar")?.textContent).not.toMatch(
+      /hurrying|slowed down/,
+    );
+    const news = "xMind is hurrying after you showed your model in public.";
+    const [first, second] = race.rivals;
+    if (first === undefined || second === undefined) throw new Error("Rivals missing");
+    act(() =>
+      root.render(
+        <RaceBar
+          labName="DeepBrain"
+          race={{
+            ...race,
+            news,
+            rivals: [
+              { ...first, latestReaction: "hurried" },
+              { ...second, latestReaction: "slowed" },
+            ],
+          }}
+        />,
+      ),
+    );
+    expect(document.querySelector(".race-headline em")?.textContent).toBe(news);
+    // The pop-ups that cover the race bar say the same.
+    expect(raceLine(race)).toBe(race.headline);
+    expect(raceLine({ ...race, news })).toBe(`${race.headline} ${news}`);
+    const lanes = [...document.querySelectorAll(".race-lane")].map(
+      (lane) => lane.textContent,
+    );
+    expect(lanes[0]).not.toMatch(/hurrying|slowed down/);
+    expect(lanes[1]).toContain("low confidence · hurrying");
+    expect(lanes[2]).toContain("low confidence · slowed down");
   });
 
   it("stays on screen while the page scrolls, and never makes it wider", () => {

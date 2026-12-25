@@ -350,6 +350,7 @@ function reactionTagsForEvent(
       return [];
     case "rival-candidate-countdown-started":
     case "rival-candidate-final-year":
+    case "rival-race-reaction":
       return ["existential-risk-debate", "agi-declaration-pressure"];
     default:
       return [];

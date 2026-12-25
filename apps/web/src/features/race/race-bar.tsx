@@ -23,6 +23,7 @@ export function RaceBar({
       <p className="race-headline" role="status">
         <span>THE RACE</span>
         <strong>{race.headline}</strong>
+        {race.news === undefined ? null : <em>{race.news}</em>}
       </p>
       <ol>
         <li className={`race-lane race-lane-own launch-${race.launch.kind}`}>
@@ -36,6 +37,11 @@ export function RaceBar({
             <strong>{rival.estimateLabel}</strong>
             <small>
               {rival.stageLabel} · {rival.confidence} confidence
+              {rival.latestReaction === undefined
+                ? null
+                : rival.latestReaction === "hurried"
+                  ? " · hurrying"
+                  : " · slowed down"}
             </small>
           </li>
         ))}

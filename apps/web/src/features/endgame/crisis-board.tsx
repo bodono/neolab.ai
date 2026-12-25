@@ -468,11 +468,14 @@ function ProofComposer({
   selectedChallengeId,
   selectedVerifierId,
   repeat = false,
+  rivalReaction,
   onChallenge,
   onVerifier,
   onCommit,
 }: {
   readonly actions: ProofActions;
+  /** What a rival would do about a result that outside examiners publish. */
+  readonly rivalReaction: string | undefined;
   /** The one extra test an unclear result allows. */
   readonly repeat?: boolean;
   readonly combination: ProofCombination | undefined;
@@ -593,6 +596,12 @@ function ProofComposer({
                   <b>IF IT IS A FALSE DAWN</b> You wait{" "}
                   {String(verifier.falseDawnPauseWeeks)} weeks to nominate again
                 </p>
+                {verifier.id === "independent-institutional" &&
+                rivalReaction !== undefined ? (
+                  <p className="proof-card-race">
+                    <b>THE RACE</b> {rivalReaction}
+                  </p>
+                ) : null}
                 <p className="proof-card-cost">
                   <b>COST</b> {formatValuation(verifier.cashCostMillions)}
                   {verifier.auraCost > 0
@@ -1049,10 +1058,13 @@ function routeProgrammeId(
 function FinalReview({
   actions,
   selectedProgrammeId,
+  rivalReaction,
   onProgramme,
   onRoute,
 }: {
   readonly actions: FinalReviewActions;
+  /** What a rival would do about a trial held in public. */
+  readonly rivalReaction: string | undefined;
   /** Undefined lets every route use the programme that suits it. */
   readonly selectedProgrammeId: string | undefined;
   readonly onProgramme: (id: string | undefined) => void;
@@ -1206,6 +1218,13 @@ function FinalReview({
                     <dt>Limit</dt>
                     <dd>{route.limitation}</dd>
                   </div>
+                  {route.id === "guarded-public-demonstration" &&
+                  rivalReaction !== undefined ? (
+                    <div className="route-limit">
+                      <dt>The race</dt>
+                      <dd>{rivalReaction}</dd>
+                    </div>
+                  ) : null}
                   {route.auraCost > 0 ? (
                     <div className="route-cost">
                       <dt>Cost</dt>
@@ -1891,11 +1910,13 @@ export function CrisisBoard({
 
   // Only a result against the claim leaves the tested model waiting for a new proof.
   const disputed = isDisputedClaim(actions);
+  const wouldReact = view.race?.wouldReact;
   const proofComposer =
     proofActions !== undefined && !proofActions.committed ? (
       <ProofComposer
         actions={proofActions}
         repeat={actions.kind === "evidence-sprint"}
+        rivalReaction={wouldReact?.["confirmed-claim"]}
         combination={selectedProofCombination}
         selectedChallengeId={effectiveChallenge}
         selectedVerifierId={effectiveVerifier}
@@ -2045,6 +2066,7 @@ export function CrisisBoard({
         <FinalReview
           actions={actions}
           selectedProgrammeId={selection.prosperityProgrammeId}
+          rivalReaction={wouldReact?.["public-trial"]}
           onProgramme={(prosperityProgrammeId) =>
             setHeldSelection({ ...selection, prosperityProgrammeId })
           }
@@ -2089,6 +2111,7 @@ export function CrisisBoard({
         <CandidateRetirementDialog
           displayName={endgame.candidate?.displayName ?? "candidate"}
           plan={endgame.commandRail.retirement}
+          rivalReaction={wouldReact?.withdrawal}
           procedureId={retirementProcedure}
           dispositionId={retirementDisposition}
           reviewed={commandModal.step === "command"}

@@ -58,7 +58,7 @@ const MODIFIER_TARGET_LOG_LABELS: Readonly<Record<string, string>> = {
   "lab.research.all.output": "overall research output",
   "lab.research.capability.output": "capability research output",
   "lab.research.safety.output": "safety research output",
-  "world.rival.progress": "rival research progress",
+  "world.rival.progress": "rival research and launch speed",
   "world.rival.programmePace": "rival Candidate Programme pace",
 };
 

@@ -75,6 +75,13 @@ interface DifficultyCopy {
   readonly tone: "gentle" | "standard" | "hard" | "extreme";
 }
 
+type DifficultyMultiplier =
+  | "revenueMultiplier"
+  | "fixedCostMultiplier"
+  | "researchMultiplier"
+  | "rivalProgressMultiplier"
+  | "incidentPressureMultiplier";
+
 const DIFFICULTY_SELECTION_ORDER = new Map([
   ["base:difficulty.fellowship", 0],
   ["base:difficulty.standard", 1],
@@ -119,8 +126,9 @@ function difficultyCopy(difficultyId: string): DifficultyCopy {
   };
 }
 
-function signedPercentage(multiplier: number, inverse = false): string {
-  const change = Math.round((multiplier - 1) * 100) * (inverse ? -1 : 1);
+/** Standard is what every other setting is compared with, so it always reads "Normal". */
+function signedPercentage(multiplier: number, standard = 1): string {
+  const change = Math.round((multiplier / standard - 1) * 100);
   if (change === 0) return "Normal";
   return `${change > 0 ? "+" : "−"}${String(Math.abs(change))}%`;
 }
@@ -939,6 +947,11 @@ export function NewGameScreen({
             {difficulties.map((difficulty) => {
               const selected = difficulty.id === difficultyId;
               const copy = difficultyCopy(difficulty.id);
+              const comparedWithStandard = (setting: DifficultyMultiplier) =>
+                signedPercentage(
+                  difficulty[setting],
+                  content.difficulties["base:difficulty.standard"]?.[setting],
+                );
               return (
                 <button
                   className={`difficulty-card ${copy.tone}${selected ? " selected" : ""}`}
@@ -954,15 +967,15 @@ export function NewGameScreen({
                   <span className="difficulty-metrics">
                     <span>
                       <small>Your revenue</small>
-                      <b>{signedPercentage(difficulty.revenueMultiplier)}</b>
+                      <b>{comparedWithStandard("revenueMultiplier")}</b>
                     </span>
                     <span>
                       <small>Your fixed costs</small>
-                      <b>{signedPercentage(difficulty.fixedCostMultiplier)}</b>
+                      <b>{comparedWithStandard("fixedCostMultiplier")}</b>
                     </span>
                     <span>
                       <small>Your research</small>
-                      <b>{signedPercentage(difficulty.researchMultiplier)}</b>
+                      <b>{comparedWithStandard("researchMultiplier")}</b>
                     </span>
                     <span>
                       <small title="The chance a first AGI candidate is genuine when it just qualifies (FC 88); it rises to certainty at FC 100.">
@@ -972,11 +985,11 @@ export function NewGameScreen({
                     </span>
                     <span>
                       <small>Rival programme pace</small>
-                      <b>{signedPercentage(difficulty.rivalProgressMultiplier)}</b>
+                      <b>{comparedWithStandard("rivalProgressMultiplier")}</b>
                     </span>
                     <span>
                       <small>Incident pressure</small>
-                      <b>{signedPercentage(difficulty.incidentPressureMultiplier)}</b>
+                      <b>{comparedWithStandard("incidentPressureMultiplier")}</b>
                     </span>
                     <span>
                       <small>Estimate clarity</small>

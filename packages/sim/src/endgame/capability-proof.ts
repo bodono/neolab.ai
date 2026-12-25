@@ -351,7 +351,8 @@ function disputedConsequence(
       "internal-leak": 28,
       "regulatory-inquiry": 28,
       "candidate-objection": 18,
-      "rival-announcement": 26,
+      // Kept for the record of older games: no rival ever announced anything.
+      "rival-announcement": 0,
       "escalating-public-dispute": 0,
     },
   );

@@ -109,6 +109,7 @@ endingAwards:
     ending.the-empty-patrol: 0
     ending.the-tomb-atmosphere: 0
     ending.every-side-was-certain: 0
+    ending.nobody-meant-it: 0
   victoryClassMultiplier:
     full: 1.25
     qualified: 1.10

@@ -70,6 +70,7 @@ import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
 import { clockStillNeeded, useClockRestart } from "../features/race/clock-restart.ts";
 import { RaceBar } from "../features/race/race-bar.tsx";
+import { raceLine } from "../features/race/race-line.ts";
 import {
   rivalCrisisStageKey,
   rivalCrisisStagesSeenAtLoad,
@@ -840,7 +841,7 @@ export function GameShell({
         node: (
           <RolloutDecisionDialog
             actions={actions}
-            raceHeadline={safeView.race?.headline}
+            raceLine={raceLine(safeView.race)}
             onChoose={(id) => {
               const command = rolloutDecisionCommand(
                 safeView,
@@ -888,7 +889,7 @@ export function GameShell({
                     Deployment Crisis page.
                   </p>
                   {safeView.race === undefined ? null : (
-                    <p className="crisis-race-line">{safeView.race.headline}</p>
+                    <p className="crisis-race-line">{raceLine(safeView.race)}</p>
                   )}
                 </div>
                 <button

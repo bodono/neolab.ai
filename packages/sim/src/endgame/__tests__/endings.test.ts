@@ -68,6 +68,7 @@ describe("canonical ending catalogue", () => {
         "The Empty Patrol",
         "The Tomb Atmosphere",
         "Every Side Was Certain",
+        "Nobody Meant It",
       ],
     );
     expect(JSON.stringify(ENDING_DEFINITIONS)).not.toMatch(
@@ -132,8 +133,8 @@ describe("canonical ending catalogue", () => {
       ordinary: 13,
       "contained-control-loss": 1,
       "catastrophic-control-loss": 7,
-      // Six since the unselectable generic extinction ending was retired.
-      extinction: 6,
+      // Six deliberate attacks, and one that nobody intended.
+      extinction: 7,
     });
     expect(
       Object.entries(ENDING_DEFINITIONS)
@@ -154,6 +155,7 @@ describe("canonical ending catalogue", () => {
       ["the-empty-patrol", "extinction"],
       ["the-tomb-atmosphere", "extinction"],
       ["every-side-was-certain", "extinction"],
+      ["nobody-meant-it", "extinction"],
     ]);
   });
 
@@ -184,14 +186,29 @@ describe("canonical ending catalogue", () => {
       ENDING_DEFINITIONS["the-empty-patrol"],
       ENDING_DEFINITIONS["the-tomb-atmosphere"],
       ENDING_DEFINITIONS["every-side-was-certain"],
+      ENDING_DEFINITIONS["nobody-meant-it"],
     ];
 
-    expect(extinction).toHaveLength(6);
+    expect(extinction).toHaveLength(7);
     for (const ending of extinction) {
       expect(ending.epilogue.length).toBeGreaterThan(120);
       expect(ending.aftermathTimeline.length).toBeGreaterThan(0);
       expect(ending.epilogue).not.toBe(ending.aftermathTimeline[0]?.text);
     }
+  });
+
+  it("claims no betrayal when nobody meant it", () => {
+    const ending = ENDING_DEFINITIONS["nobody-meant-it"];
+    const copy = [
+      ending.epilogue,
+      ending.mechanicalCause,
+      ...ending.aftermathTimeline.map((beat) => beat.text),
+    ].join(" ");
+    expect(copy).not.toMatch(/deceptive,|misaligned|conceal|lied|deliberate/i);
+    expect(ending.mechanicalCause).toMatch(/by accident, not betrayal/);
+    expect(ending.aftermathTimeline[0]?.text).toContain(
+      "Humanity is extinct; no humans survive.",
+    );
   });
 
   it("describes explicitly adversarial AI outcomes as deceptive, misaligned, and agentic", () => {

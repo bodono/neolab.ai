@@ -17,6 +17,7 @@ import { rating, tick } from "../model/units.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
+import { reactToPublicNews } from "../rivals/race-reactions.ts";
 import { CANDIDATE_ACCESS_RULES, setCandidateAccess } from "./access.ts";
 import { deploymentModeRule, resolveGate } from "./resolution.ts";
 import { enterContainmentFailure } from "./containment-failure.ts";
@@ -898,6 +899,14 @@ function resolvePoliticalRestriction(
     beat: "authorisation",
     optionId,
   });
+  // The refused public trial goes ahead after all, unless it became a supervised pilot.
+  const answered = tx.read().endgame;
+  if (
+    answered.stage === "rollout" &&
+    answered.deploymentModeId === "guarded-public-demonstration"
+  ) {
+    reactToPublicNews(tx, "public-trial");
+  }
   tx.requestAutoPause("crisis-stage");
 }
 

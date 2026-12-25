@@ -471,6 +471,26 @@ const rivalStrategySchema = z
         estimateNoiseUnit: finite.min(-1).max(1),
         finalYearWarningIssued: z.boolean(),
         resolutionAttemptCount: z.number().int().nonnegative().optional(),
+        reactions: z
+          .array(
+            z
+              .object({
+                kind: z.enum(["hurried", "slowed"]),
+                cause: z.enum([
+                  "confirmed-claim",
+                  "public-trial",
+                  "withdrawal",
+                  "failed-launch",
+                ]),
+                weeks: z.number().int().positive(),
+                at: tickSchema,
+              })
+              .strict(),
+          )
+          .max(2)
+          .optional(),
+        movedWeeks: z.number().int().optional(),
+        paceDriftWeeks: finite.optional(),
         completedAt: tickSchema.optional(),
         pausedAt: tickSchema.optional(),
         remainingWeeksAtPause: z.number().int().nonnegative().optional(),

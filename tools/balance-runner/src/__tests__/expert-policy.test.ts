@@ -13,6 +13,7 @@ import {
 import { createEndgamePlaytestState } from "@neolab/sim/debug";
 
 import { listAvailableCommands } from "../available-commands.ts";
+import { playOn } from "../crisis-check.ts";
 import { expertCapabilityWeights, resolveExpertFocus } from "../expert-policy.ts";
 import { EXPERT_POLICY } from "../policies.ts";
 import { playerContext, runBalanceBatch } from "../runner.ts";
@@ -205,6 +206,67 @@ describe("expert policy", () => {
     });
     play(crisisCommand(2));
     expect(crisisCommand(2)?.kind).toBe("transmit-candidate-retirement");
+  });
+
+  it("lets the race decide how to test a model and how to launch it", () => {
+    type Race = NonNullable<ReturnType<typeof projectGameView>["race"]>;
+    const choose = (
+      state: ReturnType<typeof createEndgamePlaytestState>,
+      position: NonNullable<Race["position"]>,
+      rivalWeeks: number,
+    ) => {
+      const game = projectGameView(state, content, playerContext(state));
+      const [rival, ...others] = game.world.rivals;
+      if (game.race === undefined || rival === undefined) throw new Error("No race");
+      const candidateCountdown = {
+        estimateRangeWeeks: [rivalWeeks, rivalWeeks + 8],
+      } as unknown as NonNullable<typeof rival.candidateCountdown>;
+      return EXPERT_POLICY.decide(
+        {
+          game: {
+            ...game,
+            race: { ...game.race, position },
+            world: {
+              ...game.world,
+              rivals: [{ ...rival, candidateCountdown }, ...others],
+            },
+          },
+          seed: state.run.seed,
+          policyId: EXPERT_POLICY.id,
+        },
+        listAvailableCommands(state, content, EXPERT_POLICY.id),
+        (command) => validateCommand(state, content, command),
+      );
+    };
+    const reach = (stage: string) => {
+      const { state } = playOn(
+        createEndgamePlaytestState(content, "endgame"),
+        content,
+        EXPERT_POLICY,
+        120,
+        (played) => played.endgame.stage === stage,
+      );
+      expect(state.endgame.stage).toBe(stage);
+      return state;
+    };
+
+    const testing = reach("confirmation");
+    const verifier = (position: NonNullable<Race["position"]>) =>
+      choose(testing, position, 40).flatMap((command) =>
+        command.kind === "commit-capability-proof" ? [command.verifierId] : [],
+      );
+    expect(verifier("ahead")).toEqual(["independent-institutional"]);
+    expect(verifier("close")).toEqual(["blinded-internal"]);
+    expect(verifier("behind")).toEqual(["blinded-internal"]);
+
+    const reviewing = reach("final-review");
+    const route = (position: NonNullable<Race["position"]>, rivalWeeks: number) =>
+      choose(reviewing, position, rivalWeeks).flatMap((command) =>
+        command.kind === "choose-deployment-mode" ? [command.modeId] : [],
+      );
+    expect(route("close", 40)).toEqual(["government-licensed-deployment"]);
+    expect(route("close", 7)).toEqual(["narrow-prosperity-mission"]);
+    expect(route("behind", 40)).toEqual(["guarded-public-demonstration"]);
   });
 
   it("refuses to decide without command previews", () => {

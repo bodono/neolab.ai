@@ -64,10 +64,40 @@ export interface ResolveOptions {
   readonly labId?: LabId;
   /** Rival projections can exclude legacy player-only unscoped modifiers. */
   readonly includeUnscoped?: boolean;
+  /** Counts only modifiers that end: the deals and events of the moment. */
+  readonly onlyTemporary?: boolean;
   readonly clampMin?: number;
   readonly clampMax?: number;
   readonly includeSourceKinds?: readonly ModifierState["source"]["kind"][];
   readonly excludeSourceKinds?: readonly ModifierState["source"]["kind"][];
+}
+
+const MODIFIERS_BY_TARGET = new WeakMap<
+  GameState["modifiers"],
+  Map<string, ModifierState[]>
+>();
+
+/**
+ * Every modifier for one target. A late game holds thousands, and one screen asks
+ * hundreds of times, so a finished state is sorted by target once. A state still being
+ * changed is read in full every time.
+ */
+function modifiersFor(
+  modifiers: GameState["modifiers"],
+  target: string,
+): readonly ModifierState[] {
+  if (!Object.isFrozen(modifiers)) return Object.values(modifiers);
+  let byTarget = MODIFIERS_BY_TARGET.get(modifiers);
+  if (byTarget === undefined) {
+    byTarget = new Map<string, ModifierState[]>();
+    for (const modifier of Object.values(modifiers)) {
+      const same = byTarget.get(modifier.target);
+      if (same === undefined) byTarget.set(modifier.target, [modifier]);
+      else same.push(modifier);
+    }
+    MODIFIERS_BY_TARGET.set(modifiers, byTarget);
+  }
+  return byTarget.get(target) ?? [];
 }
 
 /**
@@ -89,7 +119,7 @@ export function resolveModifierValue(
   const labId = options.labId ?? state.run.playerLabId;
   const includeUnscoped = options.includeUnscoped ?? true;
   const isLabTarget = target.startsWith("lab.");
-  const active = Object.values(state.modifiers)
+  const active = modifiersFor(state.modifiers, target)
     .filter(
       (modifier) =>
         modifier.target === target &&
@@ -99,6 +129,7 @@ export function resolveModifierValue(
             modifier.labId === labId) &&
         modifier.startsAt <= now &&
         (modifier.endsAt === undefined || now < modifier.endsAt) &&
+        (options.onlyTemporary !== true || modifier.endsAt !== undefined) &&
         (options.includeSourceKinds === undefined ||
           options.includeSourceKinds.includes(modifier.source.kind)) &&
         (options.excludeSourceKinds === undefined ||

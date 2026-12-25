@@ -14,7 +14,7 @@ import type { LabId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { projectRivalCandidateCountdowns } from "../candidate-countdown.ts";
+import { projectRivalCandidateCountdowns } from "../candidate-forecast.ts";
 import { rivalIntelligenceRatings } from "../intelligence.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);

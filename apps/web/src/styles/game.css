@@ -2006,6 +2006,10 @@ html:has(.race-bar) {
 .race-headline strong {
   font: 750 13px/1.35 var(--font-sans);
 }
+.race-headline em {
+  color: #ffd9a0;
+  font: 600 12px/1.35 var(--font-sans);
+}
 .race-bar > ol {
   margin: 0;
   padding: 0;
@@ -3430,6 +3434,7 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   background: rgb(130 224 189 / 7%);
   text-transform: none;
 }
+.proof-card-list label > p.proof-card-race,
 .proof-card-list label > p.proof-card-tradeoff {
   padding: 6px 7px;
   color: #e8b294;
@@ -12620,6 +12625,11 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
   color: #ffd8cf;
   border-left: 6px solid #e56655;
   background: rgb(116 38 29 / 42%);
+  line-height: 1.5;
+}
+.candidate-retirement-race {
+  margin: -6px 0 18px;
+  padding: 0 15px;
   line-height: 1.5;
 }
 .candidate-retirement-composer {

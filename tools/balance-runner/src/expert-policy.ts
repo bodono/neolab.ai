@@ -1226,14 +1226,18 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
   }
   if (review !== undefined) return planner.take(review);
 
+  // Outside examiners are the most trusted, but they take a month longer, and a
+  // confirmed claim makes the nearest rival hurry. In a close race the lab tests itself.
+  const verifiers =
+    pace === "careful"
+      ? ["independent-institutional", "blinded-internal"]
+      : ["blinded-internal", "independent-institutional"];
   const proofRank = (candidate: AvailableCommandView): number => {
     if (candidate.command.kind !== "commit-capability-proof") return 99;
     const challenge = ["generalist-gauntlet", "strongest-domain"].indexOf(
       candidate.command.challengeId,
     );
-    const verifier = ["independent-institutional", "blinded-internal"].indexOf(
-      candidate.command.verifierId,
-    );
+    const verifier = verifiers.indexOf(candidate.command.verifierId);
     if (challenge < 0 || verifier < 0) return 50;
     return challenge * 2 + verifier;
   };
@@ -1286,10 +1290,18 @@ function endgame(planner: Planner, available: readonly AvailableCommandView[]): 
     ) ?? collisions[0];
   if (collision !== undefined) return planner.take(collision);
 
-  const routes = reviewedRoutes(view).sort(
+  // Ahead, there is time to try again, so the safest route. In a close race there is one
+  // good try, so the longest trial that ends before any rival could launch: longer trials
+  // bring more lasting benefit. Behind, the quickest.
+  const weeksLeft = rivalWeeksLeft(view);
+  const tooLate = ({ weeks }: { readonly weeks: number }) =>
+    weeks < weeksLeft ? 0 : weeks;
+  const routes = reviewedRoutes(view).sort((left, right) =>
     pace === "bold"
-      ? (left, right) => left.weeks - right.weeks || left.risk - right.risk
-      : (left, right) => left.risk - right.risk || left.weeks - right.weeks,
+      ? left.weeks - right.weeks || left.risk - right.risk
+      : tooLate(left) - tooLate(right) ||
+        (pace === "careful" ? left.risk - right.risk : 0) ||
+        right.weeks - left.weeks,
   );
   const modes = of("choose-deployment-mode");
   const mode =

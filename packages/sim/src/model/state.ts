@@ -389,6 +389,18 @@ export interface RivalCandidateCountdownModifiersState {
   readonly finalWeeks: number;
 }
 
+/** What the player did in public that a rival answered. */
+export type RivalRaceReactionCause =
+  "confirmed-claim" | "public-trial" | "withdrawal" | "failed-launch";
+
+export interface RivalRaceReactionState {
+  readonly kind: "hurried" | "slowed";
+  readonly cause: RivalRaceReactionCause;
+  /** Weeks the launch moved by, always positive. */
+  readonly weeks: number;
+  readonly at: Tick;
+}
+
 export interface RivalCandidateCountdownState {
   readonly modelId: ModelId;
   readonly startedAt: Tick;
@@ -401,6 +413,12 @@ export interface RivalCandidateCountdownState {
   readonly finalYearWarningIssued: boolean;
   /** Number of failed/delayed deployment resolutions for this exact artifact. */
   readonly resolutionAttemptCount?: number;
+  /** How this rival has answered the player so far, at most once each way. */
+  readonly reactions?: readonly RivalRaceReactionState[];
+  /** HIDDEN: weeks the launch has moved from its original plan, later or (negative) sooner. */
+  readonly movedWeeks?: number;
+  /** HIDDEN: part-weeks gained or lost to deals and events that change rival progress. */
+  readonly paceDriftWeeks?: number;
   readonly completedAt?: Tick;
   readonly pausedAt?: Tick;
   readonly remainingWeeksAtPause?: number;

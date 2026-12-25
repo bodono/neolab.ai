@@ -76,6 +76,7 @@ function RetireInstead({
     <CandidateRetirementDialog
       displayName={candidate.displayName}
       plan={plan}
+      rivalReaction={view.race?.wouldReact.withdrawal}
       procedureId={procedureId}
       dispositionId={dispositionId}
       reviewed={reviewed}

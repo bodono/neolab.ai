@@ -552,4 +552,45 @@ describe("post-run candidate reconstruction", () => {
     }));
     expect(projectPostRunAudit(state, content).rivalActivity[0]?.strategyChanges).toBe(2);
   });
+
+  it("shows how long a rival really took, and how it answered the player", () => {
+    const state = terminalCandidateState();
+    const rival = Object.values(state.world.rivals)[0];
+    const modelId =
+      rival === undefined ? undefined : state.labs[rival.labId]?.models.currentModelId;
+    if (rival === undefined || modelId === undefined) throw new Error("no rival model");
+    rival.candidateCountdown = {
+      modelId,
+      startedAt: tick(60),
+      completesAt: tick(143),
+      status: "active",
+      modifiers: {
+        baseWeeks: 78,
+        safetyCommitmentWeeks: 0,
+        raceUrgencyWeeks: 0,
+        politicalProcessWeeks: 0,
+        incidentDelayWeeks: 0,
+        sharedStandardsWeeks: 0,
+        finalWeeks: 78,
+      },
+      estimateNoiseUnit: 0,
+      finalYearWarningIssued: false,
+      resolutionAttemptCount: 0,
+      movedWeeks: 5,
+      reactions: [
+        { kind: "slowed", cause: "withdrawal", at: tick(100), weeks: 6 },
+        { kind: "hurried", cause: "public-trial", at: tick(136), weeks: 1 },
+      ],
+    };
+
+    expect(projectPostRunAudit(state, content).rivalTimelines).toEqual([
+      expect.objectContaining({
+        finalWeeks: 83,
+        reactions: [
+          "6 weeks later after you withdrew your model",
+          "1 week sooner after you showed your model in public",
+        ],
+      }),
+    ]);
+  });
 });

@@ -91,6 +91,31 @@ describe("new-game setup flow in Chromium", () => {
     expect(summaryValue(mount, "Difficulty")).toContain("Frontier");
   });
 
+  it("compares every other difficulty with Standard", () => {
+    const metrics = (tone: string) =>
+      new Map(
+        [
+          ...mount.querySelectorAll(`.difficulty-card.${tone} .difficulty-metrics > *`),
+        ].map((metric) => [
+          metric.querySelector("small")?.textContent.trim(),
+          metric.querySelector("b")?.textContent,
+        ]),
+      );
+    const multipliers = [
+      "Your revenue",
+      "Your fixed costs",
+      "Your research",
+      "Rival programme pace",
+      "Incident pressure",
+    ];
+    const standard = metrics("standard");
+    expect(multipliers.map((name) => standard.get(name))).toEqual(
+      multipliers.map(() => "Normal"),
+    );
+    expect(metrics("gentle").get("Rival programme pace")).toMatch(/^−\d+%$/);
+    expect(metrics("hard").get("Rival programme pace")).toMatch(/^\+\d+%$/);
+  });
+
   it("keeps the single launch action in a sticky bar that ends below the seed", () => {
     const submits = mount.querySelectorAll<HTMLButtonElement>("button[type='submit']");
     expect(submits).toHaveLength(1);

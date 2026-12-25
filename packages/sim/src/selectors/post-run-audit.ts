@@ -31,6 +31,7 @@ import type {
 import { calculateFrontierCapability } from "../models/capability.ts";
 import { onlyPublicCopiesRemain } from "../models/surviving.ts";
 import { PROSPERITY_PROGRAMMES } from "../prosperity/prosperity.ts";
+import { describePastReaction } from "../rivals/race-reactions.ts";
 
 export interface PostRunLineageAudit {
   readonly lineageId: string;
@@ -257,6 +258,8 @@ export interface PostRunAuditView {
     readonly completedAtTick?: number;
     readonly status: string;
     readonly finalWeeks: number;
+    /** How this rival answered the player, in order. */
+    readonly reactions: readonly string[];
   }[];
   readonly rivalActivity: readonly {
     readonly labId: string;
@@ -1962,7 +1965,8 @@ export function projectPostRunAudit(
                 ? {}
                 : { completedAtTick: countdown.completedAt }),
               status: countdown.status,
-              finalWeeks: countdown.modifiers.finalWeeks,
+              finalWeeks: countdown.completesAt - countdown.startedAt,
+              reactions: (countdown.reactions ?? []).map(describePastReaction),
             },
           ];
     }),

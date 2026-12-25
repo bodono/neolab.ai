@@ -37,6 +37,7 @@ const ENDING_CONSEQUENCE_BY_ID = Object.freeze({
   "base:ending.the-empty-patrol": "extinction",
   "base:ending.the-tomb-atmosphere": "extinction",
   "base:ending.every-side-was-certain": "extinction",
+  "base:ending.nobody-meant-it": "extinction",
 } satisfies Readonly<Record<string, EndingConsequence>>);
 
 export function isCanonicalEndingId(endingId: string): boolean {

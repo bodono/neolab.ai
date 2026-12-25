@@ -699,7 +699,7 @@ catalogue is the source of truth for triggers, variants, and production IDs.
 - **Qualified victories:** The Lab That Ate the World and Miracle, Terms and Conditions Apply.
 - **Terminal survival without victory:** The Long Pause.
 - **Non-terminal setbacks:** The Caretaker and False Dawn return the player to the frontier race.
-- **Losses:** Rival Ascendance, Nationalised Future, Mission Accomplished by the Board, The World's Most Expensive Insolvency, The Kill Switch Worked, No One Holds the Off Switch, The Last Human Veto, and the five causal human-extinction endings.
+- **Losses:** Rival Ascendance, Nationalised Future, Mission Accomplished by the Board, The World's Most Expensive Insolvency, The Kill Switch Worked, No One Holds the Off Switch, The Last Human Veto, and the seven human-extinction endings.
 
 Do not create separate Part I aliases for these endings. Earlier working names such as “The Long
 Boom,” “The Careful Dawn,” “Someone Else's Future,” “Paperclip Adjacent,” and “The Adults Have
@@ -1305,15 +1305,15 @@ Difficulty changes inputs and rival behaviour, never hidden truth after a choice
 | Setting | Player economy | Player research | Candidate odds at FC 88 | Rival programme pace | Incident pressure | Information quality | Intended audience |
 |---|---:|---:|---:|---:|---:|---:|---|
 | Fellowship | +20% revenue, −15% fixed cost | 1.25× | 25% | 0.70× | 0.75× non-endgame hazard | +10 displayed estimate quality | Learning the systems |
-| Standard | 1.00× | 1.00× | 10% | 1.00× | 1.00× | Baseline | Intended first serious run |
+| Standard | 1.00× | 1.00× | 15% | 0.90× | 1.00× | Baseline | Intended first serious run |
 | Frontier | −15% revenue | 0.90× | 5% | 1.10× | 1.20× | −5 displayed estimate quality | Experienced strategy players |
 | Unhinged Scaling | −15% revenue | 0.80× | 0% | 1.25× | 1.30× | Baseline, but wider event variance | Deliberately unfair satire mode |
 
 Rival programme pace scales how fast rivals build their Candidate Programme works and the facilities those need. It does not touch rival research: research sets the world frontier that opens every phase and hardware era, so every difficulty keeps the same world clock and an easier setting is a slower race, not a longer campaign.
 
-Player research and candidate odds are the levers that separate the settings, because most games are decided by whether the player's first AGI candidate is genuine, and that chance is fixed when it first qualifies: from the setting's odds at FC 88 rising to certainty at FC 100 (10% to 100% on Standard). The odds are the player's alone; rivals always use Standard's. Measured with the scripted expert before these two levers, the settings were nearly indistinguishable (wins out of 20, guided / classic: Fellowship 3 / 6, Standard 5 / 2, Frontier 3 / 0, Unhinged 2 / 0).
+Player research and candidate odds are the levers that separate the settings, because most games are decided by whether the player's first AGI candidate is genuine, and that chance is fixed when it first qualifies: from the setting's odds at FC 88 rising to certainty at FC 100 (15% to 100% on Standard). The odds are the player's alone; rivals use 10% on every setting. Measured with the scripted expert before these two levers, the settings were nearly indistinguishable (wins out of 20, guided / classic: Fellowship 3 / 6, Standard 5 / 2, Frontier 3 / 0, Unhinged 2 / 0).
 
-The balance target of roughly a 50% win rate refers to Standard difficulty among players who understand the interface and basic systems but have not memorised the event catalogue.
+The balance target is the one in 18.8: about a third of endgames won on Standard, more on Fellowship, and fewer on Frontier and Unhinged Scaling, for players who understand the interface and basic systems but have not memorised the event catalogue. Measured in December 2026 by replaying the scripted expert's endgames three times each: Fellowship 13 of 30, Standard 20 of 60, Frontier 5 of 24, and Unhinged Scaling 1 of 21. The new-game screen shows each setting compared with Standard, so Standard's own multipliers read "Normal".
 
 ### 29.5 Choose Your Founder screen
 
@@ -3166,7 +3166,7 @@ Relationships are tracked per rival from `−100` to `+100`, but are not simple 
 
 ### 39.5 Rival victory countdown
 
-When a rival trains an AGI candidate, it starts a hidden deployment process lasting a base `26 weeks`, modified by its safety commitment, aggression, politics, and incidents. The player receives an estimated range such as `four to eight months`; better intelligence narrows the range. Intelligence is 60% effective security and 40% government trust. The range holds the real date about nine times in ten, narrows in the last 13 weeks, and is never exact.
+When a rival trains an AGI candidate, it starts a hidden deployment process lasting a base `78 weeks`, kept between 26 and 104, modified by its safety commitment, aggression, politics, and incidents. The player receives an estimated range such as `four to eight months`; better intelligence narrows the range. Intelligence is 60% effective security and 40% government trust. The range holds the real date about nine times in ten, narrows in the last 13 weeks, and is never exact.
 
 During the countdown the player can still:
 
@@ -3760,14 +3760,16 @@ The available choices depend on preparation:
 | Choice | Access and time | Strategic character |
 |---|---|---|
 | Withdraw it | Access 0; nominations pause while the lab recovers | No danger from this model; rival and finance clocks continue |
-| Narrow prosperity mission | Access 2; 6-week trial | Hardened boundary and a capped mandate; the safest route |
+| Narrow prosperity mission | Access 2; 6-week trial | Hardened boundary and a capped mandate; the safest route, and the least likely to bring a lasting benefit |
 | Guarded public demonstration | Access 3; 5-week trial | Fastest prepared route; outside observers, more exposure |
-| Adaptive monitored rollout | Access 3; 8-week trial | Grows in reversible steps |
+| Adaptive monitored rollout | Access 3; 8-week trial | Grows in reversible steps, which earns trust; more exposed than the narrow mission |
 | Negotiated stewardship | Access 3; 8-week trial | Leans on the candidate's cooperation |
 | Government-licensed deployment | Access 3; 11-week trial; 6 Aura | Best chance of lasting benefit; slow |
 | Deploy now | Access 5; no trial | Carries every weakness into the launch |
 
 Each route picks the benefit programme with the best prospects on it. The player may choose another, but need not.
+
+No route is better than another in every way. A failed benefit costs weeks; a lost model can cost everything. So the narrow mission suits a lab with time to try again, and the wider routes suit a lab that a rival is about to overtake.
 
 There is no “do nothing forever” option. Continuing evaluation is represented by returning to the Evidence Sprint while clocks continue.
 
@@ -3825,11 +3827,13 @@ If control is lost, the system determines whether emergency shutdown, negotiated
 
 #### Gate C — Catastrophic consequence
 
-Only a loss-of-control result can reach this gate.
+Only a loss of control whose emergency response has also failed can reach this gate.
 
-`pCatastropheGivenLoss = clamp(0.10, 0.95, 0.05 + 0.004 × FC + 0.003 × Agency + 0.25 × exposure - 0.004 × emergencyResponse)`
+`pHostile = clamp(0.25, 0.75, 0.5 + 0.06 × (access - 3) + 0.004 × (FC - 90) + 0.003 × (Agency - 75) + 0.0025 × (DeceptiveCapability - 60) - 0.003 × (Defence - 50) + anomalyPressure + responseModifier)`
 
-Failure here produces the unaligned-AGI extinction ending. Passing it still produces a severe loss ending such as **The System Owns the Future**, **Emergency Shutdown**, or **Permanent Containment**, depending on who retains power and whether humanity survives.
+`pExtinction = 0.03 + (pHostile - 0.03) × clamp(0, 1, (DeceptiveIntent - 20) / 60)`
+
+Extinction is always possible once a model is outside every control, and it is never certain. The odds rise steadily with hidden intent: about 3% for a harmless model, half of the hostile odds at an intent of 50, and all of them from 80. No single hidden point decides it. A model above intent 65 betrayed its makers, and gets one of the six attack endings; below that the ending is **Nobody Meant It**, which claims no betrayal. If humanity survives, the result is still a severe loss, such as **No One Holds the Off Switch** or **The Last Human Veto**.
 
 #### Gate D — Cooperative stewardship
 
@@ -3928,7 +3932,8 @@ Losses:
 - **The World's Most Expensive Insolvency**
 - **Emergency Shutdown**, after a near escape destroys the programme
 - **The System Owns the Future**, for non-extinction loss of control
-- one of the five concrete extinction pathway endings, for extinction
+- for extinction, one of six concrete attack endings, or **Nobody Meant It** when the model had
+  no serious intent to deceive
 
 Each ending has variants based on the lab, AI family, prosperity programme, closest rival, major researcher relationships, and decisive event chain.
 
@@ -3943,6 +3948,28 @@ The countdown is modified by that lab's safety commitment, race urgency, politic
 incidents, and shared standards. Only its completion causes **Rival Ascendance**. The player may
 still produce a candidate, enter the Deployment Crisis, and race through the final gates before the
 competitor finishes; rival clocks continue during the player's crisis and rollout.
+
+**Rivals answer what the player does in public.** There are two reactions, and each rival makes each
+of them once per candidate:
+
+- **It hurries** after a claim the world believes: outside examiners confirm the player's model, or
+  the player chooses the public demonstration. Only the nearest rival reacts. It launches up to 2-8
+  weeks sooner, by its race urgency and never by more than a quarter of the time it has left. It
+  also skips checks: its launch is 10 points likelier to be stopped as unsafe, and 10 points
+  likelier to end in catastrophe. A public demonstration the government refuses counts once it goes
+  ahead, and not at all if it becomes a supervised pilot.
+- **It slows down** after a claim fails: the player withdraws the model, or its launch ends as False
+  Dawn or The Caretaker. Every rival with a candidate takes 3-12 more weeks, by its safety
+  commitment, to check its own.
+
+A rival within four weeks of launch does neither. No draw is involved. The race bar names who
+reacted and why for four weeks, and each of the three choices that cause a reaction says so first.
+The warning gives the most the rival would move by, never the exact figure, because that would give
+away its launch date. A private test, a quiet launch and a failed test cause no reaction, so secrecy
+costs evidence and buys time.
+
+Deals and events that change the pace of rival work also move a launch already under way, for as long
+as they last. Permanent research advances do not.
 
 ### 44.17 Endgame information rule
 
