@@ -25808,7 +25808,6 @@ html[data-theme="dark"] .event-education p {
 .audit-gates dd {
   margin: 5px 0 0;
 }
-.audit-reconstruction > header,
 .audit-rivals > header,
 .audit-rivals article > header {
   display: flex;
@@ -25816,13 +25815,7 @@ html[data-theme="dark"] .event-education p {
   justify-content: space-between;
   gap: 15px;
 }
-.audit-reconstruction > header > span {
-  color: #97b0a8;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-.audit-reconstruction > ol {
+.audit-reconstruction ol {
   margin: 13px 0 0;
   padding: 0;
   list-style: none;
@@ -31646,7 +31639,6 @@ html[data-theme="dark"] .successor-continuity-notice small {
     .audit-truth-chips dt,
     .audit-gates li > header span,
     .audit-gates dt,
-    .audit-reconstruction > header > span,
     .audit-reconstruction time,
     .audit-reconstruction li div > span,
     .audit-rivals header span,

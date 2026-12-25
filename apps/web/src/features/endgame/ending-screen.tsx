@@ -613,7 +613,7 @@ function scoreBand(value: number): string {
   return "very high";
 }
 
-function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
+interface AuditTimelineEvent {
   readonly key: string;
   readonly week: number;
   readonly actor: string;
@@ -621,16 +621,48 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
   readonly detail: string;
   readonly tone: "player" | "rival" | "evidence" | "ending";
   readonly order: number;
-}[] {
-  const events: Array<{
-    key: string;
-    week: number;
-    actor: string;
-    title: string;
-    detail: string;
-    tone: "player" | "rival" | "evidence" | "ending";
-    order: number;
-  }> = [];
+}
+
+/** The longest timeline shown in full. A finished game has 150 to 220 entries. */
+const TIMELINE_EVENTS_SHOWN = 10;
+
+/**
+ * Nearly every entry is routine, and the ones that decided the run have sections
+ * of their own, so a long timeline opens on request.
+ */
+function AuditTimeline({
+  events,
+}: {
+  readonly events: readonly AuditTimelineEvent[];
+}): ReactElement {
+  const list = (
+    <ol>
+      {events.map((event) => (
+        <li className={`audit-timeline-${event.tone}`} key={event.key}>
+          <time>{formatGameWeek(event.week)}</time>
+          <div>
+            <span>{event.actor}</span>
+            <strong>{event.title}</strong>
+            <p>{event.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+  if (events.length <= TIMELINE_EVENTS_SHOWN) return list;
+  return (
+    <details className="audit-fold">
+      <summary>
+        <span>See all {events.length} entries</span>
+        <small>Models, evaluations, decisions and rival incidents, in order</small>
+      </summary>
+      {list}
+    </details>
+  );
+}
+
+function buildAuditTimeline(audit: BrowserPostRunAudit): readonly AuditTimelineEvent[] {
+  const events: AuditTimelineEvent[] = [];
   for (const model of audit.modelTruth) {
     events.push({
       key: `model:${model.modelId}`,
@@ -1320,24 +1352,10 @@ export function PostRunAudit({
 
       <section className="audit-reconstruction" aria-labelledby="audit-timeline-title">
         <header>
-          <div>
-            <p className="eyebrow">WEEK BY WEEK</p>
-            <h3 id="audit-timeline-title">How the run unfolded</h3>
-          </div>
-          <span>{timeline.length} turning points</span>
+          <p className="eyebrow">WEEK BY WEEK</p>
+          <h3 id="audit-timeline-title">How the run unfolded</h3>
         </header>
-        <ol>
-          {timeline.map((event) => (
-            <li className={`audit-timeline-${event.tone}`} key={event.key}>
-              <time>{formatGameWeek(event.week)}</time>
-              <div>
-                <span>{event.actor}</span>
-                <strong>{event.title}</strong>
-                <p>{event.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <AuditTimeline events={timeline} />
       </section>
 
       <section className="audit-rivals" aria-labelledby="audit-rivals-title">
