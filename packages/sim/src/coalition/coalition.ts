@@ -15,6 +15,7 @@ import type {
 } from "../model/state.ts";
 import { cashMillions, rating } from "../model/units.ts";
 import type { ProjectHandler } from "../projects/project-handler.ts";
+import { effectiveEvaluationQuality } from "../safety/effective-safety.ts";
 
 /**
  * TODO(coalition-redesign): the coalition mechanic is disabled, not deleted.
@@ -181,13 +182,13 @@ export function calculateCoalitionAssetUniqueness(
       return (
         average([
           contributor.safety.alignmentScience,
-          contributor.safety.evalQuality,
+          effectiveEvaluationQuality(state, contributorLabId),
           contributor.safety.controlTheory,
           contributor.safety.practicalControlStrength,
         ]) >=
         average([
           player.safety.alignmentScience,
-          player.safety.evalQuality,
+          effectiveEvaluationQuality(state, playerLabId),
           player.safety.controlTheory,
           player.safety.practicalControlStrength,
         ]) +

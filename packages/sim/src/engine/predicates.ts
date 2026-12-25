@@ -4,6 +4,7 @@ import type { GameState } from "../model/state.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import { bestMeasuredCapability } from "../models/surviving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
+import { effectiveEvaluationQuality } from "../safety/effective-safety.ts";
 
 /**
  * Content prerequisites as a closed AST (TDD section 11.3). Authored data can
@@ -58,7 +59,8 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
   },
   "player.safety.evalQuality": {
     playerVisible: true,
-    read: (state) => playerLab(state).safety.evalQuality,
+    // The number on screen, not the lab's own record, which stops at 30.
+    read: (state) => effectiveEvaluationQuality(state),
   },
   "player.safety.practicalControl": {
     playerVisible: true,

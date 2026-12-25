@@ -11,6 +11,10 @@ import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
 } from "../presentation/modifier-copy.ts";
+import {
+  alignmentScienceControlEffect,
+  evaluationRecordAfter,
+} from "../safety/effective-safety.ts";
 import type { DeepMutable } from "./draft.ts";
 import { isModifierTarget } from "./modifier-targets.ts";
 import type { SimulationTransaction } from "./transaction.ts";
@@ -155,9 +159,12 @@ const RATING_ACCESS: Readonly<
     },
   },
   evalQuality: {
-    read: (lab) => lab.safety.evalQuality,
+    read: (lab) => evaluationRecordAfter(lab, 0),
     write: (lab, value) => {
-      lab.safety.evalQuality = clampRating(value) as typeof lab.safety.evalQuality;
+      lab.safety.evalQuality = evaluationRecordAfter(
+        lab,
+        value - evaluationRecordAfter(lab, 0),
+      ) as typeof lab.safety.evalQuality;
     },
   },
   controlTheory: {
@@ -321,6 +328,13 @@ export function applyEffect(
     case "add-rating": {
       tx.update((draft) => {
         const lab = requireLab(draft, resolveLabId(draft, effect.subject));
+        if (effect.rating === "alignmentScience") {
+          const control = RATING_ACCESS.practicalControlStrength;
+          control.write(
+            lab,
+            control.read(lab) + alignmentScienceControlEffect(lab, effect.amount),
+          );
+        }
         const access = RATING_ACCESS[effect.rating];
         access.write(lab, access.read(lab) + effect.amount);
       });

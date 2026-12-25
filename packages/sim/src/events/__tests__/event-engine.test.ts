@@ -26,7 +26,11 @@ import { createNewGame } from "../../engine/create-new-game.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { projectEventQueueView } from "../../selectors/event-view.ts";
 import { projectPostRunAudit } from "../../selectors/post-run-audit.ts";
-import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
+import { readMetric } from "../../engine/predicates.ts";
+import {
+  effectiveEvaluationQuality,
+  effectivePracticalControlStrength,
+} from "../../safety/effective-safety.ts";
 import { createSaveEnvelope, loadSaveEnvelope } from "../../persistence/envelope.ts";
 import { stableStringify, stateHash } from "../../persistence/hash.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -950,7 +954,38 @@ describe("event option precommitment and resolution", () => {
     );
   });
 
-  it("shows evaluation quality as every other page does, and tests the lab's record", () => {
+  it("shows a gain in alignment science as the practical control it brings", () => {
+    const learn = option("learn", {
+      immediateEffects: [
+        {
+          kind: "add-rating",
+          subject: { type: "player-lab" },
+          rating: "alignmentScience",
+          amount: 4,
+        },
+      ],
+    });
+    const definition = eventDefinition("learning", {
+      defaultOptionId: "learn",
+      options: [learn],
+    });
+    const content = withEvents([definition]);
+    const { state: opened, instanceId } = instantiate(newState(), content, definition.id);
+    const shown = projectEventQueueView(opened, content).items[0]?.options[0];
+    expect(shown?.immediateEffects).toEqual([
+      expect.objectContaining({ rating: "practicalControlStrength", amount: 2 }),
+    ]);
+
+    const tx = createTransaction(opened);
+    resolveEventOption(tx, content, instanceId, "learn");
+    const after = tx.commit({ description: "learn" }).state;
+    expect(
+      effectivePracticalControlStrength(after) -
+        effectivePracticalControlStrength(opened),
+    ).toBeCloseTo(2, 5);
+  });
+
+  it("shows evaluation quality as every other page does, and tests the same number", () => {
     const improve = option("improve", {
       immediateEffects: [
         {
@@ -974,6 +1009,9 @@ describe("event option precommitment and resolution", () => {
     const { state: opened, instanceId } = instantiate(state, content, definition.id);
 
     expect(effectiveEvaluationQuality(opened)).not.toBe(60);
+    expect(readMetric(opened, "player.safety.evalQuality")).toBe(
+      effectiveEvaluationQuality(opened),
+    );
     expect(opened.eventInstances[instanceId]?.evidenceSnapshot[0]?.value).toBe(
       effectiveEvaluationQuality(opened),
     );

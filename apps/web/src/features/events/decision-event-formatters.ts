@@ -91,7 +91,7 @@ export function describeEventEffect(
     }
     case "add-rating":
       if (effect.rating === "evalQuality" && effect.amount === 0) {
-        return "No change to evaluation quality: the lab's record already counts in full";
+        return "No change to evaluation quality: the lab's record is full for now";
       }
       return `${signedAmount(effect.amount)} ${
         EVENT_RATING_LABELS[effect.rating] ?? humaniseIdentifier(effect.rating)

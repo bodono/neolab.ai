@@ -29,7 +29,6 @@ import { fraction, tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import {
-  effectiveEvaluationQuality,
   effectivePracticalControlStrength,
   effectiveSecurityPosture,
 } from "../safety/effective-safety.ts";
@@ -467,15 +466,14 @@ function precommitOutcomes(
 
 /**
  * Evidence shows the same effective safety numbers as every other screen. The
- * conditions that decide whether an event fires keep reading the lab's record.
+ * conditions that decide whether an event fires read the lab's own practical
+ * control and security, before its buildings and research.
  */
 function readShownMetric(
   state: GameState,
   metric: Parameters<typeof readMetric>[1],
 ): number {
   switch (metric) {
-    case "player.safety.evalQuality":
-      return effectiveEvaluationQuality(state);
     case "player.safety.practicalControl":
       return effectivePracticalControlStrength(state);
     case "player.safety.securityPosture":

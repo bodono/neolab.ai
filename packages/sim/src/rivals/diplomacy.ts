@@ -9,6 +9,7 @@ import { applyEffects } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
+import { evaluationRecordAfter } from "../safety/effective-safety.ts";
 
 /**
  * TODO(diplomacy-redesign): rival diplomacy is disabled, not deleted.
@@ -368,14 +369,14 @@ export function resolveRivalDiplomacy(
           const lab = draft.labs[labId];
           if (lab === undefined) continue;
           lab.safety.safetyCulture = rating(Math.min(100, lab.safety.safetyCulture + 2));
-          lab.safety.evalQuality = rating(Math.min(100, lab.safety.evalQuality + 2));
+          lab.safety.evalQuality = rating(evaluationRecordAfter(lab, 2));
         }
       }
       if (action === "share-incident-information") {
         for (const labId of [playerLabId, rivalLabId]) {
           const lab = draft.labs[labId];
           if (lab !== undefined) {
-            lab.safety.evalQuality = rating(Math.min(100, lab.safety.evalQuality + 3));
+            lab.safety.evalQuality = rating(evaluationRecordAfter(lab, 3));
           }
         }
       }

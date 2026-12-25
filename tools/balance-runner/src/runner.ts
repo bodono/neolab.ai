@@ -12,6 +12,7 @@ import {
   calculateFrontierCapability,
   createNewGame,
   createProgressiveNewGame,
+  effectiveEvaluationQuality,
   endgameClockStopReason,
   isProgressiveCampaign,
   labMaturityStage,
@@ -363,7 +364,7 @@ function tracePoint(state: Readonly<GameState>): BalanceTracePoint {
     safetyResearchPoints: sumResearchPoints(lab.research.safetyPrograms),
     safetyEvidence:
       (lab.safety.alignmentScience +
-        lab.safety.evalQuality +
+        effectiveEvaluationQuality(state) +
         lab.safety.controlTheory +
         lab.safety.practicalControlStrength +
         lab.safety.securityPosture) /
@@ -772,6 +773,7 @@ function hiddenInformationMetrics(
   let weakEvidenceWrongCategory = 0;
   let strongEvidenceCases = 0;
   let strongEvidenceWrongCategory = 0;
+  const evaluationQuality = effectiveEvaluationQuality(state);
   for (const modelId of lab.models.modelIds) {
     const model = state.models[modelId];
     if (model === undefined || calculateFrontierCapability(model.trueCapability) < 65) {
@@ -783,9 +785,9 @@ function hiddenInformationMetrics(
     const methods = new Set(evaluations.map((evaluation) => evaluation.method));
     const strong =
       methods.size >= 3 &&
-      lab.safety.evalQuality >= 70 &&
+      evaluationQuality >= 70 &&
       lab.organisation.hiddenInternalCandour >= 70;
-    const weak = evaluations.length <= 1 || lab.safety.evalQuality < 45;
+    const weak = evaluations.length <= 1 || evaluationQuality < 45;
     for (const evaluation of evaluations) {
       for (const observation of evaluation.observations) {
         if (

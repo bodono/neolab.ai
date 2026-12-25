@@ -115,7 +115,7 @@ describe("describeEventEffect", () => {
       rating: "evalQuality",
     } as const;
     expect(describeEventEffect({ ...effect, amount: 0 })).toBe(
-      "No change to evaluation quality: the lab's record already counts in full",
+      "No change to evaluation quality: the lab's record is full for now",
     );
     expect(describeEventEffect({ ...effect, amount: 4 })).toMatch(/^\+4 /);
   });

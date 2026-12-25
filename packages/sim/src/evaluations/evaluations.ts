@@ -53,7 +53,10 @@ import {
   teraflopsForTotalFlop,
 } from "../compute/flops.ts";
 import { currentMark } from "../finance/valuation.ts";
-import { effectiveEvaluationQuality } from "../safety/effective-safety.ts";
+import {
+  effectiveEvaluationQuality,
+  evaluationRecordAfter,
+} from "../safety/effective-safety.ts";
 import {
   safetyPracticeProfile,
   safetyPracticeXpForEvaluation,
@@ -1573,7 +1576,7 @@ function completeAnomalyInvestigation(
       throw new Error(`Unknown anomaly owner ${anomaly.ownerLabId}`);
     }
     mutableLab.safety.evalQuality = rating(
-      clamp(mutableLab.safety.evalQuality + (status === "confirmed" ? 3 : 2)),
+      evaluationRecordAfter(mutableLab, status === "confirmed" ? 3 : 2),
     );
     if (status === "confirmed") mutableModel.flags["known-control-breach"] = true;
   });

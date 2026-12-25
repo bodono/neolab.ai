@@ -515,3 +515,7 @@ export {
   type WriteSaveRequest,
 } from "./persistence/index.ts";
 export type { PlayerSafetyAssessment } from "./safety/player-safety-assessment.ts";
+export {
+  EVALUATION_RECORD_FADE_WEEKS,
+  EVALUATION_RECORD_FOUNDATION,
+} from "./safety/effective-safety.ts";

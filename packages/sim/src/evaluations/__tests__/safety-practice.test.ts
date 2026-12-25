@@ -17,7 +17,7 @@ import type { ModelId, ModelLineageId, ModifierId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
+import { setEvaluationSkill } from "../../developer/evaluation-skill.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
 import {
   activateEligibleQueuedProjects,

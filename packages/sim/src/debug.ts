@@ -26,3 +26,4 @@ export {
   deriveEndingResolutionInputs,
   type EndingResolutionInputs,
 } from "./endgame/endings.ts";
+export { setEvaluationSkill } from "./developer/evaluation-skill.ts";
