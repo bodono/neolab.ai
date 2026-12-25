@@ -107,8 +107,8 @@ events:
     bodyKey: event.research.pacing-brakes.body
     educationKey: event.research.pacing-brakes.education
     evidence:
-      - textKey: event.research.pacing-brakes.evidence.eval-quality
-        metric: player.safety.evalQuality
+      - textKey: event.research.pacing-brakes.evidence.practical-control
+        metric: player.safety.practicalControl
       - textKey: event.research.pacing-brakes.evidence.security-posture
         metric: player.safety.securityPosture
     tokenBindings:
@@ -122,7 +122,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-brakes] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 2 }
           - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:brakes-built", value: true }
           - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:brakes-shared", value: true }
         checks: []
@@ -138,7 +138,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
         previewKey: event.research.pacing-brakes.build-private.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
           - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:brakes-built", value: true }
         checks: []
@@ -554,7 +554,7 @@ events:
         knownCosts: []
         previewKey: event.rival.pacing-hotline.say-little.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 2 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [pacing-hotline] }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -2 }
         checks: []
         memories:

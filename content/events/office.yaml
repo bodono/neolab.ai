@@ -880,7 +880,7 @@ events:
         knownCosts: []
         previewKey: event.office.revolving-door.counter-offer.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
           - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
         checks: []
         memories:
