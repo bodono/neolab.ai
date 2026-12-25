@@ -22,6 +22,7 @@ import { rating } from "../../model/units.ts";
 import { calculateFrontierCapability } from "../../models/capability.ts";
 import { advanceResearch, researchPointsForNextLevel } from "../../research/research.ts";
 import { agiComponentProgress } from "../../rivals/candidate-programme-race.ts";
+import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
 import { quoteCandidateAccess } from "../access.ts";
 import { ENDGAME_FORCE_EXTINCTION_FLAG } from "../containment-failure.ts";
 import { beginCapabilityProof, quoteCapabilityProofProject } from "../crisis-stages.ts";
@@ -290,8 +291,8 @@ describe("endgame developer scenario", () => {
     expect(
       highControl.labs[playerLabId]?.safety.practicalControlStrength,
     ).toBeGreaterThan(extinction.labs[playerLabId]?.safety.practicalControlStrength ?? 0);
-    expect(lowEvidence.labs[playerLabId]?.safety.evalQuality).toBeLessThan(
-      balanced.labs[playerLabId]?.safety.evalQuality ?? 0,
+    expect(effectiveEvaluationQuality(lowEvidence)).toBeLessThan(
+      effectiveEvaluationQuality(balanced),
     );
     expect(
       Math.min(

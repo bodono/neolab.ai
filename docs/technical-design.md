@@ -2226,10 +2226,20 @@ The normal player projection omits the probability, draw, and hidden factors. Th
 
 The resolution layer derives operational safety ratings before compiling these records. Alignment
 and Control contributes `level × 0.2` to practical control, Security and Containment contributes
-`level × 0.2` to security posture, and Interpretability and Evals contributes `level × 0.2` to
-evaluation quality. Base lab ratings remain separate, so a mature programme adds at most twenty
-points rather than replacing institutional capacity. Final-review evidence, gate probabilities,
-shutdown checks, and ending qualification all use these effective ratings consistently.
+`level × 0.2` to security posture, and Interpretability and Evals contributes `level × 0.3` to
+evaluation quality. Base lab ratings remain separate, so a mature programme adds at most thirty
+points rather than replacing institutional capacity.
+
+The player lab's own evaluation record is stored as `evalQuality`, a whole number from 0 to 30.
+Every change goes through `evaluationRecordAfter`, and `fadedEvaluationRecord` takes a point off
+every ten weeks while it is above its foundation of 20. A save with a higher record is brought down
+to 30 on its next week, which changes no number on screen. Rivals keep a plain 0 to 100 rating that
+does not fade. Event conditions on `player.safety.evalQuality` read the effective evaluation
+quality, the number on screen, not the record. An effect on `alignmentScience` also moves
+`practicalControlStrength` by half as much, and an event shows it as that change.
+
+Final-review evidence, gate probabilities, shutdown checks, and ending qualification all use these
+effective ratings consistently.
 
 ### 19.4 AI character state
 

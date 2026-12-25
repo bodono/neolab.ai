@@ -1,11 +1,11 @@
-import type { DeepMutable } from "../../engine/draft.ts";
-import type { LabState } from "../../model/state.ts";
-import { rating } from "../../model/units.ts";
+import type { DeepMutable } from "../engine/draft.ts";
+import type { LabState } from "../model/state.ts";
+import { rating } from "../model/units.ts";
 import {
   EVALUATION_QUALITY_LAB_RECORD_MAX,
   EVALUATION_QUALITY_PRACTICE_CONVERSION,
   EVALUATION_QUALITY_RESEARCH_CONVERSION,
-} from "../effective-safety.ts";
+} from "../safety/effective-safety.ts";
 
 const RESEARCH_MAX = 100 * EVALUATION_QUALITY_RESEARCH_CONVERSION;
 

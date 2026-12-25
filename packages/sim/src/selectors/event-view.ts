@@ -16,7 +16,10 @@ import {
 } from "../politics/office.ts";
 import { pactOptionNotes } from "../politics/pact.ts";
 import { secretOptionNotes } from "../politics/whistleblowers.ts";
-import { evaluationQualityRecordEffect } from "../safety/effective-safety.ts";
+import {
+  alignmentScienceControlEffect,
+  evaluationQualityRecordEffect,
+} from "../safety/effective-safety.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 
@@ -32,17 +35,29 @@ function targetsPlayerLab(
 }
 
 /**
- * Options are authored against the lab's own evaluation record, of which only the
- * first part counts. The player is shown the change in the number they can see.
+ * Options are authored against the lab's own evaluation record, which can be full,
+ * and its alignment science, which no screen shows. The player is shown the change
+ * in the number they can see.
  */
 function shownEffect(
   state: Readonly<GameState>,
   effect: Readonly<EventEffectDefinition>,
 ): EventEffectDefinition {
   const copy = structuredClone(effect);
-  return copy.kind === "add-rating" && copy.rating === "evalQuality"
-    ? { ...copy, amount: evaluationQualityRecordEffect(state, copy.amount) }
-    : copy;
+  const lab = state.labs[state.run.playerLabId];
+  if (copy.kind !== "add-rating" || lab === undefined) return copy;
+  switch (copy.rating) {
+    case "evalQuality":
+      return { ...copy, amount: evaluationQualityRecordEffect(state, copy.amount) };
+    case "alignmentScience":
+      return {
+        ...copy,
+        rating: "practicalControlStrength",
+        amount: alignmentScienceControlEffect(lab, copy.amount),
+      };
+    default:
+      return copy;
+  }
 }
 
 export interface EventQueueOptionView {

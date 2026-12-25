@@ -430,6 +430,9 @@ describe("confirmed anomaly mitigation", () => {
     anomaly.status = "investigating";
     anomaly.investigationDueAt = state.run.tick;
     delete anomaly.resolvedAt;
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.safety.evalQuality = rating(28);
 
     const tx = createTransaction(state);
     advanceAnomalyInvestigations(tx, content, oracleWithOutcomeDraw(0));
@@ -437,6 +440,8 @@ describe("confirmed anomaly mitigation", () => {
 
     expect(completed.state.anomalies[anomalyId]?.status).toBe("confirmed");
     expect(completed.autoPauseReasons).toContain("anomaly-investigation-complete");
+    // It teaches the lab 3 points, but the record holds no more than 30.
+    expect(completed.state.labs[lab.id]?.safety.evalQuality).toBe(30);
   });
 
   it("keeps an inconclusive follow-up open and eligible for another investigation", () => {

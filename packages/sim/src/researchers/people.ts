@@ -21,6 +21,7 @@ import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { measuredFrontierCapability } from "../endgame/access.ts";
 import { rivalPaperLevel } from "../rivals/research.ts";
+import { fadedEvaluationRecord } from "../safety/effective-safety.ts";
 import { recordRivalPublicSignal } from "../rivals/signals.ts";
 import {
   addResearcherPromise,
@@ -259,6 +260,9 @@ export function updateOrganisationRatings(
   tx.update((draft) => {
     const mutable = draft.labs[state.run.playerLabId];
     if (mutable === undefined) throw new Error("Player lab missing");
+    mutable.safety.evalQuality = rating(
+      fadedEvaluationRecord(lab.safety.evalQuality, state.run.tick),
+    );
     for (const change of changes) {
       switch (change.key) {
         case "boardPatience":

@@ -1,5 +1,10 @@
 import { useState, type ReactElement } from "react";
 
+import {
+  EVALUATION_RECORD_FADE_WEEKS,
+  EVALUATION_RECORD_FOUNDATION,
+} from "@neolab/sim/public";
+
 import type { SafetyProfileReading } from "./model-evidence-profile.tsx";
 import { ModelMetricLabel } from "./model-metric-help.tsx";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
@@ -130,7 +135,9 @@ export function ModelSafetyAtAGlance({
             <span>Evaluation quality</span>
             <MechanicHelp label="Evaluation quality">
               Lab-wide ability to produce precise safety evidence. Higher quality narrows
-              uncertain readings and improves anomaly detection.
+              uncertain readings and improves anomaly detection. The lab record keeps its
+              first {EVALUATION_RECORD_FOUNDATION} points. Above that it goes stale,
+              losing a point every {EVALUATION_RECORD_FADE_WEEKS} weeks.
             </MechanicHelp>
           </div>
           <strong>{assessment.evidence.effectiveQuality} / 100</strong>
@@ -141,6 +148,10 @@ export function ModelSafetyAtAGlance({
               Practice +{String(safetyPractice.effectiveQualityPracticeContribution)} ·
               Research +{String(safetyPractice.effectiveQualityResearchContribution)} ·
               Lab record +{String(safetyPractice.effectiveQualityLabRecordContribution)}
+              {safetyPractice.effectiveQualityLabRecordContribution >
+              EVALUATION_RECORD_FOUNDATION
+                ? " (fading)"
+                : ""}
               {safetyPractice.effectiveQualityUncapped !== undefined &&
               safetyPractice.effectiveQualityUncapped > 100
                 ? ` · capped from ${String(safetyPractice.effectiveQualityUncapped)}`

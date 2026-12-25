@@ -22,10 +22,11 @@ import { createTransaction } from "../../engine/transaction.ts";
 import type { CoalitionId, CommandId, LabId } from "../../model/ids.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
-import { cashMillions, gpuCount, tick } from "../../model/units.ts";
+import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import { completeReadyProjects } from "../../projects/project-framework.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
+  calculateCoalitionAssetUniqueness,
   COALITION_MECHANIC_ENABLED,
   evaluateCoalitionEligibility,
   recordCoalitionBetrayal,
@@ -388,5 +389,24 @@ describe.skip("coalition groundwork", () => {
       kind: "event",
       id: "coalition.inspection.fixture",
     });
+  });
+});
+
+describe("what a member adds on safety", () => {
+  it("compares the evaluation quality labs really have, not their raw records", () => {
+    const prepared = preparedState();
+    const state = structuredClone(prepared.state) as DeepMutable<GameState>;
+    const player = state.labs[state.run.playerLabId];
+    const rival = state.labs[prepared.rivals[0]];
+    if (player === undefined || rival === undefined) throw new Error("lab missing");
+    rival.safety = structuredClone(player.safety);
+    rival.research.safetyPrograms = structuredClone(player.research.safetyPrograms);
+    player.safety.evalQuality = rating(30);
+    rival.safety.evalQuality = rating(100);
+    const addsSafety = (): boolean =>
+      calculateCoalitionAssetUniqueness(state, player.id, rival.id, "safety");
+    expect(addsSafety()).toBe(false);
+    rival.safety.practicalControlStrength = rating(100);
+    expect(addsSafety()).toBe(true);
   });
 });

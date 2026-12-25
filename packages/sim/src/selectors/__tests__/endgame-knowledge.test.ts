@@ -11,7 +11,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import type { GameState } from "../../model/state.ts";
 import { rivalIntelligenceRatings } from "../../rivals/intelligence.ts";
-import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
+import { setEvaluationSkill } from "../../developer/evaluation-skill.ts";
 import { projectGameView } from "../game-view.ts";
 
 const content = validateCompiledContent(rawBundle);

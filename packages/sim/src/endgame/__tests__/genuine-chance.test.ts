@@ -15,7 +15,7 @@ import type {
   GameState,
 } from "../../model/state.ts";
 import { fraction, rating } from "../../model/units.ts";
-import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
+import { setEvaluationSkill } from "../../developer/evaluation-skill.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {

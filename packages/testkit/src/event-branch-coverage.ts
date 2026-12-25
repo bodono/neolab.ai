@@ -38,7 +38,7 @@ import {
   advanceOneTick,
   applyCommand,
 } from "@neolab/sim";
-import { createEndgamePlaytestState } from "@neolab/sim/debug";
+import { createEndgamePlaytestState, setEvaluationSkill } from "@neolab/sim/debug";
 
 const COVERAGE_SEED = "c0ffeec0ffeec0ffeec0ffeec0ffee00";
 const MAX_WITNESS_ATTEMPTS = 100_000;
@@ -271,7 +271,7 @@ function applyMetric(
       lab.safety.safetyCulture = value as typeof lab.safety.safetyCulture;
       return;
     case "player.safety.evalQuality":
-      lab.safety.evalQuality = value as typeof lab.safety.evalQuality;
+      setEvaluationSkill(lab, value);
       return;
     case "player.safety.practicalControl":
       lab.safety.practicalControlStrength =

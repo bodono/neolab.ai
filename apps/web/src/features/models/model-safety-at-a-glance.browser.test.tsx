@@ -147,9 +147,9 @@ describe("ModelSafetyAtAGlance disclosures in Chromium", () => {
             confidenceRadiusReduction: 0,
             anomalyDetectionBonusPercent: 0,
             effectiveQuality: 70,
-            effectiveQualityPracticeContribution: 0,
-            effectiveQualityResearchContribution: 30,
-            effectiveQualityLabRecordContribution: 40,
+            effectiveQualityPracticeContribution: 20,
+            effectiveQualityResearchContribution: 23,
+            effectiveQualityLabRecordContribution: 27,
             effectiveQualityUncapped: 70,
           }}
         />,
@@ -169,7 +169,10 @@ describe("ModelSafetyAtAGlance disclosures in Chromium", () => {
     expect(practice?.textContent).toContain("0.15 total XP");
     expect(practice?.textContent).toContain("1.85 XP to Level 2");
     expect(labMetrics?.textContent).toContain(
-      "Practice +0 · Research +30 · Lab record +40",
+      "Practice +20 · Research +23 · Lab record +27 (fading)",
+    );
+    expect(labMetrics?.textContent).toContain(
+      "keeps its first 20 points. Above that it goes stale, losing a point every 10 weeks.",
     );
     expect(progress?.getAttribute("aria-valuemax")).toBe("2");
     expect(progress?.getAttribute("aria-valuenow")).toBe("0.15");

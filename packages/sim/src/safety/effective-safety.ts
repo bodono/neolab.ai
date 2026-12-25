@@ -1,6 +1,6 @@
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
 import type { LabId } from "../model/ids.ts";
-import type { GameState } from "../model/state.ts";
+import type { GameState, LabState } from "../model/state.ts";
 
 export const SAFETY_PROGRAM_OPERATIONAL_CONVERSION = 0.2;
 /**
@@ -12,6 +12,18 @@ export const SAFETY_PROGRAM_OPERATIONAL_CONVERSION = 0.2;
 export const EVALUATION_QUALITY_RESEARCH_CONVERSION = 0.3;
 export const EVALUATION_QUALITY_PRACTICE_CONVERSION = 0.4;
 export const EVALUATION_QUALITY_LAB_RECORD_MAX = 30;
+/**
+ * What a lab has learnt about testing goes stale. The first part of its record
+ * is foundations and lasts; above that it loses a point every few weeks, so
+ * there is always something to gain and, after a bad choice, something to lose.
+ */
+export const EVALUATION_RECORD_FOUNDATION = 20;
+export const EVALUATION_RECORD_FADE_WEEKS = 10;
+/**
+ * What a lab learns about alignment it can put to work: practical control moves
+ * by this much of any change in alignment science.
+ */
+export const ALIGNMENT_SCIENCE_CONTROL_CONVERSION = 0.5;
 export const OPERATIONAL_DEFENCE_PRACTICAL_CONTROL_WEIGHT = 0.7;
 export const OPERATIONAL_DEFENCE_SECURITY_WEIGHT = 0.3;
 
@@ -130,15 +142,49 @@ export function evaluationQualityBreakdown(
   };
 }
 
+/** The most of a lab's record that is kept: for the player, only what counts. */
+function evaluationRecordMax(lab: Readonly<Pick<LabState, "control">>): number {
+  return lab.control === "player" ? EVALUATION_QUALITY_LAB_RECORD_MAX : 100;
+}
+
+/**
+ * A lab's evaluation record after a change to it. The player's never holds more
+ * than counts, so a loss always costs something, even from the very top.
+ */
+export function evaluationRecordAfter(
+  lab: Readonly<Pick<LabState, "control" | "safety">>,
+  amount: number,
+): number {
+  const max = evaluationRecordMax(lab);
+  return Math.max(0, Math.min(max, Math.min(max, lab.safety.evalQuality) + amount));
+}
+
+/** The player's record a week later: whole points, and never below the foundations. */
+export function fadedEvaluationRecord(record: number, week: number): number {
+  const kept = Math.min(EVALUATION_QUALITY_LAB_RECORD_MAX, record);
+  return kept > EVALUATION_RECORD_FOUNDATION && week % EVALUATION_RECORD_FADE_WEEKS === 0
+    ? Math.max(EVALUATION_RECORD_FOUNDATION, kept - 1)
+    : kept;
+}
+
 /** How far a change to the player lab's own record moves effective evaluation quality. */
 export function evaluationQualityRecordEffect(
   state: Readonly<GameState>,
   amount: number,
 ): number {
-  const record = state.labs[state.run.playerLabId]?.safety.evalQuality ?? 0;
-  const counted = (value: number): number =>
-    Math.min(EVALUATION_QUALITY_LAB_RECORD_MAX, clamp(value));
-  return Math.round((counted(record + amount) - counted(record)) * 10) / 10;
+  const lab = state.labs[state.run.playerLabId];
+  if (lab === undefined) return 0;
+  const change = evaluationRecordAfter(lab, amount) - evaluationRecordAfter(lab, 0);
+  return Math.round(change * 10) / 10;
+}
+
+/** How far a change to a lab's alignment science moves its practical control. */
+export function alignmentScienceControlEffect(
+  lab: Readonly<Pick<LabState, "safety">>,
+  amount: number,
+): number {
+  const science = lab.safety.alignmentScience;
+  return (clamp(science + amount) - science) * ALIGNMENT_SCIENCE_CONTROL_CONVERSION;
 }
 
 /**

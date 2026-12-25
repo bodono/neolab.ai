@@ -24,6 +24,8 @@ export * from "./rivals/index.ts";
 export * from "./coalition/index.ts";
 // Every crisis a run has entered, for tools that measure finished runs.
 export { nominatedCrises, type NominatedCrisis } from "./endgame/crisis-history.ts";
+// What a lab's own evaluations are worth, for tools that measure runs.
+export { effectiveEvaluationQuality } from "./safety/effective-safety.ts";
 // Which crisis choices are open, for tools that play them.
 export {
   canRepeatUnclearProof,

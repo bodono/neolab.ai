@@ -14,7 +14,7 @@ import type { GameState, ModelState } from "../../model/state.ts";
 import { fraction, rating } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
-import { setEvaluationSkill } from "../../safety/__tests__/evaluation-skill.ts";
+import { setEvaluationSkill } from "../../developer/evaluation-skill.ts";
 import {
   CAPABILITY_CHALLENGE_RULES,
   CAPABILITY_VERIFIER_RULES,

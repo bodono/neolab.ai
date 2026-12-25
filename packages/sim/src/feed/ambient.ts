@@ -19,6 +19,7 @@ import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { EffectSource, GameState, LabState, ModelState } from "../model/state.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
+import { effectiveEvaluationQuality } from "../safety/effective-safety.ts";
 
 interface AmbientLine {
   readonly summary: string;
@@ -264,7 +265,7 @@ function isVisiblyNervous(state: Readonly<GameState>, playerLab: LabState): bool
   return (
     ownedModels.length > 0 &&
     (playerLab.safety.safetyCulture < 45 ||
-      playerLab.safety.evalQuality < 40 ||
+      effectiveEvaluationQuality(state) < 35 ||
       ownedModels.some((model) => model.anomalies.length > 0 || model.accessLevel >= 4))
   );
 }
