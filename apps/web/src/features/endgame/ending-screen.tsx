@@ -743,6 +743,172 @@ function buildAuditTimeline(audit: BrowserPostRunAudit): readonly {
   return events.sort((left, right) => left.week - right.week || left.order - right.order);
 }
 
+type LineageAudit = BrowserPostRunAudit["lineageTruth"][number];
+type CustodyAudit = BrowserPostRunAudit["artifactCustody"][number];
+
+/**
+ * A long run has about thirty rival candidates. The player's own models, and the
+ * one whose launch ended the run, stay in view; the rest open on request.
+ */
+function OwnModelsThenRivals<Entry>({
+  own,
+  rivals,
+  rivalNote,
+  card,
+}: {
+  readonly own: readonly Entry[];
+  readonly rivals: readonly Entry[];
+  readonly rivalNote: string;
+  readonly card: (entry: Entry) => ReactElement;
+}): ReactElement {
+  return (
+    <>
+      {own.length === 0 ? null : <div>{own.map(card)}</div>}
+      {rivals.length === 0 ? null : (
+        <details className="audit-fold">
+          <summary>
+            <span>
+              See{" "}
+              {count(
+                rivals.length,
+                own.length === 0 ? "rival model" : "other rival model",
+              )}
+            </span>
+            <small>{rivalNote}</small>
+          </summary>
+          <div>{rivals.map(card)}</div>
+        </details>
+      )}
+    </>
+  );
+}
+
+function LineageCard({ lineage }: { readonly lineage: LineageAudit }): ReactElement {
+  return (
+    <article
+      className={
+        lineage.superintelligenceTruth === "genuine"
+          ? "audit-lineage-genuine"
+          : "audit-lineage-not-genuine"
+      }
+    >
+      <header>
+        <div>
+          <span>{lineage.ownerLabName}</span>
+          <h4>
+            {lineage.firstQualifyingModelName}
+            {lineage.variants.length > 1 ? " and its later versions" : ""}
+          </h4>
+        </div>
+        <strong>
+          {lineage.superintelligenceTruth === "genuine"
+            ? "THE REAL THING"
+            : "NOT THE REAL THING"}
+        </strong>
+      </header>
+      <p>
+        Became a candidate in {formatGameWeekInText(lineage.firstQualifyingWeek)}, with a
+        Frontier Capability of {lineage.firstQualifyingFrontierCapability.toFixed(1)} and
+        its weakest skill at {lineage.firstQualifyingBreadth.toFixed(1)}. The starting
+        chance of the real thing was{" "}
+        <strong>{(lineage.probabilityAtFirstCrossing * 100).toFixed(0)}%</strong>.
+      </p>
+      <ul>
+        {lineage.variants.map((variant) => (
+          <li key={variant.modelId}>
+            <strong>{variant.displayName}</strong>
+            <span>
+              Frontier Capability {variant.frontierCapability.toFixed(1)} ·{" "}
+              {formatGameWeekInText(variant.trainedAtWeek)}
+              {variant.inherited
+                ? " · a later version, so the same answer"
+                : " · the first to qualify"}
+              {variant.modelId === lineage.nominatedModelId
+                ? " · the one you nominated"
+                : ""}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function CustodyCard({ artifact }: { readonly artifact: CustodyAudit }): ReactElement {
+  return (
+    <article className={artifact.isNominatedArtifact ? "audit-custody-nominated" : ""}>
+      <header>
+        <div>
+          <span>{artifact.ownerLabName}</span>
+          <h4>{artifact.displayName}</h4>
+        </div>
+        <strong>{custodyLabel(artifact)}</strong>
+      </header>
+      <p>{artifact.basis}</p>
+      <dl>
+        <div>
+          <dt>Highest access</dt>
+          <dd>{artifact.maximumAccessEver} / 5</dd>
+        </div>
+        <div>
+          <dt>Trouble building up</dt>
+          <dd>{artifact.hazardPressure.toFixed(1)}</dd>
+        </div>
+        <div>
+          <dt>Containment load</dt>
+          <dd>{artifact.containmentLoad.toFixed(1)}</dd>
+        </div>
+        <div>
+          <dt>Connected to a network</dt>
+          <dd>{count(artifact.networkExposureWeeks, "week")}</dd>
+        </div>
+        <div>
+          <dt>Of that, open to customers</dt>
+          <dd>{count(artifact.servingExposureWeeks, "week")}</dd>
+        </div>
+        <div>
+          <dt>Shutdown attempts</dt>
+          <dd>{artifact.retirementAttemptCount}</dd>
+        </div>
+        <div>
+          <dt>Shutdown confirmed</dt>
+          <dd>{reportLabel(artifact.retirementVerification)}</dd>
+        </div>
+      </dl>
+      {artifact.archiveDisposition === undefined ? null : (
+        <p className="audit-custody-disposition">
+          What was kept: {reportWords(artifact.archiveDisposition)}
+        </p>
+      )}
+      {artifact.nominationExposure === undefined ? null : (
+        <p className="audit-custody-disposition">
+          When you nominated it, in{" "}
+          {formatGameWeekInText(artifact.nominationExposure.capturedAtWeek)}: highest
+          access {artifact.nominationExposure.maximumAccessEver} / 5,{" "}
+          {count(artifact.nominationExposure.autonomousWeeks, "week")} acting on its own,{" "}
+          {count(artifact.nominationExposure.networkExposureWeeks, "week")} connected to a
+          network, {artifact.nominationExposure.servingExposureWeeks} of them open to
+          customers, and{" "}
+          {count(artifact.nominationExposure.retirementAttemptCount, "shutdown attempt")}.
+        </p>
+      )}
+      <ol>
+        {artifact.custodyEvents.map((event, index) => (
+          <li key={`${String(event.week)}:${event.kind}:${String(index)}`}>
+            <time>{formatGameWeek(event.week)}</time>
+            <span>
+              {event.kind === "retirement-attempt"
+                ? "Shutdown order"
+                : reportLabel(event.kind)}
+            </span>
+            <p>{event.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </article>
+  );
+}
+
 export function PostRunAudit({
   audit,
 }: {
@@ -801,6 +967,20 @@ export function PostRunAudit({
       : audit.lineageTruth.find(
           (lineage) => lineage.nominatedModelId === nominatedArtifact.modelId,
         )) ?? audit.lineageTruth.find((lineage) => lineage.isPlayerLineage);
+  const shownLineages = new Set([
+    ...audit.lineageTruth
+      .filter((lineage) => lineage.isPlayerLineage)
+      .map((lineage) => lineage.lineageId),
+    ...audit.artifactCustody
+      .filter((artifact) => artifact.endedRun)
+      .map((artifact) => artifact.lineageId),
+  ]);
+  const rivalLineages = audit.lineageTruth.filter(
+    (lineage) => !shownLineages.has(lineage.lineageId),
+  );
+  const realRivals = rivalLineages.filter(
+    (lineage) => lineage.superintelligenceTruth === "genuine",
+  ).length;
   const derivedRows =
     audit.derivedScores === undefined
       ? []
@@ -934,61 +1114,21 @@ export function PostRunAudit({
             No lab built a model capable enough to be a candidate before the run ended.
           </p>
         ) : (
-          <div>
-            {audit.lineageTruth.map((lineage) => (
-              <article
-                className={
-                  lineage.superintelligenceTruth === "genuine"
-                    ? "audit-lineage-genuine"
-                    : "audit-lineage-not-genuine"
-                }
-                key={lineage.lineageId}
-              >
-                <header>
-                  <div>
-                    <span>{lineage.ownerLabName}</span>
-                    <h4>
-                      {lineage.firstQualifyingModelName}
-                      {lineage.variants.length > 1 ? " and its later versions" : ""}
-                    </h4>
-                  </div>
-                  <strong>
-                    {lineage.superintelligenceTruth === "genuine"
-                      ? "THE REAL THING"
-                      : "NOT THE REAL THING"}
-                  </strong>
-                </header>
-                <p>
-                  Became a candidate in{" "}
-                  {formatGameWeekInText(lineage.firstQualifyingWeek)}, with a Frontier
-                  Capability of {lineage.firstQualifyingFrontierCapability.toFixed(1)} and
-                  its weakest skill at {lineage.firstQualifyingBreadth.toFixed(1)}. The
-                  starting chance of the real thing was{" "}
-                  <strong>
-                    {(lineage.probabilityAtFirstCrossing * 100).toFixed(0)}%
-                  </strong>
-                  .
-                </p>
-                <ul>
-                  {lineage.variants.map((variant) => (
-                    <li key={variant.modelId}>
-                      <strong>{variant.displayName}</strong>
-                      <span>
-                        Frontier Capability {variant.frontierCapability.toFixed(1)} ·{" "}
-                        {formatGameWeekInText(variant.trainedAtWeek)}
-                        {variant.inherited
-                          ? " · a later version, so the same answer"
-                          : " · the first to qualify"}
-                        {variant.modelId === lineage.nominatedModelId
-                          ? " · the one you nominated"
-                          : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
+          <>
+            {audit.lineageTruth.some((lineage) => lineage.isPlayerLineage) ? null : (
+              <p>Your lab never built a model capable enough to be a candidate.</p>
+            )}
+            <OwnModelsThenRivals
+              own={audit.lineageTruth.filter((lineage) =>
+                shownLineages.has(lineage.lineageId),
+              )}
+              rivals={rivalLineages}
+              rivalNote={`${realRivals === 0 ? "None" : String(realRivals)} ${realRivals > 1 ? "were" : "was"} the real thing`}
+              card={(lineage) => (
+                <LineageCard key={lineage.lineageId} lineage={lineage} />
+              )}
+            />
+          </>
         )}
       </section>
 
@@ -1131,89 +1271,18 @@ export function PostRunAudit({
         {audit.artifactCustody.length === 0 ? (
           <p>No model was ever capable enough to need locking up.</p>
         ) : (
-          <div>
-            {audit.artifactCustody.map((artifact) => (
-              <article
-                className={artifact.isNominatedArtifact ? "audit-custody-nominated" : ""}
-                key={artifact.modelId}
-              >
-                <header>
-                  <div>
-                    <span>{artifact.ownerLabName}</span>
-                    <h4>{artifact.displayName}</h4>
-                  </div>
-                  <strong>{custodyLabel(artifact)}</strong>
-                </header>
-                <p>{artifact.basis}</p>
-                <dl>
-                  <div>
-                    <dt>Highest access</dt>
-                    <dd>{artifact.maximumAccessEver} / 5</dd>
-                  </div>
-                  <div>
-                    <dt>Trouble building up</dt>
-                    <dd>{artifact.hazardPressure.toFixed(1)}</dd>
-                  </div>
-                  <div>
-                    <dt>Containment load</dt>
-                    <dd>{artifact.containmentLoad.toFixed(1)}</dd>
-                  </div>
-                  <div>
-                    <dt>Connected to a network</dt>
-                    <dd>{count(artifact.networkExposureWeeks, "week")}</dd>
-                  </div>
-                  <div>
-                    <dt>Of that, open to customers</dt>
-                    <dd>{count(artifact.servingExposureWeeks, "week")}</dd>
-                  </div>
-                  <div>
-                    <dt>Shutdown attempts</dt>
-                    <dd>{artifact.retirementAttemptCount}</dd>
-                  </div>
-                  <div>
-                    <dt>Shutdown confirmed</dt>
-                    <dd>{reportLabel(artifact.retirementVerification)}</dd>
-                  </div>
-                </dl>
-                {artifact.archiveDisposition === undefined ? null : (
-                  <p className="audit-custody-disposition">
-                    What was kept: {reportWords(artifact.archiveDisposition)}
-                  </p>
-                )}
-                {artifact.nominationExposure === undefined ? null : (
-                  <p className="audit-custody-disposition">
-                    When you nominated it, in{" "}
-                    {formatGameWeekInText(artifact.nominationExposure.capturedAtWeek)}:
-                    highest access {artifact.nominationExposure.maximumAccessEver} / 5,{" "}
-                    {count(artifact.nominationExposure.autonomousWeeks, "week")} acting on
-                    its own,{" "}
-                    {count(artifact.nominationExposure.networkExposureWeeks, "week")}{" "}
-                    connected to a network,{" "}
-                    {artifact.nominationExposure.servingExposureWeeks} of them open to
-                    customers, and{" "}
-                    {count(
-                      artifact.nominationExposure.retirementAttemptCount,
-                      "shutdown attempt",
-                    )}
-                    .
-                  </p>
-                )}
-                <ol>
-                  {artifact.custodyEvents.map((event, index) => (
-                    <li key={`${String(event.week)}:${event.kind}:${String(index)}`}>
-                      <time>{formatGameWeek(event.week)}</time>
-                      <span>
-                        {event.kind === "retirement-attempt"
-                          ? "Shutdown order"
-                          : reportLabel(event.kind)}
-                      </span>
-                      <p>{event.detail}</p>
-                    </li>
-                  ))}
-                </ol>
-              </article>
-            ))}
-          </div>
+          <OwnModelsThenRivals
+            own={audit.artifactCustody.filter((artifact) =>
+              shownLineages.has(artifact.lineageId),
+            )}
+            rivals={audit.artifactCustody.filter(
+              (artifact) => !shownLineages.has(artifact.lineageId),
+            )}
+            rivalNote="Where each one ended up"
+            card={(artifact) => (
+              <CustodyCard key={artifact.modelId} artifact={artifact} />
+            )}
+          />
         )}
       </section>
 

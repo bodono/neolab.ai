@@ -263,6 +263,105 @@ describe("terminal post-run audit in Chromium", () => {
     ).toEqual(["The one that ended the run", "Launched, but not the real thing"]);
   });
 
+  it("keeps your models and the winner in view, and folds the other rivals away", () => {
+    const audit = auditFixture();
+    const [lineage] = audit.lineageTruth;
+    const [custody] = audit.artifactCustody;
+    if (lineage === undefined || custody === undefined) {
+      throw new Error("Candidate fixtures missing");
+    }
+    const rivals = ["Gronk-24", "Gronk-25", "GBT-25"].map((name) => ({
+      name,
+      lineageId: `lineage:${name}`,
+    }));
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...audit,
+            lineageTruth: [
+              lineage,
+              ...rivals.map(({ name, lineageId }) => ({
+                ...lineage,
+                lineageId,
+                isPlayerLineage: false,
+                ownerLabName: "A rival",
+                firstQualifyingModelName: name,
+                superintelligenceTruth: "genuine" as const,
+              })),
+            ],
+            artifactCustody: [
+              { ...custody, lineageId: lineage.lineageId, endedRun: false },
+              ...rivals.map(({ name, lineageId }) => ({
+                ...custody,
+                modelId: `model:${name}`,
+                displayName: name,
+                ownerLabName: "A rival",
+                lineageId,
+                isNominatedArtifact: false,
+                endedRun: name === "Gronk-25",
+                lifecycle: name === "Gronk-25" ? "deployed" : "active-hazard",
+              })),
+            ],
+          }}
+        />,
+      ),
+    );
+
+    const names = (selector: string): readonly (string | null)[] =>
+      [...document.querySelectorAll(`${selector} h4`)].map((name) => name.textContent);
+    for (const [section, own] of [
+      [".audit-lineages", lineage.firstQualifyingModelName],
+      [".audit-custody", custody.displayName],
+    ] as const) {
+      expect(names(`${section} > div`)).toEqual([own, "Gronk-25"]);
+      expect(names(`${section} > details`)).toEqual(["Gronk-24", "GBT-25"]);
+      const fold = document.querySelector<HTMLDetailsElement>(`${section} > details`);
+      expect(fold?.open).toBe(false);
+      expect(fold?.querySelector("summary")?.textContent).toContain(
+        "See 2 other rival models",
+      );
+      const hidden = fold?.querySelector("article");
+      expect(hidden?.checkVisibility()).toBe(false);
+      act(() => fold?.querySelector("summary")?.click());
+      expect(hidden?.checkVisibility()).toBe(true);
+    }
+    expect(
+      document.querySelector(".audit-lineages > details > summary")?.textContent,
+    ).toContain("2 were the real thing");
+  });
+
+  it("says so when your lab never had a candidate of its own", () => {
+    const audit = auditFixture();
+    const [lineage] = audit.lineageTruth;
+    if (lineage === undefined) throw new Error("Lineage fixture missing");
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...audit,
+            lineageTruth: [
+              {
+                ...lineage,
+                isPlayerLineage: false,
+                superintelligenceTruth: "not-genuine",
+              },
+            ],
+            artifactCustody: [],
+          }}
+        />,
+      ),
+    );
+
+    const section = document.querySelector(".audit-lineages");
+    expect(section?.textContent).toContain(
+      "Your lab never built a model capable enough to be a candidate.",
+    );
+    expect(section?.querySelector("summary")?.textContent).toBe(
+      "See 1 rival modelNone was the real thing",
+    );
+  });
+
   it("says when an internal review came before a test", () => {
     const audit = auditFixture();
     const [proof] = audit.capabilityProofLedger;
