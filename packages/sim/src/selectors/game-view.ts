@@ -241,6 +241,12 @@ import {
   safetyShareWarning,
   untestedLaunchWarning,
 } from "../politics/office.ts";
+import {
+  projectPact,
+  projectSecrets,
+  type PactView,
+  type SecretsView,
+} from "./pact-view.ts";
 import type {
   GovernmentInterventionBand,
   GovernmentInterventionKind,
@@ -2160,6 +2166,10 @@ export interface GameView {
   readonly people: PeopleView;
   readonly fundraising: FundraisingView;
   readonly politics: PoliticsView;
+  /** The labs' agreement to slow down, while one is running. */
+  readonly pact?: PactView;
+  /** What the lab is hiding, and who might say so. */
+  readonly secrets: SecretsView;
   readonly world: WorldView;
   readonly endgame: EndgameView;
   /** Present from the first live candidate until the outcome is settled. */
@@ -5653,6 +5663,7 @@ export function projectGameView(
 
   const endgame = projectEndgameView(state, content, context);
   const race = projectRaceView(state, content, endgame, worldView.rivals);
+  const pact = projectPact(state, content);
   return {
     meta,
     identity,
@@ -5693,6 +5704,8 @@ export function projectGameView(
     people: projectPeopleView(state, content, context.viewerLabId),
     fundraising,
     politics: projectPolitics(state, content, context.viewerLabId),
+    ...(pact === undefined ? {} : { pact }),
+    secrets: projectSecrets(state),
     world: worldView,
     endgame,
     ...(race === undefined ? {} : { race }),

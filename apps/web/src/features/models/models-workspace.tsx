@@ -1572,6 +1572,10 @@ export function AnomalyInvestigationDialog({
                   Spend nothing and leave the warning unresolved. Each case costs you
                   once. Make a habit of it and your own evaluators start telling you what
                   you would like to hear.
+                  {anomaly.severityLabel === "Serious" ||
+                  anomaly.severityLabel === "Critical"
+                    ? " If this model goes on sale, somebody may tell the world."
+                    : ""}
                 </p>
                 <dl>
                   <div>

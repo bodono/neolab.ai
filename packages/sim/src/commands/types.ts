@@ -157,6 +157,14 @@ export interface LeaveGovernmentProgrammeCommand {
   readonly programmeId: GovernmentProgrammeId;
 }
 
+/** Tell the world something the lab has been hiding, before anybody else does. */
+export interface OwnUpToSecretCommand {
+  readonly kind: "own-up-to-secret";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly secretId: string;
+}
+
 export interface StartLobbyingProjectCommand {
   readonly kind: "start-lobbying-project";
   readonly meta: CommandMeta;
@@ -484,6 +492,7 @@ export type GameCommand =
   | StartAgiComponentCommand
   | JoinGovernmentProgrammeCommand
   | LeaveGovernmentProgrammeCommand
+  | OwnUpToSecretCommand
   | StartLobbyingProjectCommand
   | ConductRivalDiplomacyCommand
   | ProposeCoalitionCommand

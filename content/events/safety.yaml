@@ -175,7 +175,7 @@ events:
                 memories:
                   - key: safety.disclosure.buried
                     subjects: [{ type: player-lab }]
-                    tags: [buried, undisclosed]
+                    tags: [buried, undisclosed, secret]
               - id: leaked
                 minimumInclusive: 0.68
                 maximumExclusive: 1

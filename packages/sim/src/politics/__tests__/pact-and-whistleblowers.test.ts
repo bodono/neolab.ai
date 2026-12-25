@@ -1,0 +1,817 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  contentId,
+  validateCompiledContent,
+  type CompiledContent,
+  type EventDefinition,
+  type EventOptionDefinition,
+} from "@neolab/content-schema";
+
+import rawBundle from "../../../../content/generated/content.bundle.json";
+import { applyCommand } from "../../commands/apply.ts";
+import type { GameCommand } from "../../commands/types.ts";
+import { createNewGame } from "../../engine/create-new-game.ts";
+import type { DeepMutable } from "../../engine/draft.ts";
+import { resolveModifierValue } from "../../engine/modifier-resolver.ts";
+import { createTransaction } from "../../engine/transaction.ts";
+import {
+  collectMandatoryTriggers,
+  instantiateEvent,
+  resolveEventOption,
+} from "../../events/event-engine.ts";
+import { addBaselineModelsForTest } from "../../model/fixture.ts";
+import type { AnomalyId, EvaluationId, LabId } from "../../model/ids.ts";
+import { gameStateSchema } from "../../model/schema.ts";
+import { calendarFromTick, type GameState } from "../../model/state.ts";
+import { rating, tick } from "../../model/units.ts";
+import type { RandomOracle } from "../../random/oracle.ts";
+import { seed128 } from "../../random/seed.ts";
+import {
+  calculateRivalProgrammeMultiplier,
+  calculateRivalProgressMultiplier,
+  calculateRivalResearchPace,
+} from "../../rivals/pacing.ts";
+import { projectPact, projectSecrets } from "../../selectors/pact-view.ts";
+import {
+  PACT_GAP_WEEKS,
+  PACT_TAG,
+  PACT_TERMS,
+  RIVAL_CAUGHT_AFTER_WEEKS,
+  endPact,
+  rivalKeepsWordChance,
+  updatePactWeekly,
+} from "../pact.ts";
+import {
+  QUIET_AFTER_SPEAKING_WEEKS,
+  SECRETS,
+  SECRET_GRACE_WEEKS,
+  SECRET_TAG,
+  SERIOUS_WARNING,
+  comesInsideChance,
+  labSecrets,
+  ownUpToSecret,
+  quoteOwnUp,
+  speakingUpRule,
+  updateWhistleblowingWeekly,
+  weeklySpeakUpChance,
+} from "../whistleblowers.ts";
+
+const content: CompiledContent = validateCompiledContent(rawBundle);
+const FIRST = contentId("base:event.rival.pact-first");
+const SECOND = contentId("base:event.rival.pact-second");
+const CAUGHT = contentId("base:event.rival.pact-rival-caught");
+const FOUND_OUT = contentId("base:event.rival.pact-found-out");
+const PACT_INSIDE = contentId("base:event.people.pact-inside");
+const INSIDE = contentId("base:event.people.whistle-inside");
+const OUTSIDE = contentId("base:event.people.whistle-outside");
+const TURTLE = contentId("base:event.research.adversarial-turtle");
+const SPEAKING_UP = contentId("base:event.people.speaking-up");
+const START = 620;
+const CAPABILITY = "lab.research.capability.output";
+
+type Tx = ReturnType<typeof createTransaction>;
+type EventId = typeof FIRST;
+
+/** Every draw is `draw`, so 0 always happens and 0.999 never does; `route` is one of them. */
+function oracle(draw: number, route = draw): RandomOracle {
+  return {
+    uniform: (key) => (key.segments.includes("route") ? route : draw),
+    integer: (_key, minimum) => minimum,
+    triangular: (_key, minimum) => minimum,
+    weighted: (_key, weights) => Object.keys(weights)[0] as never,
+    shuffle: (_key, values) => [...values],
+  };
+}
+
+function definition(id: EventId): EventDefinition {
+  const found = content.events.definitions[id];
+  if (found === undefined) throw new Error(`Event ${id} missing`);
+  return found;
+}
+
+function option(id: EventId, optionId: string): EventOptionDefinition {
+  const found = definition(id).options.find((candidate) => candidate.id === optionId);
+  if (found === undefined) throw new Error(`Option ${optionId} missing`);
+  return found;
+}
+
+/** A Standard game in week 620, with a world at the first pact's level. */
+function game(change: (draft: DeepMutable<GameState>) => void = () => undefined): Tx {
+  const draft = structuredClone(
+    addBaselineModelsForTest(
+      createNewGame(
+        {
+          seed: seed128("0123456789abcdef0123456789abcdef"),
+          difficultyId: contentId("base:difficulty.standard"),
+          leaderId: contentId("base:leader.sam-altmann"),
+          mandateId: contentId("base:mandate.build-the-science"),
+        },
+        content,
+      ),
+      content,
+    ),
+  ) as DeepMutable<GameState>;
+  for (const model of Object.values(draft.models)) {
+    for (const key of Object.keys(
+      model.trueCapability,
+    ) as (keyof typeof model.trueCapability)[]) {
+      model.trueCapability[key] = rating(80);
+    }
+  }
+  setWeek(draft, START);
+  change(draft);
+  return createTransaction(draft);
+}
+
+function setWeek(draft: DeepMutable<GameState>, week: number): void {
+  draft.run.tick = tick(week);
+  draft.run.calendar = calendarFromTick(draft.run.tick);
+}
+
+function goTo(tx: Tx, week: number): void {
+  tx.update((draft) => {
+    setWeek(draft, week);
+  });
+}
+
+function flags(tx: Tx): Readonly<Record<string, unknown>> {
+  return player(tx).flags;
+}
+
+function player(tx: Tx): GameState["labs"][LabId] {
+  const state = tx.read();
+  const lab = state.labs[state.run.playerLabId];
+  if (lab === undefined) throw new Error("Player lab missing");
+  return lab;
+}
+
+function rivals(tx: Tx): readonly LabId[] {
+  return Object.keys(tx.read().world.rivals) as LabId[];
+}
+
+/** Opens an event as if it were due, whatever its era, and answers it. */
+function answer(tx: Tx, id: EventId, optionId: string, draw = 0): void {
+  const { exclusions: _exclusions, ...rest } = definition(id);
+  const open: CompiledContent = {
+    ...content,
+    events: {
+      ...content.events,
+      definitions: {
+        ...content.events.definitions,
+        [id]: { ...rest, phase: "any", unique: false, prerequisites: { type: "always" } },
+      },
+    },
+  };
+  const instanceId = instantiateEvent(
+    tx,
+    open,
+    id,
+    {
+      source: "mandatory",
+      triggerKey: `test:${id}:${String(tx.read().run.tick)}`,
+      tokens: { SECRET: "the canteen has a second menu" },
+    },
+    oracle(draw),
+  );
+  resolveEventOption(tx, open, instanceId, optionId);
+}
+
+function due(tx: Tx): readonly string[] {
+  return collectMandatoryTriggers(tx.read(), content)
+    .filter(({ triggerKey }) => /^(?:pact|whistleblower)/.test(triggerKey))
+    .map(({ definitionId }) => definitionId);
+}
+
+function pact(tx: Tx): NonNullable<GameState["world"]["pacingPact"]> {
+  const found = tx.read().world.pacingPact;
+  if (found === undefined) throw new Error("No pact on record");
+  return found;
+}
+
+/** The player's capability research, where 1 is what it was before any pact. */
+function capability(tx: Tx): number {
+  const value = (state: GameState): number =>
+    resolveModifierValue(state, CAPABILITY, 1).final;
+  return value(tx.read()) / value(game().read());
+}
+
+/** Hides one thing: the toaster. */
+function hideTheToaster(tx: Tx): void {
+  answer(tx, TURTLE, "fix-quietly");
+}
+
+function setCandour(value: number): (draft: DeepMutable<GameState>) => void {
+  return (draft) => {
+    const lab = draft.labs[draft.run.playerLabId];
+    if (lab !== undefined) lab.organisation.hiddenInternalCandour = rating(value);
+  };
+}
+
+function startCountdown(tx: Tx): void {
+  const [labId] = rivals(tx);
+  if (labId === undefined) throw new Error("No rivals");
+  tx.update((draft) => {
+    const rival = draft.world.rivals[labId];
+    if (rival === undefined) return;
+    rival.candidateCountdown = { status: "active" } as NonNullable<
+      typeof rival.candidateCountdown
+    >;
+  });
+}
+
+describe("the pact's text and the pact's rules", () => {
+  it("slows the player on the button exactly as long and as much as the rivals", () => {
+    for (const [index, id] of [FIRST, SECOND].entries()) {
+      const terms = PACT_TERMS[index];
+      const slowed = option(id, "agree").immediateEffects.find(
+        (effect) => effect.kind === "add-modifier" && effect.target === CAPABILITY,
+      );
+      expect(slowed).toMatchObject({
+        operation: "multiply",
+        value: terms?.rivalPace,
+        durationWeeks: terms?.weeks,
+        tags: [PACT_TAG],
+      });
+    }
+  });
+
+  it("has words for every secret in the game, and a secret for all its words", () => {
+    const tagged = new Set<string>();
+    for (const { options } of Object.values(content.events.definitions)) {
+      for (const { memories, checks } of options) {
+        const hidden = memories.filter((memory) => memory.tags.includes(SECRET_TAG));
+        // An option that may leak at once is a secret only where it did not.
+        if (hidden.length > 0) expect(checks).toEqual([]);
+        for (const memory of [
+          ...hidden,
+          ...checks.flatMap((check) =>
+            check.outcomes.flatMap((outcome) =>
+              outcome.memories.filter((candidate) => candidate.tags.includes(SECRET_TAG)),
+            ),
+          ),
+        ]) {
+          tagged.add(memory.key);
+        }
+      }
+    }
+    expect([...tagged].sort()).toEqual(Object.keys(SECRETS).sort());
+  });
+
+  it("never mentions a pact or a secret that is already over", () => {
+    for (const id of [FOUND_OUT, PACT_INSIDE, INSIDE, OUTSIDE]) {
+      for (const { immediateEffects } of definition(id).options) {
+        expect(
+          immediateEffects.some(
+            (effect) => effect.kind === "set-flag" && effect.flag === "whistle:answer",
+          ),
+        ).toBe(true);
+      }
+    }
+  });
+});
+
+describe("the pact", () => {
+  it("is offered once the world is ready, and again after a rest", () => {
+    const tx = game();
+    expect(due(tx)).toEqual([FIRST]);
+    answer(tx, FIRST, "refuse");
+    expect(pact(tx).active).toBeUndefined();
+    expect(due(tx)).toEqual([]);
+    goTo(tx, START + PACT_GAP_WEEKS - 1);
+    expect(due(tx)).toEqual([]);
+    goTo(tx, START + PACT_GAP_WEEKS);
+    expect(due(tx)).toEqual([SECOND]);
+    answer(tx, SECOND, "refuse");
+    goTo(tx, START + 10 * PACT_GAP_WEEKS);
+    expect(due(tx)).toEqual([]);
+  });
+
+  it("slows the rivals that keep their word, and only their research", () => {
+    const tx = game();
+    const before = rivals(tx).map((labId) =>
+      calculateRivalResearchPace(tx.read(), labId),
+    );
+    const programme = calculateRivalProgrammeMultiplier(tx.read());
+    answer(tx, FIRST, "agree");
+    tx.update((draft) => {
+      const [first] = draft.world.pacingPact?.active?.rivals ?? [];
+      for (const rival of draft.world.pacingPact?.active?.rivals ?? []) {
+        rival.keeping = rival === first;
+      }
+    });
+    const [keeper] = pact(tx).active?.rivals ?? [];
+    for (const [index, labId] of rivals(tx).entries()) {
+      expect(calculateRivalResearchPace(tx.read(), labId)).toBeCloseTo(
+        (before[index] ?? 0) * (labId === keeper?.labId ? 0.6 : 1),
+      );
+    }
+    expect(calculateRivalProgrammeMultiplier(tx.read())).toBe(programme);
+    expect(capability(tx)).toBeCloseTo(0.6);
+  });
+
+  it("lets every rival decide for itself, from its character", () => {
+    const tx = game();
+    const chances = rivals(tx).map((labId) => rivalKeepsWordChance(tx.read(), labId));
+    expect(new Set(chances).size).toBeGreaterThan(1);
+    for (const chance of chances) {
+      expect(chance).toBeGreaterThanOrEqual(0.15);
+      expect(chance).toBeLessThanOrEqual(0.95);
+    }
+  });
+
+  it("runs its course, then gives everybody their speed back", () => {
+    const tx = game();
+    answer(tx, FIRST, "agree");
+    goTo(tx, START + 25);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(pact(tx).active).toBeDefined();
+    goTo(tx, START + 26);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(pact(tx).active).toBeUndefined();
+    expect(pact(tx).last).toEqual({ endedAt: START + 26, how: "ran-its-course" });
+    expect(pact(tx).nextOfferAt).toBe(START + 26 + PACT_GAP_WEEKS);
+    expect(capability(tx)).toBeCloseTo(1);
+    for (const labId of rivals(tx)) {
+      expect(calculateRivalResearchPace(tx.read(), labId)).toBe(
+        calculateRivalProgressMultiplier(tx.read()),
+      );
+    }
+  });
+
+  it("ends when a rival has a candidate, and is not offered during the race", () => {
+    const tx = game();
+    answer(tx, FIRST, "agree");
+    startCountdown(tx);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(pact(tx).last?.how).toBe("overtaken");
+    expect(capability(tx)).toBeCloseTo(1);
+
+    const racing = game();
+    startCountdown(racing);
+    expect(due(racing)).toEqual([]);
+  });
+
+  it("leaves the player at full speed when the player only pretends", () => {
+    const tx = game();
+    const culture = player(tx).safety.safetyCulture;
+    answer(tx, FIRST, "sign-only");
+    expect(capability(tx)).toBeCloseTo(1);
+    expect(pact(tx).active?.player).toBe("pretending");
+    expect(player(tx).safety.safetyCulture).toBe(culture - 10);
+    expect(labSecrets(tx.read())).toMatchObject([{ livePact: true, weight: 9 }]);
+    // Culture recovers to its floor in weeks, so the floor has to sink as well.
+    expect(
+      resolveModifierValue(tx.read(), "lab.organisation.safetyCultureFloor", 50).final,
+    ).toBe(35);
+  });
+
+  it("makes a finished lie an ordinary secret", () => {
+    const tx = game();
+    answer(tx, FIRST, "sign-only");
+    goTo(tx, START + 26);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(labSecrets(tx.read())).toMatchObject([{ livePact: false, weight: 3 }]);
+  });
+});
+
+describe("a rival that breaks the pact", () => {
+  function withACheat(): Tx {
+    const tx = game();
+    answer(tx, FIRST, "agree");
+    tx.update((draft) => {
+      for (const rival of draft.world.pacingPact?.active?.rivals ?? []) {
+        rival.keeping = false;
+      }
+    });
+    goTo(tx, START + RIVAL_CAUGHT_AFTER_WEEKS);
+    updatePactWeekly(tx, oracle(0));
+    return tx;
+  }
+
+  it("comes out once, and only when somebody is cheating", () => {
+    const tx = withACheat();
+    expect(due(tx)).toEqual([CAUGHT]);
+    answer(tx, CAUGHT, "keep-your-word");
+    updatePactWeekly(tx, oracle(0));
+    expect(due(tx)).toEqual([]);
+    expect(flags(tx)["pact:rival-caught"]).toBeUndefined();
+
+    const honest = game();
+    answer(honest, FIRST, "agree");
+    honest.update((draft) => {
+      for (const rival of draft.world.pacingPact?.active?.rivals ?? []) {
+        rival.keeping = true;
+      }
+    });
+    goTo(honest, START + RIVAL_CAUGHT_AFTER_WEEKS);
+    updatePactWeekly(honest, oracle(0));
+    expect(due(honest)).toEqual([]);
+  });
+
+  it("slows down after all if it can be shamed, and shrugs if it cannot", () => {
+    const shamed = withACheat();
+    answer(shamed, CAUGHT, "show-everyone", 0);
+    expect(pact(shamed).active?.rivals.every((rival) => rival.keeping)).toBe(true);
+
+    const shameless = withACheat();
+    answer(shameless, CAUGHT, "show-everyone", 0.9);
+    expect(pact(shameless).active?.rivals.some((rival) => rival.keeping)).toBe(false);
+  });
+
+  it("frees the player too, if the player says so", () => {
+    const tx = withACheat();
+    answer(tx, CAUGHT, "leave");
+    expect(pact(tx).last?.how).toBe("player-left");
+    expect(capability(tx)).toBeCloseTo(1);
+  });
+});
+
+describe("whistleblowers", () => {
+  it("stay quiet while there is nothing to say, or it is too new", () => {
+    const tx = game();
+    updateWhistleblowingWeekly(tx, oracle(0));
+    expect(due(tx)).toEqual([FIRST]);
+    hideTheToaster(tx);
+    goTo(tx, START + SECRET_GRACE_WEEKS - 1);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    expect(player(tx).organisation.whistleblowing).toBeUndefined();
+  });
+
+  it("come to the player first where people speak freely, and go outside where not", () => {
+    for (const [candour, id] of [
+      [90, INSIDE],
+      [10, OUTSIDE],
+    ] as const) {
+      const tx = game(setCandour(candour));
+      hideTheToaster(tx);
+      goTo(tx, START + SECRET_GRACE_WEEKS);
+      updateWhistleblowingWeekly(tx, oracle(0, 0.5));
+      expect(due(tx)).toContain(id);
+    }
+    expect(comesInsideChance(game(setCandour(90)).read())).toBeCloseTo(0.9);
+    expect(comesInsideChance(game(setCandour(0)).read())).toBeCloseTo(0.05);
+  });
+
+  it("tell the event what they know", () => {
+    const tx = game();
+    hideTheToaster(tx);
+    goTo(tx, START + SECRET_GRACE_WEEKS);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    const [trigger] = collectMandatoryTriggers(tx.read(), content).filter(
+      ({ definitionId }) => definitionId === INSIDE,
+    );
+    expect(trigger?.tokens).toEqual({
+      SECRET: SECRETS["research.adversarial-turtle.fixed"]?.text,
+    });
+  });
+
+  it("are heard once for each secret, unless they are asked to keep quiet", () => {
+    const tx = game();
+    hideTheToaster(tx);
+    goTo(tx, START + SECRET_GRACE_WEEKS);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    const chance = weeklySpeakUpChance(tx.read());
+    answer(tx, INSIDE, "keep-it-quiet");
+    expect(labSecrets(tx.read())).toHaveLength(1);
+    expect(weeklySpeakUpChance(tx.read())).toBeGreaterThan(chance);
+    expect(Object.keys(flags(tx)).filter((flag) => flag.startsWith("whistle:"))).toEqual(
+      [],
+    );
+
+    const again = tx.read().run.tick + QUIET_AFTER_SPEAKING_WEEKS;
+    goTo(tx, again - 1);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    expect(player(tx).organisation.whistleblowing?.pending).toBeUndefined();
+    goTo(tx, again);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    expect(player(tx).organisation.whistleblowing?.pending).toBeDefined();
+    answer(tx, OUTSIDE, "admit-it");
+    expect(labSecrets(tx.read())).toEqual([]);
+    expect(weeklySpeakUpChance(tx.read())).toBe(0);
+  });
+
+  it("follow the lab's latest rule about speaking up", () => {
+    const tx = game();
+    hideTheToaster(tx);
+    const [chance, inside] = [
+      weeklySpeakUpChance(tx.read()),
+      comesInsideChance(tx.read()),
+    ];
+    answer(tx, SPEAKING_UP, "outside-line");
+    expect(speakingUpRule(tx.read())).toBe("protected");
+    expect(weeklySpeakUpChance(tx.read())).toBeCloseTo(chance * 1.5);
+    expect(comesInsideChance(tx.read())).toBeGreaterThan(inside);
+    goTo(tx, START + 1);
+    answer(tx, SPEAKING_UP, "reminder");
+    expect(speakingUpRule(tx.read())).toBe("silenced");
+    expect(weeklySpeakUpChance(tx.read())).toBeCloseTo(chance * 0.6);
+    expect(comesInsideChance(tx.read())).toBeLessThan(inside);
+  });
+
+  it("wait while a Deployment Crisis is on", () => {
+    const tx = game();
+    hideTheToaster(tx);
+    goTo(tx, START + SECRET_GRACE_WEEKS);
+    tx.update((draft) => {
+      draft.endgame = { stage: "candidate-activation" } as typeof draft.endgame;
+    });
+    updateWhistleblowingWeekly(tx, oracle(0));
+    expect(player(tx).organisation.whistleblowing).toBeUndefined();
+  });
+});
+
+describe("a warning about the model on sale", () => {
+  /** Puts a model on sale and waves away one warning about it for each severity. */
+  function selling(...severities: readonly number[]): Tx {
+    return game((draft) => {
+      const lab = draft.labs[draft.run.playerLabId];
+      const model = Object.values(draft.models).find(
+        ({ ownerLabId }) => ownerLabId === draft.run.playerLabId,
+      );
+      if (lab === undefined || model === undefined) throw new Error("No player model");
+      lab.models.commercialModelId = model.id;
+      model.deployment.policy = "open-api";
+      model.deployment.changedAt = tick(START - 10);
+      model.anomalies = severities.map((severity, index) => {
+        const id = `anomaly:test:${String(index)}` as AnomalyId;
+        draft.anomalies[id] = {
+          id,
+          ownerLabId: draft.run.playerLabId,
+          modelId: model.id,
+          sourceEvaluationId: "evaluation:test" as EvaluationId,
+          underlyingCase: "alignment",
+          observationCount: 1,
+          createdAt: tick(START - 30),
+          trueSeverity: rating(severity),
+          observedSeverity: rating(severity),
+          status: "dismissed",
+          resolvedAt: tick(START - 20),
+        };
+        return id;
+      });
+    });
+  }
+
+  it("counts as serious where the evaluation screen says serious", () => {
+    expect(
+      content.evaluations.investigation.bands.find(({ label }) => label === "Serious")
+        ?.minimumObservedSeverity,
+    ).toBe(SERIOUS_WARNING);
+  });
+
+  it("is a secret once it is serious, waved away and on sale", () => {
+    expect(labSecrets(selling(49).read())).toEqual([]);
+    const [one] = labSecrets(selling(50).read());
+    expect(one).toMatchObject({ weight: 2, since: START - 10, livePact: false });
+    expect(one?.text).toMatch(/^a serious warning about .+ was waved away$/);
+    const [several, ...others] = labSecrets(selling(60, 70, 80, 90).read());
+    expect(others).toEqual([]);
+    expect(several?.weight).toBe(6);
+    expect(several?.text).toMatch(/^serious warnings about .+ were waved away$/);
+  });
+
+  it("is no secret if it was looked into, or if nobody can buy the model", () => {
+    const tx = selling(60);
+    tx.update((draft) => {
+      for (const anomaly of Object.values(draft.anomalies)) anomaly.status = "resolved";
+    });
+    expect(labSecrets(tx.read())).toEqual([]);
+    const kept = selling(60);
+    kept.update((draft) => {
+      for (const model of Object.values(draft.models)) {
+        model.deployment.policy = "internal-only";
+      }
+    });
+    expect(labSecrets(kept.read())).toEqual([]);
+  });
+
+  it("comes out in the words it had, even if the model has been replaced since", () => {
+    const tx = selling(60);
+    const [secret] = labSecrets(tx.read());
+    updateWhistleblowingWeekly(tx, oracle(0));
+    tx.update((draft) => {
+      const lab = draft.labs[draft.run.playerLabId];
+      if (lab !== undefined) delete lab.models.commercialModelId;
+      for (const model of Object.values(draft.models)) {
+        model.deployment.policy = "internal-only";
+      }
+    });
+    expect(labSecrets(tx.read())).toEqual([]);
+    const triggers = collectMandatoryTriggers(tx.read(), content);
+    expect(triggers.find(({ definitionId }) => definitionId === INSIDE)?.tokens).toEqual({
+      SECRET: secret?.text,
+    });
+    answer(tx, INSIDE, "tell-everybody");
+    expect(player(tx).organisation.whistleblowing?.pending).toBeUndefined();
+  });
+
+  it("costs less to own up to than to read about, however many there were", () => {
+    const tx = selling(60, 70, 80, 90);
+    const [secret] = labSecrets(tx.read());
+    expect(quoteOwnUp(tx.read(), secret?.id ?? "").auraCost).toBe(9);
+    ownUpToSecret(tx, secret?.id ?? "");
+    expect(labSecrets(tx.read())).toEqual([]);
+  });
+});
+
+describe("a whistleblower about the pact", () => {
+  function pretending(draw: number, candour: number): Tx {
+    const tx = game(setCandour(candour));
+    answer(tx, FIRST, "sign-only");
+    goTo(tx, START + SECRET_GRACE_WEEKS);
+    updateWhistleblowingWeekly(tx, oracle(draw));
+    return tx;
+  }
+
+  it("brings its own event, inside or outside", () => {
+    const inside = pretending(0, 60);
+    expect(due(inside)).toEqual([PACT_INSIDE]);
+    inside.update((draft) => {
+      const lab = draft.labs[draft.run.playerLabId];
+      if (lab === undefined) return;
+      delete lab.flags["whistle:inside"];
+      lab.flags["whistle:outside"] = true;
+    });
+    expect(due(inside)).toEqual([FOUND_OUT]);
+  });
+
+  it("can end with the pact kept at last, or over", () => {
+    const kept = pretending(0, 60);
+    answer(kept, PACT_INSIDE, "keep-your-word");
+    expect(pact(kept).active?.player).toBe("keeping");
+    // The rest of the pact at the pact's own pace, and not a week longer.
+    expect(capability(kept)).toBeCloseTo(0.6);
+    goTo(kept, START + 25);
+    expect(capability(kept)).toBeCloseTo(0.6);
+    goTo(kept, START + 26);
+    updatePactWeekly(kept, oracle(0.999));
+    expect(capability(kept)).toBeCloseTo(1);
+    expect(labSecrets(kept.read())).toEqual([]);
+
+    const over = pretending(0, 60);
+    answer(over, FOUND_OUT, "leave-pact");
+    expect(pact(over).last?.how).toBe("player-left");
+    expect(labSecrets(over.read())).toEqual([]);
+  });
+
+  it("slows the player for all that is left of the longer second pact", () => {
+    const tx = pretending(0, 60);
+    answer(tx, PACT_INSIDE, "one-more-month");
+    endPact(tx, "ran-its-course");
+    answer(tx, SECOND, "sign-only");
+    // The first lie is an old one now, and only the second is being told today.
+    expect(labSecrets(tx.read()).map(({ livePact }) => livePact)).toEqual([false, true]);
+    const signed = tx.read().run.tick;
+    goTo(tx, signed + 5);
+    answer(tx, PACT_INSIDE, "keep-your-word");
+    goTo(tx, signed + 51);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(capability(tx)).toBeCloseTo(0.5);
+    goTo(tx, signed + 52);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(capability(tx)).toBeCloseTo(1);
+  });
+
+  it("can be argued with, which sometimes works", () => {
+    const lucky = pretending(0, 60);
+    answer(lucky, FOUND_OUT, "question-the-chart", 0);
+    expect(pact(lucky).active?.player).toBe("pretending");
+    expect(labSecrets(lucky.read())).toHaveLength(1);
+
+    const unlucky = pretending(0, 60);
+    answer(unlucky, FOUND_OUT, "question-the-chart", 0.9);
+    expect(pact(unlucky).active).toBeUndefined();
+    expect(labSecrets(unlucky.read())).toEqual([]);
+  });
+
+  it("slows nobody down if the pact ended before the answer", () => {
+    const tx = pretending(0, 60);
+    endPact(tx, "ran-its-course");
+    expect(due(tx)).toEqual([INSIDE]);
+    answer(tx, PACT_INSIDE, "keep-your-word");
+    expect(capability(tx)).toBeCloseTo(1);
+  });
+});
+
+describe("owning up", () => {
+  it("costs a little Aura, earns a little trust and closes the matter", () => {
+    const tx = game();
+    hideTheToaster(tx);
+    const [secret] = labSecrets(tx.read());
+    if (secret === undefined) throw new Error("No secret");
+    const before = structuredClone(player(tx));
+    const quote = quoteOwnUp(tx.read(), secret.id);
+    expect(quote).toEqual({ auraCost: 3, trustChange: 2 });
+    expect(ownUpToSecret(tx, secret.id)).toBe(false);
+    const after = player(tx);
+    expect(after.politics.governmentTrust - before.politics.governmentTrust).toBeCloseTo(
+      2,
+    );
+    expect(before.aura.spendable - after.aura.spendable).toBeCloseTo(3);
+    expect(labSecrets(tx.read())).toEqual([]);
+    expect(quoteOwnUp(tx.read(), secret.id).blocker).toBeDefined();
+  });
+
+  it("says that a lie about the pact ends the pact", () => {
+    const tx = game();
+    answer(tx, FIRST, "sign-only");
+    const [secret] = labSecrets(tx.read());
+    if (secret === undefined) throw new Error("No secret");
+    expect(ownUpToSecret(tx, secret.id)).toBe(true);
+  });
+
+  it("works as a command, and refuses a secret that is already out", () => {
+    const tx = game();
+    answer(tx, FIRST, "sign-only");
+    const signed = tx.commit({ description: "signed in bad faith" }).state;
+    const [secret] = labSecrets(signed);
+    if (secret === undefined) throw new Error("No secret");
+    const command = {
+      kind: "own-up-to-secret",
+      meta: {
+        commandId: "command:own-up",
+        expectedTick: signed.run.tick,
+        issuedBy: "player",
+      },
+      labId: signed.run.playerLabId,
+      secretId: secret.id,
+    } as GameCommand;
+    const { state } = applyCommand(signed, content, command);
+    expect(state.world.pacingPact?.active).toBeUndefined();
+    expect(state.world.pacingPact?.last?.how).toBe("player-left");
+    expect(labSecrets(state)).toEqual([]);
+    expect(() =>
+      applyCommand(state, content, {
+        ...command,
+        meta: { ...command.meta, commandId: "command:own-up-again" },
+      } as GameCommand),
+    ).toThrow("isn't hiding this any more");
+  });
+
+  it("is too late once somebody else has spoken up", () => {
+    const tx = game();
+    hideTheToaster(tx);
+    goTo(tx, START + SECRET_GRACE_WEEKS);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    const [secret] = labSecrets(tx.read());
+    expect(quoteOwnUp(tx.read(), secret?.id ?? "").blocker).toContain(
+      "already spoken up",
+    );
+  });
+});
+
+describe("what the player sees", () => {
+  it("never shows which rival is cheating", () => {
+    const tx = game();
+    answer(tx, FIRST, "agree");
+    const view = projectPact(tx.read(), content);
+    expect(view).toMatchObject({
+      weeksLeft: 26,
+      weeksTotal: 26,
+      slowdownPercent: 40,
+      player: "keeping",
+    });
+    expect(view?.signatories).toHaveLength(rivals(tx).length);
+    expect(JSON.stringify(view)).not.toContain('keeping":');
+  });
+
+  it("shows the chance over a year in steps of five", () => {
+    const tx = game();
+    expect(projectSecrets(tx.read())).toMatchObject({
+      items: [],
+      yearlyChancePercent: 0,
+    });
+    hideTheToaster(tx);
+    // One small secret: 0.2% a week, which is about a tenth over a year.
+    expect(projectSecrets(tx.read()).yearlyChancePercent).toBe(10);
+  });
+
+  it("guesses who would hear it from safety culture, never from hidden candour", () => {
+    const route = (candour: number, culture: number): string => {
+      const tx = game((draft) => {
+        setCandour(candour)(draft);
+        const lab = draft.labs[draft.run.playerLabId];
+        if (lab !== undefined) lab.safety.safetyCulture = rating(culture);
+      });
+      hideTheToaster(tx);
+      return projectSecrets(tx.read()).route;
+    };
+    expect(route(5, 50)).toBe(route(95, 50));
+    expect(route(50, 80)).toBe("inside");
+    expect(route(50, 20)).toBe("outside");
+  });
+
+  it("survives being saved and loaded", () => {
+    const tx = game();
+    answer(tx, FIRST, "sign-only");
+    goTo(tx, START + SECRET_GRACE_WEEKS);
+    updateWhistleblowingWeekly(tx, oracle(0));
+    const state = tx.read();
+    const loaded = gameStateSchema.parse(JSON.parse(JSON.stringify(state)));
+    expect(loaded.world.pacingPact).toEqual(state.world.pacingPact);
+    expect(loaded.labs[state.run.playerLabId]?.organisation.whistleblowing).toEqual(
+      player(tx).organisation.whistleblowing,
+    );
+  });
+});

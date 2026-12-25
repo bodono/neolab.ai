@@ -51,6 +51,11 @@ import {
   officeVisitOccurrence,
   settleOfficeFlags,
 } from "../politics/office.ts";
+import { pactOccurrence, settlePact } from "../politics/pact.ts";
+import {
+  settleWhistleblowing,
+  whistleblowerOccurrence,
+} from "../politics/whistleblowers.ts";
 import { acceptUltimatumSettlement } from "../researchers/people.ts";
 import { formatEventMessage } from "./message-format.ts";
 import {
@@ -791,6 +796,14 @@ function mandatoryOccurrences(
             },
           ]
         : [];
+    case "pacing-pact": {
+      const occurrence = pactOccurrence(state);
+      return occurrence === undefined ? [] : [occurrence];
+    }
+    case "whistleblower": {
+      const occurrence = whistleblowerOccurrence(state);
+      return occurrence === undefined ? [] : [occurrence];
+    }
     case "autonomy-experiments":
     case "autonomy-intrusion":
     case "autonomy-exfiltration":
@@ -1203,6 +1216,8 @@ export function resolveEventOption(
   }
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
   settleOfficeFlags(tx);
+  settleWhistleblowing(tx);
+  settlePact(tx, new RandomOracleV1(tx.read().run.seed));
   tx.update((draft) => {
     const mutable = draft.eventInstances[instanceId];
     if (mutable === undefined) throw new Error(`Event ${instanceId} disappeared`);

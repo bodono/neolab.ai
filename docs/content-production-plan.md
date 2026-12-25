@@ -21,7 +21,7 @@ The content files become the source of truth. The design documents explain rules
 | Discoverable papers | 100+ | Current catalogue: 112 real, 30 fictional future papers | Authored; editorial review ongoing |
 | Star researchers | 56 | All mechanical, each with biography and hooks | 24 mechanical identities drafted |
 | Facility families | 20 | 44 total build/upgrade definitions | Complete: 26 families, 44 definitions |
-| Ordinary decision events | 358 | All mechanical; 119 are personal to one star researcher, 15 are visits from the government's office, 10 are offers from rival leaders, 8 are the pacing storyline, 27 are about Twitter, podcasts and conferences, 11 are the "AI Next Year" storyline and 6 are about famous mathematics problems | Authored; whole catalogue edited December 2026 |
+| Ordinary decision events | 367 | All mechanical; 119 are personal to one star researcher, 15 are visits from the government's office, 10 are offers from rival leaders, 8 are the pacing storyline, 27 are about Twitter, podcasts and conferences, 11 are the "AI Next Year" storyline, 6 are about famous mathematics problems and 9 are the pact and the whistleblowers | Authored; whole catalogue edited December 2026 |
 | Lab-leader banter scenes | 90 | No effect: pop-ups with no choice | Authored; engine-side in `packages/sim/src/rivals/leader-banter-lines.ts` |
 | Crisis chains | 30 | All mechanical, 2–5 beats each | Engine-side; see §12 note |
 | Endgame decision nodes | 48 | All mechanical and state-reactive | Engine-side; stage machine built |
@@ -233,17 +233,17 @@ Most families have two levels; Headquarters, Research Campus, Data Centre, and S
 
 ### 9.1 Event portfolio
 
-The 358 ordinary decision events are distributed as follows:
+The 367 ordinary decision events are distributed as follows:
 
 | Category | Count |
 |---|---:|
 | Research, publication, and benchmarks | 44 |
 | Researchers' personal events, one each | 119 |
-| Hiring, morale, and culture | 20 |
+| Hiring, morale, and culture | 24 |
 | Products, customers, and fundraising | 39 |
 | Compute, facilities, and supply chain | 25 |
 | Safety, evaluations, and security | 37 |
-| Government, lobbying, rivals, and coalitions | 61 |
+| Government, lobbying, rivals, and coalitions | 66 |
 | AI-character requests and behaviour | 13 |
 
 Each normal run should expose only 24–36 of them. Eligibility tags, cooldowns, lab voice, people present, paper history, AI tier, and prior choices create variety; low-value pure randomness does not.

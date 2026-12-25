@@ -1,0 +1,723 @@
+draftSchema: 1
+contentType: decision-events
+pack: pact
+
+# The pact and the whistleblowers. Every lab agrees to slow down, and each one, the
+# player included, can keep its word, refuse or only pretend. Whatever the lab keeps
+# quiet is a secret (a memory tagged `secret`) that somebody may tell: to the player
+# first where people feel free to talk, to a newspaper where they do not. The rules
+# are in packages/sim/src/politics/pact.ts and whistleblowers.ts. Options answer them
+# through pact:answer and whistle:answer. Rivals here are never named.
+events:
+  - id: event.rival.pact-first
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: pacing-pact, priority: 48 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 58 }
+        - { type: not, item: { type: has-flag, flag: "pact:first-answered" } }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pact-first, weeks: 1 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: refuse
+    titleKey: event.rival.pact-first.title
+    bodyKey: event.rival.pact-first.body
+    educationKey: event.rival.pact-first.education
+    evidence:
+      - textKey: event.rival.pact-first.evidence.culture
+        metric: player.safety.safetyCulture
+      - textKey: event.rival.pact-first.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+    options:
+      - id: agree
+        labelKey: event.rival.pact-first.agree.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-first.agree.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.60, durationWeeks: 26, tags: [pacing-pact] }
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 1.20, durationWeeks: 26, tags: [pacing-pact] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: agree }
+        checks: []
+        memories:
+          - key: pact.pact-first.agree
+            subjects: [{ type: player-lab }]
+            tags: [pact-signed, long-pause-groundwork]
+        confirmationRequired: false
+      - id: refuse
+        labelKey: event.rival.pact-first.refuse.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-first.refuse.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: refuse }
+        checks: []
+        memories:
+          - key: pact.pact-first.refuse
+            subjects: [{ type: player-lab }]
+            tags: [pact-refused]
+        confirmationRequired: false
+      - id: sign-only
+        labelKey: event.rival.pact-first.sign-only.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-first.sign-only.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -10 }
+          - { kind: add-modifier, target: lab.organisation.safetyCultureFloor, operation: add, value: -15, durationWeeks: 52, tags: [broken-word] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: pretend }
+        checks: []
+        memories:
+          - key: pact.pretended
+            subjects: [{ type: player-lab }]
+            tags: [secret, broken-promise]
+        confirmationRequired: true
+    followUps: []
+    telemetryTags: [pacing, rival, pact-first]
+
+  - id: event.rival.pact-second
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: pacing-pact, priority: 48 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 74 }
+        - { type: has-flag, flag: "pact:first-answered" }
+        - { type: not, item: { type: has-flag, flag: "pact:rival-caught" } }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pact-second, weeks: 1 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: refuse
+    titleKey: event.rival.pact-second.title
+    bodyKey: event.rival.pact-second.body
+    educationKey: event.rival.pact-second.education
+    evidence:
+      - textKey: event.rival.pact-second.evidence.culture
+        metric: player.safety.safetyCulture
+      - textKey: event.rival.pact-second.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings: []
+    options:
+      - id: agree
+        labelKey: event.rival.pact-second.agree.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-second.agree.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.50, durationWeeks: 52, tags: [pacing-pact] }
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 1.25, durationWeeks: 52, tags: [pacing-pact] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: agree }
+        checks: []
+        memories:
+          - key: pact.pact-second.agree
+            subjects: [{ type: player-lab }]
+            tags: [pact-signed, long-pause-groundwork]
+        confirmationRequired: false
+      - id: refuse
+        labelKey: event.rival.pact-second.refuse.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-second.refuse.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: refuse }
+        checks: []
+        memories:
+          - key: pact.pact-second.refuse
+            subjects: [{ type: player-lab }]
+            tags: [pact-refused]
+        confirmationRequired: false
+      - id: sign-only
+        labelKey: event.rival.pact-second.sign-only.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-second.sign-only.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -15 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -15 }
+          - { kind: add-modifier, target: lab.organisation.safetyCultureFloor, operation: add, value: -20, durationWeeks: 78, tags: [broken-word] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: pretend }
+        checks: []
+        memories:
+          - key: pact.pretended
+            subjects: [{ type: player-lab }]
+            tags: [secret, broken-promise]
+        confirmationRequired: true
+    followUps: []
+    telemetryTags: [pacing, rival, pact-second]
+
+  - id: event.rival.pact-rival-caught
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: pacing-pact, priority: 48 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
+        - { type: has-flag, flag: "pact:rival-caught" }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pact-rival-caught, weeks: 1 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: keep-your-word
+    titleKey: event.rival.pact-rival-caught.title
+    bodyKey: event.rival.pact-rival-caught.body
+    educationKey: event.rival.pact-rival-caught.education
+    evidence:
+      - textKey: event.rival.pact-rival-caught.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings: []
+    options:
+      - id: keep-your-word
+        labelKey: event.rival.pact-rival-caught.keep-your-word.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-rival-caught.keep-your-word.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: carry-on }
+        checks: []
+        memories:
+          - key: pact.pact-rival-caught.keep-your-word
+            subjects: [{ type: player-lab }]
+            tags: [kept-promise]
+        confirmationRequired: false
+      - id: leave
+        labelKey: event.rival.pact-rival-caught.leave.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-rival-caught.leave.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: leave }
+        checks: []
+        memories:
+          - key: pact.pact-rival-caught.leave
+            subjects: [{ type: player-lab }]
+            tags: [pact-left]
+        confirmationRequired: false
+      - id: show-everyone
+        labelKey: event.rival.pact-rival-caught.show-everyone.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-rival-caught.show-everyone.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: carry-on }
+        checks:
+          - id: camp-beds
+            likelihoodPromise: { label: likely, successOutcomeIds: [they-blush] }
+            outcomes:
+              - id: they-blush
+                minimumInclusive: 0
+                maximumExclusive: 0.65
+                effects:
+                  - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: rivals-behave }
+                memories:
+                  - key: pact.rival-shamed
+                    subjects: [{ type: player-lab }]
+                    tags: [pact-signed]
+              - id: a-sleepover
+                minimumInclusive: 0.65
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+                memories:
+                  - key: pact.sleepover
+                    subjects: [{ type: player-lab }]
+                    tags: [public-criticism]
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [pacing, rival, pact-rival-caught]
+
+  - id: event.rival.pact-found-out
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: whistleblower, priority: 46 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
+        - { type: has-flag, flag: "whistle:outside" }
+        - { type: has-flag, flag: "whistle:pact" }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pact-found-out, weeks: 1 }
+    unique: false
+    expiryWeeks: 4
+    defaultOptionId: leave-pact
+    titleKey: event.rival.pact-found-out.title
+    bodyKey: event.rival.pact-found-out.body
+    educationKey: event.rival.pact-found-out.education
+    evidence:
+      - textKey: event.rival.pact-found-out.evidence.culture
+        metric: player.safety.safetyCulture
+      - textKey: event.rival.pact-found-out.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: leave-pact
+        labelKey: event.rival.pact-found-out.leave-pact.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-found-out.leave-pact.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: leave }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.pact-found-out.leave-pact
+            subjects: [{ type: player-lab }]
+            tags: [scandal, pact-left]
+        confirmationRequired: false
+      - id: question-the-chart
+        labelKey: event.rival.pact-found-out.question-the-chart.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-found-out.question-the-chart.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: carry-on }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: hushed }
+        checks:
+          - id: second-chart
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [blows-over] }
+            outcomes:
+              - id: blows-over
+                minimumInclusive: 0
+                maximumExclusive: 0.45
+                effects: []
+                memories:
+                  - key: pact.chart-questioned
+                    subjects: [{ type: player-lab }]
+                    tags: [broken-promise]
+              - id: an-arrow
+                minimumInclusive: 0.45
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -25, auraChangeKind: loss }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -15 }
+                  - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: leave }
+                  - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+                memories:
+                  - key: pact.second-chart
+                    subjects: [{ type: player-lab }]
+                    tags: [scandal, broken-promise]
+        memories: []
+        confirmationRequired: true
+      - id: slow-down-now
+        labelKey: event.rival.pact-found-out.slow-down-now.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.pact-found-out.slow-down-now.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: keep-it-now }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.pact-found-out.slow-down-now
+            subjects: [{ type: player-lab }]
+            tags: [scandal]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [pacing, rival, pact-found-out]
+
+  - id: event.people.pact-inside
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: whistleblower, priority: 46 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
+        - { type: has-flag, flag: "whistle:inside" }
+        - { type: has-flag, flag: "whistle:pact" }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pact-inside, weeks: 1 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: one-more-month
+    titleKey: event.people.pact-inside.title
+    bodyKey: event.people.pact-inside.body
+    educationKey: event.people.pact-inside.education
+    evidence:
+      - textKey: event.people.pact-inside.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: keep-your-word
+        labelKey: event.people.pact-inside.keep-your-word.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.pact-inside.keep-your-word.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: keep-it-now }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.pact-inside.keep-your-word
+            subjects: [{ type: player-lab }]
+            tags: [listened]
+        confirmationRequired: false
+      - id: one-more-month
+        labelKey: event.people.pact-inside.one-more-month.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.pact-inside.one-more-month.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: carry-on }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: hushed }
+        checks: []
+        memories:
+          - key: pact.pact-inside.one-more-month
+            subjects: [{ type: player-lab }]
+            tags: [hushed]
+        confirmationRequired: false
+      - id: tell-the-labs
+        labelKey: event.people.pact-inside.tell-the-labs.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.pact-inside.tell-the-labs.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "pact:answer", value: leave }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.pact-inside.tell-the-labs
+            subjects: [{ type: player-lab }]
+            tags: [listened, pact-left]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [pacing, people, pact-inside]
+
+  - id: event.people.whistle-inside
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: whistleblower, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 10 }
+        - { type: has-flag, flag: "whistle:inside" }
+        - { type: not, item: { type: has-flag, flag: "whistle:pact" } }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: whistle-inside, weeks: 1 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: keep-it-quiet
+    titleKey: event.people.whistle-inside.title
+    bodyKey: event.people.whistle-inside.body
+    educationKey: event.people.whistle-inside.education
+    evidence:
+      - textKey: event.people.whistle-inside.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: SECRET, source: trigger-text }
+    options:
+      - id: fix-it
+        labelKey: event.people.whistle-inside.fix-it.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+        previewKey: event.people.whistle-inside.fix-it.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.whistle-inside.fix-it
+            subjects: [{ type: player-lab }]
+            tags: [listened]
+        confirmationRequired: false
+      - id: keep-it-quiet
+        labelKey: event.people.whistle-inside.keep-it-quiet.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.whistle-inside.keep-it-quiet.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -10 }
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 5, durationWeeks: 26, tags: [hushed] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: hushed }
+        checks: []
+        memories:
+          - key: pact.whistle-inside.keep-it-quiet
+            subjects: [{ type: player-lab }]
+            tags: [hushed]
+        confirmationRequired: false
+      - id: tell-everybody
+        labelKey: event.people.whistle-inside.tell-everybody.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.whistle-inside.tell-everybody.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.whistle-inside.tell-everybody
+            subjects: [{ type: player-lab }]
+            tags: [listened, transparency]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [whistleblowing, people, whistle-inside]
+
+  - id: event.people.whistle-outside
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: whistleblower, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: world.frontierCapability, op: gte, value: 10 }
+        - { type: has-flag, flag: "whistle:outside" }
+        - { type: not, item: { type: has-flag, flag: "whistle:pact" } }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: whistle-outside, weeks: 1 }
+    unique: false
+    expiryWeeks: 4
+    defaultOptionId: no-comment
+    titleKey: event.people.whistle-outside.title
+    bodyKey: event.people.whistle-outside.body
+    educationKey: event.people.whistle-outside.education
+    evidence:
+      - textKey: event.people.whistle-outside.evidence.culture
+        metric: player.safety.safetyCulture
+      - textKey: event.people.whistle-outside.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: SECRET, source: trigger-text }
+    options:
+      - id: admit-it
+        labelKey: event.people.whistle-outside.admit-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.whistle-outside.admit-it.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.whistle-outside.admit-it
+            subjects: [{ type: player-lab }]
+            tags: [transparency]
+        confirmationRequired: false
+      - id: find-out-who
+        labelKey: event.people.whistle-outside.find-out-who.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.whistle-outside.find-out-who.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -15 }
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 10, durationWeeks: 39, tags: [hunt] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.whistle-outside.find-out-who
+            subjects: [{ type: player-lab }]
+            tags: [silenced, scandal]
+        confirmationRequired: true
+      - id: no-comment
+        labelKey: event.people.whistle-outside.no-comment.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.whistle-outside.no-comment.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
+        checks: []
+        memories:
+          - key: pact.whistle-outside.no-comment
+            subjects: [{ type: player-lab }]
+            tags: [scandal]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [whistleblowing, people, whistle-outside]
+
+  - id: event.people.speaking-up
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 20 }
+    baseWeight: 40
+    weightModifiers: []
+    cooldown: { group: speaking-up, weeks: 1 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: suggestion-box
+    titleKey: event.people.speaking-up.title
+    bodyKey: event.people.speaking-up.body
+    educationKey: event.people.speaking-up.education
+    evidence:
+      - textKey: event.people.speaking-up.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings: []
+    options:
+      - id: outside-line
+        labelKey: event.people.speaking-up.outside-line.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+        previewKey: event.people.speaking-up.outside-line.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+        checks: []
+        memories:
+          - key: pact.speaking-up.outside-line
+            subjects: [{ type: player-lab }]
+            tags: [whistleblower-protection]
+        confirmationRequired: false
+      - id: reminder
+        labelKey: event.people.speaking-up.reminder.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.speaking-up.reminder.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [investor-mood] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -5 }
+        checks: []
+        memories:
+          - key: pact.speaking-up.reminder
+            subjects: [{ type: player-lab }]
+            tags: [silenced]
+        confirmationRequired: false
+      - id: suggestion-box
+        labelKey: event.people.speaking-up.suggestion-box.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.speaking-up.suggestion-box.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 26, tags: [coffee] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
+        checks: []
+        memories:
+          - key: pact.speaking-up.suggestion-box
+            subjects: [{ type: player-lab }]
+            tags: [suggestion-box]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [whistleblowing, people, speaking-up]
+
+  - id: event.rival.whistle-next-door
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 45 }
+    baseWeight: 20
+    weightModifiers: []
+    cooldown: { group: whistle-next-door, weeks: 1 }
+    unique: true
+    expiryWeeks: 8
+    defaultOptionId: send-it-back
+    titleKey: event.rival.whistle-next-door.title
+    bodyKey: event.rival.whistle-next-door.body
+    educationKey: event.rival.whistle-next-door.education
+    evidence:
+      - textKey: event.rival.whistle-next-door.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings: []
+    options:
+      - id: offer-a-desk
+        labelKey: event.rival.whistle-next-door.offer-a-desk.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+        previewKey: event.rival.whistle-next-door.offer-a-desk.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 4 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+        checks: []
+        memories:
+          - key: pact.whistle-next-door.offer-a-desk
+            subjects: [{ type: player-lab }]
+            tags: [whistleblower-hired]
+        confirmationRequired: false
+      - id: send-it-back
+        labelKey: event.rival.whistle-next-door.send-it-back.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.whistle-next-door.send-it-back.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 4 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories:
+          - key: pact.whistle-next-door.send-it-back
+            subjects: [{ type: player-lab }]
+            tags: [box-returned]
+        confirmationRequired: false
+      - id: walk-them-over
+        labelKey: event.rival.whistle-next-door.walk-them-over.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.whistle-next-door.walk-them-over.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [page-nine] }
+        checks: []
+        memories:
+          - key: pact.whistle-next-door.walk-them-over
+            subjects: [{ type: player-lab }]
+            tags: [transparency]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [whistleblowing, rival, whistle-next-door]

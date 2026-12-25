@@ -56,6 +56,8 @@ import {
   updateGovernmentWeekly,
 } from "../politics/politics.ts";
 import { updateOfficeWeekly } from "../politics/office.ts";
+import { updatePactWeekly } from "../politics/pact.ts";
+import { updateWhistleblowingWeekly } from "../politics/whistleblowers.ts";
 import {
   advanceRivalTalentMoves,
   queueRivalWeeklyCommands,
@@ -744,6 +746,16 @@ function baselineSystems(): readonly TickSystem[] {
       run(tx, context): void {
         if (shouldHoldAmbientSimulation(tx.read())) return;
         updateOfficeWeekly(tx, context.random);
+      },
+    },
+    {
+      id: "politics.pact-and-whistleblowers",
+      phase: "quarter-update",
+      priority: -3,
+      run(tx, context): void {
+        if (shouldHoldAmbientSimulation(tx.read())) return;
+        updatePactWeekly(tx, context.random);
+        updateWhistleblowingWeekly(tx, context.random);
       },
     },
     {

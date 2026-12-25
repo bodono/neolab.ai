@@ -220,6 +220,28 @@ export interface WorldState {
   readonly coalitions: Readonly<Record<CoalitionId, CoalitionState>>;
   /** Which lab-leader pop-ups have been shown. Absent until the first one. */
   readonly leaderBanter?: LeaderBanterState;
+  /** The labs' agreement to slow down. Absent until the first one is answered. */
+  readonly pacingPact?: PacingPactState;
+}
+
+export type PactEnding = "ran-its-course" | "overtaken" | "player-left" | "fell-apart";
+
+export interface PacingPactState {
+  /** Proposals the player has answered, whatever the answer. */
+  readonly answered: number;
+  readonly nextOfferAt: Tick;
+  readonly active?: {
+    readonly startedAt: Tick;
+    readonly endsAt: Tick;
+    /** What is left of a rival's research speed while it keeps its word. */
+    readonly rivalPace: number;
+    readonly player: "keeping" | "pretending";
+    /** HIDDEN: whether each rival really slowed down. */
+    readonly rivals: readonly { readonly labId: LabId; readonly keeping: boolean }[];
+    /** A rival's broken word comes out at most once in each agreement. */
+    readonly rivalCaught?: boolean;
+  };
+  readonly last?: { readonly endedAt: Tick; readonly how: PactEnding };
 }
 
 export interface LeaderBanterState {
@@ -851,8 +873,30 @@ export interface OrganisationState {
   readonly boardPatience: Rating;
   /** HIDDEN: never projected into player views (GDD section 31.3). */
   readonly hiddenInternalCandour: Rating;
+  /** People who speak up about what the lab hides. Absent until there is something. */
+  readonly whistleblowing?: WhistleblowingState;
   readonly generalResearchers: number;
   readonly engineersAndOps: number;
+}
+
+export type WhistleblowerRoute = "inside" | "outside";
+
+export interface WhistleblowingState {
+  /** How many people have spoken up so far. */
+  readonly heard: number;
+  /** Nobody else speaks up before this week. */
+  readonly quietUntil: Tick;
+  /** Secrets that are out or were put right, so they can no longer come out. */
+  readonly settledIds: readonly string[];
+  /** Times the lab asked somebody to keep it quiet. */
+  readonly hushed: number;
+  /** Somebody has spoken up, and the player has not answered yet. */
+  readonly pending?: {
+    readonly secretId: string;
+    /** What they said, kept because the secret may be old news before anybody answers. */
+    readonly text: string;
+    readonly route: WhistleblowerRoute;
+  };
 }
 
 export interface RosterState {

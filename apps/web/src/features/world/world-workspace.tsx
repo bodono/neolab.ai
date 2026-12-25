@@ -19,6 +19,7 @@ import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
 import { GovernmentOfficePanel } from "./government-office-panel.tsx";
+import { PactAndSecretsPanel } from "./pact-and-secrets-panel.tsx";
 
 function label(value: string): string {
   return value.replaceAll("-", " ");
@@ -377,6 +378,7 @@ export function WorldWorkspace({
         runtime={runtime}
         onOpenDecision={onOpenDecision}
       />
+      <PactAndSecretsPanel view={view} runtime={runtime} />
       {/* TODO(coalition-redesign): board hidden while the mechanic is
           disabled; the panel and its styles stay for the redesign. */}
       {COALITION_MECHANIC_ENABLED && (

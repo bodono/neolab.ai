@@ -261,6 +261,24 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       expect.objectContaining({ kind: "dismiss-anomaly" }),
     );
     expect(onDecided).toHaveBeenCalledOnce();
+
+    // Only a serious warning is worth a reporter's time.
+    const secret = "If this model goes on sale, somebody may tell the world.";
+    expect(mount.textContent).not.toContain(secret);
+    act(() =>
+      root.render(
+        <AnomalyInvestigationDialog
+          anomaly={{ ...anomaly, observedSeverity: 50, severityLabel: "Serious" }}
+          model={model}
+          onDecided={onDecided}
+          onReviewEvidence={vi.fn()}
+          onResume={vi.fn()}
+          runtime={runtime}
+          view={view}
+        />,
+      ),
+    );
+    expect(mount.textContent).toContain(secret);
   });
 
   it("attaches an inconclusive retry blocker to its full quote", () => {

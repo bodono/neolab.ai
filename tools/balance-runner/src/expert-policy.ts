@@ -422,15 +422,11 @@ function chooseEventOption(
       (item) => item.instanceId === command.instanceId,
     );
     const notes =
-      event?.options.find((option) => option.optionId === command.optionId)
-        ?.officeNotes ?? [];
+      event?.options.find((option) => option.optionId === command.optionId)?.notes ?? [];
     if (notes.some((note) => note.startsWith("Leaves a question open"))) return -2;
-    if (
-      /\bevent\.(?:office|government)\./.test(event?.definitionId ?? "") &&
-      UNCOOPERATIVE_OPTIONS.has(command.optionId)
-    ) {
-      return -1;
-    }
+    // The pact and the lab's secrets have notes too, but they are not her business.
+    if (!/\bevent\.(?:office|government)\./.test(event?.definitionId ?? "")) return 0;
+    if (UNCOOPERATIVE_OPTIONS.has(command.optionId)) return -1;
     return notes.length > 0 ? 1 : 0;
   };
   return [...candidates].sort((left, right) => {

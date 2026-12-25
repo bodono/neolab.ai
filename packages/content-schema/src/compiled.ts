@@ -899,6 +899,8 @@ export type MandatoryEventDetector =
   | "government-restriction"
   | "government-nationalisation"
   | "government-office"
+  | "pacing-pact"
+  | "whistleblower"
   | "autonomy-experiments"
   | "autonomy-intrusion"
   | "autonomy-exfiltration"
@@ -1362,6 +1364,8 @@ export const eventDefinitionSchema = z
             "government-restriction",
             "government-nationalisation",
             "government-office",
+            "pacing-pact",
+            "whistleblower",
             "autonomy-experiments",
             "autonomy-intrusion",
             "autonomy-exfiltration",

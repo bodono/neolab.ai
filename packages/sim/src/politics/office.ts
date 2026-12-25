@@ -17,6 +17,7 @@ import { basisPoints, tick, type BasisPoints } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import { visibleWorldFrontierCapability } from "../rivals/signals.ts";
+import { writeNote } from "./notes.ts";
 
 /**
  * The government is one invented civil servant, Hester Tarn, and an office that
@@ -291,17 +292,6 @@ export function settleOfficeFlags(tx: SimulationTransaction): void {
   });
 }
 
-function writeNote(tx: SimulationTransaction, summary: string): void {
-  tx.update((draft) => {
-    draft.decisionLog.push({
-      tick: draft.run.tick,
-      summary,
-      category: "ambient",
-      source: { kind: "system", id: "ambient:office" },
-    });
-  });
-}
-
 function evaluatedBefore(
   state: Readonly<GameState>,
   modelId: ModelId,
@@ -406,7 +396,7 @@ export function updateOfficeWeekly(
       const mutable = draft.labs[draft.run.playerLabId];
       if (mutable !== undefined) mutable.flags[OFFICE_CALLED_FLAG] = true;
     });
-    writeNote(tx, OFFICE_CALL_NOTE);
+    writeNote(tx, "office", OFFICE_CALL_NOTE);
   }
   if (!officeOpen(tx.read())) return;
 
@@ -446,7 +436,7 @@ export function updateOfficeWeekly(
       if (office !== undefined) office.stage = stage;
     });
     const note = OFFICE_STAGES[stage]?.note;
-    if (note !== undefined) writeNote(tx, note);
+    if (note !== undefined) writeNote(tx, "office", note);
   }
 
   if (tx.read().endgame.stage !== "inactive") {
@@ -459,7 +449,7 @@ export function updateOfficeWeekly(
         delete mutable.politics.office.promise;
         delete mutable.flags["office:promise"];
       });
-      writeNote(tx, PROMISE_LET_GO_NOTE);
+      writeNote(tx, "office", PROMISE_LET_GO_NOTE);
     }
     return;
   }

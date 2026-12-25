@@ -465,7 +465,12 @@ describe("Deployment Crisis candidate lifecycle", () => {
     const missing = nominationTx.commit({
       description: "formal candidate without event",
     });
-    expect(Object.values(missing.state.eventInstances)).toHaveLength(0);
+    expect(
+      Object.values(missing.state.eventInstances).filter(
+        (instance) =>
+          instance.definitionId === "base:event.endgame.candidate-declaration",
+      ),
+    ).toHaveLength(0);
     expect(collectMandatoryTriggers(missing.state, content)).toContainEqual(
       expect.objectContaining({
         triggerKey: `agi-candidate:${qualified.modelId}:entry:${String(missing.state.run.tick)}`,

@@ -32,3 +32,15 @@ export {
   optionOpensQuestion,
   updateOfficeWeekly,
 } from "./office.ts";
+export { endPact, pactOptionNotes, updatePactWeekly } from "./pact.ts";
+export {
+  comesInsideChance,
+  expectedInsideChance,
+  labSecrets,
+  ownUpToSecret,
+  quoteOwnUp,
+  secretOptionNotes,
+  speakingUpRule,
+  updateWhistleblowingWeekly,
+  weeklySpeakUpChance,
+} from "./whistleblowers.ts";

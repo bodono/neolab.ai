@@ -233,7 +233,10 @@ events:
                 minimumInclusive: 0
                 maximumExclusive: 0.7
                 effects: []
-                memories: []
+                memories:
+                  - key: pacing.box.slept-well
+                    subjects: [{ type: player-lab }]
+                    tags: [pacing, secret]
               - id: slept-through
                 minimumInclusive: 0.7
                 maximumExclusive: 1
@@ -418,7 +421,10 @@ events:
                 minimumInclusive: 0
                 maximumExclusive: 0.6
                 effects: []
-                memories: []
+                memories:
+                  - key: pacing.drill.logs-unread
+                    subjects: [{ type: player-lab }]
+                    tags: [pacing, secret]
               - id: logs-read
                 minimumInclusive: 0.6
                 maximumExclusive: 1

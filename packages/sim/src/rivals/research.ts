@@ -11,7 +11,7 @@ import { rating } from "../model/units.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import { calculateDomainOutput, climbResearchLadder } from "../research/research.ts";
 import { advanceRivalAutonomy, rivalAutonomyMultiplier } from "./autonomy.ts";
-import { calculateRivalProgressMultiplier } from "./pacing.ts";
+import { calculateRivalResearchPace } from "./pacing.ts";
 
 export interface RivalResearchStrength {
   readonly rosterStrength: number;
@@ -75,7 +75,7 @@ export function calculateRivalResearchStrength(
     ),
     facilityStrength,
     difficultyMultiplier:
-      calculateRivalProgressMultiplier(state) *
+      calculateRivalResearchPace(state, labId) *
       offscreenOrganisationMultiplier *
       autonomyMultiplier,
     offscreenOrganisationMultiplier,

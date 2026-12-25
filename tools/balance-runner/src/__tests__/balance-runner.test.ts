@@ -49,7 +49,7 @@ import {
   runBalanceBatch,
   stalledEndgameStages,
 } from "../runner.ts";
-import type { AvailableCommandView, PolicyView } from "../types.ts";
+import type { AvailableCommandView, PolicyView, SimulationPolicy } from "../types.ts";
 
 const content = loadCompiledContent();
 const LONG_HORIZON_TEST_TIMEOUT_MS = 90_000;
@@ -491,6 +491,24 @@ function request() {
     traceSampleRate: 1,
     matrixMode: "paired" as const,
     content,
+  };
+}
+
+/** The same player, who turns down every offer to slow down with the other labs. */
+function refusingThePact(policy: SimulationPolicy): SimulationPolicy {
+  return {
+    ...policy,
+    decide: (view, available, preview) =>
+      policy.decide(view, available, preview).map((command) => {
+        if (command.kind !== "respond-to-decision-event") return command;
+        const item = view.game.eventQueue.items.find(
+          ({ instanceId }) => instanceId === command.instanceId,
+        );
+        return item?.options.some(({ optionId }) => optionId === "refuse") === true &&
+          item.definitionId.includes("event.rival.pact-")
+          ? { ...command, optionId: "refuse" }
+          : command;
+      }),
   };
 }
 
@@ -1293,12 +1311,15 @@ describe("runBalanceBatch", () => {
   it(
     "lets a lab that focuses its research win papers before the endgame",
     async () => {
-      // Seed 1 measured 9 world firsts by week 860 with Multimodality focused,
-      // against none unfocused; the floor leaves room for small balance moves.
+      // Seeds 1 to 4 measured 6, 9, 9 and 11 world firsts by week 860 with
+      // Multimodality focused. Keeping both pacts costs about two of them (4, 9, 8
+      // and 6), which is the pact's price and not this test's subject.
       const report = await runBalanceBatch({
         ...request(),
         policies: [
-          createExpertPolicy({ researchFocus: resolveExpertFocus("multimodality") }),
+          refusingThePact(
+            createExpertPolicy({ researchFocus: resolveExpertFocus("multimodality") }),
+          ),
         ],
         maxTicks: 860,
         traceSampleRate: 0,

@@ -227,7 +227,7 @@ export function DecisionEventDialog({
             ].filter((effect) => effect.kind !== "set-flag");
             const unlistedEffects = isCandidateDeclaration
               ? candidatePostureEffects(option.optionId)
-              : option.officeNotes;
+              : option.notes;
             return (
               <article key={option.optionId} className="event-option-card">
                 <div>

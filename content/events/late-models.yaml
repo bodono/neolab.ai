@@ -416,7 +416,7 @@ events:
         memories:
           - key: late-models.hidden-messages.dismissed
             subjects: [{ type: player-lab }]
-            tags: [ignored-channel, ignored-warning]
+            tags: [ignored-channel, ignored-warning, secret]
         confirmationRequired: true
     followUps: []
     telemetryTags: [late-models, ai, steganography, multi-agent, monitoring]

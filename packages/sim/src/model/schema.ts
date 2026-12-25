@@ -668,6 +668,31 @@ const worldSchema = z
       .object({ lastShownAt: tickSchema, shownIds: z.array(nonEmpty) })
       .strict()
       .optional(),
+    pacingPact: z
+      .object({
+        answered: z.number().int().nonnegative(),
+        nextOfferAt: tickSchema,
+        active: z
+          .object({
+            startedAt: tickSchema,
+            endsAt: tickSchema,
+            rivalPace: fractionSchema,
+            player: z.enum(["keeping", "pretending"]),
+            rivals: z.array(z.object({ labId: nonEmpty, keeping: z.boolean() }).strict()),
+            rivalCaught: z.boolean().optional(),
+          })
+          .strict()
+          .optional(),
+        last: z
+          .object({
+            endedAt: tickSchema,
+            how: z.enum(["ran-its-course", "overtaken", "player-left", "fell-apart"]),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -872,6 +897,23 @@ const labSchema = z
       .object({
         boardPatience: ratingSchema,
         hiddenInternalCandour: ratingSchema,
+        whistleblowing: z
+          .object({
+            heard: z.number().int().nonnegative(),
+            quietUntil: tickSchema,
+            settledIds: z.array(nonEmpty),
+            hushed: z.number().int().nonnegative(),
+            pending: z
+              .object({
+                secretId: nonEmpty,
+                text: nonEmpty,
+                route: z.enum(["inside", "outside"]),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict()
+          .optional(),
         generalResearchers: z.number().int().min(0),
         engineersAndOps: z.number().int().min(0),
       })
