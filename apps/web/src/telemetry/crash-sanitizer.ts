@@ -58,7 +58,9 @@ const RELEASED_FRAME =
 
 /**
  * Names of our own functions on the stack, innermost first. The release build
- * keeps function names because file paths do not survive bundling.
+ * keeps function names because file paths do not survive bundling. The minifier
+ * can fold a function with a single call into its caller; a fault there carries
+ * the caller's name.
  *
  * Safari omits callers that return another call directly, so one fault can have
  * a different fingerprint there. Its top frame is usually the same.
