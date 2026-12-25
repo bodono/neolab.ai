@@ -10549,6 +10549,26 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
   font: 700 11px var(--font-mono);
 }
 
+.research-candidate-odds {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--orange);
+  background: var(--paper);
+}
+
+.research-candidate-odds span,
+.research-candidate-odds small {
+  color: var(--muted);
+  font: 10px/1.4 var(--font-mono);
+}
+
+.research-candidate-odds strong {
+  font: 700 12px/1.4 var(--font-mono);
+}
+
 .research-posture-choice {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

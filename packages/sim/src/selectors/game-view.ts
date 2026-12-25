@@ -296,6 +296,10 @@ import {
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
 import {
+  projectResearchCandidateOdds,
+  type ResearchCandidateOdds,
+} from "../training/research-odds.ts";
+import {
   TRAINING_DURATION_DIFFICULTY,
   TRAINING_REFERENCE_WEEKS,
   TRAINING_STRETCH_DIFFICULTY,
@@ -1037,6 +1041,11 @@ export interface ResearchView {
     readonly researchComputeSharePercent: number;
     readonly levelDiscount: number;
   };
+  /**
+   * What more capability research would do for the odds of a genuine
+   * superintelligence. Present once a lucky run could already qualify.
+   */
+  readonly candidateOdds?: ResearchCandidateOdds;
   readonly techTree: {
     readonly programmes: readonly {
       readonly programId: string;
@@ -4156,6 +4165,7 @@ function projectResearch(
         ...(worldFirstLabName === undefined ? {} : { worldFirstLabName }),
       };
     });
+  const candidateOdds = projectResearchCandidateOdds(state, content, labId);
   return {
     capabilityDomains,
     safetyPrograms,
@@ -4165,6 +4175,7 @@ function projectResearch(
       ),
       levelDiscount: content.papers.rules.playerFocus.levelDiscount,
     },
+    ...(candidateOdds === undefined ? {} : { candidateOdds }),
     techTree: {
       programmes: techTreeProgrammes,
       papers: techTreePapers,

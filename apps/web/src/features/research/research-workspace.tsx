@@ -70,6 +70,48 @@ function multiplierLabel(value: number): string {
   return `×${value.toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}`;
 }
 
+type ResearchCandidateOdds = NonNullable<GameView["research"]["candidateOdds"]>;
+
+/** Luck keeps the odds short of certain, and of hopeless, once a model can qualify. */
+function oddsText(percent: number): string {
+  if (percent < 1) return "under 1%";
+  return percent > 90 ? "over 90%" : `about ${String(percent)}%`;
+}
+
+/** The odds today beside what the rest of the research ladder would make them. */
+export function researchCandidateOddsHeadline({
+  todayPercent,
+  topResearchPercent,
+}: ResearchCandidateOdds): string {
+  if (topResearchPercent === undefined) {
+    return "Too weak to qualify, even at level 100. You need more compute.";
+  }
+  const top = oddsText(topResearchPercent);
+  if (todayPercent === undefined) return `Too weak to qualify today, ${top} at level 100`;
+  const today = oddsText(todayPercent);
+  const sentence = `${today.charAt(0).toUpperCase()}${today.slice(1)} today`;
+  return today === top
+    ? `${sentence}. More research would barely change it.`
+    : `${sentence}, ${top} at level 100`;
+}
+
+export function ResearchCandidateOddsNote({
+  odds,
+}: {
+  readonly odds: ResearchCandidateOdds;
+}): ReactElement {
+  return (
+    <div className="research-candidate-odds">
+      <span>GENUINE SUPERINTELLIGENCE ODDS</span>
+      <strong>{researchCandidateOddsHeadline(odds)}</strong>
+      <small>
+        For a {odds.runWeeks}-week normal run on your whole fleet. Level 100 means every
+        capability programme.
+      </small>
+    </div>
+  );
+}
+
 export function ResearchProgrammeCard({
   programme,
   allocationSharePercent,
@@ -1361,6 +1403,9 @@ function ResearchTechTree({
           </div>
           <span>{formatTeraflops(allocationPool(kind))} available</span>
         </header>
+        {kind === "capability" && view.research.candidateOdds !== undefined ? (
+          <ResearchCandidateOddsNote odds={view.research.candidateOdds} />
+        ) : null}
         <div
           className="research-posture-choice"
           role="group"

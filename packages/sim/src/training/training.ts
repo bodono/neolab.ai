@@ -1727,11 +1727,13 @@ function capabilityResearchCeiling(
   content: CompiledContent,
   labId: LabId,
   attribute: CapabilityAttribute,
+  /** Asks "what if every capability programme were at this level?" */
+  assumedLevel?: number,
 ): number {
   const lab = requireLab(state, labId);
   return Object.entries(content.training.capabilityDomainWeights[attribute]).reduce(
     (sum, [domainId, weight]) =>
-      sum + (lab.research.domains[domainId]?.level ?? 0) * weight,
+      sum + (assumedLevel ?? lab.research.domains[domainId]?.level ?? 0) * weight,
     0,
   );
 }
@@ -1943,6 +1945,67 @@ export function forecastTrainingIntrinsicSafety(
   };
 }
 
+/** The capability a run would produce with the given quality, luck and setbacks. */
+function forecastCapabilityVector(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  postureId: TrainingPosture,
+  estimatedTotalFlop: number,
+  run: {
+    readonly trainingQualityScore: number;
+    readonly noise: number;
+    readonly capabilityPenalty: number;
+  },
+  assumedResearchLevel?: number,
+): CapabilityVector {
+  const posture = trainingPostureDefinition(postureId);
+  const formula = content.training.capabilityFormula;
+  const scaleScore = trainingScaleScore(estimatedTotalFlop, postureId);
+  return Object.fromEntries(
+    CAPABILITY_ATTRIBUTES.map((attribute) => [
+      attribute,
+      capabilityTarget({
+        attribute,
+        researchCeiling: capabilityResearchCeiling(
+          state,
+          content,
+          labId,
+          attribute,
+          assumedResearchLevel,
+        ),
+        scaleScore,
+        postureCapabilityMultiplier: posture.capabilityMultiplier,
+        ...run,
+        formula,
+      }),
+    ]),
+  ) as unknown as CapabilityVector;
+}
+
+/**
+ * The model a run of this size is expected to produce, before luck. Pass a
+ * research level to ask what it would be with every capability programme there.
+ */
+export function expectedTrainingCapability(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  postureId: TrainingPosture,
+  estimatedTotalFlop: number,
+  assumedResearchLevel?: number,
+): CapabilityVector {
+  return forecastCapabilityVector(
+    state,
+    content,
+    labId,
+    postureId,
+    estimatedTotalFlop,
+    { trainingQualityScore: 0, noise: 0, capabilityPenalty: 0 },
+    assumedResearchLevel,
+  );
+}
+
 export function forecastTrainingFrontierCapability(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1951,29 +2014,17 @@ export function forecastTrainingFrontierCapability(
   estimatedTotalFlop: number,
   knownCapabilityPenalty = 0,
 ): TrainingFrontierCapabilityForecast {
-  const posture = trainingPostureDefinition(postureId);
   const formula = content.training.capabilityFormula;
-  const scaleScore = trainingScaleScore(estimatedTotalFlop, postureId);
   const vector = (
     trainingQualityScore: number,
     noise: number,
     capabilityPenalty: number,
   ): CapabilityVector =>
-    Object.fromEntries(
-      CAPABILITY_ATTRIBUTES.map((attribute) => [
-        attribute,
-        capabilityTarget({
-          attribute,
-          researchCeiling: capabilityResearchCeiling(state, content, labId, attribute),
-          scaleScore,
-          postureCapabilityMultiplier: posture.capabilityMultiplier,
-          trainingQualityScore,
-          noise,
-          capabilityPenalty,
-          formula,
-        }),
-      ]),
-    ) as unknown as CapabilityVector;
+    forecastCapabilityVector(state, content, labId, postureId, estimatedTotalFlop, {
+      trainingQualityScore,
+      noise,
+      capabilityPenalty,
+    });
   const roundForecast = (value: number): number => Math.round(value * 10) / 10;
   return {
     low: roundForecast(
