@@ -1425,6 +1425,7 @@ events:
       type: all
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.tick, op: gte, value: 52 }
         - { type: compare, metric: run.weekOfYear, op: gte, value: 44 }
         - { type: compare, metric: run.weekOfYear, op: lte, value: 47 }
     baseWeight: 130
@@ -1488,6 +1489,7 @@ events:
       type: all
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+        - { type: compare, metric: run.tick, op: gte, value: 52 }
         - { type: compare, metric: run.weekOfYear, op: gte, value: 14 }
         - { type: compare, metric: run.weekOfYear, op: lte, value: 18 }
     baseWeight: 130
@@ -1551,6 +1553,7 @@ events:
       type: all
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 5 }
+        - { type: compare, metric: run.tick, op: gte, value: 52 }
         - { type: compare, metric: run.weekOfYear, op: gte, value: 15 }
         - { type: compare, metric: run.weekOfYear, op: lte, value: 19 }
     baseWeight: 195

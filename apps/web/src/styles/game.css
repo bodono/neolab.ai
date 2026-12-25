@@ -5355,6 +5355,24 @@ html:not([data-theme="dark"])
   overflow-y: auto;
   pointer-events: none;
 }
+/* Only the newest card is shown in full. The others keep their title, so a stack of
+   three never buries the page, and the race strip is never behind more than one. */
+.audio-event-notice ~ .audio-event-notice {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: 7px;
+}
+.audio-event-notice ~ .audio-event-notice > :not(header, strong),
+.audio-event-notice ~ .audio-event-notice > header > span,
+.game-shell:has(> .race-bar) .audio-event-notice ~ .audio-event-notice {
+  display: none;
+}
+.audio-event-notice ~ .audio-event-notice > header {
+  margin: 0;
+}
 .game-shell:has(.modal-focus-boundary) > .audio-event-notices {
   display: none;
 }

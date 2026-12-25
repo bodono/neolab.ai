@@ -23,6 +23,7 @@ import {
 import { seed128 } from "../../random/seed.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
 import {
+  RESEARCH_ODDS_FLEET_SHARE,
   RESEARCH_ODDS_RUN_WEEKS,
   projectResearchCandidateOdds,
 } from "../research-odds.ts";
@@ -63,7 +64,7 @@ function lab(
   const wantedFlop =
     CAPABILITY_FLOP_FLOOR * 10 ** (scaleScore / CAPABILITY_POINTS_PER_DECADE);
   const perGpu = totalFlopInvested(
-    effectiveTeraflopsPerGpu(state, player.id, generation),
+    effectiveTeraflopsPerGpu(state, player.id, generation) * RESEARCH_ODDS_FLEET_SHARE,
     RESEARCH_ODDS_RUN_WEEKS,
   );
   player.compute.lots = [
@@ -115,7 +116,10 @@ describe("research odds of a genuine superintelligence", () => {
       content,
       labId,
       "normal",
-      totalFlopInvested(fleetTeraflops(state, content, labId), RESEARCH_ODDS_RUN_WEEKS),
+      totalFlopInvested(
+        fleetTeraflops(state, content, labId) * RESEARCH_ODDS_FLEET_SHARE,
+        RESEARCH_ODDS_RUN_WEEKS,
+      ),
     ).expected;
 
     const forecastPercent =
@@ -123,6 +127,17 @@ describe("research odds of a genuine superintelligence", () => {
 
     // The forecast is rounded to a tenth of a point before it is turned into odds.
     expect(Math.abs((odds(state)?.todayPercent ?? 0) - forecastPercent)).toBeLessThan(2);
+  });
+
+  it("assumes half the fleet, so a lab with twice the chips sees better odds", () => {
+    const half = lab(90, 90);
+    const whole = lab(90, 90);
+    const [lot] = whole.labs[whole.run.playerLabId]?.compute.lots ?? [];
+    if (lot === undefined) throw new Error("Research odds fixture has no fleet");
+    lot.physicalCount = gpuCount(lot.physicalCount * 2);
+
+    expect(RESEARCH_ODDS_FLEET_SHARE).toBe(0.5);
+    expect(odds(whole)?.todayPercent).toBeGreaterThan(odds(half)?.todayPercent ?? 100);
   });
 
   it("uses the difficulty's own odds", () => {

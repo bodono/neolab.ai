@@ -1243,6 +1243,16 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     act(() => button("Close")?.click());
     expect(dispatch).not.toHaveBeenCalled();
     act(() => button("Plan the launch")?.click());
+    // Nothing leads back to the fixes, so the lab is asked first.
+    const order = () => document.querySelector("[role=dialog]")?.textContent;
+    expect(order()).toContain("Plan the launch of Aquarius-9?");
+    expect(order()).toContain("You can't come back to fix or test it");
+    act(() => button("Keep working on it")?.click());
+    expect(order()).toBeUndefined();
+    expect(dispatch).not.toHaveBeenCalled();
+    act(() => button("Plan the launch")?.click());
+    act(() => button("End safety work")?.click());
+    expect(order()).toBeUndefined();
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: "commit-candidate-safety-response",
@@ -1472,7 +1482,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     const route = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.trim() === "Commit this route · 6 Aura",
     );
-    // Shown on the card itself: most routes commit without a confirmation step.
+    // Shown on the card itself, and again in the confirmation.
     expect(document.querySelector(".route-cost")?.textContent).toContain("6 Aura");
     act(() => route?.click());
     const dialog = document.querySelector<HTMLElement>(".endgame-manual-command");
@@ -1588,11 +1598,22 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(details?.querySelector("summary")?.textContent).toContain(
       "Best programme for each route",
     );
-    const commit = () =>
-      [...document.querySelectorAll<HTMLButtonElement>("button")]
-        .find((item) => item.textContent.includes("Commit this route"))
-        ?.click();
-    act(commit);
+    const press = (label: string) =>
+      act(() =>
+        [...document.querySelectorAll<HTMLButtonElement>("button")]
+          .find((item) => item.textContent.trim().startsWith(label))
+          ?.click(),
+      );
+    // This route needs no typed order, but one click must not start the launch.
+    const commit = () => {
+      press("Commit this route");
+      expect(document.querySelector("[role=dialog] input")).toBeNull();
+      press("Commit route");
+    };
+    press("Commit this route");
+    press("Return to review");
+    expect(dispatch).not.toHaveBeenCalled();
+    commit();
     expect(dispatch).toHaveBeenLastCalledWith(
       expect.objectContaining({
         modeId: "narrow-prosperity-corridor",
@@ -1604,7 +1625,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     act(() => other?.click());
     expect(details?.querySelector("summary")?.textContent).toContain("Public knowledge");
-    act(commit);
+    commit();
     expect(dispatch).toHaveBeenLastCalledWith(
       expect.objectContaining({ prosperityProgrammeId: "public-knowledge" }),
     );

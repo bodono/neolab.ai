@@ -810,6 +810,7 @@ events:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
         - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
         - { type: compare, metric: player.politics.governmentTrust, op: gte, value: 20 }
+        - { type: not, item: { type: has-flag, flag: "schools:detector-made" } }
     baseWeight: 6
     weightModifiers: []
     cooldown: { group: society-homework-machine, weeks: 52 }
@@ -835,6 +836,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "schools:detector-refused", value: true }
         checks: []
         memories:
           - key: market.homework-machine.declined
@@ -850,6 +852,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 52, tags: [education-product] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 2 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "schools:detector-refused", value: true }
         checks: []
         memories:
           - key: market.homework-machine.teacher-tools

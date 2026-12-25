@@ -490,6 +490,7 @@ events:
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
         - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: not, item: { type: has-flag, flag: "schools:detector-refused" } }
     baseWeight: 6
     weightModifiers: []
     cooldown: { group: safety-essay-detector, weeks: 26 }
@@ -512,6 +513,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "schools:detector-made", value: true }
         checks: []
         memories: []
         confirmationRequired: false
@@ -523,6 +525,7 @@ events:
         previewKey: event.safety.essay-detector.help-teachers-set.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "schools:detector-made", value: true }
         checks: []
         memories: []
         confirmationRequired: false
@@ -534,6 +537,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.05, durationWeeks: 26, tags: [essay-detector] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "schools:detector-made", value: true }
         checks: []
         memories: []
         confirmationRequired: false

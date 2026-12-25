@@ -765,11 +765,11 @@ export const LEADER_BANTER: readonly LeaderBanterDefinition[] = [
     lines: [
       {
         by: "dario-amodeo",
-        text: "I turned straight to the safety section of the new xMind paper. It's a photograph of a hard hat.",
+        text: "I turned straight to the safety section of the new xMind paper. It's twelve pages. Eleven are load calculations.",
       },
-      { by: "elon-tusk", text: "Two hard hats." },
+      { by: "elon-tusk", text: "Page twelve is the hard hat." },
     ],
-    note: "The second one is for Gronk.",
+    note: "Gronk has one too.",
   },
   {
     id: "rival-paper-one-afternoon",
@@ -1111,7 +1111,7 @@ export const LEADER_BANTER: readonly LeaderBanterDefinition[] = [
     lines: [
       {
         by: "thomas-hassabi",
-        text: "I described a very early idea to a colleague over the soup. By pudding it had a launch date. I shan't say which colleague.",
+        text: "Over the soup, a colleague told me about an idea they'd just had. By pudding it had a launch date. I shan't say which colleague.",
       },
       {
         by: "narrator",
@@ -1538,7 +1538,7 @@ export const LEADER_BANTER: readonly LeaderBanterDefinition[] = [
       },
       { by: "elon-tusk", text: "Nobody tagged me. Why do I have 4,000 notifications?" },
     ],
-    note: "He asked this at 3:06am.",
+    note: "Part 46 arrived at 9.",
   },
   {
     id: "reading-by-your-screen",

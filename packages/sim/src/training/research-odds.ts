@@ -16,12 +16,15 @@ import {
 } from "./training.ts";
 
 /**
- * The run the research odds assume: half a year on the whole fleet, which is
- * what labs train when they go for a candidate. The planner's default run is a
- * prototype, and a lab's best run so far is usually many times smaller than the
- * one it crosses with, so either would make the odds look far too poor.
+ * The run the research odds assume: half a year on half the fleet, the size of
+ * the runs that first candidates really come from. The whole fleet promised far
+ * better odds than labs went on to get, because the other half is serving
+ * customers or training something else. The planner's default run is a prototype,
+ * and a lab's best run so far is usually many times smaller than the one it
+ * crosses with, so either would make the odds look far too poor.
  */
 export const RESEARCH_ODDS_RUN_WEEKS = 26;
+export const RESEARCH_ODDS_FLEET_SHARE = 0.5;
 
 const TOP_RESEARCH_LEVEL = 100;
 
@@ -47,7 +50,7 @@ export function projectResearchCandidateOdds(
   labId: LabId,
 ): ResearchCandidateOdds | undefined {
   const flop = totalFlopInvested(
-    fleetTeraflops(state, content, labId),
+    fleetTeraflops(state, content, labId) * RESEARCH_ODDS_FLEET_SHARE,
     RESEARCH_ODDS_RUN_WEEKS,
   );
   const luckiest = forecastTrainingFrontierCapability(

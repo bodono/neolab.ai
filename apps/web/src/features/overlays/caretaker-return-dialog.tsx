@@ -68,8 +68,9 @@ export function CaretakerReturnDialog({
             <span>CANDIDACY COOLDOWN</span>
             <strong>{item.cooldownWeeks}-week nomination cooldown</strong>
             <p>
-              {item.remainingCooldownWeeks} weeks remain. Training continues; qualifying
-              successors wait in custody.{" "}
+              A new model may be nominated in {item.remainingCooldownWeeks}{" "}
+              {item.remainingCooldownWeeks === 1 ? "week" : "weeks"}. Training continues;
+              qualifying successors wait in custody.{" "}
               {provenCopyText({
                 untilTick: item.cooldownUntilTick,
                 remainingWeeks: item.remainingCooldownWeeks,

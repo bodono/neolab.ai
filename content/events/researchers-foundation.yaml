@@ -1135,7 +1135,7 @@ events:
     severity: decision
     phase: any
     trigger: { kind: opportunity }
-    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 1 }
+    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
     baseWeight: 5
     weightModifiers: []
     cooldown: { group: researcher-event, weeks: 26 }
