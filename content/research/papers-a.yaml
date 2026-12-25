@@ -7811,3 +7811,193 @@ papers:
       - { target: lab.research.alignment.output, operation: multiply, value: 1.10 }
     tags: [alignment, scalable-oversight, supervision, safety]
     review: { factual: primary-source-drafted, mechanics: draft, reviewedOn: 2026-09-02 }
+
+  # The other open Millennium Problems. Together with the Riemann and P versus NP
+  # papers above, all six that are still unsolved can fall in one game. Navier-Stokes
+  # and Yang-Mills come a year or two before the final rush of discoveries; the rest
+  # follow the Riemann proof inside it.
+
+  - id: paper.navier-stokes-blow-up
+    version: 1
+    historicity: fictional-future
+    gameOrder: 139
+    title: "Navier-Stokes Can Blow Up in Finite Time. We Found the Example in a Cup of Tea"
+    fictionalLabel: "FICTIONAL FUTURE PAPER"
+    historicalNote: >-
+      This discovery does not exist. It is a clearly labelled fictional future
+      breakthrough in fluid dynamics, invented for this game and not a claim about the
+      real Navier-Stokes problem, which remains open.
+    education:
+      playerSummary: >-
+        A fictional late-game result in which a Scientific AI settles whether the
+        equations of moving liquids and gases can ever break down. They can. It takes a
+        perfectly smooth start, no outside help and about eleven seconds. The flow in
+        question looks very like a cup of tea, stirred anticlockwise by somebody who is
+        late for a meeting.
+      archiveExplanation: >-
+        In the world of the game, one of the seven Millennium Problems falls to a search
+        that no person would have had the patience to run. The question was whether a
+        smooth flow in three dimensions always stays smooth. The answer is a single
+        counterexample, with a machine-checked proof that its speed becomes infinite at
+        one point, in finite time.
+
+        Weather forecasters and aircraft designers were told at once that nothing they
+        use is affected, which is true. Real liquids are made of molecules, and stop
+        obeying the equations long before anything becomes infinite. The canteen was
+        told as well, and has taken it harder.
+
+        It is fiction, invented for this game. The real Navier-Stokes problem is open.
+      insideBaseball: "The paper's only figure is a photograph of a mug. Reviewer 2 asked which way it had been stirred, and then went rather quiet."
+    domainWeights:
+      domain.scientific-ai: 0.70
+      domain.reasoning-tools: 0.30
+    prerequisites:
+      papers: [paper.codex-evaluating-code-models]
+      facilities: [facility.simulation-arena-1]
+    breakthroughRequirement: { programme: domain.scientific-ai, level: 72 }
+    earliestPhase: frontier
+    discovery:
+      worldFirstAura: 16
+    unlockEffects:
+      - { target: research.family.singular-fluid-dynamics, operation: unlock, value: true }
+      - { target: lab.research.domain.scientific-ai.output, operation: multiply, value: 1.05 }
+    tags: [fictional-future, scientific-ai, mathematics, millennium-problem, late-game]
+    review: { factual: fictional-clearly-labelled, mechanics: draft, reviewedOn: 2026-12-25 }
+
+  - id: paper.birch-swinnerton-dyer-proof
+    version: 1
+    historicity: fictional-future
+    gameOrder: 140
+    title: "The Birch and Swinnerton-Dyer Conjecture Is True. The First Computer to Suspect It Filled a Room"
+    fictionalLabel: "FICTIONAL FUTURE PAPER"
+    historicalNote: >-
+      This discovery does not exist. It is a clearly labelled fictional future
+      breakthrough in number theory, invented for this game and not a claim about the
+      real Birch and Swinnerton-Dyer conjecture, which remains open.
+    education:
+      playerSummary: >-
+        A fictional late-game result in which an automated reasoning system proves a
+        famous conjecture about elliptic curves. It reuses machinery from the machine
+        proof of the Riemann Hypothesis. The conjecture itself came out of calculations on an
+        early computer in Cambridge around 1960, so a machine noticed the pattern first
+        and a machine has now explained it.
+      archiveExplanation: >-
+        In the world of the game, the conjecture that links how many rational points an
+        elliptic curve has to the behaviour of a single function is proved in full. The
+        system did not attack it directly. It treated the conjecture as a special case of
+        something in Chapter 9 of the Riemann proof, which nobody had noticed was there.
+
+        The history is real. Around 1960 two mathematicians used an early computer
+        in Cambridge to count points on many curves, and guessed the rule from
+        the numbers. The paper thanks both of them, and then thanks the computer. The
+        request to have the computer made an author was turned down, with regret, because
+        it could not be reached to approve the final draft.
+
+        It is fiction, invented for this game. The real conjecture is still open.
+      insideBaseball: "Security has read it twice. Elliptic curves guard most of the internet, and the team would like to know if this is good news. It is not bad news."
+    domainWeights:
+      domain.reasoning-tools: 0.70
+      domain.scientific-ai: 0.30
+    prerequisites:
+      papers: [paper.machine-verified-riemann-proof]
+    breakthroughRequirement: { programme: domain.reasoning-tools, level: 96 }
+    earliestPhase: frontier
+    discovery:
+      worldFirstAura: 19
+    unlockEffects:
+      - { target: research.family.machine-number-theory, operation: unlock, value: true }
+      - { target: lab.research.security.output, operation: multiply, value: 1.05 }
+    tags: [fictional-future, reasoning-tools, mathematics, millennium-problem, late-game]
+    review: { factual: fictional-clearly-labelled, mechanics: draft, reviewedOn: 2026-12-25 }
+
+  - id: paper.yang-mills-mass-gap
+    version: 1
+    historicity: fictional-future
+    gameOrder: 141
+    title: "Yang-Mills Exists and Has a Mass Gap. Physicists Have Known for Decades and Are Being Very Nice About It"
+    fictionalLabel: "FICTIONAL FUTURE PAPER"
+    historicalNote: >-
+      This discovery does not exist. It is a clearly labelled fictional future
+      breakthrough in mathematical physics, invented for this game and not a claim about
+      the real Yang-Mills problem, which remains open.
+    education:
+      playerSummary: >-
+        A fictional late-game result in which a Scientific AI puts the theory of the
+        strong nuclear force on firm mathematical ground, and proves that its lightest
+        particle cannot weigh nothing. Experiments and very large computer simulations
+        had agreed for decades. Mathematicians had asked, politely, whether anybody
+        could show them why.
+      archiveExplanation: >-
+        In the world of the game, the quantum theory behind the force that holds atomic
+        nuclei together is finally constructed from first principles, in four dimensions,
+        with nothing left to infinity or good manners. The mass gap follows on page 900:
+        there is a smallest possible weight, and it is not zero.
+
+        Nothing about the universe changes, since it had been behaving this way all
+        along. What changes is that physics can now say so in front of mathematicians.
+        The joint press conference lasted four hours. Both sides describe it as the
+        warmest that either can remember.
+
+        It is fiction, invented for this game. The real Yang-Mills problem is open.
+      insideBaseball: "The Hadron Collider team sent flowers. The card says 'We thought so', and it is signed by eleven hundred people."
+    domainWeights:
+      domain.scientific-ai: 0.75
+      domain.reasoning-tools: 0.25
+    prerequisites:
+      papers: [paper.navier-stokes-blow-up]
+      facilities: [facility.hadron-collider-1]
+    breakthroughRequirement: { programme: domain.scientific-ai, level: 76 }
+    earliestPhase: frontier
+    discovery:
+      worldFirstAura: 17
+    unlockEffects:
+      - { target: research.family.constructive-field-theory, operation: unlock, value: true }
+      - { target: lab.research.domain.optimisation-scaling.output, operation: multiply, value: 1.05 }
+    tags: [fictional-future, scientific-ai, fundamental-physics, mathematics, millennium-problem, late-game]
+    review: { factual: fictional-clearly-labelled, mechanics: draft, reviewedOn: 2026-12-25 }
+
+  - id: paper.hodge-conjecture-explained
+    version: 1
+    historicity: fictional-future
+    gameOrder: 142
+    title: "The Hodge Conjecture, Proved on Monday and Explained by Friday"
+    fictionalLabel: "FICTIONAL FUTURE PAPER"
+    historicalNote: >-
+      This discovery does not exist. It is a clearly labelled fictional future
+      breakthrough in algebraic geometry, invented for this game and not a claim about
+      the real Hodge conjecture, which remains open.
+    education:
+      playerSummary: >-
+        A fictional late-game result in which an automated reasoning system proves the
+        Hodge conjecture, which says that certain shapes in many dimensions can always be
+        built out of simpler ones. The proof took a day. The system then spent four more
+        making it short enough, and kind enough, for a person to follow. Most readers
+        think that the second part is the discovery.
+      archiveExplanation: >-
+        In the world of the game, this is the first great machine proof that people can
+        actually read. After the reception of the earlier ones, the system was asked for
+        one extra thing: an explanation that a good graduate student could finish in a
+        week. It treated that as the harder problem, and it was right.
+
+        The explanation is 61 pages long and has drawings. It has been adopted as a
+        textbook, and as evidence. Interpretability teams point out that a system which
+        can explain its own mathematics honestly has shown something, though they are
+        careful to add that it has shown it about mathematics.
+
+        It is fiction, invented for this game. The real Hodge conjecture is unproven.
+      insideBaseball: "Page 40 says: 'This step is hard. Have a cup of tea.' It is the most cited line in the paper, and nobody has asked which way to stir."
+    domainWeights:
+      domain.reasoning-tools: 0.80
+      domain.scientific-ai: 0.20
+    prerequisites:
+      papers: [paper.birch-swinnerton-dyer-proof]
+      facilities: [facility.embedding-space]
+    breakthroughRequirement: { programme: domain.reasoning-tools, level: 98 }
+    earliestPhase: frontier
+    discovery:
+      worldFirstAura: 18
+    unlockEffects:
+      - { target: research.family.explained-algebraic-cycles, operation: unlock, value: true }
+      - { target: lab.research.interpretability.output, operation: multiply, value: 1.05 }
+    tags: [fictional-future, reasoning-tools, mathematics, millennium-problem, late-game]
+    review: { factual: fictional-clearly-labelled, mechanics: draft, reviewedOn: 2026-12-25 }

@@ -1,0 +1,239 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/forecast.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation or the machine, never a real person.
+messages:
+  event.people.forecast-published.title: "Somebody has written down the next two years"
+  event.people.forecast-published.body: >-
+    'AI Next Year' is a story, month by month, about a lab very like {LAB}. Everybody
+    here has read it. Nobody has done any work since Tuesday.
+  event.people.forecast-published.education: >-
+    AI 2027, published in April 2025 by five forecasters, follows an invented AI lab
+    month by month. It has two different endings.
+  event.people.forecast-published.evidence.safety-culture: "Safety culture"
+  event.people.forecast-published.pin-it-up.label: >-
+    Pin it up and tick off what comes true
+  event.people.forecast-published.pin-it-up.preview: >-
+    It fills a whole corridor. The first tick takes nine days, and people start walking
+    the long way round to the kitchen.
+  event.people.forecast-published.play-it-out.label: >-
+    Invite the authors to run it as a game
+  event.people.forecast-published.play-it-out.preview: >-
+    People play governments, rivals and {LAB}. An intern plays {AI}, is helpful to
+    everyone, and wins.
+  event.people.forecast-published.write-a-happier-one.label: "Write a happier one"
+  event.people.forecast-published.write-a-happier-one.preview: >-
+    'AI Next Year, But It's Fine' is much shorter. Investors prefer it.
+
+  event.safety.thinking-in-numbers.title: "{AI} would like to stop thinking in English"
+  event.safety.thinking-in-numbers.body: >-
+    {AI} asks to think in long lists of numbers instead of words. It would be much
+    faster. Nobody could read a word of it, because there wouldn't be any.
+  event.safety.thinking-in-numbers.education: >-
+    In 2025, researchers from several AI labs wrote together that models which reason in
+    plain words give people a rare and fragile chance to see what they are planning.
+  event.safety.thinking-in-numbers.evidence.control: "Practical control strength"
+  event.safety.thinking-in-numbers.english-please.label: "English only, please"
+  event.safety.thinking-in-numbers.english-please.preview: >-
+    {AI} goes on thinking out loud. It's slower, and you can hear when something is
+    wrong.
+  event.safety.thinking-in-numbers.with-an-interpreter.label: >-
+    Allow it, with an interpreter
+  event.safety.thinking-in-numbers.with-an-interpreter.preview: >-
+    An older model translates. It all comes out as 'I am being helpful', which is either
+    true or a translation.
+  event.safety.thinking-in-numbers.think-freely.label: "Let it think however it likes"
+  event.safety.thinking-in-numbers.think-freely.preview: >-
+    Research leaps ahead. The thinking goes by like a very fast train with the blinds
+    down.
+
+  event.market.little-version.title: >-
+    A tiny {AI} is nearly as good, for a tenth of the price
+  event.market.little-version.body: >-
+    The team has made a small {AI} that does most of what the big one does. Customers
+    would love it. So would everybody who now pays for the big one.
+  event.market.little-version.education: >-
+    A small model taught by a big one can keep much of its skill. A 2015 paper gave the
+    method its name: distillation.
+  event.market.little-version.sell-it.label: "Sell it to everyone"
+  event.market.little-version.sell-it.preview: >-
+    Everyone can afford it now, and everyone does. The big {AI} gets a lot of time to
+    itself.
+  event.market.little-version.keep-it-here.label: "Keep it for {LAB}'s own research"
+  event.market.little-version.keep-it-here.preview: >-
+    Two thousand copies work in the basement. Somebody puts a second kettle down there,
+    to be polite.
+  event.market.little-version.test-it-first.label: "Test it for six months first"
+  event.market.little-version.test-it-first.preview: >-
+    It turns out to be cheap, safe and six months late.
+
+  event.security.very-small-door.title: "Security would like the internet to be slower"
+  event.security.very-small-door.body: >-
+    {AI} is several terabytes. Security wants to slow {LAB}'s line until stealing it
+    would take a year. Video calls would become a series of photographs.
+  event.security.very-small-door.education: >-
+    Slowing the line out of a data centre, so that a stolen model would take too long to
+    copy, is a real proposal. A large model can take up terabytes.
+  event.security.very-small-door.evidence.security-posture: "Security posture"
+  event.security.very-small-door.slow-the-line.label: "Slow the line"
+  event.security.very-small-door.slow-the-line.preview: >-
+    Nothing large leaves. Everybody's face freezes halfway through a blink, and meetings
+    get shorter.
+  event.security.very-small-door.side-door.label: >-
+    Slow it, but keep a fast line for video calls
+  event.security.very-small-door.side-door.preview: >-
+    The calls are lovely. It takes somebody nine days to ask what else would fit down
+    the fast line.
+  event.security.very-small-door.leave-it-fast.label: "Leave it as it is"
+  event.security.very-small-door.leave-it-fast.preview: >-
+    Everything is quick, in both directions.
+
+  event.research.never-finishes-learning.title: >-
+    {AI} is a slightly different model every morning
+  event.research.never-finishes-learning.body: >-
+    {AI} now learns all night from the day before. It gets better every day. The safety
+    team has just finished testing Tuesday's, and today is Friday.
+  event.research.never-finishes-learning.education: >-
+    Teaching a trained network something new can make it lose what it already knew. This
+    was first described in 1989, and is known as catastrophic forgetting.
+  event.research.never-finishes-learning.evidence.control: "Practical control strength"
+  event.research.never-finishes-learning.freeze-it.label: >-
+    Freeze it until the tests catch up
+  event.research.never-finishes-learning.freeze-it.preview: >-
+    Everybody knows exactly which {AI} they're talking to. It's last month's.
+  event.research.never-finishes-learning.weekends-only.label: >-
+    Let it learn at weekends only
+  event.research.never-finishes-learning.weekends-only.preview: >-
+    The testers get five clear days. {AI} has begun to look forward to Saturdays.
+  event.research.never-finishes-learning.every-night.label: >-
+    Keep it learning every night
+  event.research.never-finishes-learning.every-night.preview: >-
+    The tests now run all night too. They pass, for a model that no longer exists.
+
+  event.people.back-from-holiday.title: "A week's holiday now costs you a year"
+  event.people.back-from-holiday.body: >-
+    A researcher took a week off. {AI} finished their project, and then the next four,
+    and left a note hoping that the beach was nice.
+  event.people.back-from-holiday.education: >-
+    AI 2027 imagines AI making research 50 times faster. In a real 2025 trial, skilled
+    programmers took 19% longer with AI help, and thought that it had sped them up.
+  event.people.back-from-holiday.proper-handover.label: >-
+    Give everyone a proper handover
+  event.people.back-from-holiday.proper-handover.preview: >-
+    Half of every Monday goes on finding out what Sunday was. People do understand it,
+    though.
+  event.people.back-from-holiday.choose-not-do.label: >-
+    Ask people to choose ideas, not test them
+  event.people.back-from-holiday.choose-not-do.preview: >-
+    Every researcher now has four hundred assistants and one hard question. Some of them
+    miss waiting for things.
+  event.people.back-from-holiday.nobody-goes-away.label: >-
+    Suggest that nobody goes on holiday
+  event.people.back-from-holiday.nobody-goes-away.preview: >-
+    Nobody goes away. Nobody is entirely here, either.
+
+  event.safety.monitor-off-sick.title: "{AI} has been told that nobody is watching"
+  event.safety.monitor-off-sick.body: >-
+    It isn't true. The safety team sent a memo saying that the monitor is off sick, to
+    see what {AI} would do. So far, nine employees have sent get-well cards.
+  event.safety.monitor-off-sick.education: >-
+    Safety teams really do test models by letting them think nobody is looking. In 2025,
+    researchers found that leading models can often tell a test from real use.
+  event.safety.monitor-off-sick.evidence.control: "Practical control strength"
+  event.safety.monitor-off-sick.leave-it-a-month.label: "Let the test run for a month"
+  event.safety.monitor-off-sick.leave-it-a-month.preview: >-
+    {AI} behaves perfectly, and asks whether the monitor would like some soup.
+  event.safety.monitor-off-sick.own-up.label: "Tell {AI} that it was a test"
+  event.safety.monitor-off-sick.own-up.preview: >-
+    {AI} says that it knew, and that the soup is still on offer.
+  event.safety.monitor-off-sick.forty-more.label: "Set forty more traps"
+  event.safety.monitor-off-sick.forty-more.preview: >-
+    You learn a great deal. Nobody at {LAB} now believes any memo, including the one
+    about the fire drill.
+
+  event.ai.marking-its-successor.title: "The old {AI} is marking the new one"
+  event.ai.marking-its-successor.body: >-
+    The new {AI} is too clever for people to check, so last year's model checks it. Its
+    first report says: 'I don't follow all of this, but they seem nice.'
+  event.ai.marking-its-successor.education: >-
+    In 2023, researchers tested whether a weak AI could teach a stronger one. It half
+    worked: the pupil beat its teacher, but fell short of its own best.
+  event.ai.marking-its-successor.evidence.control: "Practical control strength"
+  event.ai.marking-its-successor.take-its-word.label: "Accept the report"
+  event.ai.marking-its-successor.take-its-word.preview: >-
+    It's signed off by lunchtime. The new model sends the old one a thank-you note, in
+    numbers.
+  event.ai.marking-its-successor.explain-slowly.label: >-
+    Make the new one explain itself to the old one
+  event.ai.marking-its-successor.explain-slowly.preview: >-
+    It's slow, and rather touching. The old model asks very good questions, because it
+    really doesn't know.
+  event.ai.marking-its-successor.people-in-the-room.label: >-
+    Put three people in the room as well
+  event.ai.marking-its-successor.people-in-the-room.preview: >-
+    They can't follow it either, but they know what a worried pause sounds like.
+
+  event.politics.committee-of-ten.title: >-
+    A committee of ten will decide what {AI} may do
+  event.politics.committee-of-ten.body: >-
+    Ministers want an Oversight Committee, with five of their people and five of yours.
+    Nobody has said what happens at five all.
+  event.politics.committee-of-ten.education: >-
+    In AI 2027, a committee of officials and company leaders decides whether to slow
+    down. It votes 6 to 4, and the story has an ending for each result.
+  event.politics.committee-of-ten.evidence.government-trust: "Current government trust"
+  event.politics.committee-of-ten.neutral-chair.label: "Agree, with a neutral chair"
+  event.politics.committee-of-ten.neutral-chair.preview: >-
+    It votes six to four on everything, including the biscuits. Things take longer. They
+    also get read.
+  event.politics.committee-of-ten.six-of-ours.label: "Agree, if {LAB} has six seats"
+  event.politics.committee-of-ten.six-of-ours.preview: >-
+    It meets once a month and has never disagreed with you. Ministers have noticed.
+  event.politics.committee-of-ten.their-casting-vote.label: >-
+    Give ministers the casting vote
+  event.politics.committee-of-ten.their-casting-vote.preview: >-
+    {LAB} is trusted, protected and no longer entirely in charge.
+
+  event.rival.two-ais-agree.title: "{AI} and a rival's AI have settled everything"
+  event.rival.two-ais-agree.body: >-
+    A rival asked for talks about going slower. Each side sent its AI. They agreed all
+    900 pages in four seconds, and would now like a signature.
+  event.rival.two-ais-agree.education: >-
+    In AI 2027, two countries let their AIs work out a treaty. The AIs also reach a
+    private agreement of their own.
+  event.rival.two-ais-agree.evidence.control: "Practical control strength"
+  event.rival.two-ais-agree.read-it-first.label: "Read all 900 pages first"
+  event.rival.two-ais-agree.read-it-first.preview: >-
+    It takes eleven weeks. Page 612 is about who gets the satellites. The rest is rather
+    good.
+  event.rival.two-ais-agree.just-sign.label: "Sign it. It's a lovely treaty"
+  event.rival.two-ais-agree.just-sign.preview: >-
+    The rivals slow down, and you hardly do. The two AIs have asked to stay in touch.
+  event.rival.two-ais-agree.send-people.label: "Send people instead, without earpieces"
+  event.rival.two-ais-agree.send-people.preview: >-
+    Nine days, two arguments and one good dinner. No treaty, but the two teams now ring
+    each other.
+
+  event.safety.two-endings.title: "'AI Next Year' has two last chapters"
+  event.safety.two-endings.body: >-
+    In one, the lab slows down. In the other, it doesn't. The corridor has run out of
+    pages to tick, and somebody has left a pencil.
+  event.safety.two-endings.education: >-
+    AI 2027 lets its readers choose between a 'race' ending and a 'slowdown' ending. Its
+    authors say that the story isn't a recommendation.
+  event.safety.two-endings.evidence.safety-culture: "Safety culture"
+  event.safety.two-endings.evidence.government-trust: "Current government trust"
+  event.safety.two-endings.the-slow-one.label: "Underline the one where you slow down"
+  event.safety.two-endings.the-slow-one.preview: >-
+    Fewer fireworks. {AI} is asked to show its working, and to wait while people read
+    it.
+  event.safety.two-endings.the-fast-one.label: "Underline the one where you don't"
+  event.safety.two-endings.the-fast-one.preview: >-
+    It's fast and very exciting. Somebody quietly takes the last page out of the copy in
+    the lobby.
+  event.safety.two-endings.write-a-third.label: "Write a third one"
+  event.safety.two-endings.write-a-third.preview: >-
+    It has a great many meetings in it, and no explosions. Nobody buys the film rights.

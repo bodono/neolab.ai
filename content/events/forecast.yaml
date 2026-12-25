@@ -1,0 +1,729 @@
+draftSchema: 1
+contentType: decision-events
+pack: forecast
+
+# "AI Next Year": a storyline after AI 2027, the April 2025 scenario by five
+# forecasters. A month-by-month story about a lab very like the player's goes round
+# the office, and then its chapters start to happen. It takes the scenario's ideas,
+# not its words, names or dates, and never says that any of it must happen. The
+# opener sets forecast:read, which every later event needs.
+events:
+  - id: event.people.forecast-published
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 60 }
+    baseWeight: 120
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: pin-it-up
+    titleKey: event.people.forecast-published.title
+    bodyKey: event.people.forecast-published.body
+    educationKey: event.people.forecast-published.education
+    evidence:
+      - textKey: event.people.forecast-published.evidence.safety-culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: pin-it-up
+        labelKey: event.people.forecast-published.pin-it-up.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.forecast-published.pin-it-up.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [forecast-published] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 13, tags: [forecast-published] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "forecast:read", value: true }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: play-it-out
+        labelKey: event.people.forecast-published.play-it-out.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.people.forecast-published.play-it-out.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "forecast:read", value: true }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: write-a-happier-one
+        labelKey: event.people.forecast-published.write-a-happier-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.forecast-published.write-a-happier-one.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [forecast-published] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "forecast:read", value: true }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps:
+      - { eventId: event.safety.thinking-in-numbers, delayWeeks: 6 }
+      - { eventId: event.market.little-version, delayWeeks: 6 }
+      - { eventId: event.security.very-small-door, delayWeeks: 10 }
+      - { eventId: event.research.never-finishes-learning, delayWeeks: 10 }
+      - { eventId: event.people.back-from-holiday, delayWeeks: 14 }
+      - { eventId: event.safety.monitor-off-sick, delayWeeks: 14 }
+      - { eventId: event.ai.marking-its-successor, delayWeeks: 20 }
+      - { eventId: event.politics.committee-of-ten, delayWeeks: 26 }
+      - { eventId: event.rival.two-ais-agree, delayWeeks: 20 }
+      - { eventId: event.safety.two-endings, delayWeeks: 40 }
+    telemetryTags: [storyline, forecast, people, forecast-published, storyline-opener]
+
+  - id: event.safety.thinking-in-numbers
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 60 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: english-please
+    titleKey: event.safety.thinking-in-numbers.title
+    bodyKey: event.safety.thinking-in-numbers.body
+    educationKey: event.safety.thinking-in-numbers.education
+    evidence:
+      - textKey: event.safety.thinking-in-numbers.evidence.control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: english-please
+        labelKey: event.safety.thinking-in-numbers.english-please.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.thinking-in-numbers.english-please.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.15, durationWeeks: 39, tags: [thinking-in-numbers] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 39, tags: [thinking-in-numbers] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 39, tags: [thinking-in-numbers] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: with-an-interpreter
+        labelKey: event.safety.thinking-in-numbers.with-an-interpreter.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.thinking-in-numbers.with-an-interpreter.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 39, tags: [thinking-in-numbers] }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 0.95, durationWeeks: 39, tags: [thinking-in-numbers] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: think-freely
+        labelKey: event.safety.thinking-in-numbers.think-freely.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.thinking-in-numbers.think-freely.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.15, durationWeeks: 39, tags: [thinking-in-numbers] }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 0.80, durationWeeks: 39, tags: [thinking-in-numbers] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.15, durationWeeks: 39, tags: [thinking-in-numbers] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, safety, thinking-in-numbers]
+
+  - id: event.market.little-version
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 60 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: test-it-first
+    titleKey: event.market.little-version.title
+    bodyKey: event.market.little-version.body
+    educationKey: event.market.little-version.education
+    evidence: []
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: sell-it
+        labelKey: event.market.little-version.sell-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.little-version.sell-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.15, durationWeeks: 39, tags: [little-version] }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.95, durationWeeks: 26, tags: [little-version] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-it-here
+        labelKey: event.market.little-version.keep-it-here.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.little-version.keep-it-here.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 39, tags: [little-version] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: test-it-first
+        labelKey: event.market.little-version.test-it-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.little-version.test-it-first.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [little-version] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, market, little-version]
+
+  - id: event.security.very-small-door
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 60 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: side-door
+    titleKey: event.security.very-small-door.title
+    bodyKey: event.security.very-small-door.body
+    educationKey: event.security.very-small-door.education
+    evidence:
+      - textKey: event.security.very-small-door.evidence.security-posture
+        metric: player.safety.securityPosture
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: slow-the-line
+        labelKey: event.security.very-small-door.slow-the-line.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.very-small-door.slow-the-line.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [very-small-door] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: side-door
+        labelKey: event.security.very-small-door.side-door.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.very-small-door.side-door.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 2 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 26, tags: [very-small-door] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: leave-it-fast
+        labelKey: event.security.very-small-door.leave-it-fast.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.very-small-door.leave-it-fast.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [very-small-door] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, security, very-small-door]
+
+  - id: event.research.never-finishes-learning
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: weekends-only
+    titleKey: event.research.never-finishes-learning.title
+    bodyKey: event.research.never-finishes-learning.body
+    educationKey: event.research.never-finishes-learning.education
+    evidence:
+      - textKey: event.research.never-finishes-learning.evidence.control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: freeze-it
+        labelKey: event.research.never-finishes-learning.freeze-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.never-finishes-learning.freeze-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 39, tags: [never-finishes-learning] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [never-finishes-learning] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: weekends-only
+        labelKey: event.research.never-finishes-learning.weekends-only.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.never-finishes-learning.weekends-only.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [never-finishes-learning] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [never-finishes-learning] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: every-night
+        labelKey: event.research.never-finishes-learning.every-night.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.never-finishes-learning.every-night.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 39, tags: [never-finishes-learning] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.15, durationWeeks: 39, tags: [never-finishes-learning] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, research, never-finishes-learning]
+
+  - id: event.people.back-from-holiday
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: proper-handover
+    titleKey: event.people.back-from-holiday.title
+    bodyKey: event.people.back-from-holiday.body
+    educationKey: event.people.back-from-holiday.education
+    evidence: []
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: proper-handover
+        labelKey: event.people.back-from-holiday.proper-handover.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.back-from-holiday.proper-handover.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [back-from-holiday] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [back-from-holiday] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: choose-not-do
+        labelKey: event.people.back-from-holiday.choose-not-do.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.back-from-holiday.choose-not-do.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 39, tags: [back-from-holiday] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [back-from-holiday] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: nobody-goes-away
+        labelKey: event.people.back-from-holiday.nobody-goes-away.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.back-from-holiday.nobody-goes-away.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [back-from-holiday] }
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 5, durationWeeks: 26, tags: [back-from-holiday] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [back-from-holiday] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, people, back-from-holiday]
+
+  - id: event.safety.monitor-off-sick
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: leave-it-a-month
+    titleKey: event.safety.monitor-off-sick.title
+    bodyKey: event.safety.monitor-off-sick.body
+    educationKey: event.safety.monitor-off-sick.education
+    evidence:
+      - textKey: event.safety.monitor-off-sick.evidence.control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: leave-it-a-month
+        labelKey: event.safety.monitor-off-sick.leave-it-a-month.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -1 }
+        previewKey: event.safety.monitor-off-sick.leave-it-a-month.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 2 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: own-up
+        labelKey: event.safety.monitor-off-sick.own-up.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.monitor-off-sick.own-up.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 4 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 26, tags: [monitor-off-sick] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: forty-more
+        labelKey: event.safety.monitor-off-sick.forty-more.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.monitor-off-sick.forty-more.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -4, durationWeeks: 39, tags: [monitor-off-sick] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, safety, monitor-off-sick]
+
+  - id: event.ai.marking-its-successor
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: people-in-the-room
+    titleKey: event.ai.marking-its-successor.title
+    bodyKey: event.ai.marking-its-successor.body
+    educationKey: event.ai.marking-its-successor.education
+    evidence:
+      - textKey: event.ai.marking-its-successor.evidence.control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: take-its-word
+        labelKey: event.ai.marking-its-successor.take-its-word.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.marking-its-successor.take-its-word.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [marking-its-successor] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.10, durationWeeks: 39, tags: [marking-its-successor] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: explain-slowly
+        labelKey: event.ai.marking-its-successor.explain-slowly.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.marking-its-successor.explain-slowly.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.15, durationWeeks: 39, tags: [marking-its-successor] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [marking-its-successor] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: people-in-the-room
+        labelKey: event.ai.marking-its-successor.people-in-the-room.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -3 }
+        previewKey: event.ai.marking-its-successor.people-in-the-room.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, ai, marking-its-successor]
+
+  - id: event.politics.committee-of-ten
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: neutral-chair
+    titleKey: event.politics.committee-of-ten.title
+    bodyKey: event.politics.committee-of-ten.body
+    educationKey: event.politics.committee-of-ten.education
+    evidence:
+      - textKey: event.politics.committee-of-ten.evidence.government-trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: neutral-chair
+        labelKey: event.politics.committee-of-ten.neutral-chair.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.committee-of-ten.neutral-chair.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [committee-of-ten] }
+        checks: []
+        memories:
+          - key: forecast.committee-of-ten.neutral-chair
+            subjects: [{ type: player-lab }]
+            tags: [forecast, long-pause-groundwork]
+        confirmationRequired: false
+      - id: six-of-ours
+        labelKey: event.politics.committee-of-ten.six-of-ours.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.committee-of-ten.six-of-ours.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [committee-of-ten] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: their-casting-vote
+        labelKey: event.politics.committee-of-ten.their-casting-vote.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.committee-of-ten.their-casting-vote.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, politics, committee-of-ten]
+
+  - id: event.rival.two-ais-agree
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 70 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 60
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: read-it-first
+    titleKey: event.rival.two-ais-agree.title
+    bodyKey: event.rival.two-ais-agree.body
+    educationKey: event.rival.two-ais-agree.education
+    evidence:
+      - textKey: event.rival.two-ais-agree.evidence.control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: read-it-first
+        labelKey: event.rival.two-ais-agree.read-it-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.two-ais-agree.read-it-first.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 39, tags: [two-ais-agree] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 39, tags: [two-ais-agree] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+        checks: []
+        memories:
+          - key: forecast.two-ais-agree.read-it-first
+            subjects: [{ type: player-lab }]
+            tags: [forecast, long-pause-groundwork]
+        confirmationRequired: false
+      - id: just-sign
+        labelKey: event.rival.two-ais-agree.just-sign.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.two-ais-agree.just-sign.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 39, tags: [two-ais-agree] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.15, durationWeeks: 39, tags: [two-ais-agree] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: send-people
+        labelKey: event.rival.two-ais-agree.send-people.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.rival.two-ais-agree.send-people.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [two-ais-agree] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, rival, two-ais-agree]
+
+  - id: event.safety.two-endings
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 75 }
+        - { type: has-flag, flag: "forecast:read" }
+    baseWeight: 90
+    weightModifiers: []
+    cooldown: { group: forecast, weeks: 12 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: write-a-third
+    titleKey: event.safety.two-endings.title
+    bodyKey: event.safety.two-endings.body
+    educationKey: event.safety.two-endings.education
+    evidence:
+      - textKey: event.safety.two-endings.evidence.safety-culture
+        metric: player.safety.safetyCulture
+      - textKey: event.safety.two-endings.evidence.government-trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: the-slow-one
+        labelKey: event.safety.two-endings.the-slow-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.two-endings.the-slow-one.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 39, tags: [two-endings] }
+        checks: []
+        memories:
+          - key: forecast.two-endings.the-slow-one
+            subjects: [{ type: player-lab }]
+            tags: [forecast, long-pause-groundwork]
+        confirmationRequired: false
+      - id: the-fast-one
+        labelKey: event.safety.two-endings.the-fast-one.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.two-endings.the-fast-one.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.15, durationWeeks: 39, tags: [two-endings] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.15, durationWeeks: 39, tags: [two-endings] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: write-a-third
+        labelKey: event.safety.two-endings.write-a-third.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
+        previewKey: event.safety.two-endings.write-a-third.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, forecast, safety, two-endings]
