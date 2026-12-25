@@ -362,6 +362,49 @@ describe("terminal post-run audit in Chromium", () => {
     );
   });
 
+  it("folds a long week-by-week list away, and shows a short one", () => {
+    const audit = auditFixture();
+    const [model] = audit.modelTruth;
+    if (model === undefined) throw new Error("Model fixture missing");
+    const listed = (): readonly HTMLElement[] => [
+      ...document.querySelectorAll<HTMLElement>(".audit-reconstruction li"),
+    ];
+    const fold = (): HTMLDetailsElement | null =>
+      document.querySelector(".audit-reconstruction details");
+    const showModels = (models: number): void =>
+      act(() =>
+        root.render(
+          <PostRunAudit
+            audit={{
+              ...audit,
+              modelTruth: Array.from({ length: models }, (_, index) => ({
+                ...model,
+                modelId: `model:${String(index)}`,
+                trainedAtWeek: index,
+              })),
+              evaluationErrors: [],
+              causalDecisions: [],
+              rivalActivity: [],
+            }}
+          />,
+        ),
+      );
+
+    // The ending is always the last entry, so nine models make ten.
+    showModels(9);
+    expect(listed()).toHaveLength(10);
+    expect(fold()).toBeNull();
+
+    showModels(10);
+    expect(listed()).toHaveLength(11);
+    expect(fold()?.open).toBe(false);
+    expect(fold()?.querySelector("summary")?.textContent).toContain("See all 11 entries");
+    expect(listed().some((entry) => entry.checkVisibility())).toBe(false);
+    act(() => fold()?.querySelector("summary")?.click());
+    expect(listed().every((entry) => entry.checkVisibility())).toBe(true);
+    expect(listed().at(-1)?.textContent).toContain("RUN ENDED");
+  });
+
   it("says when an internal review came before a test", () => {
     const audit = auditFixture();
     const [proof] = audit.capabilityProofLedger;
