@@ -34,6 +34,11 @@ export {
   type TrainingLossTelemetryView,
 } from "./loss-curve.ts";
 export {
+  RESEARCH_ODDS_RUN_WEEKS,
+  projectResearchCandidateOdds,
+  type ResearchCandidateOdds,
+} from "./research-odds.ts";
+export {
   trainingQualityCapabilityAdjustment,
   trainingQualitySignal,
   type TrainingQualitySignal,
