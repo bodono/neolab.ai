@@ -30646,8 +30646,9 @@ html[data-theme="dark"] .dossier-assignment-panel {
   font-size: 12px;
   line-height: 1.4;
 }
+/* The shared error colour is a dark red for light panels; this footer is dark green. */
 .training-dialog-actions .validation-error {
-  color: #ffad98;
+  color: #ffad98 !important;
 }
 .training-dialog-actions.training-cooldown-active {
   border-top: 4px solid #efb650;

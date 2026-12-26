@@ -41,7 +41,7 @@ function activityCategoryLabel(entry: GameView["decisionLog"][number]): string {
     entry.source?.kind === "system" &&
     entry.source.id?.startsWith("training-setback:") === true
   ) {
-    return "TRAINING DELAY";
+    return "TRAINING SETBACK";
   }
   if (
     entry.source?.kind === "system" &&

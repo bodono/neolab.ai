@@ -428,15 +428,11 @@ export function GameShell({
   const currentModel = view.models.cards.find(
     (model) => model.modelId === view.models.currentModelId,
   );
-  const investigationCompletionPending = autoPause.includes(
-    "anomaly-investigation-complete",
-  );
   const anomalyDetectionPending = autoPause.includes("anomaly-detected");
   const latestActionableAnomaly = selectAnomalyForPresentation({
     acknowledgedKeys: acknowledgedAnomalyKeys,
     activeAnomalyId: undefined,
     anomalyDetectionPending,
-    investigationCompletionPending,
     models: view.models.cards,
   })?.anomaly;
   const latestTrainingOutcome = [...view.facilities.projects]
@@ -1035,7 +1031,6 @@ export function GameShell({
       acknowledgedKeys: acknowledgedAnomalyKeys,
       activeAnomalyId,
       anomalyDetectionPending,
-      investigationCompletionPending,
       models: safeView.models.cards,
     });
     if (anomalyRecord !== undefined) {

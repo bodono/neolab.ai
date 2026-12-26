@@ -106,6 +106,8 @@ const OWN_LAB_EVENT_SHARE = 0.3;
  */
 const STORYLINE_SHARE = 1 / 3;
 const STORYLINE_TAG = "storyline";
+/** How long a rival's new candidate still counts as news for the warning event. */
+const RIVAL_CANDIDATE_NEWS_WEEKS = 4;
 const STORYLINE_OPENER_TAG = "storyline-opener";
 const CANDIDATE_DECLARATION_EVENT_ID = contentId(
   "base:event.endgame.candidate-declaration",
@@ -717,8 +719,9 @@ function mandatoryOccurrences(
       // One strategic warning per wave of rival candidates, not one per
       // laboratory: rivals often start their countdowns weeks apart, and three
       // urgent warnings in a month each asked the same question. A rival is
-      // announced once; rivals whose countdowns start while the definition's
-      // cooldown runs are folded into the next warning.
+      // announced once, and only while its candidate is news. Every candidate also
+      // gets its own race window the week it appears, so a warning held back by the
+      // cooldown would say "may be close" months after the player was told.
       const announced = new Set<string>();
       for (const instance of Object.values(state.eventInstances)) {
         if (instance.definitionId !== definition.id) continue;
@@ -730,6 +733,8 @@ function mandatoryOccurrences(
         .filter(
           (strategy) =>
             strategy.candidateCountdown?.status === "active" &&
+            state.run.tick - strategy.candidateCountdown.startedAt <=
+              RIVAL_CANDIDATE_NEWS_WEEKS &&
             !announced.has(strategy.labId),
         )
         .sort((left, right) => (left.labId < right.labId ? -1 : 1))

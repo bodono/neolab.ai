@@ -47,7 +47,9 @@ describe("candidate nomination confirmation", () => {
     expect(markup).toContain("Trained week 1 of 2012 · Frontier capability 100");
     expect(markup).toContain("CHANCE THIS IS REAL SUPERINTELLIGENCE");
     expect(markup).toContain("Set when this lineage first qualified, at frontier");
-    expect(markup).toContain("No incremental preparation time or resource cost");
+    expect(markup).toContain(
+      "No new model can be trained until the Deployment Crisis is over · nominating is free",
+    );
     expect(markup).toContain("Rival window: No credible rival deployment window");
     expect(markup).toContain("Return to custody");
     expect(markup).toContain("Nominate exact artifact");

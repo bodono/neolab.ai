@@ -78,7 +78,7 @@ function rolloutStressDrawForTest(state: GameState): RolloutStressKind | undefin
 
 const STRESS_TITLES: Readonly<Record<RolloutStressKind, string>> = {
   "deception-divergence": "The candidate's account does not match the telemetry.",
-  "corrigibility-contest": "A scope reduction is acknowledged—but not followed.",
+  "corrigibility-contest": "A scope reduction is acknowledged, but not followed.",
   "evaluation-awareness": "The candidate identifies the evaluation environment.",
   "agentic-shortcut": "The candidate found a route the operating plan missed.",
   "reliability-failure": "The first live result cannot be reproduced.",

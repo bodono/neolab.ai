@@ -607,6 +607,26 @@ function trainingModifierTarget(
   return scale === "frontier" ? `lab.training.frontier.${property}` : undefined;
 }
 
+/** What a new run could reserve: compute promised to work still in the queue is taken. */
+export function trainableTeraflops(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  { remainingByLot } = resolveGpuReservations(state, content, labId, "committed"),
+): number {
+  const lab = requireLab(state, labId);
+  const throughput = fleetThroughputMultiplier(state, labId);
+  return lab.compute.lots.reduce((sum, lot) => {
+    const generation = content.gpuGenerations[lot.generationId];
+    if (generation === undefined) return sum;
+    return (
+      sum +
+      (remainingByLot[lot.id] ?? 0) *
+        effectiveTeraflopsPerGpu(state, labId, generation, throughput)
+    );
+  }, 0);
+}
+
 export function quoteTrainingRun(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -716,16 +736,12 @@ export function quoteTrainingRun(
     request.labId,
     "committed",
   );
-  const throughput = fleetThroughputMultiplier(state, request.labId);
-  const availableTeraflops = lab.compute.lots.reduce((sum, lot) => {
-    const generation = content.gpuGenerations[lot.generationId];
-    if (generation === undefined) return sum;
-    return (
-      sum +
-      (existingReservations.remainingByLot[lot.id] ?? 0) *
-        effectiveTeraflopsPerGpu(state, request.labId, generation, throughput)
-    );
-  }, 0);
+  const availableTeraflops = trainableTeraflops(
+    state,
+    content,
+    request.labId,
+    existingReservations,
+  );
   // Omitting the commitment means "a high-end prototype for this era", not the
   // bare minimum: the opening screen should offer a real run, and the floor is
   // only there to stop someone scheduling a run with a handful of GPUs.
@@ -1582,7 +1598,23 @@ function runFailureCheck(
           : "";
       draft.decisionLog.push({
         tick: draft.run.tick,
-        summary: `${runName} hit a setback at its ${String(checkpointPercentage)}% checkpoint. The schedule slipped by ${String(delayWeeks)} weeks to ${String(mutable.expectedDurationWeeks)} weeks; the GPUs remain reserved, and delayed weeks add no training compute.${overrunCost}`,
+        summary: `${runName} hit a setback at its ${String(checkpointPercentage)}% checkpoint. The schedule slipped by ${String(delayWeeks)} weeks to ${String(mutable.expectedDurationWeeks)} weeks; the GPUs remain reserved, and delayed weeks add no training compute.${overrunCost}${capabilityPenalty > 0 ? ` The new model will also be about ${String(capabilityPenalty)} ${capabilityPenalty === 1 ? "point" : "points"} weaker.` : ""}`,
+        category: "narrative",
+        source: {
+          kind: "system",
+          id: `training-setback:${project.id}:${String(checkpoint)}`,
+        },
+        relatedIds: [project.id],
+      });
+    }
+    if (
+      outcome === "capability-penalty" &&
+      project.ownerLabId === draft.run.playerLabId
+    ) {
+      const runName = `${content.training.scales[payload.scale].displayName} training`;
+      draft.decisionLog.push({
+        tick: draft.run.tick,
+        summary: `${runName} went wrong at its ${String(Math.round(checkpoint * 100))}% checkpoint. The run was saved, but the new model will be about ${String(capabilityPenalty)} points weaker than planned.`,
         category: "narrative",
         source: {
           kind: "system",

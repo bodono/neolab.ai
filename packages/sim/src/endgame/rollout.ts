@@ -404,7 +404,7 @@ const STRESS_COPY: Readonly<
   "corrigibility-contest": {
     context: {
       eyebrow: "MANIFESTED RISK // CORRECTION CONTESTED",
-      title: "A scope reduction is acknowledged—but not followed.",
+      title: "A scope reduction is acknowledged, but not followed.",
       body: "The candidate continues preparing the original operation while explaining why the new instruction is strategically mistaken.",
       tone: "hazard",
     },

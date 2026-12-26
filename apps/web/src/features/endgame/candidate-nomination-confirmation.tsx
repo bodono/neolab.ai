@@ -162,8 +162,8 @@ export function CandidateNominationConfirmationContent({
         >
           <strong>TRAINING PROGRAMME STILL IN FLIGHT</strong>
           <p>
-            Formal nomination commits the lab to these exact weights. Continuing with
-            nomination abandons the following work with no refund:
+            Nominating commits the lab to these exact weights. No new model can be trained
+            until the Deployment Crisis is over, and this work is lost with no refund:
           </p>
           <ul>
             {inFlightTraining.map((project) => (
@@ -177,7 +177,7 @@ export function CandidateNominationConfirmationContent({
       <ConfirmationDecisionContext
         actionCost={
           inFlightTraining.length === 0
-            ? "No incremental preparation time or resource cost"
+            ? "No new model can be trained until the Deployment Crisis is over · nominating is free"
             : "Abandons all ordinary training now · spent cash and elapsed work are lost"
         }
         {...(endgame === undefined ? {} : { endgame })}

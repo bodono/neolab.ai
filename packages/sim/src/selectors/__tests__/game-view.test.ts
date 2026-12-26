@@ -887,7 +887,10 @@ describe("projectGameView", () => {
       reservedPhysicalGpus: 0,
       allocatablePhysicalGpus: 2_000,
       reservations: [],
+      // Nor can a second run be promised the same machines.
+      trainableTeraflops: 0,
     });
+    expect(queuedView.compute.unreservedTeraflops).toBeGreaterThan(0);
     expect(
       queuedView.compute.allocation.serving.physicalGpusPerWeek +
         queuedView.compute.allocation.capabilities.physicalGpusPerWeek +

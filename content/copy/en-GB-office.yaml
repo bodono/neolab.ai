@@ -229,7 +229,7 @@ messages:
   # --- promotion ---
   event.office.promotion.title: Hester Tarn may be getting a building
   event.office.promotion.body: >-
-    Somebody has to run the new {OFFICE}. Hester Tarn is on the list and {LAB} has been
+    Somebody has to run the {OFFICE} for good. Hester Tarn is on the list and {LAB} has been
     asked for a reference. She has not mentioned it, and is being very normal about it.
   event.office.promotion.education: >-
     When a regulator starts to serve the industry it oversees, economists call it regulatory

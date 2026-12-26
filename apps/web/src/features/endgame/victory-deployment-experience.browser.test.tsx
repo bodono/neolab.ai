@@ -68,7 +68,7 @@ function deploymentView(): GameView {
           timing: "in 4–9 weeks",
           urgency: "urgent",
         },
-        { labId: "lab:y", labName: "ClopenAI", timing: "possibly within two weeks" },
+        { labId: "lab:y", labName: "ClopenAI", timing: "in two weeks or less" },
       ],
       rivalsWithoutCandidate: ["Humanic"],
       position: "close",
@@ -247,7 +247,7 @@ describe("VictoryDeploymentExperience in Chromium", () => {
     // Every rival by name, in place of one nameless window.
     expect(document.body.textContent).toContain("xMind could launchin 4–9 weeks");
     expect(document.body.textContent).toContain(
-      "ClopenAI could launchpossibly within two weeks",
+      "ClopenAI could launchin two weeks or less",
     );
     expect(document.body.textContent).not.toContain("Rival window");
     expect(document.querySelector(".control-risk-note")?.textContent).toContain(

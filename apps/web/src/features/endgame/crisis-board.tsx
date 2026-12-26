@@ -497,7 +497,7 @@ function ProofComposer({
       <header className="endgame-chapter-brief gravity-blue">
         <div>
           <p className="eyebrow">CHAPTER ONE // CAPABILITY PROOF</p>
-          <h3>What will you prove—and who gets to judge?</h3>
+          <h3>What will you prove, and who gets to judge?</h3>
         </div>
         <p>
           {repeat

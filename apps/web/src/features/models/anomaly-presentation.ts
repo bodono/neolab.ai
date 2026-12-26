@@ -15,13 +15,11 @@ export function selectAnomalyForPresentation<
   acknowledgedKeys,
   activeAnomalyId,
   anomalyDetectionPending,
-  investigationCompletionPending,
   models,
 }: {
   readonly acknowledgedKeys: ReadonlySet<string>;
   readonly activeAnomalyId: string | undefined;
   readonly anomalyDetectionPending: boolean;
-  readonly investigationCompletionPending: boolean;
   readonly models: readonly TModel[];
 }): { readonly anomaly: PresentableAnomaly; readonly model: TModel } | undefined {
   const records = models
@@ -43,7 +41,7 @@ export function selectAnomalyForPresentation<
     if (anomaly.status === "unresolved") return true;
     if (anomalyDetectionPending && anomaly.status === "confirmed") return true;
     return (
-      investigationCompletionPending &&
+      anomaly.followUpJustFinished &&
       (anomaly.status === "confirmed" ||
         anomaly.status === "inconclusive" ||
         anomaly.status === "resolved")

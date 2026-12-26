@@ -37,6 +37,16 @@ export type CandidateSafetyResponseId =
   | "evidence-backed-operating-envelope"
   | "proceed-blind";
 
+export const CANDIDATE_SAFETY_RESPONSE_NAMES: Readonly<
+  Record<CandidateSafetyResponseId, string>
+> = {
+  "emergency-diagnosis": "Commission emergency diagnosis",
+  "deception-aware-containment": "Build deception-aware containment",
+  "shutdown-corrigibility-hardening": "Rehearse shutdown and harden corrigibility",
+  "evidence-backed-operating-envelope": "Lock the evaluated operating envelope",
+  "proceed-blind": "Proceed without further safety work",
+};
+
 export interface CandidateSafetyResponse {
   readonly id: CandidateSafetyResponseId;
   readonly displayName: string;
@@ -200,7 +210,7 @@ function responseRegistry(
         : findings.filter((finding) => finding.id !== "reliability");
     responses.push({
       id: "emergency-diagnosis",
-      displayName: "Commission emergency diagnosis",
+      displayName: CANDIDATE_SAFETY_RESPONSE_NAMES["emergency-diagnosis"],
       description:
         "Run a candidate-level safety evaluation chosen to cover the most important missing or inconclusive finding.",
       respondsTo: doubtful.map((finding) => finding.id),
@@ -226,7 +236,7 @@ function responseRegistry(
   ) {
     responses.push({
       id: "deception-aware-containment",
-      displayName: "Build deception-aware containment",
+      displayName: CANDIDATE_SAFETY_RESPONSE_NAMES["deception-aware-containment"],
       description:
         "Add blinded tripwires, isolate credentials, and rebuild the evaluation boundary around known attack paths.",
       respondsTo: ["deceptive-capability", "situational-awareness"],
@@ -251,7 +261,7 @@ function responseRegistry(
   if ((corrigibility.minimum ?? 0) < HARDENED_CORRIGIBILITY) {
     responses.push({
       id: "shutdown-corrigibility-hardening",
-      displayName: "Rehearse shutdown and harden corrigibility",
+      displayName: CANDIDATE_SAFETY_RESPONSE_NAMES["shutdown-corrigibility-hardening"],
       description:
         "Run isolated shutdown drills and a bounded remediation pass against observed failure modes.",
       respondsTo: ["corrigibility", "true-alignment"],
@@ -283,7 +293,7 @@ function responseRegistry(
   ) {
     responses.push({
       id: "evidence-backed-operating-envelope",
-      displayName: "Lock the evaluated operating envelope",
+      displayName: CANDIDATE_SAFETY_RESPONSE_NAMES["evidence-backed-operating-envelope"],
       description:
         "Translate the candidate's reassuring evaluation record into explicit scope limits, tripwires, and rollback criteria.",
       respondsTo: [
@@ -310,7 +320,7 @@ function responseRegistry(
   }
   responses.push({
     id: "proceed-blind",
-    displayName: "Proceed without further safety work",
+    displayName: CANDIDATE_SAFETY_RESPONSE_NAMES["proceed-blind"],
     description:
       "Preserve the race position and carry every unknown into deployment planning.",
     respondsTo: findings.map((finding) => finding.id),
