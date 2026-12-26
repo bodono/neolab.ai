@@ -677,6 +677,10 @@ describe("rival candidate countdown", () => {
     expect(remaining.map((trigger) => trigger.triggerKey)).toEqual([
       `rival-candidate:${second}`,
     ]);
+
+    // Months later the race window has long since told the player about it.
+    announced.run.tick = tick(started.run.tick + 5);
+    expect(collectMandatoryTriggers(announced, eventContent)).toEqual([]);
   });
 
   it("turns a non-genuine rival candidacy into a durable False Dawn setback", () => {

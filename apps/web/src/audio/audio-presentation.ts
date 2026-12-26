@@ -397,8 +397,8 @@ function cueRequestsForDomainEvent(
         : [];
     case "training-failure-check":
       return event.labId === playerLabId &&
-        event.outcome === "delay-and-cost" &&
-        event.delayWeeks > 0
+        ((event.outcome === "delay-and-cost" && event.delayWeeks > 0) ||
+          event.outcome === "capability-penalty")
         ? [
             {
               cueId: "crisis-opened",
@@ -468,6 +468,10 @@ function cueRequestsForDomainEvent(
     default:
       return [];
   }
+}
+
+function pointsText(points: number): string {
+  return `${String(points)} ${points === 1 ? "point" : "points"}`;
 }
 
 function sentenceCase(value: string): string {
@@ -603,13 +607,19 @@ function noticeForDomainEvent(
     case "capability-tier":
       if (event.kind === "training-completed") {
         const regressionCount = event.regressions.length;
+        const lost =
+          view.facilities.projects.find(
+            (candidate) => candidate.projectId === event.projectId,
+          )?.training?.capabilityLostToSetbacks ?? 0;
         return {
           title: `${modelName(view, event.modelId)} finished training`,
           detail:
-            regressionCount === 0
-              ? "The run completed successfully. Open Models to review the new model and its automatic baseline evaluation."
-              : `The run completed successfully with ${String(regressionCount)} measured regression${regressionCount === 1 ? "" : "s"}. Open Models to inspect the result.`,
-          tone: "positive",
+            lost > 0
+              ? `Setbacks during the run cost this model about ${pointsText(lost)} of capability. Open Models to inspect the result.`
+              : regressionCount === 0
+                ? "The run completed successfully. Open Models to review the new model and its automatic baseline evaluation."
+                : `The run finished, but the model is weaker than the one it was trained from in ${String(regressionCount)} ${regressionCount === 1 ? "skill" : "skills"}. Open Models to inspect the result.`,
+          tone: lost > 0 ? "warning" : "positive",
           internalAction: {
             destination: "models",
             label: "Review model",
@@ -735,6 +745,14 @@ function noticeForDomainEvent(
         );
         const runName = project?.displayName ?? "Model training";
         const checkpoint = Math.round(event.checkpoint * 100);
+        if (event.outcome === "capability-penalty") {
+          const lost = project?.training?.capabilityLostToSetbacks ?? 0;
+          return {
+            title: `${runName} went wrong`,
+            detail: `${runName} hit trouble at its ${String(checkpoint)}% checkpoint. ${lost > 0 ? `The new model will be about ${pointsText(lost)} weaker than planned.` : "The new model will be weaker than planned."} The setback is recorded in the Lab feed.`,
+            tone: "warning",
+          };
+        }
         const revisedSchedule =
           project === undefined
             ? ""

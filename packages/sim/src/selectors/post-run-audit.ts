@@ -44,7 +44,7 @@ import {
   RIVAL_CATASTROPHE_ENDING_ID,
 } from "../rivals/candidate-countdown.ts";
 import { describeHurriedLaunch, describePastReaction } from "../rivals/race-reactions.ts";
-import { playerLaunch } from "./race-view.ts";
+import { playerLaunch, weeksToLaunchIfNominated } from "./race-view.ts";
 
 export interface PostRunLineageAudit {
   readonly lineageId: string;
@@ -1608,6 +1608,65 @@ function ownRaceModel(state: Readonly<GameState>): OwnRaceModel | undefined {
   };
 }
 
+/** A real model that was on the list when the lab nominated one that was not. */
+interface PassedOverModel {
+  readonly model: Readonly<ModelState>;
+  readonly nominatedInstead: string;
+  readonly nominatedAt: number;
+  readonly weeksBeforeEnd: number;
+  readonly chance: number;
+  /** Absent when no route would have been open to it. */
+  readonly launchWeeks?: number;
+}
+
+function passedOverModel(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): PassedOverModel | undefined {
+  const open = openCrisis(state);
+  const crises = [
+    ...(open === undefined ? [] : [open]),
+    ...(state.endgameHistory.closedCrises ?? []).toReversed(),
+  ];
+  const nominated = new Set(crises.map(({ candidateModelId }) => candidateModelId));
+  const truth = (model: Readonly<ModelState> | undefined): string | undefined =>
+    model === undefined
+      ? undefined
+      : state.lineageSIRecords[model.lineageId]?.superintelligenceTruth;
+  for (const crisis of crises) {
+    const chosen = state.models[crisis.candidateModelId];
+    if (chosen === undefined || truth(chosen) !== "not-genuine") continue;
+    const [model] = Object.values(state.models)
+      .filter((candidate) => {
+        const offered = offeredAt(state, candidate.id);
+        return (
+          candidate.ownerLabId === state.run.playerLabId &&
+          !nominated.has(candidate.id) &&
+          truth(candidate) === "genuine" &&
+          offered !== undefined &&
+          offered <= crisis.crisisStartedAt
+        );
+      })
+      .sort(
+        (left, right) =>
+          left.trainedAt - right.trainedAt || compareCodePoint(left.id, right.id),
+      );
+    const lineage =
+      model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
+    if (model === undefined || lineage === undefined) continue;
+    const launchWeeks = weeksToLaunchIfNominated(state, content, model);
+    return {
+      model,
+      nominatedInstead: chosen.displayName,
+      nominatedAt: crisis.crisisStartedAt,
+      weeksBeforeEnd: state.run.tick - crisis.crisisStartedAt,
+      chance: lineage.probabilityAtFirstCrossing,
+      ...(launchWeeks === undefined ? {} : { launchWeeks }),
+    };
+  }
+  return undefined;
+}
+
 /** What a lab that lost the race could have done to be quicker, and what it risked. */
 function raceCounterfactuals(
   state: Readonly<GameState>,
@@ -1618,8 +1677,14 @@ function raceCounterfactuals(
   );
   const falseDawnModel =
     falseDawn === undefined ? undefined : state.models[falseDawn.candidateModelId];
+  const passedOver = passedOverModel(state, content);
   return [
-    { label: "WHAT IF", ...quickerRace(state, content) },
+    {
+      label: "WHAT IF",
+      ...(passedOver === undefined
+        ? quickerRace(state, content)
+        : nominatingTheOther(passedOver)),
+    },
     ...(falseDawnModel === undefined
       ? []
       : [
@@ -1632,6 +1697,20 @@ function raceCounterfactuals(
           },
         ]),
   ];
+}
+
+/** The lab had the real thing, and stood behind another model. */
+function nominatingTheOther(
+  other: PassedOverModel,
+): Omit<PostRunAuditView["counterfactuals"][number], "label"> {
+  const { displayName } = other.model;
+  const inTime =
+    other.launchWeeks !== undefined && other.launchWeeks <= other.weeksBeforeEnd;
+  return {
+    title: `Nominating ${displayName} instead`,
+    changedAssumption: `Suppose you had nominated ${displayName} and not ${other.nominatedInstead}, ${weeksText(other.weeksBeforeEnd)} before the end.`,
+    modelledEffect: `${displayName} was real, ${inTime ? "so launching it first could have won the race" : "though there may not have been time to launch it"}. Nobody could have been certain beforehand.`,
+  };
 }
 
 /** Being quicker only helps with a model that is real, and by now the report knows. */
@@ -1742,6 +1821,7 @@ function raceCauses(
   const causes = [
     `${winner.labName} launched ${winner.modelName} ${weeksText((winner.countdown.completedAt ?? state.run.tick) - winner.candidateSince)} after it became a candidate.${hurried === undefined ? "" : ` ${hurried}`}`,
     racePosition(state, content),
+    ...passedOverCauses(passedOverModel(state, content)),
   ];
   const earlier = state.endgameHistory.closedCrises ?? [];
   if (earlier.length === 0) return causes;
@@ -1756,6 +1836,14 @@ function raceCauses(
   return [
     ...causes,
     `Your ${who} took ${weeksText(weeks)}, not counting the ${wait} afterwards.`,
+  ];
+}
+
+function passedOverCauses(other: PassedOverModel | undefined): readonly string[] {
+  if (other === undefined) return [];
+  const { displayName } = other.model;
+  return [
+    `${displayName} was the real thing, and it was on your list when you nominated ${other.nominatedInstead}.${other.launchWeeks === undefined ? "" : ` Its fastest launch would have taken ${weeksText(other.launchWeeks)}.`}`,
   ];
 }
 
@@ -1784,16 +1872,22 @@ function raceChance(
   const lineage =
     model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
   const own = ownRaceModel(state);
+  const passedOver = passedOverModel(state, content);
   return [
     ...(winner === undefined || lineage === undefined
       ? []
       : [
-          `The chance that ${winner.modelName} was a real superintelligence was ${chancePercent(lineage.probabilityAtFirstCrossing)}. It was real.`,
+          `The starting chance that ${winner.modelName} was a real superintelligence was ${chancePercent(lineage.probabilityAtFirstCrossing)}. It was real.`,
         ]),
     ...(own?.chance === undefined
       ? []
       : [
-          `The chance that your own ${own.model.displayName} was real was ${chancePercent(own.chance)}. It was ${own.genuine === true ? "real too" : "not"}.`,
+          `The starting chance that your own ${own.model.displayName} was real was ${chancePercent(own.chance)}. It was ${own.genuine === true ? "real too" : "not"}.`,
+        ]),
+    ...(passedOver === undefined || passedOver.model.id === own?.model.id
+      ? []
+      : [
+          `The starting chance that ${passedOver.model.displayName} was real was ${chancePercent(passedOver.chance)}. It was real.`,
         ]),
   ];
 }
@@ -1839,8 +1933,8 @@ function mechanicalCauses(
       : [
           `Evidence about alignment: ${review.alignmentConfidence.toLowerCase()}. Evidence about control: ${review.controlConfidence.toLowerCase()}.`,
           review.unresolvedAnomalyCount === 0
-            ? "No warning sign was left open at the final review."
-            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign was" : "warning signs were"} still open at the final review.`,
+            ? "The candidate had no open warning sign at the final review."
+            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign on the candidate was" : "warning signs on the candidate were"} still open at the final review.`,
           ...review.knownFailurePaths.map((path) => `Known danger: ${path}.`),
         ];
   const irreducible = gateRecords(state, crisis).flatMap((gate) =>

@@ -721,7 +721,7 @@ describe("post-run candidate reconstruction", () => {
       "Your earlier candidate took 17 weeks, not counting the wait afterwards.",
     );
     expect(audit.mechanicalCauses.irreducibleUncertainty[0]).toBe(
-      "The chance that GBT-25 was a real superintelligence was 41%. It was real.",
+      "The starting chance that GBT-25 was a real superintelligence was 41%. It was real.",
     );
     expect(audit.counterfactuals.map((item) => item.title)).toEqual([
       "A faster launch",

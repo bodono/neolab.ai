@@ -1054,6 +1054,38 @@ describe("candidate artifact lifecycle", () => {
     });
   });
 
+  it("counts a model as open to customers only when customers can reach it", () => {
+    const servingWeeks = (
+      policy: "internal-only" | "guarded-api",
+      commercial: boolean,
+    ) => {
+      const state = mutable(register(qualifyingState()).state);
+      const lab = state.labs[state.run.playerLabId];
+      const modelId = lab?.models.currentModelId;
+      const model = modelId === undefined ? undefined : state.models[modelId];
+      const artifact = model?.candidateArtifact;
+      if (lab === undefined || model === undefined || artifact === undefined) {
+        throw new Error("Fixture lacks a candidate artifact");
+      }
+      model.deployment.policy = policy;
+      // Staff use alone gives an internal-only model a small exposure rating.
+      model.deployment.exposure = 0.02;
+      if (commercial) lab.models.commercialModelId = model.id;
+      else delete lab.models.commercialModelId;
+      artifact.hazardPressure = 0;
+      artifact.incidentThreshold = 100;
+      artifact.servingExposureWeeks = 0;
+      const tx = createTransaction(state);
+      advanceLatentCandidateHazards(tx, new RandomOracleV1(state.run.seed));
+      return tx.commit({ description: `advance ${policy}` }).state.models[model.id]
+        ?.candidateArtifact?.servingExposureWeeks;
+    };
+
+    expect(servingWeeks("internal-only", false)).toBe(0);
+    expect(servingWeeks("internal-only", true)).toBe(1);
+    expect(servingWeeks("guarded-api", false)).toBe(1);
+  });
+
   it("makes a local pre-candidacy breach damaging and ineligible for routine review", () => {
     const state = mutable(register(qualifyingState()).state);
     const lab = state.labs[state.run.playerLabId];

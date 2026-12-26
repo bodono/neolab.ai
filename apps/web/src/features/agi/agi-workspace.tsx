@@ -124,9 +124,10 @@ export function AgiWorkspace({
             </span>
           </header>
           <p className="path-to-agi-intro">
-            Finish all four works, then train a model that reaches Frontier Capability{" "}
+            Finish all four works, and have a model that reaches Frontier Capability{" "}
             {AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY} with every other capability at{" "}
-            {AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE} or more.
+            {AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE} or more. You can train it before
+            the works are finished.
           </p>
           {programme.declarationCooldown === undefined ? null : (
             <div className="agi-candidate-cooldown" role="status">

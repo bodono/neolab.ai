@@ -180,8 +180,8 @@ messages:
   # --- pacing-the-if ---
   event.safety.pacing-the-if.title: This may be the 'if'
   event.safety.pacing-the-if.body: >-
-    Everyone says AI could slow down if it had to. {AI} is helping build its successor
-    faster than the safety team can check. They'd like a year, and they know what it costs.
+    Everyone says AI could slow down if it had to. {AI} now improves faster than the safety
+    team can check it. They'd like a year to catch up, and they know what it costs.
   event.safety.pacing-the-if.education: >-
     The US, the Soviet Union and Britain stopped testing nuclear weapons in late 1958,
     without a treaty. They couldn't agree on inspections, and in September 1961 testing
@@ -201,5 +201,5 @@ messages:
     grateful, and rivals say something generous and keep going.
   event.safety.pacing-the-if.check-harder.label: Keep going, and double the checking
   event.safety.pacing-the-if.check-harder.preview: >-
-    A careful lab in front sets the habits for everybody. You keep the lead and hire more
+    A careful lab in the race sets habits for everybody. You keep your speed and hire more
     checkers, and some of what {AI} writes still goes unread.

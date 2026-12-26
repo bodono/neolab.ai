@@ -1587,6 +1587,8 @@ function completeAnomalyInvestigation(
     if (mutable === undefined) throw new Error(`Unknown anomaly ${anomaly.id}`);
     mutable.status = status;
     mutable.investigationAttempts = (mutable.investigationAttempts ?? 0) + 1;
+    // The week the answer came in, so an old answer is never shown as a new one.
+    mutable.investigationDueAt = draft.run.tick;
     if (status === "inconclusive") delete mutable.resolvedAt;
     else mutable.resolvedAt = draft.run.tick;
     const mutableLab = draft.labs[anomaly.ownerLabId];

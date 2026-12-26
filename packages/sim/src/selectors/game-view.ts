@@ -7,6 +7,7 @@ import {
   type ProductisationMode,
 } from "@neolab/content-schema";
 
+import { COALITION_PROJECT_RULES } from "../coalition/coalition.ts";
 import {
   auraStandingIncome,
   calculateAuraSignal,
@@ -271,6 +272,7 @@ import {
 import { projectWorldView, type WorldView } from "./world-view.ts";
 import {
   candidateSafetyView,
+  crisisProjectDisplayName,
   projectEndgameView,
   genuineChanceView,
   lineageFindingView,
@@ -309,6 +311,7 @@ import {
   forecastActiveTrainingFrontierCapability,
   plannedTrainingWeeks,
   quoteTrainingRun,
+  trainableTeraflops,
   trainingPostureDefinition,
   trainingTrackRecord,
 } from "../training/training.ts";
@@ -654,6 +657,8 @@ export interface GpuFleetView {
   readonly totalTeraflops: number;
   /** Unreserved fleet compute available to commit, in TFLOP/s. */
   readonly unreservedTeraflops: number;
+  /** What a new training run could reserve, after work still waiting in the queue. */
+  readonly trainableTeraflops: number;
   /** One current-era GPU's rating in TFLOP/s (the floor conversion unit). */
   readonly eraGpuTeraflops: number;
   /** The era reference cluster's rating in TFLOP/s. */
@@ -797,6 +802,8 @@ export interface ProjectView {
     readonly plannedTotalFlop: number;
     /** Checkpoint setbacks lengthen the schedule but do not add training FLOP. */
     readonly delayWeeks: number;
+    /** Points of capability that setbacks took from this run so far. */
+    readonly capabilityLostToSetbacks: number;
     readonly outcomeAtTick?: number;
     readonly completedModelId?: string;
     readonly completedModelDisplayName?: string;
@@ -1204,6 +1211,8 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** Its own follow-up ended in the week just played, whatever it found. */
+  readonly followUpJustFinished: boolean;
   readonly investigationDueAtTick?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
   /** The warning can wait until the crisis is over. */
@@ -3102,6 +3111,7 @@ function projectGpuFleet(
     throughputEffects,
     totalTeraflops,
     unreservedTeraflops,
+    trainableTeraflops: trainableTeraflops(state, content, labId),
     eraGpuTeraflops:
       currentGeneration === undefined ? 0 : generationTeraflopsPerGpu(currentGeneration),
     eraReferenceTeraflops: eraReferenceTeraflops(state, content),
@@ -3706,9 +3716,9 @@ function projectFacilities(
               ? AGI_COMPONENT_RULES[project.payload.componentType].displayName
               : humanizeIdentifier(project.definitionId);
           case "coalition":
-            return project.payload.projectType.replaceAll("-", " ");
+            return COALITION_PROJECT_RULES[project.payload.projectType].displayName;
           case "crisis":
-            return project.payload.projectType.replaceAll("-", " ");
+            return crisisProjectDisplayName({ payload: project.payload });
         }
       })();
       const isConstruction = project.kind === "construction";
@@ -3783,6 +3793,7 @@ function projectFacilities(
                   (total, check) => total + check.delayWeeks,
                   0,
                 ),
+                capabilityLostToSetbacks: project.payload.capabilityPenalty,
                 ...(project.payload.completionReport === undefined
                   ? {}
                   : {
@@ -4661,6 +4672,11 @@ function projectModels(
           severityLabel: quote.severityLabel,
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          followUpJustFinished:
+            (anomaly.investigationAttempts ?? 0) > 0 &&
+            anomaly.investigationDueAt !== undefined &&
+            anomaly.investigationDueAt <= state.run.tick &&
+            state.run.tick - anomaly.investigationDueAt <= 1,
           ...(investigationDueAt === undefined
             ? {}
             : { investigationDueAtTick: investigationDueAt }),

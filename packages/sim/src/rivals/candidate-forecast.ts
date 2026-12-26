@@ -132,15 +132,15 @@ export function rivalDeploymentCrisisStageAt(
 
 function rangeLabel(range: readonly [number, number]): string {
   const [minimum, maximum] = range;
-  if (maximum <= 2) return "possibly within two weeks";
+  if (maximum <= 2) return "two weeks or less";
   return minimum === maximum
     ? `about ${String(maximum)} weeks`
     : `${String(minimum)}–${String(maximum)} weeks`;
 }
 
-/** Places an estimate inside a sentence: "in 12–28 weeks", "possibly within two weeks". */
+/** Places an estimate inside a sentence: "in 12–28 weeks", "in two weeks or less". */
 export function rivalLaunchTiming(estimateLabel: string): string {
-  return estimateLabel.startsWith("possibly") ? estimateLabel : `in ${estimateLabel}`;
+  return `in ${estimateLabel}`;
 }
 
 /** Player-safe countdown projection: exact dates and stored noise never cross this boundary. */

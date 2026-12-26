@@ -508,6 +508,51 @@ describe("the training reliability forecast", () => {
     throw new Error("no checkpoint was resolved");
   });
 
+  it("reports the capability a setback cost in the week it happens", () => {
+    const base = newState();
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const state = structuredClone(base) as DeepMutable<GameState>;
+      state.run.seed = seed128(attempt.toString(16).padStart(32, "0"));
+      const started = applyCommand(state, content, {
+        kind: "start-training-run",
+        meta: {
+          commandId: "command:setback" as CommandId,
+          expectedTick: state.run.tick,
+          issuedBy: "player",
+        },
+        labId: state.run.playerLabId,
+        posture: "yolo",
+        durationWeeks: 8,
+      }).state;
+      const projectId = started.labs[started.run.playerLabId]?.projects.projectIds[0];
+      if (projectId === undefined) throw new Error("training project missing");
+      let current: GameState = started;
+      for (let week = 0; week < 16; week += 1) {
+        current = advanceOneTick(current, content).state;
+        const project = current.projects[projectId];
+        if (project?.payload.kind !== "training") throw new Error("project missing");
+        const check = project.payload.failureChecks.find(
+          ({ outcome }) => outcome === "capability-penalty",
+        );
+        if (check !== undefined) {
+          const lost = String(check.capabilityPenalty);
+          expect(
+            current.decisionLog.filter(
+              ({ tick, summary }) =>
+                tick === check.checkedAt &&
+                summary.endsWith(
+                  `the new model will be about ${lost} points weaker than planned.`,
+                ),
+            ),
+          ).toHaveLength(1);
+          return;
+        }
+        if (project.status === "completed" || project.status === "failed") break;
+      }
+    }
+    throw new Error("no run lost capability");
+  });
+
   it("shows YOLO costing reliability and conservative buying it", () => {
     const state = newState();
     const conservative = quote(state, { posture: "conservative" }).reliability;

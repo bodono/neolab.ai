@@ -69,7 +69,7 @@ export function RivalDeploymentImminentDialog({
         </div>
 
         <p className="rival-deployment-imminent-warning">
-          Their next result could end the race—or give you more time. None of these
+          Their next result could end the race, or give you more time. None of these
           outcomes is guaranteed.
         </p>
         <div className="exit-dialog-actions">
