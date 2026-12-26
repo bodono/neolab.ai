@@ -5,6 +5,7 @@ import {
   PROSPERITY_PROGRAMME_IDS,
   PROSPERITY_PROGRAMMES,
 } from "../prosperity/prosperity.ts";
+import { publicWorksSteps } from "../prosperity/public-works.ts";
 import type {
   FinalScoreRecord,
   GameState,
@@ -59,6 +60,7 @@ const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
   "score.coalition.charter-ratified": "Ratified a coalition charter",
   "score.prosperity.readiness-60": "Prosperity Programme reached 60 readiness",
   "score.prosperity.readiness-80": "Prosperity Programme reached 80 readiness",
+  "score.prosperity.public-works": "Finished a public programme",
   "score.prosperity.demonstration-completed": "Completed a prosperity demonstration",
   "score.prosperity.distribution-plan-ratified": "Ratified a broad distribution plan",
   "score.safety.first-broad-evaluation-suite":
@@ -66,6 +68,9 @@ const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
   "score.safety.first-deep-interpretability-audit":
     "Completed a deep interpretability audit",
   "score.safety.first-external-audit": "Completed an independent external safety review",
+  "score.safety.practice-level": "Safety Practice reached a new level",
+  "score.safety.fully-tested-model":
+    "Tested a model all the way up at a new capability tier",
   "score.safety.severe-anomaly-resolved": "Resolved a severe anomaly before deployment",
   "score.safety.the-brakes-worked":
     "THE BRAKES WORKED — permanently archived a dangerous candidate",
@@ -124,6 +129,28 @@ function sourceName(
   return id.startsWith("run:") ? undefined : titleFromId(id);
 }
 
+/** Awards whose key says which one it is. */
+function namedAward(key: string): string | undefined {
+  const [family, award, detail, step] = key.split("/");
+  if (family === "safety" && award === "practice-level" && detail !== undefined) {
+    return `Safety Practice reached level ${detail}`;
+  }
+  if (family === "safety" && award === "fully-tested-model" && detail !== undefined) {
+    return `Tested a Tier ${detail} model all the way up`;
+  }
+  if (family === "prosperity" && award === "public-works") {
+    const programmeId = PROSPERITY_PROGRAMME_IDS.find((id) => id === detail);
+    const name =
+      programmeId === undefined
+        ? undefined
+        : publicWorksSteps(programmeId).find(
+            (candidate) => String(candidate.step) === step,
+          )?.name;
+    return name === undefined ? undefined : `Finished a public programme: ${name}`;
+  }
+  return undefined;
+}
+
 function projectEntry(
   entry: ScoreLedgerEntry,
   content?: CompiledContent,
@@ -148,9 +175,10 @@ function projectEntry(
           : `Reached Tier ${String(level)} · ${definition.name}`,
     };
   }
+  const named = namedAward(entry.key);
   const explanation =
-    EXPLANATIONS[entry.explanationKey] ?? titleFromId(entry.explanationKey);
-  const source = sourceName(entry, content);
+    named ?? EXPLANATIONS[entry.explanationKey] ?? titleFromId(entry.explanationKey);
+  const source = named === undefined ? sourceName(entry, content) : undefined;
   return {
     key: entry.key,
     tick: entry.tick,

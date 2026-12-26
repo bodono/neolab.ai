@@ -13,6 +13,7 @@ import { resolveGpuReservations } from "../../compute/gpu-portfolio.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
+import { classifyCapabilityTier } from "../../models/tiers.ts";
 import type { ModelId, ModelLineageId, ModifierId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating } from "../../model/units.ts";
@@ -848,6 +849,29 @@ describe("the evaluation ladder pays XP for novelty, not repetition", () => {
         (evaluation) => evaluation.modelId === modelId,
       ),
     ).toHaveLength(definitionIds.length);
+
+    // The points table promised the first three of these and never paid them.
+    const points = tx
+      .read()
+      .score.entries.filter((entry) => entry.categoryId === "score.safe-stewardship");
+    const level = safetyPracticeProfile(
+      tx.read().labs[state.run.playerLabId]?.safety.practiceXp ?? 0,
+    ).level;
+    const tier = classifyCapabilityTier(tx.read(), content, modelId).level;
+    expect(level).toBeGreaterThan(2);
+    expect(points.map((entry) => entry.key).sort()).toEqual(
+      [
+        "safety/first-broad-evaluation-suite",
+        "safety/first-deep-interpretability-audit",
+        "safety/first-external-audit",
+        `safety/fully-tested-model/${String(tier)}`,
+        ...Array.from(
+          { length: level - 1 },
+          (_, index) => `safety/practice-level/${String(index + 2)}`,
+        ),
+      ].sort(),
+    );
+    expect(points.every((entry) => entry.amount > 0)).toBe(true);
   });
 
   it("pays nothing for a model no more capable than one already examined", () => {

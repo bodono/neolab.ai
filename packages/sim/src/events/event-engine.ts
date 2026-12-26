@@ -9,6 +9,7 @@ import {
 } from "@neolab/content-schema";
 import { eventCashMultiplier, scaleEventCash } from "./event-cash.ts";
 import { governmentInterventionTriggerKey } from "./government-intervention-lifecycle.ts";
+import { eventHasSpentOption } from "./spent-gains.ts";
 
 import { applyEffects } from "../engine/effect-executor.ts";
 import type { DeepMutable } from "../engine/draft.ts";
@@ -377,7 +378,10 @@ export function listEligibleEventDefinitions(
       definition.trigger.kind !== "opportunity" ||
       !commonEligibility(state, definition) ||
       !ownLabEventEligible(state, definition) ||
-      !leaderOfferEligible(content, rivalLabDefinitionIds, definition)
+      !leaderOfferEligible(content, rivalLabDefinitionIds, definition) ||
+      // A story is told to its end, whatever its answers are still worth.
+      (!definition.telemetryTags.includes(STORYLINE_TAG) &&
+        eventHasSpentOption(state, content, definition))
     ) {
       continue;
     }

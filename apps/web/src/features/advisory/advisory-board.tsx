@@ -342,6 +342,31 @@ export function buildAdvisoryRecommendations(
     });
   }
 
+  // Only worth a word when the lab would hardly miss the money.
+  const cheapestPublicStep = view.prosperity.publicWorksOpen
+    ? view.prosperity.programmes
+        .filter((programme) => programme.publicWorks.blocker === undefined)
+        .flatMap((programme) =>
+          programme.publicWorks.steps.filter((step) => step.status === "next"),
+        )
+        .sort((left, right) => left.costMillions - right.costMillions)[0]
+    : undefined;
+  if (
+    cheapestPublicStep !== undefined &&
+    cheapestPublicStep.costMillions * 4 <= view.finance.balanceMillions
+  ) {
+    recommendations.push({
+      id: "public-programmes",
+      score: 62,
+      adviser: "CFO",
+      title: `There is ${formatValuation(view.finance.balanceMillions)} in the bank`,
+      reason: `Some of it could go to everybody else. A public programme starts at ${formatValuation(cheapestPublicStep.costMillions)} and makes the world readier for your AGI, which counts when you deploy one.`,
+      actionLabel: "See public programmes",
+      destination: "world",
+      urgency: "watch",
+    });
+  }
+
   if (
     view.compute.allocatablePhysicalGpus < 2_000 &&
     view.compute.pendingDeliveries.length === 0 &&

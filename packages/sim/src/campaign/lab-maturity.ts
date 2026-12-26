@@ -1058,6 +1058,7 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
     case "join-government-programme":
     case "leave-government-programme":
     case "own-up-to-secret":
+    case "start-public-works":
     case "start-lobbying-project":
     case "conduct-rival-diplomacy":
     case "review-rival-race":

@@ -2,6 +2,7 @@ import type { CompiledContent, PaperDefinition } from "@neolab/content-schema";
 
 import type { GameState, ProsperityProgrammeId } from "../model/state.ts";
 import { isPublicPaperDiscovery } from "../research/papers.ts";
+import { publicWorksReadiness } from "./public-works.ts";
 export type { ProsperityProgrammeId } from "../model/state.ts";
 
 export interface ProsperityProgrammeDefinition {
@@ -155,6 +156,8 @@ export interface ProsperityProgrammeReadiness {
   readonly facilities: number;
   readonly experts: number;
   readonly discoveries: number;
+  /** Steps the lab has paid for and finished in the world outside. */
+  readonly publicWorks: number;
   readonly crisisValidation: number;
   readonly baseReadiness: number;
   readonly readiness: number;
@@ -326,7 +329,10 @@ export function deriveProsperityProgrammes(
         35,
       ),
     );
-    const baseReadiness = rounded(clamp(research + facilities + experts + discoveries));
+    const publicWorks = publicWorksReadiness(state, id);
+    const baseReadiness = rounded(
+      clamp(research + facilities + experts + discoveries + publicWorks),
+    );
     const validation = rounded(clamp(crisisValidation, 0, 100 - baseReadiness));
     const readiness = rounded(clamp(baseReadiness + validation));
     const unlocked =
@@ -344,6 +350,7 @@ export function deriveProsperityProgrammes(
       facilities,
       experts,
       discoveries,
+      publicWorks,
       crisisValidation: validation,
       baseReadiness,
       readiness,

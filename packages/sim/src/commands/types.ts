@@ -167,6 +167,14 @@ export interface OwnUpToSecretCommand {
   readonly secretId: string;
 }
 
+/** Pay for the next step of a Prosperity Programme in the world outside the lab. */
+export interface StartPublicWorksCommand {
+  readonly kind: "start-public-works";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly programmeId: ProsperityProgrammeId;
+}
+
 export interface StartLobbyingProjectCommand {
   readonly kind: "start-lobbying-project";
   readonly meta: CommandMeta;
@@ -512,6 +520,7 @@ export type GameCommand =
   | JoinGovernmentProgrammeCommand
   | LeaveGovernmentProgrammeCommand
   | OwnUpToSecretCommand
+  | StartPublicWorksCommand
   | StartLobbyingProjectCommand
   | ConductRivalDiplomacyCommand
   | ProposeCoalitionCommand

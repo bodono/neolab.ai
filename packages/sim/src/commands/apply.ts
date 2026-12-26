@@ -52,6 +52,7 @@ import {
 } from "../politics/politics.ts";
 import { endPact } from "../politics/pact.ts";
 import { ownUpToSecret } from "../politics/whistleblowers.ts";
+import { startPublicWorks } from "../prosperity/public-works.ts";
 import { resolveRivalDiplomacy } from "../rivals/diplomacy.ts";
 import {
   proposeCoalition,
@@ -195,6 +196,10 @@ export function applyCommand(
     }
     case "own-up-to-secret": {
       if (ownUpToSecret(tx, command.secretId)) endPact(tx, "player-left");
+      break;
+    }
+    case "start-public-works": {
+      startPublicWorks(tx, command.programmeId);
       break;
     }
     case "leave-government-programme": {

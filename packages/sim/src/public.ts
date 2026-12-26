@@ -95,6 +95,7 @@ export {
   type JoinGovernmentProgrammeCommand,
   type LeaveGovernmentProgrammeCommand,
   type OwnUpToSecretCommand,
+  type StartPublicWorksCommand,
   type ConductRivalDiplomacyCommand,
   type ProposeCoalitionCommand,
   type StartCoalitionProjectCommand,

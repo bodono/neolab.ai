@@ -45,6 +45,13 @@ safetyAwards:
   firstBroadEvaluationSuite: { category: score.safe-stewardship, points: 400 }
   firstDeepInterpretabilityAudit: { category: score.safe-stewardship, points: 400 }
   firstExternalAudit: { category: score.safe-stewardship, points: 500 }
+  safetyPracticeLevelFirstReached:
+    category: score.safe-stewardship
+    pointsByLevel: { 2: 100, 3: 200, 4: 300, 5: 500, 6: 700, 7: 1000, 8: 1400, 9: 1900, 10: 2500 }
+  fullyTestedModelFirstAtTier:
+    category: score.safe-stewardship
+    explanation: Testing a model all the way up pays twice what reaching its capability tier paid.
+    pointsByTier: { 1: 200, 2: 300, 3: 400, 4: 600, 5: 800, 6: 1000, 7: 1500, 8: 2000 }
   severeAnomalyResolvedBeforeDeployment: { category: score.safe-stewardship, points: 300, maximumPerAnomaly: 1 }
   penalties:
     unresolvedSeverity3PlusAnomalyAtEnding: -250
@@ -56,6 +63,10 @@ prosperityAwards:
   prosperityReadiness60: { category: score.prosperity-impact, points: 500, oncePerProgramme: true }
   prosperityReadiness80: { category: score.prosperity-impact, points: 750, oncePerProgramme: true }
   completedProsperityDemonstration: { category: score.prosperity-impact, points: 2500, oncePerProgramme: true }
+  publicWorksStepFinished:
+    category: score.prosperity-impact
+    pointsByStep: { 1: 250, 2: 600, 3: 1500 }
+    oncePerProgramme: true
   broadDistributionPlanRatified: { category: score.prosperity-impact, points: 500 }
 
 institutionAwards:
