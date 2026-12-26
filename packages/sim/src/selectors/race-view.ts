@@ -16,6 +16,7 @@ import {
 import {
   isCrisisProject,
   isLiveCrisisProject,
+  projectEndgameView,
   remainingProjectWeeks,
   type EndgameView,
 } from "./endgame-view.ts";
@@ -286,6 +287,19 @@ function projectLaunch(
       break;
   }
   return { kind: "no-candidate", label: "No candidate yet", detail: "" };
+}
+
+/** How far away the lab's own launch is. The report on a finished run asks this too. */
+export function playerLaunch(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): RaceLaunchView | undefined {
+  const endgame = projectEndgameView(state, content, {
+    viewerLabId: state.run.playerLabId,
+    intelligenceRatings: {},
+    evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+  });
+  return endgame.active ? projectLaunch(state, content, endgame) : undefined;
 }
 
 function comparison(
