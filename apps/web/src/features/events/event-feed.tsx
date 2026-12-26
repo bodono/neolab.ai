@@ -6,6 +6,7 @@ import {
   type ResearchPaperView,
 } from "@neolab/sim/public";
 
+import { ambientLabel } from "../notifications/ambient-label.ts";
 import { useEventCopy } from "./event-copy.ts";
 
 export const LAB_FEED_DECISION_LIMIT = 8;
@@ -21,17 +22,8 @@ function agoLabel(currentTick: number, occurredAt: number): string {
 }
 
 function activityCategoryLabel(entry: GameView["decisionLog"][number]): string {
-  if (entry.category === "reaction") return "REACTION";
-  if (entry.category === "ambient") {
-    if (entry.source?.id === "ambient:ai") return "AI NOTE";
-    if (entry.source?.id === "ambient:campus") return "CAMPUS";
-    if (entry.source?.id === "ambient:office") return "GOVERNMENT";
-    if (entry.source?.id === "ambient:nerves") return "OVERHEARD";
-    if (entry.source?.id === "ambient:money") return "FINANCE WIRE";
-    if (entry.source?.id?.startsWith("ambient:rival:") === true) {
-      return "RIVAL GOSSIP";
-    }
-    return entry.source?.kind === "researcher" ? "LAB CHAT" : "LAB CHAT";
+  if (entry.category === "ambient" || entry.category === "reaction") {
+    return ambientLabel(entry);
   }
   if (
     entry.source?.kind === "system" &&

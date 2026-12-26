@@ -65,6 +65,9 @@ const OFFICE_STAGES: readonly {
   },
 ];
 
+/** Every name the office goes by as it grows. */
+export const OFFICE_NAMES: readonly string[] = OFFICE_STAGES.map(({ name }) => name);
+
 const OFFICE_CALL_NOTE =
   "Somebody from the government rang to ask what a GPU is. She wrote it down, read it back correctly and said thank you.";
 const PROMISE_LET_GO_NOTE =
