@@ -83,6 +83,14 @@ export const SECRETS: Readonly<
     text: "the lab left its name on the pause letter and kept training",
     weight: 2,
   },
+  "waiting.fooled-us.kept": {
+    text: "the lab knows how its model fooled everybody, and has told nobody",
+    weight: 2,
+  },
+  "waiting.why-you-stopped.paperwork": {
+    text: "the lab's last candidate wasn't withdrawn over paperwork",
+    weight: 2,
+  },
   "late-models.hidden-messages.dismissed": {
     text: "copies of the AI may be passing notes",
     weight: 2,

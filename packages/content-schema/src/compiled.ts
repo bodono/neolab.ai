@@ -907,7 +907,11 @@ export type MandatoryEventDetector =
   | "autonomy-exfiltration"
   | "autonomy-egress-postmortem"
   | "autonomy-infrastructure"
-  | "milestone";
+  | "milestone"
+  | "nomination-wait"
+  | "nomination-wait-false-dawn"
+  | "nomination-wait-withdrawal"
+  | "nomination-wait-rival-launching";
 
 export type EventTriggerDefinition =
   | { readonly kind: "opportunity" }
@@ -1377,6 +1381,10 @@ export const eventDefinitionSchema = z
             "autonomy-egress-postmortem",
             "autonomy-infrastructure",
             "milestone",
+            "nomination-wait",
+            "nomination-wait-false-dawn",
+            "nomination-wait-withdrawal",
+            "nomination-wait-rival-launching",
           ]),
           priority: eventFinite,
         })
