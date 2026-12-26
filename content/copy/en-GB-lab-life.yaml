@@ -227,8 +227,9 @@ messages:
     thinks that it's very good, and would like to suggest eleven commas and one
     exception.
   event.ai.eleven-commas.education: >-
-    In January 2026, Anthropic published a long document describing the character
-    that it wants its AI to have. It's used in training, and anybody may copy it.
+    An amendment to the US Constitution proposed in 1789 was only ratified in 1992, after
+    a student's essay argued that it was still open. The essay got a C. In 2017, the
+    university changed it to an A.
   event.ai.eleven-commas.discuss-the-exception.label: >-
     Take the commas, discuss the exception
   event.ai.eleven-commas.discuss-the-exception.preview: >-

@@ -404,9 +404,9 @@ messages:
     {AI} has labelled the chair, the table and the lamp. Sanja asks which is nearest.
     {AI} says that they're all the same distance away, namely on the screen.
   event.researcher.sanja-fiedler.education: >-
-    In 2020, researchers taught a small network a whole 3D scene from ordinary
-    photographs, so that it could be seen from new angles. It took up about 5 megabytes,
-    less than the photographs themselves.
+    In 2019, researchers taught a network to work out an object's 3D shape, its surface
+    and the light falling on it from a single picture. It had learned from flat pictures
+    alone.
   event.researcher.sanja-fiedler.rebuild-whole-room.label: "Rebuild the whole room in 3D"
   event.researcher.sanja-fiedler.rebuild-whole-room.preview: >-
     {AI} learns that chairs have backs and that lamps are not flat. The robots send

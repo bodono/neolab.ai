@@ -57,10 +57,11 @@ export const VALUATION_TUNING = {
    *
    * Set to 0.12 for the top of the curve. Capability 85 with strong standing,
    * trust and climate, plus the x3 near-frontier repricing, lands near $16T; a
-   * confirmed AGI candidate at x8 reaches roughly $44T. The option value alone
-   * at that capability is about $2.4T, so the headline at the end of a winning
-   * run is dominated by the repricing -- which is the intended story: the market
-   * re-rates the lab once it believes the thing is actually close.
+   * confirmed AGI candidate goes far beyond that (see agiCandidateMultiplier
+   * below). The option value alone at that capability is about $2.4T, so the
+   * headline at the end of a winning run is dominated by the repricing -- which
+   * is the intended story: the market re-rates the lab once it believes the
+   * thing is actually close.
    *
    * The milestone ladder now spans the capability range properly. At the old
    * 0.085 the trillion-dollar milestone needed capability 109 on a 0-100 scale
