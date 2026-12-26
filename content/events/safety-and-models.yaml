@@ -364,7 +364,7 @@ events:
     followUps: []
     telemetryTags: [safety, hackers-weekend]
 
-  - id: event.safety.near-miss-box
+  - id: event.safety.three-armed-jumper
     version: 1
     category: safety
     severity: decision
@@ -373,54 +373,54 @@ events:
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 10 }
     baseWeight: 6
     weightModifiers: []
-    cooldown: { group: safety-near-miss-box, weeks: 26 }
+    cooldown: { group: safety-three-armed-jumper, weeks: 26 }
     unique: true
     expiryWeeks: 10
-    defaultOptionId: try-with-one
-    titleKey: event.safety.near-miss-box.title
-    bodyKey: event.safety.near-miss-box.body
-    educationKey: event.safety.near-miss-box.education
+    defaultOptionId: tape-the-cable
+    titleKey: event.safety.three-armed-jumper.title
+    bodyKey: event.safety.three-armed-jumper.body
+    educationKey: event.safety.three-armed-jumper.education
     evidence: []
     tokenBindings:
-      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
     options:
-      - id: promise-nobody-will
-        labelKey: event.safety.near-miss-box.promise-nobody-will.label
+      - id: make-it-yearly
+        labelKey: event.safety.three-armed-jumper.make-it-yearly.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.safety.near-miss-box.promise-nobody-will.preview
+        previewKey: event.safety.three-armed-jumper.make-it-yearly.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
-          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [near-miss-box] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [three-armed-jumper] }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: try-with-one
-        labelKey: event.safety.near-miss-box.try-with-one.label
+      - id: tape-the-cable
+        labelKey: event.safety.three-armed-jumper.tape-the-cable.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.safety.near-miss-box.try-with-one.preview
+        previewKey: event.safety.three-armed-jumper.tape-the-cable.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
-          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [near-miss-box] }
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [near-miss-box] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.95, durationWeeks: 26, tags: [three-armed-jumper] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [three-armed-jumper] }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: ask-people-be
-        labelKey: event.safety.near-miss-box.ask-people-be.label
+      - id: be-more-careful
+        labelKey: event.safety.three-armed-jumper.be-more-careful.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.safety.near-miss-box.ask-people-be.preview
+        previewKey: event.safety.three-armed-jumper.be-more-careful.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [near-miss-box] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [three-armed-jumper] }
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
         checks: []
         memories: []
         confirmationRequired: false
     followUps: []
-    telemetryTags: [safety, near-miss-box]
+    telemetryTags: [safety, three-armed-jumper]
 
   - id: event.safety.big-red-button
     version: 1

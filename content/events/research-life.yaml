@@ -484,61 +484,65 @@ events:
     followUps: []
     telemetryTags: [research, burnt-scrolls]
 
-  - id: event.research.small-copy
+  - id: event.research.finishing-sentences
     version: 1
     category: research
     severity: decision
     phase: any
     trigger: { kind: opportunity }
-    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 35 }
+        - { type: compare, metric: player.ai.launched, op: gte, value: 1 }
     baseWeight: 6
     weightModifiers: []
-    cooldown: { group: research-small-copy, weeks: 26 }
+    cooldown: { group: research-finishing-sentences, weeks: 26 }
     unique: true
     expiryWeeks: 10
-    defaultOptionId: use-for-easy
-    titleKey: event.research.small-copy.title
-    bodyKey: event.research.small-copy.body
-    educationKey: event.research.small-copy.education
+    defaultOptionId: let-it-guess
+    titleKey: event.research.finishing-sentences.title
+    bodyKey: event.research.finishing-sentences.body
+    educationKey: event.research.finishing-sentences.education
     evidence: []
     tokenBindings:
       - { token: AI, source: player-ai-name }
     options:
-      - id: make-small-copies
-        labelKey: event.research.small-copy.make-small-copies.label
+      - id: serve-twice-as-many
+        labelKey: event.research.finishing-sentences.serve-twice-as-many.label
         requirements: { type: always }
         knownCosts:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
-        previewKey: event.research.small-copy.make-small-copies.preview
+        previewKey: event.research.finishing-sentences.serve-twice-as-many.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.10, durationWeeks: 52, tags: [small-copy] }
+          - { kind: add-modifier, target: lab.market.demandCeiling, operation: multiply, value: 1.10, durationWeeks: 52, tags: [finishing-sentences] }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: use-for-easy
-        labelKey: event.research.small-copy.use-for-easy.label
+      - id: let-it-guess
+        labelKey: event.research.finishing-sentences.let-it-guess.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.research.small-copy.use-for-easy.preview
+        previewKey: event.research.finishing-sentences.let-it-guess.preview
         immediateEffects:
-          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 52, tags: [small-copy] }
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 52, tags: [finishing-sentences] }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: fix-ais-mistakes
-        labelKey: event.research.small-copy.fix-ais-mistakes.label
+      - id: check-the-answers
+        labelKey: event.research.finishing-sentences.check-the-answers.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.research.small-copy.fix-ais-mistakes.preview
+        previewKey: event.research.finishing-sentences.check-the-answers.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [small-copy] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [finishing-sentences] }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
         checks: []
         memories: []
         confirmationRequired: false
     followUps: []
-    telemetryTags: [research, small-copy]
+    telemetryTags: [research, finishing-sentences]
 
   - id: event.research.rounded-numbers
     version: 1
@@ -958,7 +962,7 @@ events:
     followUps: []
     telemetryTags: [research, tip-the-machine]
 
-  - id: event.research.unreadable-proof
+  - id: event.research.one-step-fewer
     version: 1
     category: research
     severity: decision
@@ -967,55 +971,55 @@ events:
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 65 }
     baseWeight: 24
     weightModifiers: []
-    cooldown: { group: research-unreadable-proof, weeks: 26 }
+    cooldown: { group: research-one-step-fewer, weeks: 26 }
     unique: true
     expiryWeeks: 10
-    defaultOptionId: publish-all-9
-    titleKey: event.research.unreadable-proof.title
-    bodyKey: event.research.unreadable-proof.body
-    educationKey: event.research.unreadable-proof.education
+    defaultOptionId: try-it-on-our-code
+    titleKey: event.research.one-step-fewer.title
+    bodyKey: event.research.one-step-fewer.body
+    educationKey: event.research.one-step-fewer.education
     evidence: []
     tokenBindings:
       - { token: LAB, source: player-lab-name }
       - { token: AI, source: player-ai-name }
     options:
-      - id: make-ai-explain
-        labelKey: event.research.unreadable-proof.make-ai-explain.label
+      - id: ask-how
+        labelKey: event.research.one-step-fewer.ask-how.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.research.unreadable-proof.make-ai-explain.preview
+        previewKey: event.research.one-step-fewer.ask-how.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [unreadable-proof] }
-          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [unreadable-proof] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [one-step-fewer] }
+          - { kind: add-modifier, target: lab.research.interpretability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [one-step-fewer] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: publish-all-9
-        labelKey: event.research.unreadable-proof.publish-all-9.label
+      - id: try-it-on-our-code
+        labelKey: event.research.one-step-fewer.try-it-on-our-code.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.research.unreadable-proof.publish-all-9.preview
+        previewKey: event.research.one-step-fewer.try-it-on-our-code.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
-          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unreadable-proof] }
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [one-step-fewer] }
           - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: claim-prize-money
-        labelKey: event.research.unreadable-proof.claim-prize-money.label
+      - id: tell-investors
+        labelKey: event.research.one-step-fewer.tell-investors.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.research.unreadable-proof.claim-prize-money.preview
+        previewKey: event.research.one-step-fewer.tell-investors.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [unreadable-proof] }
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.05, durationWeeks: 26, tags: [one-step-fewer] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -2 }
         checks: []
         memories: []
         confirmationRequired: false
     followUps: []
-    telemetryTags: [research, unreadable-proof]
+    telemetryTags: [research, one-step-fewer]
 
   - id: event.research.faster-itself
     version: 1

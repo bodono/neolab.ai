@@ -7,7 +7,7 @@ pack: governance-a
 # - Publishing binding thresholds (if-then commitments) makes the biology
 #   uplift dilemma reachable without strong evals and three times likelier,
 #   and retires the commitments event.
-# - Signing the pause letter without pausing makes the right-to-warn demand
+# - Leaving a name on the pause letter without pausing makes the right-to-warn demand
 #   reachable at any culture level and three times likelier.
 events:
   - id: event.rival.open-weights
@@ -724,8 +724,8 @@ events:
     severity: decision
     phase: any
     trigger: { kind: opportunity }
-    # Chain: staff who watched the lab sign the pause letter and keep training
-    # ask for this whatever the culture.
+    # Chain: staff who watched the lab leave its name on the pause letter and keep
+    # training ask for this whatever the culture.
     prerequisites:
       type: all
       items:
@@ -845,8 +845,11 @@ events:
     severity: decision
     phase: any
     trigger: { kind: opportunity }
-    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 55 }
-    baseWeight: 6
+    # A letter from outside comes first; the labs' own pact (pact.yaml) opens at 58.
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 48 }
+    exclusions: { type: compare, metric: world.frontierCapability, op: gte, value: 58 }
+    # Open for only about two years, so it weighs more than its neighbours.
+    baseWeight: 30
     weightModifiers:
       - predicate: { type: compare, metric: player.safety.safetyCulture, op: gte, value: 55 }
         multiplier: 2
@@ -863,7 +866,6 @@ events:
       - textKey: event.rival.pause-letter.evidence.culture
         metric: player.safety.safetyCulture
     tokenBindings:
-      - { token: LAB, source: player-lab-name }
       - { token: LEADER, source: player-leader-name }
     options:
       - id: sign-and-pause

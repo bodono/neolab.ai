@@ -221,9 +221,8 @@ messages:
   # --- Security: universal jailbreak --------------------------------------
   event.security.universal-jailbreak.title: An outsider has talked {AI} out of its training
   event.security.universal-jailbreak.body: >-
-    An independent researcher can get {AI} past its safety training on almost any
-    request, using a long story about a grandmother. They politely ask whether {LAB}
-    pays bounties.
+    An independent researcher can get {AI} past almost any of its rules, by pasting in 400
+    pages of made-up chat first. They politely ask whether {LAB} pays bounties.
   event.security.universal-jailbreak.education: >-
     In 2024, researchers showed that filling a long context window with fake dialogues
     could override safety training, and labs began paying bounties for universal

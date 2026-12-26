@@ -478,23 +478,23 @@ messages:
   event.rival.price-war.halve-ours-by.preview: >-
     Customers pour in. Finance has a lie-down with a cold flannel.
 
-  event.rival.sold-out-party.title: "The conference sold out in twelve minutes"
-  event.rival.sold-out-party.body: >-
-    The year's big AI conference sold out in twelve minutes. {LAB} has one ticket. A
-    rival has hired a boat, a band and an ice sculptor, and has invited all of {LAB}'s
-    team.
-  event.rival.sold-out-party.education: >-
+  event.rival.sold-out-conference.title: "The conference sold out in twelve minutes"
+  event.rival.sold-out-conference.body: >-
+    {LAB} has eleven papers to present at the year's big AI conference, and one ticket. A
+    rival has forty spare, and wonders if your team would like to come and sit with them.
+  event.rival.sold-out-conference.education: >-
     In 2018, tickets for a leading AI research conference sold out in under 12 minutes.
     Organisers later brought in a lottery for some of the places.
-  event.rival.sold-out-party.hire-bigger-boat.label: "Hire a bigger boat"
-  event.rival.sold-out-party.hire-bigger-boat.preview: >-
-    Four hundred guests, one very tired band and a photo in every feed. The ice is of
-    {LEADER}.
-  event.rival.sold-out-party.send-student-with.label: >-
+  event.rival.sold-out-conference.hire-the-hall-next-door.label: "Hire the hall next door"
+  event.rival.sold-out-conference.hire-the-hall-next-door.preview: >-
+    Eleven talks, free coffee and no tickets. By lunchtime the big conference has come
+    over to see what the noise is.
+  event.rival.sold-out-conference.send-best-poster.label: >-
     Send the student with the best poster
-  event.rival.sold-out-party.send-student-with.preview: >-
+  event.rival.sold-out-conference.send-best-poster.preview: >-
     A thousand people see it, and the rivals take notes. The student comes back hoarse,
     famous and full of ideas.
-  event.rival.sold-out-party.go-rivals-party.label: "Go to the rival's party"
-  event.rival.sold-out-party.go-rivals-party.preview: >-
-    The food is superb. Everyone comes home, and two of them are quiet about it.
+  event.rival.sold-out-conference.sit-with-the-rival.label: "Sit with the rival"
+  event.rival.sold-out-conference.sit-with-the-rival.preview: >-
+    They're charming, and they've brought sandwiches. Everyone comes home, and two of them
+    are quiet about it.

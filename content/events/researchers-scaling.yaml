@@ -613,7 +613,12 @@ events:
     severity: decision
     phase: any
     trigger: { kind: opportunity }
-    prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        # The oversight team's debate-trial is the same experiment: a game has one of the two.
+        - { type: not, item: { type: has-flag, flag: "research:debate-held" } }
     baseWeight: 5
     weightModifiers: []
     cooldown: { group: researcher-event, weeks: 26 }
@@ -637,6 +642,7 @@ events:
           - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [geoffrey-irwing] }
           - { kind: add-modifier, target: lab.research.alignment.output, operation: multiply, value: 1.15, durationWeeks: 52, tags: [geoffrey-irwing] }
           - { kind: add-researcher-rating, rating: morale, amount: 10 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "research:debate-held", value: true }
         checks: []
         memories: []
         confirmationRequired: false
@@ -649,6 +655,7 @@ events:
           - { kind: add-modifier, target: lab.research.alignment.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [geoffrey-irwing] }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 2 }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "research:debate-held", value: true }
         checks: []
         memories: []
         confirmationRequired: false
@@ -661,6 +668,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -2 }
           - { kind: add-researcher-rating, rating: morale, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "research:debate-held", value: true }
         checks: []
         memories: []
         confirmationRequired: false

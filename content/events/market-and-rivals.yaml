@@ -1454,7 +1454,7 @@ events:
     followUps: []
     telemetryTags: [rival, price-war]
 
-  - id: event.rival.sold-out-party
+  - id: event.rival.sold-out-conference
     version: 1
     category: rival
     severity: decision
@@ -1464,51 +1464,50 @@ events:
     prerequisites: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 15 }
     baseWeight: 6
     weightModifiers: []
-    cooldown: { group: rival-sold-out-party, weeks: 26 }
+    cooldown: { group: rival-sold-out-conference, weeks: 26 }
     unique: true
     expiryWeeks: 10
-    defaultOptionId: send-student-with
-    titleKey: event.rival.sold-out-party.title
-    bodyKey: event.rival.sold-out-party.body
-    educationKey: event.rival.sold-out-party.education
+    defaultOptionId: send-best-poster
+    titleKey: event.rival.sold-out-conference.title
+    bodyKey: event.rival.sold-out-conference.body
+    educationKey: event.rival.sold-out-conference.education
     evidence: []
     tokenBindings:
       - { token: LAB, source: player-lab-name }
-      - { token: LEADER, source: player-leader-name }
     options:
-      - id: hire-bigger-boat
-        labelKey: event.rival.sold-out-party.hire-bigger-boat.label
+      - id: hire-the-hall-next-door
+        labelKey: event.rival.sold-out-conference.hire-the-hall-next-door.label
         requirements: { type: always }
         knownCosts:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -4 }
-        previewKey: event.rival.sold-out-party.hire-bigger-boat.preview
+        previewKey: event.rival.sold-out-conference.hire-the-hall-next-door.preview
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: send-student-with
-        labelKey: event.rival.sold-out-party.send-student-with.label
+      - id: send-best-poster
+        labelKey: event.rival.sold-out-conference.send-best-poster.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.rival.sold-out-party.send-student-with.preview
+        previewKey: event.rival.sold-out-conference.send-best-poster.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sold-out-party] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sold-out-conference] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 3 }
-          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sold-out-party] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [sold-out-conference] }
         checks: []
         memories: []
         confirmationRequired: false
-      - id: go-rivals-party
-        labelKey: event.rival.sold-out-party.go-rivals-party.label
+      - id: sit-with-the-rival
+        labelKey: event.rival.sold-out-conference.sit-with-the-rival.label
         requirements: { type: always }
         knownCosts: []
-        previewKey: event.rival.sold-out-party.go-rivals-party.preview
+        previewKey: event.rival.sold-out-conference.sit-with-the-rival.preview
         immediateEffects:
-          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [sold-out-party] }
-          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 5, durationWeeks: 26, tags: [sold-out-party] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [sold-out-conference] }
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 5, durationWeeks: 26, tags: [sold-out-conference] }
         checks: []
         memories: []
         confirmationRequired: false
     followUps: []
-    telemetryTags: [rival, sold-out-party]
+    telemetryTags: [rival, sold-out-conference]

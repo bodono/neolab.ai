@@ -170,23 +170,26 @@ messages:
     Invoices, mainly, and none of them have been in a volcano. The team sighs over
     each one.
 
-  event.research.small-copy.title: "A tiny model has been copying {AI}'s homework"
-  event.research.small-copy.body: >-
-    An intern trained a tiny model on nothing but {AI}'s answers. It's a hundredth of
-    the size and gets nearly everything right, including one of {AI}'s own mistakes.
-  event.research.small-copy.education: >-
-    In distillation, a small model learns by copying a large one, often mistakes and
-    all. A well-known one from 2019 was 40% smaller than its teacher and 60% faster,
-    and kept about 97% of its language skills.
-  event.research.small-copy.make-small-copies.label: "Make small copies for everyone"
-  event.research.small-copy.make-small-copies.preview: >-
-    {AI} now fits in a doorbell. Nobody asked for that, and it's very popular.
-  event.research.small-copy.use-for-easy.label: "Use it for the easy questions"
-  event.research.small-copy.use-for-easy.preview: >-
-    Nine questions in ten go to the small one. Nobody notices but Finance, who weeps.
-  event.research.small-copy.fix-ais-mistakes.label: "Fix {AI}'s mistakes first"
-  event.research.small-copy.fix-ais-mistakes.preview: >-
-    The copy is only as good as its teacher. {AI} is sent back over its own homework.
+  event.research.finishing-sentences.title: "Something small is finishing {AI}'s sentences"
+  event.research.finishing-sentences.body: >-
+    An intern has sat a tiny, quick model beside {AI}. It guesses the next few words, and
+    {AI} nods or shakes its head. The answers are just as good, in half the time.
+  event.research.finishing-sentences.education: >-
+    In speculative decoding, a small model guesses the next few words and a big one
+    checks them all at once. In 2022, researchers got answers of the same quality two to
+    three times faster.
+  event.research.finishing-sentences.serve-twice-as-many.label: >-
+    Serve more people in the time saved
+  event.research.finishing-sentences.serve-twice-as-many.preview: >-
+    The queue vanishes. A longer one turns up to see where it went.
+  event.research.finishing-sentences.let-it-guess.label: "Let it guess, and bank the savings"
+  event.research.finishing-sentences.let-it-guess.preview: >-
+    The bill falls by a tenth, and Finance hugs the intern. The testers are no longer
+    sure which of the two they're testing.
+  event.research.finishing-sentences.check-the-answers.label: >-
+    Spend the time on checking the answers
+  event.research.finishing-sentences.check-the-answers.preview: >-
+    {AI} now reads its own work twice. It has some questions about last Tuesday.
 
   event.research.rounded-numbers.title: "Somebody has rounded off all of {AI}'s numbers"
   event.research.rounded-numbers.body: >-
@@ -328,25 +331,27 @@ messages:
     It costs a dollar and does what it says. Some users find this philosophically
     troubling.
 
-  event.research.unreadable-proof.title: "{AI} has proved something. We think"
-  event.research.unreadable-proof.body: >-
-    {AI} has proved a famous conjecture in 9,000 pages. A computer says that every step
-    is right. Mathematicians say it's like being handed the phone book and told it's a
-    love story.
-  event.research.unreadable-proof.education: >-
-    In 1976, the four-colour theorem became the first famous theorem proved with heavy
-    help from a computer. Many mathematicians were uneasy that nobody could check it by
-    hand.
-  event.research.unreadable-proof.make-ai-explain.label: >-
-    Make {AI} explain it to a person
-  event.research.unreadable-proof.make-ai-explain.preview: >-
-    It takes six months and comes down to forty pages. A professor cries on page 31.
-  event.research.unreadable-proof.publish-all-9.label: "Publish all 9,000 pages"
-  event.research.unreadable-proof.publish-all-9.preview: >-
-    The proof stands. The shelf doesn't. Nobody has finished reading it, including us.
-  event.research.unreadable-proof.claim-prize-money.label: "Claim the prize money"
-  event.research.unreadable-proof.claim-prize-money.preview: >-
-    The committee is still reading. {LAB}'s letter is on page one of the pile.
+  event.research.one-step-fewer.title: "{AI} has done a sum in 48 steps instead of 49"
+  event.research.one-step-fewer.body: >-
+    Nobody had beaten 49 since 1969. The mathematicians at {LAB} are in tears of joy.
+    Everybody else is waiting politely for the rest of the sentence.
+  event.research.one-step-fewer.education: >-
+    In 2025, an AI system found a way to multiply two small grids of complex numbers in
+    48 multiplications. The best method known, from 1969, took 49. Multiplying grids of
+    numbers is most of what AI chips do all day.
+  event.research.one-step-fewer.ask-how.label: "Ask {AI} how it did it"
+  event.research.one-step-fewer.ask-how.preview: >-
+    The answer takes half a year and forty drawings. Everyone learns a lot about how {AI}
+    thinks, and a little about sums.
+  event.research.one-step-fewer.try-it-on-our-code.label: "Let it loose on {LAB}'s own code"
+  event.research.one-step-fewer.try-it-on-our-code.preview: >-
+    It saves a step here and a step there, to loud applause. Nobody's quite sure how the
+    lifts work now.
+  event.research.one-step-fewer.tell-investors.label: >-
+    Tell investors that maths is now 2% easier
+  event.research.one-step-fewer.tell-investors.preview: >-
+    They've never been so happy about a number they can't explain. A minister asks where
+    the spare step went.
 
   event.research.faster-itself.title: "{AI} has sped up {AI}"
   event.research.faster-itself.body: >-
