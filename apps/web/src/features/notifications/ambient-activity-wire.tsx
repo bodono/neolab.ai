@@ -7,24 +7,12 @@ import {
   newestAmbientBurst,
   type AmbientNoticeSelection,
 } from "./activity-notice-policy.ts";
+import { ambientLabel } from "./ambient-label.ts";
 
 const AMBIENT_FRESH_WEEKS = 8;
 const AMBIENT_READING_TIME_MS = 12_000;
 
 type GameAmbientNotice = AmbientNoticeSelection<GameView["decisionLog"][number]>;
-
-function ambientLabel(entry: GameView["decisionLog"][number]): string {
-  const sourceId = entry.source?.id;
-  if (entry.category === "reaction") return "REACTION";
-  if (sourceId === "ambient:ai") return "AI NOTE";
-  if (sourceId === "ambient:campus") return "CAMPUS WIRE";
-  if (sourceId === "ambient:office") return "GOVERNMENT";
-  if (sourceId === "ambient:nerves") return "OVERHEARD";
-  if (sourceId === "ambient:money") return "FINANCE WIRE";
-  if (sourceId?.startsWith("ambient:rival:") === true) return "RIVAL GOSSIP";
-  if (entry.source?.kind === "researcher") return "LAB CHAT";
-  return "LAB CHAT";
-}
 
 /**
  * A deliberately quiet home for ambient colour. It lives in the identity

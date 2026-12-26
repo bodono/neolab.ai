@@ -27,7 +27,7 @@ The content files become the source of truth. The design documents explain rules
 | Endgame decision nodes | 48 | All mechanical and state-reactive | Engine-side; stage machine built |
 | Endgame crisis inserts | 12 | Modular, not present every run | Engine-side; see §12 note |
 | Distinct endings / epilogues | 18 | Mechanical result plus reactive prose | Ending families exist |
-| Lab-feed templates | 600 | At least 400 have no direct effect | Engine-side; ~170 written (see §12) |
+| Lab-feed templates | 600 | At least 400 have no direct effect | Engine-side; 693 written, plus 714 researcher lines in content (see §12) |
 | Educational paper summaries | 72 | One accurate short and one expanded explanation each | Authored for all 142 papers |
 | Portraits | 61 | Five leaders plus 56 researchers | Art direction only |
 | Facility/campus modules | 20 families | Construction, normal, overloaded, incident states | Art direction only |
@@ -323,17 +323,15 @@ Outcome checks must depend on the whole run: discovered safety methods, evidence
 
 The feed is a major part of the game's voice. It should make the lab feel alive between decision events without demanding constant action.
 
-> **Built engine-side, not as content.** Ambient chatter lives in
-> `packages/sim/src/feed/ambient.ts` as pools selected from live state -- the
-> model's capability tier, and whether the lab is nervous, short of money, or
-> losing ground to a rival. Roughly 170 lines are written and shipping. The
+> **Built engine-side, not as content.** The lines live in
+> `packages/sim/src/feed/lines/`, one file per subject.
+> `packages/sim/src/feed/news-pools.ts` decides which of them are true of the
+> lab this week, and `packages/sim/src/feed/ambient.ts` picks one. To add a
+> line, add it to a pool in `lines/`; there is no content record to write. The
 > `labFeedTemplates` quota below described a content-authored library with
 > per-record weights, cooldowns and minimum tiers; nothing ever produced those
-> records, so it reported zero against a design the implementation had not
-> followed, and it has been retired from the manifest. The distribution and
-> behaviour rules that follow are still the writing brief -- add lines to the
-> pools in that module. Moving the library into content later remains open, and
-> would need a record type and a consumer before any line is worth rewriting.
+> records, so it has been retired from the manifest. Each researcher's own six
+> lines do live in content, and join the feed while that person works at the lab.
 
 ### 12.1 Target distribution
 
@@ -348,15 +346,30 @@ The feed is a major part of the game's voice. It should make the lab feel alive 
 | Pure atmosphere and inside jokes | 70 | No |
 | **Total** | **600** | At least 400 have no direct effect |
 
+Written so far, by file. None of these lines has a game effect; mechanical news
+reaches the feed from the systems that cause it.
+
+| File | Lines | Shown |
+|---|---:|---|
+| `research.ts` | 121 | Always, plus lines for each research programme in progress, training, evaluations and the lab's newest public paper |
+| `customers.ts` | 81 | While a product is on sale, by kind of customer and how content they are |
+| `machines.ts` | 86 | By building owned, deliveries on order and building work under way |
+| `outside.ts` | 64 | Rivals always; the government, the pact and a coalition once they are in play |
+| `model-voice.ts` | 162 | By the current model's measured capability |
+| `campus.ts` | 107 | Always, plus the season and the size of the lab |
+| `mood.ts` | 72 | Visible nerves, a strong safety culture, too little money or plenty of it |
+| **Total** | **693** | |
+
 ### 12.2 Feed record behaviour
 
-A feed template has an ID, text tokens, eligibility tags, weight, minimum tier, cooldown, per-run maximum, tone, importance, optional click target, and optional semantic memory tag. Pure flavour entries have no `effects` field at all.
+The feed picks a subject first, by weight, and then a line within it, so a long list of general jokes cannot drown out the few that fit this week. A line can leave one name open: the current model, the product on sale, a rival, the government's office, the newest paper or the newest chips.
 
-The generator should avoid visible repetition:
+The feed avoids visible repetition:
 
 - No exact line twice in a run unless explicitly marked recurring.
-- Same joke family has at least a 26-week cooldown.
-- No more than two pure-flavour lines per week.
+- A new name does not make an old joke new. A line counts as told whichever model, rival or paper it was told about.
+- When the current model has nothing new to say, the week goes to another subject.
+- No more than one of these lines per week.
 - Critical warnings are never displaced by jokes.
 - Feed names, model pronouns, facilities, and rival names resolve from current state.
 - A line cannot mention a paper, facility, person, customer segment, or capability that does not exist in the run.
