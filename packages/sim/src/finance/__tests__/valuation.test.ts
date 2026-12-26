@@ -18,6 +18,7 @@ import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
   advanceValuations,
+  billableValueMillions,
   bucketValuation,
   calculateValuationTarget,
   currentMark,
@@ -354,5 +355,55 @@ describe("valuation formatting", () => {
     // Distinct magnitudes stay distinct.
     expect(bucketValuation(1_100)).not.toBe(bucketValuation(2_900));
     expect(bucketValuation(2_900)).not.toBe(bucketValuation(6_100));
+  });
+});
+
+describe("what an outside firm bills against", () => {
+  const settled = (frontierCapability: number, confirmed = false) => {
+    const draft = mutable(newState());
+    setMeasuredCapability(draft, frontierCapability);
+    const lab = draft.labs[draft.run.playerLabId];
+    if (lab === undefined) throw new Error("fixture missing");
+    if (confirmed) {
+      const modelId = lab.models.currentModelId;
+      const model = modelId === undefined ? undefined : draft.models[modelId];
+      if (model === undefined) throw new Error("fixture missing");
+      model.flags["agi-candidate"] = true;
+    }
+    // No mark yet, so the lab is priced at its fair value today.
+    delete lab.finance.valuation;
+    return {
+      mark: currentMark(draft, content, lab.id),
+      billed: billableValueMillions(draft, content, lab.id),
+    };
+  };
+
+  it("is the mark itself until the market prices in AGI", () => {
+    const { mark, billed } = settled(79);
+    expect(billed).toBeCloseTo(mark, 6);
+  });
+
+  it("does not jump when the lab crosses the frontier or confirms a candidate", () => {
+    const below = settled(79.9);
+    const above = settled(80);
+    const candidate = settled(80, true);
+    expect(above.mark / below.mark).toBeGreaterThan(2.5);
+    expect(candidate.mark / below.mark).toBeGreaterThan(100);
+    expect(above.billed / below.billed).toBeLessThan(1.05);
+    expect(candidate.billed).toBeCloseTo(above.billed, 6);
+  });
+
+  it("never bills more than the mark, which lags a sudden rise", () => {
+    const draft = mutable(newState());
+    setMeasuredCapability(draft, 95);
+    const lab = draft.labs[draft.run.playerLabId];
+    if (lab === undefined) throw new Error("fixture missing");
+    lab.finance.valuation = {
+      markMillions: 1_000,
+      previousMarkMillions: 1_000,
+      peakMarkMillions: 1_000,
+      announcedMilestones: [],
+    };
+    expect(billableValueMillions(draft, content, lab.id)).toBe(1_000);
   });
 });

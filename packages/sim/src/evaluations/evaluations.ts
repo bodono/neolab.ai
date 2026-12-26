@@ -52,7 +52,7 @@ import {
   planFlopsReservation,
   teraflopsForTotalFlop,
 } from "../compute/flops.ts";
-import { currentMark } from "../finance/valuation.ts";
+import { billableValueMillions, currentMark } from "../finance/valuation.ts";
 import {
   effectiveEvaluationQuality,
   evaluationRecordAfter,
@@ -352,13 +352,15 @@ export function quoteEvaluation(
     clampMin: 0,
   }).final;
   // The outside audit prices to the client: the flat fee is a floor, and the
-  // real bill is a slice of the lab's mark, so it stings at every stage of
-  // the game instead of becoming a rounding error by the endgame.
+  // real bill is a slice of the lab's worth, so it stings at every stage of
+  // the game instead of becoming a rounding error by the endgame. AGI repricing
+  // is left out: it brings no cash, and it priced the audit out of reach.
   const baseCashMillions =
     definition.cashFractionOfMark > 0
       ? Math.max(
           definition.cashCostMillions,
-          currentMark(state, content, request.labId) * definition.cashFractionOfMark,
+          billableValueMillions(state, content, request.labId) *
+            definition.cashFractionOfMark,
         )
       : definition.cashCostMillions;
   const calculatedCashCostMillions =

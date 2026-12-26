@@ -732,6 +732,34 @@ describe("the evaluation ladder pays XP for novelty, not repetition", () => {
     ).toThrow(/planned in order/);
   });
 
+  it("keeps the outside audit's bill steady when the market prices in AGI", () => {
+    const { state, modelId } = evaluationFixture();
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model?.measuredCapability === undefined) {
+      throw new Error("fixture missing");
+    }
+    delete lab.finance.valuation;
+    lab.finance.cash = cashMillions(100_000);
+    const bill = () =>
+      quoteEvaluation(state, content, {
+        labId: lab.id,
+        modelId,
+        definitionId: contentId("base:evaluation.external-audit"),
+      }).cashCostMillions;
+
+    model.measuredCapability.frontierCapability = rating(79.9);
+    const before = bill();
+    model.measuredCapability.frontierCapability = rating(80);
+    const atFrontier = bill();
+    model.flags["agi-candidate"] = true;
+    const confirmed = bill();
+
+    expect(before).toBeGreaterThan(50);
+    expect(atFrontier / before).toBeLessThan(1.05);
+    expect(confirmed).toBe(atFrontier);
+  });
+
   it("queues the full ladder but runs each rung only after its prerequisite reports", () => {
     const { state, modelId } = evaluationFixture();
     const lab = state.labs[state.run.playerLabId];

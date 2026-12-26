@@ -216,19 +216,25 @@ describe("compiled evaluations and evidence", () => {
     };
     // A seed-stage lab pays the flat floor...
     expect(auditQuote().cashCostMillions).toBe(50);
-    // ...and a $100bn lab pays 2% of its mark. Cheap by the endgame is the
-    // one thing the honest evaluation must never be.
-    const rich = auditQuote((draft) => {
-      const lab = draft.labs[draft.run.playerLabId];
-      if (lab === undefined) throw new Error("lab missing");
-      lab.finance.valuation = {
-        markMillions: 100_000,
-        previousMarkMillions: 100_000,
-        peakMarkMillions: 100_000,
-        announcedMilestones: [],
-      };
-    });
-    expect(rich.cashCostMillions).toBe(2_000);
+    // ...and a $100bn lab pays 2% of what it's worth. Cheap by the endgame is
+    // the one thing the honest evaluation must never be.
+    const worth = (cashMillions: number, markMillions: number) =>
+      auditQuote((draft) => {
+        const lab = draft.labs[draft.run.playerLabId];
+        if (lab === undefined) throw new Error("lab missing");
+        lab.finance.cash = cashMillions as typeof lab.finance.cash;
+        lab.finance.valuation = {
+          markMillions,
+          previousMarkMillions: markMillions,
+          peakMarkMillions: markMillions,
+          announcedMilestones: [],
+        };
+      }).cashCostMillions;
+    expect(worth(100_000, 100_000)).toBe(2_000);
+    // A market that pays far more than that for AGI doesn't raise the bill.
+    const excited = worth(100_000, 20_000_000);
+    expect(excited).toBeGreaterThanOrEqual(2_000);
+    expect(excited).toBeLessThan(2_200);
   });
 
   it("creates a real baseline record with full information weight every time", () => {

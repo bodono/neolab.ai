@@ -527,6 +527,27 @@ export function currentMark(
 }
 
 /**
+ * What an outside firm bills against: the lab's worth before the market prices in
+ * AGI. The mark triples at the frontier and leaps again on a confirmed candidate,
+ * but no cash arrives with either jump, so a fee tied to the mark went out of
+ * reach exactly when an outside opinion mattered most. Never above the mark.
+ */
+export function billableValueMillions(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+): number {
+  const value = calculateValuationTarget(state, content, labId);
+  return Math.min(
+    currentMark(state, content, labId),
+    Math.max(
+      VALUATION_TUNING.floorMillions,
+      value.assetValueMillions + value.goingConcernMillions / value.repricingMultiplier,
+    ),
+  );
+}
+
+/**
  * What the player is told a rival is worth.
  *
  * Rivals do not raise, announce, or run campaigns — their true mark is

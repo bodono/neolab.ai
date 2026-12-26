@@ -449,11 +449,11 @@ export interface EvaluationDefinition {
   readonly trainingRunFlopFraction: number;
   readonly cashCostMillions: number;
   /**
-   * Cash floor as a fraction of the lab's valuation mark. An outside audit
-   * prices to the client: a flat fee that stings a seed-stage lab is a
+   * Cash floor as a fraction of the lab's mark before AGI repricing. An outside
+   * audit prices to the client: a flat fee that stings a seed-stage lab is a
    * rounding error to one worth a trillion, so the bill is
-   * max(cashCostMillions, mark x this). Zero everywhere the lab's own fleet
-   * does the work.
+   * max(cashCostMillions, that value x this). Zero everywhere the lab's own
+   * fleet does the work.
    */
   readonly cashFractionOfMark: number;
   readonly auraCost: number;
