@@ -83,6 +83,46 @@ function viewWithAnomaly(): GameView {
 }
 
 describe("advisory board navigation", () => {
+  it("mentions public programmes only when the lab would hardly miss the money", () => {
+    const base = viewWithAnomaly();
+    const suggested = (balanceMillions: number): boolean => {
+      const [first, ...others] = base.prosperity.programmes;
+      if (first === undefined) throw new Error("no programmes");
+      const view: GameView = {
+        ...base,
+        finance: { ...base.finance, balanceMillions },
+        prosperity: {
+          ...base.prosperity,
+          publicWorksOpen: true,
+          programmes: [
+            { ...first, publicWorks: { steps: first.publicWorks.steps } },
+            ...others,
+          ],
+        },
+        // A quiet week: customers are served, nobody to assign or hire, nothing to build.
+        market: {
+          ...base.market,
+          servingDemandCap: { ...base.market.servingDemandCap, maximumPhysicalGpus: 0 },
+        },
+        facilities: { ...base.facilities, catalogue: [] },
+        people: {
+          ...base.people,
+          roster: [],
+          slots: { ...base.people.slots, vacant: 0 },
+        },
+        models: {
+          ...base.models,
+          cards: base.models.cards.map((model) => ({ ...model, anomalies: [] })),
+        },
+      };
+      return buildAdvisoryRecommendations(view, true).some(
+        (item) => item.id === "public-programmes" && item.destination === "world",
+      );
+    };
+    expect(suggested(99_999)).toBe(false);
+    expect(suggested(100_000)).toBe(true);
+  });
+
   it("routes the Open evaluations recommendation to the evaluations workspace", () => {
     const recommendation = buildAdvisoryRecommendations(viewWithAnomaly(), true).find(
       (item) => item.id === "investigate-anomalies",
