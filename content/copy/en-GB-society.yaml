@@ -11,9 +11,9 @@ messages:
     {LAB}'s evaluators have found the headline benchmark's questions in {AI}'s training
     data. That may explain the record score, and why {AI} keeps citing the page numbers.
   event.research.benchmark-leak.education: >-
-    In 2024, researchers wrote new questions to match a popular maths test for AI models.
-    Some models scored up to 8% lower on them, a sign that they had partly memorised the
-    old ones.
+    In 2020, the makers of a famous language model tried to keep test questions out of
+    its training data. A bug let some in, and retraining cost too much, so they said so
+    and measured the effect.
   event.research.benchmark-leak.evidence.evalquality: Evaluation quality
   event.research.benchmark-leak.re-evaluate.label: Re-test on fresh held-out data
   event.research.benchmark-leak.re-evaluate.preview: >-
@@ -34,8 +34,9 @@ messages:
     {LAB}'s {YEAR} measurements show the length of tasks {AI} can finish alone doubling
     every few months. Extend the line and it outruns the board's five-year plan.
   event.research.doubling-time.education: >-
-    A 2025 study found the length of tasks AI agents could complete with 50% reliability
-    had doubled roughly every seven months since 2019.
+    In 1965, Gordon Moore drew a line through five points and predicted that the parts on
+    a chip would double every year until 1975. They roughly did. The pace was then cut to
+    every two years: Moore's law.
   event.research.doubling-time.evidence.evalquality: Evaluation quality
   event.research.doubling-time.evidence.attention: Government attention on the lab
   event.research.doubling-time.publish-forecast.label: Publish the forecast

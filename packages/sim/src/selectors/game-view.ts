@@ -542,6 +542,8 @@ export interface ValuationView {
   readonly weeklyChangePercent: number;
   readonly mood: string;
   readonly officialMarkLabel?: string;
+  /** The year of that round, so an old figure beside a new one explains itself. */
+  readonly officialMarkYear?: number;
   readonly breakdown: {
     readonly revenueValueLabel: string;
     readonly capabilityValueLabel: string;
@@ -2797,6 +2799,11 @@ function projectFinance(
         ? {}
         : {
             officialMarkLabel: formatValuation(valuationState.officialMarkMillions),
+            ...(valuationState.lastRoundTick === undefined
+              ? {}
+              : {
+                  officialMarkYear: calendarFromTick(valuationState.lastRoundTick).year,
+                }),
           }),
       breakdown: {
         revenueValueLabel: formatValuation(breakdown.revenueValueMillions),

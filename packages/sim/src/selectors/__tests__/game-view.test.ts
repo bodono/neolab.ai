@@ -2217,3 +2217,32 @@ describe("projectGameView", () => {
     );
   });
 });
+
+describe("the last priced round", () => {
+  it("says which year it was, and only once there has been one", () => {
+    const state = newState();
+    const valuationOf = (from: GameState) =>
+      projectGameView(from, content, {
+        viewerLabId: from.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).finance.valuation;
+    expect(valuationOf(state)).not.toHaveProperty("officialMarkLabel");
+
+    const priced = structuredClone(state) as DeepMutable<GameState>;
+    const lab = priced.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("the player's lab is missing");
+    lab.finance.valuation = {
+      markMillions: 1_832_470_000,
+      previousMarkMillions: 1_832_470_000,
+      peakMarkMillions: 1_832_470_000,
+      announcedMilestones: [],
+      officialMarkMillions: 420_000,
+      lastRoundTick: tick(52 * 14 + 3),
+    };
+    const valuation = valuationOf(priced);
+    expect(valuation.markLabel).toBe("$1.83Q");
+    expect(valuation.officialMarkLabel).toBe("$420B");
+    expect(valuation.officialMarkYear).toBe(2026);
+  });
+});

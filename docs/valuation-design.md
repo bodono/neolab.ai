@@ -32,6 +32,13 @@ in a rush as AGI candidacy approaches.
 
 ## 2. Core model
 
+**Implementation note:** this section is the original plan, and tuning has moved
+on since. The numbers that the game uses are in `VALUATION_TUNING` in
+`packages/sim/src/finance/valuation.ts`; where they differ from this page, the
+code is right. The largest change is the repricing once a candidate is
+confirmed, raised from ×8 to ×200, so that a lab which gets there is worth
+quadrillions.
+
 ### 2.1 The mark
 
 Each lab carries a continuous **market mark** `V` (in $M), updated weekly in
@@ -45,7 +52,7 @@ revenueValue    = revenueRunRate * revenueMultiple(fundingClimate)  # ~8-25x
 capabilityValue = optionBase * exp(k * measuredFrontierCapability)  # the dream
 hypeMultiplier  = 0.6 + auraSignal/100 * 0.8                        # 0.6-1.4
 trustMultiplier = 0.7 + investorTrust/100 * 0.6                     # 0.7-1.3
-agiRepricing    = 1  |  ~3 at frontier>=80  |  ~8 while candidate confirmed
+agiRepricing    = 1  |  3 at frontier>=80  |  200 while candidate confirmed
 haircuts        = product of active penalties (restriction, incidents, scandal)
 
 targetV = max(floorV, (revenueValue + capabilityValue))
@@ -74,9 +81,9 @@ needed:
 | ---------------------------------------- | ------------- |
 | World-first paper published              | +3-8% (famous papers more) |
 | Model launch, by capability tier         | +10-40% |
-| AGI candidacy confirmed (`agi-candidate`)| enters ×8 repricing regime |
+| AGI candidacy confirmed (`agi-candidate`)| enters ×200 repricing regime |
 | False Dawn / candidate archived          | repricing collapses, extra −25% overshoot |
-| Incident: serious / major / critical / catastrophe | −3% / −10% / −25% / −70% |
+| Incident: serious / major / critical / catastrophe | −10% / −30% / −60% / −90% |
 | Government: reporting / licensing / restriction / nationalisation | −2% / −8% / −20% / mark frozen, "state asset" |
 | Down round accepted                      | mark := round mark; investorTrust −10 |
 | Rival candidacy news                     | sector-wide +15% (tide lifts), relative league drop |

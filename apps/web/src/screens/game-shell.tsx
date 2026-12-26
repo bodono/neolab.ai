@@ -1885,7 +1885,11 @@ export function GameShell({
             <small>
               {view.finance.valuation.officialMarkLabel === undefined
                 ? "What investors would pay today"
-                : `Last priced round ${view.finance.valuation.officialMarkLabel}`}
+                : `Last priced round ${view.finance.valuation.officialMarkLabel}${
+                    view.finance.valuation.officialMarkYear === undefined
+                      ? ""
+                      : `, in ${String(view.finance.valuation.officialMarkYear)}`
+                  }`}
             </small>
             <div className="command-status-actions">
               <button

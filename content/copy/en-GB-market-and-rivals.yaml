@@ -105,9 +105,9 @@ messages:
     {AI} has been offline since breakfast. Offices report people talking to each other.
     One student has written an essay, unaided, and says it was 'fine, actually'.
   event.market.quiet-hour.education: >-
-    In June 2025, a popular chatbot was partly down for more than ten hours. Squirrels
-    really have caused outages: in 1987, one cut the power to a US stock market's
-    computers and stopped its automatic price quotes for 82 minutes.
+    In June 2025, a popular chatbot was partly down for more than ten hours. The cause was
+    a routine update that cut some of its computers off from the network. No squirrels were
+    involved.
   event.market.quiet-hour.build-whole-second.label: "Build a whole second system"
   event.market.quiet-hour.build-whole-second.preview: >-
     It'll never happen again, and it costs nearly as much as the first.

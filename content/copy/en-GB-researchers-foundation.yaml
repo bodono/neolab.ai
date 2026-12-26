@@ -741,8 +741,9 @@ messages:
     it some footage of November. {AI} doesn't recognise the road, the car or the
     concept.
   event.researcher.trevor-darnell.education: >-
-    A 2011 study trained programs to spot cars in one photo collection, then tried them
-    on others. The average score fell by about half: each collection had its own look.
+    In 2018, researchers published 100,000 driving videos, filmed in sun, cloud and rain,
+    by day and by night. Programs trained on varied footage are less likely to be
+    surprised by new conditions.
   event.researcher.trevor-darnell.film-every-kind.label: "Film every kind of weather"
   event.researcher.trevor-darnell.film-every-kind.preview: >-
     A camera crew, a van and a great many coats. {AI} learns that roads exist all year
