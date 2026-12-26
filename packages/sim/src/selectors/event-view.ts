@@ -8,6 +8,7 @@ import type {
 
 import { agiClauseOptionNotes } from "../endgame/opening-posture.ts";
 import { previewEventOption } from "../events/event-engine.ts";
+import { spentGainNotes } from "../events/spent-gains.ts";
 import type { EventInstanceState, GameState } from "../model/state.ts";
 import {
   OFFICE_EVENT_TAG,
@@ -236,6 +237,7 @@ export function projectEventQueueView(
                 ...pactOptionNotes(state, option),
                 ...secretOptionNotes(option),
                 ...agiClauseOptionNotes(state, instance, option.id),
+                ...spentGainNotes(state, content, option),
               ],
               uncertainty: preview.uncertainty,
               likelihoodPromises: preview.likelihoodPromises.map((promise) => ({

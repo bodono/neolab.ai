@@ -327,6 +327,35 @@ describe("finaliseScore", () => {
     expect(() => tx.commit({ description: "final score" })).not.toThrow();
   });
 
+  it("pays for a repaired severe fault also when a rival ends the race", () => {
+    const state = structuredClone(
+      ended(contentId("base:ending.rival-ascendance")),
+    ) as DeepMutable<GameState>;
+    const fault = (id: string, trueSeverity: number, status: string) => ({
+      [id]: {
+        id,
+        ownerLabId: state.run.playerLabId,
+        trueSeverity,
+        status,
+        resolvedAt: 0,
+      },
+    });
+    Object.assign(
+      state.anomalies,
+      fault("severe", 60, "mitigated"),
+      fault("small", 59, "mitigated"),
+      fault("open", 90, "confirmed"),
+    );
+    expect(state.endgame.stage).toBe("inactive");
+    const tx = createTransaction(state);
+    finaliseEndedRun(tx, content);
+    expect(
+      tx.read().score.entries.filter((entry) => entry.key.startsWith("safety/")),
+    ).toMatchObject([
+      { key: "safety/anomaly/resolved-before-deployment/severe", amount: 300 },
+    ]);
+  });
+
   it("applies authored difficulty and full-victory multipliers with the mandated floor", () => {
     const state = structuredClone(
       ended(contentId("base:ending.the-broadly-shared-future"), "won"),

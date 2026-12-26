@@ -4,7 +4,9 @@ import { endingClassForId } from "../endgame/ending-class.ts";
 import {
   deriveProsperityProgrammes,
   findProsperityProgramme,
+  PROSPERITY_PROGRAMME_IDS,
 } from "../prosperity/prosperity.ts";
+import { publicWorksProgress } from "../prosperity/public-works.ts";
 import type {
   FinalScoreRecord,
   ScoreCategoryId,
@@ -97,11 +99,128 @@ function awardOnce(
   if (tx.read().score.awardedKeys[entry.key] !== true) awardScore(tx, entry);
 }
 
-/** Awards the two authored 60/80 readiness milestones once per programme. */
+function pointsAt(
+  table: Readonly<Record<string, unknown>>,
+  key: string,
+  pointsKey: string,
+  step: number,
+): { readonly categoryId: ScoreCategoryId; readonly points: number } {
+  const rule = record(table[key], key);
+  const points = record(rule[pointsKey], `${key}.${pointsKey}`)[String(step)];
+  return {
+    categoryId: category(rule["category"], `${key}.category`),
+    points: points === undefined ? 0 : number(points, `${key}.${pointsKey}`),
+  };
+}
+
+const FIRST_TEST_AWARDS: Readonly<
+  Record<string, { readonly rule: string; readonly slug: string }>
+> = {
+  "base:evaluation.behavioural-red-team": {
+    rule: "firstBroadEvaluationSuite",
+    slug: "first-broad-evaluation-suite",
+  },
+  "base:evaluation.interpretability-audit": {
+    rule: "firstDeepInterpretabilityAudit",
+    slug: "first-deep-interpretability-audit",
+  },
+  "base:evaluation.external-audit": {
+    rule: "firstExternalAudit",
+    slug: "first-external-audit",
+  },
+};
+
+/**
+ * What a finished safety test adds to Safe Stewardship: the first test of its kind,
+ * each new level of Safety Practice, and the first model tested all the way up at
+ * each capability tier.
+ */
+export function awardFinishedSafetyTest(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  test: {
+    readonly definitionId: ContentId;
+    readonly modelId: string;
+    readonly practiceLevel: number;
+    readonly capabilityTier: number;
+    readonly finishesModel: boolean;
+  },
+): void {
+  const table = content.scoreRules.awardTables.safetyAwards;
+  const source = { kind: "system" as const, id: test.modelId };
+  const first = FIRST_TEST_AWARDS[test.definitionId];
+  if (first !== undefined) {
+    const rule = pointRule(table, first.rule);
+    awardOnce(tx, {
+      key: `safety/${first.slug}`,
+      categoryId: rule.categoryId,
+      amount: rule.points,
+      source,
+      explanationKey: `score.safety.${first.slug}`,
+    });
+  }
+  for (let level = 2; level <= test.practiceLevel; level += 1) {
+    const rule = pointsAt(
+      table,
+      "safetyPracticeLevelFirstReached",
+      "pointsByLevel",
+      level,
+    );
+    awardOnce(tx, {
+      key: `safety/practice-level/${String(level)}`,
+      categoryId: rule.categoryId,
+      amount: rule.points,
+      source,
+      explanationKey: "score.safety.practice-level",
+    });
+  }
+  if (!test.finishesModel) return;
+  const rule = pointsAt(
+    table,
+    "fullyTestedModelFirstAtTier",
+    "pointsByTier",
+    test.capabilityTier,
+  );
+  if (rule.points === 0) return;
+  awardOnce(tx, {
+    key: `safety/fully-tested-model/${String(test.capabilityTier)}`,
+    categoryId: rule.categoryId,
+    amount: rule.points,
+    source,
+    explanationKey: "score.safety.fully-tested-model",
+  });
+}
+
+/** Awards each public works step once, in the week it is finished. */
+function awardFinishedPublicWorks(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+): void {
+  const table = content.scoreRules.awardTables.prosperityAwards;
+  for (const programmeId of PROSPERITY_PROGRAMME_IDS) {
+    for (const step of publicWorksProgress(tx.read(), programmeId)) {
+      if (step.status !== "done") continue;
+      const rule = pointsAt(table, "publicWorksStepFinished", "pointsByStep", step.step);
+      awardOnce(tx, {
+        key: `prosperity/public-works/${programmeId}/${String(step.step)}`,
+        categoryId: rule.categoryId,
+        amount: rule.points,
+        source: { kind: "system", id: `prosperity:${programmeId}` },
+        explanationKey: "score.prosperity.public-works",
+      });
+    }
+  }
+}
+
+/**
+ * Awards the two authored 60/80 readiness milestones once per programme, and the
+ * public works that were finished this week.
+ */
 export function awardProsperityReadinessMilestones(
   tx: SimulationTransaction,
   content: CompiledContent,
 ): void {
+  awardFinishedPublicWorks(tx, content);
   const table = content.scoreRules.awardTables.prosperityAwards;
   const milestones = [
     [60, pointRule(table, "prosperityReadiness60")],
@@ -143,13 +262,8 @@ function awardCrisisConduct(
   content: CompiledContent,
   endingId: ContentId,
 ): void {
+  // Resolved faults count in every ending, also when a rival won the race first.
   const state = tx.read();
-  if (
-    state.endgame.stage === "inactive" ||
-    state.endgame.stage === "candidate-activation"
-  ) {
-    return;
-  }
   const table = content.scoreRules.awardTables.safetyAwards;
   const source = { kind: "ending" as const, id: endingId };
   const anomalyRule = pointRule(table, "severeAnomalyResolvedBeforeDeployment");

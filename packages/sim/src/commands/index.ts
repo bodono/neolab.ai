@@ -15,6 +15,7 @@ export type {
   JoinGovernmentProgrammeCommand,
   LeaveGovernmentProgrammeCommand,
   OwnUpToSecretCommand,
+  StartPublicWorksCommand,
   StartLobbyingProjectCommand,
   ConductRivalDiplomacyCommand,
   ProposeCoalitionCommand,

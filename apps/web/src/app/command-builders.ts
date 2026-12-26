@@ -7,6 +7,7 @@ import type {
   SetModelAutonomyCommand,
   LeaveGovernmentProgrammeCommand,
   OwnUpToSecretCommand,
+  StartPublicWorksCommand,
   SellGpusCommand,
   AcceptFundingOfferCommand,
   SetGpuAllocationCommand,
@@ -410,6 +411,18 @@ export function joinProgrammeCommand(
     meta: meta(view),
     labId: labId(view),
     programmeId: programmeId as JoinGovernmentProgrammeCommand["programmeId"],
+  };
+}
+
+export function startPublicWorksCommand(
+  view: GameView,
+  programmeId: StartPublicWorksCommand["programmeId"],
+): StartPublicWorksCommand {
+  return {
+    kind: "start-public-works",
+    meta: meta(view),
+    labId: labId(view),
+    programmeId,
   };
 }
 

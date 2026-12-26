@@ -3298,6 +3298,11 @@ prosperity ending. Below 60, a safe candidate may instead produce the non-termin
 state, while a candidate which is not actually general produces the non-terminal **False Dawn**
 setback. Neither delivers the intended prosperity victory.
 
+**Public programmes** are what a rich lab can do with its money besides building more computers. Once
+the lab has $25B, the World page offers each programme three steps, one after the other: $25B, $100B
+and $400B, for +4, +5 and +6 readiness. A step takes 26 weeks. The money is gone at once, so it
+competes with the next generation of GPUs. A step never makes an AGI come sooner or makes it safer.
+
 #### 41.1.1 Mathematical and formal-science Grand Challenges
 
 Mathematics is a cross-cutting **Grand Challenges** track, not a fifth Prosperity Programme.
@@ -3368,10 +3373,12 @@ Score measures the quality and legacy of a completed run without becoming anothe
   rediscovery awards 20% and learning from publication awards none. Publication adds 10% of that paper
   award, while secrecy adds no publication bonus. Generic advances, replication, and domain-level
   milestones provide smaller one-time awards.
-- **Safe Stewardship:** broad evaluation suites, external audits, resolved warning trails,
-  responsible disclosures, and well-handled crises award points. Unresolved severe anomalies,
-  concealed critical evidence, near escapes, and loss of control subtract points.
-- **Prosperity and Impact:** reliable products, satisfied customer segments, prepared Prosperity
+- **Safe Stewardship:** the first broad red team, interpretability audit and independent audit, each
+  new level of Safety Practice, the first model tested all the way up at each capability tier, and
+  severe anomalies repaired before deployment award points, in every ending. A lab that tests
+  everything all game long can earn more here than a winning ending pays. Unresolved severe
+  anomalies, concealed critical evidence, near escapes, and loss of control subtract points.
+- **Prosperity and Impact:** finished public programmes, prepared Prosperity
   Programmes, broad-distribution institutions, and completed demonstrations award one-time points.
 - **Institution Building:** every distinct facility completed, durable loyalty, sound management, positive cashflow, and strong culture award points.
 - **Race and Operations:** first-time capability tiers, overtaking rivals, sustaining a lead,
@@ -3594,6 +3601,8 @@ At step 13 of the weekly update:
 The base chance for an ordinary decision event is `1.5%` per week. After sixteen weeks without one, it rises by `0.3` percentage points per week, to a maximum of `8%`. After forty weeks, an event is guaranteed if any eligible event exists. The mean gap is about 27 weeks, which targets roughly 24–36 decision events in a normal run, in addition to discoveries and fixed crises.
 
 Every ordinary event fires at most once a game (`unique: true`; the compiler blocks a repeatable one), and each is gated on its era: a minimum player Frontier Capability or world frontier, so early-deep-learning dilemmas come first and superintelligence-era ones last. The era gate alone decides when an event opens: the compiler blocks a `phase` that opens later than the gate or leaves less than ten points of world Frontier Capability before it closes. Early-era events close their window with an exclusion on world Frontier Capability instead (at FC 45, about 2019) rather than the foundation phase, because the guided opening holds them back until its institution chapter (about week 46; government events open at the same chapter, and other mandatory events wait for the full game at the frontier chapter), and a phase cannot see the opening. Mandatory events may recur because the state that raises them can recur (a second runway crisis, another government intervention, a different rival's candidate).
+
+**Rewards that are used up.** An ordinary event is not drawn while one of its answers gives only things that are already at their limit, such as research output when that research is at 100, or trust when trust is full. Storylines are told to their end all the same. When such an answer does come up, the card says that the gain adds nothing. Hidden candour is never mentioned.
 
 **Storylines.** An answered event may name follow-ups. Once a follow-up's delay is over and it is eligible, one in three ordinary opportunities is drawn from the waiting follow-ups alone. The event that opens a storyline joins that pool as soon as it is eligible, so a whole chapter of the game never depends on one lucky draw. Storyline events sit outside the variety rule: they do not wait for it, and they do not push out ordinary events of the same category. The pacing storyline uses this: eight events that begin with a staff letter once the world frontier reaches FC 55. They ask who builds the brakes for AI, whether they work, and what the lab does if it goes first. Racing is always argued fairly, and slowing down always has a cost.
 

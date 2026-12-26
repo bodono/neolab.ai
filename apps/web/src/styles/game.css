@@ -13210,6 +13210,70 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
   flex: none;
   max-width: 100%;
 }
+/* What a rich lab can pay for in the world outside */
+.public-programmes {
+  display: grid;
+  gap: 12px;
+}
+.public-programmes > p {
+  max-width: 70ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.public-programme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.public-programme-grid > article {
+  min-width: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--green);
+  background: var(--paper);
+}
+.public-programme-grid header {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+.public-programme-grid h3,
+.public-programme-grid h4,
+.public-programme-grid p {
+  margin: 0;
+}
+.public-programme-grid h3 {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.public-programme-grid h4 {
+  font-size: 14px;
+}
+.public-programme-grid header strong {
+  white-space: nowrap;
+  font: 700 13px var(--font-mono);
+}
+.public-programme-grid p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.public-programme-grid small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.public-programme-grid .prosperity-readiness-track {
+  margin: 2px 0 4px;
+}
+.public-programme-grid button {
+  max-width: 100%;
+  margin-top: auto;
+  align-self: start;
+}
 /* The government's office: Hester Tarn, what she remembers, what comes next */
 .office-panel {
   display: grid;

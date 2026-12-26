@@ -115,6 +115,7 @@ import {
   PROSPERITY_PROGRAMME_IDS,
   findProsperityProgramme,
 } from "../prosperity/prosperity.ts";
+import { PUBLIC_WORKS_WEEKS, quotePublicWorks } from "../prosperity/public-works.ts";
 import {
   quoteDismissal,
   quoteRetentionOffer,
@@ -1881,6 +1882,21 @@ export function validateCommand(
         }
         break;
       }
+      case "start-public-works": {
+        if (!validatePlayerLab(state, command.labId, errors)) break;
+        if (!PROSPERITY_PROGRAMME_IDS.includes(command.programmeId)) {
+          errors.push({
+            code: "invalid-prosperity-programme",
+            message: "Unknown Prosperity Programme",
+          });
+          break;
+        }
+        const { blocker } = quotePublicWorks(state, command.programmeId);
+        if (blocker !== undefined) {
+          errors.push({ code: "public-works-blocked", message: blocker });
+        }
+        break;
+      }
       case "leave-government-programme": {
         if (!validatePlayerLab(state, command.labId, errors)) break;
         const lab = state.labs[command.labId];
@@ -2093,6 +2109,12 @@ export function validateCommand(
       case "own-up-to-secret": {
         const quote = quoteOwnUp(state, command.secretId);
         return `You told everybody yourself: Aura -${String(quote.auraCost)}, government trust ${quote.trustChange < 0 ? "" : "+"}${String(quote.trustChange)}`;
+      }
+      case "start-public-works": {
+        const { step } = quotePublicWorks(state, command.programmeId);
+        return step === undefined
+          ? "Nothing left to pay for"
+          : `${step.name}: ${formatValuation(step.costMillions)} paid. Finished in ${String(PUBLIC_WORKS_WEEKS)} weeks, for +${String(step.readiness)} readiness`;
       }
       case "leave-government-programme": {
         const exit = quoteGovernmentProgrammeExit(
@@ -2400,7 +2422,8 @@ export function validateCommand(
                     ? tick(state.run.tick + 1)
                     : command.kind === "join-government-programme" ||
                         command.kind === "leave-government-programme" ||
-                        command.kind === "own-up-to-secret"
+                        command.kind === "own-up-to-secret" ||
+                        command.kind === "start-public-works"
                       ? state.run.tick
                       : command.kind === "start-lobbying-project"
                         ? tick(state.run.tick + 1)

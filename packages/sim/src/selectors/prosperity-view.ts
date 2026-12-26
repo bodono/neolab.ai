@@ -2,6 +2,13 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import type { GameState, ProsperityProgrammeId } from "../model/state.ts";
 import { deriveProsperityProgrammes } from "../prosperity/prosperity.ts";
+import {
+  PUBLIC_WORKS_WEEKS,
+  publicWorksOpen,
+  publicWorksProgress,
+  quotePublicWorks,
+  type PublicWorksStepState,
+} from "../prosperity/public-works.ts";
 
 export interface ProsperityProgrammeView {
   readonly id: ProsperityProgrammeId;
@@ -19,17 +26,32 @@ export interface ProsperityProgrammeView {
     | "strong-outcome-ready";
   readonly statusLabel: string;
   readonly contributions: readonly {
-    readonly id: "research" | "facilities" | "experts" | "discoveries" | "validation";
+    readonly id:
+      | "research"
+      | "facilities"
+      | "experts"
+      | "discoveries"
+      | "public-works"
+      | "validation";
     readonly label: string;
     readonly amount: number;
     readonly sources: readonly string[];
   }[];
+  /** What the lab can pay for in the world outside, one step after the other. */
+  readonly publicWorks: {
+    readonly steps: readonly PublicWorksStepState[];
+    /** Why the next step can't be paid for now. */
+    readonly blocker?: string;
+  };
 }
 
 export interface ProsperityView {
   readonly programmes: readonly ProsperityProgrammeView[];
   readonly bestProgrammeId: ProsperityProgrammeId;
   readonly bestReadiness: number;
+  /** Shown once the lab can afford a first step, or has paid for one. */
+  readonly publicWorksOpen: boolean;
+  readonly publicWorksWeeks: number;
 }
 
 function statusFor(
@@ -58,6 +80,7 @@ export function projectProsperityView(
   const programmes = deriveProsperityProgrammes(state, content, crisisValidation).map(
     (programme): ProsperityProgrammeView => {
       const status = statusFor(programme.readiness, programme.unlocked);
+      const { blocker } = quotePublicWorks(state, programme.id);
       return {
         id: programme.id,
         displayName: programme.displayName,
@@ -93,6 +116,18 @@ export function projectProsperityView(
             amount: programme.discoveries,
             sources: programme.discoverySources.map((source) => source.label),
           },
+          ...(programme.publicWorks <= 0
+            ? []
+            : [
+                {
+                  id: "public-works" as const,
+                  label: "Public programmes",
+                  amount: programme.publicWorks,
+                  sources: publicWorksProgress(state, programme.id)
+                    .filter((step) => step.status === "done")
+                    .map((step) => step.name),
+                },
+              ]),
           ...(programme.crisisValidation <= 0
             ? []
             : [
@@ -104,6 +139,10 @@ export function projectProsperityView(
                 },
               ]),
         ],
+        publicWorks: {
+          steps: publicWorksProgress(state, programme.id),
+          ...(blocker === undefined ? {} : { blocker }),
+        },
       };
     },
   );
@@ -116,5 +155,7 @@ export function projectProsperityView(
     programmes,
     bestProgrammeId: best.id,
     bestReadiness: best.readiness,
+    publicWorksOpen: publicWorksOpen(state),
+    publicWorksWeeks: PUBLIC_WORKS_WEEKS,
   };
 }

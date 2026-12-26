@@ -17,6 +17,7 @@ import { crisisHoldsModelWarning } from "../endgame/clock-policy.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
 import type { DeepMutable } from "../engine/draft.ts";
+import { awardFinishedSafetyTest } from "../engine/score.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { AnomalyId, EvaluationId, LabId, ModelId, ProjectId } from "../model/ids.ts";
 import {
@@ -1116,6 +1117,21 @@ function resolveEvaluation(
     const record = draft.evaluations[evaluationId];
     if (record !== undefined) record.practiceXpGranted = granted;
   });
+  if (model.ownerLabId === state.run.playerLabId && definition.playerStartable) {
+    awardFinishedSafetyTest(tx, content, {
+      definitionId: definition.id,
+      modelId,
+      practiceLevel: safetyPracticeProfile(
+        requireLab(tx.read(), model.ownerLabId).safety.practiceXp ?? 0,
+      ).level,
+      capabilityTier: classifyCapabilityTier(state, content, modelId).level,
+      finishesModel: Object.values(content.evaluations.definitions).every(
+        (candidate) =>
+          !candidate.playerStartable ||
+          hasCompletedEvaluation(tx.read(), modelId, candidate.id),
+      ),
+    });
+  }
   updateMeasuredCapability(tx, modelId);
   processCapabilityTierMilestones(tx, content, modelId);
   processStandingAutonomyUnlocks(tx, modelId);
