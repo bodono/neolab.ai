@@ -2,6 +2,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
+import { safetyPracticeProfile } from "../evaluations/safety-practice.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { ModelId, ModelLineageId } from "../model/ids.ts";
 import type {
@@ -11,6 +12,7 @@ import type {
   CandidateIncidentClass,
   GameState,
   LineageSIRecord,
+  LineageTeamReading,
   ModelState,
 } from "../model/state.ts";
 import { fraction, rating } from "../model/units.ts";
@@ -88,6 +90,29 @@ export function lineageDrawKey(
     state.run.seed,
     model.lineageId,
   );
+}
+
+/**
+ * The player's own view of a new candidate line, from what its team learnt by testing
+ * earlier models. It is drawn once, with the skill the lab had when the line qualified,
+ * so testing has to come first. A second look would only repeat the same judgement.
+ */
+export function lineageTeamReading(
+  state: Readonly<GameState>,
+  lineageId: ModelLineageId,
+  genuine: boolean,
+  accuracy: number | undefined,
+  oracle: RandomOracle,
+): LineageTeamReading | undefined {
+  if (accuracy === undefined) return undefined;
+  const key = randomKey(
+    "lineage-team-reading-v1",
+    state.engineRulesVersion,
+    state.run.seed,
+    lineageId,
+  );
+  const right = oracle.uniform(key) < accuracy;
+  return { saysGenuine: right ? genuine : !genuine, accuracy: fraction(accuracy) };
 }
 
 function initialTrainingExposure(
@@ -191,6 +216,18 @@ function registerCandidateArtifact(
     const key = lineageDrawKey(state, model);
     const draw = fraction(oracle.uniform(key));
     genuineSuperintelligence = probability >= 1 || draw < probability;
+    // A rival's lab keeps its own counsel, so only the player's team reports a view.
+    const teamReading =
+      model.ownerLabId === state.run.playerLabId
+        ? lineageTeamReading(
+            state,
+            model.lineageId,
+            genuineSuperintelligence,
+            safetyPracticeProfile(state.labs[model.ownerLabId]?.safety.practiceXp ?? 0)
+              .readingAccuracy,
+            oracle,
+          )
+        : undefined;
     lineageRecord = {
       lineageId: model.lineageId,
       superintelligenceTruth: genuineSuperintelligence ? "genuine" : "not-genuine",
@@ -207,6 +244,7 @@ function registerCandidateArtifact(
             ),
           }),
       firstQualifyingWeek: state.run.tick,
+      ...(teamReading === undefined ? {} : { teamReading }),
       rulesVersion: state.engineRulesVersion,
     };
   } else {

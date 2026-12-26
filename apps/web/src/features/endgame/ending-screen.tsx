@@ -844,6 +844,9 @@ function LineageCard({ lineage }: { readonly lineage: LineageAudit }): ReactElem
         its weakest skill at {lineage.firstQualifyingBreadth.toFixed(1)}. The starting
         chance of the real thing was{" "}
         <strong>{(lineage.probabilityAtFirstCrossing * 100).toFixed(0)}%</strong>.
+        {lineage.teamReading === undefined
+          ? ""
+          : ` Your team thought it ${lineage.teamReading.saysGenuine ? "was" : "wasn't"} real, and it was ${lineage.teamReading.saysGenuine === (lineage.superintelligenceTruth === "genuine") ? "right" : "wrong"}.`}
       </p>
       <ul>
         {lineage.variants.map((variant) => (

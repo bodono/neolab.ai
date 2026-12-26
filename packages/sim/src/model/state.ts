@@ -1271,7 +1271,19 @@ export interface LineageSIRecord {
   /** What the player had measured for those weights at the crossing. */
   readonly firstQualifyingMeasuredFrontierCapability?: Rating;
   readonly firstQualifyingWeek: Tick;
+  /** What the player's own team made of it. Absent when it had no view to give. */
+  readonly teamReading?: LineageTeamReading;
   readonly rulesVersion: string;
+}
+
+/**
+ * A lab that has tested its earlier models can judge whether a new candidate's scores
+ * come from general ability. It is right `accuracy` of the time, and the player is
+ * told both, so this is known to the player where the truth is not.
+ */
+export interface LineageTeamReading {
+  readonly saysGenuine: boolean;
+  readonly accuracy: Fraction;
 }
 
 export type CandidateArtifactLifecycle =

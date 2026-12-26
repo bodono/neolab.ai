@@ -10,7 +10,7 @@ export const SAFETY_PROGRAM_OPERATIONAL_CONVERSION = 0.2;
  * reach 100 alone.
  */
 export const EVALUATION_QUALITY_RESEARCH_CONVERSION = 0.3;
-export const EVALUATION_QUALITY_PRACTICE_CONVERSION = 0.4;
+export const EVALUATION_QUALITY_PRACTICE_MAX = 40;
 export const EVALUATION_QUALITY_LAB_RECORD_MAX = 30;
 /**
  * What a lab has learnt about testing goes stale. The first part of its record
@@ -44,6 +44,20 @@ function clamp(value: number): number {
 
 function resolveLabId(state: Readonly<GameState>, labId?: LabId): LabId {
   return labId ?? state.run.playerLabId;
+}
+
+/**
+ * What practice adds to evaluation quality. The first models a lab tests teach it the
+ * most, so the gain is steep at first. In a straight line, a lab that had tested every
+ * model it made measured little better than one that had never tested any.
+ */
+function practiceQuality(practiceXp: number): number {
+  return EVALUATION_QUALITY_PRACTICE_MAX * Math.sqrt(clamp(practiceXp) / 100);
+}
+
+/** The practice that adds this much, for setting up a test position. */
+export function practiceXpForQuality(quality: number): number {
+  return 100 * (clamp(quality) / EVALUATION_QUALITY_PRACTICE_MAX) ** 2;
 }
 
 function safetyProgrammeLevel(
@@ -124,7 +138,7 @@ export function evaluationQualityBreakdown(
   labId: LabId = resolveLabId(state),
 ): EvaluationQualityBreakdown {
   const lab = state.labs[labId];
-  const practice = (lab?.safety.practiceXp ?? 0) * EVALUATION_QUALITY_PRACTICE_CONVERSION;
+  const practice = practiceQuality(lab?.safety.practiceXp ?? 0);
   const labRecord = Math.min(
     EVALUATION_QUALITY_LAB_RECORD_MAX,
     lab?.safety.evalQuality ?? 0,

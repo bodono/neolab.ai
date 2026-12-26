@@ -25,14 +25,18 @@ const item: SafetyPracticeLevelPresentationQueueItemView = {
   previousBenefits: {
     auditTimeReductionPercent: 16,
     evaluationCashReductionPercent: 11,
-    estimateUncertaintyReduction: 4,
+    estimateUncertaintyReduction: 7,
     anomalyDetectionBonusPercent: 15.6,
+    automaticSafetyTraits: 4,
+    readingAccuracyPercent: 70,
   },
   currentBenefits: {
     auditTimeReductionPercent: 20,
     evaluationCashReductionPercent: 14,
-    estimateUncertaintyReduction: 4,
+    estimateUncertaintyReduction: 8,
     anomalyDetectionBonusPercent: 16.8,
+    automaticSafetyTraits: 4,
+    readingAccuracyPercent: 72,
   },
   nextLevel: 7,
   nextThreshold: 52,
@@ -58,7 +62,12 @@ describe("SafetyPracticeLevelDialog", () => {
     expect(html).toContain("evaluation FLOPs / audit time");
     expect(html).toContain("−14%");
     expect(html).toContain("+16.8%");
+    expect(html).toContain("4 of 4");
+    expect(html).toContain("your team is right about whether a candidate is real");
     expect(html).toContain("WHAT IMPROVED THIS TIME");
+    expect(html).toContain("Better judgement of candidates, from 70%");
+    // Already reading every trait, so there is no gain to announce.
+    expect(html).not.toContain("Safety traits read on every new model");
     expect(html).toContain("10 more permanent practice XP required");
     expect(html).toContain("Review Safety Practice");
     expect(html).toContain("Celebrate, then continue");

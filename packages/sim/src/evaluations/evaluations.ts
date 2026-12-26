@@ -101,6 +101,16 @@ export const DISMISSED_ANOMALY_BIAS_STEP = 2.5;
 export const DISMISSED_ANOMALY_BIAS_MAX = 12;
 export const DECEPTIVE_MASKING_MAX = 14;
 export const MASKING_INDEPENDENCE_RELIEF = 0.7;
+/**
+ * The traits a practised lab reads on every new model, in the order it learns to.
+ * Whether a model accepts being stopped is the easiest thing to try.
+ */
+const AUTOMATIC_SAFETY_TARGETS = [
+  "corrigibility",
+  "deceptive-capability",
+  "true-alignment",
+  "situational-awareness",
+] as const satisfies readonly EvaluationTarget[];
 /** What a point of bought evidence quality is worth next to one of evaluation skill. */
 export const EVIDENCE_BONUS_WEIGHT = 0.25;
 
@@ -970,7 +980,13 @@ function resolveEvaluation(
     (model.hiddenSafety.situationalAwareness / 100) *
     (1 - definition.independence * MASKING_INDEPENDENCE_RELIEF) *
     DECEPTIVE_MASKING_MAX;
-  const observations = definition.targets.map((target) => {
+  // A lab that has tested its earlier models reads some safety traits on each new one
+  // with its automatic check. The reading is rough, and only testing sharpens it.
+  const automaticTargets =
+    definition.method === "baseline"
+      ? AUTOMATIC_SAFETY_TARGETS.slice(0, practice.automaticSafetyTraits)
+      : [];
+  const observations = [...definition.targets, ...automaticTargets].map((target) => {
     const reassuringDirection =
       target === "situational-awareness" || target === "deceptive-capability" ? -1 : 1;
     return observeEvaluationTarget({

@@ -14079,7 +14079,7 @@ html[data-theme="dark"] .model-candidate-readiness.pending > strong {
 .safety-assurance-benefits {
   padding: 0 12px 8px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
 .safety-assurance-benefits span {
@@ -22095,7 +22095,7 @@ html[data-theme="dark"] .event-education p {
 }
 .safety-practice-benefit-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .safety-practice-benefit-grid article {

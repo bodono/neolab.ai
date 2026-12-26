@@ -1259,6 +1259,10 @@ const lineageSIRecordSchema = z
     firstQualifyingFrontierCapability: ratingSchema,
     firstQualifyingMeasuredFrontierCapability: ratingSchema.optional(),
     firstQualifyingWeek: tickSchema,
+    teamReading: z
+      .object({ saysGenuine: z.boolean(), accuracy: fractionSchema })
+      .strict()
+      .optional(),
     rulesVersion: nonEmpty,
   })
   .strict();

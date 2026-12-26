@@ -64,8 +64,10 @@ import {
 import {
   SAFETY_TARGETS,
   modelSafetyReadout,
+  readSafetyRange,
   safetyHeadline,
   type SafetyHeadline,
+  type SafetyRangeReading,
 } from "../evaluations/safety-readout.ts";
 import {
   effectiveEvaluationQuality,
@@ -768,9 +770,13 @@ interface CandidateView {
   /** "Is it real?", unless an earlier launch already settled it. */
   readonly genuineChance?: GenuineChanceEstimate;
   readonly lineageFinding?: LineageFindingView;
-  /** "Is it safe?", in one word, and the traits nobody has measured. */
+  /** "Is it safe?", in one word, then what the lab can say about each trait. */
   readonly safety: {
     readonly headline: SafetyHeadline;
+    readonly measured: readonly {
+      readonly label: string;
+      readonly reading: SafetyRangeReading;
+    }[];
     readonly untested: readonly string[];
   };
 }
@@ -2069,6 +2075,17 @@ function candidateSafetyView(
   const { targets } = modelSafetyReadout(state, modelId);
   return {
     headline: safetyHeadline(targets),
+    measured: SAFETY_TARGETS.flatMap((target) => {
+      const range = targets[target];
+      return range === undefined
+        ? []
+        : [
+            {
+              label: DOSSIER_FINDING_LABELS[target],
+              reading: readSafetyRange(target, range),
+            },
+          ];
+    }),
     untested: SAFETY_TARGETS.filter((target) => targets[target] === undefined).map(
       (target) => DOSSIER_FINDING_LABELS[target],
     ),

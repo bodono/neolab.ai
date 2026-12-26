@@ -1109,7 +1109,12 @@ function EvaluationProgrammeOptions({
                 </header>
                 <h3>Automatic Capability Baseline</h3>
                 <p className="evaluation-option-domain">Exact capability measurement</p>
-                <p>Measures every capability trait after training.</p>
+                <p>
+                  Measures every capability trait after training.{" "}
+                  {view.models.safetyPractice.automaticSafetyTraits === 0
+                    ? "Test some models, and it also gives a rough first reading of a new one's safety."
+                    : `With your team's practice it also gives a rough first reading of ${String(view.models.safetyPractice.automaticSafetyTraits)} of the 4 safety traits.`}
+                </p>
                 <p className="evaluation-used">
                   {completed
                     ? "Automatic baseline complete"

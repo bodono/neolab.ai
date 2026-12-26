@@ -104,6 +104,7 @@ describe("what the endgame screens say the lab knows", () => {
     for (const model of Object.values(state.models)) model.evaluations = [];
     expect(view(state).endgame.candidate?.safety).toEqual({
       headline: "Unknown",
+      measured: [],
       untested: [
         "Alignment",
         "Corrigibility",

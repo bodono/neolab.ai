@@ -92,8 +92,17 @@ const candidateKnowledge = {
     maximumPercent: 47,
     label: "22–47%",
     proofCount: 1,
+    teamReading:
+      "Your team thinks it is real. A team with your testing record is right 70% of the time.",
   },
-  safety: { headline: "Incomplete", untested: ["Corrigibility", "Deceptive intent"] },
+  safety: {
+    headline: "Incomplete",
+    measured: [
+      { label: "Alignment", reading: "reassuring" },
+      { label: "Situational awareness", reading: "uncertain" },
+    ],
+    untested: ["Corrigibility", "Deceptive intent"],
+  },
 } as const;
 
 const candidateModels = {
@@ -1354,9 +1363,13 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
     const board = document.querySelector(".four-answers")?.textContent;
     expect(board).toContain("Is it real?22–47%");
-    expect(board).toContain("1 proof: 1 confirmed. Never a certainty.");
+    expect(board).toContain(
+      "is right 70% of the time. 1 proof: 1 confirmed. Never a certainty.",
+    );
     expect(board).toContain("Is it safe?Only partly tested");
-    expect(board).toContain("Never tested: corrigibility, deceptive intent.");
+    expect(board).toContain(
+      "Looks good: alignment. Unclear: situational awareness. Never tested: corrigibility, deceptive intent.",
+    );
     expect(board).toContain("Can we stop it?");
     expect(board).toContain("How close are the rivals?No rival candidate");
 
@@ -1365,6 +1378,31 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.querySelector("[role=dialog] .four-answers")?.textContent).toBe(
       board,
     );
+  });
+
+  it("says a rough first look settles nothing, instead of calling it mixed", () => {
+    const view = finalReviewView();
+    const { endgame } = view;
+    if (!endgame.active || endgame.candidate === undefined) throw new Error("No crisis");
+    const answer = (readings: readonly ("reassuring" | "uncertain")[]) => {
+      const safety = {
+        headline: "Mixed",
+        measured: readings.map((reading) => ({ label: "Alignment", reading })),
+        untested: [],
+      } as const;
+      const candidate = { ...endgame.candidate, safety };
+      act(() =>
+        root.render(
+          <CrisisBoard
+            view={{ ...view, endgame: { ...endgame, candidate } } as GameView}
+            runtime={runtime}
+          />,
+        ),
+      );
+      return document.querySelector(".four-answers")?.textContent;
+    };
+    expect(answer(["uncertain", "uncertain"])).toContain("Is it safe?Not clear yet");
+    expect(answer(["reassuring", "uncertain"])).toContain("Is it safe?Mixed evidence");
   });
 
   it("shows a trait as its range, never as one exact score", () => {

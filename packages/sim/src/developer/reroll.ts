@@ -1,6 +1,7 @@
 import {
   candidateIncidentThreshold,
   lineageDrawKey,
+  lineageTeamReading,
 } from "../endgame/candidate-lifecycle.ts";
 import type { GameState, LineageSIRecord } from "../model/state.ts";
 import { fraction } from "../model/units.ts";
@@ -12,7 +13,8 @@ import type { Seed128 } from "../random/seed.ts";
  * The same world on new dice, for playing one saved position many times. Every
  * later draw follows the new seed. The two hidden draws already on the books are
  * made again at their recorded odds: whether each undecided lineage is a genuine
- * superintelligence, and when each artifact next raises an alarm. A lineage whose
+ * superintelligence, and when each artifact next raises an alarm. The team's reading of
+ * a lineage follows its new truth. A lineage whose
  * model has already been deployed or has escaped has shown the world what it is, so
  * it keeps its truth. Everything that has already happened stays as it was.
  */
@@ -42,12 +44,20 @@ export function rerollHiddenDice(state: Readonly<GameState>, seed: Seed128): Gam
         const genuine =
           record.probabilityAtFirstCrossing >= 1 ||
           draw < record.probabilityAtFirstCrossing;
+        const teamReading = lineageTeamReading(
+          rerolled,
+          record.lineageId,
+          genuine,
+          record.teamReading?.accuracy,
+          oracle,
+        );
         return [
           id,
           {
             ...kept,
             draw,
             superintelligenceTruth: genuine ? "genuine" : "not-genuine",
+            ...(teamReading === undefined ? {} : { teamReading }),
           },
         ];
       }),

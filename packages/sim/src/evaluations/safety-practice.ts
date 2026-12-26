@@ -20,6 +20,13 @@ export interface SafetyPracticeProfile {
   readonly cashCostMultiplier: number;
   readonly confidenceRadiusReduction: number;
   readonly anomalyDetectionBonus: number;
+  /** Safety traits the lab reads, roughly, on every new model of its own. */
+  readonly automaticSafetyTraits: number;
+  /**
+   * How often the lab is right about whether its own new candidate is genuine.
+   * Absent for a lab that has hardly tested its models: it has no view to give.
+   */
+  readonly readingAccuracy?: number;
 }
 
 export interface SafetyCaseCoverage {
@@ -41,7 +48,22 @@ export interface ModelSafetyCase {
   readonly warningSignalsOpen: number;
 }
 
-const LEVELS = [
+/**
+ * What each level buys. The last three lines are knowledge about the lab's own
+ * models, the main reward for safety work: sharper tests, traits already read on
+ * every new model, and a view of its own on whether a candidate is genuine. None of
+ * it is ever certain.
+ */
+const LEVELS: ReadonlyArray<
+  Omit<
+    SafetyPracticeProfile,
+    | "score"
+    | "currentThreshold"
+    | "nextThreshold"
+    | "pointsToNextLevel"
+    | "anomalyDetectionBonus"
+  > & { readonly threshold: number }
+> = [
   {
     threshold: 0,
     level: 1,
@@ -49,6 +71,7 @@ const LEVELS = [
     durationMultiplier: 1,
     cashCostMultiplier: 1,
     confidenceRadiusReduction: 0,
+    automaticSafetyTraits: 0,
   },
   {
     threshold: 2,
@@ -56,7 +79,9 @@ const LEVELS = [
     label: "Repeatable checks",
     durationMultiplier: 0.96,
     cashCostMultiplier: 0.97,
-    confidenceRadiusReduction: 1,
+    confidenceRadiusReduction: 2,
+    automaticSafetyTraits: 1,
+    readingAccuracy: 0.55,
   },
   {
     threshold: 5,
@@ -64,7 +89,9 @@ const LEVELS = [
     label: "Dedicated evaluation team",
     durationMultiplier: 0.92,
     cashCostMultiplier: 0.95,
-    confidenceRadiusReduction: 2,
+    confidenceRadiusReduction: 3,
+    automaticSafetyTraits: 2,
+    readingAccuracy: 0.6,
   },
   {
     threshold: 10,
@@ -72,7 +99,9 @@ const LEVELS = [
     label: "Established red-team practice",
     durationMultiplier: 0.88,
     cashCostMultiplier: 0.92,
-    confidenceRadiusReduction: 3,
+    confidenceRadiusReduction: 5,
+    automaticSafetyTraits: 3,
+    readingAccuracy: 0.65,
   },
   {
     threshold: 17,
@@ -80,7 +109,9 @@ const LEVELS = [
     label: "Integrated safety testing",
     durationMultiplier: 0.84,
     cashCostMultiplier: 0.89,
-    confidenceRadiusReduction: 4,
+    confidenceRadiusReduction: 7,
+    automaticSafetyTraits: 4,
+    readingAccuracy: 0.7,
   },
   {
     threshold: 27,
@@ -88,7 +119,9 @@ const LEVELS = [
     label: "Independent assurance office",
     durationMultiplier: 0.8,
     cashCostMultiplier: 0.86,
-    confidenceRadiusReduction: 4,
+    confidenceRadiusReduction: 8,
+    automaticSafetyTraits: 4,
+    readingAccuracy: 0.72,
   },
   {
     threshold: 40,
@@ -96,7 +129,9 @@ const LEVELS = [
     label: "Frontier assurance programme",
     durationMultiplier: 0.75,
     cashCostMultiplier: 0.83,
-    confidenceRadiusReduction: 5,
+    confidenceRadiusReduction: 9,
+    automaticSafetyTraits: 4,
+    readingAccuracy: 0.74,
   },
   {
     threshold: 57,
@@ -104,7 +139,9 @@ const LEVELS = [
     label: "Multi-generation safety programme",
     durationMultiplier: 0.7,
     cashCostMultiplier: 0.8,
-    confidenceRadiusReduction: 6,
+    confidenceRadiusReduction: 10,
+    automaticSafetyTraits: 4,
+    readingAccuracy: 0.76,
   },
   {
     threshold: 77,
@@ -112,7 +149,9 @@ const LEVELS = [
     label: "Safety-led institution",
     durationMultiplier: 0.65,
     cashCostMultiplier: 0.78,
-    confidenceRadiusReduction: 7,
+    confidenceRadiusReduction: 11,
+    automaticSafetyTraits: 4,
+    readingAccuracy: 0.78,
   },
   {
     threshold: 100,
@@ -120,9 +159,11 @@ const LEVELS = [
     label: "Institutional reflex",
     durationMultiplier: 0.6,
     cashCostMultiplier: 0.75,
-    confidenceRadiusReduction: 8,
+    confidenceRadiusReduction: 12,
+    automaticSafetyTraits: 4,
+    readingAccuracy: 0.8,
   },
-] as const;
+];
 
 /**
  * Total Safety Practice XP available from one fully novel, fully evaluated
@@ -166,8 +207,8 @@ export function safetyPracticeXpForEvaluation(
 
 export function safetyPracticeProfile(practiceXp: number): SafetyPracticeProfile {
   const score = Math.max(0, Math.min(100, practiceXp));
-  const current =
-    [...LEVELS].reverse().find((candidate) => score >= candidate.threshold) ?? LEVELS[0];
+  const current = LEVELS.findLast((candidate) => score >= candidate.threshold);
+  if (current === undefined) throw new Error("Safety Practice has no first level");
   const next = LEVELS.find((candidate) => candidate.threshold > score);
   return {
     score,
@@ -175,13 +216,21 @@ export function safetyPracticeProfile(practiceXp: number): SafetyPracticeProfile
     label: current.label,
     currentThreshold: current.threshold,
     ...(next === undefined ? {} : { nextThreshold: next.threshold }),
-    pointsToNextLevel: next === undefined ? 0 : Math.max(0, next.threshold - score),
+    // Practice is counted in hundredths, so what is left is shown in them too.
+    pointsToNextLevel:
+      next === undefined
+        ? 0
+        : Math.max(0, Math.round((next.threshold - score) * 100) / 100),
     durationMultiplier: current.durationMultiplier,
     cashCostMultiplier: current.cashCostMultiplier,
     confidenceRadiusReduction: current.confidenceRadiusReduction,
     // Detection improves continuously with effective evaluation quality rather
     // than jumping only when the institution crosses a named practice tier.
     anomalyDetectionBonus: score * 0.004,
+    automaticSafetyTraits: current.automaticSafetyTraits,
+    ...(current.readingAccuracy === undefined
+      ? {}
+      : { readingAccuracy: current.readingAccuracy }),
   };
 }
 
