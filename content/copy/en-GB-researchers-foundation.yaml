@@ -182,9 +182,8 @@ messages:
     The deep-learning team has spent a month on a model to sort {LAB}'s post. Corinna
     did the job over lunch with a method from the 1990s, and it makes fewer mistakes.
   event.researcher.corinna-cortez.education: >-
-    The support-vector machine, published in 1995, separates examples by the widest
-    possible gap. It was the method to beat for years, and is still a good choice for
-    small datasets.
+    The support-vector machine, in its 1995 form, separates examples by the widest possible gap.
+    It was the method to beat for years, and is still a good choice for small datasets.
   event.researcher.corinna-cortez.make-everyone-beat.label: >-
     Make everyone beat a simple method first
   event.researcher.corinna-cortez.make-everyone-beat.preview: >-
@@ -344,8 +343,8 @@ messages:
     holiday. Jo proposes a short checklist before anything leaves the building.
   event.researcher.jo-pineau.education: >-
     When a leading AI conference brought in a reproducibility checklist and asked for
-    code in 2019, about three-quarters of accepted papers came with code, up from half
-    the year before.
+    code in 2019, about three-quarters of accepted papers came with code, up from under half the
+    year before.
   event.researcher.jo-pineau.rerun-everything-before.label: >-
     Rerun everything before publishing
   event.researcher.jo-pineau.rerun-everything-before.preview: >-

@@ -9,23 +9,23 @@ researchers:
     version: 1
     displayName: Jacob Devlon
     inspirationName: Jacob Devlin
-    inspirationSummary: Google researcher and lead BERT author whose bidirectional pretraining and efficient CPU translation work made one language model useful across many tasks.
+    inspirationSummary: Lead BERT author whose bidirectional pretraining and efficient CPU translation work made one language model useful across many tasks.
     epithet: The Bidirectional Reader
     role: Language pretraining and transfer learning
     rosterCardSummary: The researcher who taught one pretrained model to read in both directions at once, then let a whole field fine-tune it into a dozen separate victories.
     biography: >-
       Jacob Devlin helped turn one pretrained language model into a remarkably reusable starting
-      point. At Google, he was a lead author of BERT, which trained a Transformer encoder to predict
-      masked words from both left and right context. Fine-tuning the same model with only one
-      additional output layer produced state-of-the-art results on eleven
-      natural-language-processing tasks, from question answering to inference. Earlier, his work on
-      quantised neural machine translation showed that a high-quality system could decode more than
-      one hundred words per second on a single CPU core, 4.4 times faster than an unquantised
-      baseline with comparable accuracy. That pairing of ambitious representation learning with
-      close attention to deployment cost made pretraining reusable: pay the expensive representation
-      cost once, then let many downstream teams adapt it. The bidirectional reader arrives with one
-      masked token, eleven benchmark scorecards, and a polite request that every custom architecture
-      first prove BERT cannot already do the job.
+      point. At Google, Devlin was a lead author of BERT, which trained a Transformer encoder to
+      predict masked words from both left and right context. Fine-tuning the same model with only
+      one additional output layer produced state-of-the-art results on eleven
+      natural-language-processing tasks, from question answering to inference. Earlier work on
+      quantised neural machine translation showed that a high-quality system could decode about
+      one hundred words per second on a single CPU core, with techniques that sped up a baseline
+      model 4.4 times. That pairing of ambitious representation learning with close attention to
+      deployment cost made pretraining reusable: pay the expensive representation cost once, then
+      let many downstream teams adapt it. The bidirectional reader arrives with one masked token,
+      eleven benchmark scorecards, and a polite request that every custom architecture first
+      prove BERT cannot already do the job.
     availability: { wave: deep-learning, earliestYear: 2015, poolWeight: 0.75 }
     contract: { band: competitive, baseSalaryPerCycle: 0.49, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 2, dataRepresentation: 5, reinforcementAgency: 0, multimodality: 2, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 1, interpretabilityEvals: 2, securityContainment: 0, training: 4, product: 3, management: 2, politics: 1 }
@@ -193,19 +193,19 @@ researchers:
     version: 1
     displayName: Koray Kavukoglu
     inspirationName: Koray Kavukcuoglu
-    inspirationSummary: Google DeepMind leader who served as its CTO and as Google's chief AI architect, founded DeepMind's deep-learning team and helped carry DQN and WaveNet from research into products.
+    inspirationSummary: Google DeepMind leader who became its CTO and then Google's chief AI architect, founded DeepMind's deep-learning team and helped carry DQN and WaveNet from research into products.
     epithet: The Breakthrough Traffic Controller
     role: Deep reinforcement learning, frontier-model leadership, and research-to-product delivery
     rosterCardSummary: "A DQN and WaveNet pioneer who now directs frontier-model breakthroughs through the awkward checkpoint marked RESEARCH PROTOTYPE, MEET PRODUCT."
     biography: >-
-      Koray Kavukcuoglu served as Google DeepMind's chief technology officer and Google's chief AI
-      architect, responsible for frontier models and product integration at global scale. He joined
-      DeepMind early, founded its deep-learning team and contributed to the DQN work that learned
-      Atari games directly from pixels and rewards. He later helped lead WaveNet from raw-audio
-      research to deployed speech technology, then became vice president of research. Google credits
-      his team with pioneering both DQN and WaveNet; the Gemini technical report lists him among the
-      project's leadership. That research-to-product arc runs from an astonishing demo to an
-      enormous launch checklist, where research, infrastructure and product must agree on the same
+      Koray Kavukcuoglu became Google DeepMind's chief technology officer, then Google's chief AI
+      architect, and since August 2026 has led Google DeepMind. He joined DeepMind early, founded
+      its deep-learning team and contributed to the DQN work that learned Atari games directly
+      from pixels and rewards. He later helped lead WaveNet from raw-audio research to deployed
+      speech technology, then became vice president of research. Google credits his team with
+      pioneering both DQN and WaveNet; the Gemini technical report lists him among the project's
+      leadership. That research-to-product arc runs from an astonishing demo to an enormous
+      launch checklist, where research, infrastructure and product must agree on the same
       definition of "ready."
     availability: { wave: deep-learning, earliestYear: 2016, poolWeight: 0.45 }
     contract: { band: major, baseSalaryPerCycle: 0.84, baseSigningCash: 7, auraCost: 11, overrideExplanation: Priced on overall measured research strength. }
@@ -247,5 +247,6 @@ researchers:
       - https://doi.org/10.1038/nature14236
       - https://deepmind.google/research/wavenet/
       - https://deepmind.google/gemini/gemini_1_report.pdf
+      - https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }

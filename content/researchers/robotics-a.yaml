@@ -177,7 +177,7 @@ researchers:
     eventReactions:
       - { triggerTag: robot-demo-failure, line: "Check whether the robot forgot an old skill while learning this new one. That failure mode is easy to miss until it's expensive." }
       - { triggerTag: capability-surprise, line: "A new capability that quietly costs an old one is not a clean gain. Verify the retention before celebrating the addition." }
-      - { triggerTag: talent-poaching, line: "I joined when the whole lab was fifty people. Labs can forget old skills as they grow, too. Let us protect the important ones." }
+      - { triggerTag: talent-poaching, line: "I joined when the whole lab was fifty people. Growing a lab is like training a robot: learn the new skill, and keep the old ones." }
     feedLines:
       - Raia's retention check caught a robot that had quietly forgotten an old manipulation skill while learning a new one.
       - The self-improving foundation agent picked up a new task from a hundred demonstrations and kept every prior one intact.

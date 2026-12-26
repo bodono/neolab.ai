@@ -34,8 +34,8 @@ messages:
     cry, nicely.
   event.researcher.amanda-askill.education: >-
     In January 2026, one AI lab published a description of the character it hopes its AI
-    will have: about 23,000 words, written mainly for the AI to read. Anyone may copy it
-    for free.
+    will have: about 30,000 words, written mainly for the AI to read. Anyone may copy it for
+    free.
   event.researcher.amanda-askill.train-ai-on.label: "Train {AI} on every page"
   event.researcher.amanda-askill.train-ai-on.preview: >-
     It takes a while. {AI} comes out steadier, warmer and harder to flatter, with a
@@ -577,9 +577,8 @@ messages:
     Small safety groups have good ideas and no chips. Shauna would like to lend them
     some of {LAB}'s at weekends, and has already labelled the cables.
   event.researcher.shauna-kravek.education: >-
-    One non-profit built a shared cluster of 256 high-end AI chips, so that safety
-    researchers outside the big labs could run large experiments. Well over a hundred
-    people have used it.
+    One non-profit has run shared clusters of AI chips since 2022, so that safety researchers at
+    a university, and dozens more elsewhere, can run large experiments.
   event.researcher.shauna-kravek.give-them-cluster.label: >-
     Give them a cluster of their own
   event.researcher.shauna-kravek.give-them-cluster.preview: >-

@@ -21,10 +21,11 @@ researchers:
       a thousandfold increase in model capacity with only minor losses in computational efficiency,
       including a 137-billion-parameter language model when that number still looked outrageous
       enough for the title. His work also spans large-scale training systems, language modelling
-      and conversational agents. He co-founded Character.AI in 2021 and returned to Google in 2024
-      to co-lead Gemini. The architectural magic trick is fully disclosed: the giant
-      network is not cheap because the parameters disappeared, but because most of them are asleep
-      for any given token. Finance may still ask why the sleeping experts need so many GPUs.
+      and conversational agents. He co-founded Character.AI in 2021, returned to Google in 2024
+      to co-lead Gemini and joined OpenAI in 2026. The architectural magic trick is fully
+      disclosed: the giant network is not cheap because the parameters disappeared, but because
+      most of them are asleep for any given token. Finance may still ask why the sleeping experts
+      need so many GPUs.
     availability:
       wave: scaling
       earliestYear: 2017

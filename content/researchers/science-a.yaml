@@ -14,20 +14,20 @@ researchers:
     role: Probabilistic programming and computational cognitive science
     rosterCardSummary: A Stanford cognitive scientist who writes models of human thought as executable programs, because apparently even beliefs deserve a debugger.
     biography: >-
-      Noah Goodman is a Stanford professor of psychology, with courtesy appointments in computer
-      science and linguistics, and directs the Computation and Cognition Lab. He studied physics and
+      Noah Goodman is a Stanford professor of psychology and computer science, and of linguistics
+      by courtesy, and directs the Computation and Cognition Lab. He studied physics and
       mathematics at the University of Arizona, completed a doctorate in mathematics at the
       University of Texas at Austin and undertook postdoctoral research at MIT. His work combines
       behavioural experiments with probability, statistics and logic to model human cognition,
-      including language understanding, social reasoning and concept learning. He has helped develop
-      probabilistic programming tools that let researchers express generative theories of thought as
-      executable models and compare their predictions with human behaviour. Tools from that research
-      community include WebPPL, a language designed for probabilistic models and inference. The
-      approach treats beliefs, meanings and inferences as objects that can be specified precisely
-      enough to run, inspect and revise. The Rational Speech Acts framework he developed with
-      Michael Frank models speakers and listeners reasoning recursively about one another, turning
-      pragmatic language into a quantitative prediction problem for observable behaviour. Apparently
-      even a theory of mind benefits from a debugger.
+      including language understanding, social reasoning and concept learning. He has helped
+      develop probabilistic programming tools that let researchers express generative theories of
+      thought as executable models and compare their predictions with human behaviour. Tools from
+      that research community include WebPPL, a language designed for probabilistic models and
+      inference. The approach treats beliefs, meanings and inferences as objects that can be
+      specified precisely enough to run, inspect and revise. The Rational Speech Acts framework
+      he developed with Michael Frank models speakers and listeners reasoning recursively about
+      one another, turning pragmatic language into a quantitative prediction problem for
+      observable behaviour. Apparently even a theory of mind benefits from a debugger.
     availability: { wave: frontier, earliestYear: 2020, poolWeight: 0.45 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 0, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 2, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 1, product: 1, management: 3, politics: 1 }
@@ -66,6 +66,7 @@ researchers:
       - https://cocolab.stanford.edu/
       - https://cap.stanford.edu/profiles/viewCV?facultyId=23483&name=Noah_Goodman
       - http://webppl.org/
+      - https://profiles.stanford.edu/noah-goodman
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-22 }
 
@@ -153,11 +154,11 @@ researchers:
       design, especially settings where labelled examples are scarce but biological relationships
       provide useful structure. Applications include rare-disease diagnosis, drug-response
       prediction and integrating heterogeneous biomedical data. She co-founded Therapeutics Data
-      Commons and leads Harvard's AI for Science initiative. Her work also includes models for
-      predicting side effects caused by drug combinations and methods that transfer biological
-      knowledge across diseases. When the dataset is too small to support brute-force learning,
-      her preferred response is not to invent more patients or drug targets; it is to encode more
-      of the biology already known.
+      Commons and has led the international AI4Science initiative. Her work also includes models
+      for predicting side effects caused by drug combinations and methods that transfer
+      biological knowledge across diseases. When the dataset is too small to support brute-force
+      learning, her preferred response is not to invent more patients or drug targets; it is to
+      encode more of the biology already known.
     availability: { wave: frontier, earliestYear: 2020, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.54, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 1, reasoningTools: 2, roboticsEmbodiment: 0, scientificAi: 5, alignmentControl: 0, interpretabilityEvals: 4, securityContainment: 0, training: 2, product: 2, management: 3, politics: 2 }
@@ -318,7 +319,7 @@ researchers:
       - Katie's team released the reconstruction code with the result, and three outside groups reproduced the image within a week.
       - The algorithm-sensor co-design review caught a project treating the sensor as fixed when redesigning it would have helped more.
       - Katie's imaging system observed a phenomenon nobody's existing telescope had been specifically built to capture.
-      - A journalist asked how the image was made. Katie's answer involved four independent pipelines and one very large hard drive.
+      - A journalist asked how the image was made. Katie's answer involved four independent teams and one very large hard drive.
       - The world-first announcement this quarter shipped with its reconstruction code and its uncertainty estimates attached.
     portrait:
       assetId: portrait.researcher.katie-bowman
@@ -378,7 +379,7 @@ researchers:
     feedLines:
       - Rich's interpretability review caught a healthcare model that was accurate for a reason no clinician would have accepted.
       - A multitask model trained on several related medical problems jointly generalised better than three separate specialised ones.
-      - Rich's decades-old multitask learning thesis is still cited as the founding document of an entire transfer-learning subfield.
+      - Rich's decades-old multitask learning thesis is still cited whenever somebody asks one model to do two jobs.
       - The clinical interpretability review held up a healthcare launch by exactly long enough to fix a genuine risk.
       - Rich trained a small model to copy the answers of an enormous one. For once, copying the answers is the research.
       - The model has concluded that asthma is good for pneumonia patients. Rich has asked it to sit down and explain itself.

@@ -137,15 +137,15 @@ researchers:
     biography: >-
       Sepp Hochreiter identified the vanishing-gradient problem in his 1991 diploma work, before
       most of the field had learned to name it. With Jürgen Schmidhuber he developed long short-term
-      memory, whose learned gates decide what enters, persists, and leaves a recurrent network. The
+      memory, whose learned gates decide what enters and what leaves a protected memory cell. The
       1997 LSTM paper became a foundation for speech and language systems that needed information
       to survive long sequences. The original cell preserved error flow through a constant
-      self-connection, while input and output gates protected stored information; xLSTM later added
-      exponential gating and revised memory structures for modern scale and throughput. Sepp joined
-      Johannes Kepler University Linz in 2006, has led its Institute for Machine Learning since 2018
-      and directs its LIT AI Lab. Decades after LSTM, his team returned with xLSTM, a scalable
-      revision of the same architectural family. Apparently a memory mechanism this durable was not
-      going to forget its own second act.
+      self-connection, while input and output gates protected stored information; xLSTM later
+      added exponential gating and revised memory structures for modern scale and throughput.
+      Sepp joined Johannes Kepler University Linz in 2006, has led its Institute for Machine
+      Learning since 2018 and directs its LIT AI Lab. Decades after LSTM, his team returned with
+      xLSTM, a scalable revision of the same architectural family. Apparently a memory mechanism
+      this durable was not going to forget its own second act.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.70 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 4, reinforcementAgency: 2, multimodality: 4, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 2, alignmentControl: 2, interpretabilityEvals: 5, securityContainment: 0, training: 4, product: 1, management: 2, politics: 1 }
@@ -197,18 +197,18 @@ researchers:
     role: Computer vision foundations and perceptual grouping
     rosterCardSummary: A Berkeley vision pioneer who wants to know whether the model saw the object or merely guessed its name, and whose former students now ask everyone else.
     biography: >-
-      Jitendra Malik joined UC Berkeley in 1985 after a Stanford PhD and has spent the decades since
-      teaching computers where one thing ends and another begins. With Pietro Perona he introduced
-      anisotropic diffusion, which smooths an image without casually erasing its edges; with Jianbo
-      Shi he developed normalized cuts for image segmentation. His Berkeley group also produced
-      shape contexts and the Berkeley Segmentation Dataset, and he co-authored R-CNN with Ross
-      Girshick, Jeff Donahue and Trevor Darrell, linking perceptual grouping to
-      modern recognition. The programme crossed computer graphics, biological vision, and machine
-      learning, producing high-dynamic-range imaging alongside recognition systems and earning five
-      test-of-time prizes across both CVPR and ICCV venues. The common rule is that computer vision
-      should answer to human vision: psychophysics and physiology are evidence, not decorative
-      metaphors. A leaderboard can say a model found the label. Jitendra still wants to know whether
-      it saw the object.
+      Jitendra Malik joined UC Berkeley in 1986 after a Stanford PhD and has spent the decades
+      since teaching computers where one thing ends and another begins. With Pietro Perona he
+      introduced anisotropic diffusion, which smooths an image without casually erasing its
+      edges; with Jianbo Shi he developed normalized cuts for image segmentation. His Berkeley
+      group also produced shape contexts and the Berkeley Segmentation Dataset, and he
+      co-authored R-CNN with Ross Girshick, Jeff Donahue and Trevor Darrell, linking perceptual
+      grouping to modern recognition. The programme crossed computer graphics, biological vision,
+      and machine learning, producing high-dynamic-range imaging alongside recognition systems
+      and earning six test-of-time prizes across both CVPR and ICCV venues. The common rule is
+      that computer vision should answer to human vision: psychophysics and physiology are
+      evidence, not decorative metaphors. A leaderboard can say a model found the label. Jitendra
+      still wants to know whether it saw the object.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.75 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 4, reinforcementAgency: 1, multimodality: 5, reasoningTools: 2, roboticsEmbodiment: 4, scientificAi: 2, alignmentControl: 0, interpretabilityEvals: 2, securityContainment: 0, training: 3, product: 1, management: 4, politics: 1 }

@@ -24,8 +24,8 @@ leaders:
     biography: >-
       Demis Hassabis shared half of the 2024 Nobel Prize in Chemistry with John Jumper for
       protein-structure prediction, the crowning scientific result of a career that has moved
-      fluently through games, neuroscience and artificial intelligence. As co-founder and chief
-      executive of DeepMind, he helped build the institution behind DQN, AlphaGo, AlphaZero and
+      fluently through games, neuroscience and artificial intelligence. As co-founder and longtime
+      chief executive of DeepMind, he helped build the institution behind DQN, AlphaGo, AlphaZero and
       AlphaFold: systems that learned from pixels, defeated a Go world champion, mastered several
       games from first principles and gave biologists a powerful new instrument for understanding
       proteins. The range sounds like several distinguished careers accidentally printed on one
@@ -68,6 +68,7 @@ leaders:
       - https://royalsociety.org/people/demis-hassabis-13817/
       - https://www.nobelprize.org/prizes/chemistry/2024/hassabis/facts/
       - https://www.nobelprize.org/uploads/2024/10/popular-chemistryprize2024-4.pdf
+      - https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/
     portrayal:
       fictionalized: true
       endorsementImplied: false

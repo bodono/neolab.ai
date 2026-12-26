@@ -57,7 +57,7 @@ researchers:
       - Ilya looked at the scaling curve for a long time and moved one point on the training plan.
       - The frontier run is noticeably shorter and approximately twice as existentially discussed.
       - Sequence models have acquired a destination, a decoder, and a rapidly increasing cluster reservation.
-      - Ilya requested a fifth of R&D compute with the calm of someone requesting the scientifically relevant minimum.
+      - Ilya asked for a larger run with the calm of someone requesting the scientifically relevant minimum.
       - The candidate-confirmation memo acquired five more caveats and the room became quieter.
       - The clean run completed on schedule. Safety has correctly declined to interpret this as a moral property.
     portrait:
@@ -223,11 +223,11 @@ researchers:
       Jimmy Ba, he then introduced Adam, an optimiser that adapts parameter updates using
       estimates of the first and second moments of the gradients. His personal biography also
       records work on Glow and variational diffusion models, a University of Amsterdam doctorate
-      with Max Welling, membership of OpenAI's founding team, and later generative-model research
-      at Google Brain, DeepMind, and Anthropic. VAE and Adam each later received an ICLR
-      Test-of-Time award. Across that work, Kingma repeatedly finds the calculation slowing
-      everyone down, replaces it with a clean estimator, and makes the default setting good enough
-      that the ablation meeting can begin before lunch.
+      with Max Welling, membership of OpenAI's founding team, and later research at Google Brain,
+      DeepMind, and Anthropic. VAE and Adam each later received an ICLR Test-of-Time award.
+      Across that work, Kingma repeatedly finds the calculation slowing everyone down, replaces
+      it with a clean estimator, and makes the default setting good enough that the ablation
+      meeting can begin before lunch.
     availability:
       wave: deep-learning
       earliestYear: 2014
@@ -290,12 +290,13 @@ researchers:
       then served as Tesla's Director of AI, leading the computer-vision team responsible for
       neural-network training and deployment in Autopilot. He later returned to OpenAI to build a
       team working on mid-training and synthetic data. In 2024 he founded Eureka Labs, an
-      AI-native education company. Alongside that career, his personal site publishes lectures,
-      code, and from-scratch projects including micrograd, char-rnn, and ConvNetJS. His doctoral
-      publications included image captioning and dense descriptions of regions within images and
-      grounded visual-semantic embedding work. Karpathy's educational rhythm is consistent: turn
-      the diagram into a small program, turn the program into a visible result, and keep
-      explaining until the demo works without a stagehand quietly restarting it.
+      AI-native education company, and in 2026 he joined Anthropic. Alongside that career, his
+      personal site publishes lectures, code, and from-scratch projects including micrograd,
+      char-rnn, and ConvNetJS. His doctoral publications included image captioning and dense
+      descriptions of regions within images and grounded visual-semantic embedding work.
+      Karpathy's educational rhythm is consistent: turn the diagram into a small program, turn
+      the program into a visible result, and keep explaining until the demo works without a
+      stagehand quietly restarting it.
     availability:
       wave: deep-learning
       earliestYear: 2015
@@ -338,6 +339,7 @@ researchers:
       - https://karpathy.ai/
       - https://cs.stanford.edu/people/karpathy/
       - https://openai.com/index/introducing-openai/
+      - https://techcrunch.com/2026/05/19/openai-co-founder-andrej-karpathy-joins-anthropics-pre-training-team/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }
 
@@ -421,11 +423,11 @@ researchers:
       networks. His research pages also document work on artificial curiosity, reinforcement
       learning, self-referential systems, compression, and general problem solvers. He served as
       director of the Swiss AI Lab IDSIA and later joined King Abdullah University of Science and
-      Technology as a professor of artificial intelligence. In his account of artificial
-      curiosity, an agent earns its reward by finding patterns it could not previously compress,
-      which is also a fair description of a good day in the library. Across this broad programme,
-      the through-line is long-horizon credit assignment and learning systems that improve their
-      own procedures. The network was asked to remember what happened several chapters ago; its
+      Technology as a professor of computer science. In his account of artificial curiosity, an
+      agent earns its reward by finding patterns it could not previously compress, which is also
+      a fair description of a good day in the library. Across this broad programme, the
+      through-line is long-horizon credit assignment and learning systems that improve their own
+      procedures. The network was asked to remember what happened several chapters ago; its
       co-author has been setting the example for decades.
     availability:
       wave: deep-learning

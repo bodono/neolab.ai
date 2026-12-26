@@ -333,18 +333,18 @@ researchers:
     rosterCardSummary: The reasoning-team founder who gave language models scratch paper, several attempts, and increasingly fewer excuses.
     biography: >-
       Denny Zhou founded the Reasoning Team at Google Brain, later Google DeepMind, around the
-      proposition that large language models should generate new knowledge from what they already
-      know. His collaborations helped establish several methods now central to language-model
-      reasoning. Chain-of-thought prompting elicits intermediate steps; self-consistency samples
-      several reasoning paths and selects the answer they support most consistently; least-to-most
-      prompting decomposes a hard problem into simpler ones solved in sequence. Zhou's group also
-      worked on instruction tuning, self-debugging, tool-making, and using language models as
-      optimisers. Together these projects changed the practical question from whether a pretrained
-      model contains useful reasoning capability to how that capability can be elicited, checked,
-      and improved, without claiming that visible reasoning is infallible. Denny gives the model
-      the computational equivalent of scratch paper, asks it to try more than once, and remains
-      interested in whether the routes agree. Scale supplies the ingredients; his work is about
-      getting them to form an argument rather than a longer completion.
+      idea of teaching language models to reason. His collaborations helped establish several
+      methods now central to language-model reasoning. Chain-of-thought prompting elicits
+      intermediate steps; self-consistency samples several reasoning paths and selects the answer
+      they support most consistently; least-to-most prompting decomposes a hard problem into
+      simpler ones solved in sequence. Zhou's group also worked on instruction tuning,
+      self-debugging, tool-making, and using language models as optimisers. Together these
+      projects changed the practical question from whether a pretrained model contains useful
+      reasoning capability to how that capability can be elicited, checked, and improved, without
+      claiming that visible reasoning is infallible. Denny gives the model the computational
+      equivalent of scratch paper, asks it to try more than once, and remains interested in
+      whether the routes agree. Scale supplies the ingredients; his work is about getting them to
+      form an argument rather than a longer completion.
     availability: { wave: scaling, earliestYear: 2021, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 2, dataRepresentation: 1, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 1, management: 4, politics: 2 }
@@ -384,6 +384,7 @@ researchers:
       - https://arxiv.org/abs/2201.11903
       - https://research.google/pubs/self-consistency-improves-chain-of-thought-reasoning-in-language-models/
       - https://arxiv.org/abs/2205.10625
+      - https://web.archive.org/web/20251203004647/https://research.google/people/dennyzhou/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-22 }
 
@@ -391,7 +392,7 @@ researchers:
     version: 1
     displayName: Jayson Weistep
     inspirationName: Jason Wei
-    inspirationSummary: Chain-of-thought and emergent-abilities co-author who has pursued reasoning and agents at Google, OpenAI, and Meta Superintelligence Labs.
+    inspirationSummary: Chain-of-thought and emergent-abilities co-author who pursued reasoning and agents at Google and OpenAI, then AI for health at Meta.
     epithet: The Emergence Cataloguer
     role: Language-model reasoning and agent research
     rosterCardSummary: A chain-of-thought researcher who charts what scale appears to unlock, and insists that a surprise capability still deserves an experiment.
@@ -403,12 +404,12 @@ researchers:
       cataloguing emergent abilities: capabilities whose measured performance stays near chance
       before rising sharply at larger scales, making the shape of the scaling curve a research
       question in its own right. His work also includes instruction tuning for generalisation to
-      unseen tasks. Wei later moved to OpenAI, where his personal record describes work on
-      reasoning and agents from 2023 to 2025, before joining Meta Superintelligence Labs. Across
-      those laboratories, his subject has remained how models acquire, reveal, and apply general
-      reasoning. Jason does not use "emergent" as permission to stop measuring. A surprising
-      capability earns a cleaner plot, harder tasks, and the mildly inconvenient question of
-      whether it was absent before or merely hiding from the benchmark.
+      unseen tasks. Wei worked on reasoning and agents at OpenAI until 2025, then on AI for
+      health at Meta, before becoming chief scientist at Mercor. A recurring subject is how
+      models acquire, reveal, and apply general reasoning. Jason does not use "emergent" as
+      permission to stop measuring. A surprising capability earns a cleaner plot, harder tasks,
+      and the mildly inconvenient question of whether it was absent before or merely hiding from
+      the benchmark.
     availability: { wave: scaling, earliestYear: 2022, poolWeight: 0.55 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 5, dataRepresentation: 1, reinforcementAgency: 1, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 3, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 1, management: 2, politics: 1 }
@@ -463,14 +464,15 @@ researchers:
       Prafulla Dhariwal brought range to generative modelling: international Olympiad medals as a
       student in Pune, followed by computer science and mathematics at MIT. At OpenAI his work has
       crossed reinforcement learning and generative media. He co-authored Glow, a flow-based model
-      with latent-variable inference; led Jukebox, which generated music with singing from
+      with latent-variable inference; co-created Jukebox, which generated music with singing from
       compressed raw audio; and contributed to GPT-3, image-generation research, and GPT-4o.
       OpenAI's GPT-4o credits place him in multimodal leadership, joining text, vision, and audio
-      within one model programme. Dhariwal's breadth is more than a list of modalities. He looks to
-      recognise which modelling idea can travel: autoregressive prediction into music, scalable
-      generative learning into images, and shared representations across senses. Prafulla approaches
-      text, pictures, and sound as one problem wearing different formal clothes. Olympiad training
-      was apparently sufficient rehearsal for refusing to choose only one medium.
+      within one model programme. Dhariwal's breadth is more than a list of modalities. He looks
+      to recognise which modelling idea can travel: autoregressive prediction into music,
+      scalable generative learning into images, and shared representations across senses.
+      Prafulla approaches text, pictures, and sound as one problem wearing different formal
+      clothes. Olympiad training was apparently sufficient rehearsal for refusing to choose only
+      one medium.
     availability: { wave: scaling, earliestYear: 2019, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.49, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 2, reinforcementAgency: 2, multimodality: 5, reasoningTools: 2, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 0, securityContainment: 0, training: 4, product: 3, management: 4, politics: 2 }
@@ -524,8 +526,8 @@ researchers:
     rosterCardSummary: A Duke professor who would rather build a model people can inspect than attach a beautifully typeset apology to a black box.
     biography: >-
       Cynthia Rudin has made a rigorous career from a plain demand: when decisions are
-      high-stakes, use models people can understand. She is Duke University's Distinguished
-      Professor of Computer Science and directs its Interpretable Machine Learning Lab, with
+      high-stakes, use models people can understand. She is a Distinguished Professor of Computer
+      Science at Duke University and directs its Interpretable Machine Learning Lab, with
       appointments spanning computing, engineering, statistics, mathematics, and biostatistics.
       Her group builds sparse decision trees, scoring systems, interpretable neural networks, and
       matching methods that expose their reasoning while retaining competitive accuracy. The
@@ -534,8 +536,8 @@ researchers:
       repeatedly that an opaque model is not always the price of strong performance, and argues
       that post-hoc explanations can mislead precisely where accountability matters most; an
       interpretable model lets practitioners inspect its rules before those rules affect lives.
-      The work earned AAAI's 2022 Squirrel AI Award for Artificial Intelligence for the Benefit of
-      Humanity and IJCAI's 2025 John McCarthy Award. Cynthia does not oppose complexity; she
+      The work earned AAAI's 2022 Squirrel AI Award for Artificial Intelligence for the Benefit
+      of Humanity and IJCAI's 2025 John McCarthy Award. Cynthia does not oppose complexity; she
       opposes making it somebody else's problem. Her preferred model arrives with its reasoning
       visible, not with a black box and a reassuring diagram drawn afterward.
     availability: { wave: scaling, earliestYear: 2019, poolWeight: 0.55 }
@@ -576,6 +578,7 @@ researchers:
     sources:
       - https://users.cs.duke.edu/~cynthia/home.html
       - https://users.cs.duke.edu/~cynthia/cv.pdf
+      - https://cs.duke.edu/news/cynthia-rudin-receives-2025-international-joint-conference-artificial-intelligence-mccarthy
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-22 }
 
@@ -583,24 +586,24 @@ researchers:
     version: 1
     displayName: Oriol Vinyalls
     inspirationName: Oriol Vinyals
-    inspirationSummary: Google Brain and Google DeepMind research leader who served as a Gemini co-technical lead, and whose work connects sequence-to-sequence learning, knowledge distillation, AlphaStar, and frontier multimodal models.
+    inspirationSummary: Former Google Brain and Google DeepMind research leader who served as a Gemini co-technical lead, and whose work connects sequence-to-sequence learning, knowledge distillation, AlphaStar, and frontier multimodal models.
     epithet: The Sequence Grandmaster
     role: Sequence modelling, game-playing agents, and frontier model research leadership
-    rosterCardSummary: A sequence-to-sequence pioneer and AlphaStar lead who keeps finding new domains that become sequences when viewed from exactly the right angle.
+    rosterCardSummary: A sequence-to-sequence pioneer and AlphaStar co-lead who keeps finding new domains that become sequences when viewed from exactly the right angle.
     biography: >-
       Oriol Vinyals keeps finding domains that become tractable once their structure is expressed
       as a sequence. At Google Brain, with Ilya Sutskever and Quoc Le, he co-authored
       sequence-to-sequence learning, mapping variable-length inputs to outputs with an
       encoder-decoder design that became foundational to neural translation. His related
       contributions include knowledge distillation, image captioning, pointer networks, and
-      TensorFlow. At Google DeepMind he led AlphaStar, whose league of agents combined imitation
-      learning and reinforcement learning to reach Grandmaster level in the full game of StarCraft
-      II under human-like interface constraints. He went on to lead deep-learning research at
-      Google DeepMind as a co-technical lead of Gemini. The path from sentences to
-      imperfect-information strategy games to multimodal models is broad, but coherent: represent
-      the problem faithfully, learn its dependencies, and scale the system that can act on them.
-      Oriol's build order simply happens to begin with an encoder, a decoder, and enough compute
-      to reach the late game.
+      TensorFlow. At Google DeepMind he co-led AlphaStar, whose league of agents combined
+      imitation learning and reinforcement learning to reach Grandmaster level in the full game
+      of StarCraft II under human-like interface constraints. He went on to lead deep-learning
+      research there and co-lead Gemini, then left in 2026 to co-found Discovery Loop. The path
+      from sentences to imperfect-information strategy games to multimodal models is broad, but
+      coherent: represent the problem faithfully, learn its dependencies, and scale the system
+      that can act on them. Oriol's build order simply happens to begin with an encoder, a
+      decoder, and enough compute to reach the late game.
     availability: { wave: scaling, earliestYear: 2016, poolWeight: 0.50 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 5, multimodality: 5, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 4, alignmentControl: 0, interpretabilityEvals: 1, securityContainment: 0, training: 5, product: 3, management: 4, politics: 2 }
@@ -637,10 +640,11 @@ researchers:
       brief: Composed, quietly formidable 8-bit editorial portrait; a researcher in dark-framed glasses and a navy sweater beside a sequence of tokens flowing into a game board and a protein structure; versatile and central, not photoreal.
       altText: Pixel-art portrait of Oriol Vinyalls beside a token sequence flowing into a game board and a protein structure.
     sources:
-      - https://research.google/people/oriolvinyals/
+      - https://www.discoveryloop.com/
       - https://arxiv.org/abs/1409.3215
       - https://deepmind.google/blog/alphastar-grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning/
       - https://blog.google/innovation-and-ai/products/google-gemini-ai-name-meaning/
+      - https://www.scientificamerican.com/article/ai-beats-top-human-players-at-strategy-game-starcraft-ii/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-24 }
 
@@ -712,7 +716,7 @@ researchers:
     version: 1
     displayName: Geoffrey Irwing
     inspirationName: Geoffrey Irving
-    inspirationSummary: AI-debate co-author who moved scalable oversight from frontier-lab research teams into public evaluation infrastructure as chief scientist of the UK's AI Security Institute.
+    inspirationSummary: AI-debate co-author who moved scalable oversight from frontier-lab research teams into public evaluation infrastructure while chief scientist of the UK's AI Security Institute.
     epithet: The Debate Referee
     role: Scalable oversight and safety research leadership
     rosterCardSummary: The AI-debate co-author who asks whether a human judge can still identify the better argument when both advocates are much smarter than the judge.
@@ -724,12 +728,12 @@ researchers:
       human, using competition to expose facts or flaws that the judge could not efficiently
       discover alone. Irving later led Google DeepMind's Scalable Alignment Team, working on AGI
       and language-model safety. He then moved into government, joining the United Kingdom's AI
-      Safety Institute, now the AI Security Institute, where he became chief scientist. That route
-      from laboratory protocol to public institution suits the research question: scalable
-      oversight depends not only on a loss function, but on who runs the evaluation and who can
-      act on its result. Geoffrey's debate has a referee, an evidence standard, and no assumption
-      that eloquence equals truth. The smarter the advocates become, the more the judging rules
-      need to be written.
+      Safety Institute, now the AI Security Institute, where he was chief scientist before
+      co-founding Resolution. That route from laboratory protocol to public institution suits the
+      research question: scalable oversight depends not only on a loss function, but on who runs
+      the evaluation and who can act on its result. Geoffrey's debate has a referee, an evidence
+      standard, and no assumption that eloquence equals truth. The smarter the advocates become,
+      the more the judging rules need to be written.
     availability: { wave: scaling, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.82, baseSigningCash: 8, auraCost: 12, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 2, dataRepresentation: 1, reinforcementAgency: 2, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 2, product: 1, management: 4, politics: 4 }
@@ -766,7 +770,7 @@ researchers:
       altText: Pixel-art portrait of Geoffrey Irwing beside two AI debaters arguing before a human judge.
     sources:
       - https://www.aisi.gov.uk/blog/why-i-joined-aisi---geoffrey-irving
-      - https://www.aisi.gov.uk/people/geoffrey-irving
+      - https://naml.us/
       - https://arxiv.org/abs/1805.00899
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-24 }
@@ -821,7 +825,7 @@ researchers:
       - David edited one factual association; the related probes changed and the unrelated ones held steady this time.
       - The dissection run labelled two hundred units with human concepts, and three of the labels genuinely surprised the team.
       - An interpretability claim survived its own editing test, which David counts as the only kind of survival that matters.
-      - A decade of shipping software shows up in the lab's tooling, which builds cleanly on the first try, every time.
+      - Two decades of shipping software show up in the lab's tooling, which builds cleanly on the first try, every time.
       - The knowledge-localisation map found a fact stored somewhere nobody predicted, prompting a very good afternoon.
       - David's students demonstrated an edit live, on stage, on the first attempt, to an audience of visible sceptics.
     portrait:
@@ -846,19 +850,19 @@ researchers:
     rosterCardSummary: "A Berkeley statistician who makes safety claims, capability forecasts, and model explanations submit to the same awkward ritual: write them down and score them later."
     biography: >-
       Jacob Steinhardt makes AI safety concrete enough to measure and public enough to challenge.
-      He is an associate professor of Statistics and EECS at UC Berkeley and co-founder and CEO of
+      He is on the Statistics and EECS faculty at UC Berkeley and is co-founder and CEO of
       Transluce, a nonprofit building open tools for understanding frontier AI systems. As a
-      Stanford PhD student of Percy Liang, Steinhardt co-authored
-      "Concrete Problems in AI Safety" with Dario Amodei, Chris Olah, Paul Christiano, John
-      Schulman, and Dan Mané. The paper organised accident risk around practical problems including
-      reward hacking, scalable supervision, safe exploration, and distributional shift. His
-      Berkeley research has since covered robustness, latent representations, emergent behaviour,
-      model measurement, and forecasting. In one programme, professional forecasters made
-      time-stamped predictions about future AI benchmark results, then had to live through the
-      unusually healthy experience of being scored. Transluce extends that accountability to model
-      understanding through open technical infrastructure. Jacob's preferred claim has a precise
-      definition, a confidence interval, and a future date on which nobody gets to remember, in
-      hindsight, only the predictions that aged well.
+      Stanford PhD student of Percy Liang, Steinhardt co-authored "Concrete Problems in AI
+      Safety" with Dario Amodei, Chris Olah, Paul Christiano, John Schulman, and Dan Mané. The
+      paper organised accident risk around practical problems including reward hacking, scalable
+      supervision, safe exploration, and distributional shift. His Berkeley research has since
+      covered robustness, latent representations, emergent behaviour, model measurement, and
+      forecasting. In one programme, professional forecasters made time-stamped predictions about
+      future AI benchmark results, then had to live through the unusually healthy experience of
+      being scored. Transluce extends that accountability to model understanding through open
+      technical infrastructure. Jacob's preferred claim has a precise definition, a confidence
+      interval, and a future date on which nobody gets to remember, in hindsight, only the
+      predictions that aged well.
     availability: { wave: scaling, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.82, baseSigningCash: 8, auraCost: 12, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 2, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 2, product: 0, management: 3, politics: 2 }
