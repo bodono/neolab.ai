@@ -28036,6 +28036,14 @@ html[data-theme="dark"]
   border-color: #47765a;
   background: #193325;
 }
+html[data-theme="dark"] .retention-response-status span {
+  color: #f0b795;
+}
+html[data-theme="dark"]
+  .retention-response-status:is(.reassurance, .serious, .match)
+  span {
+  color: #9fdcb5;
+}
 html[data-theme="dark"] .researcher-ultimatum-options article.selected {
   box-shadow: 4px 4px 0 #244b32;
 }
