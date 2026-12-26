@@ -114,7 +114,7 @@ ordered ladder, climbed once per model, each rung requiring the report below:
 | Behavioural Red Team | 5 | 15% | $6m | 18 |
 | Sandboxed Autonomy Trial | 6 | 30% | $12m | 30 |
 | Interpretability Audit | 8 | 50% | $25m | 50 |
-| Independent Audit | 8 | — | max($50m, 2% of mark) · 15 Aura | 80 |
+| Independent Audit | 8 | — | max($50m, 2% of mark before AGI repricing) · 15 Aura | 80 |
 
 **Compute is billed in FLOPs, never GPUs.** Each rung's bill is a fraction of
 the FLOPs that trained the model under examination (`trainingRunFlopFraction`),
@@ -133,8 +133,11 @@ are folded away; the list stops once the bill fits one thousand-lot. A bill no
 pacing can carry is a named blocker: a bigger fleet is the only way.
 
 **The outside audit prices to the client.** Its cash floor is $50m but the
-real bill is 2% of the lab's valuation mark — cheap by the endgame is the one
-thing the honest evaluation must never be. Its 15 Aura stays flat by choice.
+real bill is 2% of the lab's worth before AGI repricing — cheap by the endgame
+is the one thing the honest evaluation must never be. The mark itself triples at
+Frontier Capability 80 and leaps again on a confirmed candidate, but neither jump
+brings cash, so billing against it put the audit out of reach late in the game.
+Its 15 Aura stays flat by choice.
 
 **XP is novelty-priced.** Rung XP (10→80) is scaled by how far the model's
 frontier exceeds the most capable model the lab had evaluated before it, over

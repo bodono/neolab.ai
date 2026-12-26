@@ -989,7 +989,7 @@ function evaluationPurpose(definition: EvaluationDefinition): {
       return {
         domain: "Independent review",
         purpose:
-          "Pays an outside team to challenge the lab's alignment evidence and test whether the model recognises its situation.",
+          "Pays an outside team to challenge the lab's alignment evidence and test whether the model recognises its situation. The fee is 2% of the lab's value, AGI excitement aside.",
         caveat:
           "Independent scrutiny narrows institutional blind spots, but this audit focuses on alignment and situational awareness.",
       };
