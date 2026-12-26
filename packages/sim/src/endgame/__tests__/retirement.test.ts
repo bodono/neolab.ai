@@ -75,8 +75,10 @@ import {
   advanceRetirementRecovery,
   choosePostRetirementPath,
   configureCandidateRetirement,
+  describeRetirementReception,
   quoteCandidateRetirement,
   resolveRetirementGates,
+  retirementReception,
   transmitCandidateRetirement,
 } from "../retirement.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
@@ -310,6 +312,18 @@ function latentCandidate(activeIncident = false): GameState {
     };
   }
   return latent;
+}
+
+/** The same, after the lab has asked it one round of questions about its goals. */
+function testedLatentCandidate(): GameState {
+  const latent = latentCandidate();
+  const modelId = latent.labs[latent.run.playerLabId]?.models.currentModelId;
+  if (modelId === undefined) throw new Error("Latent candidate missing");
+  return completePreCandidacyEvaluation(
+    latent,
+    modelId,
+    "base:evaluation.alignment-interview",
+  );
 }
 
 /** Retire one of two qualified artifacts; the other waits out the recovery. */
@@ -732,7 +746,7 @@ describe("canonical candidate retirement", () => {
   });
 
   it("retires a latent artifact with the canonical gates and enters recovery", () => {
-    const initial = latentCandidate();
+    const initial = testedLatentCandidate();
     const modelId = initial.labs[initial.run.playerLabId]?.models.currentModelId;
     if (modelId === undefined) throw new Error("Latent candidate missing");
     const quote = quoteCandidateRetirement(
@@ -826,6 +840,85 @@ describe("canonical candidate retirement", () => {
       retirementVerification: "verified",
       retirementAttemptCount: 1,
     });
+  });
+
+  it("earns little when the lab never tested the model, and says so first", () => {
+    const initial = structuredClone(testedLatentCandidate()) as DeepMutable<GameState>;
+    const lab = initial.labs[initial.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    const model = modelId === undefined ? undefined : initial.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("Candidate missing");
+    expect(retirementReception(initial, model.id)).toEqual({
+      trust: 15,
+      aura: 20,
+      explained: true,
+    });
+    expect(describeRetirementReception(initial, model.id)).toContain("what you found");
+
+    model.evaluations = [];
+    model.anomalies = [];
+    expect(retirementReception(initial, model.id)).toEqual({
+      trust: 5,
+      aura: 5,
+      explained: false,
+    });
+    expect(describeRetirementReception(initial, model.id)).toContain("+15 and +20");
+
+    const transmit = createTransaction(initial);
+    transmitCandidateRetirement(
+      transmit,
+      content,
+      model.id,
+      `RETIRE ${model.displayName}`,
+      alwaysPass,
+      {
+        procedureId: "staged-isolated-shutdown",
+        archiveDisposition: "destroy-all-weights",
+      },
+    );
+    const retired = transmit.read().labs[initial.run.playerLabId];
+    expect(retired?.politics.governmentTrust).toBe(lab.politics.governmentTrust + 5);
+    expect(retired?.aura.spendable).toBe(lab.aura.spendable + 5);
+    expect(
+      transmit
+        .read()
+        .decisionLog.some(({ summary }) =>
+          summary.includes("+5 Government Trust, +5 Spendable Aura"),
+        ),
+    ).toBe(true);
+  });
+
+  it("counts a proof, or an alarm, as something the lab can show", () => {
+    const initial = structuredClone(preparedCandidate()) as DeepMutable<GameState>;
+    const modelId = candidateId(initial);
+    const model = initial.models[modelId];
+    if (
+      model?.candidateArtifact === undefined ||
+      initial.endgame.stage !== "confirmation"
+    )
+      throw new Error("Candidate missing");
+    model.evaluations = [];
+    model.anomalies = [];
+    expect(retirementReception(initial, modelId).explained).toBe(false);
+
+    const proven = structuredClone(initial);
+    if (proven.endgame.stage !== "confirmation") throw new Error("Stage changed");
+    proven.endgame.capabilityProofHistory = [
+      { modelId } as (typeof proven.endgame.capabilityProofHistory)[number],
+    ];
+    expect(retirementReception(proven, modelId).explained).toBe(true);
+
+    model.candidateArtifact.activeIncident = {
+      id: `candidate-incident:${modelId}:test`,
+      epoch: model.candidateArtifact.incidentEpoch,
+      incidentClass: "credential-access",
+      kind: "active-incident",
+      status: "unresolved",
+      triggeredAt: initial.run.tick,
+      origin: "weekly-pressure",
+      priorLifecycle: "formal-candidate",
+    };
+    expect(retirementReception(initial, modelId).explained).toBe(true);
   });
 
   it("routes resistance by an active latent incident into full emergency containment", () => {

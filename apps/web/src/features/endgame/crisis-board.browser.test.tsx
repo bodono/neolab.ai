@@ -57,6 +57,7 @@ const activeRail = {
   },
   retirement: {
     available: true,
+    reception: "You can show what you found.",
     blockers: [],
     procedures: [
       {
@@ -1498,9 +1499,14 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       (button) => /retire/i.test(button.textContent),
     );
     act(() => retire?.click());
-    expect(document.querySelector(".candidate-retirement-race")?.textContent).toBe(
+    expect(
+      [...document.querySelectorAll(".candidate-retirement-race")].map(
+        (line) => line.textContent,
+      ),
+    ).toEqual([
+      "THE WORLD You can show what you found.",
       "THE RACE Your rivals would slow down.",
-    );
+    ]);
   });
 
   it("preserves clocks plus cost on route confirmation", () => {

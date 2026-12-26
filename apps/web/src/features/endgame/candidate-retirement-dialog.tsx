@@ -21,7 +21,10 @@ export const DEFAULT_RETIREMENT_DISPOSITION: CandidateRetirementDisposition =
 
 interface CandidateRetirementDialogProps {
   readonly displayName: string;
-  readonly plan: Pick<CandidateRetirementPlan, "procedures" | "dispositions" | "quotes">;
+  readonly plan: Pick<
+    CandidateRetirementPlan,
+    "reception" | "procedures" | "dispositions" | "quotes"
+  >;
   /** What rivals would do about a withdrawal, when they would hear of it. */
   readonly rivalReaction?: string | undefined;
   readonly procedureId: CandidateRetirementProcedureId;
@@ -92,6 +95,11 @@ export function CandidateRetirementDialog({
             Retirement can meet resistance or become a containment emergency. It cannot
             undo prior exposure.
           </p>
+          {plan.reception === undefined ? null : (
+            <p className="candidate-retirement-race">
+              <b>THE WORLD</b> {plan.reception}
+            </p>
+          )}
           {rivalReaction === undefined ? null : (
             <p className="candidate-retirement-race">
               <b>THE RACE</b> {rivalReaction}

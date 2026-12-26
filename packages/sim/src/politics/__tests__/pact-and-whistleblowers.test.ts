@@ -21,7 +21,7 @@ import {
   resolveEventOption,
 } from "../../events/event-engine.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
-import type { AnomalyId, EvaluationId, LabId } from "../../model/ids.ts";
+import type { AnomalyId, EvaluationId, EventInstanceId, LabId } from "../../model/ids.ts";
 import { gameStateSchema } from "../../model/schema.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
@@ -41,6 +41,7 @@ import {
   endPact,
   rivalKeepsWordChance,
   updatePactWeekly,
+  withdrawOvertakenOffer,
 } from "../pact.ts";
 import {
   QUIET_AFTER_SPEAKING_WEEKS,
@@ -208,6 +209,45 @@ function setCandour(value: number): (draft: DeepMutable<GameState>) => void {
   };
 }
 
+/** Opens every event that is due, and leaves it on the player's desk. */
+function openDue(tx: Tx): readonly EventInstanceId[] {
+  return collectMandatoryTriggers(tx.read(), content)
+    .filter(({ triggerKey }) => /^(?:pact|whistleblower)/.test(triggerKey))
+    .map(({ definitionId, triggerKey, tokens }) =>
+      instantiateEvent(
+        tx,
+        content,
+        definitionId,
+        { source: "mandatory", triggerKey, tokens },
+        oracle(0),
+      ),
+    );
+}
+
+function statusOf(tx: Tx, id: EventInstanceId | undefined): string | undefined {
+  return id === undefined ? undefined : tx.read().eventInstances[id]?.status;
+}
+
+/** Everything a pact event can pay or charge. */
+function standing(tx: Tx): readonly unknown[] {
+  const { politics, aura, safety, organisation } = player(tx);
+  return [
+    politics.governmentTrust,
+    aura.spendable,
+    safety.safetyCulture,
+    organisation.hiddenInternalCandour,
+    Object.keys(tx.read().modifiers).length,
+    tx.read().decisionMemories.length,
+  ];
+}
+
+function notes(tx: Tx): readonly string[] {
+  return tx
+    .read()
+    .decisionLog.filter(({ source }) => source?.id === "ambient:pact")
+    .map(({ summary }) => summary);
+}
+
 function startCountdown(tx: Tx): void {
   const [labId] = rivals(tx);
   if (labId === undefined) throw new Error("No rivals");
@@ -352,6 +392,48 @@ describe("the pact", () => {
     expect(due(racing)).toEqual([]);
   });
 
+  it("is taken back when the race starts before the player answers", () => {
+    const tx = game();
+    const [offer] = openDue(tx);
+    withdrawOvertakenOffer(tx);
+    expect(statusOf(tx, offer)).toBe("unresolved");
+
+    const before = standing(tx);
+    startCountdown(tx);
+    withdrawOvertakenOffer(tx);
+    expect(statusOf(tx, offer)).toBe("invalidated");
+    expect(standing(tx)).toEqual(before);
+    expect(notes(tx)).toHaveLength(1);
+    // Once is enough: later weeks of the race have nothing left to take back.
+    withdrawOvertakenOffer(tx);
+    expect(notes(tx)).toHaveLength(1);
+    expect(pact(tx).answered).toBe(1);
+
+    // The race comes to nothing, and after a rest the labs try again.
+    tx.update((draft) => {
+      for (const rival of Object.values(draft.world.rivals)) {
+        delete rival.candidateCountdown;
+      }
+    });
+    goTo(tx, START + PACT_GAP_WEEKS - 1);
+    expect(due(tx)).toEqual([]);
+    goTo(tx, START + PACT_GAP_WEEKS);
+    expect(due(tx)).toEqual([SECOND]);
+  });
+
+  it("cannot be left once it is over", () => {
+    const tx = game();
+    answer(tx, FIRST, "sign-only");
+    goTo(tx, START + 26);
+    updatePactWeekly(tx, oracle(0.999));
+    const ended = pact(tx).last;
+    const told = notes(tx);
+    endPact(tx, "player-left");
+    answer(tx, FOUND_OUT, "leave-pact");
+    expect(pact(tx).last).toEqual(ended);
+    expect(notes(tx)).toEqual(told);
+  });
+
   it("leaves the player at full speed when the player only pretends", () => {
     const tx = game();
     const culture = player(tx).safety.safetyCulture;
@@ -372,6 +454,18 @@ describe("the pact", () => {
     goTo(tx, START + 26);
     updatePactWeekly(tx, oracle(0.999));
     expect(labSecrets(tx.read())).toMatchObject([{ livePact: false, weight: 3 }]);
+  });
+
+  it("says which of two pacts a secret is about", () => {
+    const tx = game();
+    answer(tx, FIRST, "sign-only");
+    goTo(tx, START + 26);
+    updatePactWeekly(tx, oracle(0.999));
+    goTo(tx, START + 26 + PACT_GAP_WEEKS);
+    answer(tx, SECOND, "sign-only");
+    const [first, second] = labSecrets(tx.read()).map(({ text }) => text);
+    expect(first).toBe(SECRETS["pact.pretended"]?.text);
+    expect(second).toContain("the second pact");
   });
 });
 
@@ -407,6 +501,27 @@ describe("a rival that breaks the pact", () => {
     goTo(honest, START + RIVAL_CAUGHT_AFTER_WEEKS);
     updatePactWeekly(honest, oracle(0));
     expect(due(honest)).toEqual([]);
+  });
+
+  it("is old news once the pact is over", () => {
+    const tx = withACheat();
+    const [news] = openDue(tx);
+    const before = standing(tx);
+    goTo(tx, START + 26);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(statusOf(tx, news)).toBe("invalidated");
+    // Only the pact's own two effects are gone.
+    expect(standing(tx)).toEqual(
+      before.map((value, index) => (index === 4 ? Number(value) - 2 : value)),
+    );
+
+    // Leaving over it is an answer, not something to take back.
+    const left = withACheat();
+    const [open] = openDue(left);
+    if (open === undefined) throw new Error("No news");
+    resolveEventOption(left, content, open, "leave");
+    expect(statusOf(left, open)).toBe("resolved");
+    expect(left.read().eventInstances[open]?.invalidationReason).toBeUndefined();
   });
 
   it("slows down after all if it can be shamed, and shrugs if it cannot", () => {

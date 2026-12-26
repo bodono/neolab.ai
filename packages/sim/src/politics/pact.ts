@@ -2,7 +2,7 @@ import type { EventOptionDefinition } from "@neolab/content-schema";
 
 import { applyEffects } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { LabId } from "../model/ids.ts";
+import type { EventInstanceId, LabId } from "../model/ids.ts";
 import type { EventTokenValue, GameState, PactEnding } from "../model/state.ts";
 import { tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
@@ -47,6 +47,10 @@ const ENDING_NOTES: Readonly<Record<PactEnding, string>> = {
     "You have left the pact, and so has everybody else. The group photo has been taken down.",
   "fell-apart": "The pact has fallen apart. All the labs are back at full speed.",
 };
+
+/** What the two pact events of {@link pactOccurrence} are about, as their keys begin. */
+const OFFER_KEY = "pact-offer:";
+const RIVAL_CAUGHT_KEY = "pact-rival:";
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
@@ -95,8 +99,76 @@ function removePactEffects(tx: SimulationTransaction): void {
   });
 }
 
+/**
+ * Takes back pact events that nobody has answered. An answer would still charge for,
+ * or reward, a pact that is not there.
+ */
+function withdrawPactEvents(
+  tx: SimulationTransaction,
+  keyPrefix: string,
+  reason: string,
+  answering?: EventInstanceId,
+): boolean {
+  const open = Object.values(tx.read().eventInstances).filter(
+    ({ id, status, triggerKey }) =>
+      status === "unresolved" &&
+      id !== answering &&
+      triggerKey?.startsWith(keyPrefix) === true,
+  );
+  for (const { id, definitionId } of open) {
+    tx.update((draft) => {
+      const instance = draft.eventInstances[id];
+      if (instance === undefined) return;
+      instance.status = "invalidated";
+      instance.invalidationReason = reason;
+      draft.decisionLog.push({
+        tick: draft.run.tick,
+        summary: `Event invalidated: ${definitionId} (${reason}).`,
+        category: "event-invalidated",
+        source: { kind: "event", id },
+        relatedIds: [id, definitionId],
+      });
+    });
+    tx.emit({ kind: "decision-event-invalidated", instanceId: id, reason });
+  }
+  return open.length > 0;
+}
+
+/**
+ * Nobody signs a pact once a lab has a candidate. The offer counts as made, so the
+ * next one can still come after the race, but the player neither pays nor gains.
+ */
+export function withdrawOvertakenOffer(tx: SimulationTransaction): void {
+  if (
+    !raceHasStarted(tx.read()) ||
+    !withdrawPactEvents(tx, OFFER_KEY, "The race began before anybody signed")
+  ) {
+    return;
+  }
+  tx.update((draft) => {
+    draft.world.pacingPact = {
+      ...draft.world.pacingPact,
+      answered: (draft.world.pacingPact?.answered ?? 0) + 1,
+      nextOfferAt: tick(draft.run.tick + PACT_GAP_WEEKS),
+    };
+    const flags = draft.labs[draft.run.playerLabId]?.flags;
+    if (flags !== undefined) flags[PACT_ANSWERED_FLAG] = true;
+  });
+  writeNote(
+    tx,
+    "pact",
+    "The pact is off: somebody has a model that might be the one. The pens have gone back in the drawer.",
+  );
+}
+
 /** Everybody goes back to full speed, the player included. */
-export function endPact(tx: SimulationTransaction, how: PactEnding): void {
+export function endPact(
+  tx: SimulationTransaction,
+  how: PactEnding,
+  answering?: EventInstanceId,
+): void {
+  // Nobody can leave a pact that is already over.
+  if (tx.read().world.pacingPact?.active === undefined) return;
   tx.update((draft) => {
     const pact = draft.world.pacingPact;
     if (pact?.active === undefined) return;
@@ -110,6 +182,7 @@ export function endPact(tx: SimulationTransaction, how: PactEnding): void {
     delete flags[WHISTLE_PACT_FLAG];
   });
   removePactEffects(tx);
+  withdrawPactEvents(tx, RIVAL_CAUGHT_KEY, "The pact is over", answering);
   writeNote(tx, "pact", ENDING_NOTES[how]);
 }
 
@@ -171,7 +244,11 @@ function keepItAfterAll(tx: SimulationTransaction, pace: number, endsAt: number)
 }
 
 /** Turns the answer an event option has just written into what happens to the pact. */
-export function settlePact(tx: SimulationTransaction, random: RandomOracle): void {
+export function settlePact(
+  tx: SimulationTransaction,
+  random: RandomOracle,
+  answering: EventInstanceId,
+): void {
   const state = tx.read();
   const answer = state.labs[state.run.playerLabId]?.flags[ANSWER_FLAG];
   if (answer === undefined) return;
@@ -213,10 +290,10 @@ export function settlePact(tx: SimulationTransaction, random: RandomOracle): voi
       });
       break;
     case "leave":
-      endPact(tx, "player-left");
+      endPact(tx, "player-left", answering);
       return;
     case "fall-apart":
-      endPact(tx, "fell-apart");
+      endPact(tx, "fell-apart", answering);
       return;
     case "carry-on":
       break;
@@ -276,13 +353,13 @@ export function pactOccurrence(state: Readonly<GameState>):
   if (pact?.active !== undefined) {
     return state.labs[state.run.playerLabId]?.flags[RIVAL_CAUGHT_FLAG] === undefined
       ? undefined
-      : { triggerKey: `pact-rival:${String(pact.active.startedAt)}`, tokens: {} };
+      : { triggerKey: `${RIVAL_CAUGHT_KEY}${String(pact.active.startedAt)}`, tokens: {} };
   }
   const answered = pact?.answered ?? 0;
   return answered >= PACT_TERMS.length ||
     (pact !== undefined && state.run.tick < pact.nextOfferAt)
     ? undefined
-    : { triggerKey: `pact-offer:${String(answered + 1)}`, tokens: {} };
+    : { triggerKey: `${OFFER_KEY}${String(answered + 1)}`, tokens: {} };
 }
 
 /** What an answer does to the other labs, in the words shown on its button. */
@@ -316,7 +393,7 @@ export function pactOptionNotes(
       return ["There is no pact. Nobody slows down"];
     case "leave":
       return active === undefined
-        ? []
+        ? ["The pact is already over, so there is nothing left to leave"]
         : ["The pact ends, and every lab goes back to full speed"];
     case "keep-it-now":
       return active === undefined
