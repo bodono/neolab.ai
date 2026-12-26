@@ -501,11 +501,19 @@ function pressureCandidates(thresholds: readonly number[]): readonly number[] {
 
 function baseState(
   content: CompiledContent,
-  options: { readonly withModel?: boolean } = {},
+  options: {
+    readonly withModel?: boolean;
+    /** Play the leader of this lab: a lab's own event only ever happens there. */
+    readonly labId?: ContentId;
+  } = {},
 ): GameState {
   const difficultyId = (Object.keys(content.difficulties).sort()[0] ??
     "base:difficulty.standard") as ContentId;
-  const leaderId = (Object.keys(content.leaders).sort()[0] ??
+  const leaderIds = Object.keys(content.leaders).sort();
+  const leaderId = ((options.labId === undefined
+    ? undefined
+    : leaderIds.find((id) => content.leaders[id]?.labId === options.labId)) ??
+    leaderIds[0] ??
     "base:leader.sam-altmann") as ContentId;
   const mandateId = (Object.keys(content.mandates).sort()[0] ??
     "base:mandate.build-the-science") as ContentId;
@@ -634,7 +642,10 @@ function findWitness(
     metricInputs.has("player.ai.frontierCapability") ||
     metricInputs.has("player.ai.launched") ||
     metricInputs.has("world.frontierCapability");
-  let base = baseState(content, { withModel: needsModel });
+  let base = baseState(content, {
+    withModel: needsModel,
+    ...(definition.labId === undefined ? {} : { labId: definition.labId }),
+  });
   if (definition.id === RESEARCHER_ULTIMATUM_EVENT_ID) {
     const draft = structuredClone(base) as DeepMutable<GameState>;
     seedResearcherUltimatum(draft);

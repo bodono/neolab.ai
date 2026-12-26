@@ -639,6 +639,38 @@ describe("content release validation", () => {
     expect(brokenCodes).toContain("event.unknown-leader");
   });
 
+  it("requires five one-time events for every lab that a player can run", () => {
+    const definitions = compiled.events.definitions;
+    const own = Object.values(definitions).filter(
+      (definition) => definition.labId !== undefined,
+    );
+    const [first, second] = own;
+    if (first === undefined || second === undefined) {
+      throw new Error("the catalogue has no lab events to check");
+    }
+    const codes = issueCodes(createContentReleaseReport(compiled));
+    expect(codes).not.toContain("event.own-lab-shape");
+    expect(codes).not.toContain("event.unknown-own-lab");
+    expect(codes).not.toContain("event.own-lab-count");
+
+    const { expiryWeeks: _expiry, ...endless } = first;
+    const broken = {
+      ...compiled,
+      events: {
+        ...compiled.events,
+        definitions: {
+          ...definitions,
+          [first.id]: endless,
+          [second.id]: { ...second, labId: contentId("base:lab.nowhere") },
+        },
+      },
+    } as CompiledContent;
+    const brokenCodes = issueCodes(createContentReleaseReport(broken));
+    expect(brokenCodes).toContain("event.own-lab-shape");
+    expect(brokenCodes).toContain("event.unknown-own-lab");
+    expect(brokenCodes).toContain("event.own-lab-count");
+  });
+
   it("requires exactly one personal event for every researcher", () => {
     const definitions = structuredClone(compiled.events.definitions) as Record<
       string,
@@ -961,7 +993,7 @@ describe("content release validation", () => {
         );
       }
     };
-    addEvents(377, "ordinary", {});
+    addEvents(402, "ordinary", {});
     addEvents(30, "crisis", { phase: "crisis", category: "safety" });
     addEvents(48, "endgame", { category: "endgame", phase: "frontier" });
     addEvents(12, "endgame-insert", {
@@ -1007,7 +1039,7 @@ describe("content release validation", () => {
     const started = performance.now();
     const report = createContentReleaseReport(scaled, messages());
     const durationMs = performance.now() - started;
-    expect(report.eventAnalysis.definitions).toBe(1067);
+    expect(report.eventAnalysis.definitions).toBe(1092);
     expect(report.quotaAnalysis.gaps).toEqual([]);
     expect(durationMs).toBeLessThan(5_000);
   }, 10_000);

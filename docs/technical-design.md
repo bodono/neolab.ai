@@ -3107,7 +3107,8 @@ No subclass or component is created. Generic portrait cards and dossier screens 
 ### 29.4 Add a leader and lab
 
 1. Add leader and lab definitions, modifiers, biographies, source notes, art, palette, AI family, starting roster rules, and rival personality.
-2. Add lab-specific event copy variants and voice guide.
+2. Add at least five events of its own (`labId` in `content/events/lab-life.yaml`; the compiler
+   counts them) and a voice guide.
 3. The leader-selection screen discovers the new definition automatically.
 4. Add new-game golden fixture and balance matrix row.
 
@@ -3348,7 +3349,7 @@ No step begins by constructing the entire UI. Build vertical evidence that the r
 ### Milestone 8 — Content-complete alpha
 
 - Five lab voice/leader packages; nine capability tiers; at least 100 papers spanning capability
-  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 377 ordinary
+  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 402 ordinary
   events; 30 crisis chains; 600 feed templates; 48 endgame nodes; 12 endgame inserts; four
   prosperity programmes; and 18 ending/epilogue families.
 - Legal/source metadata and content review.

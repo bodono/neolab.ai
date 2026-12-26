@@ -672,6 +672,63 @@ function validateLeaderOffers(
   }
 }
 
+/** GDD 46: how many events each lab that a player can run has to itself. */
+const MINIMUM_EVENTS_PER_LAB = 5;
+
+/** A lab's own event happens once, only to the player who runs that lab. */
+function validateOwnLabEvents(
+  content: CompiledContent,
+  issues: ReleaseValidationIssue[],
+): void {
+  const playableLabIds = new Set<string>(
+    Object.values(content.leaders).map((leader) => leader.labId),
+  );
+  const eventsByLab = new Map<string, number>();
+  for (const [eventId, definition] of Object.entries(content.events.definitions)) {
+    const { labId } = definition;
+    if (labId === undefined) continue;
+    const location = `events.definitions.${eventId}`;
+    if (!playableLabIds.has(labId)) {
+      issue(
+        issues,
+        "release-blocking",
+        "event.unknown-own-lab",
+        `${location}.labId`,
+        `no leader runs ${labId}, so nobody could ever see this event`,
+      );
+    }
+    if (
+      definition.trigger.kind !== "opportunity" ||
+      definition.researcherId !== undefined ||
+      definition.leaderId !== undefined ||
+      !definition.unique ||
+      definition.expiryWeeks === undefined
+    ) {
+      issue(
+        issues,
+        "release-blocking",
+        "event.own-lab-shape",
+        location,
+        "a lab's own event must be a one-time opportunity that expires on its own",
+      );
+    }
+    eventsByLab.set(labId, (eventsByLab.get(labId) ?? 0) + 1);
+  }
+  // Test catalogues without any such events are exempt from the count.
+  if (eventsByLab.size === 0) return;
+  for (const labId of playableLabIds) {
+    const count = eventsByLab.get(labId) ?? 0;
+    if (count >= MINIMUM_EVENTS_PER_LAB) continue;
+    issue(
+      issues,
+      "release-blocking",
+      "event.own-lab-count",
+      `labs.${labId}`,
+      `every playable lab needs at least ${String(MINIMUM_EVENTS_PER_LAB)} events of its own; found ${String(count)}`,
+    );
+  }
+}
+
 /**
  * A player reads every option's guaranteed effects as a list; past three it
  * stops being a trade-off and becomes a ledger. A scheduled block counts as
@@ -2032,6 +2089,7 @@ export function createContentReleaseReport(
   const eventAnalysis = validateEvents(content, localisation, issues);
   validateResearcherEvents(content, issues);
   validateLeaderOffers(content, issues);
+  validateOwnLabEvents(content, issues);
   const assetAnalysis = analyseAssets(content, issues);
   const scoringAnalysis = validateScoring(content, issues);
   const quotaAnalysis = analyseQuotas(content);
