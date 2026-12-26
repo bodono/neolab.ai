@@ -224,7 +224,7 @@ describe("calling work off", () => {
     expect(playerLab(after).aura.lifetime).toBe(lifetime);
     expect(
       validateCommand(
-        after as GameState,
+        after,
         content,
         order(after, { kind: "start-fundraising-campaign", campaign: "quiet-bridge" }),
       ).ok,
