@@ -100,7 +100,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     expect(onResume).toHaveBeenCalledOnce();
   });
 
-  it("keeps an inconclusive warning open and points to Eval Quality", () => {
+  it("keeps an inconclusive warning open and points to Evaluation quality", () => {
     const dispatch = vi.fn();
     const runtime = {
       validate: () => ({ ok: true, errors: [] }),
@@ -160,7 +160,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       "Inconclusive",
     );
     expect(dialog?.textContent).toContain("This warning remains open");
-    expect(dialog?.textContent).toContain("Increase Eval Quality");
+    expect(dialog?.textContent).toContain("Increase Evaluation quality");
     expect(dialog?.textContent).toContain("Interpretability & Evals research");
     expect(dialog?.querySelector(".anomaly-retry-quote")?.textContent).toContain(
       "INVESTIGATE AGAIN // QUOTE",
@@ -218,6 +218,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
         auraCost: 12,
         durationWeeks: 4,
         majorProjectSlots: 1,
+        clearAnswerChance: 0.5698,
         mitigationControlBonus: 2,
         mitigationSecurityBonus: 2,
       },
@@ -261,6 +262,9 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       expect.objectContaining({ kind: "dismiss-anomaly" }),
     );
     expect(onDecided).toHaveBeenCalledOnce();
+
+    // The odds of a clear answer are on the page before anything is paid.
+    expect(mount.textContent).toContain("Chance of a clear answerAbout 57%");
 
     // Only a serious warning is worth a reporter's time.
     const secret = "If this model goes on sale, somebody may tell the world.";

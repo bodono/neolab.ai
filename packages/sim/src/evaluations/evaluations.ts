@@ -158,6 +158,8 @@ export interface EvaluationQuote {
    * The player picks one when starting the evaluation.
    */
   readonly pacingOptions: readonly EvaluationPacingOption[];
+  /** A pace that leaves most of the free compute for everything else. */
+  readonly suggestedDurationWeeks?: number;
   readonly cashCostMillions: number;
   readonly auraCost: number;
   readonly blockers: readonly string[];
@@ -172,6 +174,12 @@ export interface AnomalyActionQuote {
   readonly auraCost: number;
   readonly durationWeeks: number;
   readonly majorProjectSlots: 1;
+  /**
+   * The chance that an investigation ends in a clear answer, either way. It depends
+   * only on the lab's Evaluation quality, never on the hidden severity. Repairs
+   * have none.
+   */
+  readonly clearAnswerChance?: number;
   /** Permanent lab-wide control improvement if a confirmed warning is mitigated. */
   readonly mitigationControlBonus: number;
   /** Permanent lab-wide security improvement if a confirmed warning is mitigated. */
@@ -192,6 +200,26 @@ export interface AnomalyInvestigationOutcomeProbabilities {
 
 /** Deliberately legible calendar choices: one week through four months. */
 const COMPUTE_PACING_WEEKS = [1, 2, 3, 4, 8, 12, 16] as const;
+
+/** The suggested pace takes no more than this share of the free compute. */
+const SUGGESTED_PACING_SHARE = 0.25;
+
+/**
+ * The fastest pace that still leaves most of the free compute to research and
+ * customers. When every pace takes more, the slowest one that fits.
+ */
+function suggestedPacing(
+  options: readonly EvaluationPacingOption[],
+): EvaluationPacingOption | undefined {
+  const feasible = options.filter((option) => option.feasible);
+  return (
+    feasible.find(
+      (option) =>
+        option.requiredTeraflops <=
+        option.availableTeraflops * SUGGESTED_PACING_SHARE + 1e-6,
+    ) ?? feasible.at(-1)
+  );
+}
 
 function clamp(value: number): number {
   return Math.min(100, Math.max(0, value));
@@ -341,6 +369,7 @@ export function quoteEvaluation(
     request.durationWeeks === undefined
       ? (pacingOptions.find((option) => option.feasible) ?? pacingOptions[0])
       : pacingOptions.find((option) => option.durationWeeks === request.durationWeeks);
+  const suggested = suggestedPacing(pacingOptions);
   const durationWeeks = chosenPacing?.durationWeeks ?? baseWeeks;
   const physicalGpus = chosenPacing?.physicalGpus ?? pacingOptions[0]?.physicalGpus ?? 0;
   const requiredTeraflops = chosenPacing?.requiredTeraflops ?? 0;
@@ -455,6 +484,9 @@ export function quoteEvaluation(
     requiredTeraflops,
     generationCounts,
     pacingOptions,
+    ...(suggested === undefined
+      ? {}
+      : { suggestedDurationWeeks: suggested.durationWeeks }),
     cashCostMillions,
     auraCost,
     blockers,
@@ -700,6 +732,7 @@ function createAnomaly(
   model: ModelState,
   observations: readonly EvaluationObservationState[],
   safetyPracticeXp: number,
+  commissionedAt: Tick,
   oracle: RandomOracle,
 ): AnomalyId | undefined {
   const state = tx.read();
@@ -787,8 +820,14 @@ function createAnomaly(
       anomaly.underlyingCase === caseCandidate.underlyingCase,
   );
   if (existing !== undefined) {
-    const reopenedStatus: "unresolved" | "confirmed" | undefined =
-      existing.status === "mitigated"
+    // A test commissioned before the repair finished says nothing about the repair.
+    const repairedSince =
+      existing.status === "mitigated" &&
+      existing.resolvedAt !== undefined &&
+      commissionedAt < existing.resolvedAt;
+    const reopenedStatus: "unresolved" | "confirmed" | undefined = repairedSince
+      ? undefined
+      : existing.status === "mitigated"
         ? "confirmed"
         : existing.status === "resolved" || existing.status === "dismissed"
           ? "unresolved"
@@ -885,6 +924,11 @@ export function calculateAnomalyDetectionProbability(options: {
   return Math.min(0.98, options.anomalySensitivity * (falseAlarmFloor + dangerSignal));
 }
 
+/** The chance that a follow-up settles a warning either way. It is never certain. */
+export function calculateClearAnswerChance(evalQuality: number): number {
+  return 0.35 + clamp(evalQuality) * 0.0055;
+}
+
 /**
  * A follow-up can reproduce a real warning, identify a false alarm, or remain
  * inconclusive. Eval Quality controls decisiveness, while hidden severity
@@ -896,7 +940,7 @@ export function calculateAnomalyInvestigationOutcomeProbabilities(options: {
 }): AnomalyInvestigationOutcomeProbabilities {
   const quality = clamp(options.evalQuality);
   const severity = clamp(options.trueSeverity);
-  const decisiveProbability = 0.35 + quality * 0.0055;
+  const decisiveProbability = calculateClearAnswerChance(quality);
   const reproductionShare = 1 / (1 + Math.exp(-(severity - 45) / 7));
   return {
     confirmed: decisiveProbability * reproductionShare,
@@ -1011,6 +1055,8 @@ function resolveEvaluation(
     model,
     observations,
     lab.safety.practiceXp ?? 0,
+    (projectId === undefined ? undefined : state.projects[projectId]?.createdAt) ??
+      startedAt,
     oracle,
   );
   const evaluation: EvaluationState = {
@@ -1422,6 +1468,13 @@ export function quoteAnomalyAction(
     auraCost,
     durationWeeks: band.durationWeeks,
     majorProjectSlots: 1,
+    ...(mode === "mitigation"
+      ? {}
+      : {
+          clearAnswerChance: calculateClearAnswerChance(
+            effectiveEvaluationQuality(state, anomaly.ownerLabId),
+          ),
+        }),
     mitigationControlBonus: mitigationBonus,
     mitigationSecurityBonus: mitigationBonus,
     blockers,
