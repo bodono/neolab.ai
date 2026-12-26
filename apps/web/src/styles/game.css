@@ -2422,6 +2422,43 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   color: var(--muted);
   font: 10px var(--font-mono);
 }
+.major-project-queue article > .major-project-queue-actions {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.major-project-action {
+  min-height: 28px;
+  width: fit-content;
+  padding: 3px 8px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 700 10px var(--font-mono);
+  cursor: pointer;
+}
+.major-project-action:hover:not(:disabled),
+.major-project-action:focus-visible {
+  border-color: var(--ink);
+}
+.major-project-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.major-project-action.danger {
+  color: #fff;
+  border-color: #9b3d2a;
+  background: #9b3d2a;
+}
+.major-project-stop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.major-project-stop p {
+  flex-basis: 100%;
+}
 @media (max-width: 640px) {
   .major-project-queue article {
     grid-template-columns: auto minmax(0, 1fr);
@@ -9330,6 +9367,21 @@ input[type="range"]::-webkit-slider-thumb {
 .facility-catalogue.upcoming-wave .facility-icon {
   opacity: 0.82;
   filter: saturate(0.65);
+}
+.facility-road-chip {
+  width: fit-content;
+  margin-bottom: 5px;
+  padding: 3px 6px;
+  display: block;
+  color: #6b4a05;
+  border: 1px solid #c79a3d;
+  background: #fbf0d6;
+  font: 800 10px var(--font-mono);
+}
+html[data-theme="dark"] .facility-road-chip {
+  color: #f6d490;
+  border-color: #8a6a26;
+  background: #33290f;
 }
 .facility-upcoming-chip {
   width: fit-content;
@@ -28583,6 +28635,27 @@ html[data-theme="dark"] .research-paper-requirements span.unmet {
   font-weight: 700;
 }
 .agi-component-blockers {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.agi-longest-road {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-left: 5px solid #b9821f;
+  font-size: 13px;
+}
+.agi-component-road {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.agi-component-road ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.agi-component-road li span,
+.agi-component-road-total {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 10px;

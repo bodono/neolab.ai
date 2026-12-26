@@ -22,6 +22,11 @@ import {
 } from "../market/market.ts";
 import { quoteFacilityConstruction } from "../facilities/facilities.ts";
 import {
+  projectRefundLabel,
+  quoteProjectCancellation,
+  quoteProjectMove,
+} from "../projects/project-control.ts";
+import {
   quoteFundingOffer,
   quoteFundraisingCampaign,
 } from "../fundraising/fundraising.ts";
@@ -1916,6 +1921,27 @@ export function validateCommand(
       case "start-evaluation":
         validateStartEvaluation(state, content, command, errors);
         break;
+      case "cancel-project":
+        if (!validatePlayerLab(state, command.labId, errors)) break;
+        for (const message of quoteProjectCancellation(
+          state,
+          command.labId,
+          command.projectId,
+        ).blockers) {
+          errors.push({ code: "project-not-cancellable", message });
+        }
+        break;
+      case "move-queued-project":
+        if (!validatePlayerLab(state, command.labId, errors)) break;
+        for (const message of quoteProjectMove(
+          state,
+          command.labId,
+          command.projectId,
+          command.direction,
+        ).blockers) {
+          errors.push({ code: "project-not-movable", message });
+        }
+        break;
       case "dismiss-anomaly":
       case "investigate-anomaly":
         validateAnomalyAction(state, content, command, errors);
@@ -2172,6 +2198,14 @@ export function validateCommand(
         const quote = quoteEvaluation(state, content, command);
         return `${quote.displayName} authorised: ${formatTeraflops(quote.requiredTeraflops)} for ${String(quote.durationWeeks)} weeks`;
       }
+      case "cancel-project": {
+        const quote = quoteProjectCancellation(state, command.labId, command.projectId);
+        if (quote.mode === "stop") return "Work stopped; nothing is refunded";
+        const returned = projectRefundLabel(quote);
+        return returned === undefined ? "Called off" : `Called off; ${returned} returned`;
+      }
+      case "move-queued-project":
+        return `Moved ${command.direction} in the queue`;
       case "dismiss-anomaly":
         return "Anomaly dismissed: Safety Culture −5, Internal Candour −5; the unresolved warning remains in the Safety Case and repeated dismissals increasingly bias internal evaluations toward reassuring answers";
       case "investigate-anomaly": {
@@ -2419,7 +2453,9 @@ export function validateCommand(
                                     ? tick(state.run.tick + 1)
                                     : command.kind === "start-evaluation"
                                       ? tick(state.run.tick + 1)
-                                      : command.kind === "dismiss-anomaly" ||
+                                      : command.kind === "cancel-project" ||
+                                          command.kind === "move-queued-project" ||
+                                          command.kind === "dismiss-anomaly" ||
                                           command.kind === "investigate-anomaly"
                                         ? state.run.tick
                                         : command.kind === "start-productisation"

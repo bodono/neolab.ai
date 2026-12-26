@@ -1,0 +1,377 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  contentId,
+  validateCompiledContent,
+  type CompiledContent,
+} from "@neolab/content-schema";
+
+import rawBundle from "../../../../content/generated/content.bundle.json";
+import { applyCommand } from "../../commands/apply.ts";
+import { validateCommand } from "../../commands/validate.ts";
+import type { GameCommand } from "../../commands/types.ts";
+import { agiComponentFlag } from "../../endgame/candidate-programme.ts";
+import { roadToAgiComponent } from "../../endgame/candidate-road.ts";
+import { advanceOneTick } from "../../engine/advance-tick.ts";
+import { createNewGame } from "../../engine/create-new-game.ts";
+import type { DeepMutable } from "../../engine/draft.ts";
+import { collectInvariantViolations } from "../../engine/invariants.ts";
+import type {
+  CommandId,
+  FacilityId,
+  LabId,
+  ModelId,
+  ProjectId,
+} from "../../model/ids.ts";
+import type { GameState, LabState, ProjectState } from "../../model/state.ts";
+import { cashMillions, gpuCount, tick } from "../../model/units.ts";
+import { seed128 } from "../../random/seed.ts";
+import { planQueuedProjectStarts } from "../project-framework.ts";
+import { quoteProjectCancellation } from "../project-control.ts";
+
+const content: CompiledContent = validateCompiledContent(rawBundle);
+
+type Mutable = DeepMutable<GameState>;
+
+function newState(cash = 100_000): Mutable {
+  const draft = structuredClone(
+    createNewGame(
+      {
+        seed: seed128("0123456789abcdef0123456789abcdef"),
+        difficultyId: contentId("base:difficulty.standard"),
+        leaderId: contentId("base:leader.thomas-hassabi"),
+        mandateId: contentId("base:mandate.build-the-science"),
+      },
+      content,
+    ),
+  ) as Mutable;
+  playerLab(draft).finance.cash = cashMillions(cash);
+  return draft;
+}
+
+function playerLab<S extends GameState | Mutable>(
+  state: S,
+): S extends Mutable ? DeepMutable<LabState> : LabState {
+  const lab = state.labs[state.run.playerLabId];
+  if (lab === undefined) throw new Error("player lab missing");
+  return lab as never;
+}
+
+/** Puts a project straight into the queue, so each test controls its slots exactly. */
+function addProject(
+  state: Mutable,
+  name: string,
+  slots: number,
+  status: ProjectState["status"] = "queued",
+  facility = "base:facility.staff-commons-1",
+): ProjectId {
+  const id = `run:project:${name}` as ProjectId;
+  state.projects[id] = {
+    id,
+    ownerLabId: state.run.playerLabId,
+    definitionId: contentId(facility),
+    kind: "construction",
+    status,
+    createdAt: tick(0),
+    ...(status === "active" ? { startedAt: tick(0) } : {}),
+    expectedDurationWeeks: 20,
+    progress: 0,
+    reservations: { majorProjectSlots: slots },
+    assignedResearcherIds: [],
+    completionOrder: playerLab(state).projects.projectIds.length,
+    payload: {
+      kind: "construction",
+      facilityDefinitionId: contentId(facility),
+      upfrontCostMillions: cashMillions(12),
+    },
+  };
+  playerLab(state).projects.projectIds.push(id);
+  return id;
+}
+
+type Unsent<C> = C extends GameCommand ? Omit<C, "meta" | "labId"> : never;
+
+function order(state: Readonly<GameState>, command: Unsent<GameCommand>): GameCommand {
+  return {
+    ...command,
+    labId: state.run.playerLabId,
+    meta: {
+      commandId: `command:${command.kind}:${String(state.run.tick)}` as CommandId,
+      expectedTick: state.run.tick,
+      issuedBy: "player",
+    },
+  } as unknown as GameCommand;
+}
+
+function run(
+  state: Readonly<GameState>,
+  command: Unsent<GameCommand>,
+): Readonly<GameState> {
+  const next = applyCommand(state, content, order(state, command)).state;
+  expect(collectInvariantViolations(next)).toEqual([]);
+  return next;
+}
+
+function waits(state: Readonly<GameState>): Record<string, string> {
+  return Object.fromEntries(
+    planQueuedProjectStarts(state, content, state.run.playerLabId).map((start) => [
+      start.project.id.replace("run:project:", ""),
+      start.wait ?? "starts",
+    ]),
+  );
+}
+
+describe("the project queue", () => {
+  it("does not let one-slot work overtake a two-slot building", () => {
+    const state = newState();
+    addProject(state, "running", 1, "active");
+    addProject(state, "fusion", 2);
+    addProject(state, "audit", 1);
+    expect(waits(state)).toEqual({ fusion: "project-slot", audit: "earlier-project" });
+
+    // The free slot goes to the building once the other one opens.
+    const running = state.projects["run:project:running" as ProjectId];
+    if (running === undefined) throw new Error("running project missing");
+    running.status = "completed";
+    running.progress = 1;
+    expect(waits(state)).toEqual({ fusion: "starts", audit: "project-slot" });
+  });
+
+  it("holds no slot for work the lab is too small to start at all", () => {
+    const state = newState();
+    addProject(state, "enormous", 3);
+    addProject(state, "audit", 1);
+    expect(waits(state)).toEqual({ enormous: "project-slot", audit: "starts" });
+  });
+
+  it("starts work the player moves ahead of a building that is still waiting", () => {
+    const state = newState();
+    addProject(state, "running", 1, "active");
+    const fusion = addProject(state, "fusion", 2);
+    const audit = addProject(state, "audit", 1);
+    const moved = run(state, {
+      kind: "move-queued-project",
+      projectId: audit,
+      direction: "earlier",
+    });
+    expect(moved.projects[audit]?.status).toBe("active");
+    expect(moved.projects[fusion]?.status).toBe("queued");
+  });
+
+  it("refuses moves past either end and moves of work that has started", () => {
+    const state = newState();
+    const running = addProject(state, "running", 2, "active");
+    const first = addProject(state, "first", 1);
+    const last = addProject(state, "last", 1);
+    const attempt = (projectId: ProjectId, direction: "earlier" | "later") =>
+      validateCommand(
+        state,
+        content,
+        order(state, { kind: "move-queued-project", projectId, direction }),
+      ).ok;
+    expect(attempt(first, "earlier")).toBe(false);
+    expect(attempt(last, "later")).toBe(false);
+    expect(attempt(running, "later")).toBe(false);
+    expect(attempt(first, "later")).toBe(true);
+  });
+});
+
+describe("calling work off", () => {
+  it("returns the whole price of work that has not begun, and frees the queue", () => {
+    const state = newState();
+    addProject(state, "running", 1, "active");
+    const fusion = addProject(state, "fusion", 2);
+    const audit = addProject(state, "audit", 1);
+    const cash = playerLab(state).finance.cash;
+    const after = run(state, { kind: "cancel-project", projectId: fusion });
+    expect(playerLab(after).finance.cash).toBe(cash + 12);
+    expect(after.projects[fusion]?.status).toBe("cancelled");
+    expect(after.projects[audit]?.status).toBe("active");
+    expect(after.decisionLog.at(-1)?.summary).toBe(
+      "Staff Commons called off before it began; $12M returned.",
+    );
+  });
+
+  it("refunds nothing once a week of work has been done", () => {
+    let state: Readonly<GameState> = newState();
+    const building = addProject(state as Mutable, "building", 1);
+    state = advanceOneTick(state, content).state;
+    expect(state.projects[building]?.progress).toBeGreaterThan(0);
+    expect(
+      quoteProjectCancellation(state, state.run.playerLabId, building),
+    ).toMatchObject({ mode: "stop", refundCashMillions: 0, blockers: [] });
+    const cash = playerLab(state).finance.cash;
+    const after = run(state, { kind: "cancel-project", projectId: building });
+    expect(playerLab(after).finance.cash).toBe(cash);
+    expect(after.projects[building]?.status).toBe("cancelled");
+  });
+
+  it("gives back a fundraising round's Aura and its place, but no Lifetime Aura", () => {
+    const state = newState();
+    playerLab(state).aura.spendable = 60;
+    playerLab(state).aura.lifetime = Math.max(60, playerLab(state).aura.lifetime);
+    const lifetime = playerLab(state).aura.lifetime;
+    const started = run(state, {
+      kind: "start-fundraising-campaign",
+      campaign: "quiet-bridge",
+    });
+    const project = Object.values(started.projects).find(
+      (candidate) => candidate.kind === "fundraising",
+    );
+    if (project === undefined) throw new Error("round missing");
+    const after = run(started, { kind: "cancel-project", projectId: project.id });
+    expect(playerLab(after).aura.spendable).toBe(60);
+    expect(playerLab(after).aura.lifetime).toBe(lifetime);
+    expect(
+      validateCommand(
+        after,
+        content,
+        order(after, { kind: "start-fundraising-campaign", campaign: "quiet-bridge" }),
+      ).ok,
+    ).toBe(true);
+  });
+
+  it("frees a stopped run's GPUs and keeps the successor saving of one never begun", () => {
+    const state = newState();
+    const labId = state.run.playerLabId;
+    state.endgameHistory.verifiedCandidateRetirementCount = 1;
+    state.endgameHistory.successorEfficiencyGrantConsumed = true;
+    const training = addProject(state, "training", 1);
+    const project = state.projects[training];
+    if (project === undefined) throw new Error("training missing");
+    project.kind = "training";
+    project.definitionId = contentId("base:project.training");
+    project.payload = {
+      kind: "training",
+      futureModelId: "run:model:future" as ModelId,
+      posture: "normal",
+      architectureId: content.training.baselineArchitectureId,
+      scale: "product",
+      recipeVersion: content.training.recipeVersion,
+      quotedAt: tick(0),
+      cashCostMillions: cashMillions(30),
+      committedTeraflops: 10,
+      reservedPhysicalGpus: gpuCount(1),
+      reservationGenerationCounts: {},
+      eraReferenceTeraflops: 10,
+      weeksElapsed: 0,
+      accumulatedTeraflopWeeks: 0,
+      successorEfficiencyApplied: true,
+      successorEfficiencyRate: 0.15,
+      failureChecks: [],
+      capabilityPenalty: 0,
+    };
+    playerLab(state).compute.reservations.push({
+      projectId: training,
+      gpus: gpuCount(1),
+      generationCounts: {},
+    });
+
+    const calledOff = structuredClone(state);
+    const kept = applyCommand(
+      calledOff,
+      content,
+      order(calledOff, { kind: "cancel-project", projectId: training }),
+    ).state;
+    expect(kept.labs[labId]?.compute.reservations).toEqual([]);
+    expect(kept.endgameHistory.successorEfficiencyGrantConsumed).toBe(false);
+    expect(kept.labs[labId]?.flags["endgame:successor-efficiency-rate"]).toBe(0.15);
+
+    project.status = "active";
+    project.startedAt = tick(0);
+    project.progress = 0.3;
+    const stopped = applyCommand(
+      state,
+      content,
+      order(state, { kind: "cancel-project", projectId: training }),
+    ).state;
+    expect(stopped.labs[labId]?.compute.reservations).toEqual([]);
+    expect(stopped.endgameHistory.successorEfficiencyGrantConsumed).toBe(true);
+  });
+
+  it("never touches crisis or coalition work, or another lab's", () => {
+    const state = newState();
+    const crisis = addProject(state, "crisis", 1);
+    const coalition = addProject(state, "coalition", 1);
+    const project = (id: ProjectId) => {
+      const found = state.projects[id];
+      if (found === undefined) throw new Error("project missing");
+      return found;
+    };
+    project(crisis).kind = "crisis";
+    project(coalition).kind = "coalition";
+    const own = addProject(state, "own", 1);
+    const labId = state.run.playerLabId;
+    expect(quoteProjectCancellation(state, labId, crisis).blockers).toHaveLength(1);
+    expect(quoteProjectCancellation(state, labId, coalition).blockers).toHaveLength(1);
+    expect(quoteProjectCancellation(state, labId, own).blockers).toEqual([]);
+    const rival = Object.keys(state.labs).find((id) => id !== labId) as LabId;
+    expect(quoteProjectCancellation(state, rival, own).blockers).toHaveLength(1);
+  });
+});
+
+describe("the road to an AGI", () => {
+  function withBuildings(...facilities: readonly string[]): Mutable {
+    const state = newState();
+    playerLab(state).facilities.instances.push(
+      ...facilities.map((facility, index) => ({
+        id: `run:facility:road-${String(index)}` as FacilityId,
+        definitionId: contentId(facility),
+        completedAt: tick(0),
+        majorProjectSlotBonus: 0,
+        modifierIds: [],
+      })),
+    );
+    return state;
+  }
+  const road = (state: Readonly<GameState>) =>
+    roadToAgiComponent(state, content, state.run.playerLabId, "world-engine");
+
+  it("names every missing building in order, and adds up the longest line", () => {
+    const state = withBuildings(
+      "base:facility.scientific-laboratory-1",
+      "base:facility.power-and-cooling-2",
+      "base:facility.data-centre-1",
+    );
+    const found = road(state);
+    expect(found?.buildings.map((building) => building.displayName)).toEqual([
+      "Fusion Reactor Array",
+      "Extra-Large Hadron Collider",
+      "Time Sphere",
+    ]);
+    expect(found?.buildings.map((building) => building.weeksLeft)).toEqual([52, 52, 52]);
+    expect(found?.buildings.map((building) => building.needsHardware)).toEqual([
+      "Rubin",
+      "Markov",
+      "Markov",
+    ]);
+    expect(found?.weeksAtLeast).toBe(52 * 3 + 26);
+  });
+
+  it("counts down as the first building goes up, and ends with the work", () => {
+    const state = withBuildings(
+      "base:facility.scientific-laboratory-1",
+      "base:facility.power-and-cooling-2",
+      "base:facility.data-centre-1",
+    );
+    const id = addProject(
+      state,
+      "fusion",
+      2,
+      "active",
+      "base:facility.fusion-reactor-array-1",
+    );
+    const project = state.projects[id];
+    if (project === undefined) throw new Error("fusion missing");
+    project.expectedDurationWeeks = 52;
+    project.progress = 0.5;
+    expect(road(state)?.buildings[0]).toMatchObject({
+      status: "building",
+      weeksLeft: 26,
+    });
+    expect(road(state)?.weeksAtLeast).toBe(26 + 52 * 2 + 26);
+
+    playerLab(state).flags[agiComponentFlag("world-engine")] = true;
+    expect(road(state)).toBeUndefined();
+  });
+});

@@ -35,7 +35,9 @@ function FacilityCatalogueCard({
     : facility.completed
       ? "Built"
       : facility.building
-        ? "Building"
+        ? facility.queued
+          ? "Queued"
+          : "Building"
         : facility.available
           ? majorProjectActionLabel(
               view,
@@ -67,6 +69,11 @@ function FacilityCatalogueCard({
         {facility.upcoming ? (
           <span className="facility-upcoming-chip">NEXT WAVE</span>
         ) : null}
+        {facility.roadToWorks.length === 0 ? null : (
+          <span className="facility-road-chip">
+            Needed for an AGI: {facility.roadToWorks.join(", ")}
+          </span>
+        )}
         <h3>{facility.displayName}</h3>
         <p>{compactSummary(facility.summary)}</p>
         {facility.upcoming ? (

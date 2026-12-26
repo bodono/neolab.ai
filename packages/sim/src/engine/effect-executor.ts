@@ -250,10 +250,8 @@ export function applyEffect(
       if (effect.resource === "aura-spendable") {
         const changeKind =
           effect.auraChangeKind ?? (effect.amount >= 0 ? "gain" : "spend");
-        if (
-          (changeKind === "gain" && effect.amount < 0) ||
-          (changeKind !== "gain" && effect.amount > 0)
-        ) {
+        const addsAura = changeKind === "gain" || changeKind === "refund";
+        if (addsAura ? effect.amount < 0 : effect.amount > 0) {
           throw new Error(
             `Aura ${changeKind} has inconsistent signed amount ${String(effect.amount)}`,
           );
@@ -272,7 +270,7 @@ export function applyEffect(
           const before = lab.aura.spendable;
           const after = Math.max(0, before + effect.amount);
           appliedDelta = after - before;
-          lifetimeDelta = Math.max(0, appliedDelta);
+          lifetimeDelta = changeKind === "refund" ? 0 : Math.max(0, appliedDelta);
           lab.aura.spendable = after;
           lab.aura.lifetime += lifetimeDelta;
           entryId = `aura:${String(draft.run.tick)}:${String(lab.aura.ledger.length).padStart(4, "0")}`;

@@ -297,9 +297,11 @@ describe("projectGameView", () => {
     // no free slot can change.
     const waitingRungs = labels(state, "evaluation");
     expect(waitingRungs).toHaveLength(ladder.length - 1);
-    expect(new Set(waitingRungs)).toEqual(
-      new Set(["Queued · waiting for an earlier evaluation"]),
-    );
+    // Each names the test it needs, so the player knows what to run first.
+    for (const label of waitingRungs) {
+      expect(label).toMatch(/^Queued · waiting for .+ to report$/);
+    }
+    expect(waitingRungs.join()).not.toContain("an earlier test");
 
     for (const family of [
       "base:facility.power-and-cooling-1",

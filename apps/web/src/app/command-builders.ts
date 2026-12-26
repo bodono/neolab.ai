@@ -18,6 +18,8 @@ import type {
   SetModelDeploymentPolicyCommand,
   DismissAnomalyCommand,
   InvestigateAnomalyCommand,
+  CancelProjectCommand,
+  MoveQueuedProjectCommand,
   ChooseGenericAdvanceCommand,
   ChoosePublicationPolicyCommand,
   AssignResearcherCommand,
@@ -539,6 +541,32 @@ export function anomalyCommand(
     meta: meta(view),
     labId: labId(view),
     anomalyId: anomalyId as DismissAnomalyCommand["anomalyId"],
+  };
+}
+
+export function cancelProjectCommand(
+  view: GameView,
+  projectId: string,
+): CancelProjectCommand {
+  return {
+    kind: "cancel-project",
+    meta: meta(view),
+    labId: labId(view),
+    projectId: projectId as CancelProjectCommand["projectId"],
+  };
+}
+
+export function moveQueuedProjectCommand(
+  view: GameView,
+  projectId: string,
+  direction: MoveQueuedProjectCommand["direction"],
+): MoveQueuedProjectCommand {
+  return {
+    kind: "move-queued-project",
+    meta: meta(view),
+    labId: labId(view),
+    projectId: projectId as MoveQueuedProjectCommand["projectId"],
+    direction,
   };
 }
 

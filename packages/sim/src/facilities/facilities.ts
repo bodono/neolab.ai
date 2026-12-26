@@ -160,6 +160,16 @@ export function facilityTierLimit(
   return 3;
 }
 
+/** The hardware generation that opens a facility tier, for the tiers that wait for one. */
+export function facilityHardwareEra(
+  content: CompiledContent,
+  tier: number,
+): string | undefined {
+  if (tier >= 5) return content.gpuGenerations[MARKOV_GENERATION_ID]?.displayName;
+  if (tier >= 4) return content.gpuGenerations[RUBIN_GENERATION_ID]?.displayName;
+  return undefined;
+}
+
 function facilityTierBlocker(tier: number): string {
   if (tier >= 5) return "Requires Markov-era hardware";
   if (tier >= 4) return "Requires Rubin-era hardware";

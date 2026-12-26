@@ -28,6 +28,8 @@ export type {
   StartEvaluationCommand,
   DismissAnomalyCommand,
   InvestigateAnomalyCommand,
+  CancelProjectCommand,
+  MoveQueuedProjectCommand,
   RespondToDecisionEventCommand,
   StartProductisationCommand,
   SetModelDeploymentPolicyCommand,

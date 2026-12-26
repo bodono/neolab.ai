@@ -12,6 +12,7 @@ import {
   startAgiComponentCommand,
 } from "../../app/command-builders.ts";
 import { majorProjectActionLabel } from "../../app/major-projects.ts";
+import { CandidateRoadList, LongestRoadLine } from "./candidate-road.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { provenCopyText } from "../models/nomination-pause.ts";
@@ -151,6 +152,7 @@ export function AgiWorkspace({
               </p>
             </div>
           )}
+          <LongestRoadLine components={programme.components} />
           <div className="agi-component-grid">
             {programme.components.map((component) => {
               const command = startAgiComponentCommand(view, component.componentType);
@@ -169,6 +171,7 @@ export function AgiWorkspace({
                   <small className="agi-component-benefit">
                     On completion: {component.benefitLabel}
                   </small>
+                  <CandidateRoadList component={component} />
                   {component.status === "available" ? (
                     <button
                       type="button"

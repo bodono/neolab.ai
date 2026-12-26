@@ -147,17 +147,47 @@ function compareProjects(left: ProjectState, right: ProjectState): number {
         : 1;
 }
 
-/** Why a queued project is not starting: undefined means it takes the next slot. */
-export type QueuedProjectWait = "project-slot" | "prerequisite";
+/**
+ * Why a queued project is not starting: undefined means it takes the next slot.
+ * `project-slot` is the project at the front, short of free slots, and
+ * `earlier-project` is one behind it that would otherwise overtake it.
+ */
+export type QueuedProjectWait = "project-slot" | "earlier-project" | "prerequisite";
 
 export interface QueuedProjectStart {
   readonly project: ProjectState;
   readonly wait?: QueuedProjectWait;
+  /** The blocked project at the front of the queue, when that is what holds this one. */
+  readonly waitingForProjectId?: ProjectId;
+  /** This one is at the front and keeps the free slots for itself. */
+  readonly holdsFreeSlots?: true;
+}
+
+/** Queued projects in the lab's own order, with crisis work ahead of the rest. */
+export function queuedProjectsInOrder(
+  state: Readonly<GameState>,
+  labId: LabId,
+): readonly ProjectState[] {
+  const queued = requireLab(state, labId)
+    .projects.projectIds.map((projectId) => state.projects[projectId])
+    .filter(
+      (project): project is ProjectState =>
+        project !== undefined && project.status === "queued",
+    );
+  return [
+    ...queued.filter((project) => project.kind === "crisis"),
+    ...queued.filter((project) => project.kind !== "crisis"),
+  ];
 }
 
 /**
  * The queue in the order it will be served, with what each project is waiting
  * for. Starting projects and describing the queue share this one rule.
+ *
+ * Ordinary work starts strictly in queue order. A two-slot building at the
+ * front holds the first free slot until a second one opens; otherwise every
+ * one-slot test queued after it would overtake it and it might never start.
+ * The player can move work up, or take it off, when that wait is not worth it.
  */
 export function planQueuedProjectStarts(
   state: Readonly<GameState>,
@@ -165,44 +195,62 @@ export function planQueuedProjectStarts(
   labId: LabId,
 ): readonly QueuedProjectStart[] {
   const capacity = calculateProjectCapacity(state, content, labId);
+  const largestPossibleReservation =
+    capacity.majorProjectSlots - capacity.recoveryMajorProjectSlots;
   let majorAvailable = capacity.availableMajorProjectSlots;
   let crisisFloorRemaining = Math.max(
     0,
     CRISIS_SLOT_FLOOR - capacity.occupiedCrisisSlots,
   );
+  let heldForProjectId: ProjectId | undefined;
   // Crisis projects start first: freed slots always go to the crisis
   // before construction, and the floor guarantees the crisis is never
   // starved by a fully committed campus.
-  return requireLab(state, labId)
-    .projects.projectIds.map((projectId) => state.projects[projectId])
-    .filter(
-      (project): project is ProjectState =>
-        project !== undefined && project.status === "queued",
-    )
-    .sort(
-      (left, right) =>
-        Number(right.kind === "crisis") - Number(left.kind === "crisis") ||
-        compareProjects(left, right),
-    )
-    .map((project): QueuedProjectStart => {
-      const handler = requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind);
-      if (handler.canActivate?.(state, content, project) === false) {
-        return { project, wait: "prerequisite" };
+  return queuedProjectsInOrder(state, labId).map((project): QueuedProjectStart => {
+    const handler = requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind);
+    if (handler.canActivate?.(state, content, project) === false) {
+      return { project, wait: "prerequisite" };
+    }
+    const slots = project.reservations.majorProjectSlots;
+    if (project.kind === "crisis") {
+      if (slots > Math.max(majorAvailable, crisisFloorRemaining)) {
+        return { project, wait: "project-slot" };
       }
-      const slots = project.reservations.majorProjectSlots;
-      const canStart =
-        project.kind === "crisis"
-          ? slots <= Math.max(majorAvailable, crisisFloorRemaining)
-          : slots <= majorAvailable;
-      if (!canStart) return { project, wait: "project-slot" };
-      if (project.kind === "crisis") {
-        crisisFloorRemaining = Math.max(0, crisisFloorRemaining - slots);
-        majorAvailable = Math.max(0, majorAvailable - slots);
-      } else {
-        majorAvailable -= slots;
-      }
+      crisisFloorRemaining = Math.max(0, crisisFloorRemaining - slots);
+      majorAvailable = Math.max(0, majorAvailable - slots);
       return { project };
-    });
+    }
+    if (heldForProjectId !== undefined && slots > 0) {
+      return {
+        project,
+        wait: "earlier-project",
+        waitingForProjectId: heldForProjectId,
+      };
+    }
+    if (slots > majorAvailable) {
+      // Work too large for the lab as it stands holds nothing: no slot that
+      // opens could ever start it.
+      if (slots > largestPossibleReservation) return { project, wait: "project-slot" };
+      heldForProjectId = project.id;
+      return { project, wait: "project-slot", holdsFreeSlots: true };
+    }
+    majorAvailable -= slots;
+    return { project };
+  });
+}
+
+/** Free slots that work ordered now would find once the queue ahead of it is served. */
+export function slotsLeftByQueue(
+  starts: readonly QueuedProjectStart[],
+  availableMajorProjectSlots: number,
+): number {
+  if (starts.some((start) => start.holdsFreeSlots === true)) return 0;
+  return starts
+    .filter((start) => start.wait === undefined)
+    .reduce(
+      (free, { project }) => Math.max(0, free - project.reservations.majorProjectSlots),
+      availableMajorProjectSlots,
+    );
 }
 
 export function activateEligibleQueuedProjects(

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import {
+  agiComponentsBeyondFacility,
   formatTeraflops,
   formatValuation,
   generationTeraflopsPerGpu,
@@ -39,6 +40,23 @@ export function facilitiesUnlockedByHardware(
     .sort((left, right) => left.localeCompare(right));
 }
 
+/** Of those plans, the ones an AGI cannot be built without. */
+export function agiFacilitiesUnlockedByHardware(
+  content: BrowserContent,
+  generationId: string,
+): readonly string[] {
+  const tier = FACILITY_TIER_BY_HARDWARE[generationId];
+  if (tier === undefined) return [];
+  return Object.values(content.facilities)
+    .filter(
+      (facility) =>
+        facility.tier === tier &&
+        agiComponentsBeyondFacility(content, facility.id).length > 0,
+    )
+    .map((facility) => facility.displayName)
+    .sort((left, right) => left.localeCompare(right));
+}
+
 export function GpuGenerationDialog({
   generationId,
   content,
@@ -66,6 +84,7 @@ export function GpuGenerationDialog({
       : generation.trainingFactor / predecessor.trainingFactor;
   const perGpu = generationTeraflopsPerGpu(generation);
   const unlockedFacilities = facilitiesUnlockedByHardware(content, generationId);
+  const agiFacilities = agiFacilitiesUnlockedByHardware(content, generationId);
   return (
     <div className="modal-backdrop">
       <section
@@ -121,6 +140,12 @@ export function GpuGenerationDialog({
                 available
               </strong>
               <p>{unlockedFacilities.join(" · ")}</p>
+              {agiFacilities.length === 0 ? null : (
+                <p>
+                  <strong>Needed for an AGI:</strong> {agiFacilities.join(" · ")}. Each
+                  takes months or years, so an early start counts.
+                </p>
+              )}
             </div>
           </section>
         ) : null}

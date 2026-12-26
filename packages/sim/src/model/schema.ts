@@ -162,7 +162,7 @@ const effectSchema: z.ZodType = z.lazy(() =>
         resource: z.enum(["cash", "aura-spendable"]),
         amount: z.number().finite(),
         financeCategory: financeCategorySchema.optional(),
-        auraChangeKind: z.enum(["gain", "spend", "loss"]).optional(),
+        auraChangeKind: z.enum(["gain", "spend", "loss", "refund"]).optional(),
         auraCategory: z
           .enum([
             "paper",
@@ -823,7 +823,7 @@ const labSchema = z
               .object({
                 id: nonEmpty,
                 occurredAt: tickSchema,
-                kind: z.enum(["gain", "spend", "loss"]),
+                kind: z.enum(["gain", "spend", "loss", "refund"]),
                 category: z.enum([
                   "paper",
                   "model-launch",
@@ -1934,6 +1934,7 @@ const projectSchema = z
           weeksElapsed: z.number().int().min(0),
           accumulatedTeraflopWeeks: finite.min(0),
           successorEfficiencyApplied: z.literal(true).optional(),
+          successorEfficiencyRate: finite.min(0).max(1).optional(),
           successorComputeEfficiencyMultiplier: finite.min(1).optional(),
           campaignMaturityStageAtAuthorisation: nonEmpty.optional(),
           safetyInputsAtAuthorisation: z

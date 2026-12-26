@@ -20,6 +20,7 @@ import type {
   FundingOfferId,
   LabId,
   ModelId,
+  ProjectId,
   ResearcherId,
 } from "../model/ids.ts";
 import type { ConstructionQuote } from "../facilities/facilities.ts";
@@ -42,6 +43,7 @@ import type {
   RetirementProcedureId,
 } from "../model/state.ts";
 import type { Tick } from "../model/units.ts";
+import type { ProjectQueueDirection } from "../projects/project-control.ts";
 import type { TrainingQuote } from "../training/training.ts";
 import type { EvaluationQuote } from "../evaluations/evaluations.ts";
 import type { EventOptionPreview } from "../events/event-engine.ts";
@@ -268,6 +270,23 @@ export interface InvestigateAnomalyCommand {
   readonly meta: CommandMeta;
   readonly labId: LabId;
   readonly anomalyId: AnomalyId;
+}
+
+/** Takes work off the queue, or stops work that is already running. */
+export interface CancelProjectCommand {
+  readonly kind: "cancel-project";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly projectId: ProjectId;
+}
+
+/** Swaps a waiting project with its neighbour in the queue. */
+export interface MoveQueuedProjectCommand {
+  readonly kind: "move-queued-project";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly projectId: ProjectId;
+  readonly direction: ProjectQueueDirection;
 }
 
 export interface RespondToDecisionEventCommand {
@@ -504,6 +523,8 @@ export type GameCommand =
   | StartEvaluationCommand
   | DismissAnomalyCommand
   | InvestigateAnomalyCommand
+  | CancelProjectCommand
+  | MoveQueuedProjectCommand
   | RespondToDecisionEventCommand
   | StartProductisationCommand
   | SetModelDeploymentPolicyCommand
