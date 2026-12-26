@@ -305,6 +305,37 @@ describe("player-safe audio presentation", () => {
     ).toEqual([]);
   });
 
+  it("adds no notice for a new tier when the candidate's own screen tells it", () => {
+    const model = view.models.cards[0]!;
+    const reached: DomainEvent = {
+      kind: "capability-tier-reached",
+      modelId: model.modelId as never,
+      tierId: "base:capability-tier.7" as never,
+      level: 7,
+    };
+    const explained = (presentationQueue: typeof view.presentationQueue): boolean =>
+      cuesForDomainEvent(reached, { ...view, presentationQueue }, 5, 0).every(
+        ({ hasOwnWindow }) => hasOwnWindow === true,
+      );
+    expect(explained([])).toBe(false);
+    expect(
+      explained([
+        {
+          key: "candidate-arrival:1",
+          kind: "candidate-arrival",
+          attention: "modal",
+          modelId: model.modelId,
+          modelDisplayName: model.displayName,
+          createdAtTick: 5,
+          justTrained: true,
+          earlierCrises: 0,
+          othersOffered: 0,
+          safety: { headline: "Unknown", measured: [], untested: [] },
+        },
+      ]),
+    ).toBe(true);
+  });
+
   it("plays a one-shot success cue when the player's training run completes", () => {
     const model = view.models.cards[0]!;
     const completed: DomainEvent = {

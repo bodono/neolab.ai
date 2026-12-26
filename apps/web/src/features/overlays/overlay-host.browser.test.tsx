@@ -31,6 +31,7 @@ function completionView(
       },
     },
     eventQueue: { items: [] },
+    models: { candidateCustody: { artifacts: [] } },
     presentationQueue: [
       {
         key: "capability-tier:model:aquarius-7:7",
@@ -105,6 +106,7 @@ describe("OverlayHost training completion actions", () => {
           onCloseRequestedEvent={vi.fn()}
           onEventResolved={vi.fn()}
           onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
           onInspectPresentation={vi.fn()}
           onProductisePresentation={onProductisePresentation}
         />,
@@ -144,6 +146,42 @@ describe("OverlayHost training completion actions", () => {
           onCloseRequestedEvent={vi.fn()}
           onEventResolved={vi.fn()}
           onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
+          onInspectPresentation={vi.fn()}
+          onProductisePresentation={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(mount.textContent).not.toContain("Configure launch");
+  });
+
+  it("does not offer to sell a model that may be superintelligence", () => {
+    const view = completionView(true);
+    act(() =>
+      root.render(
+        <OverlayHost
+          view={{
+            ...view,
+            models: {
+              ...view.models,
+              candidateCustody: {
+                ...view.models.candidateCustody,
+                artifacts: [{ modelId: "model:aquarius-7" }] as never,
+              },
+            },
+          }}
+          runtime={runtime}
+          deferredEventIds={new Set()}
+          requestedEventId={undefined}
+          exclusiveSequenceActive={false}
+          userOverlay={undefined}
+          onAcknowledgePresentation={vi.fn()}
+          onDeferEvent={vi.fn()}
+          onCloseRequestedEvent={vi.fn()}
+          onEventResolved={vi.fn()}
+          onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
           onInspectPresentation={vi.fn()}
           onProductisePresentation={vi.fn()}
         />,
@@ -169,6 +207,7 @@ describe("OverlayHost training completion actions", () => {
           onCloseRequestedEvent={vi.fn()}
           onEventResolved={vi.fn()}
           onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
           onInspectPresentation={vi.fn()}
           onProductisePresentation={onProductisePresentation}
         />,
@@ -199,6 +238,7 @@ describe("OverlayHost training completion actions", () => {
           onCloseRequestedEvent={vi.fn()}
           onEventResolved={vi.fn()}
           onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
           onInspectPresentation={vi.fn()}
           onProductisePresentation={vi.fn()}
         />,
@@ -230,6 +270,7 @@ describe("OverlayHost training completion actions", () => {
           onCloseRequestedEvent={vi.fn()}
           onEventResolved={vi.fn()}
           onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
           onInspectPresentation={vi.fn()}
           onProductisePresentation={vi.fn()}
         />,
@@ -265,6 +306,7 @@ describe("OverlayHost training completion actions", () => {
             onCloseRequestedEvent={vi.fn()}
             onEventResolved={vi.fn()}
             onResolveEndgameReturn={vi.fn()}
+            onResolveArrival={vi.fn()}
             onInspectPresentation={vi.fn()}
             onProductisePresentation={vi.fn()}
           />,

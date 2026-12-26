@@ -868,7 +868,7 @@ function eventHasOwnWindow(event: DomainEvent, view: GameView): boolean {
     case "capability-tier-reached":
       return view.presentationQueue.some(
         (item) =>
-          item.kind === "capability-tier" &&
+          (item.kind === "capability-tier" || item.kind === "candidate-arrival") &&
           item.attention === "modal" &&
           item.modelId === event.modelId,
       );

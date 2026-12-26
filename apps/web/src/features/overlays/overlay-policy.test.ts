@@ -127,7 +127,40 @@ const rivalSetback: PresentationQueueItemView = {
   elapsedWeeks: 26,
 };
 
+const arrival: PresentationQueueItemView = {
+  key: "candidate-arrival:model:1:35",
+  kind: "candidate-arrival",
+  attention: "modal",
+  modelId: "model:1",
+  modelDisplayName: "Aquarius-7",
+  createdAtTick: 35,
+  justTrained: true,
+  earlierCrises: 0,
+  othersOffered: 0,
+  safety: { headline: "Unknown", measured: [], untested: ["Alignment"] },
+};
+
 describe("overlay priority policy", () => {
+  it("keeps the player's own candidate until the week's other windows are done", () => {
+    const quiet = {
+      events: [],
+      presentations: [arrival, discovery],
+      deferredEventIds: new Set<string>(),
+      exclusiveSequenceActive: false,
+    };
+    // Its buttons lead to other pages, which nothing should then cover.
+    expect(chooseOverlay(quiet)).toMatchObject({ item: { key: discovery.key } });
+    const waiting = { ...quiet, presentations: [arrival] };
+    const decision = event("decision", "decision", 1);
+    expect(chooseOverlay({ ...waiting, events: [decision] })).toMatchObject({
+      kind: "event",
+    });
+    expect(chooseOverlay({ ...waiting, userOverlayKey: "paper:1" })).toMatchObject({
+      kind: "user",
+    });
+    expect(chooseOverlay(waiting)).toMatchObject({ item: { key: arrival.key } });
+  });
+
   it("orders critical above discovery above urgent above ordinary decisions and user overlays", () => {
     const common = {
       presentations: [discovery],

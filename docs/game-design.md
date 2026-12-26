@@ -3687,6 +3687,15 @@ A completed model which satisfies the capability and Candidate Programme gates e
 2. Snapshots the candidate and institutional state for the after-action report.
 3. Opens Stage One.
 
+That week opens the **arrival screen**, once the week's other windows are done. It replaces the ordinary evaluation pop-up for that model, and answers in one place:
+
+- **Is it real?** The estimated chance and the team's own reading, or what an earlier launch proved about this line.
+- **What your tests say.** Each safety trait as good, bad or unclear. A lab that never tested sees that it would be guessing.
+- **What nobody knows.** Always at least one line, however much the lab has tested: only a launch settles whether a model is real.
+- **The race.** The race bar's own headline and each rival's estimate in weeks. The player's own launch is counted as if this model were nominated today. A rival's odds of being real are never shown, because no lab would know them.
+
+It offers four answers: nominate the model through the formal order, test it first, shut it down, or decide later. With several qualified models the first answer compares them instead. A model that qualifies later gets the same screen, and the news is dropped once a model is nominated or leaves the list.
+
 The player may also wait. The clock keeps running, rivals keep working, and every qualified model stays dangerous to hold, but a better model that qualifies meanwhile joins the list. Once one is nominated the list is closed.
 
 A rival candidate alone does not create the player's Deployment Crisis. It starts the rival countdown and a **Race Emergency** event; the player's lab must still nominate its own qualifying artifact.

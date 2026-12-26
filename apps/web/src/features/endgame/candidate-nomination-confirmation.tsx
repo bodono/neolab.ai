@@ -97,7 +97,7 @@ export function ConfirmationDecisionContext({
       <strong>{actionCost}</strong>
       <small>
         {endgame === undefined
-          ? `It is ${formatGameWeekInText(currentTick ?? 0)} · ordinary clocks are held while this order awaits you; they resume if you return`
+          ? `It is ${formatGameWeekInText(currentTick ?? 0)} · ordinary clocks are held while this order awaits you`
           : `Crisis week ${String(endgame.weeksInCrisis)} · clocks held while this order awaits you; they resume if you return${clocks.length === 0 ? " · no external clock estimate" : ` · ${clocks}`}`}
       </small>
     </div>
@@ -112,6 +112,7 @@ export function CandidateNominationConfirmationContent({
   endgame,
   measuredFrontierCapability,
   inFlightTraining = [],
+  cancelLabel = "Return to custody",
   onCancel,
   onConfirm,
   trainedAtTick,
@@ -128,6 +129,8 @@ export function CandidateNominationConfirmationContent({
     readonly progressLabel: string;
     readonly status: string;
   }[];
+  /** What stepping back leads to. With training under way it says so instead. */
+  readonly cancelLabel?: string;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
   readonly trainedAtTick: number;
@@ -182,9 +185,7 @@ export function CandidateNominationConfirmationContent({
       />
       <footer>
         <button type="button" className="secondary" onClick={onCancel}>
-          {inFlightTraining.length === 0
-            ? "Return to custody"
-            : "Return and finish training"}
+          {inFlightTraining.length === 0 ? cancelLabel : "Return and finish training"}
         </button>
         <button type="button" className="nomination-order" onClick={onConfirm}>
           {inFlightTraining.length === 0

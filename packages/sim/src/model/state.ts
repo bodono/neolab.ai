@@ -2605,6 +2605,14 @@ export type PresentationItemState =
       readonly createdAt: Tick;
     }
   | {
+      /** The player's own model qualified as a candidate this week. */
+      readonly key: string;
+      readonly kind: "candidate-arrival";
+      readonly attention: "modal";
+      readonly modelId: ModelId;
+      readonly createdAt: Tick;
+    }
+  | {
       readonly key: string;
       readonly kind: "autonomy-unlock";
       readonly attention: "modal";
