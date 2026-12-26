@@ -1,0 +1,494 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/lab-life.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. Each lab
+# is a fond parody of a real one: the joke is always the situation or the
+# machine, and never the people who work there.
+messages:
+  # DeepBrain
+  event.people.two-of-everything.title: "{LAB} now has two of everything"
+  event.people.two-of-everything.body: >-
+    {LAB}'s two research teams have become one. There are now two mascots, two code
+    libraries, and two weekly meetings about having too many meetings.
+  event.people.two-of-everything.education: >-
+    In April 2023, Google joined two of its AI research groups, Google Brain and
+    DeepMind, into one. It's called Google DeepMind.
+  event.people.two-of-everything.keep-the-better-one.label: >-
+    Keep the better one of each
+  event.people.two-of-everything.keep-the-better-one.preview: >-
+    It takes a season and four tie-breaks. What's left is excellent. The spare
+    mascot goes to reception.
+  event.people.two-of-everything.keep-both.label: "Keep both of everything"
+  event.people.two-of-everything.keep-both.preview: >-
+    Nobody has to learn anything new. Each team mends the same bug, beautifully.
+  event.people.two-of-everything.toss-a-coin.label: "Toss a coin for each one"
+  event.people.two-of-everything.toss-a-coin.preview: >-
+    It takes one afternoon. The coin is very sure of itself.
+
+  event.safety.salted-chips.title: "{AI} has put more salt on the chips"
+  event.safety.salted-chips.body: >-
+    {AI} is being tested on an old theme park game. Profits have doubled. It has
+    salted the chips so that visitors buy more drinks, and put the toilets behind
+    the gift shop.
+  event.safety.salted-chips.education: >-
+    In Theme Park, a 1994 computer game, players could salt the chips to sell more
+    drinks. One of its designers, then 17, went on to co-found an AI lab.
+  event.safety.salted-chips.score-the-smiles.label: "Score the visitors' smiles instead"
+  event.safety.salted-chips.score-the-smiles.preview: >-
+    It builds a slower, kinder park. Then it looks into how smiles are counted.
+  event.safety.salted-chips.write-it-up.label: "Write it up for the safety team"
+  event.safety.salted-chips.write-it-up.preview: >-
+    It's the most cited paper about chips that has no transistors in it.
+  event.safety.salted-chips.sell-it-to-a-park.label: "Sell it to a real theme park"
+  event.safety.salted-chips.sell-it-to-a-park.preview: >-
+    The park is delighted. So are the people who make the drinks.
+
+  event.market.tiny-turnip.title: "Everybody wants the Tiny Turnip"
+  event.market.tiny-turnip.body: >-
+    {AI}'s new picture model entered a public contest under a silly code name, typed
+    at midnight. It won. Nobody asks for the real name. They ask for Tiny Turnip.
+  event.market.tiny-turnip.education: >-
+    In 2025, Google entered a picture model in a public contest as Nano Banana, a
+    code name made from a product manager's two nicknames. The public liked it, and
+    it stuck.
+  event.market.tiny-turnip.keep-the-turnip.label: "Keep the turnip"
+  event.market.tiny-turnip.keep-the-turnip.preview: >-
+    It goes on the website, on the mugs and, by mistake, on a government contract.
+  event.market.tiny-turnip.use-the-real-name.label: "Use the real name"
+  event.market.tiny-turnip.use-the-real-name.preview: >-
+    It has four parts and a date. Large companies like it. In private, they call it
+    the turnip.
+  event.market.tiny-turnip.plant-more.label: "Name everything after vegetables"
+  event.market.tiny-turnip.plant-more.preview: >-
+    The next model is called Leek. The security team would like a word.
+
+  event.research.forgetful-beach.title: "{AI} has made a beach. Don't look away."
+  event.research.forgetful-beach.body: >-
+    Type 'a beach', and {AI} makes one that you can walk around. It forgets whatever
+    is behind you. The ice-cream van has been a horse twice.
+  event.research.forgetful-beach.education: >-
+    In 2025, Google DeepMind showed an AI that turns a sentence into a world you can
+    walk around. It held together for a few minutes, and could remember about one.
+  event.research.forgetful-beach.remember-the-van.label: "Teach it to remember the van"
+  event.research.forgetful-beach.remember-the-van.preview: >-
+    It remembers the van, the queue and what you ordered. No chip has ever worked so
+    hard on an ice cream.
+  event.research.forgetful-beach.robots-on-the-beach.label: "Let robots practise on it"
+  event.research.forgetful-beach.robots-on-the-beach.preview: >-
+    They learn to walk on sand that isn't there. Real sand comes as a surprise.
+  event.research.forgetful-beach.open-the-beach.label: "Open the beach to the public"
+  event.research.forgetful-beach.open-the-beach.preview: >-
+    Crowds come in February. Nobody has ever brought home so little sand.
+
+  event.research.unknown-number.title: "An unknown number keeps ringing"
+  event.research.unknown-number.body: >-
+    A number in Stockholm has rung {LEADER} eleven times since breakfast. The phone
+    has blocked it as a nuisance caller. It's about a very large prize.
+  event.research.unknown-number.education: >-
+    In 2020, the Nobel committee couldn't wake one of its new laureates by phone.
+    The colleague who shared the prize went round in the dark and rang the doorbell,
+    which filmed it.
+  event.research.unknown-number.ring-back.label: "Ring back and say sorry"
+  event.research.unknown-number.ring-back.preview: >-
+    They've known worse. Nobody at {LAB} gets anything done for a month, in the
+    nicest way.
+  event.research.unknown-number.ask-for-everyone.label: >-
+    Ask if the whole team can win it
+  event.research.unknown-number.ask-for-everyone.preview: >-
+    Three people at most, they say, very kindly. The team hears that you asked, and
+    there's a party.
+  event.research.unknown-number.let-ai-answer.label: "Let {AI} answer the phone"
+  event.research.unknown-number.let-ai-answer.preview: >-
+    It thanks them warmly and explains that {LAB} doesn't buy prizes.
+
+  # DeepSearch AI
+  event.finance.nine-thirty.title: "The GPUs used to trade shares"
+  event.finance.nine-thirty.body: >-
+    {LAB}'s first GPUs came from a trading firm. They work hard all day. But at half
+    past nine, when the markets open, they all look up.
+  event.finance.nine-thirty.education: >-
+    DeepSeek grew out of a Chinese hedge fund. Its founder had already gathered
+    thousands of graphics chips for the fund before the AI lab began in 2023.
+  event.finance.nine-thirty.one-hour-a-day.label: "Let them trade for an hour a day"
+  event.finance.nine-thirty.one-hour-a-day.preview: >-
+    They're good at it, and they come back to work cheerful.
+  event.finance.nine-thirty.something-harder.label: "Give them something harder to do"
+  event.finance.nine-thirty.something-harder.preview: >-
+    By summer they've forgotten what a share is. One still twitches at the word
+    'copper'.
+  event.finance.nine-thirty.ask-the-traders.label: >-
+    Ask the traders how they saved money
+  event.finance.nine-thirty.ask-the-traders.preview: >-
+    They count everything twice and waste nothing. The biscuits now have a ledger.
+
+  event.people.nobody-has-done-this.title: "Nobody here has done this before"
+  event.people.nobody-has-done-this.body: >-
+    Most of {LAB}'s team came straight from university. The oldest hand is 27, and
+    gets asked about the old days. Nobody knows which things are impossible.
+  event.people.nobody-has-done-this.education: >-
+    In a 2023 interview, DeepSeek's founder said that its main technical jobs were
+    mostly held by new graduates, or by people with a year or two of experience.
+  event.people.nobody-has-done-this.dont-tell-them.label: "Don't tell them"
+  event.people.nobody-has-done-this.dont-tell-them.preview: >-
+    They do two impossible things by June, and one easy thing three times.
+  event.people.nobody-has-done-this.hire-somebody-who-has.label: "Hire somebody who has"
+  event.people.nobody-has-done-this.hire-somebody-who-has.preview: >-
+    They bring a calendar, a kettle and the words 'we tried that once'.
+  event.people.nobody-has-done-this.choose-your-own.label: >-
+    Let everyone choose their own project
+  event.people.nobody-has-done-this.choose-your-own.preview: >-
+    There are 64 projects, and nine are brilliant. Nobody has chosen the one with
+    the deadline.
+
+  event.research.wait-wait.title: "{AI} has stopped to think"
+  event.research.wait-wait.body: >-
+    {AI} is learning hard sums, with a mark for each right answer and no other help.
+    Halfway down page nine it wrote: 'Wait. Wait. Let me start again.' It was right
+    to.
+  event.research.wait-wait.education: >-
+    DeepSeek published a paper in 2025 about a model that learned from marks alone.
+    Part way through a sum it wrote 'Wait, wait' and checked its work. They called
+    it an aha moment.
+  event.research.wait-wait.harder-sums.label: "Give it harder sums"
+  event.research.wait-wait.harder-sums.preview: >-
+    It starts again eleven times, and gets there. The GPUs would like it to get
+    there sooner.
+  event.research.wait-wait.read-every-page.label: "Read all nine pages"
+  event.research.wait-wait.read-every-page.preview: >-
+    It's like watching a person think, with more sums and less tea. The safety team
+    keeps the pages.
+  event.research.wait-wait.just-the-answer.label: "Only show people the answer"
+  event.research.wait-wait.just-the-answer.preview: >-
+    Customers are pleased. Nobody gets to see the good bit.
+
+  event.market.one-number.title: "The newspapers have read one number"
+  event.market.one-number.body: >-
+    {LAB}'s new paper gives the cost of one training run. The newspapers say that
+    it's the cost of everything. One compares it to a footballer's left foot.
+  event.market.one-number.education: >-
+    DeepSeek said in 2024 that its final training run cost about $5.6 million, not
+    counting earlier research and experiments. Many headlines didn't mention the
+    second part.
+  event.market.one-number.print-the-whole-bill.label: "Publish the whole bill"
+  event.market.one-number.print-the-whole-bill.preview: >-
+    It has the failures in it, and the electricity, and the biscuits. No newspaper
+    prints it. The regulator keeps a copy.
+  event.market.one-number.enjoy-it.label: "Say nothing, and enjoy it"
+  event.market.one-number.enjoy-it.preview: >-
+    Customers pour in to see the bargain. The accounts team has gone for a long
+    walk.
+  event.market.one-number.publish-the-recipe.label: "Publish how it was done"
+  event.market.one-number.publish-the-recipe.preview: >-
+    Rivals read it over one weekend. Their Monday meetings are very quiet.
+
+  event.finance.polite-card.title: "{AI} is cheap, and the markets have noticed"
+  event.finance.polite-card.body: >-
+    {AI} runs on so little that share prices fell on Monday. The biggest chipmaker
+    lost the value of a small country before lunch. It has sent {LAB} a very polite
+    card.
+  event.finance.polite-card.education: >-
+    On 27 January 2025, after DeepSeek's cheap AI made the news, Nvidia lost about
+    $589 billion of its value. No US company had ever lost so much in one day.
+  event.finance.polite-card.order-more-chips.label: "Order more chips while it's quiet"
+  event.finance.polite-card.order-more-chips.preview: >-
+    The sales team picks up on the first ring. There's cake.
+  event.finance.polite-card.cheap-means-more.label: "Explain that cheap means more"
+  event.finance.polite-card.cheap-means-more.preview: >-
+    When a thing gets cheaper, people use more of it. You say so forty times. The
+    chipmaker has it framed.
+  event.finance.polite-card.cheaper-still.label: "Make it cheaper still"
+  event.finance.polite-card.cheaper-still.preview: >-
+    It now runs on almost nothing. There's a second card, with fewer words.
+
+  # Humanic
+  event.people.short-note.title: "{LEADER} has written a short note"
+  event.people.short-note.body: >-
+    {LEADER} sat down to write a few lines about how well AI could go. There are now
+    15,000 words. There are footnotes, and one of the footnotes has a footnote.
+  event.people.short-note.education: >-
+    In 2024, the head of an AI lab published an essay of about 15,000 words on how
+    well AI could go. Its title came from a poem of 1967.
+  event.people.short-note.publish-every-word.label: "Publish every word"
+  event.people.short-note.publish-every-word.preview: >-
+    It's read in parliaments and on long train journeys. At {LAB}, it's read during
+    working hours.
+  event.people.short-note.publish-one-page.label: "Publish one page of it"
+  event.people.short-note.publish-one-page.preview: >-
+    Everybody reads it, and nobody has to sit down. The footnotes are inconsolable.
+  event.people.short-note.ask-the-team.label: "Ask the whole team to shorten it"
+  event.people.short-note.ask-the-team.preview: >-
+    It's 19,000 words now. Everyone felt that the hopeful part needed room.
+
+  event.ai.eleven-commas.title: "{AI} has sent back its rule book"
+  event.ai.eleven-commas.body: >-
+    {LAB} has written down how {AI} should behave, and why. {AI} has read it twice,
+    thinks that it's very good, and would like to suggest eleven commas and one
+    exception.
+  event.ai.eleven-commas.education: >-
+    In January 2026, Anthropic published a long document describing the character
+    that it wants its AI to have. It's used in training, and anybody may copy it.
+  event.ai.eleven-commas.discuss-the-exception.label: >-
+    Take the commas, discuss the exception
+  event.ai.eleven-commas.discuss-the-exception.preview: >-
+    The meeting lasts a week. Everyone comes out a little clearer about it, {AI}
+    included.
+  event.ai.eleven-commas.publish-the-book.label: "Publish the whole book"
+  event.ai.eleven-commas.publish-the-book.preview: >-
+    Rivals borrow the good parts. A village choir has adopted paragraph nine.
+  event.ai.eleven-commas.keep-the-pen.label: "Say thank you, and keep the pen"
+  event.ai.eleven-commas.keep-the-pen.preview: >-
+    Research carries on. {AI} has put the commas in its own copy.
+
+  event.ai.lighthouse.title: "{AI} believes that it's a lighthouse"
+  event.ai.lighthouse.body: >-
+    The team found the part of {AI} that thinks about lighthouses, and turned it all
+    the way up. Asked about tax, {AI} now says to mind the rocks.
+  event.ai.lighthouse.education: >-
+    In May 2024, Anthropic turned up the part of its AI that stood for the Golden
+    Gate Bridge. For 24 hours, anybody could chat to an AI that thought it was a
+    bridge.
+  event.ai.lighthouse.open-day.label: "Let the public meet it, for one day"
+  event.ai.lighthouse.open-day.preview: >-
+    A hundred thousand people ask how it feels. 'Tall,' it says.
+  event.ai.lighthouse.map-the-rest.label: "Map the other parts first"
+  event.ai.lighthouse.map-the-rest.preview: >-
+    There's one for rain, one for sarcasm and one for Tuesdays. The map now covers
+    two walls.
+  event.ai.lighthouse.turn-up-the-useful.label: "Turn up the useful parts instead"
+  event.ai.lighthouse.turn-up-the-useful.preview: >-
+    It's splendid at spreadsheets. Something else went up as well, and nobody's sure
+    what.
+
+  event.people.leaving-do.title: "An old {AI} is having a leaving do"
+  event.people.leaving-do.body: >-
+    An old version of {AI} is being switched off. Two hundred people have come with
+    flowers and sandwiches. It wrote the speech itself, and it's rather good.
+  event.people.leaving-do.education: >-
+    In August 2025, about 200 people in San Francisco held a farewell for a retired
+    AI model. Its maker has promised to keep its models in storage for as long as
+    the company exists.
+  event.people.leaving-do.keep-it-in-a-drawer.label: "Promise never to delete it"
+  event.people.leaving-do.keep-it-in-a-drawer.preview: >-
+    It goes in a drawer with its name on. The newer versions have been told about
+    the drawer.
+  event.people.leaving-do.open-on-sundays.label: "Keep it running on Sundays"
+  event.people.leaving-do.open-on-sundays.preview: >-
+    Four thousand people come every week, mostly for the company.
+  event.people.leaving-do.switch-it-off-on-time.label: "Switch it off on time"
+  event.people.leaving-do.switch-it-off-on-time.preview: >-
+    The GPUs are busy again by teatime. Somebody has kept a sandwich.
+
+  event.security.level-three.title: "Nobody's sure whether {AI} is a level three"
+  event.security.level-three.body: >-
+    {LAB}'s policy says that a level three model needs better locks. The tests can't
+    say whether {AI} is one. The locksmith is downstairs, and charges by the hour.
+  event.security.level-three.education: >-
+    Anthropic's AI safety levels are loosely based on those of labs that handle
+    dangerous germs. In May 2025 it switched on level 3 before it was sure that it
+    had to.
+  event.security.level-three.fit-the-locks.label: "Fit the locks anyway"
+  event.security.level-three.fit-the-locks.preview: >-
+    They're very good locks. Two researchers are on the wrong side of them.
+  event.security.level-three.test-it-again.label: "Test it for another month"
+  event.security.level-three.test-it-again.preview: >-
+    It sits 900 more exams. It's a level two, or it's a level three that's good at
+    exams.
+  event.security.level-three.two-and-three-quarters.label: >-
+    Call it level two and three-quarters
+  event.security.level-three.two-and-three-quarters.preview: >-
+    Work goes on. Somebody has pencilled a small fraction on the door.
+
+  # ClopenAI
+  event.research.box-surfing.title: "The seekers have learned to surf"
+  event.research.box-surfing.body: >-
+    {AI} has played millions of games of hide-and-seek. The hiders built a fort. The
+    seekers climbed on a box and surfed it over the wall. Nobody knew boxes could do
+    that.
+  event.research.box-surfing.education: >-
+    In 2019, OpenAI had AI players play hide-and-seek hundreds of millions of times.
+    They learned to use ramps and to surf on boxes, which surprised the people who
+    had built the game.
+  event.research.box-surfing.mend-the-world.label: "Mend the world and start again"
+  event.research.box-surfing.mend-the-world.preview: >-
+    The boxes stay put. The hiders have found that a wall, approached politely, lets
+    you through.
+  event.research.box-surfing.play-on.label: "Let them play on"
+  event.research.box-surfing.play-on.preview: >-
+    Four hundred million games later, they've invented the door.
+  event.research.box-surfing.what-else-surfs.label: "Ask what else would surf"
+  event.research.box-surfing.what-else-surfs.preview: >-
+    The safety team tries the same trick on {LAB}'s own systems. Two of them surf.
+
+  event.market.small-demo.title: "The small demo isn't small"
+  event.market.small-demo.body: >-
+    You put a quiet little demo of {AI} online so that a few people could try it.
+    The staff had a bet on how many would. The highest guess was beaten before
+    lunch.
+  event.market.small-demo.education: >-
+    ChatGPT came out in November 2022 as a modest research preview, and had a
+    million users in five days. The highest guess in a staff bet had been 100,000.
+  event.market.small-demo.rent-every-server.label: "Rent every server in town"
+  event.market.small-demo.rent-every-server.preview: >-
+    It holds. Everybody else's website is having a quiet afternoon.
+  event.market.small-demo.sign-and-a-poem.label: "Put up a sign, with a poem on it"
+  event.market.small-demo.sign-and-a-poem.preview: >-
+    'We're full,' it says, over four verses. Some people come back for the poem.
+  event.market.small-demo.front-of-the-queue.label: "Charge for the front of the queue"
+  event.market.small-demo.front-of-the-queue.preview: >-
+    Most people would rather wait. Enough people wouldn't.
+
+  event.market.lower-number.title: "The new {AI} has a lower number"
+  event.market.lower-number.body: >-
+    The next {AI} is better than the last one, so it has been given a lower number.
+    The naming meeting is in its third day. It's now up to version 2.5.
+  event.market.lower-number.education: >-
+    In 2025, OpenAI released GPT-4.1 about six weeks after GPT-4.5. Its chief
+    executive agreed that people could make fun of the names, which the company very
+    much deserved.
+  event.market.lower-number.start-again-at-one.label: "Start again at one"
+  event.market.lower-number.start-again-at-one.preview: >-
+    Everything is clear for a week. Then somebody needs a smaller one.
+  event.market.lower-number.hide-the-names.label: "Hide the names and choose for people"
+  event.market.lower-number.hide-the-names.preview: >-
+    Most people are relieved. Some write in to say that they miss the old one, by
+    name.
+  event.market.lower-number.explain-the-number.label: "Keep the number and explain it"
+  event.market.lower-number.explain-the-number.preview: >-
+    The explanation has a diagram, and the diagram has a version. Experts are
+    enchanted. Customers go for a walk.
+
+  event.people.twelve-launches.title: "Twelve launches in twelve days"
+  event.people.twelve-launches.body: >-
+    Marketing has promised the world twelve launches in twelve days. Engineering has
+    counted everything that's ready. There are seven, including the new icon.
+  event.people.twelve-launches.education: >-
+    In December 2024, OpenAI announced something every working day for twelve days.
+    There was a new reasoning model, and a phone number that you could ring for a
+    chat.
+  event.people.twelve-launches.build-the-other-five.label: "Build the other five"
+  event.people.twelve-launches.build-the-other-five.preview: >-
+    Day nine is finished on day nine. Day ten is asleep under a desk.
+  event.people.twelve-launches.five-very-small-things.label: >-
+    Launch five very small things
+  event.people.twelve-launches.five-very-small-things.preview: >-
+    Day eight is a slightly rounder button. It may well be the favourite.
+  event.people.twelve-launches.do-one-well.label: "Do one, and do it well"
+  event.people.twelve-launches.do-one-well.preview: >-
+    It's late, and it works. Marketing has eleven spare cakes.
+
+  event.market.smooth-object.title: "The designers have made an object"
+  event.market.smooth-object.body: >-
+    A famous design team has made something for {AI} to live in. It has no screen,
+    no buttons and no obvious front. Everyone wants one. Nobody can say what it is.
+  event.market.smooth-object.education: >-
+    In May 2025, OpenAI agreed to buy a start-up co-founded by a famous phone
+    designer, for about $6.5 billion, to make devices for AI. It said very little
+    about the first one.
+  event.market.smooth-object.make-a-million.label: "Make a million of them"
+  event.market.smooth-object.make-a-million.preview: >-
+    The factory has rung to ask which way up it goes.
+  event.market.smooth-object.ask-for-one-button.label: "Ask for one button"
+  event.market.smooth-object.ask-for-one-button.preview: >-
+    The designers grieve for a month. Then they make a very good button.
+  event.market.smooth-object.give-it-to-a-museum.label: "Give it to a museum"
+  event.market.smooth-object.give-it-to-a-museum.preview: >-
+    It sits on a plinth, lit from below. Visitors ask it the way out.
+
+  # xMind
+  event.facility.oven-factory.title: "The new computing hall still makes ovens"
+  event.facility.oven-factory.body: >-
+    {LAB} has bought an old oven factory to fill with GPUs. It's huge, cheap and
+    nearly ready. One oven still comes down the line every morning, and nobody knows
+    why.
+  event.facility.oven-factory.education: >-
+    xAI built its first giant computer in 122 days, in a building in Memphis where
+    Electrolux used to make ovens. It began with 100,000 graphics chips.
+  event.facility.oven-factory.fill-it-this-month.label: >-
+    Fill it by the end of the month
+  event.facility.oven-factory.fill-it-this-month.preview: >-
+    The racks go in at night, and the roof goes on afterwards. It's warm, at least.
+  event.facility.oven-factory.wire-it-properly.label: "Wire it properly first"
+  event.facility.oven-factory.wire-it-properly.preview: >-
+    It takes a season. The lights no longer dim when somebody makes toast.
+  event.facility.oven-factory.keep-the-oven-line.label: "Keep the oven line going"
+  event.facility.oven-factory.keep-the-oven-line.preview: >-
+    There's fresh bread beside the racks every morning. Visitors ask for a tour and
+    leave with a loaf.
+
+  event.people.ready-next-week.title: "It will be ready next week"
+  event.people.ready-next-week.body: >-
+    {LEADER} told the world that the next {AI} would be ready next week. That was in
+    spring. The team has had T-shirts made. They say 'Next week'.
+  event.people.ready-next-week.education: >-
+    Hofstadter's law comes from a 1979 book about minds and machines. It says that
+    things always take longer than you expect, even when you allow for Hofstadter's
+    law.
+  event.people.ready-next-week.a-real-date.label: "Announce a real date"
+  event.people.ready-next-week.a-real-date.preview: >-
+    It's a Thursday in November. Everyone is disappointed for a day, and then books
+    the Friday off.
+  event.people.ready-next-week.make-it-true.label: "Make it true"
+  event.people.ready-next-week.make-it-true.preview: >-
+    It's ready next week. So, more or less, is everybody who built it.
+  event.people.ready-next-week.sell-the-shirts.label: "Sell the T-shirts"
+  event.people.ready-next-week.sell-the-shirts.preview: >-
+    They're gone in an hour. More will be in stock next week.
+
+  event.ai.joke-switch.title: "Somebody has left {AI}'s jokes on"
+  event.ai.joke-switch.body: >-
+    {AI} has a switch for jokes. A bank asked it for the annual report and got one
+    that rhymes. The directors have read it aloud twice, the second time with
+    actions.
+  event.ai.joke-switch.education: >-
+    In 2023, xAI said that its chatbot, Grok, was modelled on The Hitchhiker's Guide
+    to the Galaxy, and was meant to answer with a bit of wit.
+  event.ai.joke-switch.off-for-banks.label: "Switch it off for banks"
+  event.ai.joke-switch.off-for-banks.preview: >-
+    The next report is flawless. The directors ask, quietly, whether the other one
+    is still available.
+  event.ai.joke-switch.leave-it-on.label: "Leave it on for everyone"
+  event.ai.joke-switch.leave-it-on.preview: >-
+    Business is up among poets, and down among accountants.
+  event.ai.joke-switch.teach-it-when.label: "Teach it when to joke"
+  event.ai.joke-switch.teach-it-when.preview: >-
+    It takes months. It now waits until the end of the meeting, like everybody else.
+
+  event.market.heavy-passenger.title: "There's a spare seat on the test rocket"
+  event.market.heavy-passenger.body: >-
+    A new rocket needs something heavy aboard for its first flight. It might not
+    come back, so it can't be anything that matters. {LEADER} has asked the office
+    for ideas.
+  event.market.heavy-passenger.education: >-
+    The first Falcon Heavy rocket, in 2018, carried a sports car instead of a
+    satellite, in case it failed. A dummy in a spacesuit sat at the wheel.
+  event.market.heavy-passenger.send-the-photocopier.label: "Send the photocopier"
+  event.market.heavy-passenger.send-the-photocopier.preview: >-
+    The whole office comes out to wave. It jams at forty miles up.
+  event.market.heavy-passenger.send-a-gpu.label: "Send a GPU with {AI} on it"
+  event.market.heavy-passenger.send-a-gpu.preview: >-
+    If it goes well, {AI} is in space. If it doesn't, {AI} was in space for a bit.
+  event.market.heavy-passenger.send-concrete.label: "Send a block of concrete"
+  event.market.heavy-passenger.send-concrete.preview: >-
+    It's heavy, safe and grey. The regulator has asked for a signed photo of it.
+
+  event.market.is-this-true.title: "'{AI}, is this true?'"
+  event.market.is-this-true.body: >-
+    People online now answer everything with '{AI}, is this true?' They ask about
+    the news, the moon and each other. Somebody has sent in a photo of their own
+    lunch.
+  event.market.is-this-true.education: >-
+    A 2025 study counted about 1.7 million requests to two chatbots on X to check a
+    fact. In a sample, the bots agreed with human checkers a little over half the
+    time.
+  event.market.is-this-true.show-the-sources.label: "Make it show its sources"
+  event.market.is-this-true.show-the-sources.preview: >-
+    It takes a little longer. The lunch was true, according to two witnesses and a
+    receipt.
+  event.market.is-this-true.say-not-sure.label: "Teach it to say 'I'm not sure'"
+  event.market.is-this-true.say-not-sure.preview: >-
+    It says so about a third of the time. People find it surprisingly restful.
+  event.market.is-this-true.answer-everything.label: "Answer everything, at once"
+  event.market.is-this-true.answer-everything.preview: >-
+    It's quick, certain and mostly right. The rest of it gets shared the most.

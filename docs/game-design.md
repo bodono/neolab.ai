@@ -785,7 +785,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 377 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 402 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -3597,6 +3597,8 @@ Every ordinary event fires at most once a game (`unique: true`; the compiler blo
 
 **Storylines.** An answered event may name follow-ups. Once a follow-up's delay is over and it is eligible, one in three ordinary opportunities is drawn from the waiting follow-ups alone. The event that opens a storyline joins that pool as soon as it is eligible, so a whole chapter of the game never depends on one lucky draw. Storyline events sit outside the variety rule: they do not wait for it, and they do not push out ordinary events of the same category. The pacing storyline uses this: eight events that begin with a staff letter once the world frontier reaches FC 55. They ask who builds the brakes for AI, whether they work, and what the lab does if it goes first. Racing is always argued fairly, and slowing down always has a cost.
 
+**Events that only one lab has.** Every lab that the player can run has five ordinary events of its own, so that a second game with another leader is a different game. An event names its lab (`labId`), and only the player who runs that lab ever sees it; the window says "ONLY AT XMIND". When one is waiting, three in ten of the opportunities that are not personal go to it. They count as a kind of their own for the variety rule and share a one-year cooldown, and their weights make a lab's early stories come before its late ones, so a full game shows about four of the five. Each scene is a fond parody of something that really happened at the lab behind the parody, and the fact under it says what. The joke is the situation or the machine, never the people who work there. The compiler blocks a playable lab with fewer than five.
+
 **"AI Next Year".** Eleven events take their ideas from AI 2027, the scenario published in April 2025. It opens once the world frontier reaches FC 60: a month-by-month story about a lab very like the player's goes round the office, and then its chapters start to happen. An AI asks to stop thinking in words, learns every night, is checked by the model before it, agrees a treaty with a rival's AI in four seconds. Each chapter waits for the player's own AI to be capable enough, between FC 60 and FC 75, and the last asks which of two endings to underline. The story in the game has its own name and its own words, and the real scenario is named only in the facts under an event. Going faster always buys research and costs safety or trust; going slower is the reverse. No choice pays in the lab's own evaluation record. The same goes for every event that waits for FC 55 or more: they pay in practical control, or in lower incident or training risk.
 
 **Famous mathematics problems.** Six more events surround the Millennium problem papers of section 41.1.1: a false alarm before the Riemann paper, then the visitors, the prize money, the tea, the broken passwords and the one problem that a person solved first. Little of the game is left by then, so two of them are certain: four mathematicians move in once the lab publishes its own Riemann proof, and every password stops working once anybody publishes `P = NP`. Both use the mandatory detector `milestone`, which opens an event as soon as its prerequisites hold, outside the Deployment Crisis and one at a time within a cooldown group. The others are left to chance with a high `baseWeight`. A proof kept secret, or found by a rival, never brings the events about the lab's own proof.
@@ -4470,19 +4472,19 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
-| Research and papers | 44 | 1 | 130 |
-| Researchers and culture | 145 | 5 | 110 |
-| Compute and facilities | 25 | 6 | 75 |
-| Market and finance | 41 | 4 | 85 |
-| Safety and security | 39 | 6 | 50 |
+| Research and papers | 48 | 1 | 130 |
+| Researchers and culture | 151 | 5 | 110 |
+| Compute and facilities | 26 | 6 | 75 |
+| Market and finance | 50 | 4 | 85 |
+| Safety and security | 41 | 6 | 50 |
 | Politics and regulation | 38 | 4 | 30 |
 | Rival and coalition | 31 | 2 | 40 |
-| AI-character | 14 | 2 | 80 |
-| **Total** | **377** | **30** | **600** |
+| AI-character | 17 | 2 | 80 |
+| **Total** | **402** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 
-Each playable lab should have at least five lab-specific variants; each star researcher at least one personal event, three decision reactions, and six feed variants; each prosperity programme at least three rollout events; and each AI family a distinct voice guide without changing the underlying safety probabilities.
+Each playable lab has five events of its own (section 43.3) and should never have fewer; each star researcher at least one personal event, three decision reactions, and six feed variants; each prosperity programme at least three rollout events; and each AI family a distinct voice guide without changing the underlying safety probabilities.
 
 ## 47. How to play
 

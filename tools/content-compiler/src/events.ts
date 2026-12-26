@@ -163,6 +163,11 @@ export function compileEventCatalogue(
                 eventPath,
               ),
             }),
+        ...(authored["labId"] === undefined
+          ? {}
+          : {
+              labId: canonicalise(draftEventId(authored["labId"], eventPath), eventPath),
+            }),
       });
       if (!parsed.success) {
         const issue = parsed.error.issues[0];

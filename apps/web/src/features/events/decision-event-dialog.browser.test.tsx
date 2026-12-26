@@ -119,6 +119,12 @@ describe("DecisionEventDialog", () => {
     );
   });
 
+  it("says when only the player's own lab ever sees an event", () => {
+    render({ ...item, category: "facility", ownLabName: "xMind" });
+    expect(mount.textContent).toContain("ONLY AT XMIND // FACILITY");
+    expect(mount.querySelector(".event-researcher")).toBe(null);
+  });
+
   it("shows no portrait for an ordinary event", () => {
     render(item);
     expect(mount.textContent).toContain("DECISION // PEOPLE");

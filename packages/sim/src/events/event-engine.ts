@@ -92,6 +92,12 @@ const RESEARCHER_EVENT_SHARE = 0.75;
  */
 const LEADER_OFFER_SHARE = 0.2;
 /**
+ * How often an opportunity that is not personal goes to an event that only the
+ * player's own lab has, when one is waiting. Each lab has just a few, and a
+ * pool this size would bury them. They share a year-long cooldown.
+ */
+const OWN_LAB_EVENT_SHARE = 0.3;
+/**
  * How often a storyline takes an opportunity when it has something waiting: the
  * due follow-up of an answered event, or an eligible event tagged as the
  * opener of a storyline, which a pool this size would otherwise bury. Kept low
@@ -278,7 +284,19 @@ function commonEligibility(
 function varietyGroup(definition: EventDefinition): string {
   if (eventResearcherId(definition) !== undefined) return "personal";
   if (definition.telemetryTags.includes(STORYLINE_TAG)) return definition.id;
+  if (definition.labId !== undefined) return "own-lab";
   return definition.leaderId === undefined ? definition.category : "leader-offer";
+}
+
+/** Whether the player runs the lab that this event belongs to. True for any other event. */
+function ownLabEventEligible(
+  state: Readonly<GameState>,
+  definition: EventDefinition,
+): boolean {
+  return (
+    definition.labId === undefined ||
+    state.labs[state.run.playerLabId]?.definitionId === definition.labId
+  );
 }
 
 /** Whether an incoming offer's leader runs a rival lab. True for any other event. */
@@ -355,6 +373,7 @@ export function listEligibleEventDefinitions(
       definition === undefined ||
       definition.trigger.kind !== "opportunity" ||
       !commonEligibility(state, definition) ||
+      !ownLabEventEligible(state, definition) ||
       !leaderOfferEligible(content, rivalLabDefinitionIds, definition)
     ) {
       continue;
@@ -1461,7 +1480,7 @@ export function advanceEventGeneration(
   /** Split off one kind of event and give it a fixed share of what is left. */
   const share = (
     from: readonly WeightedEventCandidate[],
-    field: "researcherId" | "leaderId",
+    field: "researcherId" | "labId" | "leaderId",
     purpose: string,
     chanceOfField: number,
   ): readonly WeightedEventCandidate[] => {
@@ -1486,7 +1505,12 @@ export function advanceEventGeneration(
     ) < STORYLINE_SHARE
       ? storylines
       : share(
-          share(candidates, "researcherId", "personal", RESEARCHER_EVENT_SHARE),
+          share(
+            share(candidates, "researcherId", "personal", RESEARCHER_EVENT_SHARE),
+            "labId",
+            "own-lab",
+            OWN_LAB_EVENT_SHARE,
+          ),
           "leaderId",
           "leader-offer",
           LEADER_OFFER_SHARE,

@@ -13,7 +13,7 @@ targets:
   starResearchers: 118
   facilityFamilies: 20
   facilityDefinitionsIncludingUpgrades: 44
-  ordinaryDecisionEvents: 377
+  ordinaryDecisionEvents: 402
   endings: 18
 
 packs:
@@ -95,6 +95,10 @@ packs:
     status: draft
     contains:
       additionalOrdinaryDecisionEvents: 9
+  - id: lab-life
+    status: draft
+    contains:
+      additionalOrdinaryDecisionEvents: 25
   - id: replayability
     status: outline
     contains:

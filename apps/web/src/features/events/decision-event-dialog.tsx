@@ -116,7 +116,9 @@ export function DecisionEventDialog({
                         ? `INCOMING OFFER // ${item.leader.displayName.toUpperCase()}, ${item.leader.labName.toUpperCase()}`
                         : item.official !== undefined
                           ? `${item.official.displayName.toUpperCase()} // ${item.official.officeName.toUpperCase()}`
-                          : `${item.severity.toUpperCase()} // ${item.category.toUpperCase()}`
+                          : item.ownLabName !== undefined
+                            ? `ONLY AT ${item.ownLabName.toUpperCase()} // ${item.category.toUpperCase()}`
+                            : `${item.severity.toUpperCase()} // ${item.category.toUpperCase()}`
                     : "GOVERNMENT INTERVENTION // DECISION"}
             </p>
             <h2 id={`event-title-${item.instanceId}`}>

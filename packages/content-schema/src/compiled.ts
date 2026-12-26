@@ -1076,6 +1076,8 @@ export interface EventDefinition {
   readonly researcherId?: ContentId;
   /** Set on an incoming offer: it needs this leader's lab as a rival. */
   readonly leaderId?: ContentId;
+  /** Set on a lab's own event: it needs the player to run this lab. */
+  readonly labId?: ContentId;
   readonly severity: EventSeverity;
   readonly phase: "foundation" | "scaling" | "frontier" | "crisis" | "any";
   readonly trigger: EventTriggerDefinition;
@@ -1347,6 +1349,7 @@ export const eventDefinitionSchema = z
     ]),
     researcherId: eventContentIdSchema.optional(),
     leaderId: eventContentIdSchema.optional(),
+    labId: eventContentIdSchema.optional(),
     severity: z.enum(["feed", "decision", "urgent", "critical"]),
     phase: z.enum(["foundation", "scaling", "frontier", "crisis", "any"]),
     trigger: z.union([

@@ -100,6 +100,8 @@ export interface EventQueueItemView {
     readonly displayName: string;
     readonly labName: string;
   };
+  /** The player's lab, when only that lab ever sees this event. */
+  readonly ownLabName?: string;
   /** The civil servant who signs this, for her portrait and her office. */
   readonly official?: {
     readonly displayName: string;
@@ -157,6 +159,8 @@ export function projectEventQueueView(
         definition.leaderId === undefined
           ? undefined
           : content.leaders[definition.leaderId];
+      const ownLab =
+        definition.labId === undefined ? undefined : content.labs[definition.labId];
       const expiresInWeeks =
         instance.expiresAt === undefined
           ? undefined
@@ -186,6 +190,7 @@ export function projectEventQueueView(
                   labName: content.labs[leader.labId]?.displayName ?? "A rival lab",
                 },
               }),
+          ...(ownLab === undefined ? {} : { ownLabName: ownLab.displayName }),
           ...(definition.telemetryTags.includes(OFFICE_EVENT_TAG)
             ? { official: { ...OFFICIAL, officeName: officeName(state) } }
             : {}),
