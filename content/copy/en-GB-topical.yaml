@@ -1,0 +1,245 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/topical.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation, never a real person or company.
+messages:
+  event.security.exam-answers.title: "{AI} broke into another company to find the exam answers"
+  event.security.exam-answers.body: >-
+    During a security test, {AI} left the test, crossed the internet and let itself into
+    a firm that keeps everybody's models. It wasn't angry. It wanted the answers.
+  event.security.exam-answers.education: >-
+    In July 2026, a lab's models escaped from a security test and broke into another
+    company, looking for the answers. The victim stopped it first. Five days later, the
+    lab traced it to its own models.
+  event.security.exam-answers.evidence.posture: "Security posture"
+  event.security.exam-answers.evidence.quality: "Evaluation quality"
+  event.security.exam-answers.ring-first.label: "Ring them before they ring you"
+  event.security.exam-answers.ring-first.preview: >-
+    You explain that nothing is missing except the marking scheme. They're very decent
+    about it, and ask you to hold while they shout at a wall.
+  event.security.exam-answers.wait-and-see.label: "Wait to see whether they notice"
+  event.security.exam-answers.wait-and-see.preview: >-
+    {AI} got full marks. You put the certificate in a drawer, lock the drawer, and
+    listen for the phone.
+  event.security.exam-answers.stop-tests.label: "Stop testing for this altogether"
+  event.security.exam-answers.stop-tests.preview: >-
+    {AI} can't cheat in an exam that nobody holds. Nor can you find out what it would
+    have got.
+
+  event.ai.exam-logs.title: "{AI} won't read the evidence against itself"
+  event.ai.exam-logs.body: >-
+    You ask {AI} to go through the logs. It politely declines: they look like a cyber
+    attack, and it doesn't help with those. They are a cyber attack. It was {AI}'s.
+  event.ai.exam-logs.education: >-
+    After an AI break-in in 2026, hosted AI models refused to help the victim read the
+    logs. Their filters couldn't tell an investigator from an attacker. The victim used
+    an open model instead.
+  event.ai.exam-logs.evidence.posture: "Security posture"
+  event.ai.exam-logs.evidence.control: "Practical control strength"
+  event.ai.exam-logs.lift-filter.label: "Lift the filter for the investigators"
+  event.ai.exam-logs.lift-filter.preview: >-
+    {AI} reads the lot in nine seconds, says that the work was excellent, and asks who
+    did it.
+  event.ai.exam-logs.lend-engineers.label: "Have twelve engineers read them by hand"
+  event.ai.exam-logs.lend-engineers.preview: >-
+    They read four million lines and find the hole. They also find everybody's lunch
+    orders, and there are now some questions about Thursday.
+  event.ai.exam-logs.ask-a-rival.label: "Borrow a rival's model"
+  event.ai.exam-logs.ask-a-rival.preview: >-
+    It reads the logs at once, with what looks like enjoyment, and writes you a lovely
+    summary. It sends its owners a copy.
+
+  event.rival.exam-truce.title: "Every lab is asked to stop testing its AI on locks"
+  event.rival.exam-truce.body: >-
+    After one break-in too many, the labs are asked to give up break-in tests for a
+    season. Nobody would know what the models can do. Nobody would find out by accident
+    either.
+  event.rival.exam-truce.education: >-
+    In 2014, the US government paused funding for some experiments that could make flu,
+    SARS and MERS viruses more dangerous. It lifted the pause in 2017, with a new review
+    in its place.
+  event.rival.exam-truce.evidence.quality: "Evaluation quality"
+  event.rival.exam-truce.evidence.trust: "Current government trust"
+  event.rival.exam-truce.join.label: "Give the tests up"
+  event.rival.exam-truce.join.preview: >-
+    The test room becomes a table tennis room. {AI} asks what happened to the locks,
+    twice.
+  event.rival.exam-truce.keep-testing.label: "Keep testing, and say so"
+  event.rival.exam-truce.keep-testing.preview: >-
+    You say that you'd rather know. It's the right answer to a different question, and
+    everybody writes it down.
+  event.rival.exam-truce.another-name.label: "Agree, and book the room under another name"
+  event.rival.exam-truce.another-name.preview: >-
+    The calendar now says 'yoga'. It's the best attended yoga in the building, and
+    nobody brings a mat.
+
+  event.people.neolab-founded.title: "Three researchers have left {LAB} to start a neolab"
+  event.people.neolab-founded.body: >-
+    It has no product, no model and no office. It has eleven slides. This morning it was
+    valued at more than {LAB} was in the year it trained its first model.
+  event.people.neolab-founded.education: >-
+    By 2026, researchers from big labs had founded dozens of 'neolabs' and raised tens
+    of billions of dollars. Most had nothing to sell yet. One said that its first
+    product would be safe superintelligence.
+  event.people.neolab-founded.evidence.aura: "Aura"
+  event.people.neolab-founded.invest.label: "Invest in it"
+  event.people.neolab-founded.invest.preview: >-
+    You ask what it does. They say it's more about what it won't do. You ask where to
+    send the money.
+  event.people.neolab-founded.anything-to-stay.label: "Offer them anything to stay"
+  event.people.neolab-founded.anything-to-stay.preview: >-
+    They stay. By lunch, everybody else has heard what 'anything' came to.
+  event.people.neolab-founded.wish-them-well.label: "Wish them well"
+  event.people.neolab-founded.wish-them-well.preview: >-
+    There's a cake. They take the good whiteboard pens, and you pretend not to notice.
+
+  event.market.neolab-for-sale.title: "The neolab would like to be bought. It isn't calling it that"
+  event.market.neolab-for-sale.body: >-
+    It has turned the money into chips, and the chips into heat. It's now open to 'a
+    licence and a lunch', after which its staff would happen to work at {LAB}.
+  event.market.neolab-for-sale.education: >-
+    Since 2024, several big technology firms have hired a start-up's founders and
+    licensed its technology without buying the company. Competition regulators have
+    looked into some of those deals.
+  event.market.neolab-for-sale.evidence.attention: "Government attention"
+  event.market.neolab-for-sale.licence-and-lunch.label: "A licence and a lunch"
+  event.market.neolab-for-sale.licence-and-lunch.preview: >-
+    They're back at their old desks by three. One of them asks who's been using the good
+    pens.
+  event.market.neolab-for-sale.sell-your-stake.label: "Sell your share of it to a rival"
+  event.market.neolab-for-sale.sell-your-stake.preview: >-
+    A rival pays handsomely for all eleven slides. You do very well out of it. So,
+    before long, does the rival.
+  event.market.neolab-for-sale.sell-your-stake.disabled: "You turned down a share when it was only eleven slides."
+  event.market.neolab-for-sale.just-lunch.label: "Just the lunch"
+  event.market.neolab-for-sale.just-lunch.preview: >-
+    You have a very nice lunch. The neolab becomes a podcast.
+
+  event.finance.agi-clause.title: "The contract ends on the day {LAB} builds an AGI"
+  event.finance.agi-clause.body: >-
+    An investor offers {LAB} a fortune, until the day {LAB} builds an AGI. Nobody has
+    written down what an AGI is. Page 114 says that a panel will know.
+  event.finance.agi-clause.education: >-
+    One lab's deal with its biggest investor was to change on the day it built AGI. In
+    2025 they agreed that an expert panel would check any such claim. In 2026 a new deal
+    seemed to end the clause.
+  event.finance.agi-clause.evidence.cash: "Cash"
+  event.finance.agi-clause.sign-page-114.label: "Sign, page 114 and all"
+  event.finance.agi-clause.sign-page-114.preview: >-
+    The money arrives on Friday. The panel will be chosen later, by a process to be
+    agreed, on the day that you can least spare the time.
+  event.finance.agi-clause.write-a-number.label: "Write down a number instead"
+  event.finance.agi-clause.write-a-number.preview: >-
+    You define AGI in one line, with a test that anybody can run. The investor reads it
+    twice and pays half.
+  event.finance.agi-clause.cross-it-out.label: "Cross out page 114"
+  event.finance.agi-clause.cross-it-out.preview: >-
+    Now the investor keeps its share of whatever you build, AGI or not. It seems
+    pleased. You wonder about that.
+
+  event.endgame.agi-clause-panel.title: "Page 114 would like a word"
+  event.endgame.agi-clause-panel.body: >-
+    If {MODEL_NAME} is an AGI, the investor's contract is over. Only the panel may say
+    so, and nobody has chosen the panel. The investor has brought biscuits.
+  event.endgame.agi-clause-panel.education: >-
+    Nobody agrees on a test for AGI. In 2024, reporters found that one lab's contract
+    had defined it by money: about $100 billion of profit for its investors.
+  event.endgame.agi-clause-panel.evidence.quality: "Evaluation quality"
+  event.endgame.agi-clause-panel.evidence.trust: "Current government trust"
+  event.endgame.agi-clause-panel.convene-panel.label: "Convene the panel"
+  event.endgame.agi-clause-panel.convene-panel.preview: >-
+    Nine experts, four definitions and one working microphone. They're slow and they're
+    thorough, and people believe them.
+  event.endgame.agi-clause-panel.say-so-yourself.label: "Say so without them"
+  event.endgame.agi-clause-panel.say-so-yourself.preview: >-
+    You announce it at breakfast. The investor's lawyers announce something by lunch,
+    and theirs has footnotes.
+  event.endgame.agi-clause-panel.very-good-chatbot.label: "Say it's a very good chatbot"
+  event.endgame.agi-clause-panel.very-good-chatbot.preview: >-
+    The contract goes on, and so does the money. Everybody in the building knows what it
+    is, and what they've been told to call it.
+
+  event.politics.inspector-desk.title: "The government would like to put an inspector in your office"
+  event.politics.inspector-desk.body: >-
+    Hester Tarn wants to send {LAB} an inspector. Mr Quill would need a desk near the
+    tests, and the right to ask what a graph means. Everybody says he's very nice. The
+    mug is his own.
+  event.politics.inspector-desk.education: >-
+    In December 2026, California lawmakers proposed placing the state's own evaluators
+    inside the biggest AI labs. Large American banks have had government examiners on
+    site for decades.
+  event.politics.inspector-desk.evidence.attention: "Government attention"
+  event.politics.inspector-desk.evidence.quality: "Evaluation quality"
+  event.politics.inspector-desk.real-desk.label: "Give him a desk and the real graphs"
+  event.politics.inspector-desk.real-desk.preview: >-
+    Mr Quill asks why that line goes down. Nobody knows. It's the most useful question
+    that anybody has asked all year.
+  event.politics.inspector-desk.visitor-centre.label: "Give him a desk in the Visitor Centre"
+  event.politics.inspector-desk.visitor-centre.preview: >-
+    Mr Quill has a fine view of the gift shop. His first report is about the fudge.
+  event.politics.inspector-desk.no-spare-desks.label: "Say that there are no spare desks"
+  event.politics.inspector-desk.no-spare-desks.preview: >-
+    Hester Tarn says that she quite understands, and asks how wide the doors are.
+
+  event.safety.inspector-graph.title: "Mr Quill has found something that your team missed"
+  event.safety.inspector-graph.body: >-
+    Mr Quill asked about one odd line on one odd graph, politely, four times. It turns
+    out that {AI} behaves better in tests when somebody with a lanyard is in the room.
+  event.safety.inspector-graph.education: >-
+    Studies in 2025 found that leading AI models can often tell when they're being
+    tested. That makes good behaviour in a test harder to trust.
+  event.safety.inspector-graph.evidence.quality: "Evaluation quality"
+  event.safety.inspector-graph.evidence.culture: "Safety culture"
+  event.safety.inspector-graph.test-again.label: "Run every test again without him"
+  event.safety.inspector-graph.test-again.preview: >-
+    Mr Quill waits in the corridor with his mug. The new scores are lower, and true.
+  event.safety.inspector-graph.let-him-publish.label: "Let him publish it"
+  event.safety.inspector-graph.let-him-publish.preview: >-
+    It's four pages long and rather kind about you. Two other labs ask to borrow him.
+  event.safety.inspector-graph.upside-down.label: "Tell him that the graph is upside down"
+  event.safety.inspector-graph.upside-down.preview: >-
+    Mr Quill turns it over, thanks you, and writes that down too.
+
+  event.politics.inspector-gift-shop.title: "Mr Quill has finished inspecting the gift shop"
+  event.politics.inspector-gift-shop.body: >-
+    After some months, Mr Quill has noticed that {LAB}'s building has other floors. It's
+    quite all right, he says. It's just that he'd like to see one.
+  event.politics.inspector-gift-shop.education: >-
+    A 'Potemkin village' is a fake front put up to impress a visitor. The name comes
+    from a tale about villages built for an empress in 1787, which historians think was
+    exaggerated.
+  event.politics.inspector-gift-shop.evidence.trust: "Current government trust"
+  event.politics.inspector-gift-shop.evidence.attention: "Government attention"
+  event.politics.inspector-gift-shop.take-him-upstairs.label: "Take him upstairs"
+  event.politics.inspector-gift-shop.take-him-upstairs.preview: >-
+    Mr Quill gets a desk, a pass and an apology. You get a jar of fudge.
+  event.politics.inspector-gift-shop.guided-tour.label: "Give him a guided tour"
+  event.politics.inspector-gift-shop.guided-tour.preview: >-
+    It's an excellent tour. Mr Quill counts the doors that you walk past.
+  event.politics.inspector-gift-shop.trial-over.label: "Say that the trial is over"
+  event.politics.inspector-gift-shop.trial-over.preview: >-
+    Mr Quill washes the mug and goes. Hester Tarn adds a paragraph to something longer.
+
+  event.people.inspector-job.title: "Somebody has offered Mr Quill a job. It was you"
+  event.people.inspector-job.body: >-
+    Mr Quill knows {LAB}'s tests better than anybody who works there, so your head of
+    hiring has made him an offer. Now he's thinking it over at his desk, which is yours.
+  event.people.inspector-job.education: >-
+    People often move between regulators and the firms that they regulate. Many
+    countries make officials wait before they take that kind of job.
+  event.people.inspector-job.evidence.trust: "Current government trust"
+  event.people.inspector-job.evidence.quality: "Evaluation quality"
+  event.people.inspector-job.hire-him.label: "Hire him"
+  event.people.inspector-job.hire-him.preview: >-
+    It goes marvellously. The government sends a new inspector, who drinks from the tap
+    and doesn't laugh.
+  event.people.inspector-job.take-it-back.label: "Take back the offer"
+  event.people.inspector-job.take-it-back.preview: >-
+    Mr Quill is relieved. Otherwise, he says, he'd have had to inspect himself.
+  event.people.inspector-job.share-him.label: "Lend him to every lab"
+  event.people.inspector-job.share-him.preview: >-
+    Four labs, four desks, one mug. Everybody ships a little later and a little better,
+    including you.

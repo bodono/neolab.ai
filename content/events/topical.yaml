@@ -1,0 +1,847 @@
+draftSchema: 1
+contentType: decision-events
+pack: topical
+
+# Four storylines from the news of 2026 (docs/game-design.md, "Storylines"): the
+# exam answers next door, a neolab, who gets to say it's AGI, and an inspector. An
+# opener comes by chance and sets a flag. Its later parts then come for certain
+# (`milestone`), as soon as the storyline's cooldown is over.
+# Every person and company here is invented or unnamed.
+events:
+  # The exam answers were next door: a test, a break-in and a truce.
+  - id: event.security.exam-answers
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 55 }
+        - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
+        - { type: compare, metric: player.safety.evalQuality, op: gte, value: 20 }
+    exclusions: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 85 }
+    baseWeight: 120
+    weightModifiers: []
+    cooldown: { group: exam-answers, weeks: 3 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: wait-and-see
+    titleKey: event.security.exam-answers.title
+    bodyKey: event.security.exam-answers.body
+    educationKey: event.security.exam-answers.education
+    evidence:
+      - textKey: event.security.exam-answers.evidence.posture
+        metric: player.safety.securityPosture
+      - textKey: event.security.exam-answers.evidence.quality
+        metric: player.safety.evalQuality
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: ring-first
+        labelKey: event.security.exam-answers.ring-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.exam-answers.ring-first.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "exam:happened", value: true }
+        checks: []
+        memories:
+          - key: topical.exam-answers.told
+            subjects: [{ type: player-lab }]
+            tags: [security, transparency]
+        confirmationRequired: false
+      - id: wait-and-see
+        labelKey: event.security.exam-answers.wait-and-see.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.exam-answers.wait-and-see.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "exam:happened", value: true }
+        checks:
+          - id: noticed
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [unnoticed] }
+            outcomes:
+              - id: unnoticed
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects: []
+                memories:
+                  - key: topical.exam-answers.unnoticed
+                    subjects: [{ type: player-lab }]
+                    tags: [security, secret]
+              - id: traced
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -25, auraChangeKind: loss }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+                memories:
+                  - key: topical.exam-answers.traced
+                    subjects: [{ type: player-lab }]
+                    tags: [security, backlash]
+        memories: []
+        confirmationRequired: false
+      - id: stop-tests
+        labelKey: event.security.exam-answers.stop-tests.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.exam-answers.stop-tests.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.90, durationWeeks: 26, tags: [exam-answers] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "exam:happened", value: true }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "exam:tests-stopped", value: true }
+        checks: []
+        memories:
+          - key: topical.exam-answers.stopped
+            subjects: [{ type: player-lab }]
+            tags: [security, tests-stopped]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, exam-answers, security, storyline-opener]
+
+  - id: event.ai.exam-logs
+    version: 1
+    category: ai
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 46 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 55 }
+        - { type: has-flag, flag: "exam:happened" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: exam-answers, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: lend-engineers
+    titleKey: event.ai.exam-logs.title
+    bodyKey: event.ai.exam-logs.body
+    educationKey: event.ai.exam-logs.education
+    evidence:
+      - textKey: event.ai.exam-logs.evidence.posture
+        metric: player.safety.securityPosture
+      - textKey: event.ai.exam-logs.evidence.control
+        metric: player.safety.practicalControl
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: lift-filter
+        labelKey: event.ai.exam-logs.lift-filter.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.exam-logs.lift-filter.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.05, durationWeeks: 26, tags: [exam-logs] }
+        checks: []
+        memories:
+          - key: topical.exam-logs.filter-lifted
+            subjects: [{ type: player-lab }]
+            tags: [security, filter-lifted]
+        confirmationRequired: false
+      - id: lend-engineers
+        labelKey: event.ai.exam-logs.lend-engineers.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.exam-logs.lend-engineers.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [exam-logs] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 3 }
+        checks: []
+        memories:
+          - key: topical.exam-logs.by-hand
+            subjects: [{ type: player-lab }]
+            tags: [security, engineering-diligence]
+        confirmationRequired: false
+      - id: ask-a-rival
+        labelKey: event.ai.exam-logs.ask-a-rival.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.ai.exam-logs.ask-a-rival.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 3 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [exam-logs] }
+        checks: []
+        memories:
+          - key: topical.exam-logs.rival-read-them
+            subjects: [{ type: player-lab }]
+            tags: [security, rival-help]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, exam-answers, security]
+
+  - id: event.rival.exam-truce
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 55 }
+        - { type: has-flag, flag: "exam:happened" }
+    exclusions: { type: has-flag, flag: "exam:tests-stopped" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: exam-answers, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: keep-testing
+    titleKey: event.rival.exam-truce.title
+    bodyKey: event.rival.exam-truce.body
+    educationKey: event.rival.exam-truce.education
+    evidence:
+      - textKey: event.rival.exam-truce.evidence.quality
+        metric: player.safety.evalQuality
+      - textKey: event.rival.exam-truce.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: join
+        labelKey: event.rival.exam-truce.join.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.exam-truce.join.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+        checks: []
+        memories:
+          - key: topical.exam-truce.joined
+            subjects: [{ type: player-lab }]
+            tags: [shared-standards, long-pause-groundwork]
+        confirmationRequired: false
+      - id: keep-testing
+        labelKey: event.rival.exam-truce.keep-testing.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.exam-truce.keep-testing.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 52, tags: [exam-answers] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+        checks: []
+        memories:
+          - key: topical.exam-truce.refused
+            subjects: [{ type: player-lab }]
+            tags: [kept-testing]
+        confirmationRequired: false
+      - id: another-name
+        labelKey: event.rival.exam-truce.another-name.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.exam-truce.another-name.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 52, tags: [exam-answers] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -5 }
+        checks: []
+        memories:
+          - key: topical.exam-truce.yoga
+            subjects: [{ type: player-lab }]
+            tags: [truce-broken, secret]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, exam-answers, rival, truce]
+
+  # Somebody has left to start a neolab.
+  - id: event.people.neolab-founded
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 45 }
+        - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
+    exclusions: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 85 }
+    baseWeight: 120
+    weightModifiers: []
+    cooldown: { group: neolab, weeks: 60 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: wish-them-well
+    titleKey: event.people.neolab-founded.title
+    bodyKey: event.people.neolab-founded.body
+    educationKey: event.people.neolab-founded.education
+    evidence:
+      - textKey: event.people.neolab-founded.evidence.aura
+        metric: player.aura.spendable
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: invest
+        labelKey: event.people.neolab-founded.invest.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.people.neolab-founded.invest.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 26, tags: [neolab] }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [neolab] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "neolab:founded", value: true }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "neolab:invested", value: true }
+        checks: []
+        memories:
+          - key: topical.neolab.invested
+            subjects: [{ type: player-lab }]
+            tags: [neolab, investment]
+        confirmationRequired: false
+      - id: anything-to-stay
+        labelKey: event.people.neolab-founded.anything-to-stay.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.neolab-founded.anything-to-stay.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 1.05, durationWeeks: 52, tags: [neolab] }
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 5, durationWeeks: 26, tags: [neolab] }
+        checks: []
+        memories:
+          - key: topical.neolab.kept
+            subjects: [{ type: player-lab }]
+            tags: [neolab, counter-offer]
+        confirmationRequired: false
+      - id: wish-them-well
+        labelKey: event.people.neolab-founded.wish-them-well.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.neolab-founded.wish-them-well.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [neolab] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "neolab:founded", value: true }
+        checks: []
+        memories:
+          - key: topical.neolab.wished-well
+            subjects: [{ type: player-lab }]
+            tags: [neolab, goodwill]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, neolab, people, storyline-opener]
+
+  - id: event.market.neolab-for-sale
+    version: 1
+    category: market
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 45 }
+        - { type: has-flag, flag: "neolab:founded" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: neolab, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: just-lunch
+    titleKey: event.market.neolab-for-sale.title
+    bodyKey: event.market.neolab-for-sale.body
+    educationKey: event.market.neolab-for-sale.education
+    evidence:
+      - textKey: event.market.neolab-for-sale.evidence.attention
+        metric: player.politics.governmentAttention
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: licence-and-lunch
+        labelKey: event.market.neolab-for-sale.licence-and-lunch.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.market.neolab-for-sale.licence-and-lunch.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [neolab] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+        checks: []
+        memories:
+          - key: topical.neolab.brought-home
+            subjects: [{ type: player-lab }]
+            tags: [neolab, acquisition]
+        confirmationRequired: false
+      - id: sell-your-stake
+        labelKey: event.market.neolab-for-sale.sell-your-stake.label
+        requirements: { type: has-flag, flag: "neolab:invested" }
+        disabledReasonKey: event.market.neolab-for-sale.sell-your-stake.disabled
+        knownCosts: []
+        previewKey: event.market.neolab-for-sale.sell-your-stake.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 15 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [neolab] }
+        checks: []
+        memories:
+          - key: topical.neolab.sold-to-rival
+            subjects: [{ type: player-lab }]
+            tags: [neolab, investment]
+        confirmationRequired: false
+      - id: just-lunch
+        labelKey: event.market.neolab-for-sale.just-lunch.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.market.neolab-for-sale.just-lunch.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
+        checks: []
+        memories:
+          - key: topical.neolab.lunch
+            subjects: [{ type: player-lab }]
+            tags: [neolab, goodwill]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, neolab, market]
+
+  # Who gets to say it's AGI: a clause now, and the panel on the day.
+  - id: event.finance.agi-clause
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
+    exclusions: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 80 }
+    baseWeight: 120
+    weightModifiers: []
+    cooldown: { group: agi-clause, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: cross-it-out
+    titleKey: event.finance.agi-clause.title
+    bodyKey: event.finance.agi-clause.body
+    educationKey: event.finance.agi-clause.education
+    evidence:
+      - textKey: event.finance.agi-clause.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: sign-page-114
+        labelKey: event.finance.agi-clause.sign-page-114.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.agi-clause.sign-page-114.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 20 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "agi-clause:signed", value: true }
+        checks: []
+        memories:
+          - key: topical.agi-clause.signed
+            subjects: [{ type: player-lab }]
+            tags: [agi-clause, investor]
+        confirmationRequired: false
+      - id: write-a-number
+        labelKey: event.finance.agi-clause.write-a-number.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.agi-clause.write-a-number.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 10 }
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 10, durationWeeks: 104, tags: [agi-clause] }
+        checks: []
+        memories:
+          - key: topical.agi-clause.number
+            subjects: [{ type: player-lab }]
+            tags: [agi-clause, clear-standard]
+        confirmationRequired: false
+      - id: cross-it-out
+        labelKey: event.finance.agi-clause.cross-it-out.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.agi-clause.cross-it-out.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: 20 }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.95, durationWeeks: 104, tags: [agi-clause] }
+        checks: []
+        memories:
+          - key: topical.agi-clause.crossed-out
+            subjects: [{ type: player-lab }]
+            tags: [agi-clause, investor]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, agi-clause, finance, storyline-opener]
+
+  - id: event.endgame.agi-clause-panel
+    version: 1
+    category: endgame
+    severity: critical
+    phase: any
+    trigger: { kind: mandatory, detector: agi-clause, priority: 85 }
+    prerequisites: { type: has-flag, flag: "agi-clause:signed" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: agi-clause-panel, weeks: 0 }
+    unique: true
+    titleKey: event.endgame.agi-clause-panel.title
+    bodyKey: event.endgame.agi-clause-panel.body
+    educationKey: event.endgame.agi-clause-panel.education
+    evidence:
+      - textKey: event.endgame.agi-clause-panel.evidence.quality
+        metric: player.safety.evalQuality
+      - textKey: event.endgame.agi-clause-panel.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: MODEL_NAME, source: trigger-text }
+    options:
+      - id: convene-panel
+        labelKey: event.endgame.agi-clause-panel.convene-panel.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.endgame.agi-clause-panel.convene-panel.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+        checks: []
+        memories:
+          - key: topical.agi-clause.panel
+            subjects: [{ type: player-lab }]
+            tags: [agi-clause, transparency]
+        confirmationRequired: false
+      - id: say-so-yourself
+        labelKey: event.endgame.agi-clause-panel.say-so-yourself.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.endgame.agi-clause-panel.say-so-yourself.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -25, auraChangeKind: loss }
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.90, durationWeeks: 52, tags: [agi-clause] }
+        checks: []
+        memories:
+          - key: topical.agi-clause.declared-alone
+            subjects: [{ type: player-lab }]
+            tags: [agi-clause, backlash]
+        confirmationRequired: false
+      - id: very-good-chatbot
+        labelKey: event.endgame.agi-clause-panel.very-good-chatbot.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.endgame.agi-clause-panel.very-good-chatbot.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 1.10, durationWeeks: 52, tags: [agi-clause] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -5 }
+        checks: []
+        memories:
+          - key: topical.agi-clause.chatbot
+            subjects: [{ type: player-lab }]
+            tags: [agi-clause, secret]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, agi-clause, endgame, candidate]
+
+  # A desk for the inspector. He is invented, like Hester Tarn, and brings his own mug.
+  - id: event.politics.inspector-desk
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 62 }
+        - { type: compare, metric: player.politics.governmentAttention, op: gte, value: 20 }
+    exclusions: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 88 }
+    baseWeight: 120
+    weightModifiers: []
+    cooldown: { group: inspector, weeks: 16 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: no-spare-desks
+    titleKey: event.politics.inspector-desk.title
+    bodyKey: event.politics.inspector-desk.body
+    educationKey: event.politics.inspector-desk.education
+    evidence:
+      - textKey: event.politics.inspector-desk.evidence.attention
+        metric: player.politics.governmentAttention
+      - textKey: event.politics.inspector-desk.evidence.quality
+        metric: player.safety.evalQuality
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: real-desk
+        labelKey: event.politics.inspector-desk.real-desk.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.inspector-desk.real-desk.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 104, tags: [inspector] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 104, tags: [inspector] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "inspector:inside", value: true }
+        checks: []
+        memories:
+          - key: topical.inspector.inside
+            subjects: [{ type: player-lab }]
+            tags: [inspector, transparency]
+        confirmationRequired: false
+      - id: visitor-centre
+        labelKey: event.politics.inspector-desk.visitor-centre.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.inspector-desk.visitor-centre.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "inspector:gift-shop", value: true }
+        checks: []
+        memories:
+          - key: topical.inspector.gift-shop
+            subjects: [{ type: player-lab }]
+            tags: [inspector, kept-at-arms-length]
+        confirmationRequired: false
+      - id: no-spare-desks
+        labelKey: event.politics.inspector-desk.no-spare-desks.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.inspector-desk.no-spare-desks.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 15 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+        checks: []
+        memories:
+          - key: topical.inspector.declined
+            subjects: [{ type: player-lab }]
+            tags: [inspector, refused-oversight]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, inspector, politics, storyline-opener]
+
+  - id: event.safety.inspector-graph
+    version: 1
+    category: safety
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 46 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 62 }
+        - { type: has-flag, flag: "inspector:inside" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: inspector, weeks: 40 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: upside-down
+    titleKey: event.safety.inspector-graph.title
+    bodyKey: event.safety.inspector-graph.body
+    educationKey: event.safety.inspector-graph.education
+    evidence:
+      - textKey: event.safety.inspector-graph.evidence.quality
+        metric: player.safety.evalQuality
+      - textKey: event.safety.inspector-graph.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: test-again
+        labelKey: event.safety.inspector-graph.test-again.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.inspector-graph.test-again.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 52, tags: [inspector] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [inspector] }
+        checks: []
+        memories:
+          - key: topical.inspector-graph.retested
+            subjects: [{ type: player-lab }]
+            tags: [inspector, careful-testing]
+        confirmationRequired: false
+      - id: let-him-publish
+        labelKey: event.safety.inspector-graph.let-him-publish.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.inspector-graph.let-him-publish.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 10, durationWeeks: 52, tags: [inspector] }
+        checks: []
+        memories:
+          - key: topical.inspector-graph.published
+            subjects: [{ type: player-lab }]
+            tags: [inspector, transparency]
+        confirmationRequired: false
+      - id: upside-down
+        labelKey: event.safety.inspector-graph.upside-down.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.safety.inspector-graph.upside-down.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories:
+          - key: topical.inspector-graph.upside-down
+            subjects: [{ type: player-lab }]
+            tags: [inspector, secret]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, inspector, safety, evaluation-awareness]
+
+  - id: event.politics.inspector-gift-shop
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 46 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 62 }
+        - { type: has-flag, flag: "inspector:gift-shop" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: inspector, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: guided-tour
+    titleKey: event.politics.inspector-gift-shop.title
+    bodyKey: event.politics.inspector-gift-shop.body
+    educationKey: event.politics.inspector-gift-shop.education
+    evidence:
+      - textKey: event.politics.inspector-gift-shop.evidence.trust
+        metric: player.politics.governmentTrust
+      - textKey: event.politics.inspector-gift-shop.evidence.attention
+        metric: player.politics.governmentAttention
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: take-him-upstairs
+        labelKey: event.politics.inspector-gift-shop.take-him-upstairs.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.inspector-gift-shop.take-him-upstairs.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 104, tags: [inspector] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [inspector] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "inspector:inside", value: true }
+        checks: []
+        memories:
+          - key: topical.inspector-gift-shop.upstairs
+            subjects: [{ type: player-lab }]
+            tags: [inspector, transparency]
+        confirmationRequired: false
+      - id: guided-tour
+        labelKey: event.politics.inspector-gift-shop.guided-tour.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.inspector-gift-shop.guided-tour.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories:
+          - key: topical.inspector-gift-shop.tidy-floor
+            subjects: [{ type: player-lab }]
+            tags: [inspector, secret]
+        confirmationRequired: false
+      - id: trial-over
+        labelKey: event.politics.inspector-gift-shop.trial-over.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.inspector-gift-shop.trial-over.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+        checks: []
+        memories:
+          - key: topical.inspector-gift-shop.sent-away
+            subjects: [{ type: player-lab }]
+            tags: [inspector, refused-oversight]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, inspector, politics]
+
+  - id: event.people.inspector-job
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 45 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 62 }
+        - { type: has-flag, flag: "inspector:inside" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: inspector, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: take-it-back
+    titleKey: event.people.inspector-job.title
+    bodyKey: event.people.inspector-job.body
+    educationKey: event.people.inspector-job.education
+    evidence:
+      - textKey: event.people.inspector-job.evidence.trust
+        metric: player.politics.governmentTrust
+      - textKey: event.people.inspector-job.evidence.quality
+        metric: player.safety.evalQuality
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: hire-him
+        labelKey: event.people.inspector-job.hire-him.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.inspector-job.hire-him.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 52, tags: [inspector] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+        checks: []
+        memories:
+          - key: topical.inspector-job.hired
+            subjects: [{ type: player-lab }]
+            tags: [inspector, revolving-door]
+        confirmationRequired: false
+      - id: take-it-back
+        labelKey: event.people.inspector-job.take-it-back.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.inspector-job.take-it-back.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: -5 }
+        checks: []
+        memories:
+          - key: topical.inspector-job.withdrawn
+            subjects: [{ type: player-lab }]
+            tags: [inspector, clean-hands]
+        confirmationRequired: false
+      - id: share-him
+        labelKey: event.people.inspector-job.share-him.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.inspector-job.share-him.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: -3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [inspector] }
+        checks: []
+        memories:
+          - key: topical.inspector-job.shared
+            subjects: [{ type: player-lab }]
+            tags: [inspector, shared-standards]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, inspector, people]

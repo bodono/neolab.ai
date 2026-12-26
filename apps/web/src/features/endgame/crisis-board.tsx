@@ -632,8 +632,8 @@ function ProofComposer({
         <div className="proof-commit-warning">
           {combination?.internallyReviewed === true ? (
             <p className="proof-commit-review">
-              After your internal review, this first proof takes 2 weeks longer and has a
-              fifth less measurement error.
+              After its review, this first proof takes {combination.reviewWeeks} weeks
+              longer and has a fifth less measurement error.
             </p>
           ) : null}
           {combination?.warnings.map((warning) => (

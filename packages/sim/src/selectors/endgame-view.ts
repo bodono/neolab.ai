@@ -444,6 +444,8 @@ export type CrisisStageActionsView =
         readonly integrityLabel: string;
         /** Whether the internal review's extra weeks and accuracy apply to this proof. */
         readonly internallyReviewed: boolean;
+        /** Weeks that the lab's own review and an outside panel add to this proof. */
+        readonly reviewWeeks: number;
         readonly warnings: readonly string[];
         readonly available: boolean;
         readonly blockers: readonly string[];
@@ -1138,6 +1140,7 @@ function capabilityProofActions(
         claimScope: quote.proof.claimScope,
         integrityLabel: quote.proof.integrityLabel,
         internallyReviewed: quote.internallyReviewed,
+        reviewWeeks: quote.reviewWeeks,
         warnings: [...quote.proof.warnings],
         available: quote.blockers.length === 0,
         blockers: [...quote.blockers],

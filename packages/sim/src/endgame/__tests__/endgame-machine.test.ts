@@ -31,6 +31,7 @@ import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import { calculateDomainOutput } from "../../research/research.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
+import { projectEventQueueView } from "../../selectors/event-view.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
 import {
   accessAcceleration,
@@ -496,6 +497,108 @@ describe("Deployment Crisis candidate lifecycle", () => {
         triggerKey: `agi-candidate:${qualified.modelId}:entry:${String(second.run.tick)}`,
       }),
     );
+  });
+
+  describe("with an investor's AGI clause signed", () => {
+    const PANEL = "base:event.endgame.agi-clause-panel";
+    const DECLARATION = "base:event.endgame.candidate-declaration";
+
+    function declared(signed: boolean): GameState {
+      const qualified = qualifyPlayerModel();
+      const draft = structuredClone(qualified.state) as DeepMutable<GameState>;
+      const lab = draft.labs[draft.run.playerLabId];
+      if (lab === undefined) throw new Error("Player lab missing");
+      if (signed) lab.flags["agi-clause:signed"] = true;
+      return dispatch(advanceOneTick(draft, content).state, {
+        kind: "nominate-candidate",
+        modelId: qualified.modelId,
+      });
+    }
+    const find = (state: GameState, definitionId: string) =>
+      Object.values(state.eventInstances).filter(
+        (instance) => instance.definitionId === definitionId,
+      );
+    function answer(state: GameState, definitionId: string, optionId: string): GameState {
+      const instance = find(state, definitionId)[0];
+      if (instance === undefined) throw new Error(`${definitionId} did not open`);
+      return dispatch(state, {
+        kind: "respond-to-decision-event",
+        instanceId: instance.id,
+        optionId,
+      });
+    }
+    const quote = (state: GameState) =>
+      quoteCapabilityProofProject(
+        state,
+        content,
+        state.run.playerLabId,
+        "generalist-gauntlet",
+        "blinded-internal",
+      );
+
+    it("asks who decides on the day of the declaration, once, and only then", () => {
+      expect(find(declared(false), PANEL)).toHaveLength(0);
+      const signed = declared(true);
+      expect(find(signed, PANEL)).toHaveLength(1);
+      expect(find(signed, PANEL)[0]?.priority).toBeLessThan(
+        find(signed, DECLARATION)[0]?.priority ?? 0,
+      );
+      expect(find(advanceOneTick(signed, content).state, PANEL)).toHaveLength(1);
+    });
+
+    it("has the panel slow the first proof down and sharpen it", () => {
+      const signed = declared(true);
+      const alone = quote(signed);
+      const panel = answer(signed, PANEL, "convene-panel");
+      expect(quote(panel)).toMatchObject({
+        durationWeeks: alone.durationWeeks + 2,
+        internallyReviewed: true,
+        reviewWeeks: 2,
+      });
+      for (const optionId of ["say-so-yourself", "very-good-chatbot"])
+        expect(quote(answer(signed, PANEL, optionId))).toMatchObject({
+          durationWeeks: alone.durationWeeks,
+          internallyReviewed: false,
+          reviewWeeks: 0,
+        });
+    });
+
+    it("adds the panel to whatever opening the lab chose, in either order", () => {
+      const signed = declared(true);
+      const alone = quote(signed).durationWeeks;
+      for (const [posture, weeks, reviewWeeks] of [
+        ["quiet-review", 4, 4],
+        ["rapid-push", 0, 2],
+        ["notify-regulators", 2, 2],
+      ] as const) {
+        const panelLast = answer(
+          answer(signed, DECLARATION, posture),
+          PANEL,
+          "convene-panel",
+        );
+        const panelFirst = answer(
+          answer(signed, PANEL, "convene-panel"),
+          DECLARATION,
+          posture,
+        );
+        for (const state of [panelLast, panelFirst])
+          expect(quote(state), posture).toMatchObject({
+            durationWeeks: alone + weeks,
+            internallyReviewed: true,
+            reviewWeeks,
+          });
+      }
+    });
+
+    it("says what the panel does before the player chooses it", () => {
+      const notes = (state: GameState): readonly string[] | undefined =>
+        projectEventQueueView(state, content)
+          .items.find((event) => event.definitionId === PANEL)
+          ?.options.find((option) => option.optionId === "convene-panel")?.notes;
+      expect(notes(declared(true))).toEqual([
+        "The first proof takes 2 weeks longer and has a fifth less measurement error",
+      ]);
+    });
   });
 
   it("makes the three candidate-declaration postures mechanically distinct", () => {

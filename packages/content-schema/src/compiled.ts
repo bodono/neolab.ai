@@ -892,6 +892,7 @@ export type MandatoryEventDetector =
   | "critical-runway"
   | "researcher-ultimatum"
   | "agi-candidate"
+  | "agi-clause"
   | "rival-candidate"
   | "three-severe-anomalies"
   | "government-reporting"
@@ -1357,6 +1358,7 @@ export const eventDefinitionSchema = z
             "critical-runway",
             "researcher-ultimatum",
             "agi-candidate",
+            "agi-clause",
             "rival-candidate",
             "three-severe-anomalies",
             "government-reporting",

@@ -1243,7 +1243,7 @@ export function PostRunAudit({
                     <dt>Evidence</dt>
                     <dd>
                       {proof.integrityLabel}
-                      {proof.internallyReviewed ? ", after an internal review" : ""}
+                      {proof.internallyReviewed ? ", after a review" : ""}
                     </dd>
                   </div>
                   <div>

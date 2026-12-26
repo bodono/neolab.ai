@@ -3348,7 +3348,7 @@ No step begins by constructing the entire UI. Build vertical evidence that the r
 ### Milestone 8 — Content-complete alpha
 
 - Five lab voice/leader packages; nine capability tiers; at least 100 papers spanning capability
-  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 367 ordinary
+  and safety; 56 stars; 20 facility families and 44 build/upgrade definitions; 377 ordinary
   events; 30 crisis chains; 600 feed templates; 48 endgame nodes; 12 endgame inserts; four
   prosperity programmes; and 18 ending/epilogue families.
 - Legal/source metadata and content review.

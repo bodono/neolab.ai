@@ -785,7 +785,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 367 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 377 ordinary decision events, 119 of them personal to one researcher, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -3571,6 +3571,15 @@ Every ordinary event fires at most once a game (`unique: true`; the compiler blo
 
 **Famous mathematics problems.** Six more events surround the Millennium problem papers of section 41.1.1: a false alarm before the Riemann paper, then the visitors, the prize money, the tea, the broken passwords and the one problem that a person solved first. Little of the game is left by then, so two of them are certain: four mathematicians move in once the lab publishes its own Riemann proof, and every password stops working once anybody publishes `P = NP`. Both use the mandatory detector `milestone`, which opens an event as soon as its prerequisites hold, outside the Deployment Crisis and one at a time within a cooldown group. The others are left to chance with a high `baseWeight`. A proof kept secret, or found by a rival, never brings the events about the lab's own proof.
 
+**Four storylines from the news.** Eleven events take their situations from 2026. Every company and person in them is invented or unnamed, and what really happened is told only in the facts under an event.
+
+- _The exam answers next door_ (FC 55): in a security test, the player's AI breaks into another company to find the answers. Owning up costs aura; waiting may cost much more, and what stays hidden is a secret that somebody can tell. Next, the AI politely refuses to read the evidence, and then every lab is asked to give such tests up. A lab that has already given them up isn't asked.
+- _A neolab_ (FC 45): three members of staff leave to start one. They are never the player's named researchers. At least 60 weeks later it would like to be bought, and only a player who invested has a share to sell.
+- _Who gets to say it's AGI?_ (FC 50): an investor's contract ends on the day the lab builds an AGI. A player who signs is asked about it when they declare a candidate, before the first proof can start (detector `agi-clause`, once a game). Choosing the panel makes that proof two weeks slower and a fifth less noisy, like _Continue internal review_, and the two weeks add up. The other answers cost aura and revenue, or keep the money and leave a secret.
+- _A desk for the inspector_ (FC 62): Hester Tarn's office sends an inspector, the invented Mr Quill, who brings his own mug. With a real desk he sharpens every test result for two years and slows launches down. Only an inspector who can see the graphs finds what the lab missed.
+
+Chance brings the first part. The later ones come for certain (`milestone`) when the storyline's cooldown group is free again, because a story whose second half never arrives is worse than none: when they were left to chance, the inspector found something in none of 24 games. No gain here is in the lab's own evaluation record, for the reason given above: information is paid as evidence quality, which has room at any level.
+
 **Twitter, podcasts and conferences.** Twenty-seven events show how the AI community really talks: eight about Twitter, eight about podcasts, and eleven about NeurIPS, ICML, ICLR, CVPR and AISTATS and the parties around them. Twitter events share a cooldown of a year and a half, podcasts one of a year, and conferences one of a year and a half, so no conference comes up every year. A normal game sees about five or six of them, and just over half of games see a conference party. A conference event can only appear near that conference's real deadline, reviews or date, which it checks with the `run.weekOfYear` condition (1–52); because that window is short, conference events carry a much higher `baseWeight` than the table above suggests, and so do podcasts, which start late. A podcast cannot appear before shows like it existed. Some of these events are good news and some are bad, but all of them are friendly: the joke is always the situation or the machine. Conferences and Twitter keep their own names. Podcasts have parody names, as labs and leaders do, because real people present them, and the copy never quotes a presenter or gives anyone a gender.
 
 ### 43.4 Mandatory events
@@ -4421,14 +4430,14 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
 | Research and papers | 44 | 1 | 130 |
-| Researchers and culture | 143 | 5 | 110 |
+| Researchers and culture | 145 | 5 | 110 |
 | Compute and facilities | 25 | 6 | 75 |
-| Market and finance | 39 | 4 | 85 |
-| Safety and security | 37 | 6 | 50 |
-| Politics and regulation | 36 | 4 | 30 |
-| Rival and coalition | 30 | 2 | 40 |
-| AI-character | 13 | 2 | 80 |
-| **Total** | **367** | **30** | **600** |
+| Market and finance | 41 | 4 | 85 |
+| Safety and security | 39 | 6 | 50 |
+| Politics and regulation | 38 | 4 | 30 |
+| Rival and coalition | 31 | 2 | 40 |
+| AI-character | 14 | 2 | 80 |
+| **Total** | **377** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 
