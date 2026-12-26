@@ -993,7 +993,7 @@ describe("content release validation", () => {
         );
       }
     };
-    addEvents(402, "ordinary", {});
+    addEvents(408, "ordinary", {});
     addEvents(30, "crisis", { phase: "crisis", category: "safety" });
     addEvents(48, "endgame", { category: "endgame", phase: "frontier" });
     addEvents(12, "endgame-insert", {
@@ -1039,7 +1039,7 @@ describe("content release validation", () => {
     const started = performance.now();
     const report = createContentReleaseReport(scaled, messages());
     const durationMs = performance.now() - started;
-    expect(report.eventAnalysis.definitions).toBe(1092);
+    expect(report.eventAnalysis.definitions).toBe(1098);
     expect(report.quotaAnalysis.gaps).toEqual([]);
     expect(durationMs).toBeLessThan(5_000);
   }, 10_000);

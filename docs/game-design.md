@@ -785,7 +785,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 402 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 408 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -3629,6 +3629,7 @@ Mandatory events bypass the opportunity check. Examples include:
 - A visit from the government's office falling due
 - An offer of a pact between the labs, or news of a rival that broke it
 - Somebody at the lab speaking up about a secret
+- A decision about the race while the lab may not nominate a candidate
 
 If several mandatory events occur together, all are queued, but the player resolves only one overlay at a time. Consequences of the first can invalidate a later event; invalid events are archived with a one-line explanation.
 
@@ -3760,6 +3761,19 @@ Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated.
 - *How close are the rivals?* is the nearest rival launch, as a range.
 
 **False Dawn is a post-deployment result.** After catastrophe, loss-of-control, and mission-capture outcomes take precedence, a deployed lineage whose fixed truth is `not-genuine` produces the named non-terminal setback. The whole lineage's candidacy closes permanently and nominations pause, for as long as the best test behind the claim deserves: 26 weeks with an independent one, 52 with the lab's own, and 78 with the model's own or none. A test that disputed the claim earns no credit. The model remains ordinary Near-AGI for serving, productisation, evaluation, and RSI. A blocking dossier then offers two futures: return to the race, or—provided executable weights have not already been irreversibly released—seal the model at Access 0 and attempt a durable international moratorium. Custody is sealed before diplomacy begins; the moratorium can fail, and the archive remains sealed if it does.
+
+**Waiting is part of the race.** After a False Dawn, The Caretaker or a withdrawal, the lab may not nominate for 26 weeks or more, and its rivals don't stop. The pause is never shortened: its length is what careful testing buys. Instead, decisions about the race are certain to arrive, from the third week and until four weeks before the end, at least eight weeks apart. That is about three in the shortest wait. None comes while the lab is still answering a False Dawn, or while a Long Pause is being negotiated. There are six, each once a game.
+
+| Decision | When | What can slow the rivals | What it costs |
+|---|---|---|---|
+| How the model fooled everybody | After a False Dawn | Publish it, or tell only the government | Aura and research; or attention |
+| Why you stopped | After a withdrawal | Tell everybody, or write back privately | Attention and Aura; or research |
+| Nine tired people at a rival | While a rival's launch is coming | Hire them, or tell them to speak up at work | Morale and security; or a gamble |
+| What to do with the quiet weeks | Any wait | Nothing: it sets the lab's own pace | Research now, or safety |
+| An invitation to a rival's launch | While a rival's launch is coming | Ask one hard question, or send your own mistakes | A gamble; or Aura |
+| Should every launch be inspected? | Any wait | Yes, or only for volunteers | Attention and dependence on the government; or capture concern |
+
+Most of these answers slow every rival's research and launch by 15% to 30% for 13 weeks, which is two to four weeks of the race. The strongest answer costs the most, and one answer to each is easy and does nothing to slow anybody. Keeping quiet after a False Dawn, or blaming the paperwork after a withdrawal, leaves the lab with a secret (section 14).
 
 ### 44.6 Stage Two — Containment posture and first request
 
@@ -4472,15 +4486,15 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 
 | Category | Decision events | Crises | Feed templates |
 |---|---:|---:|---:|
-| Research and papers | 48 | 1 | 130 |
+| Research and papers | 49 | 1 | 130 |
 | Researchers and culture | 151 | 5 | 110 |
 | Compute and facilities | 26 | 6 | 75 |
 | Market and finance | 50 | 4 | 85 |
 | Safety and security | 41 | 6 | 50 |
-| Politics and regulation | 38 | 4 | 30 |
-| Rival and coalition | 31 | 2 | 40 |
+| Politics and regulation | 39 | 4 | 30 |
+| Rival and coalition | 35 | 2 | 40 |
 | AI-character | 17 | 2 | 80 |
-| **Total** | **402** | **30** | **600** |
+| **Total** | **408** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 

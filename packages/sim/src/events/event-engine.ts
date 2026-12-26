@@ -33,6 +33,7 @@ import {
   effectiveSecurityPosture,
 } from "../safety/effective-safety.ts";
 import { setCandidateAccess } from "../endgame/access.ts";
+import { waitDecisionKey } from "../endgame/nomination-wait.ts";
 import {
   isProgressiveCampaign,
   isProgressiveOpeningProtected,
@@ -829,6 +830,13 @@ function mandatoryOccurrences(
             },
           ]
         : [];
+    case "nomination-wait":
+    case "nomination-wait-false-dawn":
+    case "nomination-wait-withdrawal":
+    case "nomination-wait-rival-launching": {
+      const triggerKey = waitDecisionKey(state, definition.trigger.detector);
+      return triggerKey === undefined ? [] : [{ triggerKey, tokens: {} }];
+    }
     case "pacing-pact": {
       const occurrence = pactOccurrence(state);
       return occurrence === undefined ? [] : [occurrence];

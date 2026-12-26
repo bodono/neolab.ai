@@ -1,0 +1,143 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/waiting.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation, never a real person.
+messages:
+  event.rival.waiting-fooled-us.title: "You know how {AI} fooled everybody"
+  event.rival.waiting-fooled-us.body: >-
+    {AI} had everybody convinced, and it wasn't the real thing. Your team has now worked
+    out how it did it. Your rivals are about to believe their own models for the very
+    same reason.
+  event.rival.waiting-fooled-us.education: >-
+    Around 1904 a German horse called Clever Hans seemed to do sums, tapping out the
+    answers with a hoof. A psychologist showed that he was watching his questioners for
+    tiny signs to stop.
+  event.rival.waiting-fooled-us.evidence.tests: "Evaluation quality"
+  event.rival.waiting-fooled-us.evidence.trust: "Current government trust"
+  event.rival.waiting-fooled-us.publish.label: "Publish how it was done"
+  event.rival.waiting-fooled-us.publish.preview: >-
+    Every lab spends a month testing its own models twice. The trick is named after
+    {AI}, for ever.
+  event.rival.waiting-fooled-us.tell-officials.label: "Tell only the government"
+  event.rival.waiting-fooled-us.tell-officials.preview: >-
+    Officials read it with the door shut. Two rivals are asked in for a chat and come
+    out looking thoughtful.
+  event.rival.waiting-fooled-us.keep-it.label: "Keep it to yourselves"
+  event.rival.waiting-fooled-us.keep-it.preview: >-
+    Your own tests get much better. It's the best-kept secret in the building, so only
+    the canteen knows.
+
+  event.rival.waiting-why-you-stopped.title: >-
+    Everybody would like to know why you stopped
+  event.rival.waiting-why-you-stopped.body: >-
+    You had a candidate, and now you don't. Rivals with very similar models have begun
+    to write, ever so casually, to ask whether anything happened.
+  event.rival.waiting-why-you-stopped.education: >-
+    In 1959 Volvo put the first modern three-point seat belts in its cars. It then let
+    every other car maker use the design for free, and nearly every car now has one.
+  event.rival.waiting-why-you-stopped.evidence.trust: "Current government trust"
+  event.rival.waiting-why-you-stopped.evidence.culture: "Safety culture"
+  event.rival.waiting-why-you-stopped.tell-everybody.label: "Tell everybody what you saw"
+  event.rival.waiting-why-you-stopped.tell-everybody.preview: >-
+    It's four pages long and nobody sleeps well after it. Several launch dates change to
+    'when it's ready'.
+  event.rival.waiting-why-you-stopped.write-back.label: "Write back, privately"
+  event.rival.waiting-why-you-stopped.write-back.preview: >-
+    You tell them what to look for. They thank you, look for it, and ring your best
+    people every evening.
+  event.rival.waiting-why-you-stopped.paperwork.label: "Say that it was the paperwork"
+  event.rival.waiting-why-you-stopped.paperwork.preview: >-
+    Everybody nods. The rivals who were worried stop worrying, which is the trouble with
+    it.
+
+  event.rival.waiting-tired-team.title: "Nine people at a rival would like a word"
+  event.rival.waiting-tired-team.body: >-
+    They work for a lab that's about to launch. They haven't slept, they aren't sure
+    about the model, and they wonder whether you have any desks.
+  event.rival.waiting-tired-team.education: >-
+    In 1957 eight scientists left William Shockley's laboratory together and set up
+    Fairchild Semiconductor. Many of Silicon Valley's chip companies grew out of it.
+  event.rival.waiting-tired-team.evidence.culture: "Safety culture"
+  event.rival.waiting-tired-team.evidence.security: "Security posture"
+  event.rival.waiting-tired-team.find-desks.label: "Find nine desks"
+  event.rival.waiting-tired-team.find-desks.preview: >-
+    They arrive with plants. The launch slips while their old lab looks for anybody who
+    knew how it worked.
+  event.rival.waiting-tired-team.say-so-there.label: "Tell them to say so at work"
+  event.rival.waiting-tired-team.say-so-there.preview: >-
+    With luck their boss listens, and the launch waits. Or their boss asks who told them
+    to say that.
+  event.rival.waiting-tired-team.wish-them-luck.label: "Wish them luck"
+  event.rival.waiting-tired-team.wish-them-luck.preview: >-
+    Your own staff keep their desks. One of the nine asks to be told if a desk ever
+    comes free.
+
+  event.research.waiting-quiet-weeks.title: "Nobody knows what to do with the quiet"
+  event.research.waiting-quiet-weeks.body: >-
+    The launch room is empty, and somebody has put a tea towel over the button. {LEADER}
+    has weeks in hand and three people at the door with three plans for them.
+  event.research.waiting-quiet-weeks.education: >-
+    When plague closed Cambridge in 1665, Isaac Newton went home for most of two years,
+    and used the quiet to make a start on calculus, light and gravity.
+  event.research.waiting-quiet-weeks.evidence.tests: "Evaluation quality"
+  event.research.waiting-quiet-weeks.evidence.culture: "Safety culture"
+  event.research.waiting-quiet-weeks.next-model.label: "Put everybody on the next model"
+  event.research.waiting-quiet-weeks.next-model.preview: >-
+    The research floor is full by six in the morning. The safety floor is used for
+    coats.
+  event.research.waiting-quiet-weeks.go-back-over-it.label: "Go back over what went wrong"
+  event.research.waiting-quiet-weeks.go-back-over-it.preview: >-
+    It takes longer than the launch did. The list of things to check next time gets a
+    shelf of its own.
+  event.research.waiting-quiet-weeks.send-home.label: >-
+    Send everybody home for a fortnight
+  event.research.waiting-quiet-weeks.send-home.preview: >-
+    They come back rested and slightly sunburnt. One of them has had an idea in a canoe.
+
+  event.rival.waiting-launch-party.title: "You're invited to somebody else's launch"
+  event.rival.waiting-launch-party.body: >-
+    A rival has sent a card with gold edges. It's nearly ready to launch, there'll be
+    sandwiches, and it would mean so much to see {LEADER} in the front row.
+  event.rival.waiting-launch-party.education: >-
+    In 1910 Captain Scott reached Melbourne on his way to the South Pole and found a
+    telegram from Roald Amundsen. It told him, briefly, that Amundsen was going south
+    too.
+  event.rival.waiting-launch-party.evidence.trust: "Current government trust"
+  event.rival.waiting-launch-party.evidence.culture: "Safety culture"
+  event.rival.waiting-launch-party.one-question.label: "Go, and ask one question"
+  event.rival.waiting-launch-party.one-question.preview: >-
+    It may be so good that the launch has to wait for the answer. Or it's sour grapes,
+    with sandwiches.
+  event.rival.waiting-launch-party.send-mistakes.label: >-
+    Send flowers and a list of your mistakes
+  event.rival.waiting-launch-party.send-mistakes.preview: >-
+    It's forty pages, tied with ribbon. They read it the night before and ring the
+    caterers.
+  event.rival.waiting-launch-party.stay-at-home.label: "Stay at home and work"
+  event.rival.waiting-launch-party.stay-at-home.preview: >-
+    You miss the sandwiches. The research floor has never been so busy, or so cross.
+
+  event.politics.waiting-launch-inspector.title: >-
+    A minister would like to inspect every launch
+  event.politics.waiting-launch-inspector.body: >-
+    You can't launch anything for a while, so a minister has decided that you must be
+    neutral. Should every launch wait for an inspector? They'd start with you.
+  event.politics.waiting-launch-inspector.education: >-
+    A company can't launch a rocket into orbit from the United States without a licence.
+    The aviation regulator first looks at the danger to the public, and it can say no.
+  event.politics.waiting-launch-inspector.evidence.trust: "Current government trust"
+  event.politics.waiting-launch-inspector.evidence.attention: "Government attention"
+  event.politics.waiting-launch-inspector.every-launch.label: "Yes, and start with us"
+  event.politics.waiting-launch-inspector.every-launch.preview: >-
+    Every launch now needs a stamp, and there's only one stamp. The inspector knows the
+    way to your door.
+  event.politics.waiting-launch-inspector.volunteers.label: "Only for labs that volunteer"
+  event.politics.waiting-launch-inspector.volunteers.preview: >-
+    One lab volunteers. It asks whether it may choose the inspector, and whether the
+    inspector likes boats.
+  event.politics.waiting-launch-inspector.leave-it.label: "No, leave it to the labs"
+  event.politics.waiting-launch-inspector.leave-it.preview: >-
+    The minister writes 'not neutral' on a small card. Your rivals send you a cake.

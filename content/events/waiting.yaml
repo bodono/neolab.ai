@@ -1,0 +1,466 @@
+draftSchema: 1
+contentType: decision-events
+pack: waiting
+
+# Decisions for the weeks in which the lab may not nominate a candidate and its
+# rivals carry on: the pause after a False Dawn or The Caretaker, and the recovery
+# after a withdrawal. Every one of them is about the race. The strongest answers
+# slow every rival's launch for a while, and cost the lab something it will miss.
+# They are certain to arrive, one at a time and at least eight weeks apart; the
+# rules are in packages/sim/src/endgame/nomination-wait.ts. Rivals are never named.
+events:
+  - id: event.rival.waiting-fooled-us
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: nomination-wait-false-dawn, priority: 48 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 75 }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: nomination-wait, weeks: 8 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: keep-it
+    titleKey: event.rival.waiting-fooled-us.title
+    bodyKey: event.rival.waiting-fooled-us.body
+    educationKey: event.rival.waiting-fooled-us.education
+    evidence:
+      - textKey: event.rival.waiting-fooled-us.evidence.tests
+        metric: player.safety.evalQuality
+      - textKey: event.rival.waiting-fooled-us.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: publish
+        labelKey: event.rival.waiting-fooled-us.publish.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-fooled-us.publish.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.70, durationWeeks: 13, tags: [waiting-fooled-us] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 13, tags: [waiting-fooled-us] }
+        checks: []
+        memories:
+          - key: waiting.fooled-us.published
+            subjects: [{ type: player-lab }]
+            tags: [shared-evidence, long-pause-groundwork]
+        confirmationRequired: false
+      - id: tell-officials
+        labelKey: event.rival.waiting-fooled-us.tell-officials.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-fooled-us.tell-officials.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.85, durationWeeks: 13, tags: [waiting-fooled-us] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+        checks: []
+        memories:
+          - key: waiting.fooled-us.officials
+            subjects: [{ type: player-lab }]
+            tags: [shared-evidence]
+        confirmationRequired: false
+      - id: keep-it
+        labelKey: event.rival.waiting-fooled-us.keep-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-fooled-us.keep-it.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -10 }
+        checks: []
+        memories:
+          - key: waiting.fooled-us.kept
+            subjects: [{ type: player-lab }]
+            tags: [secret]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [waiting, rival, waiting-fooled-us]
+
+  - id: event.rival.waiting-why-you-stopped
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: nomination-wait-withdrawal, priority: 48 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 75 }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: nomination-wait, weeks: 8 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: paperwork
+    titleKey: event.rival.waiting-why-you-stopped.title
+    bodyKey: event.rival.waiting-why-you-stopped.body
+    educationKey: event.rival.waiting-why-you-stopped.education
+    evidence:
+      - textKey: event.rival.waiting-why-you-stopped.evidence.trust
+        metric: player.politics.governmentTrust
+      - textKey: event.rival.waiting-why-you-stopped.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings: []
+    options:
+      - id: tell-everybody
+        labelKey: event.rival.waiting-why-you-stopped.tell-everybody.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-why-you-stopped.tell-everybody.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.70, durationWeeks: 13, tags: [waiting-why-you-stopped] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+        checks: []
+        memories:
+          - key: waiting.why-you-stopped.told-everybody
+            subjects: [{ type: player-lab }]
+            tags: [shared-evidence, long-pause-groundwork]
+        confirmationRequired: false
+      - id: write-back
+        labelKey: event.rival.waiting-why-you-stopped.write-back.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-why-you-stopped.write-back.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.85, durationWeeks: 13, tags: [waiting-why-you-stopped] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.90, durationWeeks: 13, tags: [waiting-why-you-stopped] }
+        checks: []
+        memories:
+          - key: waiting.why-you-stopped.wrote-back
+            subjects: [{ type: player-lab }]
+            tags: [shared-evidence]
+        confirmationRequired: false
+      - id: paperwork
+        labelKey: event.rival.waiting-why-you-stopped.paperwork.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-why-you-stopped.paperwork.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5, auraChangeKind: gain }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -10 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.10, durationWeeks: 13, tags: [waiting-why-you-stopped] }
+        checks: []
+        memories:
+          - key: waiting.why-you-stopped.paperwork
+            subjects: [{ type: player-lab }]
+            tags: [secret]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [waiting, rival, waiting-why-you-stopped]
+
+  - id: event.rival.waiting-tired-team
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: nomination-wait-rival-launching, priority: 47 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 75 }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: nomination-wait, weeks: 8 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: wish-them-luck
+    titleKey: event.rival.waiting-tired-team.title
+    bodyKey: event.rival.waiting-tired-team.body
+    educationKey: event.rival.waiting-tired-team.education
+    evidence:
+      - textKey: event.rival.waiting-tired-team.evidence.culture
+        metric: player.safety.safetyCulture
+      - textKey: event.rival.waiting-tired-team.evidence.security
+        metric: player.safety.securityPosture
+    tokenBindings: []
+    options:
+      - id: find-desks
+        labelKey: event.rival.waiting-tired-team.find-desks.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-tired-team.find-desks.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.80, durationWeeks: 13, tags: [waiting-tired-team] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -5, durationWeeks: 26, tags: [waiting-tired-team] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -5 }
+        checks: []
+        memories:
+          - key: waiting.tired-team.hired
+            subjects: [{ type: player-lab }]
+            tags: [talent]
+        confirmationRequired: false
+      - id: say-so-there
+        labelKey: event.rival.waiting-tired-team.say-so-there.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-tired-team.say-so-there.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+        checks:
+          - id: their-boss
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [listened-to] }
+            outcomes:
+              - id: listened-to
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.70, durationWeeks: 13, tags: [waiting-tired-team] }
+                memories:
+                  - key: waiting.tired-team.heard
+                    subjects: [{ type: player-lab }]
+                    tags: [speaking-up]
+              - id: more-coffee
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 13, tags: [waiting-tired-team] }
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+                memories:
+                  - key: waiting.tired-team.ignored
+                    subjects: [{ type: player-lab }]
+                    tags: [public-criticism]
+        memories: []
+        confirmationRequired: false
+      - id: wish-them-luck
+        labelKey: event.rival.waiting-tired-team.wish-them-luck.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-tired-team.wish-them-luck.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 3, durationWeeks: 13, tags: [waiting-tired-team] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -4 }
+        checks: []
+        memories:
+          - key: waiting.tired-team.luck
+            subjects: [{ type: player-lab }]
+            tags: [talent]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [waiting, rival, waiting-tired-team]
+
+  - id: event.research.waiting-quiet-weeks
+    version: 1
+    category: research
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: nomination-wait, priority: 46 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 75 }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: nomination-wait, weeks: 8 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: send-home
+    titleKey: event.research.waiting-quiet-weeks.title
+    bodyKey: event.research.waiting-quiet-weeks.body
+    educationKey: event.research.waiting-quiet-weeks.education
+    evidence:
+      - textKey: event.research.waiting-quiet-weeks.evidence.tests
+        metric: player.safety.evalQuality
+      - textKey: event.research.waiting-quiet-weeks.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+    options:
+      - id: next-model
+        labelKey: event.research.waiting-quiet-weeks.next-model.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.waiting-quiet-weeks.next-model.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.20, durationWeeks: 13, tags: [waiting-quiet-weeks] }
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 0.75, durationWeeks: 13, tags: [waiting-quiet-weeks] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -3 }
+        checks: []
+        memories:
+          - key: waiting.quiet-weeks.raced
+            subjects: [{ type: player-lab }]
+            tags: [race]
+        confirmationRequired: false
+      - id: go-back-over-it
+        labelKey: event.research.waiting-quiet-weeks.go-back-over-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.waiting-quiet-weeks.go-back-over-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.safety.output, operation: multiply, value: 1.25, durationWeeks: 26, tags: [waiting-quiet-weeks] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.85, durationWeeks: 13, tags: [waiting-quiet-weeks] }
+        checks: []
+        memories:
+          - key: waiting.quiet-weeks.learned
+            subjects: [{ type: player-lab }]
+            tags: [shared-evidence]
+        confirmationRequired: false
+      - id: send-home
+        labelKey: event.research.waiting-quiet-weeks.send-home.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.research.waiting-quiet-weeks.send-home.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 10, durationWeeks: 26, tags: [waiting-quiet-weeks] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 13, tags: [waiting-quiet-weeks] }
+        checks: []
+        memories:
+          - key: waiting.quiet-weeks.rested
+            subjects: [{ type: player-lab }]
+            tags: [morale]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [waiting, research, waiting-quiet-weeks]
+
+  - id: event.rival.waiting-launch-party
+    version: 1
+    category: rival
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: nomination-wait-rival-launching, priority: 45 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 75 }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: nomination-wait, weeks: 8 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: stay-at-home
+    titleKey: event.rival.waiting-launch-party.title
+    bodyKey: event.rival.waiting-launch-party.body
+    educationKey: event.rival.waiting-launch-party.education
+    evidence:
+      - textKey: event.rival.waiting-launch-party.evidence.trust
+        metric: player.politics.governmentTrust
+      - textKey: event.rival.waiting-launch-party.evidence.culture
+        metric: player.safety.safetyCulture
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+    options:
+      - id: one-question
+        labelKey: event.rival.waiting-launch-party.one-question.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-launch-party.one-question.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 13, tags: [waiting-launch-party] }
+        checks:
+          - id: the-question
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [no-answer] }
+            outcomes:
+              - id: no-answer
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects:
+                  - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.70, durationWeeks: 13, tags: [waiting-launch-party] }
+                memories:
+                  - key: waiting.launch-party.good-question
+                    subjects: [{ type: player-lab }]
+                    tags: [shared-evidence]
+              - id: sour-grapes
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+                memories:
+                  - key: waiting.launch-party.sour-grapes
+                    subjects: [{ type: player-lab }]
+                    tags: [public-criticism]
+        memories: []
+        confirmationRequired: false
+      - id: send-mistakes
+        labelKey: event.rival.waiting-launch-party.send-mistakes.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-launch-party.send-mistakes.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.85, durationWeeks: 13, tags: [waiting-launch-party] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 3 }
+        checks: []
+        memories:
+          - key: waiting.launch-party.mistakes
+            subjects: [{ type: player-lab }]
+            tags: [shared-evidence, long-pause-groundwork]
+        confirmationRequired: false
+      - id: stay-at-home
+        labelKey: event.rival.waiting-launch-party.stay-at-home.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.rival.waiting-launch-party.stay-at-home.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 13, tags: [waiting-launch-party] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -4, durationWeeks: 13, tags: [waiting-launch-party] }
+        checks: []
+        memories:
+          - key: waiting.launch-party.stayed-home
+            subjects: [{ type: player-lab }]
+            tags: [race]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [waiting, rival, waiting-launch-party]
+
+  - id: event.politics.waiting-launch-inspector
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: nomination-wait, priority: 44 }
+    prerequisites: { type: compare, metric: world.frontierCapability, op: gte, value: 75 }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: nomination-wait, weeks: 8 }
+    unique: true
+    expiryWeeks: 6
+    defaultOptionId: leave-it
+    titleKey: event.politics.waiting-launch-inspector.title
+    bodyKey: event.politics.waiting-launch-inspector.body
+    educationKey: event.politics.waiting-launch-inspector.education
+    evidence:
+      - textKey: event.politics.waiting-launch-inspector.evidence.trust
+        metric: player.politics.governmentTrust
+      - textKey: event.politics.waiting-launch-inspector.evidence.attention
+        metric: player.politics.governmentAttention
+    tokenBindings: []
+    options:
+      - id: every-launch
+        labelKey: event.politics.waiting-launch-inspector.every-launch.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.waiting-launch-inspector.every-launch.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.75, durationWeeks: 26, tags: [waiting-launch-inspector] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 15 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 10 }
+        checks: []
+        memories:
+          - key: waiting.launch-inspector.everybody
+            subjects: [{ type: player-lab }]
+            tags: [long-pause-groundwork]
+        confirmationRequired: false
+      - id: volunteers
+        labelKey: event.politics.waiting-launch-inspector.volunteers.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.waiting-launch-inspector.volunteers.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.90, durationWeeks: 13, tags: [waiting-launch-inspector] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: captureConcern, amount: 5 }
+        checks: []
+        memories:
+          - key: waiting.launch-inspector.volunteers
+            subjects: [{ type: player-lab }]
+            tags: [regulation]
+        confirmationRequired: false
+      - id: leave-it
+        labelKey: event.politics.waiting-launch-inspector.leave-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.waiting-launch-inspector.leave-it.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 13, tags: [waiting-launch-inspector] }
+        checks: []
+        memories:
+          - key: waiting.launch-inspector.declined
+            subjects: [{ type: player-lab }]
+            tags: [regulation]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [waiting, politics, waiting-launch-inspector]
