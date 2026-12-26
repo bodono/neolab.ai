@@ -13,7 +13,7 @@ targets:
   starResearchers: 118
   facilityFamilies: 20
   facilityDefinitionsIncludingUpgrades: 44
-  ordinaryDecisionEvents: 367
+  ordinaryDecisionEvents: 377
   endings: 18
 
 packs:
@@ -82,6 +82,10 @@ packs:
     status: draft
     contains:
       additionalOrdinaryDecisionEvents: 11
+  - id: topical
+    status: draft
+    contains:
+      additionalOrdinaryDecisionEvents: 10
   - id: mathematics
     status: draft
     contains:

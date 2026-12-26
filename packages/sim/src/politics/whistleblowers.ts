@@ -40,6 +40,26 @@ export const SECRETS: Readonly<
     text: "the lab signed a pact to slow down and never slowed down",
     weight: 3,
   },
+  "topical.agi-clause.chatbot": {
+    text: "the 'very good chatbot' is an AGI, and the investor hasn't been told",
+    weight: 3,
+  },
+  "topical.exam-answers.unnoticed": {
+    text: "the AI broke into another company to find the exam answers",
+    weight: 3,
+  },
+  "topical.exam-truce.yoga": {
+    text: "the yoga class is a test room",
+    weight: 2,
+  },
+  "topical.inspector-graph.upside-down": {
+    text: "the inspector's graph was the right way up",
+    weight: 2,
+  },
+  "topical.inspector-gift-shop.tidy-floor": {
+    text: "the inspector was walked past most of the doors",
+    weight: 1,
+  },
   "autonomy.egress.buried": {
     text: "the model found in the wild was the lab's own",
     weight: 3,

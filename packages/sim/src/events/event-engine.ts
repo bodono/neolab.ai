@@ -42,7 +42,12 @@ import {
 } from "../campaign/lab-maturity.ts";
 import {
   CANDIDATE_DECLARATION_OPTION_IDS,
+  AGI_CLAUSE_CONVENE_OPTION_ID,
+  AGI_CLAUSE_EVENT_ID,
+  CANDIDATE_PANEL_REVIEW_FLAG,
   CANDIDATE_PROOF_OPENING_DURATION_FLAG,
+  PANEL_REVIEW_WEEKS,
+  firstProofStillToCome,
 } from "../endgame/opening-posture.ts";
 import {
   officeName,
@@ -677,6 +682,17 @@ function mandatoryOccurrences(
             },
           ];
     }
+    case "agi-clause": {
+      const occurrence = formalCandidateDeclarationOccurrence(state);
+      return occurrence === undefined
+        ? []
+        : [
+            {
+              triggerKey: `agi-clause:${occurrence.triggerKey}`,
+              tokens: occurrence.tokens,
+            },
+          ];
+    }
     case "rival-candidate": {
       // One strategic warning per wave of rival candidates, not one per
       // laboratory: rivals often start their countdowns weeks apart, and three
@@ -926,11 +942,33 @@ export function instantiateCandidateDeclarationEvent(
     throw new Error("Candidate declaration event has the wrong mandatory detector");
   }
   if (triggerHandled(tx.read(), definition.id, occurrence.triggerKey)) return undefined;
-  return instantiateEvent(tx, content, definition.id, {
+  const declaration = instantiateEvent(tx, content, definition.id, {
     source: "mandatory",
     triggerKey: occurrence.triggerKey,
     priorityBonus: definition.trigger.priority,
     tokens: occurrence.tokens,
+  });
+  instantiateAgiClauseEvent(tx, content);
+  return declaration;
+}
+
+/**
+ * An investor's clause comes due with the declaration, before the first proof can
+ * start: a panel makes that proof slower, and nobody may start it to dodge the wait.
+ */
+function instantiateAgiClauseEvent(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+): void {
+  const clause = collectMandatoryTriggers(tx.read(), content).find(
+    (candidate) => candidate.definitionId === AGI_CLAUSE_EVENT_ID,
+  );
+  if (clause === undefined) return;
+  instantiateEvent(tx, content, clause.definitionId, {
+    source: "mandatory",
+    triggerKey: clause.triggerKey,
+    priorityBonus: clause.priority,
+    tokens: clause.tokens,
   });
 }
 
@@ -1093,6 +1131,28 @@ function eventEffects(
   });
 }
 
+/** An outside panel checks the lab's work before the first proof, if one is still to come. */
+function applyAgiClauseAnswer(
+  tx: SimulationTransaction,
+  instance: Readonly<EventInstanceState>,
+  optionId: string,
+): void {
+  if (
+    instance.definitionId !== AGI_CLAUSE_EVENT_ID ||
+    optionId !== AGI_CLAUSE_CONVENE_OPTION_ID ||
+    !firstProofStillToCome(tx.read(), instance)
+  ) {
+    return;
+  }
+  const modelId = instance.tokens["MODEL_ID"] as ModelId;
+  tx.update((draft) => {
+    const model = draft.models[modelId];
+    if (model === undefined)
+      throw new Error("Candidate disappeared before the panel met");
+    model.flags[CANDIDATE_PANEL_REVIEW_FLAG] = PANEL_REVIEW_WEEKS;
+  });
+}
+
 function applyCandidateDeclarationPosture(
   tx: SimulationTransaction,
   instance: Readonly<EventInstanceState>,
@@ -1192,6 +1252,7 @@ export function resolveEventOption(
   const cashMultiplier = eventCashMultiplier(state, content, definition);
   addDecisionMemories(tx, instance, option.memories);
   applyCandidateDeclarationPosture(tx, instance, optionId);
+  applyAgiClauseAnswer(tx, instance, optionId);
   for (const commitment of commitments) {
     const check = option.checks.find((candidate) => candidate.id === commitment.checkId);
     const outcome = check?.outcomes.find(

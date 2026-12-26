@@ -78,7 +78,10 @@ import {
 } from "./candidate-lifecycle.ts";
 import { calculateCrisisProjectCapacity } from "./crisis-capacity.ts";
 import { createAiCharacterState } from "./dialogue-registry.ts";
-import { CANDIDATE_PROOF_OPENING_DURATION_FLAG } from "./opening-posture.ts";
+import {
+  CANDIDATE_PANEL_REVIEW_FLAG,
+  CANDIDATE_PROOF_OPENING_DURATION_FLAG,
+} from "./opening-posture.ts";
 import { enterFinalReview } from "./resolution.ts";
 
 type CrisisProjectPayload = Extract<ProjectPayload, { readonly kind: "crisis" }>;
@@ -159,8 +162,10 @@ export interface CapabilityProofProjectQuote extends CrisisProjectQuote {
   readonly proof: CapabilityProofQuote;
   readonly challengeId: CapabilityChallengeId;
   readonly verifierId: CapabilityVerifierId;
-  /** The extra weeks of an internal review also cut this proof's measurement error. */
+  /** The extra weeks of a review, the lab's own or a panel's, also cut this proof's measurement error. */
   readonly internallyReviewed: boolean;
+  /** Weeks that those checks add to the first proof. */
+  readonly reviewWeeks: number;
 }
 
 /**
@@ -215,10 +220,14 @@ export function quoteCapabilityProofProject(
   const repeat = endgame.capabilityProofHistory.filter(
     (entry) => entry.modelId === model.id,
   ).length;
-  const openingAdjustment =
-    repeat === 0 && typeof model.flags[CANDIDATE_PROOF_OPENING_DURATION_FLAG] === "number"
-      ? model.flags[CANDIDATE_PROOF_OPENING_DURATION_FLAG]
-      : 0;
+  const openingWeeks = (flag: string): number => {
+    const weeks = model.flags[flag];
+    return repeat === 0 && typeof weeks === "number" ? weeks : 0;
+  };
+  const postureWeeks = openingWeeks(CANDIDATE_PROOF_OPENING_DURATION_FLAG);
+  const panelWeeks = openingWeeks(CANDIDATE_PANEL_REVIEW_FLAG);
+  const openingAdjustment = postureWeeks + panelWeeks;
+  const reviewWeeks = Math.max(0, postureWeeks) + panelWeeks;
   const cashCostMillions = proof.cashCostMillions + repeat * 1_000;
   const auraCost = proof.auraCost + (repeat === 0 ? 0 : Math.min(6, repeat * 2));
   const blockers = commonBlockers(state, content, labId, cashCostMillions, auraCost);
@@ -272,7 +281,8 @@ export function quoteCapabilityProofProject(
     proof,
     challengeId,
     verifierId,
-    internallyReviewed: openingAdjustment > 0,
+    internallyReviewed: reviewWeeks > 0,
+    reviewWeeks,
   };
 }
 
@@ -502,6 +512,7 @@ export function beginCapabilityProof(
     const candidate = draft.models[candidateModelId];
     if (candidate !== undefined) {
       delete candidate.flags[CANDIDATE_PROOF_OPENING_DURATION_FLAG];
+      delete candidate.flags[CANDIDATE_PANEL_REVIEW_FLAG];
     }
   });
   const currentAccess = tx.read().models[candidateModelId]?.accessLevel ?? 0;

@@ -405,7 +405,7 @@ describe("terminal post-run audit in Chromium", () => {
     expect(listed().at(-1)?.textContent).toContain("RUN ENDED");
   });
 
-  it("says when an internal review came before a test", () => {
+  it("says when a review came before a test", () => {
     const audit = auditFixture();
     const [proof] = audit.capabilityProofLedger;
     if (proof === undefined) throw new Error("Proof fixture missing");
@@ -420,7 +420,7 @@ describe("terminal post-run audit in Chromium", () => {
       ),
     );
     expect(document.querySelector(".audit-proof-ledger")?.textContent).toContain(
-      "Credible, after an internal review",
+      "Credible, after a review",
     );
   });
 

@@ -6,6 +6,7 @@ import type {
   EventSeverity,
 } from "@neolab/content-schema";
 
+import { agiClauseOptionNotes } from "../endgame/opening-posture.ts";
 import { previewEventOption } from "../events/event-engine.ts";
 import type { EventInstanceState, GameState } from "../model/state.ts";
 import {
@@ -229,6 +230,7 @@ export function projectEventQueueView(
                 ...officeOptionNotes(state, option),
                 ...pactOptionNotes(state, option),
                 ...secretOptionNotes(option),
+                ...agiClauseOptionNotes(state, instance, option.id),
               ],
               uncertainty: preview.uncertainty,
               likelihoodPromises: preview.likelihoodPromises.map((promise) => ({
