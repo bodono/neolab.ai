@@ -188,26 +188,27 @@ messages:
     and contracts forbidding criticism tend to become the criticism.
 
   # --- Rival: pause letter -------------------------------------------------
-  event.rival.pause-letter.title: "{LEADER} is asked to sign the pause letter"
+  event.rival.pause-letter.title: "{LEADER} has already signed the pause letter"
   event.rival.pause-letter.body: >-
-    An open letter asks every lab to pause frontier training for six months and wants
-    {LEADER}'s signature near the top. {LAB}'s rivals have read it with interest and kept training.
+    An open letter asks every lab to stop its biggest training runs for six months.
+    {LEADER}'s name is near the top, between a film star and a cat. It's news to {LEADER}.
   event.rival.pause-letter.education: >-
-    In 2023, an open letter signed by tens of thousands of people asked labs to pause training
-    systems more powerful than the then frontier for six months. No lab paused.
+    In 2023, an open letter asked labs to pause their biggest training runs for six months.
+    At first nobody checked the names, and some well-known people found that they'd signed.
+    No lab paused.
   event.rival.pause-letter.evidence.culture: Safety culture
-  event.rival.pause-letter.pause.label: Sign it, and pause
+  event.rival.pause-letter.pause.label: Let it stand, and pause
   event.rival.pause-letter.pause.preview: >-
-    Mean it. Frontier work slows hard for half a year while rivals carry on. Officials
-    remember who stopped, and stay patient with you for a year.
-  event.rival.pause-letter.decline.label: Decline, and say why
+    Your name's on it, so you may as well mean it. Big training runs slow for half a year
+    while rivals carry on. Officials remember who stopped, and stay patient for a year.
+  event.rival.pause-letter.decline.label: Ask them to take it off
   event.rival.pause-letter.decline.preview: >-
-    Argue in public that a unilateral pause just hands the lead to less careful labs. Honest,
-    unpopular, and the signatories will remember who declined.
-  event.rival.pause-letter.sign.label: Sign it, keep training
+    You explain in public that stopping alone only hands the lead to somebody less careful.
+    It's honest and unpopular. The cat stays on the list.
+  event.rival.pause-letter.sign.label: Let it stand, and carry on
   event.rival.pause-letter.sign.preview: >-
-    The goodwill arrives today and training continues, as it does everywhere. Whether anyone
-    compares the letter with your compute bill is luck; your staff already have.
+    The goodwill arrives today, and the training never stops. Whether anybody compares the
+    letter with your electricity bill is luck. Your staff already have.
 
   # --- Rival: incident sharing ---------------------------------------------
   event.rival.incident-sharing.title: Rivals propose a support group for near-misses

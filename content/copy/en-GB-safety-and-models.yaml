@@ -133,24 +133,26 @@ messages:
   event.safety.hackers-weekend.send-cardboard-cut.preview: >-
     They get into that too. The photographs are excellent.
 
-  event.safety.near-miss-box.title: "Someone wants a box for confessing mistakes"
-  event.safety.near-miss-box.body: >-
-    In aviation, pilots can report their own near-misses without being punished. A
-    nervous engineer suggests that {LAB} try it, and has quite a good one to start with.
-  event.safety.near-miss-box.education: >-
-    Since 1976, a US scheme has let pilots and air crews report safety mistakes in
-    confidence. It has received well over a million reports, and is credited with
-    preventing accidents.
-  event.safety.near-miss-box.promise-nobody-will.label: >-
-    Promise nobody will be punished, in writing
-  event.safety.near-miss-box.promise-nobody-will.preview: >-
-    The box is full by Friday. One of the notes prevents something very expensive.
-  event.safety.near-miss-box.try-with-one.label: "Try it with one team"
-  event.safety.near-miss-box.try-with-one.preview: >-
-    Eleven notes, nine fixes and one apology to the coffee machine.
-  event.safety.near-miss-box.ask-people-be.label: "Ask people to be more careful"
-  event.safety.near-miss-box.ask-people-be.preview: >-
-    They already were. The nervous engineer sits down again.
+  event.safety.three-armed-jumper.title: "A prize for the best mistake"
+  event.safety.three-armed-jumper.body: >-
+    An engineer tripped on a cable, lost a week of {AI}'s training and owned up at once.
+    The team would like to give them a prize for it: a jumper with three arms.
+  event.safety.three-armed-jumper.education: >-
+    One online craft shop gives a yearly award for the most surprising mistake: a real
+    jumper with three arms. The point is to learn from errors, so nobody is punished for
+    owning up.
+  event.safety.three-armed-jumper.make-it-yearly.label: "Make it a yearly prize"
+  event.safety.three-armed-jumper.make-it-yearly.preview: >-
+    Nine people own up by Friday, hoping to win. One of their mistakes would have been
+    very expensive.
+  event.safety.three-armed-jumper.tape-the-cable.label: >-
+    Give the prize, and tape down the cable
+  event.safety.three-armed-jumper.tape-the-cable.preview: >-
+    The cable is taped, labelled and visited. So are forty others that nobody had tripped
+    on yet.
+  event.safety.three-armed-jumper.be-more-careful.label: "Ask people to be more careful"
+  event.safety.three-armed-jumper.be-more-careful.preview: >-
+    They already were. The next time a cable comes out, it takes a month to find out how.
 
   event.safety.big-red-button.title: "Nobody knows what the red button does"
   event.safety.big-red-button.body: >-

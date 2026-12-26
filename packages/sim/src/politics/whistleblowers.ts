@@ -80,7 +80,7 @@ export const SECRETS: Readonly<
     weight: 2,
   },
   "governance.pause-letter.unnoticed": {
-    text: "the lab signed the pause letter and kept training",
+    text: "the lab left its name on the pause letter and kept training",
     weight: 2,
   },
   "late-models.hidden-messages.dismissed": {
