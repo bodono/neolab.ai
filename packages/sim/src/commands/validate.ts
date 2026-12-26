@@ -117,6 +117,7 @@ import {
 } from "../prosperity/prosperity.ts";
 import {
   quoteDismissal,
+  forecastPoachingDeparture,
   quoteRetentionOffer,
   quoteUltimatumResponse,
 } from "../researchers/people.ts";
@@ -2232,7 +2233,11 @@ export function validateCommand(
           command.researcherId,
           command.offer,
         );
-        return `Retention offer adds ${quote.strengthGain.toFixed(1)} strength before week ${String(quote.resolvesAt)}`;
+        const chance = forecastPoachingDeparture(state, command.researcherId)?.byPackage[
+          command.offer.package
+        ];
+        const weeks = Math.max(0, quote.resolvesAt - state.run.tick);
+        return `Offer made.${chance === undefined ? "" : ` The chance that they leave is now about ${String(Math.round(chance * 100))}%.`} You hear in ${String(weeks)} week${weeks === 1 ? "" : "s"}`;
       }
       case "resolve-researcher-ultimatum":
         return command.response === "accept-conditions"

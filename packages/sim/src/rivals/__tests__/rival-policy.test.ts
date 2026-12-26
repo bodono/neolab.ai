@@ -29,6 +29,7 @@ import { gpuCount, tick } from "../../model/units.ts";
 import { calendarFromTick } from "../../model/state.ts";
 import {
   advanceRivalTalentMoves,
+  talentRaidTick,
   chooseRivalFleetCommand,
   createRivalDecisionContext,
   queueRivalWeeklyCommands,
@@ -716,7 +717,7 @@ describe("weighted utility rival policy", () => {
   });
 
   it("limits each annual talent raid to one approach, even for a frontier leader", () => {
-    const raidTick = 52;
+    const raidTick = talentRaidTick(new RandomOracleV1(newState().run.seed), 1);
     const staffed = (): DeepMutable<GameState> => {
       const draft = structuredClone(newState()) as DeepMutable<GameState>;
       draft.run.tick = tick(raidTick);
@@ -804,14 +805,65 @@ describe("weighted utility rival policy", () => {
         ?.poaching;
     };
 
-    expect(raidAt(39)).toBeUndefined();
-    expect(raidAt(52)).toMatchObject({ stage: "rumour", signalledAt: 52 });
+    const random = new RandomOracleV1(newState().run.seed);
+    const firstYear = talentRaidTick(random, 0);
+    const secondYear = talentRaidTick(random, 1);
+    expect(raidAt(firstYear)).toBeUndefined();
+    expect(raidAt(secondYear)).toMatchObject({
+      stage: "rumour",
+      signalledAt: secondYear,
+    });
+    // Every other week of that year stays quiet.
+    for (let week = 52; week < 104; week += 1) {
+      if (week !== secondYear) expect(raidAt(week)).toBeUndefined();
+    }
+  });
+
+  it("varies the week and the lab, and still favours the keenest recruiter", () => {
+    const random = new RandomOracleV1(newState().run.seed);
+    const weeks = Array.from(
+      { length: 12 },
+      (_, year) => talentRaidTick(random, year + 1) - (year + 1) * 52,
+    );
+    expect(weeks.every((week) => week >= 0 && week < 52)).toBe(true);
+    expect(new Set(weeks).size).toBeGreaterThan(6);
+
+    const calls = new Map<string, number>();
+    for (let year = 1; year <= 160; year += 1) {
+      const draft = structuredClone(newState()) as DeepMutable<GameState>;
+      const at = talentRaidTick(random, year);
+      draft.run.tick = tick(at);
+      draft.run.calendar = calendarFromTick(at);
+      const researcher = Object.values(draft.researchers)[0];
+      if (researcher === undefined) throw new Error("star fixture missing");
+      researcher.status = "employed";
+      researcher.housing = "housed";
+      researcher.employerLabId = draft.run.playerLabId;
+      researcher.employedAt = tick(0);
+      draft.labs[draft.run.playerLabId]?.roster.researcherIds.push(researcher.id);
+      const tx = createTransaction(draft);
+      advanceRivalTalentMoves(tx, content, random);
+      const recruiter = tx.read().researchers[researcher.id]?.poaching?.rivalLabId;
+      if (recruiter === undefined) throw new Error("nobody called");
+      calls.set(recruiter, (calls.get(recruiter) ?? 0) + 1);
+    }
+    const rivals = newState().world.rivals;
+    const byKeenness = rivalIds(newState()).sort(
+      (left, right) =>
+        (rivals[right]?.personality.talentAggression ?? 0) -
+        (rivals[left]?.personality.talentAggression ?? 0),
+    );
+    const count = (labId: string | undefined) => calls.get(labId ?? "") ?? 0;
+    expect(calls.size).toBe(byKeenness.length);
+    expect(count(byKeenness[0])).toBeGreaterThan(count(byKeenness.at(-1)));
+    expect(count(byKeenness[0])).toBeLessThan(80);
   });
 
   it("does not poach during an accepted ultimatum settlement", () => {
     const draft = structuredClone(newState()) as DeepMutable<GameState>;
-    draft.run.tick = tick(52);
-    draft.run.calendar = calendarFromTick(52);
+    const raidTick = talentRaidTick(new RandomOracleV1(draft.run.seed), 1);
+    draft.run.tick = tick(raidTick);
+    draft.run.calendar = calendarFromTick(raidTick);
     for (const labId of rivalIds(draft)) {
       const strategy = draft.world.rivals[labId];
       if (strategy === undefined) throw new Error("raid fixture missing");
@@ -829,11 +881,11 @@ describe("weighted utility rival policy", () => {
     researcher.ultimatum = {
       id: "ultimatum:protected",
       reason: "quarterly",
-      issuedAt: tick(48),
-      expiresAt: tick(52),
+      issuedAt: tick(raidTick - 4),
+      expiresAt: tick(raidTick),
       status: "accepted",
       response: "accept-conditions",
-      resolvedAt: tick(51),
+      resolvedAt: tick(raidTick - 1),
     };
     roster.push(researcher.id);
 

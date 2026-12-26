@@ -215,6 +215,11 @@ describe("projectPeopleView", () => {
         resolvesInWeeks: 3,
         retentionResponseKind: "none",
         retentionResponseLabel: "No retention offer submitted",
+        offers: [
+          { package: "reassurance", cashMillions: 0.5, aura: 0, colleagueMorale: 0 },
+          { package: "serious", cashMillions: 1.5, aura: 1, colleagueMorale: 0 },
+          { package: "match", cashMillions: 8, aura: 6, colleagueMorale: 5 },
+        ],
       },
       dismissal: { severanceCashMillions: 2, auraLoss: 3 },
     });

@@ -218,6 +218,7 @@ import {
 } from "../engine/modifier-resolver.ts";
 import { calculateScoreView } from "./score-view.ts";
 import { projectCampusView, type CampusView } from "./campus-view.ts";
+import { forecastPoachingDeparture } from "../researchers/people.ts";
 import { projectPeopleView, type PeopleView } from "./people-view.ts";
 import { projectEventQueueView, type EventQueueView } from "./event-view.ts";
 import {
@@ -1892,6 +1893,8 @@ export interface ResearcherPoachingPresentationQueueItemView {
   readonly stage: "rumour" | "counteroffer";
   readonly resolvesInWeeks: number;
   readonly responseRecorded: boolean;
+  /** Chance that they leave, with the reply on record or with none. */
+  readonly leavePercent?: number;
   readonly createdAtTick: number;
 }
 
@@ -5905,6 +5908,10 @@ export function projectGameView(
       if (item.kind === "researcher-poaching") {
         const researcher = state.researchers[item.researcherId];
         const poaching = researcher?.poaching;
+        const forecast =
+          researcher === undefined
+            ? undefined
+            : forecastPoachingDeparture(state, researcher.id);
         const rivalLab = state.labs[item.rivalLabId as LabId];
         return {
           key: item.key,
@@ -5928,6 +5935,9 @@ export function projectGameView(
             (poaching?.resolvesAt ?? item.createdAt) - state.run.tick,
           ),
           responseRecorded: (poaching?.playerRetentionStrength ?? 0) > 0,
+          ...(forecast === undefined
+            ? {}
+            : { leavePercent: Math.round(forecast.current * 100) }),
           createdAtTick: item.createdAt,
         };
       }

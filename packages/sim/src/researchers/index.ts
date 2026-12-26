@@ -45,6 +45,7 @@ export {
   ORGANISATION_DRIFT_RATE,
   ORGANISATION_TARGET_FLAGS,
   quoteDismissal,
+  forecastPoachingDeparture,
   quoteRetentionOffer,
   quoteUltimatumResponse,
   respondToUltimatum,
@@ -59,6 +60,7 @@ export {
   type ResearcherStateTargets,
   type RetentionOfferInput,
   type RetentionOfferPreview,
+  type RetentionPackage,
   type UltimatumResponse,
   type UltimatumResponsePreview,
 } from "./people.ts";

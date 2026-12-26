@@ -82,7 +82,8 @@ import { recordRivalPublicSignal } from "./signals.ts";
 const TALENT_RAID_INTERVAL_WEEKS = 52;
 const NEW_HIRE_POACHING_PROTECTION_WEEKS = 52;
 const RESEARCHER_POACHING_COOLDOWN_WEEKS = 52;
-const MAX_APPROACHES_PER_RAID = 1;
+/** Extra weight for a lab whose plan this quarter is to hire. */
+const TALENT_RAID_PLAN_INTEREST = 40;
 
 /**
  * Rival campuses are deliberately abstract, but their fleet scale must still
@@ -1409,11 +1410,18 @@ export function recapitaliseRivals(
   }
 }
 
+/** The week of a year in which a rival approaches one of the player's stars. */
+export function talentRaidTick(random: RandomOracle, year: number): number {
+  const week = random.uniform(randomKey("rival-talent", "week", String(year)));
+  return (
+    year * TALENT_RAID_INTERVAL_WEEKS + Math.floor(week * TALENT_RAID_INTERVAL_WEEKS)
+  );
+}
+
 /**
- * Talent approaches are reviewed yearly. A newly hired researcher is protected
- * for their first year; after any later approach resolves, that individual has
- * a further one-year cooldown. The strongest eligible approach wins, so the
- * mechanic survives even when rivals are primarily focused on model training.
+ * One rival approaches one star each year, in a week nobody can plan around. A
+ * newly hired researcher is protected for their first year; after any approach
+ * resolves, that individual has a further one-year cooldown.
  */
 export function advanceRivalTalentMoves(
   tx: SimulationTransaction,
@@ -1424,9 +1432,8 @@ export function advanceRivalTalentMoves(
   if (isProgressiveCampaign(state) && labMaturityStage(state) !== "frontier") {
     return;
   }
-  if (state.run.tick === 0 || state.run.tick % TALENT_RAID_INTERVAL_WEEKS !== 0) {
-    return;
-  }
+  const year = Math.floor(state.run.tick / TALENT_RAID_INTERVAL_WEEKS);
+  if (year === 0 || state.run.tick !== talentRaidTick(random, year)) return;
   const candidates = Object.values(state.researchers)
     .filter((researcher) => {
       if (
@@ -1452,14 +1459,10 @@ export function advanceRivalTalentMoves(
     })
     .sort((left, right) => compareCodePoints(left.id, right.id));
   if (candidates.length === 0) return;
-  const proposals: Array<{
-    readonly labId: LabId;
-    readonly researcherId: (typeof candidates)[number]["id"];
-    readonly score: number;
-    readonly offerStrength: number;
-  }> = [];
+  // The keenest recruiter is the likeliest to call, never the only one that does.
+  const interest: Record<string, number> = {};
   for (const labId of Object.keys(state.world.rivals).sort() as LabId[]) {
-    const strategy = tx.read().world.rivals[labId];
+    const strategy = state.world.rivals[labId];
     if (strategy === undefined) continue;
     if (
       strategy.agreements.some(
@@ -1470,70 +1473,40 @@ export function advanceRivalTalentMoves(
     ) {
       continue;
     }
-    const shortlist = candidates
-      .filter((candidate) => {
-        const live = tx.read().researchers[candidate.id];
-        return (
-          live !== undefined &&
-          (live.poaching === undefined || live.poaching.stage === "resolved")
-        );
-      })
-      .map((candidate) => ({
-        candidate,
-        score:
-          candidate.ambition +
-          (100 - candidate.loyalty) +
-          random.uniform(
-            randomKey("rival-talent", labId, String(state.run.tick), candidate.id),
-          ) *
-            20,
-      }))
-      .sort(
-        (left, right) =>
-          right.score - left.score ||
-          compareCodePoints(left.candidate.id, right.candidate.id),
-      )
-      .slice(0, MAX_APPROACHES_PER_RAID)
-      .map((entry) => entry.candidate);
-    for (const target of shortlist) {
-      const offerStrength =
-        35 +
-        strategy.personality.talentAggression * 0.35 +
-        random.uniform(
-          randomKey("rival-talent", labId, String(state.run.tick), target.id, "offer"),
-        ) *
-          15;
-      proposals.push({
-        labId,
-        researcherId: target.id,
-        score:
-          target.ambition +
-          (100 - target.loyalty) +
-          strategy.personality.talentAggression * 0.25 +
-          (strategy.currentPlanId === "talent-raid" ? 15 : 0),
-        offerStrength,
-      });
-    }
+    interest[labId] =
+      strategy.personality.talentAggression +
+      (strategy.currentPlanId === "talent-raid" ? TALENT_RAID_PLAN_INTEREST : 0);
   }
-  const ranked = proposals.sort(
-    (left, right) =>
-      right.score - left.score ||
-      compareCodePoints(left.labId, right.labId) ||
-      compareCodePoints(left.researcherId, right.researcherId),
+  if (Object.keys(interest).length === 0) return;
+  const week = String(state.run.tick);
+  const labId = random.weighted(
+    randomKey("rival-talent", "recruiter", week),
+    interest,
+  ) as LabId;
+  const strategy = state.world.rivals[labId];
+  const target = candidates
+    .map((candidate) => ({
+      candidate,
+      score:
+        candidate.ambition +
+        (100 - candidate.loyalty) +
+        random.uniform(randomKey("rival-talent", labId, week, candidate.id)) * 20,
+    }))
+    .sort(
+      (left, right) =>
+        right.score - left.score ||
+        compareCodePoints(left.candidate.id, right.candidate.id),
+    )[0]?.candidate;
+  if (strategy === undefined || target === undefined) return;
+  startPoachingAttempt(
+    tx,
+    content,
+    target.id,
+    labId,
+    35 +
+      strategy.personality.talentAggression * 0.35 +
+      random.uniform(randomKey("rival-talent", labId, week, target.id, "offer")) * 15,
   );
-  const approached = new Set<ResearcherId>();
-  for (const proposal of ranked) {
-    if (approached.size >= MAX_APPROACHES_PER_RAID) break;
-    if (approached.has(proposal.researcherId)) continue;
-    approached.add(proposal.researcherId);
-    startPoachingAttempt(
-      tx,
-      content,
-      proposal.researcherId,
-      proposal.labId,
-      proposal.offerStrength,
-    );
-  }
 }
 
 export function updateRivalQuarterPlans(
