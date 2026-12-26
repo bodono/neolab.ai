@@ -34,6 +34,7 @@ import type {
   GameState,
   GateResolutionState,
   ModelState,
+  RivalCandidateCountdownState,
 } from "../model/state.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import { onlyPublicCopiesRemain } from "../models/surviving.ts";
@@ -42,7 +43,8 @@ import {
   RIVAL_ASCENDANCE_ENDING_ID,
   RIVAL_CATASTROPHE_ENDING_ID,
 } from "../rivals/candidate-countdown.ts";
-import { describePastReaction } from "../rivals/race-reactions.ts";
+import { describeHurriedLaunch, describePastReaction } from "../rivals/race-reactions.ts";
+import { playerLaunch } from "./race-view.ts";
 
 export interface PostRunLineageAudit {
   readonly lineageId: string;
@@ -1442,13 +1444,14 @@ function projectRivalActivity(
 
 function projectCounterfactuals(
   state: Readonly<GameState>,
+  content: CompiledContent,
   derivedScores: DerivedEndgameScores | undefined,
 ): PostRunAuditView["counterfactuals"] {
   const label = "WHAT IF" as const;
   const results: Array<PostRunAuditView["counterfactuals"][number]> = [];
   const endgame = state.endgame;
   // A lost race was lost on time. Advice about a safer launch would be beside the point.
-  if (rivalWonRace(state)) return raceCounterfactuals(state);
+  if (rivalWonRace(state)) return raceCounterfactuals(state, content);
   if (endgame.stage === "rollout" || endgame.stage === "resolved") {
     const model = state.models[endgame.candidateModelId];
     if (model !== undefined && model.accessLevel > 3) {
@@ -1511,30 +1514,117 @@ function weeksText(weeks: number): string {
   return `${String(weeks)} ${weeks === 1 ? "week" : "weeks"}`;
 }
 
+const OUT_OF_THE_RACE: ReadonlySet<string> = new Set([
+  "deployed",
+  "escaped",
+  "retirement-attempt",
+  "terminal",
+  "verified-destroyed",
+  "verified-isolated-archive",
+]);
+
+/** The week a model last went on the player's list, from the run's own log. */
+function offeredAt(state: Readonly<GameState>, modelId: ModelId): number | undefined {
+  return state.domainLog.findLast(({ code }) =>
+    ["endgame:candidate-activation:", "endgame:candidate-joined:"].some(
+      (prefix) =>
+        code.startsWith(prefix) && code.slice(prefix.length).split(",").includes(modelId),
+    ),
+  )?.tick;
+}
+
+/** The model a lab had in hand when it lost the race, whether or not it was nominated. */
+interface OwnRaceModel {
+  readonly model: Readonly<ModelState>;
+  readonly nominated: boolean;
+  /** When it could first be nominated. Absent if it never could, or once it was. */
+  readonly readySince?: number;
+  /** Weeks from then until the end, or until an alarm took it off the list. */
+  readonly weeksReady?: number;
+  /** An alarm that nobody settled ended those weeks early. */
+  readonly stoppedByAlarm: boolean;
+  /** Absent for a save that no longer knows. */
+  readonly genuine?: boolean;
+  readonly chance?: number;
+}
+
+function ownRaceModel(state: Readonly<GameState>): OwnRaceModel | undefined {
+  const { endgame } = state;
+  const open = endgame.stage === "recovery" ? undefined : openCrisis(state);
+  const tried = new Set(
+    (state.endgameHistory.closedCrises ?? []).map((crisis) => crisis.candidateModelId),
+  );
+  const listed =
+    endgame.stage === "candidate-activation"
+      ? endgame.eligibleModelIds
+      : Object.values(state.models)
+          .filter(
+            ({ id, ownerLabId, candidateArtifact }) =>
+              ownerLabId === state.run.playerLabId &&
+              candidateArtifact !== undefined &&
+              !tried.has(id) &&
+              candidateArtifact.retirementVerification !== "pending" &&
+              !OUT_OF_THE_RACE.has(candidateArtifact.lifecycle),
+          )
+          .map(({ id }) => id);
+  const isReal = (model: Readonly<ModelState>): boolean =>
+    state.lineageSIRecords[model.lineageId]?.superintelligenceTruth === "genuine";
+  // With several to choose from, the one that could have won is the one to talk about.
+  const [best] = listed
+    .flatMap((id) => state.models[id] ?? [])
+    .sort(
+      (left, right) =>
+        Number(isReal(right)) - Number(isReal(left)) ||
+        left.trainedAt - right.trainedAt ||
+        compareCodePoint(left.id, right.id),
+    );
+  const model = open === undefined ? best : state.models[open.candidateModelId];
+  if (model === undefined) return undefined;
+  const alarm = model.candidateArtifact?.activeIncident;
+  const stoppedByAlarm = open === undefined && alarm?.status === "unresolved";
+  const onList =
+    endgame.stage === "candidate-activation" &&
+    endgame.eligibleModelIds.includes(model.id);
+  const readySince =
+    onList || stoppedByAlarm
+      ? (offeredAt(state, model.id) ?? (onList ? endgame.enteredAt : undefined))
+      : undefined;
+  // An alarm carries the week it began in, and the player saw it at the week's end.
+  const readyUntil = stoppedByAlarm ? alarm.triggeredAt + 1 : state.run.tick;
+  const lineage = state.lineageSIRecords[model.lineageId];
+  return {
+    model,
+    nominated: open !== undefined,
+    stoppedByAlarm,
+    ...(readySince === undefined
+      ? {}
+      : { readySince, weeksReady: readyUntil - readySince }),
+    ...(lineage === undefined
+      ? {}
+      : {
+          genuine: lineage.superintelligenceTruth === "genuine",
+          chance: lineage.probabilityAtFirstCrossing,
+        }),
+  };
+}
+
 /** What a lab that lost the race could have done to be quicker, and what it risked. */
 function raceCounterfactuals(
   state: Readonly<GameState>,
+  content: CompiledContent,
 ): PostRunAuditView["counterfactuals"] {
-  const label = "WHAT IF" as const;
   const falseDawn = (state.endgameHistory.closedCrises ?? []).findLast(
     (crisis) => crisis.outcome === "false-dawn",
   );
   const falseDawnModel =
     falseDawn === undefined ? undefined : state.models[falseDawn.candidateModelId];
   return [
-    {
-      label,
-      title: "A faster launch",
-      changedAssumption:
-        "Suppose you had put a candidate forward three months earlier, or spent fewer weeks on it.",
-      modelledEffect:
-        "You might have launched first, with a weaker model or one you knew less about. That could have ended badly too.",
-    },
+    { label: "WHAT IF", ...quickerRace(state, content) },
     ...(falseDawnModel === undefined
       ? []
       : [
           {
-            label,
+            label: "WHAT IF" as const,
             title: "One false dawn fewer",
             changedAssumption: `Suppose you had not launched ${falseDawnModel.displayName}, which turned out not to be real.`,
             modelledEffect:
@@ -1544,8 +1634,66 @@ function raceCounterfactuals(
   ];
 }
 
+/** Being quicker only helps with a model that is real, and by now the report knows. */
+function quickerRace(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): Omit<PostRunAuditView["counterfactuals"][number], "label"> {
+  const own = ownRaceModel(state);
+  if (own?.genuine === undefined || (!own.nominated && own.weeksReady === undefined)) {
+    return {
+      title: "A faster launch",
+      changedAssumption:
+        "Suppose you had put a candidate forward three months earlier, or spent fewer weeks on it.",
+      modelledEffect:
+        "You might have launched first, with a weaker model or one you knew less about. That could have ended badly too.",
+    };
+  }
+  const { displayName } = own.model;
+  if (!own.genuine) {
+    return {
+      title: "Moving on sooner",
+      changedAssumption: `Suppose you had given up on ${displayName} sooner and trained a stronger model.`,
+      modelledEffect: `${displayName} was not real, so launching it first would not have won the race. A proof costs weeks, but it can tell you when to move on.`,
+    };
+  }
+  const modelledEffect = `${displayName} was real, so launching it first could have won the race. With less safety work, it could also have ended badly.`;
+  const { readySince, weeksReady } = own;
+  const launch = playerLaunch(state, content);
+  return readySince !== undefined &&
+    weeksReady !== undefined &&
+    weeksReady > (launch === undefined ? 0 : (launch.weeks ?? Infinity))
+    ? {
+        title: `Nominating ${displayName} in time`,
+        changedAssumption: `Suppose you had nominated ${displayName} when it was ready, ${weeksText(state.run.tick - readySince)} before the end.`,
+        modelledEffect,
+      }
+    : {
+        title: "A faster launch",
+        changedAssumption: `Suppose you had spent fewer weeks on ${displayName} before launching it.`,
+        modelledEffect,
+      };
+}
+
+/** How far the lab still was from launching its own candidate. */
+function launchDistance(state: Readonly<GameState>, content: CompiledContent): string {
+  const launch = playerLaunch(state, content);
+  switch (launch?.kind) {
+    case "earliest":
+      return `Its fastest launch was still ${weeksText(launch.weeks ?? 0)} away.`;
+    case "scheduled":
+      return `Its launch was under way, with ${weeksText(launch.weeks ?? 0)} to go.`;
+    case "ready":
+      return "Only your final order was missing.";
+    case "held":
+      return `Its launch was blocked: ${launch.detail.slice(0, 1).toLowerCase()}${launch.detail.slice(1)}`;
+    default:
+      return "It had not launched.";
+  }
+}
+
 /** What the lab was doing when another one launched first. */
-function racePosition(state: Readonly<GameState>): string {
+function racePosition(state: Readonly<GameState>, content: CompiledContent): string {
   const now = state.run.tick;
   const { endgame } = state;
   if (endgame.stage === "recovery" && endgame.recoveryEndsAt > now) {
@@ -1559,18 +1707,28 @@ function racePosition(state: Readonly<GameState>): string {
         : "a false dawn";
     return `After ${launch}, you had ${weeksText(pauseWeeks)} left before you could put another candidate forward.`;
   }
-  if (endgame.stage === "candidate-activation") {
-    return "You had a model good enough to put forward, but no candidate in the race.";
+  const own = ownRaceModel(state);
+  if (own === undefined) return "You had no candidate in the race.";
+  const { displayName } = own.model;
+  if (!own.nominated) {
+    if (own.weeksReady === undefined) {
+      return `You had no candidate in the race. ${displayName} was good enough, but you could not nominate it yet.`;
+    }
+    const waited = weeksText(own.weeksReady);
+    if (own.stoppedByAlarm) {
+      return `You had no candidate in the race. ${displayName} had been ready for ${waited} when an alarm took it off the list, and the alarm was never settled.`;
+    }
+    const weeks = playerLaunch(state, content)?.weeks;
+    return `You never nominated ${displayName}, which had been ready for ${waited}.${
+      weeks === undefined
+        ? ""
+        : ` Its fastest launch would have taken ${weeksText(weeks)}.`
+    }`;
   }
-  const candidate = endgame.stage === "recovery" ? undefined : openCrisis(state);
-  const model =
-    candidate === undefined ? undefined : state.models[candidate.candidateModelId];
-  if (candidate === undefined || model === undefined) {
-    return "You had no candidate in the race.";
-  }
+  const since = openCrisis(state)?.crisisStartedAt ?? now;
   return endgame.stage === "world-waiting"
-    ? `You had launched ${model.displayName}, but nobody knew yet how it would turn out.`
-    : `${model.displayName} had been your candidate for ${weeksText(now - candidate.crisisStartedAt)} and had not launched.`;
+    ? `You had launched ${displayName}, but nobody knew yet how it would turn out.`
+    : `${displayName} had been your candidate for ${weeksText(now - since)}. ${launchDistance(state, content)}`;
 }
 
 /** Why a race was lost: how long the winner took, and where the lab's own weeks went. */
@@ -1580,9 +1738,10 @@ function raceCauses(
 ): readonly string[] {
   const winner = rivalAscendanceIdentity(state, content);
   if (winner === undefined) return [];
+  const hurried = describeHurriedLaunch(winner.countdown);
   const causes = [
-    `${winner.labName} launched ${winner.modelName} ${weeksText(state.run.tick - winner.candidateSince)} after it became a candidate.`,
-    racePosition(state),
+    `${winner.labName} launched ${winner.modelName} ${weeksText((winner.countdown.completedAt ?? state.run.tick) - winner.candidateSince)} after it became a candidate.${hurried === undefined ? "" : ` ${hurried}`}`,
+    racePosition(state, content),
   ];
   const earlier = state.endgameHistory.closedCrises ?? [];
   if (earlier.length === 0) return causes;
@@ -1600,7 +1759,22 @@ function raceCauses(
   ];
 }
 
-/** The one roll of the dice a lost race always holds: whether the rival's model was real. */
+/** What the race bar had shown before the end. */
+function raceEvidence(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): readonly string[] {
+  const winner = rivalAscendanceIdentity(state, content);
+  if (winner === undefined) return [];
+  return [
+    `The race bar showed ${winner.labName}'s candidate from its first week.`,
+    ...(winner.countdown.finalYearWarningIssued
+      ? ["You were also warned when its launch looked close."]
+      : []),
+  ];
+}
+
+/** Whether the winner's model was real, and whether the lab's own would have done. */
 function raceChance(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1609,11 +1783,19 @@ function raceChance(
   const model = winner === undefined ? undefined : state.models[winner.modelId];
   const lineage =
     model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
-  return winner === undefined || lineage === undefined
-    ? []
-    : [
-        `The chance that ${winner.modelName} was a real superintelligence was ${chancePercent(lineage.probabilityAtFirstCrossing)}. It was real.`,
-      ];
+  const own = ownRaceModel(state);
+  return [
+    ...(winner === undefined || lineage === undefined
+      ? []
+      : [
+          `The chance that ${winner.modelName} was a real superintelligence was ${chancePercent(lineage.probabilityAtFirstCrossing)}. It was real.`,
+        ]),
+    ...(own?.chance === undefined
+      ? []
+      : [
+          `The chance that your own ${own.model.displayName} was real was ${chancePercent(own.chance)}. It was ${own.genuine === true ? "real too" : "not"}.`,
+        ]),
+  ];
 }
 
 function mechanicalCauses(
@@ -1668,7 +1850,10 @@ function mechanicalCauses(
   );
   return {
     weakestGates: raceLost ? [...raceCauses(state, content), ...failures] : failures,
-    evidenceAvailableBeforeFailure: evidence,
+    evidenceAvailableBeforeFailure: [
+      ...(raceLost ? raceEvidence(state, content) : []),
+      ...evidence,
+    ],
     irreducibleUncertainty: [
       ...(raceLost ? raceChance(state, content) : []),
       ...new Set(irreducible),
@@ -1905,6 +2090,18 @@ function modularEpilogue(
   return `${base.epilogue} ${routeSentence} ${programmeSentence} ${compromiseSentence}`;
 }
 
+/** A launch delayed at the last moment restarts the countdown, but not the candidacy. */
+function rivalCandidateSince(
+  state: Readonly<GameState>,
+  labId: string,
+  countdown: Readonly<RivalCandidateCountdownState>,
+): number {
+  const code = `rival-candidate:${labId}:${countdown.modelId}`;
+  return (
+    state.domainLog.findLast((entry) => entry.code === code)?.tick ?? countdown.startedAt
+  );
+}
+
 function rivalAscendanceIdentity(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1914,6 +2111,7 @@ function rivalAscendanceIdentity(
       readonly modelId: ModelId;
       readonly modelName: string;
       readonly candidateSince: number;
+      readonly countdown: Readonly<RivalCandidateCountdownState>;
     }
   | undefined {
   const completed = Object.entries(state.world.rivals)
@@ -1940,7 +2138,8 @@ function rivalAscendanceIdentity(
       completed.labId,
     modelId: completed.countdown.modelId,
     modelName: model?.displayName ?? completed.countdown.modelId,
-    candidateSince: completed.countdown.startedAt,
+    candidateSince: rivalCandidateSince(state, completed.labId, completed.countdown),
+    countdown: completed.countdown,
   };
 }
 
@@ -2061,7 +2260,7 @@ export function projectPostRunAudit(
     state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
       ? undefined
       : calculateDerivedEndgameScores(deriveEndgameScoreInputs(state, content));
-  const counterfactuals = projectCounterfactuals(state, derivedScores);
+  const counterfactuals = projectCounterfactuals(state, content, derivedScores);
   const lineageTruth = projectLineageTruth(state, content);
   const capabilityProofLedger = projectCapabilityProofLedger(state);
   const artifactCustody = projectArtifactCustody(state, content);
@@ -2153,13 +2352,14 @@ export function projectPostRunAudit(
               labName: definition?.displayName ?? "Unknown rival lab",
               modelName: model?.displayName ?? countdown.modelId,
               modelId: countdown.modelId,
-              startedAtTick: countdown.startedAt,
+              startedAtTick: rivalCandidateSince(state, labId, countdown),
               scheduledCompletionTick: countdown.completesAt,
               ...(countdown.completedAt === undefined
                 ? {}
                 : { completedAtTick: countdown.completedAt }),
               status: countdown.status,
-              finalWeeks: countdown.completesAt - countdown.startedAt,
+              finalWeeks:
+                countdown.completesAt - rivalCandidateSince(state, labId, countdown),
               reactions: (countdown.reactions ?? []).map(describePastReaction),
             },
           ];

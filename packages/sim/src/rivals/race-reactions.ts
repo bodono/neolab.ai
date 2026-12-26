@@ -176,6 +176,16 @@ export function describePastReaction(reaction: Readonly<RivalRaceReactionState>)
   return `${String(reaction.weeks)} ${unit} ${change} ${CAUSE_COPY[reaction.cause]}`;
 }
 
+/** What the player did that made this rival launch sooner, for a race that was lost. */
+export function describeHurriedLaunch(
+  countdown: Readonly<Pick<RivalCandidateCountdownState, "reactions">>,
+): string | undefined {
+  const hurried = countdown.reactions?.find(({ kind }) => kind === "hurried");
+  return hurried === undefined
+    ? undefined
+    : `It hurried its launch by ${hurried.weeks === 1 ? "1 week" : `${String(hurried.weeks)} weeks`} ${CAUSE_COPY[hurried.cause]}.`;
+}
+
 /** How long a reaction stays news on the race bar. */
 const NEWS_WEEKS = 4;
 
