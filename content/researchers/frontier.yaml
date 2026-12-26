@@ -12,7 +12,7 @@ researchers:
     inspirationSummary: Alignment researcher who led Anthropic's Alignment Science team and co-led OpenAI's Superalignment effort, with work spanning human-feedback learning, scalable oversight, and weak-to-strong generalisation.
     epithet: The Supervisor of Supervisors
     role: Alignment science and difficult-to-evaluate tasks
-    rosterCardSummary: A frontier alignment leader trying to teach weaker supervisors to supervise stronger systems, while insisting the safety budget be made of actual GPUs rather than reassuring adjectives.
+    rosterCardSummary: A frontier alignment leader trying to teach weaker supervisors to supervise stronger systems, while asking every reassuring adjective to bring its own evaluation.
     biography: >-
       Jan Leike led Anthropic's Alignment Science team, studying how to align systems on tasks
       that are difficult for humans to evaluate directly. He holds an Australian National
@@ -52,14 +52,14 @@ researchers:
     paperHooks:
       ids: [paper.deep-rl-from-human-preferences, paper.weak-to-strong-generalization]
     eventReactions:
-      - { triggerTag: safety-budget-cut, line: "The argument cannot be that safety is critical and the allocation cannot be that it is optional." }
+      - { triggerTag: safety-budget-cut, line: "Tell me which test we are dropping, and I will tell you what we will no longer know." }
       - { triggerTag: weak-to-strong-result, line: "Promising is the correct word. It means continue the experiment, not close the problem." }
       - { triggerTag: dissent-memo, line: "If the evidence changed someone's mind, the organisational system worked. Now respond to the evidence." }
     feedLines:
       - Jan narrowed the error bars by improving the evaluation, not by adjusting the font size.
-      - Two safety programmes have adequate GPUs and are reluctantly corroborating each other.
+      - Two safety programmes reached the same answer by different routes. Both are pretending not to be delighted.
       - The strong model learned from the weak supervisor. Oversight has scheduled a meeting about what it learned between labels.
-      - Jan requested a frontier safety budget expressed in physical GPUs and organisational commitment.
+      - Jan gave a small model a much larger one to look after. It has drawn up a rota.
       - The automated alignment researcher remains automated, useful and very deliberately sandboxed.
       - A limitation section was expanded before the press release, causing a small but measurable increase in institutional adulthood.
     portrait:
@@ -201,7 +201,7 @@ researchers:
       altText: Pixel-art portrait of Kelsey Finn beside a robot arm adapting between three objects under a looping learning arrow.
     sources:
       - https://profiles.stanford.edu/chelsea-finn
-      - https://robotics.stanford.edu/~cbfinn/
+      - https://ai.stanford.edu/~cbfinn/
       - https://arxiv.org/abs/1703.03400
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }

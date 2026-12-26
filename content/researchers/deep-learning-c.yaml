@@ -14,15 +14,15 @@ researchers:
     role: Deep vision architectures and large-scale generative modelling leadership
     rosterCardSummary: A VGGNet co-creator who builds deep backbones once, then watches several research teams discover new reasons to reuse them.
     biography: >-
-      Karén Simonyan stacks small filters until a reusable visual backbone appears. During his
-      Oxford doctorate, he co-authored VGGNet with Andrew Zisserman. Its repeated 3×3 convolutions
+      Karén Simonyan stacks small filters until a reusable visual backbone appears. As an Oxford
+      postdoc, he co-authored VGGNet with Andrew Zisserman. Its repeated 3×3 convolutions
       produced a deep, simple architecture whose released models became widely reused in computer
-      vision. The VGG entry placed first in ILSVRC 2014 localisation and second in classification,
-      and released models invited rapid reuse elsewhere. Simonyan co-founded Vision Factory,
-      joined DeepMind after its acquisition, and contributed to research behind AlphaGo Zero,
-      AlphaFold, and Flamingo, a visual-language model designed to handle several
-      vision-and-language tasks. He later co-founded Inflection AI as chief scientist, then joined
-      Microsoft in 2024 as chief scientist of Microsoft AI. Across that work, Simonyan's
+      vision. The VGG entry placed first in ILSVRC 2014 localisation and second in
+      classification, and released models invited rapid reuse elsewhere. Simonyan co-founded
+      Vision Factory, joined DeepMind after its acquisition, and contributed to research behind
+      AlphaGo Zero, AlphaFold, and Flamingo, a visual-language model designed to handle several
+      vision-and-language tasks. He later co-founded Inflection AI as chief scientist, then
+      joined Microsoft in 2024 as chief scientist of Microsoft AI. Across that work, Simonyan's
       through-line is to build a general backbone, validate it carefully, and let several teams
       reuse it. Karén's diagrams grow deeper one small block at a time; the downstream-project
       list tends to grow faster.
@@ -64,7 +64,7 @@ researchers:
     sources:
       - https://www.robots.ox.ac.uk/~vgg/research/very_deep/
       - https://www.robots.ox.ac.uk/~karen/
-      - https://deepmind.google/blog/alphago-zero-starting-from-scratch/
+      - https://europepmc.org/article/MED/29052630
       - https://deepmind.google/blog/alphafold-using-ai-for-scientific-discovery/
       - https://deepmind.google/blog/tackling-multiple-tasks-with-a-single-visual-language-model/
       - https://blogs.microsoft.com/blog/2024/03/19/mustafa-suleyman-deepmind-and-inflection-co-founder-joins-microsoft-to-lead-copilot/
@@ -75,7 +75,7 @@ researchers:
     version: 1
     displayName: Quoc V. Lee
     inspirationName: Quoc V. Le
-    inspirationSummary: Google Brain founding member and longtime Google researcher whose work spans large-scale unsupervised learning, sequence-to-sequence models, neural architecture search, and efficient AutoML.
+    inspirationSummary: Google Brain founding member and former Google researcher whose work spans large-scale unsupervised learning, sequence-to-sequence models, neural architecture search, and efficient AutoML.
     epithet: The Automated Architect
     role: Neural architecture search and large-scale unsupervised learning
     rosterCardSummary: A Google Brain veteran who helped teach machines to propose neural architectures, then worked to make the search cheaper and the resulting models stronger.
@@ -128,12 +128,13 @@ researchers:
       brief: Focused 8-bit editorial portrait; a researcher in a simple navy t-shirt with a calm, methodical expression, beside a neural architecture search tree branching into candidate designs; automated and prolific, not photoreal.
       altText: Pixel-art portrait of Quoc V. Lee beside a neural architecture search tree branching into candidate designs.
     sources:
-      - https://research.google/people/quocle/
+      - https://www.technologyreview.com/innovator/quoc-le/
       - https://ai.stanford.edu/~quocle/
       - https://arxiv.org/abs/1611.01578
       - https://arxiv.org/abs/1802.03268
       - https://research.google/blog/using-machine-learning-to-explore-neural-network-architecture/
       - https://arxiv.org/abs/1112.6209
+      - https://www.discoveryloop.com/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }
 
@@ -148,17 +149,16 @@ researchers:
     biography: >-
       Samy Bengio arrives with an evaluation checklist and enough open-source history to ask who
       will maintain the tooling after the paper. He earned his doctorate at the University of
-      Montréal and co-authored Torch, an early machine-learning library built around a scripting
-      language and C implementations, whose name and ideas live on in PyTorch. His research runs
-      across neural networks, representation learning, speech, vision, and sequence modelling. He
-      led a large part of Google Brain and later became a senior director of machine learning
-      research at Apple. He has also done a great deal of the work that keeps a field honest and
-      rarely makes its press releases, from editing journals to serving as programme chair and
-      general chair of NeurIPS. He remains an adjunct professor at EPFL in Lausanne. The habit
-      behind it all is verifiable research practice: build tools other researchers can inspect,
-      evaluate claims before celebrating them, and keep the organisation legible enough that
-      scientific disagreement can improve the work. Samy's preferred headline is still a
-      reproducible result.
+      Montréal and co-authored Torch, an early machine-learning library whose name and ideas live
+      on in PyTorch. His research runs across neural networks, representation learning, speech,
+      vision, and sequence modelling. He led a large part of Google Brain and later became a
+      senior director of machine learning research at Apple. He has also done a great deal of the
+      work that keeps a field honest and rarely makes its press releases, from editing journals
+      to serving as programme chair and general chair of NeurIPS. He remains an adjunct professor
+      at EPFL in Lausanne. The habit behind it all is verifiable research practice: build tools
+      other researchers can inspect, evaluate claims before celebrating them, and keep the
+      organisation legible enough that scientific disagreement can improve the work. Samy's
+      preferred headline is still a reproducible result.
     availability: { wave: deep-learning, earliestYear: 2016, poolWeight: 0.50 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 2, multimodality: 2, reasoningTools: 4, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 2, training: 3, product: 2, management: 4, politics: 3 }
@@ -205,7 +205,7 @@ researchers:
     version: 1
     displayName: Alex Graven
     inspirationName: Alex Graves
-    inspirationSummary: Connectionist temporal classification creator and Neural Turing Machine co-inventor whose work advances sequence learning and differentiable memory.
+    inspirationSummary: Connectionist temporal classification co-creator and Neural Turing Machine co-inventor whose work advances sequence learning and differentiable memory.
     epithet: The Sequence Whisperer
     role: Recurrent sequence modelling and differentiable memory
     rosterCardSummary: A sequence-learning pioneer who taught networks to write by hand, align their own labels and look things up in a memory they can address.
@@ -309,7 +309,7 @@ researchers:
     eventReactions:
       - { triggerTag: robot-demo-failure, line: "Widen the randomisation range in simulation before blaming the real robot's hardware." }
       - { triggerTag: simulation-transfer, line: "If it only works in the one simulation you tuned, it was never going to survive contact with reality anyway." }
-      - { triggerTag: robotics-team-reorg, line: "Teams get rearranged. Pack the randomisation habit first and the next project will barely notice the move." }
+      - { triggerTag: robotics-team-reorg, line: "Change the desks, the lighting and the floor plan. If we trained it properly, it will barely notice the move." }
     feedLines:
       - Wojciech widened the simulation's randomisation range and the real robot's failure rate quietly dropped.
       - The Rubik's Cube demonstration is years old now and the team still gets asked about it in every interview.
@@ -344,7 +344,7 @@ researchers:
       carefully. He began his training at the University of the Witwatersrand in South Africa,
       earned his doctorate at Cambridge, completed postdoctoral work with Stuart Russell at UC
       Berkeley, and held professorships at the University of British Columbia and Oxford. His
-      Oxford biography records work in Bayesian inference, optimisation, and deep learning, as
+      university pages record work in Bayesian inference, optimisation, and deep learning, as
       well as co-founding Dark Blue Labs, which Google acquired before he joined DeepMind. He
       later served as a vice president at Microsoft AI. Across academic and industrial research,
       his work has connected probabilistic modelling and Bayesian optimisation with neural and
@@ -380,7 +380,7 @@ researchers:
       - The model-based search proposed a configuration nobody on the team would have tried by hand.
       - Nando's postdoc-era training under a Berkeley AI pioneer still surfaces in how he frames a search problem.
       - A brute-force grid search was quietly replaced with a smarter one, and the compute bill noticed immediately.
-      - "Three continents, four institutions, one consistent instinct: search the expensive function efficiently."
+      - "Three continents, five universities, one consistent instinct: search the expensive function efficiently."
     portrait:
       assetId: portrait.researcher.nando-de-freita
       brief: Warm 8-bit editorial portrait; man with a friendly, contemplative expression, beside a Bayesian optimisation surface with a few well-chosen sample points; efficient and global, not photoreal.
@@ -388,7 +388,7 @@ researchers:
     sources:
       - https://www.cs.ox.ac.uk/people/nando.defreitas/
       - https://www.cs.ubc.ca/~nando/
-      - https://microsoft.ai/team/nando-de-freitas/
+      - https://web.archive.org/web/20251231192745/https://microsoft.ai/team/nando-de-freitas/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }
 
@@ -409,11 +409,12 @@ researchers:
       word vectors from global word-word co-occurrence statistics, and helped develop Stanford
       CoreNLP. His books cover statistical natural-language processing and information retrieval. He
       also helped create Universal Dependencies, a shared scheme for describing grammar across many
-      languages, and has received two ACL Test of Time Awards and the 2024 IEEE John von Neumann
-      Medal. His lectures are freely available online, and have taught modern NLP to a great many
-      people who never had to park at Stanford. Manning's standing request is to inspect the
-      structure beneath the fluent answer, identify what the words commit the model to, and please
-      stop calling every confident paraphrase "reasoning" before the parse tree has arrived.
+      languages, and has received three ACL Test of Time Awards and the 2024 IEEE John von
+      Neumann Medal. His lectures are freely available online, and have taught modern NLP to a
+      great many people who never had to park at Stanford. Manning's standing request is to
+      inspect the structure beneath the fluent answer, identify what the words commit the model
+      to, and please stop calling every confident paraphrase "reasoning" before the parse tree
+      has arrived.
     availability: { wave: deep-learning, earliestYear: 2016, poolWeight: 0.60 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 4, reinforcementAgency: 0, multimodality: 1, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 1, management: 5, politics: 3 }
@@ -442,7 +443,7 @@ researchers:
       - A former student's lab announced a language breakthrough, and Christopher's course notes are cited in its appendix.
       - The linguistic structure evaluation caught an error the fluency metric had confidently missed entirely.
       - Christopher's course lecture crossed another hundred thousand views, largely unnoticed by Christopher himself.
-      - A recruiting pitch to a promising graduate quietly mentioned that Christopher still teaches the introductory course.
+      - A recruiting pitch to a promising graduate opened with one of Christopher's old lectures and never reached the second slide.
       - Christopher diagrammed the new marketing slogan. It parses two ways, and Legal prefers neither.
     portrait:
       assetId: portrait.researcher.christopher-mannering
@@ -450,7 +451,7 @@ researchers:
       altText: Pixel-art portrait of Christopher Mannering beside a parse tree overlapping a word-vector embedding cloud.
     sources:
       - https://www-nlp.stanford.edu/~manning/
-      - https://profiles.stanford.edu/chris-manning
+      - https://hai.stanford.edu/people/christopher-manning
       - https://www-nlp.stanford.edu/pubs/glove.pdf
       - https://news.stanford.edu/stories/2025/02/carlos-guestrin-to-lead-stanford-ai-lab
       - https://aclanthology.org/2021.cl-2.11/
@@ -525,7 +526,7 @@ researchers:
     version: 1
     displayName: Sanja Fiedler
     inspirationName: Sanja Fidler
-    inspirationSummary: University of Toronto professor, Vector Institute co-founder, and NVIDIA research leader whose work spans 3D vision and spatial intelligence.
+    inspirationSummary: University of Toronto professor, Vector Institute co-founder, and former NVIDIA research leader whose work spans 3D vision and spatial intelligence.
     epithet: The Scene Cartographer
     role: 3D scene understanding and spatial intelligence research leadership
     rosterCardSummary: A Vector Institute co-founder who looks at a photograph and asks for the rest of the room, including the back of the sofa.
@@ -535,12 +536,12 @@ researchers:
       and the University of Toronto, and joined the University of Toronto faculty after working at
       the Toyota Technological Institute at Chicago. She co-founded the Vector Institute, where
       she is a faculty member and Canada CIFAR AI Chair. NVIDIA appointed her to lead its Toronto
-      AI research laboratory and later made her a vice president of AI research. Her work spans
-      object detection, segmentation, image-to-image synthesis, 3D reconstruction, and spatial
-      intelligence. The recurring theme is structure: the world is three-dimensional, and a flat
-      list of labels is an unusually lossy way to describe it. Her research keeps that point
-      practical: label the chair if useful, reconstruct the room if possible, and ask whether the
-      robot knows which side of the chair it is standing on.
+      AI research laboratory and made her a vice president of AI research, a post she left in
+      2026. Her work spans object detection, segmentation, image-to-image synthesis, 3D
+      reconstruction, and spatial intelligence. The recurring theme is structure: the world is
+      three-dimensional, and a flat list of labels is an unusually lossy way to describe it. Her
+      research keeps that point practical: label the chair if useful, reconstruct the room if
+      possible, and ask whether the robot knows which side of the chair it is standing on.
     availability: { wave: deep-learning, earliestYear: 2018, poolWeight: 0.55 }
     contract: { band: competitive, baseSalaryPerCycle: 0.49, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 2, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 5, reasoningTools: 1, roboticsEmbodiment: 3, scientificAi: 1, alignmentControl: 0, interpretabilityEvals: 1, securityContainment: 0, training: 3, product: 3, management: 4, politics: 2 }
@@ -580,5 +581,6 @@ researchers:
       - https://www.cs.utoronto.ca/~fidler/
       - https://vectorinstitute.ai/team/sanja-fidler/
       - https://vectorinstitute.ai/nvidia-opening-ai-lab-in-toronto-led-by-vector-faculty-member-sanja-fidler/
+      - https://betakit.com/u-of-t-prof-sanja-fidler-leaves-as-nvidias-vp-of-ai-research/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }

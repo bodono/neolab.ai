@@ -20,8 +20,8 @@ researchers:
       which made strong sequence-model recipes easier to reproduce across translation, language,
       image, and speech tasks. Later work at OpenAI included code models and frontier multimodal
       systems, carrying the same concern for architectures that scale cleanly across tasks. His
-      wider research includes neural theorem proving, discrete latent-variable models, and
-      multilingual language systems, repeatedly turning specialised problems into reusable
+      wider research includes learning algorithms from examples, discrete latent-variable models,
+      and multilingual language systems, repeatedly turning specialised problems into reusable
       architectures. Tensor2Tensor itself paired a research library with a catalogue of datasets,
       making comparison and replication part of the engineering rather than an afterthought. His
       research combines a mathematical logician's instincts, practical systems engineering, and a
@@ -67,6 +67,7 @@ researchers:
       - https://arxiv.org/abs/1706.03762
       - https://github.com/tensorflow/tensor2tensor
       - https://openai.com/index/openai-codex/
+      - https://arxiv.org/abs/1511.08228
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-08-12 }
 
@@ -219,14 +220,14 @@ researchers:
       reinforcement learning to high-dimensional continuous action spaces, and contributed to the
       research programmes behind AlphaGo, AlphaZero, AlphaStar, and MuZero. His work also examines
       credit assignment and alternatives to strict backpropagation, using neuroscience not as
-      decoration but as a source of testable computational ideas. Trained in systems neuroscience
-      and neuroinformatics, he has kept biological learning mechanisms in productive conversation
-      with the engineering demands of deep networks. That perspective makes questions about memory,
-      credit, and planning mechanisms rather than labels pasted onto an agent after it succeeds.
-      Recent research connects learned
-      world models and reinforcement learning to reasoning in games and beyond. Timothy tends to
-      regard a discrete action menu as a polite simplification offered by the environment, and not
-      one the real world is obliged to provide.
+      decoration but as a source of testable computational ideas. Trained in cognitive science
+      and systems neuroscience, he has kept biological learning mechanisms in productive
+      conversation with the engineering demands of deep networks. That perspective makes
+      questions about memory, credit, and planning mechanisms rather than labels pasted onto an
+      agent after it succeeds. Recent research connects learned world models and reinforcement
+      learning to reasoning in games and beyond. Timothy tends to regard a discrete action menu
+      as a polite simplification offered by the environment, and not one the real world is
+      obliged to provide.
     availability: { wave: foundation, earliestYear: 2016, poolWeight: 0.36 }
     contract: { band: major, baseSalaryPerCycle: 0.75, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 3, dataRepresentation: 3, reinforcementAgency: 5, multimodality: 1, reasoningTools: 4, roboticsEmbodiment: 4, scientificAi: 3, alignmentControl: 2, interpretabilityEvals: 3, securityContainment: 0, training: 4, product: 1, management: 4, politics: 1 }
@@ -263,9 +264,10 @@ researchers:
       brief: Focused 8-bit editorial portrait; a researcher with a moustache and short goatee and no glasses, in a black shirt, beside a continuous-control trajectory curling through a game and robotics workspace; thoughtful and exploratory, not photoreal.
       altText: Pixel-art portrait of Timothy Lillicroft beside a continuous-control trajectory.
     sources:
-      - https://contrastiveconvergence.net/
-      - https://events.stanford.edu/event/mbct-seminar-timothy-lillicrap-talk-title-tba
+      - https://contrastiveconvergence.net/~timothylillicrap/index.php
+      - https://neuroscience.stanford.edu/node/4400
       - https://arxiv.org/abs/1509.02971
+      - https://cifar.ca/bios/timothy-lillicrap/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-08-12 }
 
@@ -397,6 +399,7 @@ researchers:
       - https://cims.nyu.edu/people/profiles/FERGUS_Rob.html
       - https://cs.nyu.edu/~fergus/pmwiki/pmwiki.php
       - https://arxiv.org/abs/1312.6199
+      - https://techcrunch.com/2025/05/08/meta-taps-former-google-deepmind-director-to-lead-its-ai-research-lab/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-08-12 }
 
@@ -463,7 +466,7 @@ researchers:
     sources:
       - https://www.cs.cmu.edu/~rsalakhu/
       - https://www.cs.cmu.edu/~rsalakhu/bio.html
-      - https://www.cs.cmu.edu/people/faculty/ruslan-salakhutdinov
+      - https://en.wikipedia.org/wiki/Russ_Salakhutdinov
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-08-12 }
 
@@ -553,8 +556,7 @@ researchers:
       current generation of giant models. After a Microsoft Research internship during his doctorate
       and his years at Google, he worked at Facebook AI Research on language modelling,
       representation learning, and systems capable of learning with less supervision. At the Czech
-      Institute of Informatics, Robotics and Cybernetics he leads foundational-AI research focused
-      on more autonomous and continually learning systems. In 2025 he co-founded BottleCap AI, a
+      Institute of Informatics, Robotics and Cybernetics he led foundational-AI research from 2020 to 2025, focused on more autonomous and continually learning systems. In 2025 he co-founded BottleCap AI, a
       Prague company building efficient foundation models. Tomas's enduring preference is for
       methods simple enough to scale and efficient enough that the interesting structure appears
       before the compute budget files a complaint.
@@ -594,9 +596,10 @@ researchers:
       brief: Thoughtful 8-bit editorial portrait; a researcher with no glasses, in a simple button-down shirt, beside a word-vector space connecting linguistic analogies; practical and quietly amused, not photoreal.
       altText: Pixel-art portrait of Tomas Mikoloff beside a word-vector space.
     sources:
-      - https://www.ciirc.cvut.cz/cs/tomas-mikolov-posiluje-vedecky-tym-ciirc-cvut-vede-vyzkumnou-skupinu-zakladniho-vyzkumu-v-ai/
+      - https://www.ciirc.cvut.cz/?p=11501
       - https://ellis.ciirc.cvut.cz/foundational-ai/
       - https://arxiv.org/abs/1301.3781
+      - https://cc.cz/za-pet-let-jsem-nesehnal-penize-pro-svuj-tym-zlobi-se-spickovy-ai-vedec-mikolov-a-dal-vypoved/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-08-12 }
 

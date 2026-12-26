@@ -74,24 +74,24 @@ researchers:
     version: 1
     displayName: Neel Nandy
     inspirationName: Neel Nanda
-    inspirationSummary: Mechanistic-interpretability researcher who created TransformerLens and leads Google DeepMind's effort to reverse-engineer learned algorithms inside neural networks.
+    inspirationSummary: Mechanistic-interpretability researcher who created TransformerLens and led Google DeepMind's effort to reverse-engineer learned algorithms inside neural networks.
     epithet: The Circuit Reverse-Engineer
     role: Mechanistic interpretability tooling and reverse engineering
     rosterCardSummary: The TransformerLens creator who wants every mysterious activation promoted into a named, testable algorithm with decent documentation.
     biography: >-
-      Neel Nanda studied pure mathematics at Cambridge, worked in quantitative finance and then
-      spent a year testing routes into AI safety. That exploration included internships
-      at the Future of Humanity Institute, Google DeepMind and the Center for Human-Compatible AI.
-      He later joined Anthropic, working on language-model interpretability with Chris Olah, and
-      leads Google DeepMind's mechanistic-interpretability team. Nanda created TransformerLens, an
-      open-source library that exposes the internal activations of transformer language models and
-      makes controlled interventions easier to run. He has also published
-      teaching material, work on progress measures for grokking and research on sparse
+      Neel Nanda studied pure mathematics at Cambridge, interned in quantitative finance and then
+      spent a year testing routes into AI safety. That exploration included internships at the
+      Future of Humanity Institute, Google DeepMind and the Center for Human-Compatible AI. He
+      later joined Anthropic, working on language-model interpretability with Chris Olah, then
+      led Google DeepMind's mechanistic-interpretability team from 2023 to 2026. Nanda created
+      TransformerLens, an open-source library that exposes the internal activations of
+      transformer language models and makes controlled interventions easier to run. He has also
+      published teaching material, work on progress measures for grokking and research on sparse
       autoencoders. The goal is more ambitious than producing a colourful activation map: recover
       the actual algorithms and structures a network learned, name them and test whether that
       account predicts what the model does. TransformerLens made that style of investigation
-      available to a much wider research community. In mechanistic interpretability, even a tensor
-      is expected to explain what it was doing.
+      available to a much wider research community. In mechanistic interpretability, even a
+      tensor is expected to explain what it was doing.
     availability: { wave: frontier, earliestYear: 2022, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.4, baseSigningCash: 3, auraCost: 5, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 2, optimisationScaling: 1, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 0, reasoningTools: 4, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 2, interpretabilityEvals: 5, securityContainment: 1, training: 2, product: 1, management: 3, politics: 1 }
@@ -129,6 +129,7 @@ researchers:
     sources:
       - https://www.neelnanda.io/about
       - https://github.com/TransformerLensOrg/TransformerLens
+      - https://web.archive.org/web/20251222001828/https://www.neelnanda.io/about
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }
 
@@ -261,28 +262,28 @@ researchers:
     version: 1
     displayName: Callum Burns
     inspirationName: Collin Burns
-    inspirationSummary: Alignment researcher who developed an unsupervised method for recovering latent knowledge from a language model's activations and led OpenAI's weak-to-strong generalisation study.
+    inspirationSummary: Alignment researcher who developed an unsupervised method for recovering latent knowledge from a language model's activations and was first author of OpenAI's weak-to-strong generalisation study.
     epithet: The Latent Truth Extractor
     role: Unsupervised honesty and truthfulness research
-    rosterCardSummary: A former Rubik's Cube world-record holder who now solves the harder puzzle of what a model represents internally but declines to say aloud.
+    rosterCardSummary: A former Rubik's Cube world-record holder who took on the harder puzzle of what a model represents internally but declines to say aloud.
     biography: >-
-      Collin Burns works on language-model honesty and on supervising models stronger than their
-      overseers; he began this research as a UC Berkeley PhD student advised by Jacob Steinhardt,
-      then joined OpenAI's Superalignment team, where he led the weak-to-strong generalisation
-      paper. His best-known paper asked a wonderfully awkward question: can a model internally
-      represent the correct answer while saying something else? Burns and his co-authors
-      introduced Contrast-Consistent Search, an unsupervised method that uses a model's
-      activations on pairs of opposite statements to recover latent knowledge without labelled
-      examples. Across several models and datasets, the method could answer yes-or-no questions
-      from internal representations and often outperformed zero-shot prompting. The work matters
-      because imitation and human-feedback training can reward answers that repeat human mistakes,
-      or mistakes evaluators cannot recognise, even when the model has learned information
-      pointing elsewhere. He also studies model honesty and transparency when reliable labelled
-      supervision is scarce, keeping the model's public answer and its internal evidence as two
-      claims to test separately. Before alignment research, Burns also held the world record for a
-      single Rubik's Cube solve, completing one in 5.25 seconds in 2015. Both achievements concern
-      hidden structure, although only one arrives in six colours and can be inspected from every
-      side.
+      Collin Burns studied language-model honesty and how to supervise models stronger than their
+      overseers; he began this research as a UC Berkeley PhD student advised by Jacob Steinhardt
+      and Dan Klein, then joined OpenAI's Superalignment team, where he was first author of the
+      weak-to-strong generalisation paper. His best-known paper asked a wonderfully awkward
+      question: can a model internally represent the correct answer while saying something else?
+      Burns and his co-authors introduced Contrast-Consistent Search, an unsupervised method that
+      uses a model's activations on pairs of opposite statements to recover latent knowledge
+      without labelled examples. Across several models and datasets, the method could answer
+      yes-or-no questions from internal representations and often outperformed zero-shot
+      prompting. The work matters because imitation and human-feedback training can reward
+      answers that repeat human mistakes, or mistakes evaluators cannot recognise, even when the
+      model has learned information pointing elsewhere. He also studied model honesty and
+      transparency when reliable labelled supervision is scarce, keeping the model's public
+      answer and its internal evidence as two claims to test separately. Before alignment
+      research, Burns also held the world record for a single Rubik's Cube solve, completing one
+      in 5.25 seconds in 2015. Both achievements concern hidden structure, although only one
+      arrives in six colours and can be inspected from every side.
     availability: { wave: frontier, earliestYear: 2023, poolWeight: 0.40 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 1, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 1, product: 0, management: 1, politics: 0 }
@@ -321,6 +322,7 @@ researchers:
       - https://arxiv.org/abs/2212.03827
       - https://forum.effectivealtruism.org/posts/KmmDHAhPmzFDFsdB4/collin-burns-on-alignment-research-and-discovering-latent
       - https://statistics.berkeley.edu/people/collin-burns
+      - https://collinpburns.com/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }
 
@@ -336,17 +338,17 @@ researchers:
       Amanda Askell moved from academic philosophy into AI alignment just as questions about values,
       judgement and responsibility ceased being hypothetical and became product requirements. She
       studied at Dundee and Oxford, then completed a philosophy doctorate at NYU on infinite ethics.
-      After work at OpenAI, she joined Anthropic and now leads its Character work. Askell is the
-      primary author of Claude's constitution, an account of the values and behaviour Anthropic
-      intends its models to learn, and helped develop the Claude Character project. Her work treats
-      character as an engineering object without reducing it to a checklist: honesty, uncertainty,
-      appropriate deference, ethical judgement and the ability to help without merely flattering the
-      user all have to remain coherent across difficult situations. The constitution is written for
-      the model as well as its human trainers, making moral philosophy part of the production
-      pipeline rather than a decorative appendix, and her writing explains those choices to users as
-      well as the training team. Askell's route through infinite ethics is unusually good
-      preparation for a document expected to survive edge cases. A personality this consequential is
-      not left to autocomplete.
+      After work at OpenAI, she joined Anthropic and now leads its Character work. Askell is a
+      lead author of Claude's constitution, an account of the values and behaviour Anthropic
+      intends its models to learn, and helped develop the Claude Character project. Her work
+      treats character as an engineering object without reducing it to a checklist: honesty,
+      uncertainty, appropriate deference, ethical judgement and the ability to help without
+      merely flattering the user all have to remain coherent across difficult situations. The
+      constitution is written for the model as well as its human trainers, making moral
+      philosophy part of the production pipeline rather than a decorative appendix, and her
+      writing explains those choices to users as well as the training team. Askell's route
+      through infinite ethics is unusually good preparation for a document expected to survive
+      edge cases. A personality this consequential is not left to autocomplete.
     availability: { wave: frontier, earliestYear: 2021, poolWeight: 0.55 }
     contract: { band: major, baseSalaryPerCycle: 0.78, baseSigningCash: 7, auraCost: 11, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 0, dataRepresentation: 1, reinforcementAgency: 5, multimodality: 0, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 3, management: 3, politics: 3 }
@@ -460,23 +462,23 @@ researchers:
     inspirationSummary: Physicist, reinforcement-learning engineer and Hofvarpnir Studios co-founder who built alignment-training infrastructure and expanded independent safety researchers' access to compute.
     epithet: The Safety Infrastructure Builder
     role: Reinforcement learning infrastructure for aligned model training
-    rosterCardSummary: The physicist who helped build Anthropic's reinforcement-learning stack, then co-founded a nonprofit to give independent safety work a proper cluster.
+    rosterCardSummary: The physicist who helped build Anthropic's reinforcement-learning stack, and co-founded a nonprofit to give independent safety work a proper cluster.
     biography: >-
       Shauna Kravec trained as a physicist, completing a doctorate at UC San Diego and
       postdoctoral work at UC Riverside before moving into reinforcement-learning engineering. At
-      Anthropic, she worked with Nova DasSarma and others on core reinforcement-learning
-      infrastructure used in model training. She contributed to research on helpful and harmless
-      assistants trained with human feedback and to later work probing how safety training behaves
-      under demanding conditions. Her interests span reinforcement learning, large language models
+      Anthropic, Kravec worked with Nova DasSarma and others on core reinforcement-learning
+      infrastructure used in model training. Research contributions include helpful and harmless
+      assistants trained with human feedback, and later work probing how safety training behaves
+      under demanding conditions. Interests span reinforcement learning, large language models
       and scaling behaviour, joining a physicist's concern for clean measurements with the
-      engineer's obligation to make the training loop run twice. Kravec later co-founded
+      engineer's obligation to make the training loop run twice. Kravec also co-founded
       Hofvarpnir Studios with DasSarma. The nonprofit builds and operates compute infrastructure
       for independent AI-safety researchers, giving small teams access to clusters large enough
       for serious empirical work, with logs, checkpoints and repeatable results. It is an
-      unusually concrete contribution to a field that can otherwise accumulate excellent proposals
-      for experiments nobody can afford to run. Her work connects alignment ideas to the
-      infrastructure required to test them: the safety team gets GPUs, reproducible pipelines and
-      considerably fewer sympathetic nods in place of either.
+      unusually concrete contribution to a field that can otherwise accumulate excellent
+      proposals for experiments nobody can afford to run. The work connects alignment ideas to
+      the infrastructure required to test them: the safety team gets GPUs, reproducible pipelines
+      and considerably fewer sympathetic nods in place of either.
     availability: { wave: frontier, earliestYear: 2022, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.68, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 1, optimisationScaling: 4, dataRepresentation: 1, reinforcementAgency: 5, multimodality: 0, reasoningTools: 2, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 2, securityContainment: 1, training: 4, product: 0, management: 2, politics: 1 }
@@ -506,14 +508,15 @@ researchers:
       - A subtle reward-processing bug was caught in the infrastructure layer weeks before it could have skewed a safety result.
       - The safety team's compute request cleared quickly, mostly because Shauna had already built the provisioning path.
       - A physicist's scaling instinct flagged a training curve anomaly the dashboards had smoothed over.
-      - The nonprofit cluster she co-founded quietly onboarded another independent safety group this month.
+      - The cluster at Shauna's nonprofit quietly onboarded another independent safety group this month.
       - An alignment experiment reproduced exactly on the second run, which the infrastructure team counts as the actual result.
     portrait:
       assetId: portrait.researcher.shauna-kravek
       brief: Grounded, capable 8-bit editorial portrait; woman with long reddish-blonde hair and glasses beside a reinforcement learning training loop diagram with a safety checklist bolted to the infrastructure layer; practical and principled, not photoreal.
       altText: Pixel-art portrait of Shauna Kravek beside an RL training loop with a safety checklist on the infrastructure layer.
     sources:
-      - https://celest.ai/about-me
+      - https://celest.ai/
       - https://www.anthropic.com/research/training-a-helpful-and-harmless-assistant-with-reinforcement-learning-from-human-feedback
+      - https://hofvarpnir.ai/about
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: audited, tone: audited, reviewedOn: 2026-07-29 }

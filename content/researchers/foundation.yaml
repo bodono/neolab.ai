@@ -119,15 +119,16 @@ researchers:
       - A world-model diagram has escaped the whiteboard and occupied the corridor.
       - Yann rejected the phrase "mere perception" on both technical and rhetorical grounds.
       - The dataset arrived without labels. Yann called this "the realistic version."
-      - Open research produced a citation spike and a closed-door discussion about open research.
+      - Open research produced a citation spike and a queue of visitors for the whiteboard.
     portrait:
       assetId: portrait.researcher.ian-lemon
       brief: Energetic 8-bit editorial portrait; a researcher in a dark shirt with expressive eyebrows, framed by blue convolution tiles and a tiny world-model globe; generous and playful, not photoreal.
       altText: Pixel-art portrait of Yann LeNet among blue convolution tiles, with a small globe representing a learned world model.
     sources:
       - https://awards.acm.org/about/2018-turing
-      - https://yann.lecun.com/ex/bio.html
+      - http://yann.lecun.com/ex/bio.html
       - https://doi.org/10.1109/5.726791
+      - https://www.techcrunch.com/2026/01/23/whos-behind-ami-labs-yann-lecuns-world-model-startup/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
 
@@ -148,11 +149,11 @@ researchers:
       research and public work have increasingly addressed the safety and governance of advanced
       artificial intelligence, including the need for scientific evidence, democratic oversight
       and international cooperation. In 2025 he launched LawZero, a nonprofit developing
-      safe-by-design AI, where he is co-president and scientific director, and he chairs the
+      safe-by-design AI, where he is president and scientific director, and he chairs the
       International AI Safety Report. At Montréal, he built Mila from his research group into an
-      independent academic institute. The combination is unusually direct: one of the people who helped make
-      modern AI work is also asking what institutions and technical methods are needed to keep
-      more capable systems under human control.
+      independent academic institute. The combination is unusually direct: one of the people who
+      helped make modern AI work is also asking what institutions and technical methods are
+      needed to keep more capable systems under human control.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.70 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.25, baseSigningCash: 12, auraCost: 18, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 5, reinforcementAgency: 2, multimodality: 4, reasoningTools: 5, roboticsEmbodiment: 1, scientificAi: 2, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 4, product: 1, management: 5, politics: 4 }
@@ -190,6 +191,7 @@ researchers:
     sources:
       - https://awards.acm.org/about/2018-turing
       - https://mila.quebec/en/directory/yoshua-bengio
+      - https://lawzero.org/en/team
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
 
@@ -211,10 +213,10 @@ researchers:
       the Institute for Human-Centered Artificial Intelligence. During a Stanford sabbatical, she
       served as a vice president at Google and chief scientist of AI and machine learning at Google
       Cloud. She also co-founded AI4ALL, which works to expand access to AI education. In 2024 she
-      co-founded World Labs, a spatial-intelligence company, and serves as its chief executive. Her
-      work treats a dataset as more than raw material: its categories,
-      annotations and intended use are design decisions, and the people who make those decisions
-      are part of the technical system.
+      co-founded World Labs, a spatial-intelligence company, and led it until AMD bought it in
+      2026. Her work treats a dataset as more than raw material: its categories, annotations and
+      intended use are design decisions, and the people who make those decisions are part of the
+      technical system.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.85 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.06, baseSigningCash: 10, auraCost: 15, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 4, optimisationScaling: 2, dataRepresentation: 5, reinforcementAgency: 1, multimodality: 5, reasoningTools: 2, roboticsEmbodiment: 3, scientificAi: 5, alignmentControl: 2, interpretabilityEvals: 5, securityContainment: 0, training: 3, product: 3, management: 5, politics: 4 }
@@ -253,6 +255,7 @@ researchers:
     sources:
       - https://hai.stanford.edu/people/fei-fei-li
       - https://www.image-net.org/static_files/papers/imagenet_cvpr09.pdf
+      - https://ir.amd.com/news-events/press-releases/detail/1306/amd-completes-acquisition-of-world-labs
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
 
@@ -311,7 +314,7 @@ researchers:
       brief: Friendly 8-bit editorial portrait; a teacher in a blue button-down shirt with an open smile, in front of a green chalkboard that connects a neural network to a small deployed product; welcoming and crisp, not photoreal.
       altText: Pixel-art portrait of Andrew N. Gee before a chalkboard linking a neural network diagram to a deployed product.
     sources:
-      - https://hai.stanford.edu/people/andrew-ng
+      - https://www.andrewng.org/
       - https://www.coursera.org/about/leadership
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
@@ -320,7 +323,7 @@ researchers:
     version: 1
     displayName: Geoff Deen
     inspirationName: Jeff Dean
-    inspirationSummary: Veteran Google systems architect, later its chief scientist, who co-designed MapReduce and Bigtable with Sanjay Ghemawat and helped build Spanner, TensorFlow and the infrastructure that lets ambitious models fit on real machines.
+    inspirationSummary: Former Google systems architect and chief scientist who co-designed MapReduce and Bigtable with Sanjay Ghemawat and helped build Spanner, TensorFlow and the infrastructure that lets ambitious models fit on real machines.
     epithet: The Systems Architect
     role: Distributed systems and ML infrastructure
     rosterCardSummary: A distributed-systems architect who finds the bottleneck everyone else had promoted to a law of physics.
@@ -329,15 +332,15 @@ researchers:
       practical. His work, much of it with Sanjay Ghemawat, includes MapReduce for large distributed
       data-processing jobs, Bigtable for structured storage and Spanner for globally distributed
       databases. He later helped start Google Brain, contributed to the DistBelief and TensorFlow
-      machine-learning systems, and worked on Pathways and Google's tensor-processing units. In 2023
-      he became Google's chief scientist. These projects turned difficult
+      machine-learning systems, and worked on Pathways and Google's tensor-processing units. He
+      was Google's chief scientist from 2023 to 2026. These projects turned difficult
       infrastructure problems into reusable platforms that other researchers and engineers could
       build on. MapReduce also inspired external systems including Hadoop, while Bigtable and
-      Spanner became production foundations for Google services. The effect is leverage
-      rather than spectacle: a cleaner abstraction, storage system or accelerator stack lets
-      thousands of people attempt experiments that were previously too slow, unreliable or
-      expensive. The magic trick is usually a profiler trace, a reusable abstraction and a calm
-      explanation of why the cluster was waiting.
+      Spanner became production foundations for Google services. The effect is leverage rather
+      than spectacle: a cleaner abstraction, storage system or accelerator stack lets thousands
+      of people attempt experiments that were previously too slow, unreliable or expensive. The
+      magic trick is usually a profiler trace, a reusable abstraction and a calm explanation of
+      why the cluster was waiting.
     availability: { wave: foundation, earliestYear: 2012, poolWeight: 0.65 }
     contract: { band: lab-defining, baseSalaryPerCycle: 1.11, baseSigningCash: 10, auraCost: 16, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 4, reinforcementAgency: 1, multimodality: 4, reasoningTools: 3, roboticsEmbodiment: 1, scientificAi: 3, alignmentControl: 2, interpretabilityEvals: 1, securityContainment: 5, training: 5, product: 4, management: 5, politics: 1 }
@@ -372,8 +375,9 @@ researchers:
       brief: Calm 8-bit editorial portrait; an engineer in glasses and a quarter-zip sweater, surrounded by orderly purple server racks and a tiny green throughput graph; quietly formidable, not photoreal.
       altText: Pixel-art portrait of Geoff Deen with glasses among orderly server racks and a rising throughput graph.
     sources:
-      - https://research.google/people/jeff/
+      - https://en.wikipedia.org/wiki/Jeff_Dean
       - https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/
+      - https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
 
@@ -387,8 +391,8 @@ researchers:
     rosterCardSummary: The self-play strategist behind AlphaGo and AlphaZero, building leagues in which the model's most useful opponent is yesterday's model.
     biography: >-
       David Silver completed a doctorate in reinforcement learning at the University of Alberta
-      under Richard Sutton and Martin Müller before joining DeepMind in 2013; he is also a
-      professor at University College London. At DeepMind he led a programme combining
+      under Richard Sutton and Martin Müller before working at DeepMind from 2013 to 2026; he is
+      also a professor at University College London. At DeepMind he led a programme combining
       reinforcement learning, planning, deep neural networks and self-play. He was a lead
       researcher on AlphaGo, which defeated leading professional Go players, and on AlphaGo Zero,
       which learned Go from self-play without human game data. AlphaZero extended the approach to
@@ -433,7 +437,7 @@ researchers:
       brief: Composed 8-bit editorial portrait; a researcher in a dark crew-neck jumper with a slight smile, before a Go board whose branches become a green search tree; precise and quietly dramatic, not photoreal.
       altText: Pixel-art portrait of David Sterling before a Go board transforming into a green search tree.
     sources:
-      - https://deepmind.google/about/people/david-silver/
+      - https://slush.org/2026-speakers/david-silver
       - https://doi.org/10.1038/nature16961
       - https://deepmind.google/research/alphago/
     portrayal: { fictionalized: true, endorsementImplied: false }
@@ -491,7 +495,7 @@ researchers:
       - A temporal-difference seminar created a prediction error and then, appropriately, learned from it.
       - Rick requested more interaction and fewer labels describing the interaction after the fact.
       - The open-research charter returned from Rick's office with fewer clauses and a much longer time horizon.
-      - The Bitterer Lesson draft was rejected for excessive short-term bitterness.
+      - Rick's next essay, The Bitterer Lesson, is running late. It is waiting for more compute.
     portrait:
       assetId: portrait.researcher.rick-sutton
       brief: Scholarly 8-bit editorial portrait; a researcher with a long beard, in glasses and a well-worn cardigan, beside a gold temporal-difference arrow stretching across a long timeline; calm and principled, not photoreal.
@@ -628,8 +632,9 @@ researchers:
       altText: Pixel-art portrait of Peter Abeter beside an orange robot arm following a demonstrated motion path.
     sources:
       - https://www2.eecs.berkeley.edu/Faculty/Homepages/abbeel.html
-      - https://abbeel.berkeley.edu/brief_bio.html
+      - https://people.eecs.berkeley.edu/~pabbeel/brief_bio.html
       - https://people.eecs.berkeley.edu/~pabbeel/papers/thesis.pdf
+      - https://aboutamazon.com/news/company-news/andy-jassy-peter-desantis-amazon-leadership-update
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
 
@@ -877,7 +882,7 @@ researchers:
       altText: Pixel-art portrait of Vladimir Vapnick at a blackboard showing a separating margin between two clouds of data points.
     sources:
       - https://datascience.columbia.edu/people/vladimir-vapnik/
-      - https://www.ipu.ru/en/node/74413
+      - https://www.frontiersofknowledgeawards-fbbva.es/galardonados/vladimir-vapnik-2/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-27 }
 

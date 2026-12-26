@@ -146,13 +146,13 @@ researchers:
       work showed why a simple stochastic method can become asymptotically efficient after one pass
       through a large dataset, while more elaborate optimisation is still preparing its invoice.
       Earlier neural-network work helped turn handwritten characters into reliable, practical
-      recognition systems; DjVu then compressed scanned documents by separating foreground shapes
-      from reusable background structure. Across AT&T Bell Labs, NEC Labs, Microsoft Research, and
-      eleven years at Facebook AI Research, he worked on neural networks, large-scale learning,
-      structured prediction, causality, and document compression. In 2026 he became a visiting
-      scholar at the Flatiron Institute. Léon's baseline question remains stubbornly useful: does
-      the clever method still win after the simple one receives the data and compute left over by
-      being simple?
+      recognition systems; DjVu then compressed scanned documents by separating reusable
+      foreground shapes from the background. Across AT&T Bell Labs, NEC Labs, Microsoft Research,
+      and eleven years at Facebook AI Research, he worked on neural networks, large-scale
+      learning, structured prediction, causality, and document compression. In 2026 he became a
+      visiting scholar at the Flatiron Institute. Léon's baseline question remains stubbornly
+      useful: does the clever method still win after the simple one receives the data and compute
+      left over by being simple?
     availability: { wave: foundation, earliestYear: 2015, poolWeight: 0.50 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 1, reasoningTools: 5, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 0, interpretabilityEvals: 3, securityContainment: 0, training: 5, product: 1, management: 2, politics: 1 }
@@ -204,16 +204,17 @@ researchers:
     role: Statistical learning theory and applied research leadership
     rosterCardSummary: A support-vector-machine co-inventor and Google Research vice president who drew the widest possible line between two classes, then allowed noisy data a little slack.
     biography: >-
-      Corinna Cortes trained in physics at the University of Copenhagen, earned a computer-science
-      doctorate from the University of Rochester, and joined AT&T Bell Labs in 1989. There she and
-      Vladimir Vapnik developed the support-vector network and the soft-margin support vector
-      machine, joining statistical learning theory to a classifier that worked across images,
-      documents, handwriting, and bioinformatics. The soft margin admitted noisy, non-separable data
-      through slack variables, while kernels let the maximum-margin principle draw nonlinear
-      boundaries. Their contribution received the 2008 ACM Paris Kanellakis Theory and Practice
-      Award. After more than a decade at AT&T Labs, Corinna joined Google Research, where she became
-      a vice president working across theoretical and applied large-scale machine learning. The
-      proof and the production classifier are not rival deliverables in her version of the plan.
+      Corinna Cortes trained in physics at the University of Copenhagen, joined AT&T Bell Labs in
+      1989 and took a computer-science doctorate at the University of Rochester in 1993. At Bell
+      Labs she and Vladimir Vapnik developed the support-vector network and the soft-margin
+      support vector machine, joining statistical learning theory to a classifier that worked
+      across images, documents, handwriting, and bioinformatics. The soft margin admitted noisy,
+      non-separable data through slack variables, while kernels let the maximum-margin principle
+      draw nonlinear boundaries. Their contribution received the 2008 ACM Paris Kanellakis Theory
+      and Practice Award. After more than a decade at AT&T Labs, Corinna joined Google Research,
+      where she became a vice president working across theoretical and applied large-scale
+      machine learning. The proof and the production classifier are not rival deliverables in her
+      version of the plan.
     availability: { wave: foundation, earliestYear: 2018, poolWeight: 0.50 }
     contract: { band: competitive, baseSalaryPerCycle: 0.59, baseSigningCash: 5, auraCost: 8, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 5, reinforcementAgency: 0, multimodality: 2, reasoningTools: 3, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 0, interpretabilityEvals: 3, securityContainment: 0, training: 3, product: 3, management: 4, politics: 2 }

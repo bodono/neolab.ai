@@ -202,7 +202,7 @@ researchers:
     version: 1
     displayName: Billy Peebles
     inspirationName: Bill Peebles
-    inspirationSummary: Diffusion Transformer co-author and Sora research lead who replaced the U-Net backbone with transformer patches and scaled the design from images to video.
+    inspirationSummary: Diffusion Transformer co-author and former Sora lead who replaced the U-Net backbone with transformer patches and scaled the design from images to video.
     epithet: The Patchwork World-Builder
     role: Diffusion transformer architectures and video generation research leadership
     rosterCardSummary: The researcher who removed diffusion models' customary U-Net, replaced it with a plain transformer, and watched the scaling curve improve rather than file a complaint.
@@ -216,10 +216,10 @@ researchers:
       largest set a new ImageNet benchmark. At OpenAI, he co-led the original Sora research with
       Tim Brooks. Sora treated videos as sequences of spacetime patches and used a
       diffusion-transformer architecture to generate clips with complex scenes, camera motion, and
-      persistence over time. He went on to head Sora's video-generation and world-simulation
-      effort. His method is admirably direct: before adding a specialised component, remove it,
-      measure what breaks, and remain professionally unsurprised when the scaling plot prefers the
-      simpler architecture.
+      persistence over time. He went on to head Sora, then left OpenAI in April 2026. His method
+      is admirably direct: before adding a specialised component, remove it, measure what breaks,
+      and remain professionally unsurprised when the scaling plot prefers the simpler
+      architecture.
     availability: { wave: frontier, earliestYear: 2023, poolWeight: 0.40 }
     contract: { band: competitive, baseSalaryPerCycle: 0.59, baseSigningCash: 5, auraCost: 8, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 2, reinforcementAgency: 0, multimodality: 5, reasoningTools: 0, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 4, interpretabilityEvals: 0, securityContainment: 0, training: 3, product: 2, management: 3, politics: 1 }
@@ -249,7 +249,7 @@ researchers:
       - The video model reasoned over another few thousand spacetime patches and kept a camera motion consistent across the clip.
       - Billy's backbone-necessity ablation, once again, found the assumed component was doing less than everyone believed.
       - A scaling curve for the diffusion transformer held its shape at a size nobody had specifically tested it at yet.
-      - The launch credited Billy and a close collaborator by name, which the team treats as entirely fair.
+      - Billy's mammoth crossed the whole car park without changing colour. The team counted its legs twice.
       - A patch-based framing from Billy's earlier vision-architecture work quietly became this quarter's video-generation default.
     portrait:
       assetId: portrait.researcher.billy-peebles
@@ -259,6 +259,7 @@ researchers:
       - https://www.wpeebles.com/
       - https://arxiv.org/abs/2212.09748
       - https://openai.com/index/video-generation-models-as-world-simulators/
+      - https://techcrunch.com/2026/04/17/kevin-weil-and-bill-peebles-exit-openai-as-company-continues-to-shed-side-quests/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-22 }
 
@@ -402,18 +403,18 @@ researchers:
     rosterCardSummary: An agent researcher who would rather build a world that keeps inventing new tests than celebrate mastering the last benchmark.
     biography: >-
       Tim Rocktäschel studies how an AI can keep finding new problems after a fixed benchmark has
-      run out of surprises. At Google DeepMind he became Director, Principal Scientist, and
-      Open-Endedness Team Lead, alongside a professorship of Artificial Intelligence at University
-      College London. At UCL he led the Deciding, Acting, and Reasoning with Knowledge lab; earlier
-      work took him through reinforcement-learning research at Oxford and research leadership at
-      Meta AI. His research connects open-ended environment design, general reinforcement-learning
+      run out of surprises. He led Google DeepMind's Open-Endedness Team, then co-founded
+      Recursive, where he is chief scientist, and is a professor of AI at University College
+      London. At UCL he led the Deciding, Acting, and Reasoning with Knowledge lab; earlier work
+      took him through reinforcement-learning research at Oxford and research leadership at Meta
+      AI. His research connects open-ended environment design, general reinforcement-learning
       agents, world models, language, and rapid adaptation. Systems including the Adaptive Agent
       programme were trained across large spaces of embodied tasks so that they could adapt to
-      unfamiliar problems on a human timescale. The larger ambition is recursive in the useful and
-      alarming sense: build agents and environments that continually produce new capabilities,
-      discoveries, and tests rather than merely optimising one frozen score. Tim's recurring
-      question is therefore not whether an agent won the benchmark, but whether it learned a method
-      that will still work after the benchmark designer has run out of ideas.
+      unfamiliar problems on a human timescale. The larger ambition is recursive in the useful
+      and alarming sense: build agents and environments that continually produce new
+      capabilities, discoveries, and tests rather than merely optimising one frozen score. Tim's
+      recurring question is therefore not whether an agent won the benchmark, but whether it
+      learned a method that will still work after the benchmark designer has run out of ideas.
     availability: { wave: frontier, earliestYear: 2021, poolWeight: 0.45 }
     contract: { band: competitive, baseSalaryPerCycle: 0.52, baseSigningCash: 4, auraCost: 7, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 3, optimisationScaling: 2, dataRepresentation: 3, reinforcementAgency: 5, multimodality: 2, reasoningTools: 4, roboticsEmbodiment: 4, scientificAi: 2, alignmentControl: 2, interpretabilityEvals: 3, securityContainment: 0, training: 3, product: 1, management: 4, politics: 2 }

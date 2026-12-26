@@ -15,16 +15,16 @@ researchers:
     rosterCardSummary: The Vision Transformer lead author who gave image patches the same architectural rights as tokens and watched computer vision reorganise itself.
     biography: >-
       Alexey Dosovitskiy began in pure mathematics before moving into computer vision and machine
-      learning at the University of Freiburg. At Google Research, he led "An Image is Worth 16×16
-      Words," the paper that introduced the Vision Transformer. The model divides an image into a
-      sequence of patches and sends them through a standard transformer, replacing many assumptions
-      built into convolutional networks. With sufficient pre-training data, it matched or exceeded
-      convolutional baselines and helped make attention-based backbones central to vision. The
-      result was valuable not because images secretly were sentences, but
-      because a general architecture could learn more visual structure than many researchers had
-      expected it to. Dosovitskiy's work makes removal a serious experimental method: take away the
-      cherished inductive bias, scale the comparison properly and see whether the benchmark sends a
-      condolence card. In this case, the patches managed very well.
+      learning at the University of Freiburg. At Google Research, he was first author of "An
+      Image is Worth 16×16 Words," the paper that introduced the Vision Transformer. The model
+      divides an image into a sequence of patches and sends them through a standard transformer,
+      replacing many assumptions built into convolutional networks. With sufficient pre-training
+      data, it matched or exceeded convolutional baselines and helped make attention-based
+      backbones central to vision. The result was valuable not because images secretly were
+      sentences, but because a general architecture could learn more visual structure than many
+      researchers had expected it to. Dosovitskiy's work makes removal a serious experimental
+      method: take away the cherished inductive bias, scale the comparison properly and see
+      whether the benchmark sends a condolence card. In this case, the patches managed very well.
     availability: { wave: scaling, earliestYear: 2019, poolWeight: 0.65 }
     contract: { band: competitive, baseSalaryPerCycle: 0.49, baseSigningCash: 4, auraCost: 6, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 3, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 5, reasoningTools: 2, roboticsEmbodiment: 1, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 1, securityContainment: 0, training: 4, product: 2, management: 2, politics: 0 }
@@ -75,15 +75,16 @@ researchers:
     rosterCardSummary: The diffusion-model pioneer who turned "remove a little noise" into enough careful steps to generate an image.
     biography: >-
       Jonathan Ho is the lead author of "Denoising Diffusion Probabilistic Models," the 2020 paper
-      that helped establish diffusion as a central approach to generative modelling. Ho and his
+      that helped establish diffusion as a central approach to generative modelling. Ho and two
       co-authors trained a network to reverse a fixed process that gradually adds noise to data.
       Sampling then begins with noise and repeatedly applies the learned reverse steps until an
-      image appears. The method produced high-quality samples without the adversarial training used
-      by GANs and connected the model to ideas from score matching and nonequilibrium
+      image appears. The method produced high-quality samples without the adversarial training
+      used by GANs and connected the model to ideas from score matching and nonequilibrium
       thermodynamics. Ho's later work helped improve diffusion sample quality and conditional
-      control. The elegant part is the decomposition: no single step must paint the whole picture;
-      each is responsible for making the current noise slightly less convincing. Thousands of
-      modest corrections later, noise itself has acquired a remarkably successful creative career.
+      control. The elegant part is the decomposition: no single step must paint the whole
+      picture; each is responsible for making the current noise slightly less convincing.
+      Thousands of modest corrections later, noise itself has acquired a remarkably successful
+      creative career.
     availability: { wave: scaling, earliestYear: 2020, poolWeight: 0.70 }
     contract: { band: major, baseSalaryPerCycle: 0.73, baseSigningCash: 6, auraCost: 10, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 5, optimisationScaling: 5, dataRepresentation: 4, reinforcementAgency: 1, multimodality: 5, reasoningTools: 1, roboticsEmbodiment: 0, scientificAi: 0, alignmentControl: 0, interpretabilityEvals: 5, securityContainment: 0, training: 4, product: 2, management: 1, politics: 0 }
@@ -120,7 +121,7 @@ researchers:
       altText: Pixel-art portrait of Jonathan Hoe beside an image gradually resolving out of noise across several panels.
     sources:
       - https://arxiv.org/abs/2006.11239
-      - https://www.jonathanho.me/
+      - https://arxiv.org/abs/2106.15282
       - https://arxiv.org/abs/2207.12598
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
@@ -249,7 +250,7 @@ researchers:
     sources:
       - https://arxiv.org/abs/1707.06347
       - https://arxiv.org/abs/2203.02155
-      - https://joschu.net/
+      - http://joschu.net/
     portrayal: { fictionalized: true, endorsementImplied: false }
     review: { biography: source-drafted, mechanics: gdd-locked, tone: draft, reviewedOn: 2026-07-21 }
 
@@ -260,7 +261,7 @@ researchers:
     inspirationSummary: Google DeepMind researcher and DQN lead author who combined deep vision with reinforcement learning to master Atari games from raw pixels.
     epithet: The Atari Pioneer
     role: Deep reinforcement learning from raw perception
-    rosterCardSummary: The DQN lead author who asked one neural network to learn dozens of Atari games directly from pixels, without reading any manuals.
+    rosterCardSummary: The DQN lead author who asked one network design to learn dozens of Atari games directly from pixels, without reading any manuals.
     biography: >-
       Volodymyr Mnih studied computing science at the University of Alberta with Csaba Szepesvári,
       then completed a machine-learning doctorate at the University of Toronto under Geoffrey
@@ -449,19 +450,19 @@ researchers:
     role: Interpretability and human-AI communication
     rosterCardSummary: The TCAV co-creator who lets people question a model in concepts they recognise instead of requesting directions to neuron 47,219.
     biography: >-
-      Been Kim is a director and principal scientist at Google DeepMind focused on interpretability:
-      methods for understanding models and models designed to be interpretable from the start. She
-      earned master's and doctoral degrees at MIT. With Martin Wattenberg, Justin Gilmer, Carrie Cai,
-      James Wexler, Fernanda Viégas and Rory Sayres, Kim developed Testing with Concept Activation
-      Vectors, or TCAV. The method tests how sensitive a model's prediction is to a
-      human-understandable concept represented by examples, offering an explanation at a level such
-      as "striped" or "wheeled" rather than at the level of individual pixels or neurons. Her wider
-      work studies concept-based explanations, human-centred evaluation and the scientific
-      foundations needed to say that an explanation is useful. Kim has also served the Women in
-      Machine Learning community and taught interpretability tutorials at major conferences for
-      wider audiences. A
-      saliency map may be colourful, but her work asks whether the person making the decision can
-      actually use what it says.
+      Been Kim is a director and principal scientist at Google DeepMind known for
+      interpretability: methods for understanding models and models designed to be interpretable
+      from the start. She earned master's and doctoral degrees at MIT. With Martin Wattenberg,
+      Justin Gilmer, Carrie Cai, James Wexler, Fernanda Viégas and Rory Sayres, Kim developed
+      Testing with Concept Activation Vectors, or TCAV. The method tests how sensitive a model's
+      prediction is to a human-understandable concept represented by examples, offering an
+      explanation at a level such as "striped" or "wheeled" rather than at the level of
+      individual pixels or neurons. Her wider work studies concept-based explanations,
+      human-centred evaluation and the scientific foundations needed to say that an explanation
+      is useful. Kim has also served the Women in Machine Learning community and taught
+      interpretability tutorials at major conferences for wider audiences. A saliency map may be
+      colourful, but her work asks whether the person making the decision can actually use what
+      it says.
     availability: { wave: scaling, earliestYear: 2018, poolWeight: 0.70 }
     contract: { band: major, baseSalaryPerCycle: 0.64, baseSigningCash: 6, auraCost: 9, overrideExplanation: Priced on overall measured research strength. }
     skills: { architectures: 2, optimisationScaling: 1, dataRepresentation: 3, reinforcementAgency: 0, multimodality: 2, reasoningTools: 3, roboticsEmbodiment: 0, scientificAi: 1, alignmentControl: 5, interpretabilityEvals: 5, securityContainment: 1, training: 1, product: 2, management: 2, politics: 2 }
