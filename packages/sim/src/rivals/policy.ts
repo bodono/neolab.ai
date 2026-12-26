@@ -36,7 +36,7 @@ import {
   SCALING_PHASE_FRONTIER_CAPABILITY,
 } from "../engine/world-progression.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
-import type { CommandId, LabId, ModelId, ResearcherId } from "../model/ids.ts";
+import type { CommandId, LabId, ModelId } from "../model/ids.ts";
 import type {
   GamePhase,
   GameState,
