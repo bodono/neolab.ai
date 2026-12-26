@@ -46,8 +46,10 @@ import {
   type CapabilityVerifierId,
 } from "../endgame/capability-proof.ts";
 import {
+  CANDIDATE_SAFETY_RESPONSE_NAMES,
   DOSSIER_FINDING_LABELS,
   candidateDossier,
+  type CandidateSafetyResponseId,
 } from "../endgame/candidate-dossier.ts";
 import {
   lineageFinding,
@@ -745,15 +747,22 @@ export function isLiveCrisisProject(
   );
 }
 
-function crisisProjectDisplayName(project: CrisisProjectState): string {
-  const responseId = project.payload.candidateSafetyResponseId;
-  if (responseId !== undefined) return responseId.replaceAll("-", " ");
+export function crisisProjectDisplayName(
+  project: Pick<CrisisProjectState, "payload">,
+): string {
+  const responseId = project.payload.candidateSafetyResponseId as
+    CandidateSafetyResponseId | undefined;
+  if (responseId !== undefined) {
+    return CANDIDATE_SAFETY_RESPONSE_NAMES[responseId] ?? "Candidate safety work";
+  }
   const challengeId = project.payload.capabilityChallengeId as
     CapabilityChallengeId | undefined;
   if (challengeId !== undefined) {
     return CAPABILITY_CHALLENGE_RULES[challengeId]?.displayName ?? "Capability proof";
   }
-  return project.payload.projectType.replaceAll("-", " ");
+  return project.payload.projectType === "confirmation"
+    ? "Capability proof"
+    : "Candidate safety work";
 }
 
 export function remainingProjectWeeks(project: CrisisProjectState): number {

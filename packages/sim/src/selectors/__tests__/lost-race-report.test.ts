@@ -9,6 +9,7 @@ import {
 import rawBundle from "../../../../content/generated/content.bundle.json";
 
 import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
+import { crisisAfterNomination } from "../../endgame/endgame-machine.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import type { GameState, RivalRaceReactionState } from "../../model/state.ts";
 import { fraction, tick } from "../../model/units.ts";
@@ -138,12 +139,52 @@ describe("the report on a race lost to a rival", () => {
         "launching it first would not have won the race",
       );
       expect(mechanicalCauses.irreducibleUncertainty).toEqual([
-        "The chance that GBT-25 was a real superintelligence was 41%. It was real.",
+        "The starting chance that GBT-25 was a real superintelligence was 41%. It was real.",
         expect.stringMatching(
-          /^The chance that your own .+ was real was \d+%\. It was not\.$/,
+          /^The starting chance that your own .+ was real was \d+%\. It was not\.$/,
         ),
       ]);
     }
+  });
+
+  it("names the real model that was passed over for one that was not", () => {
+    const state = lostRace("endgame-multi-latent", (draft) => {
+      setOwnTruth(draft, "not-genuine");
+      if (draft.endgame.stage !== "candidate-activation") throw new Error("fixture");
+      const [chosen, other] = draft.endgame.eligibleModelIds;
+      const model = other === undefined ? undefined : draft.models[other];
+      const record =
+        model === undefined ? undefined : draft.lineageSIRecords[model.lineageId];
+      if (chosen === undefined || model === undefined || record === undefined) {
+        throw new Error("fixture");
+      }
+      const picked = draft.models[chosen];
+      if (picked === undefined) throw new Error("fixture");
+      picked.displayName = "The false one";
+      model.displayName = "The real one";
+      record.superintelligenceTruth = "genuine";
+      record.probabilityAtFirstCrossing = fraction(0.2);
+      const now = draft.run.tick;
+      draft.run.tick = tick(now - 12);
+      draft.endgame = structuredClone(
+        crisisAfterNomination(draft, chosen),
+      ) as DeepMutable<GameState["endgame"]>;
+      draft.run.tick = now;
+    });
+    const { mechanicalCauses, counterfactuals } = report(state);
+    expect(mechanicalCauses.weakestGates).toContainEqual(
+      expect.stringMatching(
+        /^The real one was the real thing, and it was on your list when you nominated The false one\. Its fastest launch would have taken \d+ weeks\.$/,
+      ),
+    );
+    expect(mechanicalCauses.irreducibleUncertainty).toContain(
+      "The starting chance that The real one was real was 20%. It was real.",
+    );
+    expect(counterfactuals.map(({ title }) => title)).toEqual([
+      "Nominating The real one instead",
+    ]);
+    expect(counterfactuals[0]?.changedAssumption).toContain("12 weeks before the end");
+    expect(counterfactuals[0]?.modelledEffect).toContain("could have won the race");
   });
 
   it("blames an alarm that nobody settled, with the weeks lost before it", () => {

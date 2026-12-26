@@ -1270,11 +1270,8 @@ function EvaluationPacingStep({
       <div className="evaluation-pacing-bill">
         <span>Fixed evaluation bill</span>
         <strong>
-          {commitment.totalFlopLabel} · $
-          {commitment.cashCostMillions.toFixed(
-            Number.isInteger(commitment.cashCostMillions) ? 0 : 2,
-          )}
-          m{commitment.auraCost > 0 ? ` · ${String(commitment.auraCost)} Aura` : ""}
+          {commitment.totalFlopLabel} · {formatValuation(commitment.cashCostMillions)}
+          {commitment.auraCost > 0 ? ` · ${String(commitment.auraCost)} Aura` : ""}
         </strong>
         <p>Choose the completion speed. The total bill and evidence stay the same.</p>
       </div>
@@ -1983,6 +1980,14 @@ function TrainingOutcomeReport({
                       : `The lab now uses ${currentCard.displayName}.`
                     : "The model is current, but still needs a launch plan."}
       </p>
+      {failed || latest.training.capabilityLostToSetbacks === 0 ? null : (
+        <p className="training-outcome-loss" role="note">
+          Setbacks during the run cost this model about{" "}
+          {latest.training.capabilityLostToSetbacks}{" "}
+          {latest.training.capabilityLostToSetbacks === 1 ? "point" : "points"} of
+          capability. Safer runs and more reliable GPUs make setbacks rarer.
+        </p>
+      )}
       <div className="training-outcome-details">
         <dl>
           <div>
@@ -2058,7 +2063,7 @@ function TrainingDialog({
   );
   const eraGpuTeraflops = view.compute.eraGpuTeraflops;
   const floorTeraflops = TRAINING_MIN_ERA_GPUS * eraGpuTeraflops;
-  const maxTeraflops = Math.max(0, view.compute.unreservedTeraflops);
+  const maxTeraflops = Math.max(0, view.compute.trainableTeraflops);
   const sliderMinTeraflops = Math.min(floorTeraflops, maxTeraflops);
   const defaultTeraflops =
     view.meta.labMaturity?.stage === "foundation"
@@ -2377,8 +2382,8 @@ function TrainingDialog({
                     </strong>
                     <span>
                       {Math.round(
-                        view.compute.unreservedTeraflops > 0
-                          ? (committedTeraflops / view.compute.unreservedTeraflops) * 100
+                        view.compute.trainableTeraflops > 0
+                          ? (committedTeraflops / view.compute.trainableTeraflops) * 100
                           : 0,
                       )}
                       % of effective unreserved compute
@@ -2882,9 +2887,8 @@ function TrainingDialog({
                     <dt>Fleet impact</dt>
                     <dd>
                       {Math.round(
-                        view.compute.unreservedTeraflops > 0
-                          ? (quote.committedTeraflops /
-                              view.compute.unreservedTeraflops) *
+                        view.compute.trainableTeraflops > 0
+                          ? (quote.committedTeraflops / view.compute.trainableTeraflops) *
                               100
                           : 0,
                       )}

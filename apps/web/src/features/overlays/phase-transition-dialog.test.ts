@@ -34,7 +34,7 @@ describe("PhaseTransitionDialog", () => {
     ]);
 
     const markup = renderPhase("scaling");
-    expect(markup).toContain("5 new facility plans are now available");
+    expect(markup).toContain("5 new facility plans unlocked");
     expect(markup).toContain("Data Centre II");
     expect(markup).toContain("Visitor Centre");
     expect(markup).toContain("landmark research results are now discoverable");
@@ -51,7 +51,7 @@ describe("PhaseTransitionDialog", () => {
     ]);
 
     const markup = renderPhase("frontier");
-    expect(markup).toContain("4 new facility plans are now available");
+    expect(markup).toContain("4 new facility plans unlocked");
     expect(markup).toContain("Data Centre III — Hyperscale Campus");
     expect(markup).toContain("The Embedding Space");
     expect(markup).toContain("AGI candidacy is ahead");

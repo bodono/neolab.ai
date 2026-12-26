@@ -90,10 +90,11 @@ function hasServingExposure(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
 ): boolean {
+  // Staff use an internal-only model too, so its exposure rating is small but not
+  // zero. Only a release, or a product built on the model, lets customers reach it.
   const lab = state.labs[model.ownerLabId];
   return (
     model.deployment.policy !== "internal-only" ||
-    model.deployment.exposure > 0 ||
     lab?.models.commercialModelId === model.id
   );
 }

@@ -64,6 +64,7 @@ function viewWithAnomaly(): GameView {
                   severityLabel: "Critical" as const,
                   status: "unresolved" as const,
                   investigationAttempts: 0,
+                  followUpJustFinished: false,
                   actionQuote: {
                     cashCostMillions: 50,
                     auraCost: 36,

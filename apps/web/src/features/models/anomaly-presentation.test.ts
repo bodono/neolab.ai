@@ -18,6 +18,7 @@ function anomaly(status: PresentableAnomaly["status"]): PresentableAnomaly {
     severityLabel: "Critical",
     status,
     investigationAttempts: status === "unresolved" ? 0 : 1,
+    followUpJustFinished: status !== "unresolved",
     actionQuote: {
       cashCostMillions: 50,
       auraCost: 36,
@@ -39,7 +40,6 @@ describe("anomaly popup selection", () => {
         acknowledgedKeys: priorAcknowledgement,
         activeAnomalyId: undefined,
         anomalyDetectionPending: false,
-        investigationCompletionPending: true,
         models: [{ anomalies: [confirmed] }],
       })?.anomaly,
     ).toBe(confirmed);
@@ -56,22 +56,34 @@ describe("anomaly popup selection", () => {
         acknowledgedKeys: new Set([anomalyPresentationKey(first)]),
         activeAnomalyId: undefined,
         anomalyDetectionPending: false,
-        investigationCompletionPending: true,
         models: [{ anomalies: [second] }],
       })?.anomaly,
     ).toBe(second);
   });
 
-  it("does not reopen old results without their completion pause", () => {
+  it("does not reopen an old result when a different follow-up finishes", () => {
+    const old = { ...anomaly("inconclusive"), followUpJustFinished: false };
+    const finished = {
+      ...anomaly("resolved"),
+      anomalyId: "anomaly:other",
+      createdAtTick: 4,
+    };
     expect(
       selectAnomalyForPresentation({
         acknowledgedKeys: new Set(),
         activeAnomalyId: undefined,
         anomalyDetectionPending: false,
-        investigationCompletionPending: false,
-        models: [{ anomalies: [anomaly("resolved")] }],
+        models: [{ anomalies: [old] }],
       }),
     ).toBeUndefined();
+    expect(
+      selectAnomalyForPresentation({
+        acknowledgedKeys: new Set(),
+        activeAnomalyId: undefined,
+        anomalyDetectionPending: false,
+        models: [{ anomalies: [old, finished] }],
+      })?.anomaly,
+    ).toBe(finished);
   });
 
   it("holds a warning that can wait for the crisis, unless the player asks for it", () => {
@@ -81,7 +93,6 @@ describe("anomaly popup selection", () => {
         acknowledgedKeys: new Set(),
         activeAnomalyId,
         anomalyDetectionPending: true,
-        investigationCompletionPending: false,
         models: [{ anomalies: [held] }],
       })?.anomaly;
 
@@ -95,7 +106,6 @@ describe("anomaly popup selection", () => {
         acknowledgedKeys: new Set(),
         activeAnomalyId: undefined,
         anomalyDetectionPending: true,
-        investigationCompletionPending: false,
         models: [{ anomalies: [anomaly("unresolved")] }],
       })?.anomaly.status,
     ).toBe("unresolved");
@@ -110,7 +120,6 @@ describe("anomaly popup selection", () => {
         acknowledgedKeys: new Set([anomalyPresentationKey(original)]),
         activeAnomalyId: undefined,
         anomalyDetectionPending: true,
-        investigationCompletionPending: false,
         models: [{ anomalies: [reproduced] }],
       })?.anomaly,
     ).toBe(reproduced);
@@ -125,7 +134,6 @@ describe("anomaly popup selection", () => {
         acknowledgedKeys: new Set([anomalyPresentationKey(original)]),
         activeAnomalyId: undefined,
         anomalyDetectionPending: true,
-        investigationCompletionPending: false,
         models: [{ anomalies: [reproduced] }],
       })?.anomaly,
     ).toBe(reproduced);

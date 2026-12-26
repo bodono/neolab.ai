@@ -85,10 +85,12 @@ export function PhaseTransitionDialog({
               <p className="eyebrow">FACILITIES // NEW PLANS</p>
               <strong>
                 {unlockedFacilities.length} new facility
-                {unlockedFacilities.length === 1 ? " plan is" : " plans are"} now
-                available
+                {unlockedFacilities.length === 1 ? " plan" : " plans"} unlocked
               </strong>
               <p>{unlockedFacilities.join(" · ")}</p>
+              <small>
+                Some need another building first. Facilities shows what each one needs.
+              </small>
             </div>
           ) : null}
           {unlockedPapers > 0 ? (

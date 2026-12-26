@@ -1070,7 +1070,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
   it("composes challenge plus verifier and keeps typed deploy-now one action away", () => {
     act(() => root.render(<CrisisBoard view={proofView()} runtime={runtime} />));
     expect(document.body.textContent).toContain(
-      "What will you prove—and who gets to judge?",
+      "What will you prove, and who gets to judge?",
     );
     expect(document.body.textContent).toContain(
       "Generalist gauntlet · Independent institutional verification",

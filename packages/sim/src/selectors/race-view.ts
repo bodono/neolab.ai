@@ -5,7 +5,7 @@ import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
 import { crisisAfterNomination } from "../endgame/endgame-machine.ts";
 import { deploymentRouteBlockers, rolloutWeeksFor } from "../endgame/resolution.ts";
 import type { ModelId } from "../model/ids.ts";
-import type { GameState } from "../model/state.ts";
+import type { GameState, ModelState } from "../model/state.ts";
 import { compareCodePoints } from "../random/oracle.ts";
 import { deriveProsperityProgrammes } from "../prosperity/prosperity.ts";
 import { rivalLaunchTiming } from "../rivals/candidate-forecast.ts";
@@ -287,6 +287,17 @@ function projectLaunch(
       break;
   }
   return { kind: "no-candidate", label: "No candidate yet", detail: "" };
+}
+
+/** How long the quickest launch of this model would take, were it nominated today. */
+export function weeksToLaunchIfNominated(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  model: Readonly<Pick<ModelState, "id" | "displayName">>,
+): number | undefined {
+  return launchAfterNomination(state, content, [
+    { modelId: model.id, displayName: model.displayName },
+  ]).weeks;
 }
 
 /** How far away the lab's own launch is. The report on a finished run asks this too. */

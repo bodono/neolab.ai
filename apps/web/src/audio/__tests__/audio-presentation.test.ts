@@ -385,7 +385,7 @@ describe("player-safe audio presentation", () => {
     expect(cuesForDomainEvent(completed, view, 5, 0)[0]?.notice).toEqual({
       title: `${model.displayName} finished training`,
       detail:
-        "The run completed successfully with 1 measured regression. Open Models to inspect the result.",
+        "The run finished, but the model is weaker than the one it was trained from in 1 skill. Open Models to inspect the result.",
       tone: "positive",
       internalAction: {
         destination: "models",
@@ -612,6 +612,64 @@ describe("player-safe audio presentation", () => {
     expect(
       cuesForDomainEvent({ ...event, outcome: "none", delayWeeks: 0 }, view, 7, 0),
     ).toEqual([]);
+  });
+
+  it("says what a setback cost, when it happens and when the run ends", () => {
+    const projectId = "run:project:training:weakened";
+    const [model] = view.models.cards;
+    if (model === undefined) throw new Error("model view missing");
+    const weakened = {
+      ...view,
+      facilities: {
+        ...view.facilities,
+        projects: [
+          {
+            projectId,
+            displayName: "Frontier training",
+            training: { capabilityLostToSetbacks: 5 },
+          },
+        ],
+      },
+    } as unknown as typeof view;
+
+    expect(
+      cuesForDomainEvent(
+        {
+          kind: "training-failure-check",
+          labId: view.identity.labId as never,
+          projectId: projectId as never,
+          checkpoint: 1,
+          outcome: "capability-penalty",
+          delayWeeks: 0,
+        },
+        weakened,
+        7,
+        0,
+      )[0]?.notice,
+    ).toEqual({
+      title: "Frontier training went wrong",
+      detail:
+        "Frontier training hit trouble at its 100% checkpoint. The new model will be about 5 points weaker than planned. The setback is recorded in the Lab feed.",
+      tone: "warning",
+    });
+    expect(
+      cuesForDomainEvent(
+        {
+          kind: "training-completed",
+          labId: view.identity.labId as never,
+          projectId: projectId as never,
+          modelId: model.modelId as never,
+          regressions: [],
+        },
+        weakened,
+        7,
+        0,
+      )[0]?.notice,
+    ).toMatchObject({
+      detail:
+        "Setbacks during the run cost this model about 5 points of capability. Open Models to inspect the result.",
+      tone: "warning",
+    });
   });
 
   it("explains the exact benefit when a rival publishes a paper", () => {

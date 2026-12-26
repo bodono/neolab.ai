@@ -83,9 +83,9 @@ events:
     prerequisites: { type: always }
     baseWeight: 0
     weightModifiers: []
-    # One warning per wave: rivals whose countdowns start within 26 weeks of a
-    # warning are named together in the next one (see the rival-candidate
-    # detector), rather than each raising its own urgent prompt.
+    # One warning per wave: rivals whose countdowns start together share a warning.
+    # One that starts during the cooldown gets its own race window instead, because
+    # "may be close to AGI" would be old news by the time the cooldown ends.
     cooldown: { group: rival-candidate, weeks: 26 }
     unique: false
     expiryWeeks: 4
