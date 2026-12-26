@@ -56,7 +56,7 @@ import {
   updateGovernmentWeekly,
 } from "../politics/politics.ts";
 import { updateOfficeWeekly } from "../politics/office.ts";
-import { updatePactWeekly } from "../politics/pact.ts";
+import { updatePactWeekly, withdrawOvertakenOffer } from "../politics/pact.ts";
 import { updateWhistleblowingWeekly } from "../politics/whistleblowers.ts";
 import {
   advanceRivalTalentMoves,
@@ -809,6 +809,7 @@ function baselineSystems(): readonly TickSystem[] {
         // Candidate declarations become available in the committed state at
         // the end of their final cooldown week, not one tick later.
         detectAndEnterDeploymentCrisis(tx, makeTick(context.tick + 1));
+        withdrawOvertakenOffer(tx);
         pauseWhenPressureDelayEnds(tx, context.tick + 1);
         advanceRollout(tx, context.content);
         advanceRetirementRecovery(tx, context.content, context.random);

@@ -190,6 +190,7 @@ import {
 import {
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
+  describeRetirementReception,
   isPastRetirement,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
@@ -1410,6 +1411,8 @@ export interface ModelsView {
       };
       readonly retirement?: {
         readonly confirmationPhrase: string;
+        /** What the world gives the lab for it, by how much the lab can explain. */
+        readonly reception?: string;
         readonly procedures: readonly {
           readonly id: RetirementProcedureId;
           readonly displayName: string;
@@ -4991,6 +4994,7 @@ function projectModels(
         const retirement = legalActions.includes("retire")
           ? {
               confirmationPhrase: `RETIRE ${model.displayName}`,
+              reception: describeRetirementReception(state, model.id),
               procedures: Object.values(RETIREMENT_PROCEDURES).map((procedure) => ({
                 id: procedure.id,
                 displayName: procedure.displayName,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  contentId,
   validateCompiledContent,
   type CompiledContent,
   type ContentId,
@@ -14,6 +15,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame, type NewGameConfig } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
+import { instantiateEvent } from "../../events/event-engine.ts";
 import {
   advanceEventGeneration,
   collectMandatoryTriggers,
@@ -224,6 +226,25 @@ describe("Deployment Crisis candidate lifecycle", () => {
 
     const qualified = qualifyPlayerModel(state);
     expect(detectEndgameTrigger(qualified.state)?.modelId).toBe(qualified.modelId);
+  });
+
+  it("takes back an open offer of a pact in the week the player has a candidate", () => {
+    const qualified = qualifyPlayerModel();
+    const tx = createTransaction(qualified.state);
+    const offer = instantiateEvent(
+      tx,
+      content,
+      contentId("base:event.rival.pact-first"),
+      {
+        source: "mandatory",
+        triggerKey: "pact-offer:1",
+        tokens: {},
+      },
+    );
+    const { state } = advanceOneTick(tx.commit({ description: "offer" }).state, content);
+    expect(state.endgame.stage).toBe("candidate-activation");
+    expect(state.eventInstances[offer]?.status).toBe("invalidated");
+    expect(state.world.pacingPact).toMatchObject({ answered: 1 });
   });
 
   it("pauses on an activation screen before the player nominates exact weights", () => {

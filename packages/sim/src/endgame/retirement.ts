@@ -954,6 +954,54 @@ function evidenceSupportsBrakesAward(
   );
 }
 
+export interface RetirementReception {
+  readonly trust: number;
+  readonly aura: number;
+  /** The lab has something to show: a measured trait, a proof, an alarm or a warning. */
+  readonly explained: boolean;
+}
+
+const EXPLAINED_RECEPTION = { trust: 15, aura: 20 } as const;
+const UNEXPLAINED_RECEPTION = { trust: 5, aura: 5 } as const;
+
+/**
+ * What the world gives a lab for retiring a candidate. Restraint is worth most when
+ * the lab can say what it found, so a model nobody has tested earns little.
+ */
+export function retirementReception(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): RetirementReception {
+  const { endgame } = state;
+  const explained =
+    Object.keys(modelSafetyReadout(state, modelId).targets).length > 0 ||
+    evidenceSupportsBrakesAward(state, modelId) ||
+    state.models[modelId]?.candidateArtifact?.activeIncident !== undefined ||
+    ("capabilityProofHistory" in endgame &&
+      endgame.capabilityProofHistory.some((proof) => proof.modelId === modelId));
+  return { ...(explained ? EXPLAINED_RECEPTION : UNEXPLAINED_RECEPTION), explained };
+}
+
+/** The same, to read before the order is given. */
+export function describeRetirementReception(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): string {
+  const { trust, aura, explained } = retirementReception(state, modelId);
+  const reward = `+${String(trust)} Government Trust and +${String(aura)} Aura`;
+  return explained
+    ? `You can show what you found, so a clean retirement earns ${reward}.`
+    : `You have not tested this model, so nobody can say why it has to go. A clean retirement earns ${reward}. If you test it first, it earns +${String(EXPLAINED_RECEPTION.trust)} and +${String(EXPLAINED_RECEPTION.aura)}.`;
+}
+
+function receptionSummary({ trust, aura, explained }: RetirementReception): string {
+  return ` ${
+    explained
+      ? "Public acclaim for institutional responsibility grants"
+      : "Nobody can say what was wrong with it, so the applause is short. It grants"
+  } +${String(trust)} Government Trust, +${String(aura)} Spendable Aura, and a 25% safety research boost during recovery.`;
+}
+
 function latentRetirementEvidence(): CrisisEvidenceLedgerState {
   return {
     confirmationIntegrityBonus: 0,
@@ -1057,6 +1105,7 @@ function enterVerifiedLatentRetirement(
   const state = tx.read();
   const priorVerifiedCount = state.endgameHistory.verifiedCandidateRetirementCount;
   const knownDanger = evidenceSupportsBrakesAward(state, modelId);
+  const reception = retirementReception(state, modelId);
   const existingObligation = state.endgameHistory.recoveryObligation;
   const additionalRecovery =
     (contested ? CONTESTED_RECOVERY_WEEKS : 0) +
@@ -1100,7 +1149,9 @@ function enterVerifiedLatentRetirement(
         clamp(lab.politics.governmentAttention + REPEAT_RETIREMENT_INTERVENTION),
       );
     }
-    lab.politics.governmentTrust = rating(clamp(lab.politics.governmentTrust + 15));
+    lab.politics.governmentTrust = rating(
+      clamp(lab.politics.governmentTrust + reception.trust),
+    );
     const recoverySafetyModifierId = tx.allocateId("modifier", "world") as ModifierId;
     const recoverySafetyModifier: ModifierState = {
       id: recoverySafetyModifierId,
@@ -1148,7 +1199,7 @@ function enterVerifiedLatentRetirement(
           : existingObligation === undefined
             ? `Retirement independently verified before formal candidacy. ${model.displayName} is no longer executable${model.deployment.irreversible ? " in the lab" : ""}; the lab enters a 13-week quarantine followed by supervised rebuilding.`
             : `Retirement independently verified. The outstanding quarantine and supervised rebuild resume with their accumulated obligations intact.`) +
-        " Public acclaim for institutional responsibility grants +15 Government Trust, +20 Spendable Aura, and a 25% safety research boost during recovery.",
+        receptionSummary(reception),
       category: "narrative",
       source: { kind: "system", id: "endgame.latent-candidate-retired" },
       relatedIds: [modelId, archiveDisposition, ...eligibleModelIds],
@@ -1160,10 +1211,10 @@ function enterVerifiedLatentRetirement(
       kind: "add-resource",
       subject: { type: "player-lab" },
       resource: "aura-spendable",
-      amount: 20,
+      amount: reception.aura,
       auraChangeKind: "gain",
       auraCategory: "institution",
-      auraSignalImpact: 20,
+      auraSignalImpact: reception.aura,
     },
     { kind: "system", id: `candidate-retired:${modelId}` },
   );
@@ -1233,6 +1284,7 @@ function enterVerifiedRetirement(
   ).filter((candidateId) => candidateId !== modelId);
   const priorVerifiedCount = state.endgameHistory.verifiedCandidateRetirementCount;
   const knownDanger = evidenceSupportsBrakesAward(state, modelId);
+  const reception = retirementReception(state, modelId);
   const additionalRecovery =
     (contested ? CONTESTED_RECOVERY_WEEKS : 0) +
     (priorVerifiedCount > 0 ? REPEAT_RETIREMENT_RECOVERY_WEEKS : 0);
@@ -1275,7 +1327,9 @@ function enterVerifiedRetirement(
         clamp(lab.politics.governmentAttention + REPEAT_RETIREMENT_INTERVENTION),
       );
     }
-    lab.politics.governmentTrust = rating(clamp(lab.politics.governmentTrust + 15));
+    lab.politics.governmentTrust = rating(
+      clamp(lab.politics.governmentTrust + reception.trust),
+    );
     const recoverySafetyModifierId = tx.allocateId("modifier", "world") as ModifierId;
     const recoverySafetyModifier: ModifierState = {
       id: recoverySafetyModifierId,
@@ -1310,7 +1364,7 @@ function enterVerifiedRetirement(
         (otherEligible.length > 0
           ? ` ${String(otherEligible.length)} other qualified artifact(s) stay in custody; no candidacy can begin until recovery ends.`
           : "") +
-        " Public acclaim for institutional responsibility grants +15 Government Trust, +20 Spendable Aura, and a 25% safety research boost during recovery.",
+        receptionSummary(reception),
       category: "narrative",
       source: { kind: "system", id: "endgame.candidate-retired" },
       relatedIds: [modelId, archiveDisposition, ...otherEligible],
@@ -1322,10 +1376,10 @@ function enterVerifiedRetirement(
       kind: "add-resource",
       subject: { type: "player-lab" },
       resource: "aura-spendable",
-      amount: 20,
+      amount: reception.aura,
       auraChangeKind: "gain",
       auraCategory: "institution",
-      auraSignalImpact: 20,
+      auraSignalImpact: reception.aura,
     },
     { kind: "system", id: `candidate-retired:${modelId}` },
   );

@@ -111,6 +111,7 @@ import {
 import {
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
+  describeRetirementReception,
   postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
@@ -331,6 +332,8 @@ export interface EndgameCommandRailView {
     readonly configuredProcedureId?: RetirementProcedureId;
     readonly configuredArchiveDisposition?: CandidateArchiveDisposition;
     readonly confirmationPhrase?: string;
+    /** What the world gives the lab for it, by how much the lab can explain. */
+    readonly reception?: string;
     readonly blockers: readonly string[];
     readonly procedures: readonly {
       readonly id: RetirementProcedureId;
@@ -1999,6 +2002,9 @@ function projectCommandRail(
       ...(configuredQuote === undefined
         ? {}
         : { confirmationPhrase: configuredQuote.confirmationPhrase }),
+      ...(modelId === undefined || !retirementAvailable
+        ? {}
+        : { reception: describeRetirementReception(state, modelId) }),
       blockers: retirementBlockers,
       procedures: procedureIds.map((procedureId) => ({
         id: procedureId,

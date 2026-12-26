@@ -32,6 +32,8 @@ export const PROTECTED_TAG = "whistleblower-protection";
 export const SILENCED_TAG = "silenced";
 export const PACT_SECRET_KEY = "pact.pretended";
 
+const SECOND_PACT_EVENT_ID = "base:event.rival.pact-second";
+
 /** Each secret as it follows "that", and how badly people want to tell it. */
 export const SECRETS: Readonly<
   Record<string, { readonly text: string; readonly weight: 1 | 2 | 3 }>
@@ -207,6 +209,14 @@ function dismissedWarnings(state: Readonly<GameState>): readonly LabSecret[] {
   ];
 }
 
+/** The secret in words. There can be two pacts, and the player must know which one. */
+function secretText(state: Readonly<GameState>, memory: DecisionMemory): string {
+  const event = state.eventInstances[memory.sourceEventInstanceId];
+  return memory.key === PACT_SECRET_KEY && event?.definitionId === SECOND_PACT_EVENT_ID
+    ? "the lab signed the second pact, the strict one, and never slowed down"
+    : (SECRETS[memory.key]?.text ?? "");
+}
+
 /** What the lab is hiding now, oldest decision first and the model on sale last. */
 export function labSecrets(state: Readonly<GameState>): readonly LabSecret[] {
   const settled = new Set(playerLab(state).organisation.whistleblowing?.settledIds);
@@ -222,7 +232,7 @@ export function labSecrets(state: Readonly<GameState>): readonly LabSecret[] {
     return [
       {
         id,
-        text: secret.text,
+        text: secretText(state, memory),
         weight: livePact ? LIVE_PACT_WEIGHT : secret.weight,
         since: memory.createdAt,
         livePact,

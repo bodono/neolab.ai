@@ -1276,7 +1276,7 @@ export function resolveEventOption(
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
   settleOfficeFlags(tx);
   settleWhistleblowing(tx);
-  settlePact(tx, new RandomOracleV1(tx.read().run.seed));
+  settlePact(tx, new RandomOracleV1(tx.read().run.seed), instanceId);
   tx.update((draft) => {
     const mutable = draft.eventInstances[instanceId];
     if (mutable === undefined) throw new Error(`Event ${instanceId} disappeared`);
