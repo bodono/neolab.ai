@@ -126,6 +126,15 @@ describe("Twitter, podcast and conference events", () => {
     expect([...seen].sort()).toEqual(conferences.map(slug).sort());
   });
 
+  it("holds the ICLR events back until there is an ICLR to go to", () => {
+    const iclrIn = (year: number): readonly string[] =>
+      [16, 45].flatMap((week) =>
+        eligible(stateIn(year, week)).filter((id) => id.startsWith("iclr")),
+      );
+    expect(iclrIn(2012)).toEqual([]);
+    expect(iclrIn(2013)).toHaveLength(3);
+  });
+
   it("skips the next year's conferences after one has come up", () => {
     const party = contentId("base:event.people.neurips-party");
     const tx = createTransaction(stateIn(2024, 49));

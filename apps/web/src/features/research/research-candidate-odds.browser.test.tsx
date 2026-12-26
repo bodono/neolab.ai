@@ -103,7 +103,7 @@ describe("superintelligence odds on the research page", () => {
     expect(note?.textContent).toContain(
       "Too weak to qualify today, about 61% at level 100",
     );
-    expect(note?.textContent).toContain("26-week normal run on your whole fleet");
+    expect(note?.textContent).toContain("26-week normal run on half your fleet");
     expect(note?.scrollWidth).toBeLessThanOrEqual(note?.clientWidth ?? 0);
     expect(note?.getBoundingClientRect().right).toBeLessThanOrEqual(
       panel?.getBoundingClientRect().right ?? 0,

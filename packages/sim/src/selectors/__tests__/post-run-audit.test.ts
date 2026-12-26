@@ -651,6 +651,101 @@ describe("post-run candidate reconstruction", () => {
     ]);
   });
 
+  it("explains a lost race by the time it took, not by a lack of care", () => {
+    const state = terminalCandidateState();
+    const rival = Object.values(state.world.rivals)[0];
+    const modelId =
+      rival === undefined ? undefined : state.labs[rival.labId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    const mine = Object.values(state.models).find(
+      (candidate) => candidate.candidateArtifact !== undefined,
+    );
+    const record =
+      mine === undefined ? undefined : state.lineageSIRecords[mine.lineageId];
+    if (
+      rival === undefined ||
+      model === undefined ||
+      mine === undefined ||
+      record === undefined
+    ) {
+      throw new Error("race fixture incomplete");
+    }
+    model.displayName = "GBT-25";
+    state.lineageSIRecords[model.lineageId] = {
+      ...record,
+      lineageId: model.lineageId,
+      superintelligenceTruth: "genuine",
+      probabilityAtFirstCrossing: fraction(0.41),
+      firstQualifyingModelId: model.id,
+    };
+    rival.candidateCountdown = {
+      modelId: model.id,
+      startedAt: tick(109),
+      completesAt: tick(140),
+      completedAt: tick(140),
+      status: "completed",
+      modifiers: {
+        baseWeeks: 31,
+        safetyCommitmentWeeks: 0,
+        raceUrgencyWeeks: 0,
+        politicalProcessWeeks: 0,
+        incidentDelayWeeks: 0,
+        sharedStandardsWeeks: 0,
+        finalWeeks: 31,
+      },
+      estimateNoiseUnit: 0,
+      finalYearWarningIssued: false,
+    };
+    state.endgame = { stage: "inactive" };
+    state.endgameHistory.closedCrises = [
+      {
+        candidateModelId: mine.id,
+        crisisStartedAt: tick(90),
+        closedAt: tick(107),
+        outcome: "false-dawn",
+        capabilityProofHistory: [],
+        targetedResponseHistory: [],
+      },
+    ];
+    state.endgameHistory.candidateDeclarationCooldownUntil = tick(159);
+    state.run.status = "lost";
+    state.run.endingId = contentId("base:ending.rival-ascendance");
+
+    const audit = projectPostRunAudit(state, content);
+    const causes = audit.mechanicalCauses.weakestGates;
+    expect(causes[0]).toMatch(/ launched GBT-25 31 weeks after it became a candidate\.$/);
+    expect(causes).toContain(
+      "After a false dawn, you had 19 weeks left before you could put another candidate forward.",
+    );
+    expect(causes).toContain(
+      "Your earlier candidate took 17 weeks, not counting the wait afterwards.",
+    );
+    expect(audit.mechanicalCauses.irreducibleUncertainty[0]).toBe(
+      "The chance that GBT-25 was a real superintelligence was 41%. It was real.",
+    );
+    expect(audit.counterfactuals.map((item) => item.title)).toEqual([
+      "A faster launch",
+      "One false dawn fewer",
+    ]);
+
+    state.endgameHistory.closedCrises = [];
+    delete state.endgameHistory.candidateDeclarationCooldownUntil;
+    const never = projectPostRunAudit(state, content);
+    expect(never.mechanicalCauses.weakestGates).toContain(
+      "You had no candidate in the race.",
+    );
+    expect(never.counterfactuals.map((item) => item.title)).toEqual(["A faster launch"]);
+
+    const launched = structuredClone(state);
+    launched.endgame = {
+      ...terminalCandidateState().endgame,
+      stage: "world-waiting",
+    } as (typeof launched)["endgame"];
+    expect(projectPostRunAudit(launched, content).mechanicalCauses.weakestGates[1]).toBe(
+      `You had launched ${mine.displayName}, but nobody knew yet how it would turn out.`,
+    );
+  });
+
   it("tells the model that ended the run from one that launched and was not real", () => {
     const state = terminalCandidateState();
     const rivals = Object.values(state.world.rivals);

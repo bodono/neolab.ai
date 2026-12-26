@@ -34,6 +34,7 @@ export {
   type TrainingLossTelemetryView,
 } from "./loss-curve.ts";
 export {
+  RESEARCH_ODDS_FLEET_SHARE,
   RESEARCH_ODDS_RUN_WEEKS,
   projectResearchCandidateOdds,
   type ResearchCandidateOdds,

@@ -105,8 +105,8 @@ export function ResearchCandidateOddsNote({
       <span>GENUINE SUPERINTELLIGENCE ODDS</span>
       <strong>{researchCandidateOddsHeadline(odds)}</strong>
       <small>
-        For a {odds.runWeeks}-week normal run on your whole fleet. Level 100 means every
-        capability programme.
+        For a {odds.runWeeks}-week normal run on half your fleet, if no setback hits it.
+        Level 100 means every capability programme.
       </small>
     </div>
   );

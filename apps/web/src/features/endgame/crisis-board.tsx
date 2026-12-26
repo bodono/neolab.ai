@@ -1618,8 +1618,9 @@ function RecoveryBoard({
 type CommandModal =
   | { readonly kind: "proof"; readonly combination: ProofCombination }
   | { readonly kind: "deploy" }
+  | { readonly kind: "launch" }
   | { readonly kind: "retire"; readonly step: "configure" | "command" }
-  | { readonly kind: "route"; readonly route: RouteAction; readonly phrase: string }
+  | { readonly kind: "route"; readonly route: RouteAction }
   | {
       readonly kind: "nominate";
       readonly modelId: string;
@@ -2064,7 +2065,7 @@ export function CrisisBoard({
               retirement={endgame.commandRail.retirement}
               chosen={selection.nextStep}
               onChoose={(nextStep) => setHeldSelection({ ...selection, nextStep })}
-              onLaunch={() => respond(LAUNCH_AS_IT_IS)}
+              onLaunch={() => setCommandModal({ kind: "launch" })}
               onWithdraw={openRetirement}
             />
           }
@@ -2089,16 +2090,10 @@ export function CrisisBoard({
           onProgramme={(prosperityProgrammeId) =>
             setHeldSelection({ ...selection, prosperityProgrammeId })
           }
-          onRoute={(route) =>
-            route.confirmationPhrase === undefined
-              ? commitRoute(route)
-              : (setConfirmationText(""),
-                setCommandModal({
-                  kind: "route",
-                  route,
-                  phrase: route.confirmationPhrase,
-                }))
-          }
+          onRoute={(route) => {
+            setConfirmationText("");
+            setCommandModal({ kind: "route", route });
+          }}
         />
       ) : null}
       {actions.kind === "rollout" ? (
@@ -2372,6 +2367,34 @@ export function CrisisBoard({
                   </footer>
                 </>
               ) : null}
+              {commandModal.kind === "launch" ? (
+                <>
+                  <p className="eyebrow">CHAPTER TWO // LAST CHANCE TO FIX OR TEST</p>
+                  <h2 id="endgame-command-title">
+                    Plan the launch of {endgame.candidate?.displayName ?? "this model"}?
+                  </h2>
+                  <p>
+                    This ends the safety work. You can&apos;t come back to fix or test it,
+                    though you can still withdraw it.
+                  </p>
+                  <FourAnswers endgame={endgame} race={view.race} />
+                  <footer>
+                    <button type="button" className="secondary" onClick={closeModal}>
+                      Keep working on it
+                    </button>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => {
+                        respond(LAUNCH_AS_IT_IS);
+                        closeModal();
+                      }}
+                    >
+                      End safety work
+                    </button>
+                  </footer>
+                </>
+              ) : null}
               {commandModal.kind === "route" ? (
                 <>
                   <p className="eyebrow">
@@ -2396,14 +2419,22 @@ export function CrisisBoard({
                       auraCost: commandModal.route.auraCost,
                     })}
                   />
-                  <TypedOrder
-                    phrase={commandModal.phrase}
-                    value={confirmationText}
-                    onChange={setConfirmationText}
-                    onSubmit={() => commitRoute(commandModal.route, commandModal.phrase)}
-                  >
-                    Type <strong>{commandModal.phrase}</strong> to commit
-                  </TypedOrder>
+                  {commandModal.route.confirmationPhrase === undefined ? null : (
+                    <TypedOrder
+                      phrase={commandModal.route.confirmationPhrase}
+                      value={confirmationText}
+                      onChange={setConfirmationText}
+                      onSubmit={() =>
+                        commitRoute(
+                          commandModal.route,
+                          commandModal.route.confirmationPhrase,
+                        )
+                      }
+                    >
+                      Type <strong>{commandModal.route.confirmationPhrase}</strong> to
+                      commit
+                    </TypedOrder>
+                  )}
                   <footer>
                     <button type="button" className="secondary" onClick={closeModal}>
                       Return to review
@@ -2411,8 +2442,19 @@ export function CrisisBoard({
                     <button
                       type="button"
                       className="danger"
-                      disabled={!typedOrderMatches(confirmationText, commandModal.phrase)}
-                      onClick={() => commitRoute(commandModal.route, commandModal.phrase)}
+                      disabled={
+                        commandModal.route.confirmationPhrase !== undefined &&
+                        !typedOrderMatches(
+                          confirmationText,
+                          commandModal.route.confirmationPhrase,
+                        )
+                      }
+                      onClick={() =>
+                        commitRoute(
+                          commandModal.route,
+                          commandModal.route.confirmationPhrase,
+                        )
+                      }
                     >
                       Commit route
                     </button>

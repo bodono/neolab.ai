@@ -142,8 +142,8 @@ messages:
     {RESEARCHER} will leave {LAB} within the month unless their demands are met. Rival labs
     are hiring, and the rest of the team is taking notes.
   event.people.ultimatum.education: >-
-    In 2024, several safety researchers quit one leading lab, one saying publicly that its
-    safety culture had taken a back seat to shiny products.
+    In 2024, several safety researchers left one leading lab, one of them saying publicly
+    that safety work there was losing out to product launches.
   event.people.ultimatum.evidence.culture: Safety culture
   event.people.ultimatum.meet.label: Meet the terms
   event.people.ultimatum.meet.preview: >-
