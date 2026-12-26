@@ -22,8 +22,10 @@ import {
   completeReadyProjects,
   startConstructionProject,
 } from "../../projects/project-framework.ts";
+import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
 import {
   advanceAnomalyInvestigations,
+  calculateAnomalyInvestigationOutcomeProbabilities,
   dismissAnomaly,
   investigateAnomaly,
   quoteAnomalyAction,
@@ -511,5 +513,27 @@ describe("confirmed anomaly mitigation", () => {
       auraCost: quote.auraCost,
       durationWeeks: quote.durationWeeks,
     });
+  });
+});
+
+describe("the chance of a clear answer", () => {
+  it("is quoted for an investigation, never for a repair, and matches the draw", () => {
+    const { state, anomalyId } = confirmedAnomalyState();
+    expect(quoteAnomalyAction(state, content, anomalyId).clearAnswerChance).toBe(
+      undefined,
+    );
+    const anomaly = state.anomalies[anomalyId];
+    if (anomaly === undefined) throw new Error("fixture missing");
+    anomaly.status = "unresolved";
+    const quoted = quoteAnomalyAction(state, content, anomalyId).clearAnswerChance;
+    const outcome = calculateAnomalyInvestigationOutcomeProbabilities({
+      trueSeverity: anomaly.trueSeverity,
+      evalQuality: effectiveEvaluationQuality(state, anomaly.ownerLabId),
+    });
+    expect(quoted).toBeCloseTo(outcome.confirmed + outcome.resolved, 10);
+
+    // The number must not leak how bad the fault really is.
+    anomaly.trueSeverity = rating(5);
+    expect(quoteAnomalyAction(state, content, anomalyId).clearAnswerChance).toBe(quoted);
   });
 });

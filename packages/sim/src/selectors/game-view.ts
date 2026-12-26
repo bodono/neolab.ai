@@ -1259,6 +1259,8 @@ export interface AnomalyView {
     readonly auraCost: number;
     readonly durationWeeks: number;
     readonly majorProjectSlots: 1;
+    /** Chance of a clear answer at today's Evaluation quality; repairs have none. */
+    readonly clearAnswerChance?: number;
     readonly mitigationControlBonus: number;
     readonly mitigationSecurityBonus: number;
   };
@@ -1306,6 +1308,8 @@ export interface ModelCardView {
         readonly durationWeeks: number;
         readonly cashCostMillions: number;
         readonly auraCost: number;
+        /** A pace that leaves most of the free compute for everything else. */
+        readonly suggestedDurationWeeks?: number;
         /**
          * The time/rate tradeoff. Every option pays the same bill and produces
          * the same evidence; feasible reflects usable unreserved compute now.
@@ -4827,6 +4831,9 @@ function projectModels(
                 ? recordedProject.expectedDurationWeeks
                 : quote.durationWeeks,
             majorProjectSlots: quote.majorProjectSlots,
+            ...(quote.clearAnswerChance === undefined
+              ? {}
+              : { clearAnswerChance: quote.clearAnswerChance }),
             mitigationControlBonus: quote.mitigationControlBonus,
             mitigationSecurityBonus: quote.mitigationSecurityBonus,
           },
@@ -4895,6 +4902,9 @@ function projectModels(
                 durationWeeks: quote.durationWeeks,
                 cashCostMillions: quote.cashCostMillions,
                 auraCost: quote.auraCost,
+                ...(quote.suggestedDurationWeeks === undefined
+                  ? {}
+                  : { suggestedDurationWeeks: quote.suggestedDurationWeeks }),
                 pacingOptions: quote.pacingOptions.map((option) => ({
                   durationWeeks: option.durationWeeks,
                   requiredTeraflops: option.requiredTeraflops,
@@ -5531,6 +5541,14 @@ function projectCandidateArrival(
         !hasSelectedEvaluation(state, model.id, definition.id),
     )
     .sort((left, right) => left.ladderRung - right.ladderRung)[0];
+  const nextTestQuote =
+    nextTest === undefined
+      ? undefined
+      : quoteEvaluation(state, content, {
+          labId: model.ownerLabId,
+          modelId: model.id,
+          definitionId: nextTest.id,
+        });
   return {
     key: item.key,
     kind: item.kind,
@@ -5547,16 +5565,14 @@ function projectCandidateArrival(
     ...genuineChanceView(state, model.lineageId),
     ...lineageFindingView(state, model.lineageId),
     safety: candidateSafetyView(state, model.id),
-    ...(nextTest === undefined
+    ...(nextTest === undefined || nextTestQuote === undefined
       ? {}
       : {
           nextTest: {
             displayName: nextTest.displayName,
-            durationWeeks: quoteEvaluation(state, content, {
-              labId: model.ownerLabId,
-              modelId: model.id,
-              definitionId: nextTest.id,
-            }).durationWeeks,
+            // The pace the test window offers first.
+            durationWeeks:
+              nextTestQuote.suggestedDurationWeeks ?? nextTestQuote.durationWeeks,
           },
         }),
   };

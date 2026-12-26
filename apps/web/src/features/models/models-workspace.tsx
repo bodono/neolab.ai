@@ -1046,6 +1046,22 @@ function evaluationResourceLine(
   return costs.join(" · ");
 }
 
+function computeShareLabel(option: {
+  readonly requiredTeraflops: number;
+  readonly availableTeraflops: number;
+  readonly remainingTeraflopsLabel: string;
+}): string {
+  if (option.availableTeraflops <= 0 || option.requiredTeraflops <= 0) {
+    return `Leaves ${option.remainingTeraflopsLabel}`;
+  }
+  const share = (option.requiredTeraflops / option.availableTeraflops) * 100;
+  return `Takes ${share < 1 ? "under 1" : String(Math.round(share))}% of free compute, leaves ${option.remainingTeraflopsLabel}`;
+}
+
+function clearAnswerLabel(chance: number): string {
+  return `About ${String(Math.round(chance * 100))}%`;
+}
+
 function evaluationDurationLabel(durationWeeks: number): string {
   if (durationWeeks === 4) return "1 month";
   if (durationWeeks === 8) return "2 months";
@@ -1251,6 +1267,9 @@ function EvaluationPacingStep({
   const options = commitment.pacingOptions;
   const chosen =
     options.find((option) => option.durationWeeks === pacingWeeks) ??
+    options.find(
+      (option) => option.durationWeeks === commitment.suggestedDurationWeeks,
+    ) ??
     options.find((option) => option.feasible) ??
     options[0];
 
@@ -1296,7 +1315,13 @@ function EvaluationPacingStep({
                   aria-pressed={selectedOption}
                   onClick={() => setPacingWeeks(option.durationWeeks)}
                 >
-                  <span>{evaluationDurationLabel(option.durationWeeks)}</span>
+                  <span>
+                    {evaluationDurationLabel(option.durationWeeks)}
+                    {option.durationWeeks === commitment.suggestedDurationWeeks &&
+                    options.length > 1
+                      ? " · suggested"
+                      : ""}
+                  </span>
                   <strong>
                     {option.requiredTeraflops > 0
                       ? option.requiredTeraflopsLabel
@@ -1305,8 +1330,8 @@ function EvaluationPacingStep({
                   <small>
                     {option.feasible
                       ? option.includesPrerequisiteRelease
-                        ? `${option.remainingTeraflopsLabel} remains available when this rung starts.`
-                        : `${option.remainingTeraflopsLabel} remains usable.`
+                        ? `${computeShareLabel(option)} when this rung starts.`
+                        : `${computeShareLabel(option)}.`
                       : option.includesPrerequisiteRelease
                         ? `Requires ${option.requiredTeraflopsLabel} · only ${option.availableTeraflopsLabel} available after the prerequisite finishes.`
                         : `Requires ${option.requiredTeraflopsLabel} · only ${option.availableTeraflopsLabel} unreserved.`}
@@ -1316,7 +1341,8 @@ function EvaluationPacingStep({
             })}
           </div>
           <small className="evaluation-pacing-note">
-            Reserved compute remains unavailable until the report lands.
+            Research and customers can&apos;t use this compute until the report lands. The
+            suggested pace takes a quarter of it at most, when one that slow is on offer.
           </small>
           <button
             className="primary evaluation-pacing-confirm"
@@ -1520,6 +1546,9 @@ export function AnomalyInvestigationDialog({
                 <p>
                   Investigate for {String(investigation.durationWeeks)} active weeks. The
                   result may confirm, clear, or leave the warning inconclusive.
+                  {investigation.clearAnswerChance === undefined
+                    ? ""
+                    : " Better Evaluation quality makes a clear answer likelier."}
                 </p>
                 <dl>
                   <div>
@@ -1538,6 +1567,12 @@ export function AnomalyInvestigationDialog({
                     <dt>Major project</dt>
                     <dd>1 slot while active</dd>
                   </div>
+                  {investigation.clearAnswerChance === undefined ? null : (
+                    <div>
+                      <dt>Chance of a clear answer</dt>
+                      <dd>{clearAnswerLabel(investigation.clearAnswerChance)}</dd>
+                    </div>
+                  )}
                 </dl>
                 {investigateValidation.ok ? null : (
                   <small className="evaluation-blocker">
@@ -1725,8 +1760,9 @@ export function AnomalyInvestigationDialog({
               </p>
             ) : anomaly.status === "inconclusive" ? (
               <p className="anomaly-result-note">
-                This warning remains open. Increase Eval Quality through Safety Practice
-                and Interpretability &amp; Evals research before investigating again.
+                This warning remains open. Increase Evaluation quality through Safety
+                Practice and Interpretability &amp; Evals research before investigating
+                again.
               </p>
             ) : null}
             {anomaly.status === "inconclusive" ? (
@@ -1755,6 +1791,12 @@ export function AnomalyInvestigationDialog({
                     <dt>Major project</dt>
                     <dd>1 slot while active</dd>
                   </div>
+                  {investigation.clearAnswerChance === undefined ? null : (
+                    <div>
+                      <dt>Chance of a clear answer</dt>
+                      <dd>{clearAnswerLabel(investigation.clearAnswerChance)}</dd>
+                    </div>
+                  )}
                 </dl>
               </section>
             ) : null}
@@ -1767,7 +1809,7 @@ export function AnomalyInvestigationDialog({
             <footer className="anomaly-dialog-actions">
               <button className="secondary" type="button" onClick={onReviewEvidence}>
                 {anomaly.status === "inconclusive"
-                  ? "Review Eval Quality"
+                  ? "Review Evaluation quality"
                   : "Review model evidence"}
               </button>
               {anomaly.status === "inconclusive" ? (
@@ -4946,7 +4988,7 @@ export function ModelsWorkspace({
                               ? {
                                   label: "FOLLOW-UP INCONCLUSIVE",
                                   summary:
-                                    "The follow-up could not confirm or clear this warning. It remains open; improve Eval Quality before investigating again.",
+                                    "The follow-up could not confirm or clear this warning. It remains open; improve Evaluation quality before investigating again.",
                                   background: "#fff8dc",
                                   border: "#d8aa2d",
                                   text: "#694f08",

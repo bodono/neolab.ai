@@ -212,6 +212,33 @@ describe("evaluation compute pacing", () => {
     expect(quote.blockers).toEqual([]);
   });
 
+  it("suggests the fastest pace that takes a quarter of the free compute at most", () => {
+    const { state, modelId } = pacingFixture();
+    const request = {
+      labId: state.run.playerLabId,
+      modelId,
+      definitionId: contentId("base:evaluation.alignment-interview"),
+    };
+    const quote = quoteEvaluation(state, content, request);
+    const suggested = quote.pacingOptions.find(
+      (option) => option.durationWeeks === quote.suggestedDurationWeeks,
+    );
+    if (suggested === undefined) throw new Error("no pace suggested");
+    expect(suggested.durationWeeks).toBeGreaterThan(quote.durationWeeks);
+    for (const option of quote.pacingOptions) {
+      const small = option.requiredTeraflops <= option.availableTeraflops * 0.25;
+      expect(small).toBe(option.durationWeeks >= suggested.durationWeeks);
+    }
+
+    // Even the slowest pace takes more than a quarter of a tiny fleet.
+    for (const lot of state.labs[state.run.playerLabId]?.compute.lots ?? []) {
+      lot.physicalCount = gpuCount(120);
+    }
+    const tight = quoteEvaluation(state, content, request);
+    const lastFit = tight.pacingOptions.filter((option) => option.feasible).at(-1);
+    expect(tight.suggestedDurationWeeks).toBe(lastFit?.durationWeeks);
+  });
+
   it("makes Safety Practice reduce compute-backed audit work", () => {
     const baseline = pacingFixture();
     const baselineQuote = quoteEvaluation(baseline.state, content, {

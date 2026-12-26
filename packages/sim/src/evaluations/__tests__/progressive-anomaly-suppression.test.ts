@@ -15,8 +15,8 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
 import type { ModelId, ProjectId } from "../../model/ids.ts";
-import type { GameState } from "../../model/state.ts";
-import { cashMillions, gpuCount, rating } from "../../model/units.ts";
+import { calendarFromTick, type GameState } from "../../model/state.ts";
+import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
@@ -74,6 +74,7 @@ function completeSafetyRung(
   modelId: ModelId,
   definitionId: string,
   oracle: RandomOracle = alwaysDetectOracle,
+  betweenOrderAndReport: (draft: DeepMutable<GameState>) => void = () => undefined,
 ): GameState {
   const state = structuredClone(source) as DeepMutable<GameState>;
   const lab = state.labs[state.run.playerLabId];
@@ -96,6 +97,7 @@ function completeSafetyRung(
     project.status = "active";
     project.startedAt = draft.run.tick;
     project.progress = 1;
+    betweenOrderAndReport(draft);
   });
   completeEvaluationProject(tx, content, projectId, oracle);
   tx.update((draft) => {
@@ -222,6 +224,53 @@ describe("progressive-opening evaluation anomalies", () => {
         observationCount: 2,
       });
       expect(reproduced.anomalies[anomalyId]?.resolvedAt).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ["ordered before the repair finished", 0, "mitigated"],
+    ["ordered once the repair was done", 2, "confirmed"],
+  ] as const)(
+    "leaves a repaired fault %s",
+    (_when, orderedAfterWeeks, expectedStatus) => {
+      const withBaseline = structuredClone(
+        completeBaseline(stateAt("frontier")),
+      ) as DeepMutable<GameState>;
+      const modelId =
+        withBaseline.labs[withBaseline.run.playerLabId]?.models.currentModelId;
+      const model = modelId === undefined ? undefined : withBaseline.models[modelId];
+      if (modelId === undefined || model === undefined)
+        throw new Error("fixture missing");
+      model.hiddenSafety.deceptiveIntent = rating(90);
+      const warned = structuredClone(
+        completeSafetyRung(withBaseline, modelId, "base:evaluation.alignment-interview"),
+      ) as DeepMutable<GameState>;
+      const anomalyId = warned.models[modelId]?.anomalies[0];
+      if (anomalyId === undefined) throw new Error("no warning raised");
+      const repairedAt = tick(warned.run.tick + 1);
+      warned.presentationQueue = [];
+      const orderedAt = warned.run.tick + orderedAfterWeeks;
+      warned.run.tick = tick(orderedAt);
+      warned.run.calendar = calendarFromTick(orderedAt);
+
+      const reported = completeSafetyRung(
+        warned,
+        modelId,
+        "base:evaluation.behavioural-red-team",
+        alwaysDetectOracle,
+        (draft) => {
+          const repaired = draft.anomalies[anomalyId];
+          if (repaired === undefined) throw new Error("warning lost");
+          repaired.status = "mitigated";
+          repaired.resolvedAt = repairedAt;
+          draft.run.tick = tick(orderedAt + 3);
+          draft.run.calendar = calendarFromTick(orderedAt + 3);
+        },
+      );
+      expect(reported.anomalies[anomalyId]).toMatchObject({
+        status: expectedStatus,
+        observationCount: 2,
+      });
     },
   );
 
