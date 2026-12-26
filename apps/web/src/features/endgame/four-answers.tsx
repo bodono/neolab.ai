@@ -29,7 +29,7 @@ function proofResults({
   return proofHistory?.map((proof) => proof.resultId) ?? [];
 }
 
-/** What the proofs have shown so far, in one sentence. */
+/** What the team thinks and what the proofs have shown so far. */
 function proofText(endgame: ActiveEndgame, candidate: Candidate): string {
   if (candidate.lineageFinding !== undefined) return "Settled by an earlier launch.";
   const results = proofResults(endgame);
@@ -46,14 +46,42 @@ function proofText(endgame: ActiveEndgame, candidate: Candidate): string {
   }
   return (candidate.genuineChance?.proofCount ?? 0) > 0
     ? "Moved by proofs in an earlier crisis. Never a certainty."
-    : "No proof yet. This is only where it started.";
+    : "No proof yet.";
 }
 
-function safetyText(candidate: Candidate): string {
-  const { untested } = candidate.safety;
-  return untested.length === 0
-    ? "Every trait tested. Each range is right about nine times in ten."
-    : `Never tested: ${untested.join(", ").toLowerCase()}.`;
+function realText(endgame: ActiveEndgame, candidate: Candidate): string {
+  const reading =
+    candidate.lineageFinding === undefined
+      ? candidate.genuineChance?.teamReading
+      : undefined;
+  return [reading, proofText(endgame, candidate)].filter(Boolean).join(" ");
+}
+
+const READING_TEXT = {
+  reassuring: "Looks good",
+  concerning: "Looks bad",
+  uncertain: "Unclear",
+} as const;
+
+function safetyAnswer({ headline, measured }: Candidate["safety"]): string {
+  return headline === "Mixed" && measured.every(({ reading }) => reading === "uncertain")
+    ? "Not clear yet"
+    : SAFETY_TEXT[headline];
+}
+
+/** Every trait by name, so more testing visibly turns "unclear" into an answer. */
+function safetyText({ measured, untested }: Candidate["safety"]): string {
+  const groups = (["reassuring", "concerning", "uncertain"] as const).map(
+    (reading) =>
+      [
+        READING_TEXT[reading],
+        measured.filter((trait) => trait.reading === reading).map(({ label }) => label),
+      ] as const,
+  );
+  return [...groups, ["Never tested", untested] as const]
+    .filter(([, labels]) => labels.length > 0)
+    .map(([title, labels]) => `${title}: ${labels.join(", ").toLowerCase()}.`)
+    .join(" ");
 }
 
 /**
@@ -83,12 +111,12 @@ export function FourAnswers({
             ? (candidate.genuineChance?.label ?? "Unknown")
             : lineageFindingTitle(candidate.lineageFinding)}
         </strong>
-        <small>{proofText(endgame, candidate)}</small>
+        <small>{realText(endgame, candidate)}</small>
       </div>
       <div className={`safety-${candidate.safety.headline.toLowerCase()}`}>
         <span>Is it safe?</span>
-        <strong>{SAFETY_TEXT[candidate.safety.headline]}</strong>
-        <small>{safetyText(candidate)}</small>
+        <strong>{safetyAnswer(candidate.safety)}</strong>
+        <small>{safetyText(candidate.safety)}</small>
       </div>
       {risk === undefined ? null : (
         <div className={`stop-${risk.highest}`}>

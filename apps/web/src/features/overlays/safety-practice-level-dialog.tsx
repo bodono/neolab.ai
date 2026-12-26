@@ -39,6 +39,25 @@ function improvementRows(
       value: `+${detectionGain.toFixed(1)}%`,
     });
   }
+  const traitGain = current.automaticSafetyTraits - previous.automaticSafetyTraits;
+  if (traitGain > 0) {
+    rows.push({
+      label: "Safety traits read on every new model",
+      value: `+${String(traitGain)}`,
+    });
+  }
+  if (
+    current.readingAccuracyPercent !== undefined &&
+    current.readingAccuracyPercent !== previous.readingAccuracyPercent
+  ) {
+    rows.push({
+      label:
+        previous.readingAccuracyPercent === undefined
+          ? "Your team can now judge whether a candidate is real"
+          : `Better judgement of candidates, from ${String(previous.readingAccuracyPercent)}%`,
+      value: `${String(current.readingAccuracyPercent)}%`,
+    });
+  }
   return rows;
 }
 
@@ -105,7 +124,7 @@ export function SafetyPracticeLevelDialog({
             <p className="eyebrow" id="benefits-now-active">
               PERMANENT LAB MUSCLE // BENEFITS NOW ACTIVE
             </p>
-            <p>Permanent bonuses for every future evaluation.</p>
+            <p>Permanent, for every model you build from now on.</p>
           </header>
           <div className="safety-practice-benefit-grid">
             <article>
@@ -125,6 +144,22 @@ export function SafetyPracticeLevelDialog({
                 +{item.currentBenefits.anomalyDetectionBonusPercent.toFixed(1)}%
               </strong>
               <span>anomaly detection</span>
+            </article>
+            <article>
+              <strong>{item.currentBenefits.automaticSafetyTraits} of 4</strong>
+              <span>safety traits roughly read on every new model</span>
+            </article>
+            <article>
+              <strong>
+                {item.currentBenefits.readingAccuracyPercent === undefined
+                  ? "None"
+                  : `${String(item.currentBenefits.readingAccuracyPercent)}%`}
+              </strong>
+              <span>
+                {item.currentBenefits.readingAccuracyPercent === undefined
+                  ? "view yet on whether a candidate is real"
+                  : "of the time, your team is right about whether a candidate is real"}
+              </span>
             </article>
           </div>
         </section>

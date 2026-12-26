@@ -227,6 +227,9 @@ describe("endgame capability proof composer", () => {
     model.reliability = rating(0);
     model.hiddenSafety.deceptiveCapability = rating(100);
     model.hiddenSafety.situationalAwareness = rating(100);
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    setEvaluationSkill(lab, 90);
     const result = resolveCapabilityProof(
       state,
       model.id,
@@ -310,7 +313,7 @@ describe("endgame capability proof composer", () => {
     expect(strengthAt(0.1, false)).not.toHaveProperty("internallyReviewed");
   });
 
-  it("makes independent review discriminating while candidate-designed tests permit deceptive false positives", () => {
+  it("lets a skilled lab's independent review discriminate while candidate-designed tests permit deceptive false positives", () => {
     const { state, model } = candidateState("not-genuine");
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("Player lab missing");
@@ -323,7 +326,7 @@ describe("endgame capability proof composer", () => {
     model.hiddenSafety.deceptiveCapability = rating(90);
     model.hiddenSafety.deceptiveIntent = rating(90);
     model.hiddenSafety.situationalAwareness = rating(90);
-    lab.safety.evalQuality = rating(85);
+    setEvaluationSkill(lab, 85);
     class MidpointOracle extends RandomOracleV1 {
       override uniform(): number {
         return 0.5;

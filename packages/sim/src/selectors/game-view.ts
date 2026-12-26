@@ -1564,6 +1564,10 @@ export interface ModelsView {
     readonly cashCostReductionPercent: number;
     readonly confidenceRadiusReduction: number;
     readonly anomalyDetectionBonusPercent: number;
+    /** Safety traits, out of four, read roughly on every new model. */
+    readonly automaticSafetyTraits: number;
+    /** How often the team is right about a candidate. Absent without a view to give. */
+    readonly readingAccuracyPercent?: number;
     /**
      * What the observation machinery actually uses: permanent practice plus
      * authored evaluation-quality rewards and the Interpretability & Evals
@@ -1843,11 +1847,25 @@ export interface AutonomyUnlockPresentationQueueItemView {
   readonly previousAuthorisedModelDisplayName?: string;
 }
 
+/** What a practice level tells the lab about its own models before any test is paid for. */
+function practiceKnowledge(
+  profile: ReturnType<typeof safetyPracticeProfile>,
+): Pick<SafetyPracticeBenefitsView, "automaticSafetyTraits" | "readingAccuracyPercent"> {
+  return {
+    automaticSafetyTraits: profile.automaticSafetyTraits,
+    ...(profile.readingAccuracy === undefined
+      ? {}
+      : { readingAccuracyPercent: Math.round(profile.readingAccuracy * 100) }),
+  };
+}
+
 export interface SafetyPracticeBenefitsView {
   readonly auditTimeReductionPercent: number;
   readonly evaluationCashReductionPercent: number;
   readonly estimateUncertaintyReduction: number;
   readonly anomalyDetectionBonusPercent: number;
+  readonly automaticSafetyTraits: number;
+  readonly readingAccuracyPercent?: number;
 }
 
 export interface ResearcherPoachingPresentationQueueItemView {
@@ -5244,6 +5262,7 @@ function projectModels(
         cashCostReductionPercent: Math.round((1 - practice.cashCostMultiplier) * 100),
         confidenceRadiusReduction: practice.confidenceRadiusReduction,
         anomalyDetectionBonusPercent: Math.round(practice.anomalyDetectionBonus * 100),
+        ...practiceKnowledge(practice),
         effectiveQuality: Math.round(quality.effective),
         effectiveQualityPracticeContribution: Math.round(quality.practice),
         effectiveQualityResearchContribution: Math.round(quality.research),
@@ -5850,6 +5869,7 @@ export function projectGameView(
           estimateUncertaintyReduction: profile.confidenceRadiusReduction,
           anomalyDetectionBonusPercent:
             Math.round(profile.anomalyDetectionBonus * 1_000) / 10,
+          ...practiceKnowledge(profile),
         });
         return {
           key: item.key,

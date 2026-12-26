@@ -648,7 +648,7 @@ describe("Deployment Crisis final review and resolution", () => {
     lab.safety.practicalControlStrength = rating(25);
     lab.safety.securityPosture = rating(35);
     lab.safety.evalQuality = rating(30);
-    lab.safety.practiceXp = rating(12.5);
+    lab.safety.practiceXp = rating(25);
     const alignment = lab.research.safetyPrograms["base:safety.alignment-control"];
     const security = lab.research.safetyPrograms["base:safety.security-containment"];
     const evaluations = lab.research.safetyPrograms["base:safety.interpretability-evals"];
@@ -662,27 +662,28 @@ describe("Deployment Crisis final review and resolution", () => {
     expect(effectivePracticalControlStrength(state)).toBe(45);
     expect(effectiveSecurityPosture(state)).toBe(51);
     // Evaluation quality needs all three pillars: practice, lab record, and
-    // Interpretability & Evals research. 12.5 x 0.4 + 30 + 60 x 0.3 = 53.
-    expect(effectiveEvaluationQuality(state)).toBe(53);
+    // Interpretability & Evals research. The first models a lab tests teach it most:
+    // a quarter of all practice is already worth half of its 40 points.
+    expect(effectiveEvaluationQuality(state)).toBe(68);
     expect(evaluationQualityBreakdown(state)).toEqual({
-      practice: 5,
+      practice: 20,
       labRecord: 30,
       research: 18,
-      uncapped: 53,
-      effective: 53,
+      uncapped: 68,
+      effective: 68,
     });
 
     // Maxed research and a mature lab record cannot erase the need to build
-    // Safety Practice. Five XP is still only 62 quality.
-    lab.safety.practiceXp = rating(5);
+    // Safety Practice. One XP is still only 64 quality.
+    lab.safety.practiceXp = rating(1);
     lab.safety.evalQuality = rating(100);
     evaluations.level = rating(100);
     expect(evaluationQualityBreakdown(state)).toEqual({
-      practice: 2,
+      practice: 4,
       labRecord: 30,
       research: 30,
-      uncapped: 62,
-      effective: 62,
+      uncapped: 64,
+      effective: 64,
     });
 
     lab.safety.practiceXp = rating(100);

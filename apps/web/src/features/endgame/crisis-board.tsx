@@ -365,6 +365,9 @@ function ActivationBoard({
                   chance of genuine superintelligence
                 </strong>
                 <small>
+                  {option.genuineChance?.teamReading === undefined
+                    ? ""
+                    : `${option.genuineChance.teamReading} `}
                   Fixed when this lineage first qualified at FC{" "}
                   {capabilityLabel(
                     option.capabilityDerivedPrior.firstCrossingFrontierCapability,

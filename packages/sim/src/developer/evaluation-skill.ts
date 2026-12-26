@@ -3,8 +3,8 @@ import type { LabState } from "../model/state.ts";
 import { rating } from "../model/units.ts";
 import {
   EVALUATION_QUALITY_LAB_RECORD_MAX,
-  EVALUATION_QUALITY_PRACTICE_CONVERSION,
   EVALUATION_QUALITY_RESEARCH_CONVERSION,
+  practiceXpForQuality,
 } from "../safety/effective-safety.ts";
 
 const RESEARCH_MAX = 100 * EVALUATION_QUALITY_RESEARCH_CONVERSION;
@@ -25,7 +25,5 @@ export function setEvaluationSkill(lab: DeepMutable<LabState>, skill: number): v
     ...programme,
     level: rating(research / EVALUATION_QUALITY_RESEARCH_CONVERSION),
   };
-  lab.safety.practiceXp = rating(
-    (skill - record - research) / EVALUATION_QUALITY_PRACTICE_CONVERSION,
-  );
+  lab.safety.practiceXp = rating(practiceXpForQuality(skill - record - research));
 }

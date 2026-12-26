@@ -56,6 +56,8 @@ export interface PostRunLineageAudit {
   readonly firstQualifyingBreadth: number;
   /** Public prior fixed at the first complete capability crossing. */
   readonly probabilityAtFirstCrossing: number;
+  /** What the player's own team made of it, if it had a view. */
+  readonly teamReading?: { readonly saysGenuine: boolean; readonly accuracy: number };
   /** Privileged terminal truth. This selector throws while the run is active. */
   readonly superintelligenceTruth: "genuine" | "not-genuine";
   /** Privileged terminal draw, shown only in the forensic disclosure. */
@@ -573,6 +575,9 @@ function projectLineageTruth(
         firstQualifyingFrontierCapability: lineage.firstQualifyingFrontierCapability,
         firstQualifyingBreadth: capabilityBreadth(first),
         probabilityAtFirstCrossing: lineage.probabilityAtFirstCrossing,
+        ...(lineage.teamReading === undefined
+          ? {}
+          : { teamReading: lineage.teamReading }),
         superintelligenceTruth: lineage.superintelligenceTruth,
         draw: lineage.draw,
         randomKey: lineage.randomKey,

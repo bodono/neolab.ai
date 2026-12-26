@@ -7,6 +7,7 @@ import rawBundle from "../../../../content/generated/content.bundle.json";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { collectInvariantViolations } from "../../engine/invariants.ts";
 import type { GameState } from "../../model/state.ts";
+import { fraction } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { rerollHiddenDice } from "../reroll.ts";
 import { createEndgamePlaytestState } from "../scenarios.ts";
@@ -53,6 +54,22 @@ describe("playing one position on fresh dice", () => {
     for (const seed of seeds.slice(0, 5)) {
       expect(collectInvariantViolations(rerollHiddenDice(state, seed))).toEqual([]);
     }
+  });
+
+  it("lets the team's view follow the new truth, as often right as before", () => {
+    const state = structuredClone(start()) as DeepMutable<GameState>;
+    const { record } = candidateIn(state);
+    const lineage = state.lineageSIRecords[record.lineageId];
+    if (lineage === undefined) throw new Error("Lineage missing");
+    lineage.teamReading = { saysGenuine: true, accuracy: fraction(0.7) };
+    const right = seeds.filter((seed) => {
+      const next = rerollHiddenDice(state, seed).lineageSIRecords[record.lineageId];
+      expect(next?.teamReading?.accuracy).toBe(0.7);
+      return (
+        next?.teamReading?.saysGenuine === (next?.superintelligenceTruth === "genuine")
+      );
+    });
+    expect(Math.abs(right.length / seeds.length - 0.7)).toBeLessThan(0.1);
   });
 
   it("changes nothing but the seed and the two hidden draws", () => {

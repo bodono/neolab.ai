@@ -239,6 +239,38 @@ describe("is it real?", () => {
     expect(new Set(answers).size).toBe(1);
   });
 
+  it("moves with the team's own view, by as much as such a team is worth hearing", () => {
+    const chance = (saysGenuine: boolean, accuracy: number) => {
+      const fixture = candidateState();
+      const lineage = fixture.state.lineageSIRecords[fixture.lineageId];
+      if (lineage === undefined) throw new Error("Lineage missing");
+      lineage.teamReading = { saysGenuine, accuracy: fraction(accuracy) };
+      return genuineChanceEstimate(fixture.state, fixture.lineageId);
+    };
+    const { state, lineageId } = candidateState();
+    const without = middle(genuineChanceEstimate(state, lineageId));
+    expect(middle(chance(true, 0.55))).toBeGreaterThan(without);
+    expect(middle(chance(true, 0.8))).toBeGreaterThan(middle(chance(true, 0.55)));
+    expect(middle(chance(false, 0.8))).toBeLessThan(middle(chance(false, 0.55)));
+    expect(chance(true, 0.7)?.teamReading).toBe(
+      "Your team thinks it is real. A team with your testing record is right 70% of the time.",
+    );
+    expect(chance(false, 0.7)?.teamReading).toContain("thinks it isn't real");
+  });
+
+  it("tells a lab that never tested its models why it has no view, and no one else", () => {
+    const { state, lineageId } = candidateState();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    lab.safety.practiceXp = rating(0);
+    expect(genuineChanceEstimate(state, lineageId)?.teamReading).toBe(
+      "Your team has tested too few models to have a view of its own.",
+    );
+    // An older save, or a line that qualified before the lab learnt how to judge one.
+    lab.safety.practiceXp = rating(30);
+    expect(genuineChanceEstimate(state, lineageId)?.teamReading).toBeUndefined();
+  });
+
   it("is honest: claims that end on a higher range are real more often", () => {
     const shifts = { genuine: [] as number[], "not-genuine": [] as number[] };
     for (const truth of ["genuine", "not-genuine"] as const) {

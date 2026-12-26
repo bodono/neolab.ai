@@ -62,6 +62,9 @@ export function CandidatePriorNotice({
       <span>CHANCE THIS IS REAL SUPERINTELLIGENCE</span>
       <strong>{genuineChanceLabel(artifact)}</strong>
       <small>
+        {artifact.genuineChance?.teamReading === undefined
+          ? ""
+          : `${artifact.genuineChance.teamReading} `}
         Set when this lineage first qualified, at frontier capability{" "}
         {capabilityLabel(artifact.firstCrossingFrontierCapability)}.{" "}
         {(artifact.genuineChance?.proofCount ?? 0) === 0

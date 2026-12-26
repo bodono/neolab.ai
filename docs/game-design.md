@@ -2536,17 +2536,47 @@ not reserve compute. At the ten named levels it grows from no benefit to:
 
 - `−40%` evaluation FLOPs or no-compute audit time;
 - `−25%` evaluation cash cost;
-- `−8` points of displayed estimate uncertainty; and
-- `+40%` anomaly-detection chance at 100 Practice XP.
+- `−12` points of displayed estimate uncertainty;
+- `+40%` anomaly-detection chance at 100 Practice XP; and
+- the two kinds of knowledge below.
 
 For compute-backed evaluations the player still chooses pacing: the reduced
 FLOP bill may be paid quickly with more unreserved compute or slowly with less.
 Safety Practice does not alter a trained model's hidden alignment, corrigibility,
 awareness, strategic deceptive capability, or deceptive intent.
 
+**What safety work tells a lab about its own models.** This is the main reward for
+safety, so a lab that tests its models must know clearly more about the next one than a
+lab that does not. It is never certain, however much it invests.
+
+| Practice level | Safety traits read on every new model | The team is right about a candidate |
+|---:|---:|---:|
+| 1 | none | no view |
+| 2 | 1 | 55% |
+| 3 | 2 | 60% |
+| 4 | 3 | 65% |
+| 5 | 4 | 70% |
+| 6 to 10 | 4 | 72% to 80% |
+
+- **Automatic readings.** The check after training also takes a rough first reading of
+  some safety traits: corrigibility first, then deceptive intent, alignment and
+  situational awareness. It costs nothing and raises no anomaly. The ranges are wide, and
+  only testing narrows them.
+- **The team's own view.** When a line of models first qualifies as a candidate, the team
+  says whether it thinks the line is real. The player is told how often such a team is
+  right, and the view moves *Is it real?* by exactly that much. It is drawn once, with the
+  practice the lab has on that day, so the testing has to come first.
+- **Rivals.** None of this covers a rival's model. Another lab keeps its secrets, and the
+  player only sees how soon it could launch.
+
+With one independent proof of a model that starts at 40%, the chance shown is on average
+12 points apart for a real and a false model in a lab that never tested anything, 42 in a
+lab that tested most of its models, and 63 in the best lab there can be. That best lab is
+still on the wrong side about one time in eight.
+
 **The lab's own record.** Evaluation quality adds three things together: Safety
-Practice (up to 40), Interpretability & Evals research (up to 30) and the lab's
-own record (up to 30). The record is what papers, investigations, agreements and
+Practice (up to 40, and the first models tested teach the most), Interpretability
+& Evals research (up to 30) and the lab's own record (up to 30). The record is what papers, investigations, agreements and
 decisions have taught the lab about testing. The first 20 points are foundations
 and last for good. Above that it goes stale and loses a point every ten weeks, so
 it is never simply full: there is always something to gain, and a careless choice
@@ -3704,8 +3734,8 @@ Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated.
 
 **The four answers.** Every endgame decision shows the same four estimates: *Is it real?*, *Is it safe?*, *Can we stop it?* and *How close are the rivals?* None is ever a certainty.
 
-- *Is it real?* starts from the public chance at the first crossing and moves after every proof. Evaluation skill makes each proof tell a genuine candidate from a false one more often, and narrows the range. Answering the declaration with *Continue internal review* adds two weeks to the first proof and takes a fifth off its measurement error. It stays between 3% and 97%, and it reads nothing hidden.
-- *Is it safe?* is one word from the likely ranges in section 36.5, plus the traits nobody has tested.
+- *Is it real?* starts from the public chance at the first crossing, moves with the team's own view if it has one (section 36.4), and moves again after every proof. Evaluation skill makes each proof tell a genuine candidate from a false one more often, and narrows the range. Answering the declaration with *Continue internal review* adds two weeks to the first proof and takes a fifth off its measurement error. It stays between 3% and 97%. The team and the proofs can both be wrong, and nothing else hidden enters it.
+- *Is it safe?* is one word from the likely ranges in section 36.5, then every trait by name: looks good, looks bad, unclear or never tested.
 - *Can we stop it?* is low, medium or severe for the route being decided.
 - *How close are the rivals?* is the nearest rival launch, as a range.
 

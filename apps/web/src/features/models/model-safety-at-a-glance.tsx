@@ -59,6 +59,8 @@ export interface SafetyPracticeAssessmentView {
   readonly cashCostReductionPercent: number;
   readonly confidenceRadiusReduction: number;
   readonly anomalyDetectionBonusPercent: number;
+  readonly automaticSafetyTraits: number;
+  readonly readingAccuracyPercent?: number;
   readonly effectiveQuality?: number;
   readonly effectiveQualityPracticeContribution?: number;
   readonly effectiveQualityResearchContribution?: number;
@@ -325,8 +327,9 @@ export function ModelSafetyAtAGlance({
               <i style={{ width: `${String(safetyPracticeProgress.percent)}%` }} />
             </div>
             <p>
-              Practice raises Evaluation Quality and early warning. Operational defence
-              remains the separate control-and-security score above.
+              Testing your models teaches the lab to read the next ones: sharper tests,
+              safety traits read on arrival, and a view on whether a candidate is real. It
+              makes no model safer.
             </p>
             <div className="safety-assurance-benefits">
               <span>
@@ -344,6 +347,20 @@ export function ModelSafetyAtAGlance({
               <span>
                 <b>+{String(safetyPractice.anomalyDetectionBonusPercent)}%</b>
                 anomaly detection
+              </span>
+              <span>
+                <b>{String(safetyPractice.automaticSafetyTraits)}/4</b>
+                safety traits read on new models
+              </span>
+              <span>
+                <b>
+                  {safetyPractice.readingAccuracyPercent === undefined
+                    ? "–"
+                    : `${String(safetyPractice.readingAccuracyPercent)}%`}
+                </b>
+                {safetyPractice.readingAccuracyPercent === undefined
+                  ? "no view yet on whether a candidate is real"
+                  : "right about whether a candidate is real"}
               </span>
             </div>
           </section>

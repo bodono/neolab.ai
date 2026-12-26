@@ -383,14 +383,20 @@ function symmetricTriangular(uniformDraw: number, halfWidth: number): number {
 const PROOF_CONFIRMED_AT = 72;
 const PROOF_AMBIGUOUS_AT = 58;
 
+function clampBetween(value: number, minimum: number, maximum: number): number {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
 /**
  * How far apart a genuine and a false candidate score, before noise. The lab's
  * evaluation skill widens the gap, so a safer lab learns more from the same proof.
  * It used to add points to every result instead, which only made passes cheaper.
- * A test the candidate designed itself gains nothing from the lab's skill.
+ * A test the candidate designed itself gains nothing from the lab's skill. Even an
+ * outside verifier needs to be told what to look for, and a lab that never tested its
+ * own models can't say, so its proofs tell it little.
  *
- * The gap stays well inside the spread of the noise, even after an internal review,
- * so a proof is evidence and never settles it.
+ * The gap has a ceiling well inside the spread of the noise, even after an internal
+ * review, so a proof is evidence and never settles it, however good the lab.
  */
 function proofSeparation(
   verifierId: CapabilityVerifierId,
@@ -398,11 +404,11 @@ function proofSeparation(
 ): number {
   switch (verifierId) {
     case "independent-institutional":
-      return 6 + evaluationQuality * 0.13;
+      return clampBetween(evaluationQuality * 0.3 - 8, 2, 17);
     case "blinded-internal":
-      return 4 + evaluationQuality * 0.1;
+      return clampBetween(evaluationQuality * 0.22 - 6, 1, 12);
     default:
-      return 8;
+      return 4;
   }
 }
 

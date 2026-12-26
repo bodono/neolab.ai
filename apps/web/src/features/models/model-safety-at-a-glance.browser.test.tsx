@@ -146,6 +146,7 @@ describe("ModelSafetyAtAGlance disclosures in Chromium", () => {
             cashCostReductionPercent: 0,
             confidenceRadiusReduction: 0,
             anomalyDetectionBonusPercent: 0,
+            automaticSafetyTraits: 0,
             effectiveQuality: 70,
             effectiveQualityPracticeContribution: 20,
             effectiveQualityResearchContribution: 23,

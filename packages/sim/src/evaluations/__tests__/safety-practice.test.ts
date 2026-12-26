@@ -53,7 +53,9 @@ describe("Safety Practice", () => {
       cashCostMultiplier: 1,
       confidenceRadiusReduction: 0,
       anomalyDetectionBonus: 0,
+      automaticSafetyTraits: 0,
     });
+    expect(safetyPracticeProfile(0).readingAccuracy).toBeUndefined();
     expect(safetyPracticeProfile(65)).toMatchObject({
       level: 8,
       label: "Multi-generation safety programme",
@@ -62,19 +64,24 @@ describe("Safety Practice", () => {
       pointsToNextLevel: 12,
       durationMultiplier: 0.7,
       cashCostMultiplier: 0.8,
-      confidenceRadiusReduction: 6,
+      confidenceRadiusReduction: 10,
       anomalyDetectionBonus: 0.26,
+      automaticSafetyTraits: 4,
+      readingAccuracy: 0.76,
     });
     expect(safetyPracticeProfile(100)).toMatchObject({
       level: 10,
       label: "Institutional reflex",
       durationMultiplier: 0.6,
       cashCostMultiplier: 0.75,
-      confidenceRadiusReduction: 8,
+      confidenceRadiusReduction: 12,
       anomalyDetectionBonus: 0.4,
+      automaticSafetyTraits: 4,
+      readingAccuracy: 0.8,
     });
     expect(safetyPracticeProfile(99).level).toBe(9);
     expect(safetyPracticeProfile(99).pointsToNextLevel).toBe(1);
+    expect(safetyPracticeProfile(22.14).pointsToNextLevel).toBe(4.86);
   });
 
   it("calibrates maximum practice to two complete tier-5, tier-6, and tier-7 dossiers", () => {

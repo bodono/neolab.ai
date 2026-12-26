@@ -1,7 +1,9 @@
+import { safetyPracticeProfile } from "../evaluations/safety-practice.ts";
 import type { ModelLineageId } from "../model/ids.ts";
 import type {
   CrisisCapabilityProofHistoryEntryState,
   GameState,
+  LineageSIRecord,
 } from "../model/state.ts";
 import { effectiveEvaluationQuality } from "../safety/effective-safety.ts";
 import { publicLineagePrior } from "./candidate-lifecycle.ts";
@@ -14,9 +16,10 @@ import {
 
 /**
  * "Is it real?": the chance that a candidate is genuinely superintelligent, as a
- * range. It starts from the public chance at the first crossing, moves with every
- * proof of the same lineage, and is narrower for a lab with better evaluation
- * skill. It reads nothing hidden, so it is the same whatever the truth is.
+ * range. It starts from the public chance at the first crossing, moves with the
+ * team's own reading and with every proof of the same lineage, and is narrower for a
+ * lab with better evaluation skill. The reading can be wrong and the player knows how
+ * often. Nothing else here depends on the truth.
  */
 export interface GenuineChanceEstimate {
   readonly minimumPercent: number;
@@ -25,6 +28,11 @@ export interface GenuineChanceEstimate {
   readonly label: string;
   /** Proofs of this lineage that moved the estimate. */
   readonly proofCount: number;
+  /**
+   * What the lab's own team makes of it, and how often such a team is right. It is
+   * already part of the range. A lab that hardly tested its models is told so.
+   */
+  readonly teamReading?: string;
 }
 
 /** The range never reaches 0 or 100%, however many proofs agree. */
@@ -33,8 +41,8 @@ const HIGHEST_CHANCE = 0.97;
 /** Half of the narrowest range the player is ever shown. */
 const NARROWEST_HALF_RANGE = 0.05;
 /** Half-width in log-odds, before and after evaluation skill and proofs. */
-const UNSKILLED_HALF_WIDTH = 1.1;
-const SKILL_NARROWING = 0.007;
+const UNSKILLED_HALF_WIDTH = 1.5;
+const SKILL_NARROWING = 0.013;
 const PROOF_NARROWING = 0.85;
 const NARROWEST_HALF_WIDTH = 0.35;
 
@@ -89,6 +97,32 @@ function shiftOf(
       });
 }
 
+/** How far the team's own reading moves the chance, by how often such a team is right. */
+function readingShift(lineage: Readonly<LineageSIRecord>): number {
+  const { teamReading } = lineage;
+  if (teamReading === undefined) return 0;
+  return (teamReading.saysGenuine ? 1 : -1) * logOdds(teamReading.accuracy);
+}
+
+function teamReadingText(
+  state: Readonly<GameState>,
+  lineage: Readonly<LineageSIRecord>,
+): string | undefined {
+  const { teamReading } = lineage;
+  if (teamReading !== undefined) {
+    return `Your team thinks ${teamReading.saysGenuine ? "it is real" : "it isn't real"}. A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.`;
+  }
+  const ownerLabId = state.models[lineage.firstQualifyingModelId]?.ownerLabId;
+  const practice = safetyPracticeProfile(
+    ownerLabId === undefined ? 0 : (state.labs[ownerLabId]?.safety.practiceXp ?? 0),
+  );
+  // A line that qualified before the lab had this skill, or in an older save, has no
+  // reading either, and there the reason would be wrong.
+  return practice.readingAccuracy === undefined
+    ? "Your team has tested too few models to have a view of its own."
+    : undefined;
+}
+
 /** The middle of the estimate, for ranking candidates. Never shown on its own. */
 export function genuineChanceMiddle(
   state: Readonly<GameState>,
@@ -99,7 +133,10 @@ export function genuineChanceMiddle(
   if (lineage === undefined) return 0;
   const prior = clamp(publicLineagePrior(state, lineage).probability, 0.001, 0.999);
   return chanceFrom(
-    proofs.reduce((odds, proof) => odds + shiftOf(state, proof), logOdds(prior)),
+    proofs.reduce(
+      (odds, proof) => odds + shiftOf(state, proof),
+      logOdds(prior) + readingShift(lineage),
+    ),
   );
 }
 
@@ -132,6 +169,7 @@ export function genuineChanceEstimate(
     minimum = centre - NARROWEST_HALF_RANGE;
     maximum = centre + NARROWEST_HALF_RANGE;
   }
+  const teamReading = teamReadingText(state, lineage);
   const minimumPercent = Math.round(100 * Math.max(LOWEST_CHANCE, minimum));
   const maximumPercent = Math.round(100 * Math.min(HIGHEST_CHANCE, maximum));
   return {
@@ -139,6 +177,7 @@ export function genuineChanceEstimate(
     maximumPercent,
     label: `${String(minimumPercent)}–${String(maximumPercent)}%`,
     proofCount,
+    ...(teamReading === undefined ? {} : { teamReading }),
   };
 }
 

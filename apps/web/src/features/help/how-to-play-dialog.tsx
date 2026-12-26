@@ -92,6 +92,11 @@ const briefingSteps = (paperFocus: HowToPlayPaperFocus | undefined) => [
         </p>
         <p>A clean result is reassuring. It is evidence, not proof.</p>
         <p>
+          Every model you test teaches your team to read the next one. A practised team
+          sees safety traits on arrival, and has a view on whether a superintelligence
+          candidate is real.
+        </p>
+        <p>
           More access lets a model speed up research. It also puts more of the lab within
           its reach.
         </p>
@@ -242,8 +247,8 @@ export function HowToPlayDialog({
                   dangerous model, and one wise decision will not make it harmless.
                 </li>
                 <li>
-                  <strong>Evidence creates options.</strong> Serious evaluations find
-                  risks early and open better responses later.
+                  <strong>Testing buys knowledge.</strong> Labs that test early know far
+                  more about their last model. Labs that don&apos;t have to guess.
                 </li>
               </ul>
             </section>
