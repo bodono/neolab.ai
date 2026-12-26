@@ -365,6 +365,7 @@ export {
   type AutonomyUnlockPresentationQueueItemView,
   type SafetyPracticeBenefitsView,
   type SafetyPracticeLevelPresentationQueueItemView,
+  type CandidateArrivalPresentationQueueItemView,
   type CapabilityTierPresentationQueueItemView,
   type CapabilityProofResultPresentationQueueItemView,
   type EndgameReturnPresentationQueueItemView,

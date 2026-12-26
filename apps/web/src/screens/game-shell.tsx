@@ -1275,6 +1275,7 @@ export function GameShell({
           onCloseRequestedEvent={() => undefined}
           onEventResolved={() => undefined}
           onResolveEndgameReturn={() => undefined}
+          onResolveArrival={() => undefined}
           onInspectPresentation={() => undefined}
           onProductisePresentation={() => undefined}
         />
@@ -2407,6 +2408,22 @@ export function GameShell({
             navigateSection("models");
           } else {
             navigateSection("overview");
+          }
+        }}
+        onResolveArrival={(key, modelId, choice) => {
+          runtime.acknowledgePresentation(key);
+          if (choice === "nominated") {
+            // The next decision is on this page, so the clock is not handed over.
+            setSection("crisis");
+          } else if (choice === "compare") {
+            navigateSection("crisis");
+          } else if (choice === "test") {
+            setEvaluationRequest({ modelId, workspace: "run", anchor: "model" });
+            navigateSection("evaluations", { preserveEvaluationTarget: true });
+          } else if (choice === "retire") {
+            setRequestedModelId(modelId);
+            setModelWorkspaceTab("train");
+            revealAttentionPanel("models", "candidate-custody-title");
           }
         }}
         onProductisePresentation={(key) => {

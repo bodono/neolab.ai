@@ -2931,6 +2931,15 @@ export const gameStateSchema = z
           z
             .object({
               key: nonEmpty,
+              kind: z.literal("candidate-arrival"),
+              attention: z.literal("modal"),
+              modelId: nonEmpty,
+              createdAt: tickSchema,
+            })
+            .strict(),
+          z
+            .object({
+              key: nonEmpty,
               kind: z.literal("autonomy-unlock"),
               attention: z.literal("modal"),
               modelId: nonEmpty,

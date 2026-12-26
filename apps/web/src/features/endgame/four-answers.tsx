@@ -57,13 +57,13 @@ function realText(endgame: ActiveEndgame, candidate: Candidate): string {
   return [reading, proofText(endgame, candidate)].filter(Boolean).join(" ");
 }
 
-const READING_TEXT = {
+export const SAFETY_READING_TEXT = {
   reassuring: "Looks good",
   concerning: "Looks bad",
   uncertain: "Unclear",
 } as const;
 
-function safetyAnswer({ headline, measured }: Candidate["safety"]): string {
+export function safetyAnswer({ headline, measured }: Candidate["safety"]): string {
   return headline === "Mixed" && measured.every(({ reading }) => reading === "uncertain")
     ? "Not clear yet"
     : SAFETY_TEXT[headline];
@@ -74,7 +74,7 @@ function safetyText({ measured, untested }: Candidate["safety"]): string {
   const groups = (["reassuring", "concerning", "uncertain"] as const).map(
     (reading) =>
       [
-        READING_TEXT[reading],
+        SAFETY_READING_TEXT[reading],
         measured.filter((trait) => trait.reading === reading).map(({ label }) => label),
       ] as const,
   );

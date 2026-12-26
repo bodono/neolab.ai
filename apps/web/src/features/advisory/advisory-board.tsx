@@ -184,7 +184,15 @@ export function buildAdvisoryRecommendations(
       destination: "models",
       urgency: "now",
     });
-  } else if (model !== undefined && !hasProductisation && !productisationRunning) {
+  } else if (
+    model !== undefined &&
+    !hasProductisation &&
+    !productisationRunning &&
+    // Nobody advises selling a model that may be superintelligence.
+    !view.models.candidateCustody.artifacts.some(
+      ({ modelId }) => modelId === model.modelId,
+    )
+  ) {
     recommendations.push({
       id: "productise-model",
       score: hasMajorProjectSlot ? 105 : 76,

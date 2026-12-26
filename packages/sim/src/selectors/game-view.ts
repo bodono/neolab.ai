@@ -269,10 +269,12 @@ import {
 } from "../research/papers.ts";
 import { projectWorldView, type WorldView } from "./world-view.ts";
 import {
+  candidateSafetyView,
   projectEndgameView,
   genuineChanceView,
   lineageFindingView,
   projectMoratoriumForecastView,
+  type CandidateSafetyView,
   type EndgameView,
   type LineageFindingView,
   type MoratoriumForecastView,
@@ -338,7 +340,12 @@ import {
   type SafetyRangeReading,
   type SafetyTarget,
 } from "../evaluations/safety-readout.ts";
-import { quoteAnomalyAction, quoteEvaluation } from "../evaluations/evaluations.ts";
+import {
+  hasSelectedEvaluation,
+  quoteAnomalyAction,
+  quoteEvaluation,
+} from "../evaluations/evaluations.ts";
+import { arrivalIsCurrent } from "../endgame/candidate-arrival.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
 
 const SERVER_RACK_FACILITY_ID = contentId("base:facility.server-rack");
@@ -1942,6 +1949,27 @@ export interface CapabilityTierPresentationQueueItemView {
   };
 }
 
+/** What the lab knows, and does not know, on the day its own candidate qualifies. */
+export interface CandidateArrivalPresentationQueueItemView {
+  readonly key: string;
+  readonly kind: "candidate-arrival";
+  readonly attention: "modal";
+  readonly modelId: string;
+  readonly modelDisplayName: string;
+  readonly createdAtTick: number;
+  /** False for a model that had to wait, for example until a recovery was over. */
+  readonly justTrained: boolean;
+  /** How many candidates this lab has already taken through a crisis. */
+  readonly earlierCrises: number;
+  /** Other qualified models on the list, which can be nominated instead. */
+  readonly othersOffered: number;
+  readonly genuineChance?: GenuineChanceEstimate;
+  readonly lineageFinding?: LineageFindingView;
+  readonly safety: CandidateSafetyView;
+  /** The next safety test this model has not had, and how long it would take. */
+  readonly nextTest?: { readonly displayName: string; readonly durationWeeks: number };
+}
+
 export interface EndgameReturnPresentationQueueItemView {
   readonly key: string;
   readonly kind: "endgame-return";
@@ -2168,6 +2196,7 @@ export type PresentationQueueItemView =
   | ResearcherDeparturePresentationQueueItemView
   | SafetyPracticeLevelPresentationQueueItemView
   | CapabilityTierPresentationQueueItemView
+  | CandidateArrivalPresentationQueueItemView
   | AutonomyUnlockPresentationQueueItemView
   | EndgameReturnPresentationQueueItemView
   | CapabilityProofResultPresentationQueueItemView
@@ -5315,6 +5344,63 @@ const SAFETY_READING_TONES: Readonly<
   Record<SafetyRangeReading, "quiet" | "uneasy" | "alarm">
 > = { reassuring: "quiet", uncertain: "uneasy", concerning: "alarm" };
 
+/** Everything waiting to be shown, without news that has gone stale. */
+function waitingNews(
+  state: Readonly<GameState>,
+): readonly Readonly<GameState>["presentationQueue"][number][] {
+  return state.presentationQueue.filter(
+    (item) => item.kind !== "candidate-arrival" || arrivalIsCurrent(state, item.modelId),
+  );
+}
+
+function projectCandidateArrival(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  item: Extract<
+    GameState["presentationQueue"][number],
+    { readonly kind: "candidate-arrival" }
+  >,
+): CandidateArrivalPresentationQueueItemView {
+  const model = state.models[item.modelId];
+  if (model === undefined) throw new Error(`Unknown candidate ${item.modelId}`);
+  const nextTest = Object.values(content.evaluations.definitions)
+    .filter(
+      (definition) =>
+        definition.playerStartable &&
+        !hasSelectedEvaluation(state, model.id, definition.id),
+    )
+    .sort((left, right) => left.ladderRung - right.ladderRung)[0];
+  return {
+    key: item.key,
+    kind: item.kind,
+    attention: item.attention,
+    modelId: model.id,
+    modelDisplayName: model.displayName,
+    createdAtTick: item.createdAt,
+    justTrained: item.createdAt - model.trainedAt <= 1,
+    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    othersOffered:
+      state.endgame.stage === "candidate-activation"
+        ? state.endgame.eligibleModelIds.length - 1
+        : 0,
+    ...genuineChanceView(state, model.lineageId),
+    ...lineageFindingView(state, model.lineageId),
+    safety: candidateSafetyView(state, model.id),
+    ...(nextTest === undefined
+      ? {}
+      : {
+          nextTest: {
+            displayName: nextTest.displayName,
+            durationWeeks: quoteEvaluation(state, content, {
+              labId: model.ownerLabId,
+              modelId: model.id,
+              definitionId: nextTest.id,
+            }).durationWeeks,
+          },
+        }),
+  };
+}
+
 function projectCapabilityProofResultPresentation(
   state: Readonly<GameState>,
   item: Extract<
@@ -5769,7 +5855,10 @@ export function projectGameView(
             }),
         relatedIds: [...(entry.relatedIds ?? [])],
       })),
-    presentationQueue: state.presentationQueue.map((item): PresentationQueueItemView => {
+    presentationQueue: waitingNews(state).map((item): PresentationQueueItemView => {
+      if (item.kind === "candidate-arrival") {
+        return projectCandidateArrival(state, content, item);
+      }
       if (item.kind === "leader-banter") {
         return projectLeaderBanter(state, content, item);
       }

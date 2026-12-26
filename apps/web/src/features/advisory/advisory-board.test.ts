@@ -119,4 +119,36 @@ describe("advisory board navigation", () => {
       ),
     ).toEqual([]);
   });
+
+  it("does not advise selling a model that may be superintelligence", () => {
+    const withProduct = viewWithAnomaly();
+    const modelId = withProduct.models.currentModelId;
+    const view: GameView = {
+      ...withProduct,
+      models: {
+        ...withProduct.models,
+        cards: withProduct.models.cards.map((card) => ({
+          ...card,
+          deployment: { ...card.deployment, productisationRuns: {} as never },
+        })),
+      },
+    };
+    const productise = (shown: GameView) =>
+      buildAdvisoryRecommendations(shown, true).some(
+        ({ id }) => id === "productise-model",
+      );
+    expect(productise(view)).toBe(true);
+    expect(
+      productise({
+        ...view,
+        models: {
+          ...view.models,
+          candidateCustody: {
+            ...view.models.candidateCustody,
+            artifacts: [{ modelId }] as never,
+          },
+        },
+      }),
+    ).toBe(false);
+  });
 });

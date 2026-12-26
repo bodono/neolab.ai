@@ -20,6 +20,7 @@ import {
   lineageFinding,
   transitionCandidateArtifactLifecycle,
 } from "./candidate-lifecycle.ts";
+import { announceArrival, clearStaleArrivals } from "./candidate-arrival.ts";
 import { inFlightOrdinaryTrainingProjectIds } from "./training-commitment.ts";
 
 export interface EndgameTrigger {
@@ -103,6 +104,7 @@ function enterCandidateActivation(
     };
     draft.run.phase = "crisis";
     retireStandingAutonomyPrompts(draft);
+    announceArrival(draft, eligibleModelIds, effectiveTick);
     draft.domainLog.push({
       tick: effectiveTick,
       code: `endgame:candidate-activation:${eligibleModelIds.join(",")}`,
@@ -136,6 +138,7 @@ function offerNewlyQualifiedModels(tx: SimulationTransaction, effectiveTick: Tic
       throw new Error("Candidate activation closed while a model was joining it");
     }
     draft.endgame.eligibleModelIds.push(...newcomers);
+    announceArrival(draft, newcomers, effectiveTick);
     for (const modelId of newcomers) {
       draft.decisionLog.push({
         tick: draft.run.tick,
@@ -202,26 +205,24 @@ type SafetyPlanOpening = Pick<
   "stage" | "sprintStartedAt" | "minimumEndsAt"
 >;
 
-export function enterCrisisConfirmation(
-  tx: SimulationTransaction,
-  trigger: EndgameTrigger,
-): void {
-  const endgame = tx.read().endgame;
-  if (endgame.stage !== "candidate-activation") {
-    throw new Error(`Cannot enter Deployment Crisis from ${endgame.stage}`);
-  }
-  if (!endgame.eligibleModelIds.includes(trigger.modelId)) {
-    throw new Error(`Candidate ${trigger.modelId} was not offered for activation`);
-  }
-  const model = playerCandidate(tx.read(), trigger.modelId);
+/**
+ * The crisis as it stands in the week this model is nominated. Nothing is changed, so
+ * a screen can also ask what nominating would mean before it happens.
+ */
+export function crisisAfterNomination(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): CrisisConfirmationState | CrisisEvidenceSprintState {
+  const model = state.models[modelId];
+  if (model === undefined) throw new Error(`Missing crisis candidate ${modelId}`);
   // Nomination changes legal status, not systems access. Training leaves a
   // non-zero exposure history, but the crisis must not silently grant the
   // candidate new permissions; a chosen proof, posture, or rollout does that
   // explicitly and records the resulting high-water mark.
   const initialAccess = model.accessLevel;
-  const enteredAt = tx.read().run.tick;
+  const enteredAt = state.run.tick;
   // A copy of the lab's own Caretaker needs no exam: a launch already answered it.
-  const alreadyProven = lineageFinding(tx.read(), model.lineageId)?.genuine === true;
+  const alreadyProven = lineageFinding(state, model.lineageId)?.genuine === true;
   const opening: Pick<CrisisConfirmationState, "stage"> | SafetyPlanOpening =
     alreadyProven
       ? {
@@ -230,13 +231,13 @@ export function enterCrisisConfirmation(
           minimumEndsAt: enteredAt,
         }
       : { stage: "confirmation" };
-  const next: CrisisConfirmationState | CrisisEvidenceSprintState = {
+  return {
     ...opening,
     candidateModelId: model.id,
     candidateLineageId: model.lineageId,
     crisisStartedAt: enteredAt,
     enteredAt,
-    startSnapshot: createCrisisSnapshot(tx.read(), model, initialAccess),
+    startSnapshot: createCrisisSnapshot(state, model, initialAccess),
     crisisProjectIds: [],
     completedCrisisProjectIds: [],
     capabilityProofHistory: [],
@@ -263,6 +264,24 @@ export function enterCrisisConfirmation(
       projectRepeatCounts: {},
     },
   };
+}
+
+export function enterCrisisConfirmation(
+  tx: SimulationTransaction,
+  trigger: EndgameTrigger,
+): void {
+  const endgame = tx.read().endgame;
+  if (endgame.stage !== "candidate-activation") {
+    throw new Error(`Cannot enter Deployment Crisis from ${endgame.stage}`);
+  }
+  if (!endgame.eligibleModelIds.includes(trigger.modelId)) {
+    throw new Error(`Candidate ${trigger.modelId} was not offered for activation`);
+  }
+  const model = playerCandidate(tx.read(), trigger.modelId);
+  const initialAccess = model.accessLevel;
+  const next = crisisAfterNomination(tx.read(), model.id);
+  const { enteredAt } = next;
+  const alreadyProven = next.evidence.capabilityConfirmed;
   const aiCharacter = createAiCharacterState(tx.read(), model, initialAccess);
   tx.update((draft) => {
     draft.endgame = structuredClone(next) as DeepMutable<typeof next>;
@@ -298,6 +317,7 @@ export function enterCrisisConfirmation(
       code: `endgame:crisis-start:${model.id}`,
     });
   });
+  clearStaleArrivals(tx);
   // From here the crisis applies the candidate's acceleration itself.
   reconcileAutonomyModifiers(tx, tx.read().run.playerLabId);
   tx.emit({
@@ -341,6 +361,7 @@ export function detectAndEnterDeploymentCrisis(
   tx: SimulationTransaction,
   effectiveTick: Tick = tx.read().run.tick,
 ): void {
+  clearStaleArrivals(tx);
   offerNewlyQualifiedModels(tx, effectiveTick);
   if (detectEndgameTrigger(tx.read(), effectiveTick) !== null) {
     enterCandidateActivation(tx, effectiveTick);

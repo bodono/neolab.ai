@@ -224,7 +224,8 @@ function requireDefinition(
  * (interview, red team and interpretability audit all belong to
  * alignment-interpretability), so the unit of exclusion is the definition.
  */
-function hasSelectedEvaluation(
+/** Done, running or waiting: a model takes each test once. */
+export function hasSelectedEvaluation(
   state: Readonly<GameState>,
   modelId: ModelId,
   definitionId: ContentId,

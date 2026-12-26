@@ -2,6 +2,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import { launchAlarmBlocker } from "../endgame/candidate-lifecycle.ts";
 import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
+import { crisisAfterNomination } from "../endgame/endgame-machine.ts";
 import { deploymentRouteBlockers, rolloutWeeksFor } from "../endgame/resolution.ts";
 import type { ModelId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
@@ -170,6 +171,24 @@ function earliestLaunch(
   };
 }
 
+/** The candidate is there, so the lab is in the race: this is how fast it could be. */
+function launchAfterNomination(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  options: readonly { readonly modelId: string; readonly displayName: string }[],
+): RaceLaunchView {
+  const launches = options.map(({ modelId, displayName }) => {
+    const id = modelId as ModelId;
+    const nominated = { ...state, endgame: crisisAfterNomination(state, id) };
+    const launch = earliestLaunch(0, "", fastestRoute(nominated, content, id), "");
+    return { ...launch, detail: `Once you nominate ${displayName}. ${launch.detail}` };
+  });
+  const [first] = launches.sort(
+    (left, right) => (left.weeks ?? Infinity) - (right.weeks ?? Infinity),
+  );
+  return first ?? { kind: "no-candidate", label: "No candidate yet", detail: "" };
+}
+
 function projectLaunch(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -256,11 +275,7 @@ function projectLaunch(
         detail: "The shutdown is not proven yet.",
       };
     case "candidate-activation":
-      return {
-        kind: "no-candidate",
-        label: "No candidate yet",
-        detail: "One of your models is ready to nominate.",
-      };
+      return launchAfterNomination(state, content, actions.options);
     case "recovery":
       return {
         kind: "no-candidate",

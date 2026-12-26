@@ -79,7 +79,10 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
   }
 
   const presentation = input.presentations.find(
-    (item) => item.attention === "modal" && item.kind !== "leader-banter",
+    (item) =>
+      item.attention === "modal" &&
+      item.kind !== "leader-banter" &&
+      item.kind !== "candidate-arrival",
   );
   if (presentation !== undefined) {
     return { kind: "presentation", tier: "discovery", item: presentation };
@@ -110,6 +113,14 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
 
   if (input.userOverlayKey !== undefined) {
     return { kind: "user", tier: "user", key: input.userOverlayKey };
+  }
+
+  // The player's own candidate is what the whole run was for. It comes once the week's
+  // papers, warnings and decisions are dealt with, so its buttons lead straight to the
+  // page they name.
+  const arrival = input.presentations.find((item) => item.kind === "candidate-arrival");
+  if (arrival !== undefined) {
+    return { kind: "presentation", tier: "discovery", item: arrival };
   }
 
   // Leaders gossiping can wait for everything else, including whatever the

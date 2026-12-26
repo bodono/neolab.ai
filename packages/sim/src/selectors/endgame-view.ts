@@ -2071,10 +2071,12 @@ function projectAiCharacter(
   };
 }
 
-function candidateSafetyView(
+export type CandidateSafetyView = CandidateView["safety"];
+
+export function candidateSafetyView(
   state: Readonly<GameState>,
   modelId: ModelId,
-): CandidateView["safety"] {
+): CandidateSafetyView {
   const { targets } = modelSafetyReadout(state, modelId);
   return {
     headline: safetyHeadline(targets),

@@ -3,10 +3,17 @@ import { formatGameWeek } from "@neolab/sim/public";
 
 import type { GameView, PresentationQueueItemView } from "@neolab/sim/public";
 
-import { setAutonomyCommand } from "../../app/command-builders.ts";
+import {
+  nominateCandidateCommand,
+  setAutonomyCommand,
+} from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { DecisionEventDialog } from "../events/decision-event-dialog.tsx";
 import { AutonomyAccessRequestDialog } from "./autonomy-access-request-dialog.tsx";
+import {
+  CandidateArrivalDialog,
+  type CandidateArrivalChoice,
+} from "./candidate-arrival-dialog.tsx";
 import { CapabilityProofResultDialog } from "./capability-proof-result-dialog.tsx";
 import { EndgameReturnDialog, type FalseDawnNextPath } from "./endgame-return-dialog.tsx";
 import { LeaderBanterDialog } from "./leader-banter-dialog.tsx";
@@ -85,6 +92,7 @@ export function OverlayHost({
   onCloseRequestedEvent,
   onEventResolved,
   onResolveEndgameReturn,
+  onResolveArrival,
   onInspectPresentation,
   onProductisePresentation,
 }: {
@@ -99,6 +107,12 @@ export function OverlayHost({
   readonly onCloseRequestedEvent: () => void;
   readonly onEventResolved: (instanceId: string) => void;
   readonly onResolveEndgameReturn: (key: string, path: FalseDawnNextPath) => void;
+  /** The player answered their own candidate's arrival, or has nominated it. */
+  readonly onResolveArrival: (
+    key: string,
+    modelId: string,
+    choice: CandidateArrivalChoice | "nominated",
+  ) => void;
   readonly onInspectPresentation: (key: string) => void;
   readonly onProductisePresentation: (key: string) => void;
 }): ReactElement | null {
@@ -260,6 +274,37 @@ export function OverlayHost({
         </ModalFocusBoundary>
       );
     }
+    if (selection.item.kind === "candidate-arrival") {
+      const { key, modelId } = selection.item;
+      // Abandoning a training run is agreed to on the order itself.
+      const command = nominateCandidateCommand(view, modelId, true);
+      const validation = runtime.validate(command);
+      return (
+        <ModalFocusBoundary
+          key={key}
+          onOpen={() => runtime.pause("window")}
+          onEscape={() => onResolveArrival(key, modelId, "later")}
+        >
+          <CandidateArrivalDialog
+            item={selection.item}
+            view={view}
+            {...(validation.ok
+              ? {}
+              : {
+                  nominationBlocker: validation.errors
+                    .map((error) => error.message)
+                    .join(" · "),
+                })}
+            onNominate={() => {
+              if (runtime.dispatch(command).fault === undefined) {
+                onResolveArrival(key, modelId, "nominated");
+              }
+            }}
+            onChoose={(choice) => onResolveArrival(key, modelId, choice)}
+          />
+        </ModalFocusBoundary>
+      );
+    }
     if (selection.item.kind === "endgame-return") {
       return (
         <ModalFocusBoundary
@@ -357,7 +402,13 @@ export function OverlayHost({
     const owner = presentationOwner(selection.item, view);
     const productisationUnlocked =
       view.meta.labMaturity?.features.includes("productisation") ?? true;
-    const canProductise = selection.item.isPlayerModel && productisationUnlocked;
+    // A model that may be superintelligence is never offered as next week's product.
+    const { modelId } = selection.item;
+    const mayBeSuperintelligence = view.models.candidateCustody.artifacts.some(
+      (artifact) => artifact.modelId === modelId,
+    );
+    const canProductise =
+      selection.item.isPlayerModel && productisationUnlocked && !mayBeSuperintelligence;
     const comparison = selection.item.previousModelComparison;
     const comparisonCopy =
       comparison === undefined
