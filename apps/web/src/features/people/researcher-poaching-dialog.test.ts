@@ -20,6 +20,7 @@ describe("researcher poaching dialog", () => {
           stage: "rumour",
           resolvesInWeeks: 1,
           responseRecorded: false,
+          leavePercent: 68,
           createdAtTick: 12,
         },
         onReview: vi.fn(),
@@ -30,6 +31,7 @@ describe("researcher poaching dialog", () => {
     expect(markup).toContain("RIVAL APPROACH // RETENTION DECISION");
     expect(markup).toContain("xMind is recruiting Dr Test");
     expect(markup).toContain("resolves in 1 week");
+    expect(markup).toContain("the chance that they leave is about 68%");
     expect(markup).toContain("Review rival approach");
     expect(markup).toContain("Decide later");
   });

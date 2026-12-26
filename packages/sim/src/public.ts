@@ -180,6 +180,7 @@ export {
   type DismissalQuote,
   type RetentionOfferInput,
   type RetentionOfferPreview,
+  type RetentionPackage,
   type UltimatumResponse,
   type UltimatumResponsePreview,
 } from "./researchers/index.ts";

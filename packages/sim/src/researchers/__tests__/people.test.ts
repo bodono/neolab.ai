@@ -35,6 +35,7 @@ import {
   ORGANISATION_DRIFT_RATE,
   ORGANISATION_TARGET_FLAGS,
   quoteDismissal,
+  forecastPoachingDeparture,
   quoteRetentionOffer,
   startPoachingAttempt,
   updateOrganisationRatings,
@@ -1144,6 +1145,95 @@ describe("poaching, knowledge transfer, retention, and dismissal", () => {
     expect(retained.researchers[researcherId]?.poaching?.playerRetentionStrength).toBe(
       13,
     );
+  });
+
+  it("lets morale and loyalty hold a star, and shows the odds it will use", () => {
+    const approach = (morale: number, loyalty: number) => {
+      const draft = mutable(funded(newState()));
+      const researcherId = firstCandidate(draft);
+      employ(draft, researcherId);
+      const researcher = draft.researchers[researcherId];
+      if (researcher === undefined) throw new Error("researcher fixture missing");
+      researcher.morale = rating(morale);
+      researcher.loyalty = rating(loyalty);
+      researcher.departurePressure = rating(1);
+      const tx = createTransaction(draft);
+      startPoachingAttempt(tx, content, researcherId, "lab:rival-1", 77);
+      const state = tx.commit({ description: "poaching approach" }).state;
+      const forecast = forecastPoachingDeparture(state, researcherId);
+      if (forecast === undefined) throw new Error("no forecast");
+      return { state, researcherId, forecast };
+    };
+    const happy = approach(90, 70);
+    const flat = approach(50, 53);
+    expect(happy.forecast.current).toBeLessThan(flat.forecast.current - 0.1);
+    // A serious offer usually keeps a happy star, even from the keenest rival.
+    expect(happy.forecast.byPackage.serious).toBeLessThan(0.5);
+    expect(flat.forecast.byPackage.serious).toBeGreaterThan(0.5);
+    for (const { forecast } of [happy, flat]) {
+      const { reassurance, serious, match } = forecast.byPackage;
+      expect(forecast.current).toBeGreaterThan(reassurance);
+      expect(reassurance).toBeGreaterThan(serious);
+      expect(serious).toBeGreaterThan(match);
+      expect(match).toBeGreaterThanOrEqual(0.05);
+    }
+
+    // The number on the page is the number the draw uses.
+    const answered = applyCommand(happy.state, content, {
+      kind: "submit-retention-offer",
+      meta: {
+        commandId: "command:odds" as CommandId,
+        expectedTick: happy.state.run.tick,
+        issuedBy: "player",
+      },
+      labId: happy.state.run.playerLabId,
+      researcherId: happy.researcherId,
+      offer: { package: "serious" },
+    }).state;
+    const current = forecastPoachingDeparture(answered, happy.researcherId)?.current;
+    expect(current).toBeCloseTo(happy.forecast.byPackage.serious, 1);
+    const due = mutable(answered);
+    const poaching = due.researchers[happy.researcherId]?.poaching;
+    if (poaching === undefined) throw new Error("approach lost");
+    setTick(due, poaching.resolvesAt);
+    const tx = createTransaction(due);
+    advanceResearcherCrises(tx, content);
+    expect(
+      tx.read().researchers[happy.researcherId]?.poaching?.departureProbability,
+    ).toBeCloseTo(current ?? 0, 10);
+  });
+
+  it("makes a matching offer cost Aura and the other stars' morale", () => {
+    const draft = mutable(funded(newState()));
+    const [first, second] = Object.values(draft.researchers).filter(
+      (candidate) => candidate.status !== "employed",
+    );
+    if (first === undefined || second === undefined) throw new Error("two stars needed");
+    employ(draft, first.id);
+    employ(draft, second.id);
+    // Two stars cannot lead the same work.
+    delete draft.researchers[second.id]?.assignment;
+    const before = draft.researchers[second.id]?.morale ?? 0;
+    const tx = createTransaction(draft);
+    startPoachingAttempt(tx, content, first.id, "lab:rival-1", 77);
+    const approached = tx.commit({ description: "poaching approach" }).state;
+    const matched = applyCommand(approached, content, {
+      kind: "submit-retention-offer",
+      meta: {
+        commandId: "command:match" as CommandId,
+        expectedTick: approached.run.tick,
+        issuedBy: "player",
+      },
+      labId: approached.run.playerLabId,
+      researcherId: first.id,
+      offer: { package: "match" },
+    }).state;
+    expect(matched.researchers[first.id]?.poaching?.playerRetentionStrength).toBe(24);
+    expect(matched.researchers[second.id]?.morale).toBe(before - 5);
+    expect(
+      (approached.labs[approached.run.playerLabId]?.aura.spendable ?? 0) -
+        (matched.labs[matched.run.playerLabId]?.aura.spendable ?? 0),
+    ).toBe(6);
   });
 
   it("round-trips an accepted retention offer through a save", () => {

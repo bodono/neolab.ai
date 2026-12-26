@@ -16,12 +16,12 @@ import {
   recruitResearcherCommand,
   researcherAssignmentCommand,
   researcherUltimatumCommand,
-  retentionOfferCommand,
 } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
 import { RealWorldProfile } from "./real-world-profile.tsx";
+import { RivalApproachPanel } from "./rival-approach-panel.tsx";
 
 function money(value: number): string {
   return formatValuation(value);
@@ -834,18 +834,6 @@ export function ResearcherDossierDialog({
     "wish-well",
   );
   const departureUltimatumValidation = runtime.validate(departureUltimatumCommand);
-  const salaryPerCycle = researcher.contract?.salaryMillionsPerCycle ?? 1;
-  const reassuranceCash = salaryPerCycle * 0.5;
-  const seriousRetentionCash = salaryPerCycle * 1.5;
-  const reassuranceCommand = retentionOfferCommand(view, researcher.researcherId, {
-    package: "reassurance",
-  });
-  const reassuranceValidation = runtime.validate(reassuranceCommand);
-  const retentionCommand = retentionOfferCommand(view, researcher.researcherId, {
-    package: "serious",
-  });
-  const retentionValidation = runtime.validate(retentionCommand);
-  const retentionResponseKind = researcher.rivalApproach?.retentionResponseKind ?? "none";
 
   return (
     <div className="modal-backdrop">
@@ -963,6 +951,15 @@ export function ResearcherDossierDialog({
             {message}
           </p>
         )}
+        {researcher.rivalApproach === undefined ? null : (
+          <RivalApproachPanel
+            approach={researcher.rivalApproach}
+            researcher={researcher}
+            runtime={runtime}
+            view={view}
+            onOffered={setMessage}
+          />
+        )}
         <RealWorldProfile
           inspirationName={researcher.inspirationName}
           inspirationSummary={researcher.inspirationSummary}
@@ -1006,121 +1003,6 @@ export function ResearcherDossierDialog({
               <li key={warning}>{warning}</li>
             ))}
           </ul>
-        )}
-        {researcher.rivalApproach === undefined ? null : (
-          <section
-            className="researcher-ultimatum-panel researcher-poaching-panel"
-            role="alert"
-          >
-            <div>
-              <div className="researcher-poaching-heading">
-                <p className="eyebrow">
-                  RIVAL APPROACH ·{" "}
-                  {researcher.rivalApproach.stage === "counteroffer"
-                    ? "FORMAL OFFER REPORTED"
-                    : "EARLY CONTACT"}
-                </p>
-                <span
-                  className={`condition-chip researcher-morale-chip ${researcher.morale.band}`}
-                >
-                  Morale: {researcher.morale.label}
-                </span>
-              </div>
-              <h3>
-                {researcher.rivalApproach.rivalLabName} is recruiting{" "}
-                {researcher.displayName}
-              </h3>
-              <p>
-                This is separate from morale: a researcher can be steady and still hear an
-                attractive rival offer. The approach resolves in{" "}
-                {researcher.rivalApproach.resolvesInWeeks} week
-                {researcher.rivalApproach.resolvesInWeeks === 1 ? "" : "s"}. Retention is
-                probabilistic; stronger terms improve the chance that they stay.
-              </p>
-              <div
-                className={`retention-response-status ${retentionResponseKind}`}
-                role="status"
-              >
-                <span>
-                  {retentionResponseKind === "none"
-                    ? "RESPONSE REQUIRED"
-                    : "RESPONSE RECORDED"}
-                </span>
-                <strong>{researcher.rivalApproach.retentionResponseLabel}</strong>
-                <small>
-                  {retentionResponseKind === "none"
-                    ? "Choose one response below. It cannot be replaced or submitted twice."
-                    : `This response is locked in. The outcome resolves in ${String(researcher.rivalApproach.resolvesInWeeks)} week${researcher.rivalApproach.resolvesInWeeks === 1 ? "" : "s"}.`}
-                </small>
-              </div>
-            </div>
-            <div className="researcher-ultimatum-options">
-              <article
-                className={
-                  retentionResponseKind === "reassurance" ? "selected" : undefined
-                }
-              >
-                <strong>Immediate reassurance</strong>
-                <p>
-                  Spend {money(reassuranceCash)} now — half of their current per-cycle
-                  salary. A modest signal of commitment that improves retention odds
-                  without spending Aura.
-                </p>
-                <button
-                  className="secondary"
-                  type="button"
-                  disabled={!reassuranceValidation.ok}
-                  title={
-                    reassuranceValidation.ok
-                      ? undefined
-                      : reassuranceValidation.errors
-                          .map((error) => error.message)
-                          .join(" · ")
-                  }
-                  onClick={() => {
-                    if (!reassuranceValidation.ok) return;
-                    runtime.dispatch(reassuranceCommand);
-                    setMessage(reassuranceValidation.preview.summary);
-                  }}
-                >
-                  {retentionResponseKind === "reassurance"
-                    ? "Reassurance recorded ✓"
-                    : `Offer ${money(reassuranceCash)}`}
-                </button>
-              </article>
-              <article
-                className={retentionResponseKind === "serious" ? "selected" : undefined}
-              >
-                <strong>Serious retention package</strong>
-                <p>
-                  Spend {money(seriousRetentionCash)} — one and a half times their current
-                  per-cycle salary — and 1 Aura. A substantially stronger response, still
-                  without any guarantee.
-                </p>
-                <button
-                  className="primary"
-                  type="button"
-                  disabled={!retentionValidation.ok}
-                  title={
-                    retentionValidation.ok
-                      ? undefined
-                      : retentionValidation.errors
-                          .map((error) => error.message)
-                          .join(" · ")
-                  }
-                  onClick={() => {
-                    if (!retentionValidation.ok) return;
-                    runtime.dispatch(retentionCommand);
-                    setMessage(retentionValidation.preview.summary);
-                  }}
-                >
-                  {retentionResponseKind === "serious"
-                    ? "Serious package recorded ✓"
-                    : `Offer ${money(seriousRetentionCash)} + 1 Aura`}
-                </button>
-              </article>
-            </div>
-          </section>
         )}
         {researcher.ultimatum === undefined ? null : (
           <section className="researcher-ultimatum-panel" role="alert">

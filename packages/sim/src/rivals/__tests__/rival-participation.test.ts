@@ -23,7 +23,11 @@ import { cashMillions, fraction, gpuCount, rating, tick } from "../../model/unit
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import { advancePaperRace } from "../../research/papers.ts";
-import { advanceRivalTalentMoves, updateRivalQuarterPlans } from "../policy.ts";
+import {
+  advanceRivalTalentMoves,
+  talentRaidTick,
+  updateRivalQuarterPlans,
+} from "../policy.ts";
 import { advanceRivalResearch, calculateRivalProgramResearch } from "../research.ts";
 import { projectRivalPublicSignals } from "../signals.ts";
 
@@ -57,6 +61,11 @@ function advance(state: GameState, weeks: number): GameState {
     current = advanceOneTick(current, content).state;
   }
   return current;
+}
+
+/** The first year's talent approach: its week differs from game to game. */
+function advanceToTalentRaid(state: GameState): GameState {
+  return advance(state, talentRaidTick(new RandomOracleV1(state.run.seed), 1));
 }
 
 function rivalIds(state: Readonly<GameState>): LabId[] {
@@ -256,19 +265,13 @@ describe("canonical rival participation", () => {
   });
 
   it("starts an annual talent approach through the ordinary Stage 4 poaching chain", () => {
-    const draft = mutable(advance(newState(), 52));
+    const draft = mutable(advanceToTalentRaid(newState()));
+    const raidTick = draft.run.tick;
     const visibleCandidates = new Set(draft.talentMarket.visibleResearcherIds);
     const researcher = Object.values(draft.researchers).find(
       (candidate) => !visibleCandidates.has(candidate.id),
     );
-    const raiderId = rivalIds(draft).sort(
-      (left, right) =>
-        (draft.world.rivals[right]?.personality.talentAggression ?? 0) -
-        (draft.world.rivals[left]?.personality.talentAggression ?? 0),
-    )[0];
-    if (researcher === undefined || raiderId === undefined) {
-      throw new Error("talent raid fixture missing");
-    }
+    if (researcher === undefined) throw new Error("talent raid fixture missing");
     researcher.status = "employed";
     researcher.housing = "housed";
     researcher.employerLabId = draft.run.playerLabId;
@@ -280,13 +283,15 @@ describe("canonical rival participation", () => {
     const tx = createTransaction(draft);
     advanceRivalTalentMoves(tx, content, new RandomOracleV1(draft.run.seed));
     const result = tx.commit({ description: "rival talent raid" });
+    const raiderId = result.state.researchers[researcher.id]?.poaching?.rivalLabId;
+    expect(rivalIds(draft)).toContain(raiderId);
 
     expect(result.state.researchers[researcher.id]?.poaching).toMatchObject({
       rivalLabId: raiderId,
       stage: "rumour",
-      signalledAt: 52,
-      counterofferAt: 54,
-      resolvesAt: 56,
+      signalledAt: raidTick,
+      counterofferAt: raidTick + 2,
+      resolvesAt: raidTick + 4,
     });
     expect(result.domainEvents).toContainEqual(
       expect.objectContaining({
@@ -302,7 +307,7 @@ describe("canonical rival participation", () => {
   });
 
   it("holds talent raids until the progressive unlock chapters are complete", () => {
-    const draft = mutable(advance(newState(), 52));
+    const draft = mutable(advanceToTalentRaid(newState()));
     const visibleCandidates = new Set(draft.talentMarket.visibleResearcherIds);
     const researcher = Object.values(draft.researchers).find(
       (candidate) => !visibleCandidates.has(candidate.id),
@@ -352,7 +357,7 @@ describe("canonical rival participation", () => {
   });
 
   it("limits talent raids to one annual approach and protects recent targets", () => {
-    const draft = mutable(advance(newState(), 52));
+    const draft = mutable(advanceToTalentRaid(newState()));
     const visibleCandidates = new Set(draft.talentMarket.visibleResearcherIds);
     const researchers = Object.values(draft.researchers)
       .filter((candidate) => !visibleCandidates.has(candidate.id))
@@ -373,15 +378,15 @@ describe("canonical rival participation", () => {
       id: "run:people:recent-poaching",
       rivalLabId: raiderId,
       stage: "resolved",
-      signalledAt: tick(20),
-      counterofferAt: tick(22),
-      resolvesAt: tick(24),
+      signalledAt: tick(draft.run.tick - 32),
+      counterofferAt: tick(draft.run.tick - 30),
+      resolvesAt: tick(draft.run.tick - 28),
       rivalOfferStrength: 60,
       playerRetentionStrength: 0,
       departureProbability: fraction(0.5),
       draw: fraction(0.8),
       outcome: "stayed",
-      resolvedAt: tick(24),
+      resolvedAt: tick(draft.run.tick - 28),
     };
     for (const strategy of Object.values(draft.world.rivals)) {
       strategy.currentPlanId = "talent-raid";

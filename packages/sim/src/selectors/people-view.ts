@@ -15,9 +15,13 @@ import type {
 } from "../model/state.ts";
 import {
   calculateDeparturePressure,
+  forecastPoachingDeparture,
   quoteDismissal,
+  quoteRetentionOffer,
   RESEARCHER_CONTRACT_REVIEW_WEEKS,
+  RETENTION_PACKAGES,
   transferFraction,
+  type RetentionPackage,
 } from "../researchers/people.ts";
 import {
   quoteResearcherBenefits,
@@ -166,8 +170,17 @@ export interface RosterResearcherView extends PeopleProfileView {
     readonly stage: "rumour" | "counteroffer";
     readonly rivalLabName: string;
     readonly resolvesInWeeks: number;
-    readonly retentionResponseKind: "none" | "reassurance" | "serious";
+    readonly retentionResponseKind: "none" | RetentionPackage;
     readonly retentionResponseLabel: string;
+    /** Chance that they leave, with the reply on record or with none. */
+    readonly leavePercent: number;
+    readonly offers: readonly {
+      readonly package: RetentionPackage;
+      readonly cashMillions: number;
+      readonly aura: number;
+      readonly colleagueMorale: number;
+      readonly leavePercent: number;
+    }[];
   };
   readonly warnings: readonly string[];
   /** Working arrangements the lab agreed to when it settled an ultimatum. */
@@ -638,6 +651,56 @@ function candidateView(
   };
 }
 
+type RivalApproachView = NonNullable<RosterResearcherView["rivalApproach"]>;
+
+function retentionResponse(
+  strength: number,
+): Pick<RivalApproachView, "retentionResponseKind" | "retentionResponseLabel"> {
+  if (strength <= 0) {
+    return {
+      retentionResponseKind: "none",
+      retentionResponseLabel: "No retention offer submitted",
+    };
+  }
+  if (strength >= RETENTION_PACKAGES.match.strength) {
+    return {
+      retentionResponseKind: "match",
+      retentionResponseLabel: "Matching offer recorded",
+    };
+  }
+  return strength >= 9
+    ? {
+        retentionResponseKind: "serious",
+        retentionResponseLabel: "Serious retention package recorded",
+      }
+    : {
+        retentionResponseKind: "reassurance",
+        retentionResponseLabel: "Immediate reassurance recorded",
+      };
+}
+
+function retentionOffers(
+  state: Readonly<GameState>,
+  labId: LabId,
+  researcherId: ResearcherId,
+): Pick<RivalApproachView, "leavePercent" | "offers"> {
+  const forecast = forecastPoachingDeparture(state, researcherId);
+  const percent = (chance: number | undefined): number => Math.round((chance ?? 0) * 100);
+  return {
+    leavePercent: percent(forecast?.current),
+    offers: (Object.keys(RETENTION_PACKAGES) as RetentionPackage[]).map((name) => {
+      const quote = quoteRetentionOffer(state, labId, researcherId, { package: name });
+      return {
+        package: name,
+        cashMillions: quote.signingCash,
+        aura: quote.auraSpend,
+        colleagueMorale: quote.colleagueMorale,
+        leavePercent: percent(forecast?.byPackage[name]),
+      };
+    }),
+  };
+}
+
 export function projectPeopleView(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -796,18 +859,8 @@ export function projectPeopleView(
                   0,
                   researcher.poaching.resolvesAt - state.run.tick,
                 ),
-                retentionResponseKind:
-                  researcher.poaching.playerRetentionStrength <= 0
-                    ? ("none" as const)
-                    : researcher.poaching.playerRetentionStrength >= 10
-                      ? ("serious" as const)
-                      : ("reassurance" as const),
-                retentionResponseLabel:
-                  researcher.poaching.playerRetentionStrength <= 0
-                    ? "No retention offer submitted"
-                    : researcher.poaching.playerRetentionStrength >= 9
-                      ? "Serious retention package recorded"
-                      : "Immediate reassurance recorded",
+                ...retentionResponse(researcher.poaching.playerRetentionStrength),
+                ...retentionOffers(state, labId, researcher.id),
               },
             }),
         warnings: researcherWarnings(researcher, morale.band, burnout.band),

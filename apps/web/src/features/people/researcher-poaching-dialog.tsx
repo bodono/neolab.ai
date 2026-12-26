@@ -39,6 +39,11 @@ export function ResearcherPoachingDialog({
           {item.responseRecorded
             ? "Your retention response is recorded. The outcome is still uncertain."
             : "Review their dossier to submit a retention offer, or accept the risk that they leave."}
+          {item.leavePercent === undefined
+            ? ""
+            : item.responseRecorded
+              ? ` The chance that they leave is about ${String(item.leavePercent)}%.`
+              : ` With no offer from you, the chance that they leave is about ${String(item.leavePercent)}%.`}
         </p>
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onDefer}>

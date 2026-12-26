@@ -3,7 +3,7 @@ import type { CompiledContent, ResearcherDefinition } from "@neolab/content-sche
 import { calculateAuraSignal } from "../aura/aura.ts";
 import { applyEffects } from "../engine/effect-executor.ts";
 import { formatValuation } from "../finance/valuation.ts";
-import { resolveCheck } from "../engine/checks.ts";
+import { resolveCheck, resolveCheckProbability } from "../engine/checks.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { invalidateResearcherEvents } from "../events/researcher-event-lifecycle.ts";
@@ -110,8 +110,46 @@ export interface DeparturePressureBreakdown {
   readonly target: number;
 }
 
+export type RetentionPackage = "reassurance" | "serious" | "match";
+
 export interface RetentionOfferInput {
-  readonly package: "reassurance" | "serious";
+  readonly package: RetentionPackage;
+}
+
+/**
+ * What each reply to a rival's approach costs and how hard it pulls. Matching the
+ * rival is strong, but the other stars hear what it took.
+ */
+export const RETENTION_PACKAGES: Readonly<
+  Record<
+    RetentionPackage,
+    {
+      readonly salaryCycles: number;
+      readonly aura: number;
+      readonly strength: number;
+      readonly colleagueMorale: number;
+    }
+  >
+> = {
+  reassurance: { salaryCycles: 0.5, aura: 0, strength: 3, colleagueMorale: 0 },
+  serious: { salaryCycles: 1.5, aura: 1, strength: 13, colleagueMorale: 0 },
+  match: { salaryCycles: 8, aura: 6, strength: 24, colleagueMorale: 5 },
+};
+
+const RETENTION_OFFER_PRESSURE_RELIEF = 5;
+/** Points off a rival's pull for each point of morale or loyalty above 50. */
+const STAR_GOODWILL = 0.2;
+const POACHING_CHECK = {
+  difficulty: 60,
+  minimumProbability: 0.05,
+  maximumProbability: 0.95,
+} as const;
+
+/** The chance that a star leaves, for each reply the lab could still give. */
+export interface PoachingForecast {
+  /** With the reply on record, or with none. */
+  readonly current: number;
+  readonly byPackage: Readonly<Record<RetentionPackage, number>>;
 }
 
 export interface RetentionOfferPreview {
@@ -119,6 +157,8 @@ export interface RetentionOfferPreview {
   readonly signingCash: number;
   readonly auraSpend: number;
   readonly strengthGain: number;
+  /** Morale every other star of the lab loses. */
+  readonly colleagueMorale: number;
   readonly currentPlayerRetentionStrength: number;
   readonly resultingPlayerRetentionStrength: number;
   readonly resolvesAt: number;
@@ -926,9 +966,9 @@ export function quoteRetentionOffer(
   const researcher = requireResearcher(state, researcherId);
   const lab = requireLab(state, labId);
   const salaryPerCycle = Math.max(0.01, researcher.contract?.salaryPerCycle ?? 1);
-  const signingCash =
-    offer.package === "serious" ? salaryPerCycle * 1.5 : salaryPerCycle * 0.5;
-  const auraSpend = offer.package === "serious" ? 1 : 0;
+  const terms = RETENTION_PACKAGES[offer.package];
+  const signingCash = salaryPerCycle * terms.salaryCycles;
+  const auraSpend = terms.aura;
   const blockers: string[] = [];
   const poaching = researcher.poaching;
   if (
@@ -945,12 +985,13 @@ export function quoteRetentionOffer(
   }
   if (lab.finance.cash < signingCash) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraSpend) blockers.push("Insufficient Aura");
-  const strengthGain = offer.package === "serious" ? 13 : 3;
+  const strengthGain = terms.strength;
   return {
     researcherId,
     signingCash,
     auraSpend,
     strengthGain,
+    colleagueMorale: terms.colleagueMorale,
     currentPlayerRetentionStrength: poaching?.playerRetentionStrength ?? 0,
     resultingPlayerRetentionStrength:
       (poaching?.playerRetentionStrength ?? 0) + strengthGain,
@@ -1007,10 +1048,31 @@ export function submitRetentionOffer(
       morale: Math.min(8, preview.auraSpend / 2),
       loyalty: 0,
       burnout: 0,
-      departurePressure: -5,
+      departurePressure: -RETENTION_OFFER_PRESSURE_RELIEF,
     },
     flagrant: false,
   });
+  if (preview.colleagueMorale > 0) {
+    const colleagues = Object.values(tx.read().researchers).filter(
+      (candidate) =>
+        candidate.id !== researcherId &&
+        candidate.employerLabId === labId &&
+        candidate.status === "employed",
+    );
+    for (const colleague of colleagues) {
+      recordResearcherMemory(tx, colleague.id, {
+        kind: "retention-offer",
+        summary: `Heard what the lab paid to keep ${researcherName}`,
+        effect: {
+          morale: -preview.colleagueMorale,
+          loyalty: 0,
+          burnout: 0,
+          departurePressure: 0,
+        },
+        flagrant: false,
+      });
+    }
+  }
   tx.emit({
     kind: "researcher-retention-offer",
     researcherId,
@@ -1278,6 +1340,65 @@ function advanceKnowledgeTransfers(
   }
 }
 
+/**
+ * How hard a rival's offer pulls once the star's own feelings are counted. Low
+ * morale already sits in the departure pressure; high morale and loyalty hold.
+ */
+function poachingPull(
+  researcher: Readonly<Pick<ResearcherState, "departurePressure" | "loyalty" | "morale">>,
+  rivalOfferStrength: number,
+  playerRetentionStrength: number,
+): number {
+  const goodwill =
+    Math.max(0, researcher.morale - 50) + Math.max(0, researcher.loyalty - 50);
+  return (
+    researcher.departurePressure +
+    rivalOfferStrength +
+    Math.max(0, 50 - researcher.loyalty) * 0.5 -
+    goodwill * STAR_GOODWILL -
+    playerRetentionStrength
+  );
+}
+
+/**
+ * The chance that a star leaves when the approach ends, as their ratings stand now.
+ * Undefined while nobody is recruiting them.
+ */
+export function forecastPoachingDeparture(
+  state: Readonly<GameState>,
+  researcherId: ResearcherId,
+): PoachingForecast | undefined {
+  const researcher = requireResearcher(state, researcherId);
+  const poaching = researcher.poaching;
+  if (poaching === undefined || poaching.stage === "resolved") return undefined;
+  const chance = (addedStrength: number): number =>
+    resolveCheckProbability(
+      poachingPull(
+        addedStrength === 0
+          ? researcher
+          : {
+              ...researcher,
+              departurePressure: rating(
+                clamp(researcher.departurePressure - RETENTION_OFFER_PRESSURE_RELIEF),
+              ),
+            },
+        poaching.rivalOfferStrength,
+        poaching.playerRetentionStrength + addedStrength,
+      ),
+      POACHING_CHECK.difficulty,
+      POACHING_CHECK.minimumProbability,
+      POACHING_CHECK.maximumProbability,
+    );
+  return {
+    current: chance(0),
+    byPackage: {
+      reassurance: chance(RETENTION_PACKAGES.reassurance.strength),
+      serious: chance(RETENTION_PACKAGES.serious.strength),
+      match: chance(RETENTION_PACKAGES.match.strength),
+    },
+  };
+}
+
 function advancePoaching(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1316,15 +1437,15 @@ function advancePoaching(
   ) {
     return;
   }
-  const strength =
-    live.departurePressure +
-    current.rivalOfferStrength +
-    Math.max(0, 50 - live.loyalty) * 0.5 -
-    current.playerRetentionStrength;
+  const strength = poachingPull(
+    live,
+    current.rivalOfferStrength,
+    current.playerRetentionStrength,
+  );
   const resolution = resolveCheck(
     new RandomOracleV1(tx.read().run.seed),
     randomKey("researcher-poaching", current.id, "resolution"),
-    { strength, difficulty: 60, minimumProbability: 0.05, maximumProbability: 0.95 },
+    { strength, ...POACHING_CHECK },
   );
   tx.update((draft) => {
     const mutable = draft.researchers[researcherId];

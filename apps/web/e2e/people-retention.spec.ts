@@ -21,9 +21,8 @@ test("the Lab feed preserves a rival approach and opens its retention response",
   const dossier = page.getByRole("dialog");
   await expect(dossier).toContainText("FORMAL OFFER REPORTED");
   await expect(dossier).toContainText(/is recruiting .+/i);
-  await expect(dossier).toContainText("resolves in 3 weeks");
-  await expect(dossier).toContainText("a researcher can be steady");
-  await expect(dossier).toContainText("No retention offer submitted");
+  await expect(dossier).toContainText("You hear their answer in 3 weeks");
+  await expect(dossier).toContainText(/With no offer: about \d+% chance that they leave/);
   await expect(dossier).toContainText(/Annual market review [+-]\d+%/);
   await dossier
     .getByRole("button", { name: /^Offer \$[\d.]+M$/ })

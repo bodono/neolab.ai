@@ -27,7 +27,7 @@ import {
   resolveRivalHighSeverityFailure,
   RIVAL_INCIDENT_CONSEQUENCES,
 } from "../incidents.ts";
-import { advanceRivalTalentMoves } from "../policy.ts";
+import { advanceRivalTalentMoves, talentRaidTick } from "../policy.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -187,8 +187,9 @@ describe("rival relationships and diplomacy", () => {
 
   it("honours an active non-poaching agreement in the Stage 4 talent chain", () => {
     const draft = mutable(newState());
-    draft.run.tick = tick(52);
-    draft.run.calendar = calendarFromTick(52);
+    const raidTick = talentRaidTick(new RandomOracleV1(draft.run.seed), 1);
+    draft.run.tick = tick(raidTick);
+    draft.run.calendar = calendarFromTick(raidTick);
     const researcher = Object.values(draft.researchers)[0];
     if (researcher === undefined) {
       throw new Error("Non-poaching fixture missing");
@@ -198,7 +199,7 @@ describe("rival relationships and diplomacy", () => {
       strategy.agreements.push({
         action: "non-poaching-agreement",
         establishedAt: tick(1),
-        expiresAt: tick(60),
+        expiresAt: tick(raidTick + 8),
         sourceCommandId: `non-poach-fixture:${strategy.labId}`,
       });
     }

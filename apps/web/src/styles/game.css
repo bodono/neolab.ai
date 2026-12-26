@@ -20106,13 +20106,15 @@ html[data-theme="dark"] .people-capacity-panel > header span {
   font-size: 10px;
 }
 .retention-response-status.reassurance,
-.retention-response-status.serious {
+.retention-response-status.serious,
+.retention-response-status.match {
   border-color: #64a77c;
   border-left-color: var(--mint);
   background: #eaf8ee;
 }
 .retention-response-status.reassurance span,
-.retention-response-status.serious span {
+.retention-response-status.serious span,
+.retention-response-status.match span {
   color: #24643a;
 }
 .researcher-ultimatum-options {
@@ -20120,6 +20122,13 @@ html[data-theme="dark"] .people-capacity-panel > header span {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
   margin-top: 12px;
+}
+.researcher-ultimatum-options.retention-offers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.retention-offer-odds {
+  margin: 4px 0;
+  font: 700 12px/1.4 var(--font-mono);
 }
 .researcher-ultimatum-options article {
   display: grid;
@@ -23786,6 +23795,7 @@ html[data-theme="dark"] .event-education p {
   .roster-impact-grid,
   .people-ability-grid,
   .researcher-ultimatum-options,
+  .researcher-ultimatum-options.retention-offers,
   .recruitment-form,
   .recruitment-listed-terms {
     grid-template-columns: 1fr;
@@ -28071,11 +28081,20 @@ html[data-theme="dark"]
   :is(
     .retention-response-status.reassurance,
     .retention-response-status.serious,
+    .retention-response-status.match,
     .researcher-ultimatum-options article.selected
   ) {
   color: var(--ink);
   border-color: #47765a;
   background: #193325;
+}
+html[data-theme="dark"] .retention-response-status span {
+  color: #f0b795;
+}
+html[data-theme="dark"]
+  .retention-response-status:is(.reassurance, .serious, .match)
+  span {
+  color: #9fdcb5;
 }
 html[data-theme="dark"] .researcher-ultimatum-options article.selected {
   box-shadow: 4px 4px 0 #244b32;
