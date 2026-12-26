@@ -1,7 +1,8 @@
 import type { GameView } from "@neolab/sim/public";
 
 export function majorProjectWillQueue(view: GameView, requiredSlots = 1): boolean {
-  return view.facilities.capacity.availableMajorProjectSlots < requiredSlots;
+  // A free slot can already be promised to the project at the front of the queue.
+  return view.facilities.capacity.slotsForNewWork < requiredSlots;
 }
 
 export function majorProjectActionLabel(

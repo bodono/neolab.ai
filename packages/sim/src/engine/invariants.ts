@@ -1291,6 +1291,13 @@ export function collectInvariantViolations(
         if (Math.abs(entry.lifetimeDelta - entry.appliedDelta) > 1e-9) {
           push("aura-entry-lifetime", `${labId} ${entry.id}`);
         }
+      } else if (entry.kind === "refund") {
+        if (entry.requestedDelta < 0 || entry.appliedDelta < 0) {
+          push("aura-entry-sign", `${labId} ${entry.id} refund is negative`);
+        }
+        if (entry.lifetimeDelta !== 0) {
+          push("aura-entry-lifetime", `${labId} ${entry.id}`);
+        }
       } else {
         if (entry.requestedDelta > 0 || entry.appliedDelta > 0) {
           push("aura-entry-sign", `${labId} ${entry.id} ${entry.kind} is positive`);

@@ -1,7 +1,12 @@
-import { type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import type { GameView } from "@neolab/sim/public";
 
+import {
+  cancelProjectCommand,
+  moveQueuedProjectCommand,
+} from "../../app/command-builders.ts";
+import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 
 type ProjectView = GameView["facilities"]["projects"][number];
@@ -31,7 +36,83 @@ function projectKindLabel(kind: ProjectView["kind"]): string {
   }
 }
 
-export function MajorProjectsPanel({ view }: { readonly view: GameView }): ReactElement {
+function projectSubjectLine(project: ProjectView): string {
+  const kind = projectKindLabel(project.kind);
+  return project.subjectLabel === undefined ? kind : `${kind} · ${project.subjectLabel}`;
+}
+
+/**
+ * Calling work off costs nothing until a week of it has been done, so that is
+ * one click. Stopping work under way throws money away, so it asks once more.
+ */
+function CallOffControl({
+  project,
+  runtime,
+  view,
+}: {
+  readonly project: ProjectView;
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+}): ReactElement | null {
+  const [asking, setAsking] = useState(false);
+  const cancellation = project.cancellation;
+  if (cancellation === undefined) return null;
+  const callOff = (): void => {
+    runtime.dispatch(cancelProjectCommand(view, project.projectId));
+  };
+  if (cancellation.mode === "refund") {
+    return (
+      <button
+        className="major-project-action"
+        type="button"
+        aria-label={`Call off ${project.displayName}`}
+        title={cancellation.notes.join(" ")}
+        onClick={callOff}
+      >
+        Call off
+        {cancellation.refundLabel === undefined
+          ? ""
+          : ` · ${cancellation.refundLabel} back`}
+      </button>
+    );
+  }
+  if (!asking) {
+    return (
+      <button
+        className="major-project-action"
+        type="button"
+        aria-label={`Stop ${project.displayName}`}
+        onClick={() => setAsking(true)}
+      >
+        Stop
+      </button>
+    );
+  }
+  return (
+    <div className="major-project-stop" role="group" aria-label="Confirm">
+      <p>Nothing is refunded. {cancellation.notes.join(" ")}</p>
+      <button className="major-project-action danger" type="button" onClick={callOff}>
+        Stop it
+      </button>
+      <button
+        className="major-project-action"
+        type="button"
+        autoFocus
+        onClick={() => setAsking(false)}
+      >
+        Keep going
+      </button>
+    </div>
+  );
+}
+
+export function MajorProjectsPanel({
+  runtime,
+  view,
+}: {
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+}): ReactElement {
   const capacity = view.facilities.capacity;
   const activeProjects = view.facilities.projects
     .filter(
@@ -162,8 +243,9 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
             </span>
           </div>
           <MechanicHelp label="Major-project slots">
-            Training, evaluations, construction, fundraising, and crisis work use slots
-            while active. Queued work starts when a slot opens.
+            Training, evaluations, construction, fundraising and crisis work each use a
+            slot. Queued work starts in order; a two-slot project keeps the first free
+            slot until a second opens.
           </MechanicHelp>
         </div>
       </header>
@@ -181,6 +263,15 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
             <>
               <strong>No free slots.</strong> New work waits in the queue until a slot
               opens.
+            </>
+          ) : capacity.slotsHeldFor !== undefined ? (
+            <>
+              <strong>
+                {freeSlots} slot{freeSlots === 1 ? "" : "s"} free, held for{" "}
+                {capacity.slotsHeldFor.displayName},
+              </strong>{" "}
+              which needs {capacity.slotsHeldFor.slotsNeeded}. Move other work ahead of it
+              to use the slot now.
             </>
           ) : (
             <>
@@ -227,12 +318,19 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
                   <>
                     <h3>{assignment.project.displayName}</h3>
                     <p>
-                      {projectKindLabel(assignment.project.kind)}
+                      {projectSubjectLine(assignment.project)}
                       {assignment.project.majorProjectSlotsReserved > 1
                         ? ` · reservation ${String(assignment.reservationIndex + 1)} of ${String(assignment.project.majorProjectSlotsReserved)}`
                         : ""}
                     </p>
                     <small>{assignment.project.progressLabel}</small>
+                    {assignment.reservationIndex > 0 ? null : (
+                      <CallOffControl
+                        project={assignment.project}
+                        runtime={runtime}
+                        view={view}
+                      />
+                    )}
                   </>
                 )}
               </article>
@@ -245,7 +343,7 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
         <section className="major-project-queue" aria-labelledby="project-queue-title">
           <header>
             <h3 id="project-queue-title">Waiting queue</h3>
-            <span>Crisis first · then queue order</span>
+            <span>Starts in this order · crisis work first</span>
           </header>
           <div>
             {queuedProjects.map((project, index) => (
@@ -253,9 +351,43 @@ export function MajorProjectsPanel({ view }: { readonly view: GameView }): React
                 <span>#{index + 1}</span>
                 <div>
                   <strong>{project.displayName}</strong>
-                  <small>{projectKindLabel(project.kind)}</small>
+                  <small>
+                    {projectSubjectLine(project)}
+                    {project.majorProjectSlotsReserved > 1
+                      ? ` · ${String(project.majorProjectSlotsReserved)} slots`
+                      : ""}
+                  </small>
                 </div>
                 <em>{project.progressLabel}</em>
+                <div className="major-project-queue-actions">
+                  {project.queue === undefined
+                    ? null
+                    : (["earlier", "later"] as const).map((direction) => (
+                        <button
+                          className="major-project-action"
+                          type="button"
+                          key={direction}
+                          aria-label={`Move ${project.displayName} ${direction}`}
+                          disabled={
+                            direction === "earlier"
+                              ? project.queue?.canMoveEarlier !== true
+                              : project.queue?.canMoveLater !== true
+                          }
+                          onClick={() => {
+                            runtime.dispatch(
+                              moveQueuedProjectCommand(
+                                view,
+                                project.projectId,
+                                direction,
+                              ),
+                            );
+                          }}
+                        >
+                          {direction === "earlier" ? "Up" : "Down"}
+                        </button>
+                      ))}
+                  <CallOffControl project={project} runtime={runtime} view={view} />
+                </div>
               </article>
             ))}
           </div>

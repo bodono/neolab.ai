@@ -11,6 +11,7 @@ import {
   cancelProject,
   startConstructionProject,
 } from "../projects/project-framework.ts";
+import { cancelOwnProject, moveQueuedProject } from "../projects/project-control.ts";
 import type { GameCommand } from "./types.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
@@ -270,6 +271,16 @@ export function applyCommand(
     }
     case "start-evaluation": {
       startEvaluation(tx, content, command);
+      activateEligibleQueuedProjects(tx, content, [command.labId]);
+      break;
+    }
+    case "cancel-project": {
+      cancelOwnProject(tx, content, command.labId, command.projectId);
+      activateEligibleQueuedProjects(tx, content, [command.labId]);
+      break;
+    }
+    case "move-queued-project": {
+      moveQueuedProject(tx, command.labId, command.projectId, command.direction);
       activateEligibleQueuedProjects(tx, content, [command.labId]);
       break;
     }

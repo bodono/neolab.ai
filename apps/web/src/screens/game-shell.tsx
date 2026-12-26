@@ -1938,7 +1938,9 @@ export function GameShell({
             <div className="overview-workspace">
               <LabMaturityPanel view={view} />
 
-              {unlockedFeatures.has("models") ? <MajorProjectsPanel view={view} /> : null}
+              {unlockedFeatures.has("models") ? (
+                <MajorProjectsPanel runtime={runtime} view={view} />
+              ) : null}
 
               {/* Random decision events open at the institution chapter, before
                   evaluations; "Decide later" sends them to this Lab feed. */}

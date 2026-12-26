@@ -73,6 +73,8 @@ export {
   type StartEvaluationCommand,
   type DismissAnomalyCommand,
   type InvestigateAnomalyCommand,
+  type CancelProjectCommand,
+  type MoveQueuedProjectCommand,
   type RespondToDecisionEventCommand,
   type StartProductisationCommand,
   type SetModelDeploymentPolicyCommand,
@@ -124,6 +126,7 @@ export {
   type AgiComponentQuote,
   type AgiComponentRule,
 } from "./endgame/candidate-programme.ts";
+export { agiComponentsBeyondFacility } from "./endgame/candidate-road.ts";
 export {
   CANDIDATE_ACCESS_RULES,
   candidateAccessAcceleration,

@@ -89,7 +89,7 @@ export function buildAdvisoryRecommendations(
   const evaluationRunning = projectIsRunning(view, "evaluation");
   const fundraisingRunning = projectIsRunning(view, "fundraising");
   const constructionRunning = projectIsRunning(view, "construction");
-  const hasMajorProjectSlot = view.facilities.capacity.availableMajorProjectSlots > 0;
+  const hasMajorProjectSlot = view.facilities.capacity.slotsForNewWork > 0;
   const availableCampaign = view.fundraising.campaigns.find(
     (campaign) => campaign.available,
   );

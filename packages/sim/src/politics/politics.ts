@@ -1811,6 +1811,10 @@ export function quoteLobbyingProject(
   };
 }
 
+export function lobbyingObjectiveName(objective: LobbyingObjective): string {
+  return OBJECTIVE_RULES[objective].displayName;
+}
+
 export function startLobbyingProject(
   tx: SimulationTransaction,
   content: CompiledContent,

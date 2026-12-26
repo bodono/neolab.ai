@@ -45,6 +45,7 @@ import { formatEventMessage } from "../events/message-format.ts";
 import {
   AGI_COMPONENT_RULES,
   AGI_COMPONENT_TYPES,
+  agiComponentFlag,
   agiComponentsComplete,
   candidacyBlockedByRecovery,
   candidateDeclarationCooldownRemaining,
@@ -55,6 +56,11 @@ import {
   sharesFalseDawnLineage,
   quoteAgiComponent,
 } from "../endgame/candidate-programme.ts";
+import {
+  agiComponentsBeyondFacility,
+  roadToAgiComponent,
+  type CandidateRoad,
+} from "../endgame/candidate-road.ts";
 import {
   CANDIDATE_ACCESS_RULES,
   FULL_ACCELERATION_CAPABILITY,
@@ -210,7 +216,14 @@ import {
 import {
   calculateProjectCapacity,
   planQueuedProjectStarts,
+  slotsLeftByQueue,
 } from "../projects/project-framework.ts";
+import {
+  ownProjectTitle,
+  projectRefundLabel,
+  quoteProjectCancellation,
+  quoteProjectMove,
+} from "../projects/project-control.ts";
 import {
   evaluateModifierActivation,
   resolveModifierValue,
@@ -506,7 +519,7 @@ export interface AuraView {
   readonly recentChanges: readonly {
     readonly id: string;
     readonly tick: number;
-    readonly kind: "gain" | "spend" | "loss";
+    readonly kind: "gain" | "spend" | "loss" | "refund";
     readonly category: string;
     readonly amount: number;
     readonly label: string;
@@ -781,7 +794,20 @@ export interface ProjectView {
   readonly expectedDurationWeeks: number;
   readonly majorProjectSlotsReserved: number;
   readonly progressLabel: string;
-  /** Exact only for construction; research/training progress remains qualitative. */
+  /** The model a test, release or follow-up is about. */
+  readonly subjectLabel?: string;
+  /** Ordinary waiting work the player can move among the rest. */
+  readonly queue?: {
+    readonly canMoveEarlier: boolean;
+    readonly canMoveLater: boolean;
+  };
+  /** Absent for work the player cannot call off, such as crisis work. */
+  readonly cancellation?: {
+    readonly mode: "refund" | "stop";
+    readonly refundLabel?: string;
+    readonly notes: readonly string[];
+  };
+  /** Only for construction. Training reports weeks: its result stays uncertain. */
   readonly constructionProgressBasisPoints?: number;
   readonly training?: {
     readonly reservedPhysicalGpus: number;
@@ -820,6 +846,13 @@ export interface FacilitiesView {
     readonly recoveryMajorProjectSlots: 0 | 1;
     readonly occupiedMajorProjectSlots: number;
     readonly availableMajorProjectSlots: number;
+    /** Free slots left once the queue has taken or claimed its share. */
+    readonly slotsForNewWork: number;
+    /** The project at the front of the queue that is keeping free slots for itself. */
+    readonly slotsHeldFor?: {
+      readonly displayName: string;
+      readonly slotsNeeded: number;
+    };
     readonly supportedOwnedGpuCount: number;
     readonly installedOwnedGpuCount: number;
     readonly pendingOwnedGpuCount: number;
@@ -857,7 +890,11 @@ export interface FacilitiesView {
     }[];
     readonly completed: boolean;
     readonly building: boolean;
+    /** Ordered, but still waiting for a project slot. */
+    readonly queued: boolean;
     readonly available: boolean;
+    /** Candidate Programme works that need this building; empty before the Frontier era. */
+    readonly roadToWorks: readonly string[];
     /** One prerequisite step beyond the currently buildable construction wave. */
     readonly upcoming: boolean;
     readonly blockers: readonly string[];
@@ -1505,6 +1542,8 @@ export interface ModelsView {
       readonly costLabel: string;
       readonly status: "complete" | "in-progress" | "available" | "locked";
       readonly blockers: readonly string[];
+      /** Every building still missing on the way to this work, and the weeks it all takes. */
+      readonly road?: CandidateRoad;
     }[];
     readonly componentsComplete: boolean;
     readonly capabilityFloorLabel: string;
@@ -3505,10 +3544,10 @@ function projectFacilities(
   const lab = requireLab(state, labId);
   const facilityCapacity = calculateFacilityCapacity(state, content, labId);
   const projectCapacity = calculateProjectCapacity(state, content, labId);
-  const queueWaits = new Map(
-    planQueuedProjectStarts(state, content, labId).map(({ project, wait }) => [
-      project.id,
-      wait,
+  const queuedStarts = new Map(
+    planQueuedProjectStarts(state, content, labId).map((start) => [
+      start.project.id,
+      start,
     ]),
   );
   const completedDefinitionIds = new Set(
@@ -3523,6 +3562,16 @@ function projectFacilities(
         ? [project.payload.facilityDefinitionId]
         : [];
     }),
+  );
+  const slotHolder = [...queuedStarts.values()].find(
+    (start) => start.holdsFreeSlots === true,
+  );
+  const queuedDefinitionIds = new Set(
+    [...queuedStarts.values()].flatMap(({ project }) =>
+      project.payload.kind === "construction"
+        ? [project.payload.facilityDefinitionId]
+        : [],
+    ),
   );
   const phaseTierLimit = facilityTierLimit(state, content);
   const progressiveFacilityGate =
@@ -3579,6 +3628,18 @@ function projectFacilities(
       recoveryMajorProjectSlots: projectCapacity.recoveryMajorProjectSlots,
       occupiedMajorProjectSlots: projectCapacity.occupiedMajorProjectSlots,
       availableMajorProjectSlots: projectCapacity.availableMajorProjectSlots,
+      slotsForNewWork: slotsLeftByQueue(
+        [...queuedStarts.values()],
+        projectCapacity.availableMajorProjectSlots,
+      ),
+      ...(slotHolder === undefined || projectCapacity.availableMajorProjectSlots === 0
+        ? {}
+        : {
+            slotsHeldFor: {
+              displayName: ownProjectTitle(content, slotHolder.project),
+              slotsNeeded: slotHolder.project.reservations.majorProjectSlots,
+            },
+          }),
       supportedOwnedGpuCount: facilityCapacity.supportedOwnedGpuCount,
       installedOwnedGpuCount: facilityCapacity.installedOwnedGpuCount,
       pendingOwnedGpuCount: facilityCapacity.pendingOwnedGpuCount,
@@ -3669,6 +3730,16 @@ function projectFacilities(
           benefits,
           completed,
           building,
+          queued: queuedDefinitionIds.has(definition.id),
+          roadToWorks:
+            phaseTierLimit >= 3 && !completed
+              ? agiComponentsBeyondFacility(content, definition.id)
+                  .filter(
+                    (componentType) =>
+                      lab.flags[agiComponentFlag(componentType)] !== true,
+                  )
+                  .map((componentType) => AGI_COMPONENT_RULES[componentType].displayName)
+              : [],
           available: !completed && !building && quote.blockers.length === 0,
           upcoming,
           blockers: quote.blockers,
@@ -3713,24 +3784,58 @@ function projectFacilities(
       })();
       const isConstruction = project.kind === "construction";
       const isTraining = project.payload.kind === "training";
-      const isAnomalyInvestigation = project.payload.kind === "anomaly-investigation";
       const isProductisation = project.payload.kind === "productisation";
+      const subjectModelId =
+        project.payload.kind === "evaluation" || project.payload.kind === "productisation"
+          ? project.payload.modelId
+          : project.payload.kind === "anomaly-investigation"
+            ? state.anomalies[project.payload.anomalyId]?.modelId
+            : undefined;
+      const subjectModel =
+        subjectModelId === undefined ? undefined : state.models[subjectModelId];
+      const cancellation = quoteProjectCancellation(state, labId, project.id);
+      const refundLabel = projectRefundLabel(cancellation);
       const progressLabel = (() => {
         if (project.status === "completed") return "Complete";
         if (project.status === "queued") {
-          const wait = queueWaits.get(project.id);
-          if (wait === "project-slot") return "Queued · waiting for a free project slot";
-          if (wait === "prerequisite")
-            return "Queued · waiting for an earlier evaluation";
-          return "Queued to begin next simulation week";
+          const start = queuedStarts.get(project.id);
+          const slots = project.reservations.majorProjectSlots;
+          const free = projectCapacity.availableMajorProjectSlots;
+          if (start?.wait === "project-slot") {
+            return slots > 1
+              ? `Queued · needs ${String(slots)} free slots, ${String(free)} free now`
+              : "Queued · waiting for a free project slot";
+          }
+          if (start?.wait === "earlier-project") {
+            const ahead =
+              start.waitingForProjectId === undefined
+                ? undefined
+                : state.projects[start.waitingForProjectId];
+            const aheadName =
+              ahead === undefined ? "the project ahead" : ownProjectTitle(content, ahead);
+            return `Queued · waiting for ${aheadName} to start first`;
+          }
+          if (start?.wait === "prerequisite") {
+            const required =
+              project.payload.kind === "evaluation"
+                ? content.evaluations.definitions[project.payload.evaluationDefinitionId]
+                    ?.requiresEvaluationId
+                : undefined;
+            const requiredName =
+              required === undefined
+                ? undefined
+                : content.evaluations.definitions[required]?.displayName;
+            return `Queued · waiting for ${requiredName ?? "an earlier test"} to report`;
+          }
+          return "Queued to begin next week";
         }
         if (project.status === "paused" && !isTraining) return "Paused";
         if (isConstruction) return `${formatDecimal(project.progress * 100)}% built`;
-        if (isAnomalyInvestigation) {
+        // Everything but a training run takes exactly the weeks it was quoted.
+        if (!isTraining) {
           const elapsed = Math.round(project.progress * project.expectedDurationWeeks);
-          return `${String(elapsed)} of ${String(project.expectedDurationWeeks)} scheduled weeks elapsed`;
+          return `${String(elapsed)} of ${String(project.expectedDurationWeeks)} weeks`;
         }
-        if (!isTraining) return "Progress uncertain";
         const elapsed = project.payload.weeksElapsed;
         if (project.status === "paused") {
           return `Paused after ${String(elapsed)} scheduled week${elapsed === 1 ? "" : "s"}`;
@@ -3748,6 +3853,28 @@ function projectFacilities(
         expectedDurationWeeks: project.expectedDurationWeeks,
         majorProjectSlotsReserved: project.reservations.majorProjectSlots,
         progressLabel,
+        ...(subjectModel === undefined ? {} : { subjectLabel: subjectModel.displayName }),
+        ...(project.status === "queued" && project.kind !== "crisis"
+          ? {
+              queue: {
+                canMoveEarlier:
+                  quoteProjectMove(state, labId, project.id, "earlier").blockers
+                    .length === 0,
+                canMoveLater:
+                  quoteProjectMove(state, labId, project.id, "later").blockers.length ===
+                  0,
+              },
+            }
+          : {}),
+        ...(cancellation.blockers.length > 0
+          ? {}
+          : {
+              cancellation: {
+                mode: cancellation.mode,
+                ...(refundLabel === undefined ? {} : { refundLabel }),
+                notes: cancellation.notes,
+              },
+            }),
         ...(isConstruction
           ? { constructionProgressBasisPoints: Math.round(project.progress * 10_000) }
           : {}),
@@ -5188,8 +5315,15 @@ function projectModels(
           context.viewerLabId,
           componentType,
         );
+        const road = roadToAgiComponent(
+          state,
+          content,
+          context.viewerLabId,
+          componentType,
+        );
         return {
           componentType,
+          ...(road === undefined ? {} : { road }),
           displayName: quote.rule.displayName,
           description: quote.rule.description,
           requirementLabel: [

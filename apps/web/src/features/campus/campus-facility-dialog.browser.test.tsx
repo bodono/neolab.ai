@@ -61,6 +61,8 @@ const detail: GameView["facilities"]["catalogue"][number] = {
   ],
   completed: true,
   building: false,
+  queued: false,
+  roadToWorks: [],
   available: false,
   upcoming: false,
   blockers: [],

@@ -1,14 +1,18 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GameView } from "@neolab/sim/public";
 
+import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MajorProjectsPanel } from "./major-projects-panel.tsx";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
+
+const dispatch = vi.fn();
+const runtime = { dispatch } as unknown as BrowserGameRuntime;
 
 function project(
   projectId: string,
@@ -34,6 +38,8 @@ function buildView(
     (entry) => entry["status"] === "active" || entry["status"] === "paused",
   ).length;
   return {
+    meta: { tick: 40 },
+    identity: { labId: "run:lab:player" },
     facilities: {
       capacity: {
         baseMajorProjectSlots: 2,
@@ -59,6 +65,7 @@ describe("the major projects panel under crisis surge", () => {
   let root: Root;
 
   beforeEach(() => {
+    dispatch.mockClear();
     container = document.createElement("div");
     document.body.append(container);
     root = createRoot(container);
@@ -78,7 +85,7 @@ describe("the major projects panel under crisis surge", () => {
       project("p3", "crisis", "Independent replication"),
     ]);
     act(() => {
-      root.render(<MajorProjectsPanel view={view} />);
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
     });
     expect(container.textContent).toContain("3/5 slots in use");
     expect(container.textContent).toContain("from facilities");
@@ -119,7 +126,7 @@ describe("the major projects panel under crisis surge", () => {
       project("c2", "crisis", "External evaluators"),
     ]);
     act(() => {
-      root.render(<MajorProjectsPanel view={view} />);
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
     });
     expect(container.textContent).toContain("5/5 slots in use · +2 crisis surge");
     expect(container.textContent).not.toContain("7/5");
@@ -149,7 +156,7 @@ describe("the major projects panel under crisis surge", () => {
   it("shows the major-project slot reserved by retirement recovery", () => {
     const view = buildView([project("p1", "training", "Aquarius 4")], 1);
     act(() => {
-      root.render(<MajorProjectsPanel view={view} />);
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
     });
 
     expect(container.textContent).toContain("2/5 slots in use");
@@ -175,7 +182,7 @@ describe("the major projects panel under crisis surge", () => {
       1,
     );
     act(() => {
-      root.render(<MajorProjectsPanel view={view} />);
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
     });
 
     expect(container.textContent).toContain("5/5 slots in use · +1 emergency overload");
@@ -189,7 +196,7 @@ describe("the major projects panel under crisis surge", () => {
 
   it("summarises an idle lab's free slots in one line instead of empty cards", () => {
     act(() => {
-      root.render(<MajorProjectsPanel view={buildView([], 0, 2)} />);
+      root.render(<MajorProjectsPanel runtime={runtime} view={buildView([], 0, 2)} />);
     });
 
     expect(container.textContent).toContain("ALL SLOTS FREE");
@@ -222,7 +229,7 @@ describe("the major projects panel under crisis surge", () => {
       2,
     );
     act(() => {
-      root.render(<MajorProjectsPanel view={view} />);
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
     });
 
     expect(container.textContent).toContain("2/2 slots in use · 1 queued");
@@ -236,5 +243,110 @@ describe("the major projects panel under crisis surge", () => {
     expect(queue?.textContent).toContain("Waiting queue");
     expect(queue?.textContent).toContain("Series B roadshow");
     expect(queue?.textContent).toContain("Fundraising");
+  });
+
+  const button = (label: string): HTMLButtonElement => {
+    const found = container.querySelector<HTMLButtonElement>(
+      `button[aria-label="${label}"]`,
+    );
+    if (found === null) throw new Error(`No button called ${label}`);
+    return found;
+  };
+
+  it("lets waiting work be moved and called off, and says what comes back", () => {
+    const view = buildView(
+      [
+        project("p1", "training", "Aquarius 4"),
+        {
+          ...project("q1", "construction", "Fusion Reactor Array"),
+          status: "queued",
+          majorProjectSlotsReserved: 2,
+          queue: { canMoveEarlier: false, canMoveLater: true },
+          cancellation: { mode: "refund", refundLabel: "$4B", notes: [] },
+        },
+        {
+          ...project("q2", "evaluation", "Independent Alignment Audit"),
+          status: "queued",
+          subjectLabel: "Aquarius 4",
+          queue: { canMoveEarlier: true, canMoveLater: false },
+        },
+        { ...project("q3", "crisis", "Independent replication"), status: "queued" },
+      ],
+      0,
+      2,
+    );
+    act(() => {
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
+    });
+
+    expect(container.textContent).toContain("Construction · 2 slots");
+    expect(container.textContent).toContain("Model evaluation · Aquarius 4");
+    expect(button("Move Fusion Reactor Array earlier").disabled).toBe(true);
+    // Crisis work is always first and is never the player's to move or drop.
+    expect(
+      container.querySelector('button[aria-label*="Independent replication"]'),
+    ).toBeNull();
+
+    act(() => button("Move Independent Alignment Audit earlier").click());
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        kind: "move-queued-project",
+        projectId: "q2",
+        direction: "earlier",
+      }),
+    );
+
+    expect(button("Call off Fusion Reactor Array").textContent).toBe(
+      "Call off · $4B back",
+    );
+    act(() => button("Call off Fusion Reactor Array").click());
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "cancel-project", projectId: "q1" }),
+    );
+  });
+
+  it("asks once more before stopping work that is under way", () => {
+    const view = buildView([
+      {
+        ...project("p1", "training", "Aquarius 4"),
+        cancellation: { mode: "stop", notes: ["The model is abandoned."] },
+      },
+    ]);
+    act(() => {
+      root.render(<MajorProjectsPanel runtime={runtime} view={view} />);
+    });
+
+    act(() => button("Stop Aquarius 4").click());
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "Nothing is refunded. The model is abandoned.",
+    );
+    const confirm = [...container.querySelectorAll("button")].find(
+      (candidate) => candidate.textContent === "Stop it",
+    );
+    act(() => confirm?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "cancel-project", projectId: "p1" }),
+    );
+  });
+
+  it("explains a free slot that is being kept for a larger project", () => {
+    const view = buildView([project("p1", "training", "Aquarius 4")], 0, 2);
+    const held = {
+      ...view,
+      facilities: {
+        ...view.facilities,
+        capacity: {
+          ...view.facilities.capacity,
+          slotsHeldFor: { displayName: "Fusion Reactor Array", slotsNeeded: 2 },
+        },
+      },
+    } as GameView;
+    act(() => {
+      root.render(<MajorProjectsPanel runtime={runtime} view={held} />);
+    });
+    expect(container.querySelector(".major-project-free-slots p")?.textContent).toBe(
+      "1 slot free, held for Fusion Reactor Array, which needs 2. Move other work ahead of it to use the slot now.",
+    );
   });
 });

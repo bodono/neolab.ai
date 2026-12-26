@@ -416,7 +416,7 @@ const DEFINITIONS: Readonly<Record<LabMaturityStage, LabMaturityStageDefinition>
     narrative:
       "Everything so far was preparation. Build an AGI, prove it is safe enough to deploy, and reach the finish line before someone less careful does.",
     mechanic:
-      "The full game is open, and so is everything that can go wrong in it. Test models early, finish the four Candidate Programme works, and safely deploy AGI before a rival does.",
+      "The full game is open, and so is everything that can go wrong in it. Test models early, finish the four Candidate Programme works, and safely deploy AGI before a rival does. The works need buildings that take years: the AGI page shows the whole road.",
     unlocked: [
       "AGI Candidate Programme",
       "Incidents and other complications",
@@ -1040,6 +1040,9 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
     case "investigate-anomaly":
     case "choose-generic-advance":
     case "choose-publication-policy":
+    // Managing work already ordered belongs to no single workspace.
+    case "cancel-project":
+    case "move-queued-project":
       return undefined;
     case "start-fundraising-campaign":
     case "accept-funding-offer":

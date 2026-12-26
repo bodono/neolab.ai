@@ -201,7 +201,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     const view = {
       meta: { tick: 12 },
       identity: { labId: "lab:player" },
-      facilities: { capacity: { availableMajorProjectSlots: 1 } },
+      facilities: { capacity: { slotsForNewWork: 1 } },
     } as unknown as DialogProps["view"];
     const anomaly = {
       anomalyId: "anomaly:test",

@@ -1054,6 +1054,7 @@ export function startTrainingRun(
       ...(quote.successorEfficiencyApplied
         ? {
             successorEfficiencyApplied: true as const,
+            successorEfficiencyRate: quote.successorEfficiencyRate,
             successorComputeEfficiencyMultiplier:
               quote.unassistedDurationWeeks / quote.durationWeeks,
           }

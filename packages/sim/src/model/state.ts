@@ -679,7 +679,8 @@ export interface FinanceState {
   readonly valuation?: ValuationState;
 }
 
-export type AuraChangeKind = "gain" | "spend" | "loss";
+/** A refund gives spent Aura back; it is not new Aura, so it never adds to Lifetime Aura. */
+export type AuraChangeKind = "gain" | "spend" | "loss" | "refund";
 
 export type AuraCategory =
   | "paper"
@@ -1812,6 +1813,8 @@ export type ProjectPayload =
       readonly accumulatedTeraflopWeeks: number;
       /** One-use verified-retirement benefit, consumed when this run is queued. */
       readonly successorEfficiencyApplied?: true;
+      /** The saving that run used, so taking it off the queue can give it back. */
+      readonly successorEfficiencyRate?: number;
       /** Schedule compression converted back into equivalent planned compute. */
       readonly successorComputeEfficiencyMultiplier?: number;
       /**
