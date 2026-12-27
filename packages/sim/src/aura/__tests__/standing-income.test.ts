@@ -231,7 +231,7 @@ describe("the recurring Aura readout", () => {
   });
 
   it("says what moved Aura in words, not in the ledger's own codes", () => {
-    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const state = structuredClone(newState());
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
     lab.aura.ledger.push({
