@@ -141,9 +141,8 @@ messages:
   # --- old-question-again: the same question, a year later ---
   event.office.old-question-again.title: She has found the old letter again
   event.office.old-question-again.body: >-
-    The question is still open: {ABOUT}. The letter has now survived an office move and a
-    small flood, so Hester Tarn keeps it in a plastic sleeve. She wonders whether now would
-    be a good time.
+    You still have a question open: {ABOUT}. The letter has survived a move and a small
+    flood, and now has a plastic sleeve. Hester Tarn wonders whether now would be a good time.
   event.office.old-question-again.education: >-
     UK public bodies must normally answer a freedom of information request within 20 working
     days. Some hard cases may take longer, but they have to write and say why.
@@ -163,9 +162,8 @@ messages:
   # --- old-question-cake: every year after that ---
   event.office.old-question-cake.title: The old letter has had a birthday
   event.office.old-question-cake.body: >-
-    The question is still open: {ABOUT}. The letter has now been in the office longer than
-    the kettle, and there was a small cake. Hester Tarn has saved you a slice. She wonders
-    whether now would be a good time.
+    It's still open: {ABOUT}. The letter has been here longer than the kettle, so there was
+    cake. Hester Tarn has saved you a slice, and wonders whether now would be a good time.
   event.office.old-question-cake.education: >-
     In 2007 a US research group asked government offices for their oldest unanswered
     information requests. Some had been waiting since the 1980s.
