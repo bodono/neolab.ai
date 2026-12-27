@@ -99,6 +99,48 @@ describe("normaliseAllocation", () => {
     expect(collectGpuAllocationPlanViolations(plan)).toEqual([]);
   });
 
+  it("passes a finished programme's GPUs to the ones still climbing", () => {
+    const allocation: GpuAllocationState = {
+      servingFleetShareBasisPoints: basisPoints(0),
+      capabilityBasisPoints: basisPoints(6000),
+      capabilityDomainWeights: {
+        agency: basisPoints(2500),
+        architectures: basisPoints(5000),
+        robotics: basisPoints(2500),
+      },
+      safetyProgramWeights: { alignment: basisPoints(5000), security: basisPoints(5000) },
+    };
+    const lots: GpuLotState[] = [
+      {
+        id: "lot:a" as GpuLotId,
+        generationId: contentId("base:gpu.kepler"),
+        ownership: "owned",
+        physicalCount: gpuCount(1000),
+        availableFraction: fraction(1),
+        reliability: 80 as GpuLotState["reliability"],
+      },
+    ];
+    const shares = (finished: readonly string[]): Record<string, number> => {
+      const plan = normaliseAllocation(allocation, lots, 0, new Set(finished));
+      expect(collectGpuAllocationPlanViolations(plan)).toEqual([]);
+      return Object.fromEntries(
+        [...plan.capabilityPrograms, ...plan.safetyPrograms].map((program) => [
+          program.programId,
+          program.physicalGpus,
+        ]),
+      );
+    };
+    expect(shares(["architectures"])).toEqual({
+      agency: 300,
+      architectures: 0,
+      robotics: 300,
+      alignment: 200,
+      security: 200,
+    });
+    // With nothing left to climb, nobody has a better use for them.
+    expect(shares(["agency", "architectures", "robotics"])).toEqual(shares([]));
+  });
+
   it("preserves every hierarchy invariant over 5,000 deterministic random portfolios", () => {
     const random = randomGenerator(0x5eedc0de);
     for (let iteration = 0; iteration < 5000; iteration += 1) {

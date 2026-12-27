@@ -5,6 +5,7 @@ import { gpuAllocationSchema } from "../model/schema.ts";
 import type { GameState } from "../model/state.ts";
 import { gpuCount, tick } from "../model/units.ts";
 import {
+  finishedProgrammeIds,
   hasLargeCapabilityDomainSwing,
   normaliseAllocation,
   calculateAllocationTeraflops,
@@ -1727,6 +1728,7 @@ function previewAllocation(
       physicalCount: gpuCount(portfolio.reservations.remainingByLot[lot.id] ?? 0),
     })),
     settledServingPhysicalGpusFor(state, content, command.labId, command.allocation),
+    finishedProgrammeIds(lab),
   );
 }
 

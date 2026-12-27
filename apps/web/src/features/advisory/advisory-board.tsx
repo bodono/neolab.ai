@@ -266,6 +266,31 @@ export function buildAdvisoryRecommendations(
     });
   }
 
+  // Finished programmes pass their GPUs on, until every one of that kind is done.
+  const capabilityShare =
+    view.compute.queuedAllocation?.capabilityBasisPoints ??
+    view.compute.allocation.capabilities.basisPoints;
+  const finished = (programmes: readonly { readonly level: number }[]): boolean =>
+    programmes.length > 0 && programmes.every(({ level }) => level >= 100);
+  const capabilityDone = finished(view.research.capabilityDomains);
+  const safetyDone = finished(view.research.safetyPrograms);
+  const idleShare = capabilityDone ? capabilityShare : 10_000 - capabilityShare;
+  if (capabilityDone !== safetyDone && idleShare > 0) {
+    const [idle, other] = capabilityDone
+      ? ["capability", "Safety"]
+      : ["safety", "Capability"];
+    recommendations.push({
+      id: "finished-research",
+      score: 96,
+      adviser: "CHIEF SCIENTIST",
+      title: `There is no ${idle} research left to do`,
+      reason: `Every ${idle} programme has reached its last level, yet ${String(Math.round(idleShare / 100))}% of research compute still goes there. ${other} research could use it.`,
+      actionLabel: "Move the research split",
+      destination: "research",
+      urgency: "next",
+    });
+  }
+
   if (
     view.compute.allocation.research.physicalGpusPerWeek > 0 &&
     safetyShareOfResearch < 0.2
