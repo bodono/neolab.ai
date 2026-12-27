@@ -251,7 +251,7 @@ function activationView(): GameView {
     endgame: {
       active: true,
       stage: "candidate-activation",
-      stageLabel: "CANDIDATE CONTROL · Choose the artifact",
+      stageLabel: "YOUR CANDIDATES · Choose the model",
       crisisStartedAtTick: 80,
       weeksInCrisis: 0,
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
@@ -1484,10 +1484,10 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.querySelectorAll(".crisis-next-step article")).toHaveLength(3);
   });
 
-  it("requires an explicit exact-weight choice after bounded remediation", () => {
+  it("asks which of the two models to keep after a fix", () => {
     act(() => root.render(<CrisisBoard view={remediationView()} runtime={runtime} />));
     expect(document.body.textContent).toContain("There are now two of them.");
-    expect(document.body.textContent).toContain("NOMINATION DID NOT TRANSFER");
+    expect(document.body.textContent).toContain("The other stays locked away");
     expect(document.body.textContent).toContain("Aquarius-9-R1");
     expect(document.body.textContent).toContain("Alignment +0–4 · Corrigibility +4–8");
     expect(document.body.textContent).toContain("Capability proof does not transfer");
@@ -1691,7 +1691,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     const dialog = document.querySelector<HTMLElement>(".endgame-manual-command");
     expect(dialog?.textContent).toContain("11 weeks · 6 Aura");
     expect(dialog?.textContent).toContain("Rival window: 4–9 weeks");
-    expect(dialog?.textContent).toContain("clocks held while this order awaits you");
+    expect(dialog?.textContent).toContain("The clock is stopped while you decide.");
   });
 
   it.each([

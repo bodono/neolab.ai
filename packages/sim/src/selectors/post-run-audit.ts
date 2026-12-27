@@ -1589,7 +1589,8 @@ function listed(parts: readonly string[]): string {
     : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}`;
 }
 
-function missingForFullVictoryText(gaps: readonly FullVictoryGap[]): string {
+/** The sentence in the final report. Exported for its test. */
+export function missingForFullVictoryText(gaps: readonly FullVictoryGap[]): string {
   if (gaps.length === 0) return "";
   const missing = listed(gaps.map((gap) => VICTORY_GAP_COPY[gap].missing));
   return gaps.length === 1

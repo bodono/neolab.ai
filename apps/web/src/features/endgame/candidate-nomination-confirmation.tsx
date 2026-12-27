@@ -148,8 +148,8 @@ export function CandidateNominationConfirmationContent({
       <h2 id="endgame-command-title">Nominate {displayName}?</h2>
       <p>
         You are saying, out loud, that this might be the one. It starts the Deployment
-        Crisis: prove it, launch it, or call it off. Any other candidate stays locked away
-        and can still be nominated later.
+        Crisis: prove it, launch it, or call it off. Your other candidates stay locked
+        away for now.
       </p>
       <div className="manual-command-target">
         <span>THE MODEL</span>

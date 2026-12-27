@@ -406,7 +406,7 @@ describe("CandidateCustodyPanel in Chromium", () => {
       "removes the 25 containment load the breach added",
     );
     expect(show("review", 0)).toContain(
-      "Closes this signal; does not make the artifact safer.",
+      "Closes this signal. It does not make the model safer.",
     );
     expect(show("retirement", 0)).not.toContain("Closes this signal");
   });

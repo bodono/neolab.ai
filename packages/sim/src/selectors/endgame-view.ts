@@ -889,7 +889,7 @@ export type EndgameView =
     };
 
 const STAGE_LABELS = {
-  "candidate-activation": "CANDIDATE CONTROL · Choose the artifact",
+  "candidate-activation": "YOUR CANDIDATES · Choose the model",
   confirmation: "Chapter One · Prove what you built",
   "evidence-sprint": "Chapter Two · Read the safety dossier",
   "pressure-collision": "THE CLOCKS MOVE · Pressure collision",

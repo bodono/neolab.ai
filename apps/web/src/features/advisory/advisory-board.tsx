@@ -123,7 +123,7 @@ export function buildAdvisoryRecommendations(
       adviser: "SAFETY CHAIR",
       title: "You could nominate a model",
       reason:
-        "Nominating starts the Deployment Crisis, and ordinary training stops until it is over. Testing the model first, or training a better one, is a fair answer while the race allows it.",
+        "Nominating starts the Deployment Crisis and stops ordinary training. Testing it first, or training a better one, is a fair answer while the race allows it.",
       actionLabel: "Look at your candidates",
       destination: "crisis",
       urgency: "next",

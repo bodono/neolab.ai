@@ -22,7 +22,7 @@ import type {
 import { fraction, rating, tick } from "../../model/units.ts";
 import { reportLabel } from "../../presentation/report-copy.ts";
 import { seed128 } from "../../random/seed.ts";
-import { projectPostRunAudit } from "../post-run-audit.ts";
+import { missingForFullVictoryText, projectPostRunAudit } from "../post-run-audit.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -246,6 +246,18 @@ function terminalCandidateState(): DeepMutable<GameState> {
   state.endgame = structuredClone(endgame) as DeepMutable<CrisisConfirmationState>;
   return state;
 }
+
+describe("what the final report says was missing", () => {
+  it("names one missing thing as the only one, and lists several", () => {
+    expect(missingForFullVictoryText([])).toBe("");
+    expect(missingForFullVictoryText(["proof"])).toBe(
+      "One thing stood between this and a full victory: a clear proof of what the model can do.",
+    );
+    expect(missingForFullVictoryText(["proof", "warnings"])).toBe(
+      "For a full victory it still needed a clear proof of what the model can do and answers to its open warning signs.",
+    );
+  });
+});
 
 describe("post-run candidate reconstruction", () => {
   // The report threw here, and the save could never be opened again: a rival can

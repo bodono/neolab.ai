@@ -269,6 +269,8 @@ const genericAdvanceTemplateSchema = z
     stageNames: z.array(z.string().min(1)).length(10),
     description: z.string().min(1),
     effects: z.array(authoredEffectSchema).min(1),
+    /** Paid as written at the last level, where a faster field has nothing left to climb. */
+    finalEffects: z.array(authoredEffectSchema).min(1).optional(),
   })
   .strict();
 

@@ -617,7 +617,7 @@ const REVIEWABLE_PRIOR_LIFECYCLES: readonly CandidateArtifactLifecycle[] = [
 ];
 
 const ISOLATE_BEFORE_REVIEW =
-  "Isolate the artifact to Access 0 and internal-only before review";
+  "Isolate the model to Access 0 and internal-only before review";
 
 /** The step that closes an open custody alarm. */
 export type CandidateAlarmRemedy = "review" | "retirement";

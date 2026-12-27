@@ -46,14 +46,15 @@ describe("research content", () => {
       .map((option) => option?.effects[0]?.value);
 
     // Each checkpoint pays its two stages rounded to a round figure (x1.1395
-    // shows as +15%), which keeps the ladder's terminal power within 1.1%.
-    expect(cleanerBlockEffects).toEqual([1.15, 1.2, 1.25, 1.35, 1.4]);
+    // shows as +15%), which keeps the ladder's terminal power within 1.1%. The last
+    // one is GPU throughput: the field itself is finished by then.
+    expect(cleanerBlockEffects).toEqual([1.15, 1.2, 1.25, 1.35, 1.1]);
     expect(
       cleanerBlockEffects.reduce(
         (product: number, value) => product * (typeof value === "number" ? value : 1),
         1,
       ),
-    ).toBeCloseTo(1.15 * 1.2 * 1.25 * 1.35 * 1.4, 12);
+    ).toBeCloseTo(1.15 * 1.2 * 1.25 * 1.35 * 1.1, 12);
   });
 
   it("applies programme personalities inside the separate branch cost curves", () => {
@@ -139,6 +140,8 @@ describe("research content", () => {
             : Math.abs(effect.value),
         );
         for (let index = 1; index < strengths.length; index += 1) {
+          // A path that speeds up its own field changes its reward at the last level.
+          if (branch[index]?.effect.target !== branch[index - 1]?.effect.target) continue;
           expect(
             strengths[index],
             `${programme.name} weakens a branch benefit at a later milestone`,

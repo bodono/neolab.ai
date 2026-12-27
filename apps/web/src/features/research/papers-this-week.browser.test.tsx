@@ -1,0 +1,92 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { ResearchPaperView } from "@neolab/sim/public";
+
+import type { BrowserGameRuntime, GameView } from "../../runtime/index.ts";
+import { PapersThisWeekDialog } from "./research-workspace.tsx";
+
+(
+  globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+const papers = ["one", "two", "three"].map(
+  (id, index) =>
+    ({
+      paperId: `paper:${id}`,
+      title: `Paper ${id}`,
+      playerSummary: `What paper ${id} found.`,
+      publicationAuraAward: index + 1,
+      publicationScoreAward: 600,
+      unlockLabels: [],
+    }) as unknown as ResearchPaperView,
+);
+
+describe("several papers in one week", () => {
+  let root: Root;
+  let mount: HTMLDivElement;
+  const dispatch = vi.fn();
+  const onPublished = vi.fn();
+  const onRead = vi.fn();
+  const view = {
+    meta: { tick: 900 },
+    identity: { labId: "lab:player" },
+  } as unknown as GameView;
+
+  beforeEach(() => {
+    document.body.innerHTML = "<div id='mount'></div>";
+    mount = document.querySelector<HTMLDivElement>("#mount")!;
+    root = createRoot(mount);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    vi.clearAllMocks();
+  });
+
+  function show(allowed: boolean): HTMLButtonElement[] {
+    const runtime = {
+      dispatch,
+      getView: () => view,
+      validate: () => ({ ok: allowed }),
+    } as unknown as BrowserGameRuntime;
+    act(() =>
+      root.render(
+        <PapersThisWeekDialog
+          papers={papers}
+          runtime={runtime}
+          view={view}
+          onPublished={onPublished}
+          onRead={onRead}
+        />,
+      ),
+    );
+    return [...mount.querySelectorAll<HTMLButtonElement>("button")];
+  }
+
+  it("publishes them all with one press, and says what that brings", () => {
+    const publish = show(true).at(-1);
+    expect(mount.querySelector("h2")?.textContent).toBe("Three papers are waiting");
+    expect(publish?.textContent).toBe("Publish all · +6 Aura · +1,800 score");
+    act(() => publish?.click());
+    expect(dispatch.mock.calls.map(([command]) => command as unknown)).toEqual(
+      papers.map(
+        ({ paperId }) =>
+          expect.objectContaining({ paperId, policy: "publish-openly" }) as unknown,
+      ),
+    );
+    expect(onPublished).toHaveBeenCalledWith(papers.map(({ paperId }) => paperId));
+  });
+
+  it("opens one paper on its own, where it can be kept secret", () => {
+    const second = show(true)[1];
+    act(() => second?.click());
+    expect(onRead).toHaveBeenCalledWith("paper:two");
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it("does not offer what the rules refuse", () => {
+    expect(show(false).at(-1)?.disabled).toBe(true);
+  });
+});

@@ -773,7 +773,7 @@ export function PapersThisWeekDialog({
         </h2>
         <p className="milestone-summary">
           The printer has asked for a holiday. Publishing shares the science with every
-          lab. Keeping one secret keeps its gains yours, and earns nothing.
+          lab, and earns the applause. To keep one secret, open it first.
         </p>
         <ul>
           {papers.map((paper) => (
@@ -790,7 +790,7 @@ export function PapersThisWeekDialog({
                 type="button"
                 onClick={() => onRead(paper.paperId)}
               >
-                Read it first
+                Open it
               </button>
             </li>
           ))}

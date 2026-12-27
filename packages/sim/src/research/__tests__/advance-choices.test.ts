@@ -38,6 +38,27 @@ describe("research advance choices", () => {
     expect(dominated).toEqual([]);
   });
 
+  it("never pays for more speed in the field that has just been finished", () => {
+    const programmes = [
+      ...Object.values(content.research.capabilityDomains),
+      ...Object.values(content.research.safetyPrograms),
+    ];
+    const wasted = Object.values(content.research.genericAdvances)
+      .filter((advance) => {
+        const programme = programmes.find(({ id }) => id === advance.programId);
+        const own = [
+          `lab.research.program.${advance.programId}.output`,
+          programme?.outputModifierTarget,
+        ];
+        return (
+          advance.threshold === 100 &&
+          advance.effects.every((effect) => own.includes(effect.target))
+        );
+      })
+      .map(({ name }) => name);
+    expect(wasted).toEqual([]);
+  });
+
   it("gives every option at least one effect", () => {
     const empty = Object.values(content.research.genericAdvances)
       .filter((a) => a.effects.length === 0)

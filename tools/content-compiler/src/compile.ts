@@ -736,12 +736,15 @@ export function compileContent(repoRoot: string): CompileResult {
             name: stageName,
             description: `${template.description} ${stageScope}`,
             effects: canonicaliseEffects(
-              combineGenericAdvanceStageEffects(
-                template.effects,
-                firstStageIndex,
-                secondStageIndex,
-                researchPath,
-              ),
+              threshold === 100 && template.finalEffects !== undefined
+                ? // Stage one leaves the authored value alone and checks its target.
+                  scaleGenericAdvanceEffects(template.finalEffects, 0, researchPath)
+                : combineGenericAdvanceStageEffects(
+                    template.effects,
+                    firstStageIndex,
+                    secondStageIndex,
+                    researchPath,
+                  ),
               researchPath,
             ),
           };

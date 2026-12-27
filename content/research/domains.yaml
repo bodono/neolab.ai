@@ -72,6 +72,8 @@ safetyPrograms:
 # The compiler rounds each checkpoint's combined reward to the nearest round
 # player-facing value (5% steps, whole additive points), so these per-stage
 # values set the path's strength rather than the exact figure shown.
+# A path that speeds up its own field pays `finalEffects` at level 100 instead:
+# the field is finished by then, so more speed would be worth nothing.
 genericAdvanceOptions:
   domain.architectures:
     - id: cleaner-blocks
@@ -89,6 +91,7 @@ genericAdvanceOptions:
         - The Complete Box of Bricks
       description: Standardise the lab's best parts, so that testing a promising variant takes an afternoon rather than a month of replumbing.
       effects: [{ target: "lab.research.program.base:domain.architectures.output", operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.compute.workloadThroughput, operation: multiply, value: 1.1 }]
     - id: stranger-topologies
       name: Stranger Topologies
       stageNames:
@@ -182,6 +185,7 @@ genericAdvanceOptions:
         - Common World Representation
       description: Teach words, pictures and sounds to share one map of meaning, and endure several months of arguments about tokenisation.
       effects: [{ target: "lab.research.program.base:domain.multimodality.output", operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.revenue.all, operation: multiply, value: 1.1 }]
     - id: evaluation-gallery
       name: Evaluation Gallery
       stageNames:
@@ -228,6 +232,7 @@ genericAdvanceOptions:
         - The Show-Your-Working Act
       description: File the model's best and most embarrassing chains of reasoning side by side, so that it learns to tell a good argument from a confident one.
       effects: [{ target: "lab.research.program.base:domain.reasoning-tools.output", operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.evidence.displayedQuality, operation: add, value: 5 }]
   domain.robotics-embodiment:
     - id: simulation-farm
       name: Simulation Farm
@@ -259,6 +264,7 @@ genericAdvanceOptions:
         - One Mind, Any Body
       description: Let one control idea survive contact with more than one expensive robotic platform.
       effects: [{ target: "lab.research.program.base:domain.robotics-embodiment.output", operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.revenue.all, operation: multiply, value: 1.1 }]
   domain.scientific-ai:
     - id: reproducibility-desk
       name: Reproducibility Desk
@@ -306,6 +312,7 @@ genericAdvanceOptions:
         - Alignment Constitution
       description: Convert alignment ideas into repeatable procedures that survive a product deadline.
       effects: [{ target: lab.research.alignment.output, operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.safety.practicalControlBonus, operation: add, value: 5 }]
     - id: control-drills
       name: Control Drills
       stageNames:
@@ -337,6 +344,7 @@ genericAdvanceOptions:
         - Superintelligence Examination
       description: Make every team run the difficult evaluations, including teams with very exciting launch dates.
       effects: [{ target: lab.research.interpretability.output, operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.incident.hazard, operation: multiply, value: 0.85 }]
     - id: interpretability-atlas
       name: Interpretability Atlas
       stageNames:
@@ -383,6 +391,7 @@ genericAdvanceOptions:
         - Civilisation-Scale Defence Centre
       description: Maintain a red team with enough independence to remain mildly unpopular and genuinely useful.
       effects: [{ target: lab.research.security.output, operation: multiply, value: 1.06 }]
+      finalEffects: [{ target: lab.safety.securityPostureBonus, operation: add, value: 5 }]
 
 rules:
   skillScale: { min: 0, max: 5 }
