@@ -114,6 +114,7 @@ export function ResearchCandidateOddsNote({
 
 export function ResearchProgrammeCard({
   programme,
+  poolFinished = false,
   allocationSharePercent,
   paperFocusLevelDiscount,
   selected,
@@ -123,6 +124,8 @@ export function ResearchProgrammeCard({
   onOpenPeople,
 }: {
   readonly programme: ResearchProgrammeCardView;
+  /** Every programme of this kind has reached its last level. */
+  readonly poolFinished?: boolean;
   readonly allocationSharePercent: number;
   /** Levels a paper-focus programme's papers are discounted by, when known. */
   readonly paperFocusLevelDiscount: number | undefined;
@@ -215,17 +218,27 @@ export function ResearchProgrammeCard({
         </span>
         <span className="programme-level-input">
           <small>RESEARCH COMPUTE</small>
-          <strong>{programme.allocationLabel}</strong>
+          <strong>
+            {levelProgress.complete && !poolFinished
+              ? "Passed on"
+              : programme.allocationLabel}
+          </strong>
           <span>
-            {programme.momentumLabel === "Unfunded"
-              ? "Needs 200 TFLOP/s to advance"
-              : "FLOP/s → level progress"}
+            {levelProgress.complete
+              ? poolFinished
+                ? "Finds nothing new here"
+                : "Its GPUs help the others"
+              : programme.momentumLabel === "Unfunded"
+                ? "Needs 200 TFLOP/s to advance"
+                : "FLOP/s → level progress"}
           </span>
         </span>
-        <small className="programme-share-label">
-          {allocationSharePercent.toFixed(0)}% of{" "}
-          {programme.kind === "capability" ? "capability" : "safety"} research
-        </small>
+        {levelProgress.complete ? null : (
+          <small className="programme-share-label">
+            {allocationSharePercent.toFixed(0)}% of{" "}
+            {programme.kind === "capability" ? "capability" : "safety"} research
+          </small>
+        )}
         {programme.paperFocus === true && paperFocusLevelDiscount !== undefined ? (
           <small className="programme-paper-focus">
             {paperFocusLine(paperFocusLevelDiscount)}
@@ -1144,9 +1157,9 @@ function ResearchTechTree({
         programme.basisPoints,
       ]),
     );
-  const strongestCapabilityTrail = [...view.research.capabilityDomains].sort(
-    (left, right) => right.weeklyMomentum - left.weeklyMomentum,
-  )[0];
+  const strongestCapabilityTrail = view.research.capabilityDomains
+    .filter((programme) => programme.level < 100)
+    .sort((left, right) => right.weeklyMomentum - left.weeklyMomentum)[0];
   const fundedCapabilityProgrammes = view.research.capabilityDomains.filter(
     (programme) => programme.isFunded,
   ).length;
@@ -1372,7 +1385,14 @@ function ResearchTechTree({
       kind === "capability"
         ? view.compute.allocation.capabilityPrograms
         : view.compute.allocation.safetyPrograms;
-    return (lines.find((line) => line.id === programmeId)?.basisPoints ?? 0) / 100;
+    const line = lines.find(({ id }) => id === programmeId);
+    const pool = lines.reduce((sum, { physicalGpusPerWeek }) => {
+      return sum + physicalGpusPerWeek;
+    }, 0);
+    // What it gets, not what was asked for: finished programmes pass theirs on.
+    return pool > 0
+      ? ((line?.physicalGpusPerWeek ?? 0) * 100) / pool
+      : (line?.basisPoints ?? 0) / 100;
   }
 
   function allocationPool(kind: "capability" | "safety"): number {
@@ -1513,7 +1533,7 @@ function ResearchTechTree({
           <span>STRONGEST CURRENT TRAIL</span>
           <strong>
             {strongestCapabilityTrail === undefined
-              ? "No active capability trail"
+              ? "Every capability programme is finished"
               : `${strongestCapabilityTrail.name} · ${strongestCapabilityTrail.momentumLabel}`}
           </strong>
         </article>
@@ -1603,6 +1623,7 @@ function ResearchTechTree({
                     <ResearchProgrammeCard
                       key={programme.programId}
                       programme={programme}
+                      poolFinished={matchingProgrammes.every(({ level }) => level >= 100)}
                       allocationSharePercent={allocationShare(programme.programId, kind)}
                       paperFocusLevelDiscount={paperFocusRule?.levelDiscount}
                       selected={programme.programId === selectedProgramme?.programId}

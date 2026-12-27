@@ -83,6 +83,50 @@ function viewWithAnomaly(): GameView {
 }
 
 describe("advisory board navigation", () => {
+  it("says when one kind of research has nothing left to find", () => {
+    const base = viewWithAnomaly();
+    const advice = (
+      capabilityLevel: number,
+      safetyLevel: number,
+      capabilityBasisPoints: number,
+    ) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          compute: {
+            ...base.compute,
+            allocation: {
+              ...base.compute.allocation,
+              capabilities: {
+                ...base.compute.allocation.capabilities,
+                basisPoints: capabilityBasisPoints,
+              },
+            },
+          },
+          research: {
+            ...base.research,
+            capabilityDomains: base.research.capabilityDomains.map((programme) => ({
+              ...programme,
+              level: capabilityLevel,
+            })),
+            safetyPrograms: base.research.safetyPrograms.map((programme) => ({
+              ...programme,
+              level: safetyLevel,
+            })),
+          },
+        },
+        true,
+      ).find((item) => item.id === "finished-research");
+    expect(advice(99, 75, 7_000)).toBeUndefined();
+    expect(advice(100, 75, 7_000)?.title).toBe(
+      "There is no capability research left to do",
+    );
+    expect(advice(100, 75, 7_000)?.reason).toContain("70% of research compute");
+    expect(advice(100, 75, 0)).toBeUndefined();
+    expect(advice(80, 100, 7_000)?.reason).toContain("30% of research compute");
+    expect(advice(100, 100, 7_000)).toBeUndefined();
+  });
+
   it("mentions public programmes only when the lab would hardly miss the money", () => {
     const base = viewWithAnomaly();
     const suggested = (balanceMillions: number): boolean => {

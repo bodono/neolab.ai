@@ -122,6 +122,30 @@ describe("research programme card lead slot", () => {
     expect(firstButtonClose).toBeLessThan(secondButton);
   });
 
+  it("says where a finished programme's GPUs go", () => {
+    const text = (level: number, poolFinished: boolean): string =>
+      renderToStaticMarkup(
+        createElement(ResearchProgrammeCard, {
+          programme: { ...programme, level },
+          poolFinished,
+          allocationSharePercent: 14,
+          paperFocusLevelDiscount: 4,
+          selected: false,
+          onSelect: vi.fn(),
+          onInspectLead: vi.fn(),
+          onOpenPeople: vi.fn(),
+        }),
+      ).replace(/<[^>]+>/g, "");
+    expect(text(99, false)).toContain("14% of capability research");
+    expect(text(100, false)).toContain(
+      "RESEARCH COMPUTEPassed onIts GPUs help the others",
+    );
+    expect(text(100, false)).not.toContain("% of capability research");
+    expect(text(100, true)).toContain(
+      "RESEARCH COMPUTE860 TFLOP/sFinds nothing new here",
+    );
+  });
+
   it("uses the empty portrait slot as a route to People", () => {
     const markup = renderToStaticMarkup(
       createElement(ResearchProgrammeCard, {

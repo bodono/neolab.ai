@@ -11,6 +11,7 @@ import type {
   GpuAllocationState,
   GpuLotState,
   GpuReservationState,
+  LabState,
 } from "../model/state.ts";
 import { gpuCount } from "../model/units.ts";
 import {
@@ -454,6 +455,34 @@ export function resolveGpuReservations(
   };
 }
 
+const MAXIMUM_PROGRAMME_LEVEL = 100;
+
+/** The research programmes that have no level left to reach. */
+export function finishedProgrammeIds(lab: Readonly<LabState>): ReadonlySet<string> {
+  return new Set(
+    [
+      ...Object.entries(lab.research.domains),
+      ...Object.entries(lab.research.safetyPrograms),
+    ]
+      .filter(([, programme]) => programme.level >= MAXIMUM_PROGRAMME_LEVEL)
+      .map(([programmeId]) => programmeId),
+  );
+}
+
+/**
+ * A finished programme can learn nothing more, so its GPUs go to the ones beside it
+ * that still can. With nothing left to climb, the split stays as it was asked for.
+ */
+function withoutFinished(
+  weights: ReturnType<typeof requireBasisPointWeights>,
+  finished: ReadonlySet<string>,
+): ReturnType<typeof requireBasisPointWeights> {
+  const climbing = weights.map((entry) =>
+    finished.has(entry.id) ? { ...entry, weight: 0 } : entry,
+  );
+  return climbing.some((entry) => entry.weight > 0) ? climbing : weights;
+}
+
 /**
  * Convert basis-point requests into exact integer physical-GPU allocations.
  * Allocation uses nominal physical assets; outages remain an explicit throughput factor.
@@ -462,19 +491,20 @@ export function normaliseAllocation(
   requested: GpuAllocationState,
   availableLots: readonly GpuLotState[],
   servingTargetPhysicalGpus: number,
+  finishedProgrammes: ReadonlySet<string> = new Set(),
 ): GpuAllocationPlan {
   requireNonNegativeInteger(servingTargetPhysicalGpus, "Serving physical GPUs");
   requireNonNegativeInteger(requested.capabilityBasisPoints, "Capability basis points");
   if (requested.capabilityBasisPoints > BASIS_POINT_TOTAL) {
     throw new RangeError("Allocation basis points must not exceed 10000");
   }
-  const domainWeights = requireBasisPointWeights(
-    requested.capabilityDomainWeights,
-    "Capability domain",
+  const domainWeights = withoutFinished(
+    requireBasisPointWeights(requested.capabilityDomainWeights, "Capability domain"),
+    finishedProgrammes,
   );
-  const safetyWeights = requireBasisPointWeights(
-    requested.safetyProgramWeights,
-    "Safety programme",
+  const safetyWeights = withoutFinished(
+    requireBasisPointWeights(requested.safetyProgramWeights, "Safety programme"),
+    finishedProgrammes,
   );
   const lots = sortedLots(availableLots);
   const totalPhysicalGpus = lots.reduce((sum, lot) => sum + lot.physicalCount, 0);
@@ -582,6 +612,7 @@ export function planGpuPortfolioWithServingTarget(
       lab.compute.allocation,
       remainingLots,
       servingTargetPhysicalGpus,
+      finishedProgrammeIds(lab),
     ),
   };
 }
@@ -613,6 +644,7 @@ export function planGpuPortfolio(
       allocationOverride ?? lab.compute.allocation,
       remainingLots,
       servingTarget,
+      finishedProgrammeIds(lab),
     ),
   };
 }
