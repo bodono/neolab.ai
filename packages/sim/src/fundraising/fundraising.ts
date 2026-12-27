@@ -10,6 +10,7 @@ import {
   quoteAuraMarketPressure,
   type AuraMarketPressureQuote,
 } from "../aura/aura.ts";
+import { forecastFinance } from "../finance/finance.ts";
 import { currentMark, formatValuation } from "../finance/valuation.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -75,6 +76,7 @@ function campaignBaseOfferMillions(
   const markSized =
     raisableMarkMillions(state, content, labId) *
     ROUND_FRACTION_OF_MARK *
+    investorInterest(state, content, labId) *
     definition.roundSizeMultiplier *
     scoreFactor;
   const modified = resolveModifierValue(
@@ -104,6 +106,31 @@ export function raisableMarkMillions(
 ): number {
   const cash = state.labs[labId]?.finance.cash ?? 0;
   return Math.max(0, currentMark(state, content, labId) - Math.max(0, cash));
+}
+
+/** Investors pay in full until the lab has this many years of costs in the bank. */
+export const YEARS_OF_COSTS_INVESTORS_COVER = 3;
+
+/**
+ * How much of a full round investors still offer, from 0 to 1.
+ *
+ * Without this a lab could raise a fortune in its first year, and then every two
+ * years after that, with nothing left to spend it on. Investors now look at the bank
+ * balance first: six years of costs in the bank halves the offer.
+ */
+export function investorInterest(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+): number {
+  const cash = Math.max(0, state.labs[labId]?.finance.cash ?? 0);
+  if (cash === 0) return 1;
+  const cyclesPerYear = 52 / MARKET_CYCLE_WEEKS;
+  const covered =
+    forecastFinance(state, content, labId).outgoingsMillionsPerCycle *
+    cyclesPerYear *
+    YEARS_OF_COSTS_INVESTORS_COVER;
+  return Math.min(1, covered / cash);
 }
 
 /**
@@ -349,6 +376,8 @@ export interface FundraisingCampaignQuote {
   readonly cooldownUntil: number;
   readonly fundingScore: FundingScoreBreakdownState;
   readonly estimatedCashRangeMillions: readonly [number, number];
+  /** Below 1 when the lab already holds more than investors care to add to. */
+  readonly investorInterest: number;
   readonly blockers: readonly string[];
 }
 
@@ -489,6 +518,7 @@ export function quoteFundraisingCampaign(
       definition,
       fundingScore,
     ),
+    investorInterest: investorInterest(state, content, labId),
     blockers,
   };
 }
@@ -706,6 +736,12 @@ function selectOfferShape(shapes: readonly OfferShape[], variant: number): Offer
  * that the particular strings matter.
  */
 export const CONDITION_CASH_PREMIUM = 0.1;
+
+/**
+ * How much of an offer's luck is its own; the rest belongs to the whole roadshow.
+ * Small enough that one more condition always pays more than luck does.
+ */
+export const OFFER_CASH_OWN_SHARE = 0.2;
 
 /** Two years: long enough to shape a strategy, short enough to plan around. */
 const LONG_WINDOW = 104;
@@ -952,12 +988,20 @@ export function generateFundingOffers(
     0,
     11,
   );
+  // One mood for the whole roadshow. With a separate draw for each offer the cheque
+  // with the most strings was often the smallest one, and nobody had to choose.
+  const mood = oracle.uniform(
+    randomKey("fundraising", campaignProjectId, "offer", "all", "cash"),
+  );
   const offerIds: FundingOfferId[] = [];
   for (let index = 0; index < definition.offerCount; index += 1) {
     const offerId = tx.allocateId("funding-offer", project.ownerLabId) as FundingOfferId;
-    const draw = oracle.uniform(
-      randomKey("fundraising", campaignProjectId, "offer", String(index), "cash"),
-    );
+    const draw =
+      mood * (1 - OFFER_CASH_OWN_SHARE) +
+      oracle.uniform(
+        randomKey("fundraising", campaignProjectId, "offer", String(index), "cash"),
+      ) *
+        OFFER_CASH_OWN_SHARE;
     const shape = offerShape(definition, shapeStartVariant + index);
     const cashVariance =
       content.fundraising.cashVariance.minimum +

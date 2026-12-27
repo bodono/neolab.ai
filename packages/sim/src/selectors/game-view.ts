@@ -21,6 +21,7 @@ import {
   acceptedFundingRoundOrdinal,
   calculateFundingScore,
   fundraisingRoundLabel,
+  investorInterest,
   nextFundraisingRoundOrdinal,
   quoteOpeningSeedRecapitalisation,
   quoteFundraisingCampaign,
@@ -1877,6 +1878,8 @@ export interface FundraisingView {
     readonly cashMillions: number;
     readonly closedAtTick: number;
   };
+  /** Set when investors offer less because the lab has plenty already, in percent. */
+  readonly offersReducedByPercent?: number;
   readonly campaigns: readonly {
     readonly campaign: "quiet-bridge" | "competitive-round" | "mega-round-roadshow";
     readonly displayName: string;
@@ -6011,6 +6014,9 @@ export function projectGameView(
       project.status === "active" &&
       project.kind !== "crisis",
   );
+  const offersReducedByPercent = Math.round(
+    (1 - investorInterest(state, content, context.viewerLabId)) * 100,
+  );
   const fundraising: FundraisingView = {
     fundingScore: fundingScore.final,
     fundingScoreBreakdown: {
@@ -6022,6 +6028,7 @@ export function projectGameView(
     roundFractionOfMarkPercent: Math.round(ROUND_FRACTION_OF_MARK * 100),
     recentRoundAuraSurchargePercent: Math.round(AURA_COST_PER_RECENT_ROUND * 100),
     recentRoundsInWindow: countRecentAcceptedRounds(state, context.viewerLabId),
+    ...(offersReducedByPercent < 1 ? {} : { offersReducedByPercent }),
     conditionCashPremiumPercent: Math.round(CONDITION_CASH_PREMIUM * 100),
     fundingScoreLabel:
       fundingScore.final >= 75

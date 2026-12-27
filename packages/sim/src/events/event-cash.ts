@@ -8,11 +8,10 @@ import type { GameState } from "../model/state.ts";
 
 /**
  * Event cash is authored at opening-era prices, when a lab holds tens of
- * millions. The multiplier is the current GPU generation's price over the first
- * generation's, so a $4M choice in the Kepler era costs about $51M in the
- * Ampere era and about $1.9B in the Kolmogorov era: still a real choice once a
- * lab holds billions. Events authored at their intended scale opt out with
- * `cashScaling: fixed`.
+ * millions. It then follows whichever is larger: the price of GPUs, or the size of
+ * the lab's own business. GPU prices alone left a $4M choice at $220M for a lab that
+ * banked $17B every four weeks, so the answer that cost money was always free.
+ * Events authored at their intended scale opt out with `cashScaling: fixed`.
  *
  * `cashScaling: emergency` is for alarms that can ring in any era. The authored
  * price is the most they cost: a lab that holds less pays a share of what it
@@ -28,7 +27,24 @@ export function eventCashMultiplier(
   if (definition.cashScaling === "emergency") {
     return emergencyCashMultiplier(state, definition);
   }
-  return eraCashMultiplier(state, content);
+  return playerCashMultiplier(state, content);
+}
+
+/** An authored $1M is about this share of what a big lab sells in four weeks. */
+export const AUTHORED_MILLION_SHARE_OF_REVENUE = 0.05;
+
+/** What cash amounts written for the opening are multiplied by for the player's lab. */
+export function playerCashMultiplier(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): number {
+  const revenue = Object.values(
+    state.labs[state.run.playerLabId]?.market.segments ?? {},
+  ).reduce((sum, segment) => sum + segment.lastCycleRevenueMillions, 0);
+  return Math.max(
+    eraCashMultiplier(state, content),
+    revenue * AUTHORED_MILLION_SHARE_OF_REVENUE,
+  );
 }
 
 /** The most of its cash a lab can be asked for in an emergency. */

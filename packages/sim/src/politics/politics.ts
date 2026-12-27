@@ -6,7 +6,7 @@ import {
   isProgressiveOpeningProtected,
   opportunityEventsOpen,
 } from "../campaign/progressive-opening.ts";
-import { eraCashMultiplier, roundCash } from "../events/event-cash.ts";
+import { playerCashMultiplier, roundCash } from "../events/event-cash.ts";
 import { invalidateGovernmentInterventionEvents } from "../events/government-intervention-lifecycle.ts";
 
 import {
@@ -1648,7 +1648,7 @@ export function lobbyingGrantMillions(
   state: Readonly<GameState>,
   content: CompiledContent,
 ): number {
-  return roundCash(LOBBYING_GRANT_BASE_MILLIONS * eraCashMultiplier(state, content));
+  return roundCash(LOBBYING_GRANT_BASE_MILLIONS * playerCashMultiplier(state, content));
 }
 const LOBBYING_GRANT_BASE_MILLIONS = 18;
 
