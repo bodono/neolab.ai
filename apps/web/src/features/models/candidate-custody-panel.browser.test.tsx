@@ -136,9 +136,9 @@ describe("CandidateCustodyPanel in Chromium", () => {
 
     const panel = document.querySelector<HTMLElement>(".candidate-custody-panel")!;
     expect(panel.classList.contains("capacity-critical")).toBe(true);
-    expect(panel.textContent).toContain("Capability-qualified artifacts");
-    expect(panel.textContent).toContain("Qualified ≠ confirmed");
-    expect(panel.textContent).toContain("Formal candidacy");
+    expect(panel.textContent).toContain("Models strong enough to be the one");
+    expect(panel.textContent).toContain("Strong enough is not the same as real.");
+    expect(panel.textContent).toContain("Nominating one takes all four AGI works.");
     expect(panel.textContent).toContain("OVER CAPACITY BY 3.0");
     expect(panel.textContent).not.toContain("ONTIC-GENUINE");
     expect(panel.textContent).not.toContain("ONTIC-NOT-GENUINE");
@@ -174,17 +174,15 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(dismissedSignals).toBe("1");
 
     const buttons = [...panel.querySelectorAll<HTMLButtonElement>("button")];
-    const inspect = buttons.find((button) => button.textContent === "Inspect artifact");
+    const inspect = buttons.find((button) => button.textContent === "Look at the model");
     const evaluate = buttons.find((button) => button.textContent === "Review evidence");
     const isolate = buttons.find((button) => button.textContent === "Emergency isolate");
-    const retire = buttons.find(
-      (button) => button.textContent === "Open RETIRE controls",
-    );
+    const retire = buttons.find((button) => button.textContent === "Shut it down…");
     const resolveIncident = buttons.find(
       (button) => button.textContent === "Resolve containment signal",
     );
     const nominate = buttons.find(
-      (button) => button.textContent === "Nominate exact artifact",
+      (button) => button.textContent?.startsWith("Nominate ") === true,
     );
     act(() => inspect?.click());
     act(() => evaluate?.click());
@@ -258,7 +256,7 @@ describe("CandidateCustodyPanel in Chromium", () => {
     );
 
     expect(mount.textContent).toContain("Verified isolated archive");
-    expect(mount.textContent).not.toContain("Open RETIRE controls");
+    expect(mount.textContent).not.toContain("Shut it down…");
     expect(onRetire).not.toHaveBeenCalled();
   });
 
@@ -408,7 +406,7 @@ describe("CandidateCustodyPanel in Chromium", () => {
       "removes the 25 containment load the breach added",
     );
     expect(show("review", 0)).toContain(
-      "Closes this signal; does not make the artifact safer.",
+      "Closes this signal. It does not make the model safer.",
     );
     expect(show("retirement", 0)).not.toContain("Closes this signal");
   });
@@ -434,7 +432,7 @@ describe("CandidateCustodyPanel in Chromium", () => {
       );
       return mount.querySelector(".candidate-custody-command-actions")?.textContent;
     };
-    expect(show(source)).toContain("Open RETIRE controls");
+    expect(show(source)).toContain("Shut it down…");
     expect(show(source)).not.toContain("Retirement unavailable");
     const { retirement: _retirement, ...waiting } = source;
     const shown = show({
@@ -443,7 +441,7 @@ describe("CandidateCustodyPanel in Chromium", () => {
       retirementBlocker: reason,
     });
     expect(shown).toContain(`Retirement unavailable${reason}`);
-    expect(shown).not.toContain("Open RETIRE controls");
+    expect(shown).not.toContain("Shut it down…");
   });
 
   it("discloses why an incident review is unavailable without offering a reroll", () => {

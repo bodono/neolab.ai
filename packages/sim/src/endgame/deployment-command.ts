@@ -134,7 +134,7 @@ export function quoteDeploymentTransmission(
   }
   const candidate = state.models[crisis.candidateModelId];
   if (candidate === undefined) {
-    blockers.push("The nominated candidate artifact is missing");
+    blockers.push("The nominated model is missing");
   }
   const alarmBlocker = launchAlarmBlocker(state, candidate);
   if (alarmBlocker !== undefined) blockers.push(alarmBlocker);

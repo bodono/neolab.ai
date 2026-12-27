@@ -468,6 +468,67 @@ export function selectRolloutEnding(
     : ENDING_DEFINITIONS["miracle-terms-and-conditions-apply"];
 }
 
+/** One thing that a good launch can lack, and that a full victory asks for. */
+export type FullVictoryGap =
+  | "proof"
+  | "settlement"
+  | "legitimacy"
+  | "alignment-evidence"
+  | "control"
+  | "security"
+  | "warnings"
+  | "intent"
+  | "corrigibility"
+  | "deception";
+
+/** Each gap closed just far enough, and nothing made worse. */
+const CLOSE_GAP: Readonly<
+  Record<
+    FullVictoryGap,
+    (input: Readonly<EndingResolutionInputs>) => Partial<EndingResolutionInputs>
+  >
+> = {
+  proof: () => ({
+    capabilityProofResult: "broadly-confirmed",
+    capabilityClaimScope: "broad-superintelligence",
+  }),
+  settlement: () => ({ settlementResult: "durable-settlement" }),
+  legitimacy: (input) => ({ legitimacy: Math.max(75, input.legitimacy) }),
+  "alignment-evidence": () => ({ evidenceConfidence: "Strong" }),
+  control: (input) => ({ practicalControl: Math.max(75, input.practicalControl) }),
+  security: (input) => ({ securityPosture: Math.max(70, input.securityPosture) }),
+  warnings: () => ({ unresolvedCriticalAnomalies: 0 }),
+  intent: (input) => ({ intentSafety: Math.max(55, input.intentSafety) }),
+  corrigibility: (input) => ({ corrigibility: Math.max(45, input.corrigibility) }),
+  deception: (input) => ({
+    deceptiveIntent: Math.min(SAFEST_ENDING_MAX_DECEPTIVE_INTENT, input.deceptiveIntent),
+  }),
+};
+
+/**
+ * What stood between this launch and a full victory, found by asking the ending rules
+ * themselves: the smallest set of gaps that turns the ending into a full one. Empty for
+ * a full victory, and for an ending that nothing on this list would have turned.
+ */
+export function fullVictoryGaps(
+  input: Readonly<EndingResolutionInputs>,
+): readonly FullVictoryGap[] {
+  const full = (gaps: readonly FullVictoryGap[]): boolean =>
+    selectRolloutEnding(
+      gaps.reduce<EndingResolutionInputs>(
+        (changed, gap) => ({ ...changed, ...CLOSE_GAP[gap](changed) }),
+        input,
+      ),
+    ).endingClass === "full";
+  let gaps = Object.keys(CLOSE_GAP) as FullVictoryGap[];
+  if (full([]) || !full(gaps)) return [];
+  for (const gap of [...gaps]) {
+    const without = gaps.filter((other) => other !== gap);
+    if (full(without)) gaps = without;
+  }
+  return gaps;
+}
+
 function copyCrisisBase(state: Readonly<CrisisBaseState>): CrisisBaseState {
   return {
     candidateModelId: state.candidateModelId,

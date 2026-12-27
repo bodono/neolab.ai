@@ -164,8 +164,12 @@ export function eventHasSpentOption(
   });
 }
 
+// The lab's test record is only one part of evaluation quality, which is why the figure
+// on screen can be far from 100 while the record has no room left.
 const fullNote = (label: string): string =>
-  `${label} is already as high as it goes, so this gain adds nothing.`;
+  label === RATING_LABELS.evalQuality
+    ? "The lab's test record is full for now, so this gain adds nothing."
+    : `${label} is already as high as it goes, so this gain adds nothing.`;
 
 /** The rating as the player sees it, for those that a gain moves point by point. */
 function shownLevel(

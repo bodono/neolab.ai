@@ -32,13 +32,13 @@ const clocks = [
 const unavailableRail = {
   deployNow: {
     available: false,
-    blockers: ["Nominate an exact candidate artifact first"],
+    blockers: ["Nominate a model first"],
     warning: "Zero preparation weeks.",
     underAlarm: false,
   },
   retirement: {
     available: false,
-    blockers: ["Nominate an exact candidate artifact first"],
+    blockers: ["Nominate a model first"],
     procedures: [],
     dispositions: [],
     quotes: [],
@@ -251,7 +251,7 @@ function activationView(): GameView {
     endgame: {
       active: true,
       stage: "candidate-activation",
-      stageLabel: "CANDIDATE CONTROL · Choose the artifact",
+      stageLabel: "YOUR CANDIDATES · Choose the model",
       crisisStartedAtTick: 80,
       weeksInCrisis: 0,
       capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
@@ -930,7 +930,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
-  it("makes the player nominate one exact artifact", () => {
+  it("makes the player nominate one model", () => {
     act(() => root.render(<CrisisBoard view={activationView()} runtime={runtime} />));
     expect(document.body.textContent).toContain("MAXIMUM SPEED · 4×");
     expect(document.body.textContent).not.toContain("CLOCK STOPPED FOR HUMAN DECISION");
@@ -956,13 +956,13 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
 
     const buttons = [...document.querySelectorAll<HTMLButtonElement>("button")].filter(
-      (button) => button.textContent?.includes("Nominate this exact artifact"),
+      (button) => button.textContent?.startsWith("Nominate ") === true,
     );
     act(() => buttons[1]?.click());
     const nominationDialog = document.querySelector<HTMLElement>(
       ".endgame-manual-command",
     );
-    expect(nominationDialog?.textContent).toContain("NOMINATION TARGET");
+    expect(nominationDialog?.textContent).toContain("THE MODEL");
     expect(nominationDialog?.querySelector("h2")?.textContent).toBe(
       "Nominate Aquarius-9?",
     );
@@ -981,9 +981,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(nominationDialog?.textContent).toContain("Rival window: 4–9 weeks");
     expect(nominationDialog?.textContent).not.toContain("model:aquarius-9");
 
-    const confirm = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.trim() === "Nominate exact artifact",
-    );
+    const confirm =
+      nominationDialog?.querySelector<HTMLButtonElement>(".nomination-order");
+    expect(confirm?.textContent?.trim()).toBe("Nominate Aquarius-9");
     act(() => confirm?.click());
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1484,10 +1484,10 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.querySelectorAll(".crisis-next-step article")).toHaveLength(3);
   });
 
-  it("requires an explicit exact-weight choice after bounded remediation", () => {
+  it("asks which of the two models to keep after a fix", () => {
     act(() => root.render(<CrisisBoard view={remediationView()} runtime={runtime} />));
-    expect(document.body.textContent).toContain("Two artifacts now exist");
-    expect(document.body.textContent).toContain("NOMINATION DID NOT TRANSFER");
+    expect(document.body.textContent).toContain("There are now two of them.");
+    expect(document.body.textContent).toContain("The other stays locked away");
     expect(document.body.textContent).toContain("Aquarius-9-R1");
     expect(document.body.textContent).toContain("Alignment +0–4 · Corrigibility +4–8");
     expect(document.body.textContent).toContain("Capability proof does not transfer");
@@ -1691,7 +1691,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     const dialog = document.querySelector<HTMLElement>(".endgame-manual-command");
     expect(dialog?.textContent).toContain("11 weeks · 6 Aura");
     expect(dialog?.textContent).toContain("Rival window: 4–9 weeks");
-    expect(dialog?.textContent).toContain("clocks held while this order awaits you");
+    expect(dialog?.textContent).toContain("The clock is stopped while you decide.");
   });
 
   it.each([

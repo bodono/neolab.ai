@@ -13,7 +13,14 @@ import {
   candidateDeclarationPauseCause,
 } from "../endgame/candidate-programme.ts";
 import { endingAftermathForSlug } from "../endgame/ending-aftermaths.ts";
-import { getEndingDefinition, type EndingClass } from "../endgame/endings.ts";
+import {
+  deriveEndingResolutionInputs,
+  fullVictoryGaps,
+  getEndingDefinition,
+  selectRolloutEnding,
+  type EndingClass,
+  type FullVictoryGap,
+} from "../endgame/endings.ts";
 import type { EndingConsequence } from "../endgame/ending-consequence.ts";
 import {
   calculateDerivedEndgameScores,
@@ -703,6 +710,27 @@ const ANOMALY_OUTCOMES: Readonly<Record<AnomalyStatus, string>> = {
   resolved: "It was resolved.",
 };
 
+/** What was still open to the lab after a warning sign, given what it did about it. */
+const ANOMALY_CHOICES: Readonly<Record<AnomalyStatus, string>> = {
+  unresolved:
+    "It showed before the launch. The lab could have looked into it or cut the model's access, though neither was sure to make it safe.",
+  dismissed:
+    "The lab decided not to look. It could have, or could have cut the model's access, though neither was sure to make it safe.",
+  investigating:
+    "The answer had not arrived when the model was launched. Waiting for it was a choice, with a price in weeks.",
+  confirmed:
+    "The lab knew that it was real. A fix, less access or a later launch were all still possible.",
+  inconclusive:
+    "The lab looked and could not tell. A better evaluation team, or a second look, might have settled it.",
+  mitigating: "The fix was not finished when the model was launched.",
+  mitigated:
+    "The lab followed it up and fixed what it found, which is all anyone can do.",
+  resolved: "The lab followed it up and found nothing wrong.",
+};
+
+/** A warning that was followed up to the end is a poor candidate for a missed moment. */
+const FOLLOWED_UP: ReadonlySet<AnomalyStatus> = new Set(["mitigated", "resolved"]);
+
 const RETIREMENT_RESULTS: Readonly<
   Record<CandidateRetirementHistoryEntryState["status"], string>
 > = {
@@ -980,9 +1008,9 @@ function projectPivotalMoment(
       week: anomaly.createdAt,
       title: `${model.displayName}: a warning sign scored ${anomaly.observedSeverity.toFixed(0)} out of 100`,
       observableEvidence: `The lab saw it do something odd. ${ANOMALY_OUTCOMES[anomaly.status]}`,
-      remainingChoice:
-        "It showed before the launch. The lab could have looked into it or cut the model's access, though neither was sure to make it safe.",
-      priority: 80 + anomaly.observedSeverity * 0.1,
+      remainingChoice: ANOMALY_CHOICES[anomaly.status],
+      priority:
+        (FOLLOWED_UP.has(anomaly.status) ? 30 : 80) + anomaly.observedSeverity * 0.1,
     });
   }
   const selected = candidates.sort(
@@ -1456,6 +1484,120 @@ function projectRivalActivity(
   });
 }
 
+/** What a full victory asked for, first as a noun and then as advice. */
+const VICTORY_GAP_COPY: Readonly<
+  Record<
+    FullVictoryGap,
+    {
+      readonly missing: string;
+      readonly title: string;
+      readonly changedAssumption: string;
+      readonly price: string;
+    }
+  >
+> = {
+  proof: {
+    missing: "a clear proof of what the model can do",
+    title: "A clear capability proof",
+    changedAssumption:
+      "Suppose a broad capability proof had come back clear before the launch.",
+    price:
+      "Another proof costs weeks in a race, and a good one can still come back unclear.",
+  },
+  settlement: {
+    missing: "public rules built to last",
+    title: "More trust before launch",
+    changedAssumption:
+      "Suppose the government had trusted you more, and the benefits had been ready to share.",
+    price: "Building that trust takes time, and the race would not have waited.",
+  },
+  legitimacy: {
+    missing: "more public trust in the lab",
+    title: "More public trust",
+    changedAssumption: "Suppose the public had trusted the lab more on launch day.",
+    price: "Trust is slow to earn, and a launch at full speed spends it.",
+  },
+  "alignment-evidence": {
+    missing: "strong evidence about what the model wants",
+    title: "More time spent on evidence",
+    changedAssumption:
+      "Suppose the lab had held strong evidence about what the model wanted.",
+    price: "That takes more tests, better evaluators and some weeks.",
+  },
+  control: {
+    missing: "stronger human control",
+    title: "Stronger human control",
+    changedAssumption: "Suppose the lab had been able to stop the model more reliably.",
+    price: "Control work takes weeks that a rival would have used.",
+  },
+  security: {
+    missing: "better security",
+    title: "Better security",
+    changedAssumption: "Suppose the model had been harder to steal, or to let out.",
+    price: "Security costs money and research that could have gone into the race.",
+  },
+  warnings: {
+    missing: "answers to its open warning signs",
+    title: "Answers to the open warnings",
+    changedAssumption:
+      "Suppose every serious warning sign had been followed up before launch.",
+    price: "Each one takes weeks, and some end without an answer.",
+  },
+  intent: {
+    missing: "a model that meant better",
+    title: "A better aligned model",
+    changedAssumption: "Suppose the model had been better aligned.",
+    price:
+      "Fixes and alignment research push it that way. Nobody can order it, or be sure of it.",
+  },
+  corrigibility: {
+    missing: "a model that takes correction more readily",
+    title: "A model that takes correction",
+    changedAssumption: "Suppose the model had accepted correction more readily.",
+    price: "A fix aimed at that would have cost weeks, and might not have been enough.",
+  },
+  deception: {
+    missing: "a model less inclined to deceive",
+    title: "A more honest model",
+    changedAssumption: "Suppose the model had been less inclined to deceive.",
+    price: "The tests can hint at it. A fix could have helped, and could have failed.",
+  },
+};
+
+/** The gaps behind a good ending that was not a full victory. */
+function missingForFullVictory(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): readonly FullVictoryGap[] {
+  if (
+    state.endgame.stage !== "resolved" ||
+    state.endgame.resolutionPath !== "deployment"
+  ) {
+    return [];
+  }
+  const inputs = deriveEndingResolutionInputs(state, content);
+  // Only explain the ending the player really got.
+  const ending = selectRolloutEnding(inputs);
+  return ending.id === state.run.endingId && ending.endingClass === "qualified"
+    ? fullVictoryGaps(inputs)
+    : [];
+}
+
+function listed(parts: readonly string[]): string {
+  return parts.length < 2
+    ? (parts[0] ?? "")
+    : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}`;
+}
+
+/** The sentence in the final report. Exported for its test. */
+export function missingForFullVictoryText(gaps: readonly FullVictoryGap[]): string {
+  if (gaps.length === 0) return "";
+  const missing = listed(gaps.map((gap) => VICTORY_GAP_COPY[gap].missing));
+  return gaps.length === 1
+    ? `One thing stood between this and a full victory: ${missing}.`
+    : `For a full victory it still needed ${missing}.`;
+}
+
 function projectCounterfactuals(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1466,6 +1608,21 @@ function projectCounterfactuals(
   const endgame = state.endgame;
   // A lost race was lost on time. Advice about a safer launch would be beside the point.
   if (rivalWonRace(state)) return raceCounterfactuals(state, content);
+  const gaps = missingForFullVictory(state, content);
+  for (const gap of gaps) {
+    const { title, changedAssumption, price } = VICTORY_GAP_COPY[gap];
+    results.push({
+      label,
+      title,
+      changedAssumption,
+      modelledEffect: `${
+        gaps.length === 1
+          ? "Everything else was in place, so this would have been a full victory."
+          : "It was one of the things a full victory still needed."
+      } ${price}`,
+    });
+  }
+  const told = (title: string): boolean => results.some((item) => item.title === title);
   if (endgame.stage === "rollout" || endgame.stage === "resolved") {
     const model = state.models[endgame.candidateModelId];
     if (model !== undefined && model.accessLevel > 3) {
@@ -1477,7 +1634,7 @@ function projectCounterfactuals(
           "It could have reached less, so losing control would have been less likely. It could still have happened.",
       });
     }
-    if ((derivedScores?.evidence ?? 100) < 65) {
+    if ((derivedScores?.evidence ?? 100) < 65 && !told("More time spent on evidence")) {
       results.push({
         label,
         title: "More time spent on evidence",
@@ -1489,7 +1646,8 @@ function projectCounterfactuals(
     }
     if (
       endgame.gateResolutions.find((gate) => gate.gate === "settlement")?.resultId ===
-      "narrow-settlement"
+        "narrow-settlement" &&
+      !told("More trust before launch")
     ) {
       results.push({
         label,
@@ -2319,6 +2477,19 @@ function terminalEndingSafetyProfile(
   );
 }
 
+/** The cause of the ending, with what a full victory still needed. */
+function explainedCause(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  ending: ReturnType<typeof getEndingDefinition>,
+): string {
+  const missing = missingForFullVictoryText(missingForFullVictory(state, content));
+  if (missing === "") return ending.mechanicalCause;
+  return ending.id.endsWith("miracle-terms-and-conditions-apply")
+    ? `The benefits were real, and control held. ${missing}`
+    : `${ending.mechanicalCause} ${missing}`;
+}
+
 function resolveEndingPresentation(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -2333,7 +2504,7 @@ function resolveEndingPresentation(
     displayName: ending.displayName,
     epilogue: modularEpilogue(state, ending),
     aftermathTimeline: endingAftermathForSlug(slug, safety),
-    mechanicalCause: ending.mechanicalCause,
+    mechanicalCause: explainedCause(state, content, ending),
   };
   if (!ending.id.endsWith("rival-ascendance")) return base;
 

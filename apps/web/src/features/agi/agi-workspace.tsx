@@ -171,8 +171,8 @@ export function AgiWorkspace({
                       : "RETIREMENT RECOVERY"}
                 </span>
                 <strong>
-                  Candidate declarations paused ·{" "}
-                  {programme.declarationCooldown.remainingWeeks}W remaining
+                  Nominations paused · {programme.declarationCooldown.remainingWeeks}W
+                  remaining
                 </strong>
               </div>
               <p>

@@ -203,7 +203,7 @@ export function HowToPlayDialog({
                 <span className="how-to-play-step-number">06</span>
                 <div>
                   <h3>Reach candidacy</h3>
-                  <p>A model qualifies for formal candidacy when:</p>
+                  <p>A model is strong enough to nominate when:</p>
                   <div className="how-to-play-thresholds">
                     <span>
                       <strong>{AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY}+</strong>

@@ -3250,7 +3250,9 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   color: #b8cbc5;
   font: 11px/1.45 sans-serif;
 }
-.endgame-model-evidence-profile {
+/* Two classes, so that the pale sheet of the ordinary dossier does not win over it. */
+.endgame-model-evidence-profile,
+.model-dossier-columns.endgame-model-evidence-profile {
   --ink: var(--eg-white);
   --muted: var(--eg-muted);
   --paper: var(--eg-panel);
@@ -16047,6 +16049,22 @@ html[data-theme="dark"] .evaluation-priority-strip article.urgent {
 .anomaly-card > div > strong {
   font-size: 13px;
 }
+.anomaly-outcome {
+  margin-bottom: 0.75rem;
+  padding: 0.8rem 1rem;
+  color: var(--anomaly-outcome-text);
+  border-left: 0.5rem solid var(--anomaly-outcome-border);
+  background: var(--anomaly-outcome-background);
+}
+.anomaly-outcome > strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-mono);
+}
+.anomaly-outcome > p {
+  margin: 0;
+  color: inherit;
+}
 .anomaly-status {
   padding: 5px 7px;
   border: 1px solid var(--line);
@@ -22707,6 +22725,53 @@ html[data-theme="dark"] .event-education p {
   border-color: #6d8980;
   background: transparent;
   box-shadow: none;
+}
+.papers-this-week-dialog {
+  width: min(100%, 980px);
+  max-height: 94vh;
+  overflow: auto;
+}
+.papers-this-week-dialog ul {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.papers-this-week-dialog li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 18px;
+  align-items: center;
+  padding: 13px 15px;
+  border: 1px solid #3f6157;
+  background: #132327;
+}
+.papers-this-week-dialog li h3 {
+  margin: 0;
+  color: #edf5ef;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.discovery-dialog.papers-this-week-dialog li p {
+  margin: 5px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.papers-this-week-dialog li small {
+  color: #8fcbb2;
+  font: 700 11px/1.4 var(--font-mono);
+}
+.papers-this-week-dialog li .secondary {
+  color: #edf5ef;
+  border-color: #6d8980;
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 620px) {
+  .papers-this-week-dialog li {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .paper-discovery-dialog {
   width: min(100%, 1280px);
@@ -32486,6 +32551,50 @@ html[data-theme="dark"] .phase-transition-unlocks .eyebrow {
 }
 html[data-theme="dark"] .evaluation-pacing-note {
   color: var(--muted);
+}
+html[data-theme="dark"] .evaluation-pacing-bill {
+  border-left-color: #63b9e2;
+  background: #14272f;
+}
+html[data-theme="dark"] :is(.evaluation-pacing-bill, .evaluation-pacing-option) {
+  color: #e8f1ec;
+}
+html[data-theme="dark"] .evaluation-pacing-bill > strong {
+  color: #e8f1ec;
+}
+html[data-theme="dark"]
+  :is(
+    .evaluation-pacing-bill > span,
+    .evaluation-pacing-bill p,
+    .evaluation-pacing-option > span,
+    .evaluation-pacing-option > small
+  ) {
+  color: #a9bdb5;
+}
+html[data-theme="dark"] .evaluation-pacing-option {
+  border-color: #426159;
+  background: #12231e;
+}
+html[data-theme="dark"] .evaluation-pacing-option.selected {
+  border-color: #63b9e2;
+  background: #17323e;
+}
+html[data-theme="dark"] .evaluation-pacing-option.infeasible {
+  border-color: #6f3d33;
+  border-bottom-color: #b4483c;
+  background: #2a1b18;
+}
+html[data-theme="dark"] .evaluation-pacing-option.infeasible > :is(strong, small) {
+  color: #ff9d8c;
+}
+html[data-theme="dark"] .model-dossier-alert {
+  color: #ffb79c;
+  border-bottom-color: #6f3d33;
+  background: #2a1b18;
+}
+html[data-theme="dark"] .anomaly-outcome {
+  color: #e8f1ec;
+  background: color-mix(in srgb, var(--anomaly-outcome-border) 16%, #12201c);
 }
 html[data-theme="dark"] .evaluation-pacing-option.infeasible:disabled {
   opacity: 1;

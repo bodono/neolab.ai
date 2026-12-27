@@ -1,5 +1,31 @@
 import type { ResearchPaperView } from "@neolab/sim/public";
 
+/**
+ * Results that wait for the same decision in the same week. Late in the game several
+ * land together, and one list is kinder than a parade of full-page windows.
+ */
+export function papersAwaitingDecision({
+  papers,
+  pendingPublicationPaperIds,
+  acknowledgedPaperIds,
+  heldByCrisis,
+}: {
+  readonly papers: readonly ResearchPaperView[];
+  readonly pendingPublicationPaperIds: readonly string[];
+  readonly acknowledgedPaperIds: ReadonlySet<string>;
+  readonly heldByCrisis: boolean;
+}): readonly ResearchPaperView[] {
+  if (heldByCrisis) return [];
+  const pending = new Set(pendingPublicationPaperIds);
+  return papers.filter(
+    (paper) =>
+      paper.playerHasDiscovered &&
+      paper.worldFirst &&
+      pending.has(paper.paperId) &&
+      !acknowledgedPaperIds.has(paper.paperId),
+  );
+}
+
 export function selectUnacknowledgedPlayerPaper({
   papers,
   pendingPublicationPaperIds,

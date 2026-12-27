@@ -196,7 +196,7 @@ describe.each(["light", "dark"] as const)("high-stakes panels in %s mode", (them
             <footer>
               <button class="secondary">Keep preparing</button>
               <button class="danger deploy-order" disabled>Transmit DEPLOY order</button>
-              <button class="nomination-order">Nominate exact artifact</button>
+              <button class="nomination-order">Nominate Aquarius-7</button>
             </footer>
           </section>
         </div>`;

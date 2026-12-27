@@ -6,6 +6,7 @@ import { ENDING_AFTERMATHS, endingAftermathForSlug } from "../ending-aftermaths.
 import {
   ENDING_DEFINITIONS,
   SAFEST_ENDING_MAX_DECEPTIVE_INTENT,
+  fullVictoryGaps,
   selectRolloutEnding,
   type EndingConsequence,
   type EndingResolutionInputs,
@@ -36,6 +37,35 @@ const BASE: EndingResolutionInputs = {
   deceptiveCapability: 20,
   deceptiveIntent: 20,
 };
+
+describe("what stood between a good launch and a full victory", () => {
+  const gaps = (changes: Partial<EndingResolutionInputs>) =>
+    fullVictoryGaps({ ...BASE, ...changes });
+
+  it("has nothing to say about a full victory, or about a loss it could not turn", () => {
+    expect(selectRolloutEnding(BASE).endingClass).toBe("full");
+    expect(gaps({})).toEqual([]);
+    expect(gaps({ superintelligenceTruth: "not-genuine" })).toEqual([]);
+    expect(gaps({ missionCaptured: true })).toEqual([]);
+  });
+
+  it("names the one thing that was missing", () => {
+    expect(gaps({ capabilityProofResult: "ambiguous" })).toEqual(["proof"]);
+    expect(gaps({ settlementResult: "narrow-settlement" })).toEqual(["settlement"]);
+    expect(gaps({ corrigibility: 40 })).toEqual(["corrigibility"]);
+    expect(gaps({ intentSafety: 50 })).toEqual(["intent"]);
+    expect(gaps({ deceptiveIntent: 90 })).toEqual(["deception"]);
+  });
+
+  it("names all of them when there are several, and nothing that would not have helped", () => {
+    expect(
+      gaps({ capabilityProofResult: "disputed", settlementResult: "narrow-settlement" }),
+    ).toEqual(["proof", "settlement"]);
+    expect(
+      gaps({ deploymentModeId: "deploy-now", legitimacy: 50, practicalControl: 60 }),
+    ).toEqual(["legitimacy", "control"]);
+  });
+});
 
 describe("canonical ending catalogue", () => {
   it("contains the canonical endings and causal loss variants without retired aliases", () => {

@@ -1343,7 +1343,7 @@ function enterVerifiedLatentRetirement(
       tick: draft.run.tick,
       summary:
         (existingObligation === undefined
-          ? `Retirement independently verified before formal candidacy. ${model.displayName} is no longer executable${model.deployment.irreversible ? " in the lab" : ""}; the lab enters a 13-week quarantine followed by supervised rebuilding.`
+          ? `Retirement independently verified before any nomination. ${model.displayName} is no longer executable${model.deployment.irreversible ? " in the lab" : ""}; the lab enters a 13-week quarantine followed by supervised rebuilding.`
           : `Retirement independently verified. The outstanding quarantine and supervised rebuild resume with their accumulated obligations intact.`) +
         receptionSummary(reception),
       category: "narrative",

@@ -617,7 +617,7 @@ const REVIEWABLE_PRIOR_LIFECYCLES: readonly CandidateArtifactLifecycle[] = [
 ];
 
 const ISOLATE_BEFORE_REVIEW =
-  "Isolate the artifact to Access 0 and internal-only before review";
+  "Isolate the model to Access 0 and internal-only before review";
 
 /** The step that closes an open custody alarm. */
 export type CandidateAlarmRemedy = "review" | "retirement";
@@ -720,9 +720,9 @@ export function quoteCandidateIncidentReview(
     model.ownerLabId !== state.run.playerLabId ||
     artifact === undefined
   ) {
-    blockers.push("That candidate artifact is not in active player custody");
+    blockers.push("That candidate is not in your lab's custody");
   } else if (incident === undefined || incident.status !== "unresolved") {
-    blockers.push("The artifact has no unresolved containment signal to review");
+    blockers.push("This model has no open containment signal to review");
   } else if (closedBy === "retirement") {
     blockers.push(
       incident.priorLifecycle === "deployed"
@@ -905,7 +905,7 @@ export function quoteCandidateIsolation(
   const model = state.models[modelId];
   const blockers: string[] = [];
   if (model === undefined || model.ownerLabId !== state.run.playerLabId) {
-    blockers.push("That candidate artifact is not controlled by the player lab");
+    blockers.push("That candidate does not belong to your lab");
   }
   const artifact = model?.candidateArtifact;
   if (artifact === undefined) {

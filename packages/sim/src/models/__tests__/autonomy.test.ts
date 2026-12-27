@@ -612,7 +612,12 @@ describe("the Autonomy Programme", () => {
     (state.endgame as { stage: string }).stage = "confirmation";
     const quote = quoteStandingAutonomy(state, state.run.playerLabId, 2);
     expect(quote.canApply).toBe(false);
-    expect(quote.blockers.join(" ")).toContain("crisis console");
+    expect(quote.blockers.join(" ")).toContain("Deployment Crisis page");
+    // A model on the list is not a crisis yet, and the reason must not claim one.
+    (state.endgame as { stage: string }).stage = "candidate-activation";
+    expect(
+      quoteStandingAutonomy(state, state.run.playerLabId, 2).blockers.join(" "),
+    ).toContain("waiting to be nominated");
   });
 
   it("tells the player what a model's access has become, and stops after a week", () => {

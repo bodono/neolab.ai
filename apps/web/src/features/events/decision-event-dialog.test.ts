@@ -108,14 +108,14 @@ describe("describeEventEffect", () => {
     );
   });
 
-  it("says why an option adds nothing once the lab's evaluation record is full", () => {
+  it("says that an option adds nothing once the lab's evaluation record is full", () => {
     const effect = {
       kind: "add-rating",
       subject: { type: "player-lab" },
       rating: "evalQuality",
     } as const;
     expect(describeEventEffect({ ...effect, amount: 0 })).toBe(
-      "No change to evaluation quality: the lab's record is full for now",
+      "No change to evaluation quality",
     );
     expect(describeEventEffect({ ...effect, amount: 4 })).toMatch(/^\+4 /);
   });

@@ -734,7 +734,7 @@ describe("candidate artifact lifecycle", () => {
       alreadyIsolated: true,
     });
     expect(quoteCandidateIncidentReview(isolated, modelId).blockers).not.toContain(
-      "Isolate the artifact to Access 0 and internal-only before review",
+      "Isolate the model to Access 0 and internal-only before review",
     );
   });
 

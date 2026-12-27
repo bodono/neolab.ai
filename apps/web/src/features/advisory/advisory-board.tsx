@@ -116,7 +116,19 @@ export function buildAdvisoryRecommendations(
       : view.compute.allocation.safety.physicalGpusPerWeek /
         view.compute.allocation.research.physicalGpusPerWeek;
 
-  if (view.endgame.active) {
+  if (view.endgame.active && view.endgame.stageActions.kind === "candidate-activation") {
+    recommendations.push({
+      id: "candidate-waiting",
+      score: 100,
+      adviser: "SAFETY CHAIR",
+      title: "You could nominate a model",
+      reason:
+        "Nominating starts the Deployment Crisis and stops ordinary training. Testing it first, or training a better one, is a fair answer while the race allows it.",
+      actionLabel: "Look at your candidates",
+      destination: "crisis",
+      urgency: "next",
+    });
+  } else if (view.endgame.active) {
     recommendations.push({
       id: "deployment-crisis",
       score: 120,
