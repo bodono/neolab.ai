@@ -21,15 +21,18 @@ export function ActivityNoticeLane({
   view,
   suppressed,
   onAcknowledgePresentation,
+  onInspectAccess,
   onInspectRival,
   onInspectResearcher,
 }: {
   readonly view: GameView;
   readonly suppressed: boolean;
   readonly onAcknowledgePresentation: (key: string) => void;
+  readonly onInspectAccess: () => void;
   readonly onInspectRival: (labId: string) => void;
   readonly onInspectResearcher: (researcherId: string) => void;
 }): ReactElement | null {
+  const [dismissedAccessKey, setDismissedAccessKey] = useState<string>();
   const [dismissedPromiseKeys, setDismissedPromiseKeys] = useState(
     () => new Set<string>(),
   );
@@ -102,7 +105,40 @@ export function ActivityNoticeLane({
     return undefined;
   }, [highestTier, onAcknowledgePresentation, sideBatchKey, suppressed]);
 
+  const accessChange = view.models.autonomy.latestChange;
+  const accessKey =
+    accessChange?.key === dismissedAccessKey ? undefined : accessChange?.key;
+  useEffect(() => {
+    if (suppressed || accessKey === undefined) return undefined;
+    const timer = window.setTimeout(() => setDismissedAccessKey(accessKey), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [accessKey, suppressed]);
+
   if (suppressed) return null;
+  // The player has just done this, so it goes ahead of older news.
+  if (accessChange !== undefined && accessKey !== undefined) {
+    return (
+      <aside className="activity-notice-lane access-change" aria-live="polite">
+        <header>
+          <span>ACCESS CHANGED</span>
+          <button type="button" onClick={() => setDismissedAccessKey(accessKey)}>
+            Dismiss
+          </button>
+        </header>
+        <strong>{accessChange.summary}</strong>
+        <button
+          className="notice-action"
+          type="button"
+          onClick={() => {
+            setDismissedAccessKey(accessKey);
+            onInspectAccess();
+          }}
+        >
+          See or change its access
+        </button>
+      </aside>
+    );
+  }
   if (promiseWarning !== undefined) {
     const weekLabel =
       promiseWarning.weeksRemaining === 1

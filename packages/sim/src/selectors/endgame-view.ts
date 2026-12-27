@@ -105,6 +105,10 @@ import {
 } from "../endgame/deployment-strategies.ts";
 import { emergencyResponseRules } from "../endgame/containment-failure.ts";
 import {
+  emergencyPreparations,
+  type EmergencyPreparation,
+} from "../endgame/emergency-preparations.ts";
+import {
   DEPLOYMENT_MODE_RULES,
   deploymentModeRule,
   operationalControlBreakdown,
@@ -729,7 +733,11 @@ export type CrisisStageActionsView =
         readonly summary: string;
         readonly available: boolean;
         readonly blocker?: string;
+        /** What it leans on, as far as the lab knows. What counts most comes first. */
+        readonly leansOn: readonly EmergencyPreparation[];
       }[];
+      /** Choices made in this crisis left problems open, which hurts every order. */
+      readonly openProblemsHurt: boolean;
       readonly selectedResponseId?: string;
       readonly selectedResponseLabel?: string;
       readonly emergencyResult?: "contained" | "failed";
@@ -1849,6 +1857,7 @@ function stageActions(
     case "containment-failure": {
       const failure = state.endgame;
       const responseRules = emergencyResponseRules(state);
+      const preparations = emergencyPreparations(state, content);
       const selectedResponse = responseRules.find(
         (response) => response.id === failure.emergencyResponseId,
       );
@@ -1868,7 +1877,9 @@ function stageActions(
           ...(response.unavailableReason === undefined
             ? {}
             : { blocker: response.unavailableReason }),
+          leansOn: preparations[response.id],
         })),
+        openProblemsHurt: failure.evidence.unresolvedAnomalyPressure > 0,
         ...(failure.emergencyResponseId === undefined
           ? {}
           : { selectedResponseId: failure.emergencyResponseId }),

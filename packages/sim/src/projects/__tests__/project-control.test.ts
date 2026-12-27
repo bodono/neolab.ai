@@ -24,10 +24,11 @@ import type {
   ProjectId,
 } from "../../model/ids.ts";
 import type { GameState, LabState, ProjectState } from "../../model/state.ts";
-import { cashMillions, gpuCount, tick } from "../../model/units.ts";
+import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { planQueuedProjectStarts } from "../project-framework.ts";
 import { quoteProjectCancellation } from "../project-control.ts";
+import { quoteRoundTheClock } from "../round-the-clock.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -307,6 +308,96 @@ describe("calling work off", () => {
     expect(quoteProjectCancellation(state, labId, own).blockers).toEqual([]);
     const rival = Object.keys(state.labs).find((id) => id !== labId) as LabId;
     expect(quoteProjectCancellation(state, rival, own).blockers).toHaveLength(1);
+  });
+});
+
+describe("building day and night", () => {
+  /** One big building, twenty weeks long, that costs $4B. */
+  function bigBuilding(): { readonly state: Mutable; readonly id: ProjectId } {
+    const state = newState();
+    playerLab(state).safety.practicalControlStrength = rating(12);
+    const id = addProject(state, "sphere", 1, "active");
+    const project = state.projects[id];
+    if (project?.payload.kind !== "construction") throw new Error("building missing");
+    project.payload.upfrontCostMillions = cashMillions(4_000);
+    return { state, id };
+  }
+  function weeksUntilDone(from: Readonly<GameState>, id: ProjectId): number {
+    let state = from;
+    for (let week = 1; week <= 40; week += 1) {
+      state = advanceOneTick(state, content).state;
+      if (state.projects[id]?.status === "completed") return week;
+    }
+    throw new Error("never finished");
+  }
+  const quote = (state: Readonly<GameState>, id: ProjectId) =>
+    quoteRoundTheClock(state, state.run.playerLabId, id);
+
+  it("finishes in exactly the weeks it promised, for ten times the job", () => {
+    const { state, id } = bigBuilding();
+    const terms = quote(state, id);
+    expect(terms).toMatchObject({
+      costMillions: 40_000,
+      weeksSaved: 5,
+      weeksLeftAfter: 15,
+      controlCost: 3,
+      blockers: [],
+    });
+    const before = playerLab(state);
+    const after = run(state, { kind: "build-round-the-clock", projectId: id });
+    expect(playerLab(after).finance.cash).toBe(before.finance.cash - 40_000);
+    expect(playerLab(after).safety.practicalControlStrength).toBe(9);
+    expect(weeksUntilDone(state, id)).toBe(20);
+    expect(weeksUntilDone(after, id)).toBe(15);
+  });
+
+  it("keeps the weeks already worked and charges only for the weeks it saves", () => {
+    const { state, id } = bigBuilding();
+    let later: Readonly<GameState> = state;
+    for (let week = 0; week < 8; week += 1) later = advanceOneTick(later, content).state;
+    expect(quote(later, id)).toMatchObject({
+      costMillions: 24_000,
+      weeksSaved: 3,
+      weeksLeftAfter: 9,
+    });
+    const after = run(later, { kind: "build-round-the-clock", projectId: id });
+    expect(weeksUntilDone(after, id)).toBe(9);
+  });
+
+  it("works once for each job, and never on small work", () => {
+    const { state, id } = bigBuilding();
+    const after = run(state, { kind: "build-round-the-clock", projectId: id });
+    expect(quote(after, id)?.blockers).toEqual([
+      "This is already being built day and night",
+    ]);
+    expect(
+      validateCommand(
+        after,
+        content,
+        order(after, { kind: "build-round-the-clock", projectId: id }),
+      ).ok,
+    ).toBe(false);
+    const small = addProject(state, "commons", 1, "active");
+    expect(quote(state, small)).toBeUndefined();
+  });
+
+  it("needs the money, and some checks left to skip", () => {
+    const { state, id } = bigBuilding();
+    playerLab(state).finance.cash = cashMillions(39_999);
+    expect(quote(state, id)?.blockers).toEqual(["Not enough cash"]);
+    playerLab(state).finance.cash = cashMillions(100_000);
+    playerLab(state).safety.practicalControlStrength = rating(2);
+    expect(quote(state, id)?.blockers).toEqual(["There are no checks left to skip"]);
+  });
+
+  it("does not give the money back if the work is then called off", () => {
+    const { state, id } = bigBuilding();
+    const after = run(state, { kind: "build-round-the-clock", projectId: id });
+    const terms = quoteProjectCancellation(after, after.run.playerLabId, id);
+    expect(terms.refundCashMillions).toBe(4_000);
+    expect(terms.notes).toContain(
+      "The money for building day and night is not returned.",
+    );
   });
 });
 

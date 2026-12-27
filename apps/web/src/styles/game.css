@@ -24876,6 +24876,48 @@ html[data-theme="dark"] .event-education p {
   font-size: 15px;
   line-height: 1.45;
 }
+.containment-response-note {
+  max-width: 950px;
+  margin: 0;
+  color: #bdccc7;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.containment-response-grid dl {
+  display: grid;
+  gap: 0;
+  align-content: start;
+  margin: 0 0 18px;
+  border-top: 1px solid #3f4f4a;
+}
+.containment-response-grid dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid #3f4f4a;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.containment-response-grid dt {
+  color: #b8c8c2;
+}
+.containment-response-grid dd {
+  margin: 0;
+  color: #d9e3df;
+  font-weight: 700;
+  text-align: right;
+}
+.containment-response-grid .standing-strong dd {
+  color: #9fe0b8;
+}
+.containment-response-grid .standing-weak dd {
+  color: #ffab98;
+}
+.containment-response-grid .standing-unknown dd {
+  color: #e8cf8b;
+}
 .containment-response-grid small {
   align-self: end;
   margin-bottom: 12px;
@@ -29242,6 +29284,19 @@ html[data-theme="dark"] .autonomy-rung.locked .autonomy-rung-status {
 .autonomy-rung > button,
 .autonomy-rung > .autonomy-blockers {
   margin: 0 14px 14px;
+}
+.autonomy-rung-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 14px 14px;
+}
+.autonomy-rung-ask p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
 }
 .autonomy-rung button.primary.danger {
   border-color: #681811;

@@ -11,7 +11,12 @@ import {
   cancelProject,
   startConstructionProject,
 } from "../projects/project-framework.ts";
-import { cancelOwnProject, moveQueuedProject } from "../projects/project-control.ts";
+import {
+  cancelOwnProject,
+  moveQueuedProject,
+  ownProjectTitle,
+} from "../projects/project-control.ts";
+import { buildRoundTheClock } from "../projects/round-the-clock.ts";
 import type { GameCommand } from "./types.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
@@ -287,6 +292,17 @@ export function applyCommand(
     case "move-queued-project": {
       moveQueuedProject(tx, command.labId, command.projectId, command.direction);
       activateEligibleQueuedProjects(tx, content, [command.labId]);
+      break;
+    }
+    case "build-round-the-clock": {
+      const project = tx.read().projects[command.projectId];
+      if (project === undefined) throw new Error(`Unknown project ${command.projectId}`);
+      buildRoundTheClock(
+        tx,
+        command.labId,
+        command.projectId,
+        ownProjectTitle(content, project),
+      );
       break;
     }
     case "dismiss-anomaly": {

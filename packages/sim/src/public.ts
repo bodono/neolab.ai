@@ -75,6 +75,7 @@ export {
   type InvestigateAnomalyCommand,
   type CancelProjectCommand,
   type MoveQueuedProjectCommand,
+  type BuildRoundTheClockCommand,
   type RespondToDecisionEventCommand,
   type StartProductisationCommand,
   type SetModelDeploymentPolicyCommand,

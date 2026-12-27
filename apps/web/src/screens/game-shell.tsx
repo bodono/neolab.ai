@@ -750,6 +750,10 @@ export function GameShell({
       runtime.resume();
       return;
     }
+    if (destination === "running-work") {
+      revealAttentionPanel("overview", "major-projects-title");
+      return;
+    }
     if (destination === "crisis") {
       if (endgameActive) revealAttentionPanel("crisis", "crisis-command-room");
       return;
@@ -1469,6 +1473,7 @@ export function GameShell({
         view={view}
         suppressed={sideNoticeSuppressed}
         onAcknowledgePresentation={acknowledgePresentation}
+        onInspectAccess={() => revealAttentionPanel("agi", "autonomy-title")}
         onInspectRival={inspectRivalNotice}
         onInspectResearcher={inspectResearcherNotice}
       />

@@ -3585,6 +3585,26 @@ export function ModelsWorkspace({
     const exposure = Math.round(policy.exposure * 100);
     const auraPreview = selected.deployment.auraPreviewByPolicy[policy.policy];
     const thanksNote = weightsThanksNote(auraPreview);
+    // What is true of the whole plan is said once above the cards, not on each of them.
+    const timingNote = isBuildingLaunchPlan
+      ? policy.irreversible
+        ? isDraftSelected
+          ? "Once you authorise the plan, anybody can download the weights when preparation finishes, for good."
+          : "Permanent. Choose it only if you mean to give the weights away."
+        : undefined
+      : policy.irreversible
+        ? isChangingAccess
+          ? awaitingReleaseConfirmation
+            ? "Confirm to publish the weights now. They cannot be recalled, and they create no managed API demand or serving revenue."
+            : "Publishes the weights permanently. This cannot be reversed."
+          : "The weights are permanently downloadable and this cannot be reversed."
+        : isSelected && !releaseIsPlanned
+          ? hasCompletedProductisation
+            ? "This is the model's live access policy now."
+            : "Active internally now and remains in place after productisation."
+          : hasCompletedProductisation
+            ? "Changes the live model's access policy immediately."
+            : "Activates automatically when productisation finishes.";
     return (
       <article
         key={policy.policy}
@@ -3635,29 +3655,9 @@ export function ModelsWorkspace({
         {thanksNote === undefined ? null : (
           <small className="deployment-policy-timing">{thanksNote}</small>
         )}
-        <small className="deployment-policy-timing">
-          {isBuildingLaunchPlan
-            ? isDraftSelected
-              ? policy.irreversible
-                ? "Draft choice only. If the complete plan is authorised, the weights become permanently downloadable when preparation finishes."
-                : "Draft choice only. Nothing begins until the complete plan is authorised below."
-              : policy.irreversible
-                ? "Choose this as Step 1 only if you intend a permanent weights release. It will not happen by itself."
-                : "Choose this as Step 1; it will not take effect by itself."
-            : policy.irreversible
-              ? isChangingAccess
-                ? awaitingReleaseConfirmation
-                  ? "Confirm to publish the weights now. They cannot be recalled, and they create no managed API demand or serving revenue."
-                  : "Publishes the weights permanently. This cannot be reversed."
-                : "The weights are permanently downloadable and this cannot be reversed."
-              : isSelected && !releaseIsPlanned
-                ? hasCompletedProductisation
-                  ? "This is the model's live access policy now."
-                  : "Active internally now and remains in place after productisation."
-                : hasCompletedProductisation
-                  ? "Changes the live model's access policy immediately."
-                  : "Activates automatically when productisation finishes."}
-        </small>
+        {timingNote === undefined ? null : (
+          <small className="deployment-policy-timing">{timingNote}</small>
+        )}
         <button
           className={policy.irreversible ? "secondary danger" : "secondary"}
           type="button"
@@ -4544,6 +4544,9 @@ export function ModelsWorkspace({
                     {openingRequiresManagedLaunch
                       ? "Choose Guarded API or Open API for the lab's first product."
                       : "Managed access creates customer demand and revenue; internal access does not."}
+                    {isBuildingLaunchPlan
+                      ? " Nothing begins until you authorise the whole plan below."
+                      : ""}
                   </p>
                   <MechanicHelp label="Access risk">
                     Lower scores mean tighter containment. The index measures exposure,

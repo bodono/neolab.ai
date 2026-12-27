@@ -3,6 +3,7 @@ import type { CompiledContent, ContentId } from "@neolab/content-schema";
 import { facilityHardwareEra, facilityTierLimit } from "../facilities/facilities.ts";
 import type { LabId } from "../model/ids.ts";
 import type { AgiComponentType, GameState, ProjectState } from "../model/state.ts";
+import { weeksOfWorkLeft } from "../projects/progress.ts";
 import {
   AGI_COMPONENT_RULES,
   AGI_COMPONENT_TYPES,
@@ -52,10 +53,6 @@ function openProject(
     );
 }
 
-function weeksLeftIn(project: ProjectState): number {
-  return Math.ceil((1 - project.progress) * project.expectedDurationWeeks - 1e-9);
-}
-
 /** Undefined once the work is finished. */
 export function roadToAgiComponent(
   state: Readonly<GameState>,
@@ -87,7 +84,7 @@ export function roadToAgiComponent(
         payload.kind === "construction" && payload.facilityDefinitionId === facilityId,
     );
     const weeksLeft =
-      project === undefined ? definition.durationWeeks : weeksLeftIn(project);
+      project === undefined ? definition.durationWeeks : weeksOfWorkLeft(project);
     const hardware =
       definition.tier > tierLimit
         ? facilityHardwareEra(content, definition.tier)
@@ -115,7 +112,7 @@ export function roadToAgiComponent(
     ({ payload }) =>
       payload.kind === "agi-component" && payload.componentType === componentType,
   );
-  const workWeeksLeft = work === undefined ? rule.durationWeeks : weeksLeftIn(work);
+  const workWeeksLeft = work === undefined ? rule.durationWeeks : weeksOfWorkLeft(work);
   return {
     buildings: [...buildings.values()],
     workWeeksLeft,

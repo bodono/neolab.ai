@@ -72,6 +72,7 @@ import {
 import {
   STANDING_AUTONOMY_REQUIREMENTS,
   autonomySafety,
+  autonomySourceId,
   autonomyBenefitLabel,
   type AutonomySafetyTone,
   autonomyCostLabel,
@@ -183,6 +184,7 @@ import {
   type GameState,
   type ModelState,
   type ModifierState,
+  type ProjectState,
   type CandidateIncidentClass,
   type CandidateArchiveDisposition,
   type RetirementProcedureId,
@@ -260,6 +262,7 @@ import {
   quoteProjectCancellation,
   quoteProjectMove,
 } from "../projects/project-control.ts";
+import { isBuiltRoundTheClock, quoteRoundTheClock } from "../projects/round-the-clock.ts";
 import {
   evaluateModifierActivation,
   resolveModifierValue,
@@ -350,6 +353,7 @@ import {
   modifierTone,
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
+import { readableEventDecision } from "../presentation/event-decision-copy.ts";
 import {
   projectResearchCandidateOdds,
   type ResearchCandidateOdds,
@@ -461,6 +465,40 @@ export interface RunView {
       readonly countdownLabel?: string;
       readonly countdownUrgency?: "monitoring" | "urgent" | "imminent";
     };
+  };
+}
+
+/** Stays for the week after, so that a fast clock does not sweep it away unread. */
+function latestAccessChange(
+  state: Readonly<GameState>,
+  labId: LabId,
+): { readonly latestChange?: { readonly key: string; readonly summary: string } } {
+  const sourceId = autonomySourceId(labId);
+  const entry = state.decisionLog.findLast(
+    ({ tick, source }) => tick >= state.run.tick - 1 && source?.id === sourceId,
+  );
+  return entry === undefined
+    ? {}
+    : {
+        latestChange: {
+          key: `${String(entry.tick)}:${entry.summary}`,
+          summary: entry.summary,
+        },
+      };
+}
+
+function projectRoundTheClock(
+  state: Readonly<GameState>,
+  project: Readonly<ProjectState>,
+): Pick<ProjectView, "roundTheClock"> {
+  if (project.status !== "active") return {};
+  if (isBuiltRoundTheClock(state, project)) return { roundTheClock: { on: true } };
+  const quote = quoteRoundTheClock(state, project.ownerLabId, project.id);
+  if (quote === undefined) return {};
+  const { blockers, ...terms } = quote;
+  const blocker = blockers[0];
+  return {
+    roundTheClock: { on: false, ...terms, ...(blocker === undefined ? {} : { blocker }) },
   };
 }
 
@@ -849,6 +887,17 @@ export interface ProjectView {
     readonly refundLabel?: string;
     readonly notes: readonly string[];
   };
+  /** Only for the big works that money can hurry. */
+  readonly roundTheClock?:
+    | { readonly on: true }
+    | {
+        readonly on: false;
+        readonly costMillions: number;
+        readonly weeksSaved: number;
+        readonly weeksLeftAfter: number;
+        readonly controlCost: number;
+        readonly blocker?: string;
+      };
   /** Only for construction. Training reports weeks: its result stays uncertain. */
   readonly constructionProgressBasisPoints?: number;
   readonly training?: {
@@ -1651,6 +1700,8 @@ export interface ModelsView {
   readonly autonomy: {
     /** Access every new model is given without asking, by the player's order. */
     readonly standingAccessLevel?: number;
+    /** What has just changed about the model's access, in the log's own words. */
+    readonly latestChange?: { readonly key: string; readonly summary: string };
     readonly currentLevel: number;
     readonly currentLevelName: string;
     readonly currentModelDisplayName: string;
@@ -4001,6 +4052,7 @@ function projectFacilities(
                 notes: cancellation.notes,
               },
             }),
+        ...projectRoundTheClock(state, project),
         ...(isConstruction
           ? { constructionProgressBasisPoints: Math.round(project.progress * 10_000) }
           : {}),
@@ -5519,6 +5571,7 @@ function projectModels(
         ...(lab.autonomy.standingAccessLevel === undefined
           ? {}
           : { standingAccessLevel: lab.autonomy.standingAccessLevel }),
+        ...latestAccessChange(state, lab.id),
         currentLevel,
         currentLevelName: currentRule.displayName,
         currentModelDisplayName: model?.displayName ?? "No current model",
@@ -6165,10 +6218,12 @@ export function projectGameView(
       .filter((entry) => !entry.summary.startsWith("Delayed knowledge transfer from "))
       .map((entry) => ({
         tick: entry.tick,
-        summary: projectDecisionEntityNames(
-          state,
-          content,
-          projectRivalIncidentDecisionSummary(state, content, entry) ?? entry.summary,
+        summary: readableEventDecision(
+          projectDecisionEntityNames(
+            state,
+            content,
+            projectRivalIncidentDecisionSummary(state, content, entry) ?? entry.summary,
+          ),
         ),
         category: entry.category ?? "narrative",
         ...(entry.source === undefined

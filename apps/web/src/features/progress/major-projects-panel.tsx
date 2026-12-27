@@ -1,8 +1,9 @@
-import { useState, type ReactElement } from "react";
+import { Fragment, useState, type ReactElement } from "react";
 
-import type { GameView } from "@neolab/sim/public";
+import { formatValuation, type GameView } from "@neolab/sim/public";
 
 import {
+  buildRoundTheClockCommand,
   cancelProjectCommand,
   moveQueuedProjectCommand,
 } from "../../app/command-builders.ts";
@@ -101,6 +102,69 @@ function CallOffControl({
         onClick={() => setAsking(false)}
       >
         Keep going
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Money can hurry a big building. It costs a lot, and it costs some of the lab's
+ * control for good, so it says both and asks once more.
+ */
+function RoundTheClockControl({
+  project,
+  runtime,
+  view,
+}: {
+  readonly project: ProjectView;
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+}): ReactElement | null {
+  const [asking, setAsking] = useState(false);
+  const terms = project.roundTheClock;
+  if (terms === undefined) return null;
+  if (terms.on) return <small>Being built day and night</small>;
+  const price = formatValuation(terms.costMillions);
+  if (!asking || terms.blocker !== undefined) {
+    return (
+      <>
+        <button
+          className="major-project-action"
+          type="button"
+          aria-label={`Build ${project.displayName} day and night`}
+          disabled={terms.blocker !== undefined}
+          onClick={() => setAsking(true)}
+        >
+          Build day and night · {price}
+        </button>
+        {terms.blocker === undefined ? null : <small>{terms.blocker}.</small>}
+      </>
+    );
+  }
+  return (
+    <div className="major-project-stop" role="group" aria-label="Build day and night">
+      <p>
+        Ready in {terms.weeksLeftAfter} weeks, {terms.weeksSaved} sooner. Some checks will
+        be left for the morning and forgotten: Practical Control −{terms.controlCost}, for
+        good.
+      </p>
+      <button
+        className="major-project-action"
+        type="button"
+        onClick={() => {
+          runtime.dispatch(buildRoundTheClockCommand(view, project.projectId));
+          setAsking(false);
+        }}
+      >
+        Pay {price}
+      </button>
+      <button
+        className="major-project-action"
+        type="button"
+        autoFocus
+        onClick={() => setAsking(false)}
+      >
+        Let them sleep
       </button>
     </div>
   );
@@ -325,14 +389,20 @@ export function MajorProjectsPanel({
                     </p>
                     <small>{assignment.project.progressLabel}</small>
                     {assignment.reservationIndex > 0 ? null : (
-                      <CallOffControl
-                        // A slot outlives its project: without this, the next one to
-                        // take it would already be asking whether to stop.
-                        key={assignment.project.projectId}
-                        project={assignment.project}
-                        runtime={runtime}
-                        view={view}
-                      />
+                      // A slot outlives its project: without this key, the next one to
+                      // take it would already be asking whether to stop.
+                      <Fragment key={assignment.project.projectId}>
+                        <RoundTheClockControl
+                          project={assignment.project}
+                          runtime={runtime}
+                          view={view}
+                        />
+                        <CallOffControl
+                          project={assignment.project}
+                          runtime={runtime}
+                          view={view}
+                        />
+                      </Fragment>
                     )}
                   </>
                 )}

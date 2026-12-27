@@ -1043,6 +1043,7 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
     // Managing work already ordered belongs to no single workspace.
     case "cancel-project":
     case "move-queued-project":
+    case "build-round-the-clock":
       return undefined;
     case "start-fundraising-campaign":
     case "accept-funding-offer":
