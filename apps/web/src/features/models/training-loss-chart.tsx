@@ -102,7 +102,7 @@ export function TrainingLossChart({
           </span>
           <strong>Held-out validation perplexity</strong>
         </div>
-        <small>Lower is better · logarithmic scale</small>
+        <small>Lower usually means better · logarithmic scale</small>
       </div>
       <svg
         viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}

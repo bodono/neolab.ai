@@ -229,4 +229,29 @@ describe("the recurring Aura readout", () => {
     expect(view.topBar.aura.incomePerCycle).toBe(1);
     expect(view.topBar.aura.recentChanges).toEqual([]);
   });
+
+  it("says what moved Aura in words, not in the ledger's own codes", () => {
+    const state = structuredClone(newState());
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.aura.ledger.push({
+      id: "aura:test:1",
+      occurredAt: tick(3),
+      kind: "loss",
+      category: "customer-satisfaction",
+      requestedDelta: -4,
+      appliedDelta: -4,
+      lifetimeDelta: 0,
+      signalImpact: 0,
+      source: { kind: "system", id: "test" },
+    });
+    const view = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    expect(view.topBar.aura.recentChanges.map((change) => change.label)).toEqual([
+      "−4 · customers",
+    ]);
+  });
 });

@@ -258,6 +258,8 @@ export interface PostRunAuditView {
   readonly majorDraws: readonly {
     readonly source: "endgame-gate" | "decision-event";
     readonly label: string;
+    /** When an event was settled: the same event can roll more than once in a run. */
+    readonly week?: number;
     readonly draw: number;
     readonly threshold: string;
     readonly result: string;
@@ -1082,7 +1084,8 @@ function projectMajorDraws(
   const events: PostRunAuditView["majorDraws"] = Object.values(
     state.eventInstances,
   ).flatMap((instance) => {
-    if (instance.resolution === undefined) return [];
+    const resolution = instance.resolution;
+    if (resolution === undefined) return [];
     const definition = content.events.definitions[instance.definitionId];
     if (
       definition === undefined ||
@@ -1091,20 +1094,30 @@ function projectMajorDraws(
       return [];
     }
     const option = definition.options.find(
-      (candidate) => candidate.id === instance.resolution?.optionId,
+      (candidate) => candidate.id === resolution.optionId,
     );
-    return instance.resolution.outcomes.flatMap((commitment) => {
+    return resolution.outcomes.flatMap((commitment) => {
       const check = option?.checks.find(
         (candidate) => candidate.id === commitment.checkId,
       );
       const outcome = check?.outcomes.find(
         (candidate) => candidate.id === commitment.outcomeId,
       );
-      if (outcome === undefined) return [];
+      // A check with one possible result rolled nothing.
+      if (option === undefined || outcome === undefined || check?.outcomes.length === 1) {
+        return [];
+      }
+      const copy = (key: string): string =>
+        formatEventMessage(
+          content.copy.messages[key] ?? key,
+          instance.tokens,
+          content.copy.locale,
+        );
       return [
         {
           source: "decision-event" as const,
-          label: `${instance.definitionId} / ${commitment.checkId}`,
+          label: `${copy(definition.titleKey)} / ${copy(option.labelKey)}`,
+          week: resolution.resolvedAt,
           draw: commitment.draw,
           threshold:
             `this result ran from ${outcome.minimumInclusive.toFixed(4)} ` +

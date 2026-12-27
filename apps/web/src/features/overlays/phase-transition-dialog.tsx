@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import {
   FRONTIER_PHASE_FRONTIER_CAPABILITY,
   SCALING_PHASE_FRONTIER_CAPABILITY,
+  type GameView,
 } from "@neolab/sim/public";
 
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
@@ -42,24 +43,45 @@ export function facilitiesUnlockedByPhase(
 const PHASE_COPY = {
   scaling: {
     title: "The Scaling era begins",
-    trigger: `World capability has reached ${String(SCALING_PHASE_FRONTIER_CAPABILITY)}. Compute, capital, and headcount now set the pace.`,
+    threshold: SCALING_PHASE_FRONTIER_CAPABILITY,
+    pace: "Compute, capital, and headcount now set the pace.",
     next: `The Frontier era begins when any lab's model reaches Frontier Capability ${String(FRONTIER_PHASE_FRONTIER_CAPABILITY)}.`,
   },
   frontier: {
     title: "The Frontier era begins",
-    trigger: `World capability has reached ${String(FRONTIER_PHASE_FRONTIER_CAPABILITY)}. The race now turns on capability and safety evidence.`,
+    threshold: FRONTIER_PHASE_FRONTIER_CAPABILITY,
+    pace: "The race now turns on capability and safety evidence.",
     next: "AGI candidacy is ahead. Build evidence before you need it.",
   },
 } as const;
 
+/** The player's own model that crossed the line first, when it was one of theirs. */
+export function modelThatOpenedEra(
+  view: GameView,
+  phase: "scaling" | "frontier",
+): string | undefined {
+  const threshold = PHASE_COPY[phase].threshold;
+  const openedAtTick = view.meta.phaseChangedAtTick;
+  if (openedAtTick === undefined) return undefined;
+  return view.models.cards.find(
+    (card) =>
+      card.frontierCapabilityEstimate >= threshold &&
+      card.trainedAtTick <= openedAtTick &&
+      openedAtTick - card.trainedAtTick <= 1,
+  )?.displayName;
+}
+
 export function PhaseTransitionDialog({
   phase,
   content,
+  ownModelName,
   onReviewFacilities,
   onReviewResearch,
   onContinue,
 }: {
   readonly phase: "scaling" | "frontier";
+  /** The player's model that got the world here, when it was one of theirs. */
+  readonly ownModelName?: string | undefined;
   readonly content: BrowserContent;
   readonly onReviewFacilities: () => void;
   readonly onReviewResearch: () => void;
@@ -76,9 +98,18 @@ export function PhaseTransitionDialog({
         aria-modal="true"
         aria-labelledby="phase-transition-title"
       >
-        <p className="eyebrow">WORLD SHIFT // GLOBAL RACE</p>
+        <p className="eyebrow">
+          {ownModelName === undefined
+            ? "WORLD SHIFT // GLOBAL RACE"
+            : "WORLD SHIFT // THIS ONE WAS YOU"}
+        </p>
         <h2 id="phase-transition-title">{copy.title}</h2>
-        <p>{copy.trigger}</p>
+        <p>
+          {ownModelName === undefined
+            ? `World capability has reached ${String(copy.threshold)}.`
+            : `${ownModelName} has reached ${String(copy.threshold)} before anybody else's model did. Every other lab is having a meeting about it.`}{" "}
+          {copy.pace}
+        </p>
         <section className="phase-transition-unlocks" aria-label="New era unlocks">
           {unlockedFacilities.length > 0 ? (
             <div>

@@ -9,6 +9,10 @@ import {
   type EndgamePlaytestScenarioId,
 } from "../../developer/scenarios.ts";
 import { advanceOneTick } from "../../engine/advance-tick.ts";
+import {
+  AGI_COMPONENT_TYPES,
+  agiComponentFlag,
+} from "../../endgame/candidate-programme.ts";
 import { resolveRolloutDecision } from "../../endgame/rollout.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
@@ -83,6 +87,29 @@ describe("the race view", () => {
     expect(shown.headline).toContain("You have no candidate in the race.");
     expect(shown.rivalsWithoutCandidate).toHaveLength(
       Object.keys(started.world.rivals).length - 1,
+    );
+  });
+
+  it("tells a lab without a candidate what it still lacks", () => {
+    const state = scenario("endgame-rival");
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    const detail = (): string => race(advanceOneTick(state, content).state).launch.detail;
+    for (const componentType of AGI_COMPONENT_TYPES) {
+      lab.flags[agiComponentFlag(componentType)] = false;
+    }
+    expect(detail()).toMatch(
+      /^4 of the 4 works to finish: at least \d+ weeks\. You also need a stronger model\.$/,
+    );
+    const [last, ...finished] = AGI_COMPONENT_TYPES;
+    for (const componentType of finished) {
+      lab.flags[agiComponentFlag(componentType)] = true;
+    }
+    expect(detail()).toMatch(/^1 of the 4 works to finish: at least \d+ weeks?\./);
+    if (last === undefined) throw new Error("No works");
+    lab.flags[agiComponentFlag(last)] = true;
+    expect(detail()).toBe(
+      "All four works stand. You need a model good enough to nominate.",
     );
   });
 

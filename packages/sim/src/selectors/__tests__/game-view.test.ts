@@ -1128,6 +1128,45 @@ describe("projectGameView", () => {
         "All research speed +5%",
       ]),
     );
+    // The names other pages use, never the identifier in title case.
+    const labels = view.research.techTree.programmes.flatMap((programme) =>
+      programme.milestones.flatMap((milestone) =>
+        milestone.options.flatMap((option) => option.effectLabels),
+      ),
+    );
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "Reasoning & Tool Use research speed +15%",
+        expect.stringMatching(/^Owned-GPU operating cost −/),
+      ]),
+    );
+    expect(labels.join()).not.toMatch(
+      /Compute Owned|Reasoning Tools|Robotics Embodiment/,
+    );
+  });
+
+  it("says which bigger buildings are still to come, and what opens them", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const plans = () =>
+      projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).facilities.nextPlans;
+
+    expect(plans()).toMatchObject({ opensAtCapability: 30 });
+    expect(plans()?.displayNames).toContain("Data Centre II");
+
+    state.run.phase = "scaling";
+    expect(plans()).toMatchObject({ opensAtCapability: 60 });
+    expect(plans()?.displayNames).toContain("Data Centre III — Hyperscale Campus");
+
+    state.run.phase = "frontier";
+    expect(plans()?.opensAtCapability).toBeUndefined();
+    expect(plans()?.opensWithHardware).toBe("Rubin");
+
+    state.world.currentGpuGenerationId = contentId("base:gpu.markov");
+    expect(plans()).toBeUndefined();
   });
 
   it("reveals buildable facilities plus exactly one prerequisite wave", () => {
@@ -1891,6 +1930,22 @@ describe("projectGameView", () => {
     const revealed = projectGameView(state, content, context);
     expect(revealed.models.autonomy.escapedWeights).toBe(true);
     expect(revealed.models.autonomy.incidents).toEqual([]);
+
+    // The ledger says what the player did, so telling a model to stop is not "ignored".
+    const answered = structuredClone(state);
+    const moves = answered.labs[answered.run.playerLabId]?.autonomy.escalations;
+    const move = moves?.[0];
+    if (move === undefined) throw new Error("fixture missing");
+    move.stage = "infrastructure";
+    move.status = "resolved";
+    move.responseTag = "ignored";
+    const ledger = projectGameView(answered, content, context).models.autonomy.incidents;
+    expect(ledger).toEqual([
+      expect.objectContaining({
+        stageLabel: "Attempt on the power grid",
+        answerLabel: "You told it to stop",
+      }),
+    ]);
   });
 
   it("identifies a model-specific reauthorization from retained predecessor access", () => {

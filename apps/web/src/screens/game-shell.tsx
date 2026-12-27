@@ -6,6 +6,7 @@ import {
   type ResolveRolloutDecisionCommand,
   type HighScoreBoard,
   type HighScoreEntry,
+  formatGameWeekInText,
 } from "@neolab/sim/public";
 import { downloadBlob } from "../app/download-blob.ts";
 import { useGameSession, useGameStore } from "../app/runtime-provider.tsx";
@@ -65,7 +66,10 @@ import {
   OverlayHost,
   type UserOverlayRequest,
 } from "../features/overlays/overlay-host.tsx";
-import { PhaseTransitionDialog } from "../features/overlays/phase-transition-dialog.tsx";
+import {
+  modelThatOpenedEra,
+  PhaseTransitionDialog,
+} from "../features/overlays/phase-transition-dialog.tsx";
 import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.tsx";
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
 import { clockStillNeeded, useClockRestart } from "../features/race/clock-restart.ts";
@@ -221,6 +225,8 @@ export function GameShell({
   const [openedResearchDirection, setOpenedResearchDirection] = useState<string>();
   const [modelWorkspaceTab, setModelWorkspaceTab] = useState<ModelWorkspaceTab>("train");
   const [requestedModelId, setRequestedModelId] = useState<string>();
+  const [launchRequested, setLaunchRequested] = useState(false);
+  const launchShown = useCallback(() => setLaunchRequested(false), []);
   const [evaluationRequest, setEvaluationRequest] = useState<{
     readonly modelId: string;
     readonly workspace: EvaluationWorkspaceTab;
@@ -1123,6 +1129,7 @@ export function GameShell({
           <PhaseTransitionDialog
             phase={phase}
             content={content}
+            ownModelName={modelThatOpenedEra(safeView, phase)}
             onReviewFacilities={() => {
               acknowledgePhase();
               navigateSection("facilities");
@@ -1774,7 +1781,7 @@ export function GameShell({
             <small>
               {view.topBar.aura.recentChanges[0] === undefined
                 ? "No recent one-off Aura change"
-                : `Latest one-off: ${view.topBar.aura.recentChanges[0].label} · week ${String(view.topBar.aura.recentChanges[0].tick)}`}
+                : `Latest one-off: ${view.topBar.aura.recentChanges[0].label} · ${formatGameWeekInText(view.topBar.aura.recentChanges[0].tick)}`}
             </small>
             <div className="command-status-actions">
               {unlockedFeatures.has("people") ? (
@@ -2061,6 +2068,8 @@ export function GameShell({
                       );
                     }}
                     onWorkspaceChange={setModelWorkspaceTab}
+                    launchRequested={launchRequested}
+                    onLaunchShown={launchShown}
                     {...(requestedModelId === undefined ? {} : { requestedModelId })}
                     requestedWorkspace={modelWorkspaceTab}
                     runtime={runtime}
@@ -2439,6 +2448,7 @@ export function GameShell({
           runtime.acknowledgePresentation(key);
           setRequestedModelId(presentation.modelId);
           setModelWorkspaceTab("release");
+          setLaunchRequested(true);
           navigateSection("models");
         }}
         onInspectPresentation={(key) => {

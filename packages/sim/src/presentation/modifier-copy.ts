@@ -79,6 +79,11 @@ function humanizeIdentifier(value: string): string {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+/** What the game calls a research programme, from the last part of its identifier. */
+export function researchProgrammeLabel(programme: string): string {
+  return RESEARCH_DOMAIN_LABELS[programme] ?? humanizeIdentifier(programme);
+}
+
 export function weeklyProgressVariationScope(target: string): string | undefined {
   if (target === "assignedProgramme.weeklyVarianceWidth") {
     return "the assigned research programme";
@@ -88,7 +93,7 @@ export function weeklyProgressVariationScope(target: string): string | undefined
       target,
     )?.[1];
   if (domain === undefined) return undefined;
-  return RESEARCH_DOMAIN_LABELS[domain] ?? humanizeIdentifier(domain);
+  return researchProgrammeLabel(domain);
 }
 
 export function modifierTargetDisplayLabel(target: string): string {
@@ -99,7 +104,7 @@ export function modifierTargetDisplayLabel(target: string): string {
       target,
     )?.[1] ?? /^(?:domain|safety)\.([^.]+)\.researchOutput$/.exec(target)?.[1];
   if (programme !== undefined) {
-    return `${RESEARCH_DOMAIN_LABELS[programme] ?? humanizeIdentifier(programme)} research output`;
+    return `${researchProgrammeLabel(programme)} research output`;
   }
   const variationScope = weeklyProgressVariationScope(target);
   if (variationScope !== undefined) {

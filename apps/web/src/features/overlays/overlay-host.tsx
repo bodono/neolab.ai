@@ -425,7 +425,7 @@ export function OverlayHost({
                 text: `${String(comparison.tierDelta)} ${Math.abs(comparison.tierDelta) === 1 ? "tier" : "tiers"} · ${signedFrontierCapabilityDelta(comparison.frontierCapabilityDelta)} vs ${comparison.previousModelDisplayName}.`,
               }
             : {
-                label: "SAME CAPABILITY TIER",
+                label: comparison.labBest ? "NEW LAB BEST" : "SAME CAPABILITY TIER",
                 text: sameTierComparisonText(
                   comparison.previousModelDisplayName,
                   comparison.frontierCapabilityDelta,
@@ -451,7 +451,9 @@ export function OverlayHost({
                 ? comparison?.kind === "higher-tier"
                   ? "MODEL EVALUATION // NEW LAB BEST"
                   : comparison?.kind === "same-tier"
-                    ? "MODEL EVALUATION // TIER HELD"
+                    ? comparison.labBest
+                      ? "MODEL EVALUATION // NEW LAB BEST"
+                      : "MODEL EVALUATION // TIER HELD"
                     : comparison?.kind === "lower-tier"
                       ? "MODEL EVALUATION // REGRESSION"
                       : "MODEL EVALUATION"

@@ -3,6 +3,10 @@ import type { CompiledContent, ContentId } from "@neolab/content-schema";
 import { cannotPay } from "../finance/affordability.ts";
 import { awardScore } from "../engine/score.ts";
 import type { DeepMutable } from "../engine/draft.ts";
+import {
+  FRONTIER_PHASE_FRONTIER_CAPABILITY,
+  SCALING_PHASE_FRONTIER_CAPABILITY,
+} from "../engine/world-progression.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { FacilityId, LabId, ModifierId, ProjectId } from "../model/ids.ts";
 import type { FacilityInstanceState, GameState, ModifierState } from "../model/state.ts";
@@ -174,8 +178,10 @@ export function facilityHardwareEra(
 function facilityTierBlocker(tier: number): string {
   if (tier >= 5) return "Requires Markov-era hardware";
   if (tier >= 4) return "Requires Rubin-era hardware";
-  if (tier >= 3) return "Requires the frontier phase";
-  if (tier >= 2) return "Requires the scaling phase";
+  if (tier >= 3)
+    return `Opens at world capability ${String(FRONTIER_PHASE_FRONTIER_CAPABILITY)}`;
+  if (tier >= 2)
+    return `Opens at world capability ${String(SCALING_PHASE_FRONTIER_CAPABILITY)}`;
   return "Facility is not yet available";
 }
 

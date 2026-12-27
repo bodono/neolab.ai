@@ -28,7 +28,7 @@ function roundMoney(value: number): CashMillions {
   return (Math.round(value * 100) / 100) as CashMillions;
 }
 
-function formatGpuCount(value: number): string {
+export function formatGpuCount(value: number): string {
   // The sim layer must not use toLocale*: its output is environment-dependent
   // and would make saves and snapshots differ by host locale.
   return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");

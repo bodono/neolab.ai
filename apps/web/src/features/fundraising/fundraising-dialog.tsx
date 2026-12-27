@@ -102,9 +102,9 @@ export function FundraisingDialog({
               <strong>{view.fundraising.fundingScoreLabel}</strong>
             </div>
             <MechanicHelp label="Fundraising estimates">
-              Product traction reflects customer use and served-model revenue. Offers
-              scale with valuation. Conditions pay more cash; world capability and recent
-              rounds raise Aura costs.
+              Traction is customer use and revenue. Offers use your valuation when the
+              roadshow ends. Conditions pay more cash; world capability and recent rounds
+              raise Aura costs.
             </MechanicHelp>
           </div>
         </div>
@@ -267,7 +267,7 @@ export function FundraisingDialog({
                       <dd>{campaign.offerCount}</dd>
                     </div>
                     <div>
-                      <dt>Estimated capital</dt>
+                      <dt>Capital at today&apos;s valuation</dt>
                       <dd>
                         {formatValuation(campaign.estimatedCashRangeMillions[0])}–
                         {formatValuation(campaign.estimatedCashRangeMillions[1])}

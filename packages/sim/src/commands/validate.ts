@@ -12,7 +12,7 @@ import {
   planGpuPortfolio,
 } from "../compute/gpu-portfolio.ts";
 import { formatTeraflops } from "../compute/flops.ts";
-import { quoteGpuPurchase, quoteGpuSale } from "../compute/gpu-market.ts";
+import { formatGpuCount, quoteGpuPurchase, quoteGpuSale } from "../compute/gpu-market.ts";
 import { bankedRevenue, forecastFinance } from "../finance/finance.ts";
 import { formatValuation } from "../finance/valuation.ts";
 import {
@@ -2222,7 +2222,7 @@ export function validateCommand(
       }
       case "start-training-run": {
         const quote = quoteTrainingRun(state, content, command);
-        return `${quote.displayName} training authorised: ${formatTeraflops(quote.committedTeraflops)} for ${String(quote.durationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)} · ${String(quote.reservedPhysicalGpus)} physical GPUs reserved`;
+        return `${quote.displayName} training authorised: ${formatTeraflops(quote.committedTeraflops)} for ${String(quote.durationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)} · ${formatGpuCount(quote.reservedPhysicalGpus)} physical GPUs reserved`;
       }
       case "start-evaluation": {
         const quote = quoteEvaluation(state, content, command);

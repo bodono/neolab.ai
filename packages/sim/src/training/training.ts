@@ -2549,8 +2549,9 @@ export function completeTrainingRun(
   // here (they produce no model), which is the only way to keep the old one.
   // The deltas below stay informational (how much stronger/weaker it is).
   const promotedToCurrent = true;
+  // A first model has nothing to be compared with.
   const measuredFrontierDelta =
-    incumbentFrontier === undefined ? 0 : evaluatedFrontier - incumbentFrontier;
+    incumbentFrontier === undefined ? undefined : evaluatedFrontier - incumbentFrontier;
   const measuredTierDelta =
     incumbentTier === undefined
       ? evaluatedTier.level
@@ -2568,7 +2569,10 @@ export function completeTrainingRun(
       throw new Error(`Training promotion state missing for ${projectId}`);
     }
     mutableProject.payload.completionReport.promotedToCurrent = promotedToCurrent;
-    mutableProject.payload.completionReport.measuredFrontierDelta = measuredFrontierDelta;
+    if (measuredFrontierDelta !== undefined) {
+      mutableProject.payload.completionReport.measuredFrontierDelta =
+        measuredFrontierDelta;
+    }
     mutableProject.payload.completionReport.measuredTierDelta = measuredTierDelta;
     if (incumbentModelId !== undefined && incumbentModelId !== payload.futureModelId) {
       const mutableIncumbent = draft.models[incumbentModelId];

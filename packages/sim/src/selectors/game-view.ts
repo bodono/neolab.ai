@@ -109,7 +109,33 @@ const AUTONOMY_STAGE_LABELS: Readonly<Record<string, string>> = {
   experiments: "Unsanctioned experiments",
   intrusion: "Lab-systems intrusion",
   exfiltration: "Weight exfiltration",
-  infrastructure: "Infrastructure bid",
+  infrastructure: "Attempt on the power grid",
+};
+
+/** What the player did about each kind of escalation, as the ledger remembers it. */
+const AUTONOMY_ANSWER_LABELS: Readonly<
+  Record<string, Readonly<Record<string, string>> | undefined>
+> = {
+  experiments: {
+    "rolled-back": "You cut its access",
+    contained: "You tightened the sandbox",
+    ignored: "You called it initiative",
+  },
+  intrusion: {
+    "rolled-back": "You told everyone",
+    contained: "You shut it down quietly",
+    ignored: "You let it keep reading",
+  },
+  exfiltration: {
+    "rolled-back": "You cut every link",
+    contained: "You raced the copy",
+    ignored: "You called it a false alarm",
+  },
+  infrastructure: {
+    "rolled-back": "You pulled the breakers",
+    contained: "You cut the networks",
+    ignored: "You told it to stop",
+  },
 };
 import {
   THROUGHPUT_TARGET,
@@ -123,9 +149,14 @@ import {
 import {
   calculateFacilityCapacity,
   facilityConstructionMajorProjectSlots,
+  facilityHardwareEra,
   facilityTierLimit,
   quoteFacilityConstruction,
 } from "../facilities/facilities.ts";
+import {
+  FRONTIER_PHASE_FRONTIER_CAPABILITY,
+  SCALING_PHASE_FRONTIER_CAPABILITY,
+} from "../engine/world-progression.ts";
 import {
   NEGATIVE_CASH_BANKRUPTCY_WEEKS,
   bankedRevenue,
@@ -148,6 +179,7 @@ import {
 import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
 import {
   calendarFromTick,
+  type AuraCategory,
   type GameState,
   type ModelState,
   type ModifierState,
@@ -313,6 +345,7 @@ import { visibleWorldFrontierCapability } from "../rivals/signals.ts";
 import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
+  researchProgrammeLabel,
   modifierTone,
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
@@ -916,7 +949,37 @@ export interface FacilitiesView {
     readonly upcoming: boolean;
     readonly blockers: readonly string[];
   }[];
+  /** The next size of building, and what the world has to do before it can be drawn. */
+  readonly nextPlans?: {
+    /** Capability that any lab's model has to reach. */
+    readonly opensAtCapability?: number;
+    /** Hardware generation that has to arrive. */
+    readonly opensWithHardware?: string;
+    readonly displayNames: readonly string[];
+  };
   readonly projects: readonly ProjectView[];
+}
+
+function projectNextPlans(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  offered: (definition: CompiledContent["facilities"][string]) => boolean,
+): FacilitiesView["nextPlans"] {
+  const tier = facilityTierLimit(state, content) + 1;
+  const displayNames = Object.values(content.facilities)
+    .filter((definition) => definition.tier === tier && offered(definition))
+    .map((definition) => definition.displayName);
+  if (displayNames.length === 0) return undefined;
+  if (tier === 2) {
+    return { opensAtCapability: SCALING_PHASE_FRONTIER_CAPABILITY, displayNames };
+  }
+  if (tier === 3) {
+    return { opensAtCapability: FRONTIER_PHASE_FRONTIER_CAPABILITY, displayNames };
+  }
+  const hardware = facilityHardwareEra(content, tier);
+  return hardware === undefined
+    ? undefined
+    : { opensWithHardware: hardware, displayNames };
 }
 
 function facilityModifierBenefit(
@@ -1393,6 +1456,11 @@ export interface ModelCardView {
           readonly auraAward: number;
           readonly firstPublicLaunch: boolean;
           readonly firstWeightsRelease: boolean;
+          /** Weights the lab has already given away that leave less to be thanked for. */
+          readonly alreadyReleased?: {
+            readonly displayName: string;
+            readonly thanksShare: number;
+          };
         }
       >
     >;
@@ -1628,7 +1696,7 @@ export interface ModelsView {
       readonly stageLabel: string;
       readonly status: string;
       readonly detectedAtTick: number;
-      readonly responseTag?: string;
+      readonly answerLabel?: string;
     }[];
   };
   readonly safetyPractice: {
@@ -2023,6 +2091,8 @@ export interface CapabilityTierPresentationQueueItemView {
     readonly previousTierLevel: number;
     readonly tierDelta: number;
     readonly frontierCapabilityDelta: number;
+    /** True when no earlier model of this lab, not only the last one, measured as high. */
+    readonly labBest: boolean;
   };
 }
 
@@ -2386,6 +2456,23 @@ function projectIdentity(
     aiName: definition.aiFamily,
   };
 }
+
+/** What moved Aura, in a word or two that reads well after a gain or a loss. */
+const AURA_CATEGORY_LABELS: Readonly<Record<AuraCategory, string>> = {
+  paper: "a paper",
+  "model-launch": "a launch",
+  "customer-satisfaction": "customers",
+  "customer-serving": "customers",
+  safety: "safety work",
+  recruitment: "hiring",
+  fundraising: "fundraising",
+  evaluation: "model testing",
+  "researcher-relations": "your researchers",
+  institution: "your buildings",
+  incident: "an incident",
+  politics: "politics",
+  other: "events",
+};
 
 function humanizeIdentifier(value: string): string {
   const semanticTail = value.split(":").at(-1) ?? value;
@@ -3653,7 +3740,11 @@ function projectFacilities(
       )
     );
   };
+  const nextPlans = progressiveFacilityGate
+    ? undefined
+    : projectNextPlans(state, content, constructionCatalogueDefinition);
   return {
+    ...(nextPlans === undefined ? {} : { nextPlans }),
     capacity: {
       baseMajorProjectSlots: projectCapacity.baseMajorProjectSlots,
       facilityBonusMajorProjectSlots: projectCapacity.facilityBonusMajorProjectSlots,
@@ -4592,8 +4683,8 @@ function researchAdvanceEffectLabel(
           "lab.research.interpretability.output":
             "Interpretability and evals research speed",
           "lab.research.security.output": "Security and containment research speed",
-        }[effect.target] ?? humanizeIdentifier(effect.target.replace(/^lab\./, "")))
-      : `${humanizeIdentifier(programmeMatch[1])} research speed`;
+        }[effect.target] ?? modifierTargetDisplayLabel(effect.target))
+      : `${researchProgrammeLabel(programmeMatch[1])} research speed`;
   if (typeof effect.value !== "number") return `${target} updated`;
   if (effect.operation === "multiply") {
     const percentage = (effect.value - 1) * 100;
@@ -5050,6 +5141,14 @@ function projectModels(
                   auraAward: preview.auraAward,
                   firstPublicLaunch: preview.firstPublicLaunch,
                   firstWeightsRelease: preview.firstWeightsRelease,
+                  ...(preview.alreadyReleased === undefined
+                    ? {}
+                    : {
+                        alreadyReleased: {
+                          displayName: preview.alreadyReleased.displayName,
+                          thanksShare: preview.alreadyReleased.thanksShare,
+                        },
+                      }),
                 },
               ];
             },
@@ -5481,7 +5580,11 @@ function projectModels(
             detectedAtTick: escalation.detectedAt,
             ...(escalation.responseTag === undefined
               ? {}
-              : { responseTag: escalation.responseTag }),
+              : {
+                  answerLabel:
+                    AUTONOMY_ANSWER_LABELS[escalation.stage]?.[escalation.responseTag] ??
+                    escalation.responseTag,
+                }),
           })),
       };
     })(),
@@ -5988,7 +6091,7 @@ export function projectGameView(
         kind: entry.kind,
         category: entry.category,
         amount: entry.appliedDelta,
-        label: `${entry.appliedDelta >= 0 ? "+" : ""}${formatInteger(entry.appliedDelta)} · ${entry.category}`,
+        label: `${entry.appliedDelta >= 0 ? "+" : "−"}${formatInteger(Math.abs(entry.appliedDelta))} · ${AURA_CATEGORY_LABELS[entry.category]}`,
       })),
   };
 
@@ -6525,6 +6628,16 @@ export function projectGameView(
                 previousTierLevel: previousTier.level,
                 tierDelta,
                 frontierCapabilityDelta,
+                labBest: (ownerLab?.models.modelIds ?? []).every((modelId) => {
+                  const earlier = state.models[modelId];
+                  return (
+                    earlier === undefined ||
+                    model === undefined ||
+                    earlier.generationIndex >= model.generationIndex ||
+                    (earlier.measuredCapability?.frontierCapability ?? 0) <
+                      (model.measuredCapability?.frontierCapability ?? 0)
+                  );
+                }),
               },
             }),
       };

@@ -1,6 +1,6 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
 import { createNewGame, seed128, type NewGameConfig } from "@neolab/sim/public";
@@ -120,6 +120,26 @@ describe("access policy of a prepared model in Chromium", () => {
     press("Change access policy");
     press("Withdraw to internal");
     expect(policy()).toBe("internal-only");
+  });
+
+  it("shows the launch window at once when another screen asks for it", () => {
+    const shown = vi.fn();
+    act(() =>
+      root.render(
+        <ModelsWorkspace
+          content={content}
+          launchRequested
+          onLaunchShown={shown}
+          runtime={runtime}
+          view={runtime.getSnapshot().gameView}
+          onOpenAnomaly={() => undefined}
+        />,
+      ),
+    );
+    expect(document.querySelector("[role=dialog]")?.textContent).toContain(
+      "LAUNCH CONTROL",
+    );
+    expect(shown).toHaveBeenCalledOnce();
   });
 
   it("asks again before releasing the weights for good", () => {

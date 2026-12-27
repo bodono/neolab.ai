@@ -1,5 +1,6 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
+import { SCALING_PHASE_FRONTIER_CAPABILITY } from "../engine/world-progression.ts";
 import type { GameState, ProsperityProgrammeId } from "../model/state.ts";
 import { deriveProsperityProgrammes } from "../prosperity/prosperity.ts";
 import {
@@ -61,7 +62,11 @@ function statusFor(
   readonly status: ProsperityProgrammeView["status"];
   readonly label: string;
 } {
-  if (!unlocked) return { status: "locked", label: "Opens in the scaling phase" };
+  if (!unlocked)
+    return {
+      status: "locked",
+      label: `Opens with more research, or at world capability ${String(SCALING_PHASE_FRONTIER_CAPABILITY)}`,
+    };
   if (readiness < 45) return { status: "early-preparation", label: "Early preparation" };
   if (readiness < 60) return { status: "pilot-prepared", label: "Pilot prepared" };
   if (readiness < 80)

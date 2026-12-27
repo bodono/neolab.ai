@@ -113,4 +113,23 @@ describe("the player's candidate on the World page", () => {
       `Your candidate is live: proving the claim. ${leader.labName} has one too: 2–18 weeks`,
     );
   });
+
+  it("says the player is in front only when no guess about the rival is higher", () => {
+    const { leader } = runtime.getSnapshot().gameView.meta.raceEscalation;
+    if (leader === undefined) throw new Error("No rival is in the field");
+    const measured = {
+      ...leader,
+      phase: "capability",
+      capabilityRange: [9, 30],
+      capabilityConfidence: "low",
+    } as const;
+    const ahead = shown(undefined, { ...measured, playerCapability: 30.8 });
+    expect(ahead).toContain(`You are out in front. ${leader.labName} is closest behind`);
+    expect(ahead).toContain("Your best model measures 30.8");
+    const unsure = shown(undefined, { ...measured, playerCapability: 29 });
+    expect(unsure).toContain(`You and ${leader.labName} are neck and neck`);
+    expect(unsure).not.toContain("out in front");
+    const behind = shown(undefined, { ...measured, playerCapability: 12 });
+    expect(behind).toContain(`${leader.labName} leads the field`);
+  });
 });

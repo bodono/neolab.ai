@@ -459,7 +459,7 @@ export function buildAdvisoryRecommendations(
       adviser: "OPERATIONS",
       title: "Unreserved GPU headroom is getting thin",
       reason:
-        "A new training run or facility could consume the remaining flexible fleet. Compare owned, leased, and cloud capacity before the bottleneck becomes urgent.",
+        "A new training run or facility could take the last of the free GPUs. Newer GPUs do more in the same space, and another datacentre makes room for more of them.",
       actionLabel: "Open GPU market",
       destination: "buy-compute",
       urgency: "watch",

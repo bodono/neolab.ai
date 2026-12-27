@@ -165,7 +165,7 @@ describe("CandidateCustodyPanel in Chromium", () => {
     );
     expect(panel.textContent).toContain("Later capability does not change it");
     expect(panel.textContent).toContain("Dismissed signals");
-    expect(panel.textContent).toContain("DETERMINISTIC CONTAINMENT REVIEW");
+    expect(panel.textContent).toContain("CONTAINMENT REVIEW · NO LUCK INVOLVED");
     expect(panel.textContent).toContain("Preparedness 86.2 / 70.0");
     expect(panel.textContent).toContain("$2B · 12 Aura");
     const dismissedSignals = [...panel.querySelectorAll(".candidate-custody-facts div")]

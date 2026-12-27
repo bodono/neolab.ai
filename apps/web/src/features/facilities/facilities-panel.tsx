@@ -5,6 +5,7 @@ import { formatValuation, type GameView } from "@neolab/sim/public";
 import { facilityCommand } from "../../app/command-builders.ts";
 import { majorProjectActionLabel } from "../../app/major-projects.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { formatCapabilityScore } from "../models/capability-format.ts";
 import { FacilityBenefitItem } from "./facility-benefit-item.tsx";
 import { FacilityPixelIcon } from "./facility-pixel-icon.tsx";
 
@@ -129,6 +130,44 @@ function FacilityCatalogueCard({
   );
 }
 
+/** Names up to four plans, and counts the rest. */
+export function planNames(names: readonly string[]): string {
+  if (names.length <= 1) return names.join("");
+  const shown = names.length > 4 ? names.slice(0, 3) : names.slice(0, -1);
+  const rest = names.length - shown.length;
+  return `${shown.join(", ")} and ${rest === 1 ? (names.at(-1) ?? "") : `${String(rest)} more`}`;
+}
+
+function LaterPlans({
+  bestCapability,
+  nothingToBuild,
+  plans,
+}: {
+  readonly bestCapability: number;
+  readonly nothingToBuild: boolean;
+  readonly plans: NonNullable<GameView["facilities"]["nextPlans"]>;
+}): ReactElement {
+  const opens =
+    plans.opensAtCapability === undefined
+      ? `once ${plans.opensWithHardware ?? "newer"} hardware arrives`
+      : `when any lab's model reaches capability ${String(plans.opensAtCapability)}`;
+  return (
+    <section className="facility-later-plans" aria-labelledby="later-plans-title">
+      <p className="eyebrow">LATER PLANS // STILL IN THE DRAWER</p>
+      <h3 id="later-plans-title">Bigger buildings open {opens}</h3>
+      <p>
+        {planNames(plans.displayNames)}.
+        {plans.opensAtCapability === undefined || bestCapability === 0
+          ? ""
+          : ` Your best model so far is at ${formatCapabilityScore(bestCapability)}.`}
+        {nothingToBuild
+          ? " Until then you own everything there is to build. The architects are sharpening their pencils."
+          : ""}
+      </p>
+    </section>
+  );
+}
+
 export function FacilitiesPanel({
   runtime,
   view,
@@ -158,6 +197,10 @@ export function FacilitiesPanel({
     )
     .map((entry) => entry.facility);
   const nextWave = view.facilities.catalogue.filter((facility) => facility.upcoming);
+  const bestCapability = Math.max(
+    0,
+    ...view.models.cards.map((card) => card.frontierCapabilityEstimate),
+  );
   return (
     <section
       className="console-panel facilities-panel"
@@ -228,6 +271,13 @@ export function FacilitiesPanel({
             ))}
           </div>
         </section>
+      )}
+      {view.facilities.nextPlans === undefined ? null : (
+        <LaterPlans
+          bestCapability={bestCapability}
+          nothingToBuild={currentWave.length === 0 && nextWave.length === 0}
+          plans={view.facilities.nextPlans}
+        />
       )}
     </section>
   );

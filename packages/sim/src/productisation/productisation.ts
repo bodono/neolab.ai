@@ -18,6 +18,7 @@ import type { LabId, ModelId, ProjectId } from "../model/ids.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import {
   type GameState,
+  type ModelState,
   type ProjectPayload,
   type ProjectState,
   peekRunEntityId,
@@ -32,6 +33,16 @@ import type { ProjectHandler } from "../projects/project-framework.ts";
 type ProductisationPayload = Extract<ProjectPayload, { readonly kind: "productisation" }>;
 
 const OPEN_API_LAUNCH_AURA_MULTIPLIER = 1.5;
+
+/**
+ * How far a release must beat the best weights the lab has already given away to earn
+ * the full thanks. A smaller step earns its share, and a weaker model earns nothing.
+ *
+ * The award used to be paid in full for every model, so a four-week training run on a
+ * few hundred GPUs was worth more Aura than four world-first papers, as often as the
+ * player cared to repeat it.
+ */
+const WEIGHTS_RELEASE_FULL_THANKS_POINTS = 5;
 
 const OPTIMISATION_SCALING_PROGRAMME = "base:domain.optimisation-scaling";
 export const MAX_LAUNCH_EXPERIENCE = 20;
@@ -90,8 +101,41 @@ export interface ProductEngineeringBreakdown {
 export interface DeploymentAuraPreview {
   readonly firstPublicLaunch: boolean;
   readonly firstWeightsRelease: boolean;
+  /**
+   * The best model whose weights the lab has already released, set while it takes some
+   * or all of the thanks away from this one.
+   */
+  readonly alreadyReleased?: {
+    readonly modelId: ModelId;
+    readonly displayName: string;
+    readonly thanksShare: number;
+  };
   readonly rawAura: number;
   readonly auraAward: number;
+}
+
+function bestReleasedWeights(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): Readonly<ModelState> | undefined {
+  let best: Readonly<ModelState> | undefined;
+  for (const candidate of Object.values(state.models)) {
+    if (
+      candidate.id === model.id ||
+      candidate.ownerLabId !== model.ownerLabId ||
+      candidate.flags["deployment:weights-release:aura-awarded"] !== true
+    ) {
+      continue;
+    }
+    if (
+      best === undefined ||
+      (candidate.measuredCapability?.frontierCapability ?? 0) >
+        (best.measuredCapability?.frontierCapability ?? 0)
+    ) {
+      best = candidate;
+    }
+  }
+  return best;
 }
 
 export function quoteDeploymentAura(
@@ -118,10 +162,34 @@ export function quoteDeploymentAura(
     policy === "open-api"
       ? Math.ceil(basePublicLaunchAura * OPEN_API_LAUNCH_AURA_MULTIPLIER)
       : basePublicLaunchAura;
-  const rawAura = publicLaunchAura + (firstWeightsRelease ? definition.oneTimeAura : 0);
+  const released = firstWeightsRelease ? bestReleasedWeights(state, model) : undefined;
+  const thanksShare =
+    released === undefined
+      ? 1
+      : Math.min(
+          1,
+          Math.max(
+            0,
+            ((model.measuredCapability?.frontierCapability ?? 0) -
+              (released.measuredCapability?.frontierCapability ?? 0)) /
+              WEIGHTS_RELEASE_FULL_THANKS_POINTS,
+          ),
+        );
+  const rawAura =
+    publicLaunchAura +
+    (firstWeightsRelease ? Math.round(definition.oneTimeAura * thanksShare) : 0);
   return {
     firstPublicLaunch,
     firstWeightsRelease,
+    ...(released === undefined || thanksShare >= 1
+      ? {}
+      : {
+          alreadyReleased: {
+            modelId: released.id,
+            displayName: released.displayName,
+            thanksShare,
+          },
+        }),
     rawAura,
     auraAward: calculateAuraGain(
       state,

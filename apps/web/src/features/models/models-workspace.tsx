@@ -359,7 +359,7 @@ export function CandidateCustodyPanel({
                 <div className="candidate-custody-incident-review">
                   <header>
                     <div>
-                      <span>DETERMINISTIC CONTAINMENT REVIEW</span>
+                      <span>CONTAINMENT REVIEW · NO LUCK INVOLVED</span>
                       <strong>{`Preparedness ${artifact.incidentReview.preparedness.toFixed(1)} / ${artifact.incidentReview.requiredPreparedness.toFixed(1)}`}</strong>
                     </div>
                     <b>{`${formatValuation(artifact.incidentReview.cashCostMillions)} · ${String(artifact.incidentReview.auraCost)} Aura`}</b>
@@ -926,7 +926,7 @@ function deploymentPolicyPurpose(
     case "open-api":
       return "The broadest managed API launch. It attracts more demand, but raises external-access risk and incident pressure.";
     case "weights-release":
-      return "The weights become permanently downloadable. You gain aura, but users run the model themselves: no managed serving demand or API revenue.";
+      return "The weights become permanently downloadable and people run them for themselves: nothing to serve and no API revenue. It earns Aura if it beats what you gave away before.";
   }
 }
 
@@ -944,6 +944,17 @@ function deploymentAuraImpact(
     return "Already earned";
   }
   return "No gain";
+}
+
+/** Why giving away this model earns less than the first one did. */
+export function weightsThanksNote(
+  preview: GameView["models"]["cards"][number]["deployment"]["auraPreviewByPolicy"][SetModelDeploymentPolicyCommand["policy"]],
+): string | undefined {
+  const released = preview.alreadyReleased;
+  if (released === undefined) return undefined;
+  return released.thanksShare <= 0
+    ? `Everyone already has ${released.displayName}, which is at least as good. They will say thank you, but quietly.`
+    : `Everyone already has ${released.displayName}, and this is a small step up from it. Expect about ${String(Math.max(1, Math.round(released.thanksShare * 100)))}% of the usual fuss.`;
 }
 
 function evaluationPurpose(definition: EvaluationDefinition): {
@@ -1091,7 +1102,7 @@ function evaluationCaseGain(
   return earlierRungs === 0 ? 30 : 0;
 }
 
-function EvaluationProgrammeOptions({
+export function EvaluationProgrammeOptions({
   content,
   onChoose,
   runtime,
@@ -1160,6 +1171,12 @@ function EvaluationProgrammeOptions({
               validation.errors.some((error) =>
                 error.message.includes("already been selected for this model"),
               );
+            // No report yet means the test is still running, or waiting for a slot.
+            const usedLabel = selected.evaluations.some(
+              (report) => report.definitionId === definition.id,
+            )
+              ? "Already used for this model"
+              : "Under way, or in the queue";
             const copy = evaluationPurpose(definition);
             const earlierRungs = Object.values(content.evaluations.definitions).filter(
               (other) =>
@@ -1215,7 +1232,7 @@ function EvaluationProgrammeOptions({
                   </div>
                 </dl>
                 {alreadySelected ? (
-                  <p className="evaluation-used">Already used for this model</p>
+                  <p className="evaluation-used">{usedLabel}</p>
                 ) : validation.ok ? (
                   <p className="evaluation-available">Ready to run</p>
                 ) : (
@@ -1234,7 +1251,7 @@ function EvaluationProgrammeOptions({
                   onClick={() => onChoose(definition.id)}
                 >
                   {alreadySelected
-                    ? "Already used for this model"
+                    ? usedLabel
                     : majorProjectActionLabel(
                         view,
                         `Run ${definition.displayName.toLowerCase()} →`,
@@ -2026,7 +2043,12 @@ function TrainingOutcomeReport({
                     ? currentCard === undefined
                       ? "The lab has no model in service."
                       : `The lab now uses ${currentCard.displayName}.`
-                    : "The model is current, but still needs a launch plan."}
+                    : currentCard?.deployment.irreversible === true
+                      ? "The model is current, and anybody can download its weights."
+                      : currentCard !== undefined &&
+                          currentCard.deployment.policy !== "internal-only"
+                        ? "The model is current, and customers are using it."
+                        : "The model is current, but still needs a launch plan."}
       </p>
       {failed || latest.training.capabilityLostToSetbacks === 0 ? null : (
         <p className="training-outcome-loss" role="note">
@@ -3036,6 +3058,8 @@ function TrainingDialog({
 }
 
 export function ModelsWorkspace({
+  launchRequested = false,
+  onLaunchShown,
   content,
   onOpenAnomaly,
   onOpenEvaluations,
@@ -3060,6 +3084,9 @@ export function ModelsWorkspace({
   readonly requestedEvaluationWorkspace?: EvaluationWorkspaceTab;
   readonly requestedModelId?: string;
   readonly requestedWorkspace?: ModelWorkspaceTab;
+  /** Open the launch plan at once; the player has just pressed "Configure launch". */
+  readonly launchRequested?: boolean;
+  readonly onLaunchShown?: () => void;
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
   readonly workspaceMode?: ModelsWorkspaceMode;
@@ -3091,6 +3118,11 @@ export function ModelsWorkspace({
   );
   const [trainingOpen, setTrainingOpen] = useState(false);
   const [productisationOpen, setProductisationOpen] = useState(false);
+  useEffect(() => {
+    if (!launchRequested) return;
+    setProductisationOpen(true);
+    onLaunchShown?.();
+  }, [launchRequested, onLaunchShown]);
   const [confirmingRelease, setConfirmingRelease] = useState<string>();
   const [custodyNotice, setCustodyNotice] = useState<string | undefined>();
   const [nominationModelId, setNominationModelId] = useState<string | undefined>();
@@ -3552,6 +3584,7 @@ export function ModelsWorkspace({
       policy.policy !== "internal-only" && policy.policy !== "weights-release";
     const exposure = Math.round(policy.exposure * 100);
     const auraPreview = selected.deployment.auraPreviewByPolicy[policy.policy];
+    const thanksNote = weightsThanksNote(auraPreview);
     return (
       <article
         key={policy.policy}
@@ -3599,6 +3632,9 @@ export function ModelsWorkspace({
             <dd>{deploymentAuraImpact(auraPreview, policy.policy)}</dd>
           </div>
         </dl>
+        {thanksNote === undefined ? null : (
+          <small className="deployment-policy-timing">{thanksNote}</small>
+        )}
         <small className="deployment-policy-timing">
           {isBuildingLaunchPlan
             ? isDraftSelected
