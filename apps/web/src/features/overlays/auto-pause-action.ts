@@ -170,9 +170,18 @@ const PRIORITY: readonly AutoPauseReason[] = [
   "manual",
 ];
 
+/** When a crisis ends, its page goes too, so an alert must not offer to open it. */
 export function resolveAutoPauseAction(
   reasons: readonly string[],
+  crisisActive = true,
 ): AutoPauseAction | undefined {
-  const reason = PRIORITY.find((candidate) => reasons.includes(candidate));
-  return reason === undefined ? undefined : ACTIONS[reason];
+  const waiting = PRIORITY.filter((candidate) => reasons.includes(candidate)).map(
+    (reason) => ACTIONS[reason],
+  );
+  const open = waiting.find((action) => crisisActive || action.destination !== "crisis");
+  if (open !== undefined) return open;
+  const [over] = waiting;
+  return over === undefined
+    ? undefined
+    : { reason: over.reason, label: ACTIONS.manual.label, destination: "resume" };
 }

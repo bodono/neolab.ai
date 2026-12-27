@@ -164,16 +164,53 @@ export function eventHasSpentOption(
   });
 }
 
-/** Tells the player which of an option's gains would change nothing. */
+const fullNote = (label: string): string =>
+  `${label} is already as high as it goes, so this gain adds nothing.`;
+
+/** The rating as the player sees it, for those that a gain moves point by point. */
+function shownLevel(
+  lab: Readonly<LabState>,
+  name: RatingEffect["rating"],
+): number | undefined {
+  switch (name) {
+    case "safetyCulture":
+      return Math.round(lab.safety.safetyCulture);
+    case "boardPatience":
+      return Math.round(lab.organisation.boardPatience);
+    case "governmentTrust":
+      return Math.round(lab.politics.governmentTrust);
+    default:
+      return undefined;
+  }
+}
+
+/** A rating that reads 100, or that has room for only part of the gain. */
+function roomNotes(
+  lab: Readonly<LabState> | undefined,
+  effect: EventEffectDefinition,
+): readonly string[] {
+  if (lab === undefined || effect.kind !== "add-rating") return [];
+  const label = RATING_LABELS[effect.rating];
+  const level = shownLevel(lab, effect.rating);
+  if (label === undefined || level === undefined) return [];
+  const room = FULL - level;
+  if (room <= 0) return [fullNote(label)];
+  return effect.amount <= room
+    ? []
+    : [`${label} stops at ${String(FULL)}, so only +${String(room)} of this counts.`];
+}
+
+/** Tells the player which of an option's gains would change nothing, or not all they say. */
 export function spentGainNotes(
   state: Readonly<GameState>,
   content: CompiledContent,
   option: EventOptionDefinition,
 ): readonly string[] {
-  const labels = gainsOf(state, content, option).flatMap((gain) =>
-    gain.spent ? [gain.label] : [],
-  );
-  return [...new Set(labels)].map(
-    (label) => `${label} is already as high as it goes, so this gain adds nothing.`,
-  );
+  const lab = state.labs[state.run.playerLabId];
+  const notes = option.immediateEffects.flatMap((effect) => {
+    const gain = gainOf(state, content, effect);
+    if (gain === undefined) return [];
+    return gain.spent ? [fullNote(gain.label)] : roomNotes(lab, effect);
+  });
+  return [...new Set(notes)];
 }

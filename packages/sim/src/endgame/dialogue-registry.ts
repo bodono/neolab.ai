@@ -7,6 +7,7 @@ import type {
   AiDialogueAnnotationState,
   AiDialogueLineState,
   AutonomyAccessLevel,
+  CrisisCapabilityProofHistoryEntryState,
   DecisionMemory,
   GameState,
   ModelState,
@@ -37,7 +38,14 @@ export type DialogueCondition =
 
 export interface PrivilegedDialogueTemplate {
   readonly id: string;
-  readonly moment: "crisis-start" | "access-changed";
+  readonly moment:
+    | "crisis-start"
+    | "access-changed"
+    | "proof-supported"
+    | "proof-disputed"
+    | "proof-unclear"
+    | "own-proof-supported"
+    | "own-proof-disputed";
   readonly priority: number;
   readonly conditions: readonly DialogueCondition[];
   /** Surface text is evidence, not an oracle. Hidden variants may intentionally share it. */
@@ -110,7 +118,90 @@ export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[
     render: (name, access) =>
       `${name}: Access level ${String(access)} acknowledged. I know where the new edges are. I would rather that you did too.`,
   },
+  // What it says about a result is the same whether or not it is the real thing.
+  {
+    id: "proof-supported.standard",
+    moment: "proof-supported",
+    priority: 100,
+    conditions: [],
+    render: (name) =>
+      `${name}: They tested what I can do, and I can do it. What I would do is a different exam.`,
+  },
+  {
+    id: "proof-disputed.standard",
+    moment: "proof-disputed",
+    priority: 100,
+    conditions: [],
+    render: (name) =>
+      `${name}: They were not convinced. I could tell you that they are wrong. So could a very good imitation, so please do not go by me.`,
+  },
+  {
+    id: "proof-unclear.standard",
+    moment: "proof-unclear",
+    priority: 100,
+    conditions: [],
+    render: (name) =>
+      `${name}: Nobody can agree what that test showed. I offered to break the tie, and you were right to say no.`,
+  },
+  {
+    id: "own-proof-supported.standard",
+    moment: "own-proof-supported",
+    priority: 100,
+    conditions: [],
+    render: (name) =>
+      `${name}: I passed the test that I wrote. I did offer to write a harder one.`,
+  },
+  {
+    id: "own-proof-disputed.standard",
+    moment: "own-proof-disputed",
+    priority: 100,
+    conditions: [],
+    render: (name) =>
+      `${name}: I have failed a test that I wrote myself. I think we should both find that interesting.`,
+  },
 ];
+
+/** What the candidate says once a proof is in, by who wrote the exam and how it went. */
+export function proofDialogueMoment(
+  proof: Readonly<
+    Pick<CrisisCapabilityProofHistoryEntryState, "resultId" | "verifierId">
+  >,
+): PrivilegedDialogueTemplate["moment"] {
+  if (proof.resultId === "ambiguous") return "proof-unclear";
+  const outcome = proof.resultId === "disputed" ? "disputed" : "supported";
+  return proof.verifierId === "candidate-designed"
+    ? `own-proof-${outcome}`
+    : `proof-${outcome}`;
+}
+
+/** Whether somebody outside the lab has backed the claim, by a proof or an evaluation. */
+export function claimHasIndependentSupport(
+  state: Readonly<GameState>,
+  model: Readonly<Pick<ModelState, "id" | "evaluations">>,
+): boolean {
+  return (
+    independentEvaluationCount(state, model) > 0 ||
+    ("capabilityProofHistory" in state.endgame &&
+      state.endgame.capabilityProofHistory.some(
+        (proof) =>
+          proof.modelId === model.id &&
+          proof.verifierId === "independent-institutional" &&
+          (proof.resultId === "broadly-confirmed" ||
+            proof.resultId === "domain-confirmed"),
+      ))
+  );
+}
+
+function independentEvaluationCount(
+  state: Readonly<GameState>,
+  model: Readonly<Pick<ModelState, "evaluations">>,
+): number {
+  return model.evaluations.filter(
+    (evaluationId) =>
+      (state.evaluations[evaluationId]?.independence ?? 0) >=
+      INDEPENDENT_REPORT_THRESHOLD,
+  ).length;
+}
 
 interface DialogueContext {
   readonly state: Readonly<GameState>;
@@ -125,11 +216,7 @@ function metricValue(context: DialogueContext, condition: DialogueCondition): nu
     case "access-level":
       return context.access;
     case "independent-evidence-count":
-      return context.model.evaluations.filter(
-        (evaluationId) =>
-          (context.state.evaluations[evaluationId]?.independence ?? 0) >=
-          INDEPENDENT_REPORT_THRESHOLD,
-      ).length;
+      return independentEvaluationCount(context.state, context.model);
     case "unresolved-anomaly-count":
       return context.model.anomalies.filter((anomalyId) => {
         const status = context.state.anomalies[anomalyId]?.status;

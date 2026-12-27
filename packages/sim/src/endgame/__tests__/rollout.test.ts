@@ -525,6 +525,7 @@ describe("deployment rollout", () => {
       modeId: "adaptive-monitored-rollout",
     });
     state = resolvePoliticalRestrictionIfRequired(state);
+    const answered: { question: string | undefined; answer: string }[] = [];
     for (let step = 0; step < 4; step += 1) {
       state = advanceUntil(
         state,
@@ -542,6 +543,10 @@ describe("deployment rollout", () => {
       }
       const option = rolloutDecisionOptions(state)[0];
       if (option === undefined) throw new Error("Rollout decision options missing");
+      answered.push({
+        question: rolloutDecisionContext(state)?.title,
+        answer: option.label,
+      });
       state = dispatch(state, { kind: "resolve-rollout-decision", optionId: option.id });
     }
     if (state.endgame.stage !== "rollout") {
@@ -559,6 +564,16 @@ describe("deployment rollout", () => {
       intelligenceRatings: {},
       evidenceAccess: { evaluationIds: [], anomalyIds: [] },
     });
+    if (!view.active || view.stageActions.kind !== "rollout") {
+      throw new Error("Rollout page missing");
+    }
+    // The record shows what the lab answered, and still not what came of it.
+    expect(answered.length).toBeGreaterThan(1);
+    expect(
+      view.stageActions.answers
+        .slice(-answered.length)
+        .map(({ question, answer }) => ({ question, answer })),
+    ).toEqual(answered);
     if (!view.active || view.stageActions.kind !== "rollout") {
       throw new Error("Rollout view missing");
     }

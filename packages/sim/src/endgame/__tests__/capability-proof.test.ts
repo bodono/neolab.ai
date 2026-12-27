@@ -172,7 +172,7 @@ describe("endgame capability proof composer", () => {
     };
     const challenge = generatedCapabilityChallenge(model, "strongest-domain");
     expect(challenge.primaryTraits).toEqual(["scientificAbility"]);
-    expect(challenge.displayName).toContain("Scientific ability");
+    expect(challenge.displayName).toBe("Strongest-domain challenge: scientific ability");
     expect(challenge.claimScope).toBe("domain-superintelligence");
   });
 

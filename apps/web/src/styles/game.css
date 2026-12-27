@@ -7850,6 +7850,12 @@ html[data-theme="dark"] .rival-candidate-setback-dialog {
   color: #8be2c1;
   text-transform: capitalize;
 }
+.rollout-gate-list > .rollout-answer {
+  grid-template-columns: 1fr;
+}
+.rollout-gate-list > .rollout-answer > * {
+  text-transform: none;
+}
 .rollout-gate-list details {
   grid-column: 1 / -1;
   color: #aabfb9;
@@ -7862,6 +7868,10 @@ html[data-theme="dark"] .rival-candidate-setback-dialog {
   margin: 10px 0 0;
   color: #8be2c1;
   font-size: 11px;
+}
+.safety-work-note {
+  margin: 12px 0;
+  font-size: 12px;
 }
 .ai-character-panel {
   margin: 15px 0;

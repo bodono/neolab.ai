@@ -6,6 +6,13 @@ import {
 } from "../endgame/candidate-lifecycle.ts";
 import { AGI_COMPONENT_TYPES } from "../endgame/candidate-programme.ts";
 import { roadToAgiComponent } from "../endgame/candidate-road.ts";
+import {
+  CAPABILITY_CHALLENGE_RULES,
+  CAPABILITY_VERIFIER_RULES,
+  type CapabilityChallengeId,
+  type CapabilityVerifierId,
+} from "../endgame/capability-proof.ts";
+import { quoteCapabilityProofProject } from "../endgame/crisis-stages.ts";
 import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
 import { crisisAfterNomination } from "../endgame/endgame-machine.ts";
 import { nominationWait } from "../endgame/nomination-wait.ts";
@@ -157,9 +164,63 @@ function shortestReal(
   return weeks.length === 0 ? undefined : Math.min(...weeks);
 }
 
+/** The quickest proof the lab could start today, or what stands in the way of one. */
+function quickestProof(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): { readonly weeks: number } | { readonly blocker: string } {
+  const quotes = (
+    Object.keys(CAPABILITY_CHALLENGE_RULES) as CapabilityChallengeId[]
+  ).flatMap((challengeId) =>
+    (Object.keys(CAPABILITY_VERIFIER_RULES) as CapabilityVerifierId[]).map((verifierId) =>
+      quoteCapabilityProofProject(
+        state,
+        content,
+        state.run.playerLabId,
+        challengeId,
+        verifierId,
+      ),
+    ),
+  );
+  const weeks = quotes
+    .filter((quote) => quote.blockers.length === 0)
+    .map((quote) => quote.durationWeeks);
+  if (weeks.length > 0) return { weeks: Math.min(...weeks) };
+  const [quickest] = quotes.sort(
+    (left, right) => left.durationWeeks - right.durationWeeks,
+  );
+  return { blocker: quickest?.blockers[0] ?? "No proof is open" };
+}
+
+/**
+ * How fast a lab whose claim is still untested could launch. Every planned route
+ * waits for a proof that supports the claim, so the proof's weeks count too.
+ */
+function launchAfterProof(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  modelId: ModelId,
+): RaceLaunchView {
+  const route = fastestRoute(state, content, modelId);
+  if ("blocker" in route) return earliestLaunch(0, "", route, "");
+  const proof = quickestProof(state, content);
+  return "blocker" in proof
+    ? {
+        kind: "held",
+        label: "No proof open",
+        detail: `A launch needs a proof first. ${proof.blocker}.`,
+      }
+    : earliestLaunch(
+        proof.weeks,
+        `At least ${weekCount(proof.weeks)} for a proof`,
+        route,
+        "",
+      );
+}
+
 function earliestLaunch(
   waitWeeks: number,
-  waitingFor: string,
+  firstStep: string,
   route: ReturnType<typeof fastestRoute>,
   extra: string,
 ): RaceLaunchView {
@@ -173,7 +234,7 @@ function earliestLaunch(
     weeks,
     detail:
       waitWeeks > 0
-        ? `${weekCount(waitWeeks)} left on ${waitingFor}, then ${String(route.weeks)} for the ${route.name}.`
+        ? `${firstStep}, then ${String(route.weeks)} for the ${route.name}.`
         : `Fastest route: ${route.name}.${extra}`,
   };
 }
@@ -187,7 +248,10 @@ function launchAfterNomination(
   const launches = options.map(({ modelId, displayName }) => {
     const id = modelId as ModelId;
     const nominated = { ...state, endgame: crisisAfterNomination(state, id) };
-    const launch = earliestLaunch(0, "", fastestRoute(nominated, content, id), "");
+    const launch =
+      nominated.endgame.stage === "confirmation"
+        ? launchAfterProof(nominated, content, id)
+        : earliestLaunch(0, "", fastestRoute(nominated, content, id), "");
     return { ...launch, detail: `Once you nominate ${displayName}. ${launch.detail}` };
   });
   const [first] = launches.sort(
@@ -212,28 +276,27 @@ function projectLaunch(
       const route = fastestRoute(state, content, candidateId);
       const waiting = committedWeeks(state);
       if (actions.kind === "confirmation") {
-        const proof = shortestReal(actions.options);
-        return earliestLaunch(
-          waiting,
-          "the proof",
-          route,
-          proof === undefined ? "" : ` A proof adds ${String(proof)}+ weeks.`,
-        );
+        return waiting === 0
+          ? launchAfterProof(state, content, candidateId)
+          : earliestLaunch(waiting, `${weekCount(waiting)} left on the proof`, route, "");
       }
       if (actions.kind === "evidence-sprint") {
         const response = shortestReal(actions.responses);
         return earliestLaunch(
           waiting,
-          "the safety work",
+          `${weekCount(waiting)} left on the safety work`,
           route,
           response === undefined
             ? ""
             : ` More safety work adds ${String(response)}+ weeks.`,
         );
       }
+      const wait = Math.max(waiting, actions.delayWeeksRemaining);
       return earliestLaunch(
-        Math.max(waiting, actions.delayWeeksRemaining),
-        actions.delayWeeksRemaining >= waiting ? "the delay" : "the crisis work",
+        wait,
+        `${weekCount(wait)} left on ${
+          actions.delayWeeksRemaining >= waiting ? "the delay" : "the crisis work"
+        }`,
         route,
         "",
       );
@@ -287,7 +350,12 @@ function projectLaunch(
       return {
         kind: "no-candidate",
         label: "No candidate",
-        detail: "The lab is recovering from the shutdown.",
+        detail:
+          actions.phase === "moratorium-negotiation"
+            ? "The lab is asking everybody else to stop too."
+            : actions.phase === "awaiting-path"
+              ? "The lab has recovered, and is deciding what to do next."
+              : "The lab is recovering from the shutdown.",
       };
     case "pending":
       break;

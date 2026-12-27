@@ -1164,7 +1164,166 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.querySelector(".launch-stakes")?.textContent).toContain(
       "the lab waits 78 weeks before it can nominate again",
     );
+    expect(document.querySelector(".launch-stakes")?.textContent).toContain(
+      "A tougher examiner shortens that wait, unless they dispute the claim.",
+    );
     expect(document.querySelector(".launch-stakes .alarm")).toBeNull();
+  });
+
+  it("does not promise a shorter wait than the shortest one", () => {
+    const view = structuredClone(proofView()) as unknown as {
+      endgame: { commandRail: { deployNow: Record<string, unknown> } };
+    };
+    Object.assign(view.endgame.commandRail.deployNow, {
+      falseDawnPauseWeeks: 26,
+      falseDawnPauseIsShortest: true,
+    });
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    act(() =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent.includes("DEPLOY NOW"))
+        ?.click(),
+    );
+    const stakes = document.querySelector(".launch-stakes")?.textContent;
+    expect(stakes).toContain("That is the shortest wait there is.");
+    expect(stakes).not.toContain("tougher examiner");
+  });
+
+  it("shows why an order was refused, only while that is still the question", () => {
+    const refuse = vi.fn(() => ({ ok: false, errors: [{ message: "Not enough cash" }] }));
+    const refusing = { ...runtime, validate: refuse } as unknown as BrowserGameRuntime;
+    const notice = () => document.querySelector("p.crisis-notice")?.textContent;
+    act(() => root.render(<CrisisBoard view={recoveryView()} runtime={refusing} />));
+    const choose = () =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent === "Choose this future")
+        ?.click();
+    act(choose);
+    expect(notice()).toBe("Not enough cash");
+    const nextWeek = structuredClone(recoveryView()) as unknown as {
+      meta: { tick: number };
+    };
+    nextWeek.meta.tick += 1;
+    act(() =>
+      root.render(
+        <CrisisBoard view={nextWeek as unknown as GameView} runtime={refusing} />,
+      ),
+    );
+    expect(notice()).toBeUndefined();
+
+    // An accepted order leaves nothing behind: the page itself shows what it did.
+    act(() => root.render(<CrisisBoard view={recoveryView()} runtime={runtime} />));
+    act(choose);
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(notice()).toBeUndefined();
+  });
+
+  it("tells how the shutdown went, and stops saying that the lab is recovering", () => {
+    const view = structuredClone(recoveryView()) as unknown as {
+      endgame: { weeksInCrisis: number; stageActions: Record<string, unknown> };
+    };
+    view.endgame.weeksInCrisis = 1;
+    const recovery = view.endgame.stageActions;
+    recovery["shutdownReport"] = "The shutdown was verified. It grants +15 trust.";
+    const show = () => {
+      act(() =>
+        root.render(
+          <CrisisBoard
+            view={structuredClone(view) as unknown as GameView}
+            runtime={runtime}
+          />,
+        ),
+      );
+      return document.querySelector(".endgame-recovery-board")?.textContent ?? "";
+    };
+    const over = show();
+    expect(over).toContain("The recovery is over");
+    expect(over).toContain("It grants +15 trust.");
+    expect(over).not.toContain("still need time to recover");
+    expect(over).toContain("QuarantineDone");
+    expect(document.querySelector(".endgame-live-clocks")?.textContent).toContain(
+      "TIME SPENT1 week",
+    );
+    expect(document.body.textContent).not.toMatch(/\b1 weeks/);
+
+    Object.assign(recovery, { phase: "quarantine", quarantineWeeksRemaining: 1 });
+    expect(show()).toContain("The model went without a fight.");
+    expect(show()).toContain("Quarantine1 week");
+    recovery["contested"] = true;
+    expect(show()).toContain("The model resisted its shutdown.");
+  });
+
+  it("lists the lab's own answers in the public record of a launch", () => {
+    const view = structuredClone(finalReviewView()) as unknown as {
+      endgame: { stage: string; stageActions: unknown };
+    };
+    view.endgame.stage = "rollout";
+    view.endgame.stageActions = {
+      kind: "rollout",
+      deploymentModeName: "Adaptive monitored rollout",
+      controlRisk: activeRail.deployNow.controlRisk,
+      prosperityProgrammeName: "Clean energy",
+      prosperityReadiness: 60,
+      currentBeat: "demonstration",
+      completedBeats: ["authorisation", "first-operation"],
+      elapsedWeeks: 5,
+      remainingWeeks: 7,
+      totalWeeks: 12,
+      progressPercent: 42,
+      awaitingDecision: false,
+      options: [],
+      gateResults: [
+        {
+          gate: "authorisation",
+          result: "authorised",
+          resolvedAtTick: 90,
+          visibleFactors: [],
+        },
+      ],
+      answers: [
+        {
+          question: "The monitors disagree about expansion.",
+          answer: "Hold at the current scale",
+          atTick: 93,
+        },
+      ],
+    };
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    expect(document.querySelector(".rollout-gate-list")?.textContent).toBe(
+      "authorisationauthorisedThe monitors disagree about expansion.Hold at the current scale",
+    );
+  });
+
+  it("says before and after a fix what it takes from the model", () => {
+    const view = structuredClone(nextStepView()) as unknown as {
+      endgame: {
+        safetyWorkNote?: string;
+        stageActions: { responses: Record<string, unknown>[] };
+      };
+    };
+    Object.assign(view.endgame.stageActions.responses[0] ?? {}, {
+      couldCost: "A new version is made, 1 to 3 points weaker at everything.",
+    });
+    view.endgame.safetyWorkNote = "The safety work made Aquarius-9-R1.";
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    expect(document.querySelector(".safety-work-note")?.textContent).toBe(
+      "The safety work made Aquarius-9-R1.",
+    );
+    act(() =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent === "See the fixes")
+        ?.click(),
+    );
+    expect(document.body.textContent).toContain("Choose one fix.");
+    expect(document.body.textContent).toContain(
+      "What it costs the modelA new version is made, 1 to 3 points weaker at everything.",
+    );
   });
 
   it("keeps challenge and verifier radio groups independent across duplicate board surfaces", () => {

@@ -18,7 +18,7 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import type { CommandId, LabId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
-import { tick } from "../../model/units.ts";
+import { cashMillions, tick } from "../../model/units.ts";
 import { projectGameView } from "../game-view.ts";
 
 const content = validateCompiledContent(rawBundle);
@@ -117,11 +117,30 @@ describe("the race view", () => {
     const shown = race(scenario("endgame-disputed-proof"));
     expect(shown.launch.kind).toBe("earliest");
     expect(shown.launch.label).toBe(`${String(shown.launch.weeks)} weeks`);
-    expect(shown.launch.detail).toMatch(
-      /^Fastest route: .+\. A proof adds \d+\+ weeks\.$/,
+    // No route can be planned until a proof supports the claim, so its weeks count.
+    const parts = /^At least (\d+) weeks? for a proof, then (\d+) for the .+\.$/.exec(
+      shown.launch.detail,
     );
+    expect(shown.launch.weeks).toBe(Number(parts?.[1]) + Number(parts?.[2]));
     expect(shown.headline).toBe("No rival has a candidate yet. You are in front.");
     expect(shown.position).toBeUndefined();
+  });
+
+  it("counts the proof before a nomination too, and says when none can start", () => {
+    const listed = scenario("endgame-multi-latent");
+    expect(race(listed).launch.detail).toMatch(
+      /^Once you nominate .+\. At least \d+ weeks? for a proof, then \d+ for the .+\.$/,
+    );
+
+    const broke = scenario("endgame-disputed-proof");
+    const lab = broke.labs[broke.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    lab.finance.cash = cashMillions(0);
+    const { launch, headline } = race(broke);
+    expect(launch.kind).toBe("held");
+    expect(launch.weeks).toBeUndefined();
+    expect(launch.detail).toMatch(/^A launch needs a proof first\. .+\.$/);
+    expect(headline).toContain("your own launch is blocked");
   });
 
   it("lists every rival candidate in weeks, closest first", () => {

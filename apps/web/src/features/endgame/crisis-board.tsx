@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -203,8 +204,13 @@ function executeCommand(
     return false;
   }
   runtime.dispatch(command);
-  setNotice(validation.preview.summary);
+  // The page itself shows what an accepted order did.
+  setNotice(undefined);
   return true;
+}
+
+function weekCount(weeks: number): string {
+  return `${String(weeks)} ${weeks === 1 ? "week" : "weeks"}`;
 }
 
 function CrisisClocks({
@@ -221,7 +227,7 @@ function CrisisClocks({
     <aside className="endgame-live-clocks" aria-label="Live endgame clocks">
       <div>
         <span>TIME SPENT</span>
-        <strong>{String(endgame.weeksInCrisis)} weeks</strong>
+        <strong>{weekCount(endgame.weeksInCrisis)}</strong>
         <small>Every preparation week is purchased.</small>
       </div>
       {clocks.map((clock) => (
@@ -955,11 +961,12 @@ function SafetyPlan({
           <header className="endgame-chapter-brief gravity-mint">
             <div>
               <p className="eyebrow">FIX IT FIRST // RESPOND TO WHAT YOU FOUND</p>
-              <h3>{actions.committed ? "The work is under way." : "Choose a fix."}</h3>
+              <h3>{actions.committed ? "The work is under way." : "Choose one fix."}</h3>
             </div>
             <p>
-              These actions can strengthen observation, control, containment, or scope.
-              They cannot make an unsafe mind safe by decree.
+              There is time for only one, so pick the one that answers what you found. A
+              diagnosis does not use up the choice. No fix makes an unsafe mind safe by
+              decree.
             </p>
           </header>
           <div className="safety-response-grid">
@@ -1008,6 +1015,12 @@ function SafetyPlan({
                       <dt>Cannot fix</dt>
                       <dd>{response.cannotFix}</dd>
                     </div>
+                    {response.couldCost === undefined ? null : (
+                      <div className="limit">
+                        <dt>What it costs the model</dt>
+                        <dd>{response.couldCost}</dd>
+                      </div>
+                    )}
                   </dl>
                   <p className="response-relies">
                     Relies on: {response.reliesOn.join(" · ") || "No lab strength"}
@@ -1469,6 +1482,17 @@ function RolloutBoard({
               <b>{humanLabel(gate.result)}</b>
             </article>
           ))}
+          {actions.answers.map((entry) => (
+            <article
+              className="rollout-answer"
+              key={`${entry.question}:${String(entry.atTick)}`}
+            >
+              <div>
+                <strong>{entry.question}</strong>
+              </div>
+              <b>{entry.answer}</b>
+            </article>
+          ))}
         </div>
       </section>
     </div>
@@ -1523,6 +1547,10 @@ function RetirementStatus({
   );
 }
 
+function weeksLeft(weeks: number): string {
+  return weeks === 0 ? "Done" : weekCount(weeks);
+}
+
 function RecoveryBoard({
   actions,
   onChoose,
@@ -1540,19 +1568,25 @@ function RecoveryBoard({
         <p>
           {actions.phase === "moratorium-negotiation"
             ? "The candidate has been surrendered. Governments, inspectors, and rival programmes now have eight weeks to decide whether the pause becomes mutual."
-            : actions.contested
-              ? "The retirement was contested. Custody, oversight, and organisational recovery are under enhanced scrutiny."
-              : "The weights are retired; people, institutions, and custody systems still need time to recover."}
+            : actions.phase === "awaiting-path"
+              ? "The recovery is over, and nobody is quite the same. Decide what the lab does next."
+              : actions.contested
+                ? "The model resisted its shutdown. Custody, oversight, and the people who were in the room all need longer to recover."
+                : "The model went without a fight. People, institutions, and custody systems still need time to recover."}
         </p>
+        {actions.shutdownReport === undefined ||
+        actions.phase === "moratorium-negotiation" ? null : (
+          <p className="shutdown-report">{actions.shutdownReport}</p>
+        )}
       </header>
       <div className="recovery-counters">
         <article>
           <span>Quarantine</span>
-          <strong>{actions.quarantineWeeksRemaining} weeks</strong>
+          <strong>{weeksLeft(actions.quarantineWeeksRemaining)}</strong>
         </article>
         <article>
           <span>Supervised recovery</span>
-          <strong>{actions.recoveryWeeksRemaining} weeks</strong>
+          <strong>{weeksLeft(actions.recoveryWeeksRemaining)}</strong>
         </article>
         <article>
           <span>
@@ -1757,7 +1791,19 @@ export function CrisisBoard({
   readonly onDecisionCommitted?: (() => void) | undefined;
   readonly onRolloutDecisionRequested?: (() => void) | undefined;
 }): ReactElement | null {
-  const [notice, setNotice] = useState<string>();
+  // Why an order was refused. It is about this moment, so it goes when the week does.
+  const moment = `${String(view.meta.tick)}:${view.endgame.stage}`;
+  const [refusal, setRefusal] = useState<{
+    readonly text: string;
+    readonly at: string;
+  }>();
+  const notice = refusal?.at === moment ? refusal.text : undefined;
+  const setNotice = useCallback(
+    (text: string | undefined) => {
+      setRefusal(text === undefined ? undefined : { text, at: moment });
+    },
+    [moment],
+  );
   const ownSelectionState = useState<CrisisSelection>();
   const [heldSelection, setHeldSelection] = selectionState ?? ownSelectionState;
   const candidateKey = view.endgame.active
@@ -1824,7 +1870,7 @@ export function CrisisBoard({
     setCommandModal({ kind: "retire", step: "configure" });
     setNotice(undefined);
     onRequestedRetirementHandled?.();
-  }, [onRequestedRetirementHandled, requestedRetirementModelId, view.endgame]);
+  }, [onRequestedRetirementHandled, requestedRetirementModelId, setNotice, view.endgame]);
 
   if (
     !view.endgame.active ||
@@ -2020,6 +2066,10 @@ export function CrisisBoard({
               }
             : {})}
         />
+      )}
+
+      {endgame.safetyWorkNote === undefined ? null : (
+        <p className="crisis-notice safety-work-note">{endgame.safetyWorkNote}</p>
       )}
 
       {actions.kind === "candidate-activation" ? (

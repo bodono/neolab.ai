@@ -2635,6 +2635,10 @@ describe("canonical candidate retirement", () => {
       return view.stageActions;
     };
     expect(recoveryPage(destroyed).trainingOpen).toBe(true);
+    // How it went and what it earned, in the lab's own record.
+    expect(recoveryPage(destroyed).shutdownReport).toMatch(
+      /^Candidate retirement independently verified\..*\+5 Government Trust, \+5 Spendable Aura/,
+    );
     for (const disposition of ["filtered-technical-note", "full-archive"] as const) {
       const kept = retirePreparedCandidate(disposition);
       expect(kept.endgameHistory.recoveryObligation?.trainingOpen).toBe(undefined);

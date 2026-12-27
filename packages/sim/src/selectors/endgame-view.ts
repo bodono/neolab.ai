@@ -14,6 +14,7 @@ import type {
 import {
   AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY,
   CAPABILITY_ATTRIBUTES,
+  satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
 import { isModelIsolated } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
@@ -93,6 +94,7 @@ import {
   quoteCandidateSafetyResponse,
   quoteCapabilityProofProject,
 } from "../endgame/crisis-stages.ts";
+import { claimHasIndependentSupport } from "../endgame/dialogue-registry.ts";
 import {
   controlRiskEstimator,
   type ControlRiskEstimate,
@@ -136,6 +138,12 @@ export interface CrisisClockView {
   readonly estimateLabel: string;
   readonly urgency: "monitoring" | "urgent" | "imminent";
   readonly confidence: "low" | "medium" | "high";
+}
+
+export interface RolloutAnswerView {
+  readonly question: string;
+  readonly answer: string;
+  readonly atTick: number;
 }
 
 interface PlayerSafeGateResultView {
@@ -328,6 +336,8 @@ export interface EndgameCommandRailView {
     readonly underAlarm: boolean;
     /** Weeks before another nomination if this launch is a False Dawn. */
     readonly falseDawnPauseWeeks?: number;
+    /** No examiner could make that wait any shorter. */
+    readonly falseDawnPauseIsShortest?: boolean;
   };
   readonly retirement: {
     readonly available: boolean;
@@ -479,6 +489,7 @@ export type CrisisStageActionsView =
         readonly reliesOn: readonly string[];
         readonly improves: string;
         readonly cannotFix: string;
+        readonly couldCost?: string;
         readonly durationWeeks: number;
         readonly cashCostMillions: number;
         readonly auraCost: number;
@@ -639,6 +650,8 @@ export type CrisisStageActionsView =
       /** Nothing was kept, so training of any size may start during the recovery. */
       readonly trainingOpen: boolean;
       readonly contested: boolean;
+      /** The lab's own record of how the shutdown went and what it earned. */
+      readonly shutdownReport?: string;
       readonly selectedPath?: "successor-programme" | "durable-moratorium";
       readonly moratoriumNegotiationWeeksRemaining?: number;
       readonly moratoriumForecast: MoratoriumForecastView;
@@ -686,6 +699,7 @@ export type CrisisStageActionsView =
         readonly blocker?: string;
       }[];
       readonly gateResults: readonly PlayerSafeGateResultView[];
+      readonly answers: readonly RolloutAnswerView[];
     }
   | {
       readonly kind: "world-waiting";
@@ -854,6 +868,8 @@ export type EndgameView =
       readonly clocks: readonly CrisisClockView[];
       readonly aiCharacter?: AiCharacterView;
       readonly commandRail: EndgameCommandRailView;
+      /** What finished safety work left behind, when the player could miss it. */
+      readonly safetyWorkNote?: string;
       /** Append-only, player-safe proof ledger retained across every crisis chapter. */
       readonly proofHistory: readonly CapabilityProofHistoryView[];
       readonly stageActions: CrisisStageActionsView;
@@ -938,7 +954,7 @@ function projectClocks(
     label: "Political window",
     estimateRangeWeeks: politicalRange,
     estimateLabel:
-      politicalRange === null ? "No intervention in sight" : rangeLabel(politicalRange),
+      politicalRange === null ? "No new order in sight" : rangeLabel(politicalRange),
     urgency: politicalRange === null ? "monitoring" : urgency(politicalRange),
     confidence: pressure.final >= 60 ? "medium" : "low",
   };
@@ -1450,6 +1466,9 @@ function stageActions(
             reliesOn: [...response.reliesOn],
             improves: response.improves,
             cannotFix: response.cannotFix,
+            ...(response.couldCost === undefined
+              ? {}
+              : { couldCost: response.couldCost }),
             durationWeeks: response.durationWeeks,
             cashCostMillions: response.cashCostMillions,
             auraCost: response.auraCost,
@@ -1705,6 +1724,11 @@ function stageActions(
             : state.run.tick < recovery.quarantineEndsAt
               ? ("quarantine" as const)
               : ("supervised-rebuild" as const);
+      const shutdownReport = state.decisionLog.findLast(
+        (entry) =>
+          RETIREMENT_REPORT_IDS.has(entry.source?.id ?? "") &&
+          entry.relatedIds?.includes(recovery.retiredModelId) === true,
+      )?.summary;
       return {
         kind: "recovery",
         retiredModelId: recovery.retiredModelId,
@@ -1714,6 +1738,7 @@ function stageActions(
         recoveryWeeksRemaining: Math.max(0, recovery.recoveryEndsAt - state.run.tick),
         trainingOpen: trainingRecoveryPhase(state) === undefined,
         contested: recovery.contested,
+        ...(shutdownReport === undefined ? {} : { shutdownReport }),
         moratoriumForecast: projectMoratoriumForecastView(
           state,
           content,
@@ -1796,6 +1821,7 @@ function stageActions(
         gateResults: playerSafeGateResults(
           rollout.gateResolutions.filter((gate) => gate.gate === "authorisation"),
         ),
+        answers: rolloutAnswers(state, rollout),
       };
     }
     case "world-waiting": {
@@ -1896,6 +1922,60 @@ function rolloutControlRisk(
   return estimate;
 }
 
+/** The player's own answers on this launch, oldest first. Never what they led to. */
+function rolloutAnswers(
+  state: Readonly<GameState>,
+  rollout: Readonly<CrisisRolloutState>,
+): readonly RolloutAnswerView[] {
+  return state.decisionLog.flatMap((entry) => {
+    const source = entry.source?.id ?? "";
+    if (
+      entry.tick < rollout.rolloutStartedAt ||
+      !(
+        source === "endgame.authorisation-crisis" || source.startsWith("endgame.rollout.")
+      )
+    ) {
+      return [];
+    }
+    const [question, answer] = entry.summary.split(" Response: ");
+    return question === undefined || answer === undefined
+      ? []
+      : [{ question, answer: answer.replace(/\.$/, ""), atTick: entry.tick }];
+  });
+}
+
+/**
+ * Hardening that weakened the model too much offers no choice, so without this line the
+ * player would pay for six weeks of work and hear nothing.
+ */
+function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined {
+  const crisis = state.endgame;
+  if (!("targetedResponseHistory" in crisis) || crisis.stage === "recovery") {
+    return undefined;
+  }
+  const work = crisis.targetedResponseHistory.findLast(
+    (entry) =>
+      entry.completedAt !== undefined && entry.modelId === crisis.candidateModelId,
+  );
+  const kept = state.models[crisis.candidateModelId];
+  const made =
+    work?.resultModelId === undefined ? undefined : state.models[work.resultModelId];
+  if (
+    kept === undefined ||
+    made === undefined ||
+    made.id === kept.id ||
+    satisfiesAgiCandidateCapabilityGate(made.trueCapability)
+  ) {
+    return undefined;
+  }
+  return `The safety work made ${made.displayName}, but it is no longer capable enough to be a candidate. ${kept.displayName} stays nominated, and the lab keeps what the drills taught it.`;
+}
+
+const RETIREMENT_REPORT_IDS: ReadonlySet<string> = new Set([
+  "endgame.candidate-retired",
+  "endgame.latent-candidate-retired",
+]);
+
 function projectCommandRail(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1906,6 +1986,12 @@ function projectCommandRail(
     state,
     content,
   )?.({ id: "deploy-now", fitScore: 0 });
+  const pauseWeeks =
+    model === undefined ||
+    !("capabilityProofHistory" in state.endgame) ||
+    lineageFinding(state, model.lineageId)?.genuine === true
+      ? undefined
+      : falseDawnPauseWeeks(state.endgame.capabilityProofHistory, model.id);
   const deployBlockers: string[] = [];
   if (model === undefined)
     deployBlockers.push("Nominate an exact candidate artifact first");
@@ -1989,15 +2075,12 @@ function projectCommandRail(
         "Zero preparation weeks. Every unresolved uncertainty and weakness carries into deployment unchanged.",
       ...(deployNowRisk === undefined ? {} : { controlRisk: deployNowRisk }),
       underAlarm: hasOpenAlarm(model) && alarmBlocker === undefined,
-      ...(model === undefined ||
-      !("capabilityProofHistory" in state.endgame) ||
-      lineageFinding(state, model.lineageId)?.genuine === true
+      ...(pauseWeeks === undefined
         ? {}
         : {
-            falseDawnPauseWeeks: falseDawnPauseWeeks(
-              state.endgame.capabilityProofHistory,
-              model.id,
-            ),
+            falseDawnPauseWeeks: pauseWeeks,
+            falseDawnPauseIsShortest:
+              pauseWeeks <= falseDawnPauseWeeksFor("independent-institutional"),
           }),
     },
     retirement: {
@@ -2055,7 +2138,14 @@ function projectAiCharacter(
       id: line.id,
       createdAtTick: line.createdAt,
       text: line.text,
-      annotations: line.annotations.map((annotation) => ({ ...annotation })),
+      // A line keeps the words of its day, but a note on it must still be true.
+      annotations: line.annotations
+        .filter(
+          (annotation) =>
+            annotation.kind !== "no-independent-evidence" ||
+            !claimHasIndependentSupport(state, model),
+        )
+        .map((annotation) => ({ ...annotation })),
     })),
     accessOptions: ([0, 1, 2, 3, 4, 5] as const).map((level) => {
       const quote = quoteCandidateAccess(state, model.id, level);
@@ -2147,6 +2237,7 @@ export function projectEndgameView(
   const aiCharacter =
     modelId === undefined ? undefined : projectAiCharacter(state, modelId);
   const actions = stageActions(state, content, context);
+  const safetyWorkNote = finishedSafetyWorkNote(state);
   // Candidate activation auto-pauses once, but delaying nomination deliberately
   // advances rival, finance, and artifact-hazard clocks. Only decisions that a
   // further tick could bypass are hard stops.
@@ -2182,6 +2273,7 @@ export function projectEndgameView(
     clocks: projectClocks(state, content, context),
     ...(aiCharacter === undefined ? {} : { aiCharacter }),
     commandRail: projectCommandRail(state, content, modelId),
+    ...(safetyWorkNote === undefined ? {} : { safetyWorkNote }),
     proofHistory:
       state.endgame.stage === "candidate-activation"
         ? []

@@ -1,6 +1,7 @@
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
-import type { LabId } from "../model/ids.ts";
-import type { GameState } from "../model/state.ts";
+import type { LabId, ModifierId } from "../model/ids.ts";
+import type { GameState, RivalCandidateCountdownState } from "../model/state.ts";
+import { tick } from "../model/units.ts";
 import { pactResearchPace } from "../politics/pact.ts";
 
 /**
@@ -40,6 +41,43 @@ export function calculateRivalResearchPace(
 export function calculateRivalLaunchPace(state: Readonly<GameState>): number {
   return resolveModifierValue(state, "world.rival.progress", 1, { onlyTemporary: true })
     .final;
+}
+
+/**
+ * Weeks until a rival's launch if nothing else happens: its own plan, and the deals and
+ * events already slowing or hurrying every rival, for as long as each still lasts. The
+ * player was told about those, so an estimate that left them out would stand still for
+ * weeks and look broken.
+ */
+export function weeksUntilRivalLaunch(
+  state: Readonly<GameState>,
+  countdown: Readonly<
+    Pick<RivalCandidateCountdownState, "completesAt" | "paceDriftWeeks" | "startedAt">
+  >,
+): number {
+  const now = state.run.tick;
+  const planned = Math.max(0, countdown.completesAt - now);
+  const lastsUntil = resolveModifierValue(state, "world.rival.progress", 1, {
+    onlyTemporary: true,
+  }).contributions.reduce<number>(
+    (latest, { modifierId }) =>
+      Math.max(latest, state.modifiers[modifierId as ModifierId]?.endsAt ?? 0),
+    now,
+  );
+  let drift = countdown.paceDriftWeeks ?? 0;
+  for (let week: number = now; week < lastsUntil; week += 1) {
+    // The week a countdown starts is not counted against it.
+    if (week === countdown.startedAt) continue;
+    drift +=
+      1 - calculateRivalLaunchPace({ ...state, run: { ...state.run, tick: tick(week) } });
+    if (week - now >= planned + wholeDriftWeeks(drift)) return week - now;
+  }
+  return Math.max(lastsUntil - now, planned + wholeDriftWeeks(drift));
+}
+
+/** Rounded first, so that ten weeks at 90% pace cost one whole week and not 0.999... */
+function wholeDriftWeeks(drift: number): number {
+  return Math.trunc(Math.round(drift * 1e6) / 1e6);
 }
 
 /**
