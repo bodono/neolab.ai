@@ -1,8 +1,14 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
-import { launchAlarmBlocker } from "../endgame/candidate-lifecycle.ts";
+import {
+  isCandidateArtifactEligible,
+  launchAlarmBlocker,
+} from "../endgame/candidate-lifecycle.ts";
+import { AGI_COMPONENT_TYPES } from "../endgame/candidate-programme.ts";
+import { roadToAgiComponent } from "../endgame/candidate-road.ts";
 import { deploymentStrategies } from "../endgame/deployment-strategies.ts";
 import { crisisAfterNomination } from "../endgame/endgame-machine.ts";
+import { nominationWait } from "../endgame/nomination-wait.ts";
 import { deploymentRouteBlockers, rolloutWeeksFor } from "../endgame/resolution.ts";
 import type { ModelId } from "../model/ids.ts";
 import type { GameState, ModelState } from "../model/state.ts";
@@ -365,6 +371,32 @@ function comparison(
   return { position: "close", headline: `Too close to call. ${timing}; ${yours}.` };
 }
 
+/** What the player still has to do before there is anything to nominate. */
+function describeRoadToCandidate(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): string {
+  const labId = state.run.playerLabId;
+  const pause = nominationWait(state);
+  if (pause !== undefined) {
+    return `You may nominate a model again in ${weekCount(pause.endsAt - state.run.tick)}.`;
+  }
+  const roads = AGI_COMPONENT_TYPES.flatMap((componentType) => {
+    const road = roadToAgiComponent(state, content, labId, componentType);
+    return road === undefined ? [] : [road.weeksAtLeast];
+  });
+  const modelReady = Object.values(state.models).some(
+    (model) => model.ownerLabId === labId && isCandidateArtifactEligible(model),
+  );
+  if (roads.length === 0) {
+    return modelReady
+      ? "You have a model ready to nominate."
+      : "All four works stand. You need a model good enough to nominate.";
+  }
+  const works = `${String(roads.length)} of the 4 works to finish: at least ${weekCount(Math.max(...roads))}.`;
+  return modelReady ? works : `${works} You also need a stronger model.`;
+}
+
 /**
  * The race in one place: your next possible launch against every rival's. Shown
  * from the first live candidate, whoever owns it, until the outcome is settled.
@@ -409,7 +441,7 @@ export function projectRaceView(
     : {
         kind: "no-candidate",
         label: "No candidate yet",
-        detail: "You need a model ready to nominate.",
+        detail: describeRoadToCandidate(state, content),
       };
   const nameOf = (labId: string): string =>
     labs.find((lab) => lab.labId === labId)?.labName ?? "A rival";
