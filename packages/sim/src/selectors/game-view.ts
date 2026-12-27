@@ -151,6 +151,7 @@ import {
 import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
 import {
   calendarFromTick,
+  type AuraCategory,
   type GameState,
   type ModelState,
   type ModifierState,
@@ -316,6 +317,7 @@ import { visibleWorldFrontierCapability } from "../rivals/signals.ts";
 import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
+  researchProgrammeLabel,
   modifierTone,
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
@@ -2406,6 +2408,23 @@ function projectIdentity(
     aiName: definition.aiFamily,
   };
 }
+
+/** What moved Aura, in a word or two that reads well after a gain or a loss. */
+const AURA_CATEGORY_LABELS: Readonly<Record<AuraCategory, string>> = {
+  paper: "a paper",
+  "model-launch": "a launch",
+  "customer-satisfaction": "customers",
+  "customer-serving": "customers",
+  safety: "safety work",
+  recruitment: "hiring",
+  fundraising: "fundraising",
+  evaluation: "model testing",
+  "researcher-relations": "your researchers",
+  institution: "your buildings",
+  incident: "an incident",
+  politics: "politics",
+  other: "events",
+};
 
 function humanizeIdentifier(value: string): string {
   const semanticTail = value.split(":").at(-1) ?? value;
@@ -4602,8 +4621,8 @@ function researchAdvanceEffectLabel(
           "lab.research.interpretability.output":
             "Interpretability and evals research speed",
           "lab.research.security.output": "Security and containment research speed",
-        }[effect.target] ?? humanizeIdentifier(effect.target.replace(/^lab\./, "")))
-      : `${humanizeIdentifier(programmeMatch[1])} research speed`;
+        }[effect.target] ?? modifierTargetDisplayLabel(effect.target))
+      : `${researchProgrammeLabel(programmeMatch[1])} research speed`;
   if (typeof effect.value !== "number") return `${target} updated`;
   if (effect.operation === "multiply") {
     const percentage = (effect.value - 1) * 100;
@@ -5994,7 +6013,7 @@ export function projectGameView(
         kind: entry.kind,
         category: entry.category,
         amount: entry.appliedDelta,
-        label: `${entry.appliedDelta >= 0 ? "+" : ""}${formatInteger(entry.appliedDelta)} · ${entry.category}`,
+        label: `${entry.appliedDelta >= 0 ? "+" : "−"}${formatInteger(Math.abs(entry.appliedDelta))} · ${AURA_CATEGORY_LABELS[entry.category]}`,
       })),
   };
 

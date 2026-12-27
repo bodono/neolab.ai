@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
+import { describePaperUnlockEffect } from "../../research/papers.ts";
 import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
@@ -73,6 +74,20 @@ describe("modifierTone", () => {
     expect(modifierTone("lab.market.demandCeiling", "multiply", 0.85)).toBe("hurts");
     expect(modifierTone("researcher.moraleTarget", "add", -3)).toBe("hurts");
     expect(modifierTone("lab.research.all.output", "multiply", 1.05)).toBe("helps");
+  });
+});
+
+describe("effects of papers", () => {
+  it("calls a research programme what the rest of the game calls it", () => {
+    const label = (target: string): string =>
+      describePaperUnlockEffect({ target, operation: "multiply", value: 1.1 });
+    expect(label("lab.research.domain.reinforcement-agency.output")).toBe(
+      "Reinforcement Learning & Agency research output +10%",
+    );
+    expect(label("lab.research.domain.reasoning-tools.output")).toBe(
+      "Reasoning & Tool Use research output +10%",
+    );
+    expect(label("lab.compute.ownedPowerCost")).toBe("Owned-GPU operating cost +10%");
   });
 });
 

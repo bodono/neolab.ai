@@ -16,6 +16,10 @@ import { isFlavourUnlockTarget } from "../engine/consumed-targets.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { LabId } from "../model/ids.ts";
 import type { GamePhase, GameState } from "../model/state.ts";
+import {
+  modifierTargetDisplayLabel,
+  researchProgrammeLabel,
+} from "../presentation/modifier-copy.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { rivalPaperLevel } from "../rivals/research.ts";
@@ -440,7 +444,7 @@ export function describePaperUnlockEffect(
   const target = (() => {
     const researchDomain = /^lab\.research\.domain\.(.+)\.output$/.exec(effect.target);
     if (researchDomain?.[1] !== undefined) {
-      return `${humanizePaperIdentifier(researchDomain[1])} research output`;
+      return `${researchProgrammeLabel(researchDomain[1])} research output`;
     }
     const prosperity = /^prosperity\.programme\.(.+)\.readiness$/.exec(effect.target);
     if (prosperity?.[1] !== undefined) {
@@ -461,7 +465,7 @@ export function describePaperUnlockEffect(
         "lab.costs.fixed": "Fixed operating cost",
         "serving.computePerRequest": "Serving compute per request",
         "world.rival.progress": "Global rival research speed",
-      }[effect.target] ?? humanizePaperIdentifier(effect.target.replace(/^lab\./, ""))
+      }[effect.target] ?? modifierTargetDisplayLabel(effect.target)
     );
   })();
   if (typeof effect.value !== "number") return `${target} updated`;

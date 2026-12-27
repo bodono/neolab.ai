@@ -6,6 +6,7 @@ import {
   type ResolveRolloutDecisionCommand,
   type HighScoreBoard,
   type HighScoreEntry,
+  formatGameWeekInText,
 } from "@neolab/sim/public";
 import { downloadBlob } from "../app/download-blob.ts";
 import { useGameSession, useGameStore } from "../app/runtime-provider.tsx";
@@ -1778,7 +1779,7 @@ export function GameShell({
             <small>
               {view.topBar.aura.recentChanges[0] === undefined
                 ? "No recent one-off Aura change"
-                : `Latest one-off: ${view.topBar.aura.recentChanges[0].label} · week ${String(view.topBar.aura.recentChanges[0].tick)}`}
+                : `Latest one-off: ${view.topBar.aura.recentChanges[0].label} · ${formatGameWeekInText(view.topBar.aura.recentChanges[0].tick)}`}
             </small>
             <div className="command-status-actions">
               {unlockedFeatures.has("people") ? (

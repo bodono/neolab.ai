@@ -1128,6 +1128,21 @@ describe("projectGameView", () => {
         "All research speed +5%",
       ]),
     );
+    // The names other pages use, never the identifier in title case.
+    const labels = view.research.techTree.programmes.flatMap((programme) =>
+      programme.milestones.flatMap((milestone) =>
+        milestone.options.flatMap((option) => option.effectLabels),
+      ),
+    );
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "Reasoning & Tool Use research speed +15%",
+        expect.stringMatching(/^Owned-GPU operating cost −/),
+      ]),
+    );
+    expect(labels.join()).not.toMatch(
+      /Compute Owned|Reasoning Tools|Robotics Embodiment/,
+    );
   });
 
   it("says which bigger buildings are still to come, and what opens them", () => {
