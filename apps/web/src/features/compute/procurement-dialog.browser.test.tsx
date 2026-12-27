@@ -3,7 +3,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
-import { seed128, type GameCommand, type NewGameConfig } from "@neolab/sim/public";
+import {
+  createNewGame,
+  seed128,
+  type GameCommand,
+  type NewGameConfig,
+} from "@neolab/sim/public";
 
 import type { AnimationFrameScheduler } from "../../runtime/index.ts";
 import { BrowserGameRuntime } from "../../runtime/index.ts";
@@ -237,5 +242,89 @@ describe("GPU procurement quantities in Chromium", () => {
     const terms = mount.querySelector(".procurement-row-title small")?.textContent;
     expect(terms).toContain(`${formatProcurementMoney(0.72)} per 1,000`);
     expect(terms).toContain(`${formatProcurementMoney(0.07)}/cycle · delivery 4w`);
+  });
+
+  describe("with old GPUs to replace", () => {
+    function labWithOldGpus(cashMillions: number, physicalCount = 4_000): void {
+      runtime.dispose();
+      const state = structuredClone(createNewGame(config(), content)) as unknown as {
+        run: { playerLabId: string };
+        world: { currentGpuGenerationId: string };
+        labs: Record<
+          string,
+          {
+            finance: { cash: number };
+            compute: { lots: object[] };
+          }
+        >;
+      };
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("fixture missing");
+      state.world.currentGpuGenerationId = "base:gpu.maxwell";
+      lab.finance.cash = cashMillions;
+      lab.compute.lots = [
+        {
+          id: "gpu-lot:test-old",
+          generationId: "base:gpu.kepler",
+          ownership: "owned",
+          physicalCount,
+          reliability: 62,
+          acquisitionCostMillions: 3.6,
+          resaleFraction: 0.25,
+          recurringCostMillionsPerCycle: 0.16,
+          availableFraction: 1,
+        },
+      ];
+      runtime = new BrowserGameRuntime(
+        state as unknown as ConstructorParameters<typeof BrowserGameRuntime>[0],
+        content,
+        { scheduler: inertScheduler },
+      );
+    }
+    const show = (): void => {
+      act(() =>
+        root.render(
+          <ProcurementDialog
+            content={content}
+            runtime={runtime}
+            view={runtime.getSnapshot().gameView}
+            onClose={vi.fn()}
+          />,
+        ),
+      );
+    };
+    const swap = (): HTMLButtonElement | null =>
+      mount.querySelector<HTMLButtonElement>(".replace-old-gpus button");
+
+    it("sells the old ones and orders the new ones with one press", () => {
+      labWithOldGpus(100);
+      show();
+      const before = runtime.getSnapshot().gameView;
+      const swapPrice = Number(swap()?.textContent.match(/\$([\d.]+)M/)?.[1]);
+      expect(mount.querySelector(".replace-old-gpus")?.textContent).toContain(
+        "Swap 2,000 of your old GPUs for Maxwell",
+      );
+      act(() => swap()?.click());
+      const after = runtime.getSnapshot().gameView;
+      expect(after.compute.totalOwnedPhysicalGpus).toBe(2_000);
+      expect(
+        after.compute.pendingDeliveries.map((delivery) => delivery.physicalGpus),
+      ).toEqual([2_000]);
+      const paid = before.finance.balanceMillions - after.finance.balanceMillions;
+      expect(swapPrice).toBeCloseTo(paid, 1);
+    });
+
+    it("keeps quiet while there is room for new ones beside the old", () => {
+      labWithOldGpus(100, 2_000);
+      show();
+      expect(swap()).toBeNull();
+    });
+
+    it("says what it costs when the lab cannot pay", () => {
+      labWithOldGpus(0.5);
+      show();
+      expect(swap()?.disabled).toBe(true);
+      expect(swap()?.textContent).toContain("Costs $");
+    });
   });
 });
