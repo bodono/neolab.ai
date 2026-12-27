@@ -575,6 +575,21 @@ describe("questions and favours", () => {
     expect(office(putOff).questionAsksAt).toBe(putOff.run.tick + 52);
     expect(playerLab(putOff).flags["office:question"]).toBe("first-letter");
 
+    // Each extension brings a new letter about the same question, never the old words.
+    let later = putOff;
+    for (const letter of ["again", "cake", "cake"]) {
+      later = officeWeek(atWeek(later, later.run.tick + 52));
+      later = generateEvents(later);
+      expect(openOfficeEvents(later)[0]).toMatchObject({
+        definitionId: `base:event.office.old-question-${letter}`,
+        tokens: { ABOUT: "what a small software company needs all those GPUs for" },
+      });
+      later = choose(later, "extension");
+    }
+    const closed = officeWeek(atWeek(later, later.run.tick + 52));
+    const settled = choose(generateEvents(closed), "answer");
+    expect(Object.keys(playerLab(settled).flags).join()).not.toContain("office:question");
+
     const answered = choose(state, "consultants");
     expect(playerLab(answered).flags).not.toHaveProperty("office:question");
     expect(playerLab(answered).flags).not.toHaveProperty("office:question-due");

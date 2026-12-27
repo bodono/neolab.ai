@@ -472,7 +472,7 @@ events:
         knownCosts: []
         previewKey: event.research.wait-wait.harder-sums.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [wait-wait] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.1, durationWeeks: 26, tags: [wait-wait] }
           - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.95, durationWeeks: 26, tags: [wait-wait] }
         checks: []
         memories: []
@@ -974,7 +974,7 @@ events:
         knownCosts: []
         previewKey: event.research.box-surfing.play-on.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [box-surfing] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.1, durationWeeks: 26, tags: [box-surfing] }
           - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.95, durationWeeks: 26, tags: [box-surfing] }
         checks: []
         memories: []

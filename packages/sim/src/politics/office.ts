@@ -268,6 +268,8 @@ export function settleOfficeFlags(tx: SimulationTransaction): void {
     if (mutable.flags["office:question"] === false) {
       delete mutable.flags["office:question"];
       delete mutable.flags["office:question-due"];
+      delete mutable.flags["office:question-extended"];
+      delete mutable.flags["office:question-extended-twice"];
       if (office !== undefined) delete office.questionAsksAt;
     }
     const putOff = mutable.flags["office:question-due"] === false;
