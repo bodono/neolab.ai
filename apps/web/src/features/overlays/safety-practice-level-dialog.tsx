@@ -61,6 +61,19 @@ function improvementRows(
   return rows;
 }
 
+/** What the better team now makes of one candidate. The number beside it is the chance. */
+function secondLookText(
+  look: SafetyPracticeLevelPresentationQueueItemView["secondLooks"][number],
+): string {
+  const view = look.saysGenuine ? "it is real" : "it isn't real";
+  const verdict = {
+    "first-view": `The team now has a view of its own: ${view}.`,
+    "same-view": `The team still thinks ${view}, and is right a little more often.`,
+    "changed-mind": `The team has changed its mind: it now thinks ${view}.`,
+  }[look.outcome];
+  return `chance that ${look.modelDisplayName} is real. ${verdict}`;
+}
+
 export function SafetyPracticeLevelDialog({
   item,
   onContinue,
@@ -163,6 +176,20 @@ export function SafetyPracticeLevelDialog({
             </article>
           </div>
         </section>
+
+        {item.secondLooks.length === 0 ? null : (
+          <section className="safety-practice-improvements">
+            <p className="eyebrow">YOUR TEAM LOOKED AGAIN</p>
+            <ul>
+              {item.secondLooks.map((look) => (
+                <li key={look.modelId}>
+                  <strong>{look.chanceLabel}</strong>
+                  <span>{secondLookText(look)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {improvements.length === 0 ? null : (
           <section className="safety-practice-improvements">

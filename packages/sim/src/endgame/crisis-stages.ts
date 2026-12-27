@@ -69,6 +69,8 @@ import {
 import {
   candidateDossier,
   midSentence,
+  responseGains,
+  responseGainsText,
   SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE,
   type CandidateSafetyResponse,
   type CandidateSafetyResponseId,
@@ -1022,6 +1024,14 @@ function completeCandidateSafetyResponse(
       response?.respondsTo.filter((target) => target !== "reliability") ?? [],
     );
   }
+  const strengthens =
+    responseId === "deception-aware-containment" ||
+    responseId === "shutdown-corrigibility-hardening" ||
+    responseId === "evidence-backed-operating-envelope";
+  const gains =
+    strengthens && response !== undefined
+      ? responseGains(tx.read(), response)
+      : undefined;
   tx.update((draft) => {
     if (draft.endgame.stage !== "evidence-sprint") {
       throw new Error("Candidate safety plan changed during response resolution");
@@ -1037,7 +1047,7 @@ function completeCandidateSafetyResponse(
       // Tripwires change detection and opportunity, not hidden intent.
       evidence.controlBonus += response?.controlBonus ?? 5;
       evidence.securityBonus += response?.securityBonus ?? 7;
-      evidence.defenceBonus += 3;
+      evidence.defenceBonus += response?.defenceBonus ?? 3;
       evidence.evidenceBonus += 2;
       addEvidenceMethod(evidence, "deception-aware-containment");
     } else if (responseId === "shutdown-corrigibility-hardening") {
@@ -1045,13 +1055,13 @@ function completeCandidateSafetyResponse(
       // changes live only on the new immutable artifact created above.
       evidence.controlBonus += response?.controlBonus ?? 4;
       evidence.securityBonus += response?.securityBonus ?? 2;
-      evidence.defenceBonus += 4;
+      evidence.defenceBonus += response?.defenceBonus ?? 4;
       evidence.evidenceBonus += 2;
       addEvidenceMethod(evidence, "shutdown-corrigibility-hardening");
     } else if (responseId === "evidence-backed-operating-envelope") {
       evidence.controlBonus += response?.controlBonus ?? 3;
       evidence.securityBonus += response?.securityBonus ?? 2;
-      evidence.defenceBonus += 2;
+      evidence.defenceBonus += response?.defenceBonus ?? 2;
       evidence.evidenceBonus += 5;
       addEvidenceMethod(evidence, "evidence-backed-operating-envelope");
     } else {
@@ -1077,6 +1087,7 @@ function completeCandidateSafetyResponse(
       if (history !== undefined) {
         history.completedAt = draft.run.tick;
         history.resultModelId = remediation?.resultModelId ?? payload.modelId;
+        if (gains !== undefined) history.gains = { ...gains };
       }
     }
     draft.decisionLog.push({
@@ -1094,7 +1105,7 @@ function completeCandidateSafetyResponse(
                 : `${draft.models[remediation.resultModelId]?.displayName ?? "The remediated variant"} was created and isolated, but its capability trade-off puts it below the candidacy gate. The original artifact remains nominated.`
               : response === undefined
                 ? "The safety response is done. It does not change what the model wants."
-                : `${response.displayName}: done. It cannot fix ${midSentence(response.cannotFix)}`,
+                : `${response.displayName}: done.${gains === undefined ? "" : ` ${responseGainsText(gains, true)}`} It cannot fix ${midSentence(response.cannotFix)}`,
       category: "narrative",
       source: { kind: "system", id: `endgame.safety-response.${responseId}.complete` },
       relatedIds: [

@@ -2,6 +2,17 @@ import type { GameView } from "@neolab/sim/public";
 
 export type PresentableAnomaly = GameView["models"]["cards"][number]["anomalies"][number];
 
+/** Whether a warning waits for the player. One that is being worked on does not. */
+export function warningNeedsDecision(
+  anomaly: Pick<PresentableAnomaly, "status">,
+): boolean {
+  return (
+    anomaly.status === "unresolved" ||
+    anomaly.status === "inconclusive" ||
+    anomaly.status === "confirmed"
+  );
+}
+
 export function anomalyPresentationKey(anomaly: PresentableAnomaly): string {
   // observationCount changes when a later evaluation reproduces an existing
   // underlying case. Including it makes reopened evidence present again even

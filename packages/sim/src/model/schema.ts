@@ -1261,7 +1261,12 @@ const lineageSIRecordSchema = z
     firstQualifyingMeasuredFrontierCapability: ratingSchema.optional(),
     firstQualifyingWeek: tickSchema,
     teamReading: z
-      .object({ saysGenuine: z.boolean(), accuracy: fractionSchema })
+      .object({
+        saysGenuine: z.boolean(),
+        accuracy: fractionSchema,
+        lookedAgainAt: tickSchema.optional(),
+        changedMind: z.boolean().optional(),
+      })
       .strict()
       .optional(),
     rulesVersion: nonEmpty,
@@ -2392,6 +2397,16 @@ const crisisBaseShape = {
         startedAt: tickSchema,
         completedAt: tickSchema.optional(),
         resultModelId: nonEmpty.optional(),
+        gains: z
+          .object({
+            controlBefore: finite,
+            controlAfter: finite,
+            securityBefore: finite,
+            securityAfter: finite,
+            defence: finite,
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
   ),

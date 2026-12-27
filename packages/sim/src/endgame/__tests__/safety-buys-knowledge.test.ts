@@ -13,9 +13,13 @@ import type { GameState, ModelState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
-import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
+import {
+  lookAgainAtCandidates,
+  registerCompletedTrainingArtifact,
+  secondTeamReading,
+} from "../candidate-lifecycle.ts";
 import { proofChanceShift, resolveCapabilityProof } from "../capability-proof.ts";
-import { genuineChanceMiddle } from "../genuine-chance.ts";
+import { genuineChanceEstimate, genuineChanceMiddle } from "../genuine-chance.ts";
 
 const content = validateCompiledContent(rawBundle);
 const seeds = Array.from({ length: 300 }, (_, index) =>
@@ -91,6 +95,69 @@ describe("what safety work tells a lab about its own model", () => {
       // Three standard deviations of 300 draws is about eight points.
       expect(Math.abs(share - (accuracy ?? 0))).toBeLessThan(0.08);
     }
+  });
+
+  it("looks again when the testing record improves, and never gives the answer away", () => {
+    const levels = [0.55, 0.6, 0.65, 0.7, 0.72, 0.74, 0.76, 0.78, 0.8];
+    const { state, lineage } = newCandidate("careful");
+    let right = 0;
+    let changes = 0;
+    let changesRight = 0;
+    const draws = 4_000;
+    for (let draw = 0; draw < draws; draw += 1) {
+      const seed = seed128((draw + 9_000).toString(16).padStart(32, "0"));
+      state.run.seed = seed;
+      const oracle = new RandomOracleV1(seed);
+      const genuine = draw % 2 === 0;
+      let record = {
+        ...lineage,
+        superintelligenceTruth: genuine ? ("genuine" as const) : ("not-genuine" as const),
+      };
+      delete record.teamReading;
+      for (const accuracy of levels) {
+        const teamReading = secondTeamReading(state, record, accuracy, oracle);
+        if (teamReading === undefined) throw new Error("No view");
+        expect(teamReading.accuracy).toBe(accuracy);
+        if (teamReading.changedMind === true) {
+          changes += 1;
+          if (teamReading.saysGenuine === genuine) changesRight += 1;
+        }
+        record = { ...record, teamReading };
+      }
+      if (record.teamReading?.saysGenuine === genuine) right += 1;
+    }
+    // As right as the final record says, by whatever road it got there.
+    expect(Math.abs(right / draws - 0.8)).toBeLessThan(0.025);
+    // A changed mind is news, not proof.
+    expect(changes / draws).toBeGreaterThan(0.3);
+    expect(changesRight / changes).toBeGreaterThan(0.65);
+    expect(changesRight / changes).toBeLessThan(0.75);
+  });
+
+  it("keeps its view until the record improves, and leaves a settled question alone", () => {
+    const { state, model, lineage } = newCandidate("careful");
+    const oracle = new RandomOracleV1(state.run.seed);
+    const look = () => {
+      const tx = createTransaction(state);
+      lookAgainAtCandidates(tx, oracle);
+      return tx.commit({ description: "the team looks again" }).state.lineageSIRecords[
+        lineage.lineageId
+      ]?.teamReading;
+    };
+    expect(look()).toEqual(lineage.teamReading);
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("No lab");
+    lab.safety.practiceXp = rating(PRACTICE.best);
+    const second = look();
+    expect(second).toMatchObject({ accuracy: 0.8, lookedAgainAt: state.run.tick });
+    // Until it looks again, the team is described by the record it judged with.
+    expect(genuineChanceEstimate(state, lineage.lineageId)?.teamReading).toContain(
+      `${String(Math.round((lineage.teamReading?.accuracy ?? 0) * 100))}%`,
+    );
+    const settled = state.models[model.id];
+    if (settled === undefined) throw new Error("No model");
+    settled.flags["endgame:false-dawn"] = true;
+    expect(look()).toEqual(lineage.teamReading);
   });
 
   it("separates a real model from a false one far better for a careful lab, never surely", () => {

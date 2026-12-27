@@ -479,6 +479,34 @@ function sentenceCase(value: string): string {
   return readable.charAt(0).toUpperCase() + readable.slice(1);
 }
 
+/** What a clean test was, and what the lab now knows because of it. */
+function cleanTestNotice(view: GameView, event: DomainEvent): CueRequest["notice"] {
+  const card =
+    event.kind === "evaluation-completed"
+      ? view.models.cards.find((model) => model.modelId === event.modelId)
+      : undefined;
+  const report =
+    event.kind === "evaluation-completed"
+      ? card?.evaluations.find(
+          (evaluation) => evaluation.evaluationId === event.evaluationId,
+        )
+      : undefined;
+  const learnt = (report?.observations ?? []).flatMap(({ target }) => {
+    const row = card?.safetyReadout.rows.find((candidate) => candidate.target === target);
+    return row?.minimum === undefined || row.maximum === undefined
+      ? []
+      : [`${row.label} ${String(row.minimum)}–${String(row.maximum)}`];
+  });
+  return {
+    title:
+      card === undefined || report === undefined
+        ? "A safety test found nothing worrying"
+        : `${report.displayName}: nothing worrying about ${card.displayName}`,
+    detail: `${learnt.length === 0 ? "" : `The lab now reads: ${learnt.join(", ")}. `}This is useful evidence, not proof that the model is safe.`,
+    tone: "positive",
+  };
+}
+
 function modelName(view: GameView, modelId: string): string {
   return (
     view.models.cards.find((model) => model.modelId === modelId)?.displayName ??
@@ -633,12 +661,7 @@ function noticeForDomainEvent(
         tone: "positive",
       };
     case "safety-win":
-      return {
-        title: "Evaluation completed without an anomaly",
-        detail:
-          "The latest model evaluation found no reportable anomaly. This is useful evidence, not proof that the model is safe.",
-        tone: "positive",
-      };
+      return cleanTestNotice(view, event);
     case "fundraising-complete":
       return {
         title: `${event.kind === "funding-offer-accepted" ? event.roundLabel : "Fundraising round"} financing closed`,

@@ -13,7 +13,11 @@ import {
   CAPABILITY_ATTRIBUTES,
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
-import type { CapabilityVector, GameState } from "../model/state.ts";
+import type {
+  CapabilityVector,
+  CrisisResponseGainsState,
+  GameState,
+} from "../model/state.ts";
 import { rating } from "../model/units.ts";
 import {
   effectiveEvaluationQuality,
@@ -69,6 +73,8 @@ export interface CandidateSafetyResponse {
   readonly auraCost: number;
   readonly controlBonus: number;
   readonly securityBonus: number;
+  /** What it adds to Defence for this launch, on top of control and security. */
+  readonly defenceBonus: number;
   readonly alignmentImprovementRange?: readonly [number, number];
   readonly corrigibilityImprovementRange?: readonly [number, number];
   readonly blockers: readonly string[];
@@ -255,6 +261,7 @@ function responseRegistry(
       auraCost: 0,
       controlBonus: 0,
       securityBonus: 0,
+      defenceBonus: 0,
       blockers: [],
     });
   }
@@ -284,6 +291,7 @@ function responseRegistry(
       auraCost: 0,
       controlBonus: 5,
       securityBonus: 7,
+      defenceBonus: 3,
       blockers: [],
     });
   }
@@ -310,6 +318,7 @@ function responseRegistry(
       auraCost: 0,
       controlBonus: 4,
       securityBonus: 2,
+      defenceBonus: 4,
       alignmentImprovementRange: [0, 4],
       corrigibilityImprovementRange: [4, 8],
       blockers: [],
@@ -345,6 +354,7 @@ function responseRegistry(
       auraCost: 0,
       controlBonus: 3,
       securityBonus: 2,
+      defenceBonus: 2,
       blockers: [],
     });
   }
@@ -366,6 +376,7 @@ function responseRegistry(
     auraCost: 0,
     controlBonus: 0,
     securityBonus: 0,
+    defenceBonus: 0,
     blockers: [],
   });
   // Keep the dependency explicit: this module receives compiled content so
@@ -373,6 +384,55 @@ function responseRegistry(
   // moving content interpretation into React.
   void content;
   return responses;
+}
+
+/**
+ * What a response would really add. Control and security stop at 100, so a lab that is
+ * already there gets less than the response offers, and is told so before it pays.
+ */
+export function responseGains(
+  state: Readonly<GameState>,
+  response: Pick<
+    CandidateSafetyResponse,
+    "controlBonus" | "securityBonus" | "defenceBonus"
+  >,
+): CrisisResponseGainsState {
+  const evidence = "evidence" in state.endgame ? state.endgame.evidence : undefined;
+  const control =
+    effectivePracticalControlStrength(state) + (evidence?.controlBonus ?? 0);
+  const security = effectiveSecurityPosture(state) + (evidence?.securityBonus ?? 0);
+  return {
+    controlBefore: clampStrength(control),
+    controlAfter: clampStrength(control + response.controlBonus),
+    securityBefore: clampStrength(security),
+    securityAfter: clampStrength(security + response.securityBonus),
+    defence: response.defenceBonus,
+  };
+}
+
+function clampStrength(value: number): number {
+  return Math.max(0, Math.min(100, value));
+}
+
+/** "Practical Control 88 to 93. Security is already at 100. Defence +3 for this launch." */
+export function responseGainsText(
+  gains: Readonly<CrisisResponseGainsState>,
+  finished = false,
+): string {
+  const strength = (name: string, before: number, after: number): string => {
+    const [from, to] = [Math.round(before), Math.round(after)];
+    if (from >= 100) {
+      return `${name} ${finished ? "was" : "is"} already at 100, so that part adds nothing.`;
+    }
+    return finished
+      ? `${name} rose from ${String(from)} to ${String(to)}.`
+      : `${name} ${String(from)} to ${String(to)}.`;
+  };
+  return [
+    strength("Practical Control", gains.controlBefore, gains.controlAfter),
+    strength("Security", gains.securityBefore, gains.securityAfter),
+    ...(gains.defence > 0 ? [`Defence +${String(gains.defence)} for this launch.`] : []),
+  ].join(" ");
 }
 
 /** Places one of a response's card lines inside a sentence. */

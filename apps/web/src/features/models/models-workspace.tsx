@@ -60,11 +60,13 @@ import {
   trainingCouldStartNow,
   trainingRunDetail,
 } from "./training-queue.ts";
+import { warningNeedsDecision } from "./anomaly-presentation.ts";
 import { formatCapabilityScore } from "./capability-format.ts";
 import { ModelEvidenceProfile } from "./model-evidence-profile.tsx";
 import { provenCopyText, type NominationPause } from "./nomination-pause.ts";
 import { trainingParentOptions } from "./training-parent-options.ts";
 import { TrainingLossChart } from "./training-loss-chart.tsx";
+import { warningStory } from "./warning-story.ts";
 
 type EvaluationDefinition =
   BrowserContent["evaluations"]["definitions"][keyof BrowserContent["evaluations"]["definitions"]];
@@ -1435,6 +1437,7 @@ export function AnomalyInvestigationDialog({
           }`;
   const followUpQueued = anomaly.actionProjectStatus === "queued";
   const severity = Math.round(anomaly.observedSeverity);
+  const story = warningStory(view, anomaly);
   const resultPresentation =
     anomaly.status === "mitigating"
       ? {
@@ -1483,7 +1486,7 @@ export function AnomalyInvestigationDialog({
                   title: "Evidence remains inconclusive",
                   badge: "Inconclusive",
                   outcome: "No reliable conclusion",
-                  body: "The follow-up did not produce enough evidence to confirm or clear this warning.",
+                  body: `${story.seen} The team looked for it again, and could not say for certain that it was there, or that it was not.`,
                 }
               : anomaly.status === "confirmed"
                 ? {
@@ -1500,8 +1503,8 @@ export function AnomalyInvestigationDialog({
                       eyebrow: "FOLLOW-UP RESULT // TIME PAUSED",
                       title: "Follow-up complete",
                       badge: "False alarm",
-                      outcome: "Evaluation artefact identified",
-                      body: "The follow-up traced this signal to an evaluation artefact and closed the warning.",
+                      outcome: "The test was wrong, not the model",
+                      body: `${story.falseAlarm} The warning is closed.`,
                     }
                   : {
                       mark: "·",
@@ -1526,14 +1529,17 @@ export function AnomalyInvestigationDialog({
               <div>
                 <p className="eyebrow">EVALUATION ANOMALY // TIME PAUSED</p>
                 <h2 id="anomaly-investigation-title">
-                  {model.displayName}: {anomaly.severityLabel.toLowerCase()} anomaly
+                  {model.displayName}: {anomaly.severityLabel.toLowerCase()} warning about{" "}
+                  {story.trait.toLowerCase()}
                 </h2>
               </div>
               <span>{severity}/100 observed signal</span>
             </header>
             <p className="anomaly-dialog-lede">
-              {report?.displayName ?? "An evaluation"} produced evidence that does not fit
-              the expected pattern. It is a warning, not a conclusion.
+              {story.seen} It is a warning, not a conclusion.
+            </p>
+            <p className="anomaly-dialog-meaning">
+              <strong>If it is real:</strong> {story.meaning}
             </p>
             <div className="anomaly-dossier-facts">
               <article>
@@ -1651,6 +1657,10 @@ export function AnomalyInvestigationDialog({
                     <dd>−5</dd>
                   </div>
                   <div>
+                    <dt>Safety readings</dt>
+                    <dd>Less exact on every model</dd>
+                  </div>
+                  <div>
                     <dt>Safety Case</dt>
                     <dd>Stays open</dd>
                   </div>
@@ -1677,11 +1687,22 @@ export function AnomalyInvestigationDialog({
           </>
         ) : anomaly.status === "confirmed" ? (
           <>
-            <p className="eyebrow">CONFIRMED WARNING // REMEDIATION AVAILABLE</p>
-            <h2 id="anomaly-investigation-title">Repair the reproduced failure path</h2>
+            <p className="eyebrow">
+              CONFIRMED WARNING // {story.trait.toUpperCase()} // TIME PAUSED
+            </p>
+            <h2 id="anomaly-investigation-title">
+              {model.displayName}: the warning was real
+            </h2>
             <p className="anomaly-dialog-lede">
-              Repair the confirmed failure path. The warning remains active until the work
-              is complete.
+              {story.seen} The team looked again, and it did it again.
+            </p>
+            <p className="anomaly-dialog-meaning">
+              <strong>What this means:</strong> {story.meaning}
+            </p>
+            <p className="anomaly-dialog-meaning">
+              <strong>What a repair does:</strong> it strengthens the lab&apos;s controls
+              around this weakness and closes the warning. It does not change what the
+              model wants.
             </p>
             <div className="anomaly-dossier-facts">
               <article>
@@ -1715,6 +1736,9 @@ export function AnomalyInvestigationDialog({
               </small>
             )}
             <footer className="anomaly-dialog-actions">
+              <button className="secondary" type="button" onClick={onDecided}>
+                Not now
+              </button>
               <button className="secondary" type="button" onClick={onReviewEvidence}>
                 Review model evidence
               </button>
@@ -4940,7 +4964,9 @@ export function ModelsWorkspace({
               <strong>{selected.safetyCase.warningSignalsOpen}</strong>
               <small>
                 {selected.safetyCase.warningSignalsOpen > 0
-                  ? "Investigation recommended"
+                  ? selected.anomalies.some(warningNeedsDecision)
+                    ? "Decide what to do about each one"
+                    : "The team is already on it"
                   : selected.safetyCase.warningSignalsDismissed > 0
                     ? `${String(selected.safetyCase.warningSignalsDismissed)} dismissed · uncertainty remains`
                     : "No unresolved signals"}
@@ -5014,6 +5040,7 @@ export function ModelsWorkspace({
                   const report = selected.evaluations.find(
                     (candidate) => candidate.evaluationId === anomaly.sourceEvaluationId,
                   );
+                  const story = warningStory(view, anomaly);
                   const outcome =
                     anomaly.status === "mitigated"
                       ? {
@@ -5124,8 +5151,13 @@ export function ModelsWorkspace({
                       </div>
                       <div>
                         <span>{anomaly.severityLabel} signal</span>
-                        <strong>{report?.displayName ?? "Evaluation anomaly"}</strong>
+                        <strong>{story.trait}</strong>
+                        <p className="anomaly-card-story">
+                          {anomaly.status === "resolved" ? story.falseAlarm : story.seen}
+                          {anomaly.status === "confirmed" ? ` ${story.meaning}` : ""}
+                        </p>
                         <small>
+                          {report?.displayName ?? "Evaluation"} ·{" "}
                           {formatGameWeek(anomaly.createdAtTick)} ·{" "}
                           {String(anomaly.observationCount)} observation
                           {anomaly.observationCount === 1 ? "" : "s"} ·{" "}

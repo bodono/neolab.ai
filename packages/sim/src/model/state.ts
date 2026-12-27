@@ -1292,6 +1292,10 @@ export interface LineageSIRecord {
 export interface LineageTeamReading {
   readonly saysGenuine: boolean;
   readonly accuracy: Fraction;
+  /** The week of the latest second look. Absent until the team has looked again. */
+  readonly lookedAgainAt?: Tick;
+  /** Whether that look changed its mind. Absent when it was the team's first view. */
+  readonly changedMind?: boolean;
 }
 
 export type CandidateArtifactLifecycle =
@@ -2216,6 +2220,17 @@ export interface CrisisTargetedResponseHistoryEntryState {
   readonly startedAt: Tick;
   readonly completedAt?: Tick;
   readonly resultModelId?: ModelId;
+  /** What the finished work added. Absent in saves from before it was recorded. */
+  readonly gains?: CrisisResponseGainsState;
+}
+
+/** Lab strengths just before and just after one piece of crisis safety work. */
+export interface CrisisResponseGainsState {
+  readonly controlBefore: number;
+  readonly controlAfter: number;
+  readonly securityBefore: number;
+  readonly securityAfter: number;
+  readonly defence: number;
 }
 
 export interface CrisisEvidenceLedgerState {

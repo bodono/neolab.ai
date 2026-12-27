@@ -25,6 +25,7 @@ import { RandomOracleV1 } from "../../random/oracle.ts";
 import { deriveProsperityProgrammes } from "../../prosperity/prosperity.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
+import { responseGains, responseGainsText } from "../candidate-dossier.ts";
 import { quoteCapabilityProof } from "../capability-proof.ts";
 import {
   beginCapabilityProof,
@@ -386,6 +387,41 @@ describe("Deployment Crisis final review and resolution", () => {
       (entry) => entry.responseId === "deception-aware-containment",
     );
     expect(completedResponse?.completedAt).toBeTypeOf("number");
+    const gains = completedResponse?.gains;
+    if (gains === undefined) throw new Error("The fix recorded no result");
+    expect(gains.controlAfter - gains.controlBefore).toBeCloseTo(5);
+    expect(gains.securityAfter - gains.securityBefore).toBeCloseTo(7);
+    expect(gains.defence).toBe(3);
+  });
+
+  it("says what a fix adds before it is chosen, and what is wasted at the limit", () => {
+    const state = structuredClone(reachSafetyPlanning().state) as DeepMutable<GameState>;
+    const response = { controlBonus: 5, securityBonus: 7, defenceBonus: 3 };
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined || !("evidence" in state.endgame)) throw new Error("No crisis");
+    lab.safety.practicalControlStrength = rating(100);
+    state.endgame.evidence.controlBonus = 10;
+    state.endgame.evidence.securityBonus = 0;
+    const before = responseGains(state, response);
+    expect(before.controlBefore).toBe(100);
+    expect(before.controlAfter).toBe(100);
+    expect(responseGainsText(before)).toContain(
+      "Practical Control is already at 100, so that part adds nothing.",
+    );
+    expect(
+      responseGainsText(
+        {
+          controlBefore: 88,
+          controlAfter: 93,
+          securityBefore: 95,
+          securityAfter: 100,
+          defence: 3,
+        },
+        true,
+      ),
+    ).toBe(
+      "Practical Control rose from 88 to 93. Security rose from 95 to 100. Defence +3 for this launch.",
+    );
   });
 
   it("completes a timed response after safety planning has remained open", () => {

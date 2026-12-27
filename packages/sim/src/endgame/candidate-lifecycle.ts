@@ -95,8 +95,8 @@ export function lineageDrawKey(
 
 /**
  * The player's own view of a new candidate line, from what its team learnt by testing
- * earlier models. It is drawn once, with the skill the lab had when the line qualified,
- * so testing has to come first. A second look would only repeat the same judgement.
+ * earlier models. It is drawn with the skill the lab had when the line qualified, and
+ * looked at again only when that skill improves.
  */
 export function lineageTeamReading(
   state: Readonly<GameState>,
@@ -114,6 +114,76 @@ export function lineageTeamReading(
   );
   const right = oracle.uniform(key) < accuracy;
   return { saysGenuine: right ? genuine : !genuine, accuracy: fraction(accuracy) };
+}
+
+/**
+ * How often a changed mind is right. A team that changed its mind only when the first
+ * view was wrong would hand the player a certainty, so some changes are for the worse.
+ */
+const CHANGED_MIND_IS_RIGHT = 0.7;
+
+/**
+ * A team whose testing record has improved looks at a candidate again. It usually keeps
+ * its view. It changes its mind just often enough to be right as often as its new record
+ * says, and never so that the change itself gives the answer away.
+ */
+export function secondTeamReading(
+  state: Readonly<GameState>,
+  lineage: Readonly<LineageSIRecord>,
+  accuracy: number | undefined,
+  oracle: RandomOracle,
+): LineageTeamReading | undefined {
+  const genuine = lineage.superintelligenceTruth === "genuine";
+  const earlier = lineage.teamReading;
+  if (accuracy === undefined) return earlier;
+  if (earlier === undefined) {
+    const first = lineageTeamReading(state, lineage.lineageId, genuine, accuracy, oracle);
+    return first === undefined ? undefined : { ...first, lookedAgainAt: state.run.tick };
+  }
+  const gain = accuracy - earlier.accuracy;
+  if (gain <= 0) return earlier;
+  const changes = gain / (2 * CHANGED_MIND_IS_RIGHT - 1);
+  const wasRight = earlier.saysGenuine === genuine;
+  const chance = wasRight
+    ? (changes * (1 - CHANGED_MIND_IS_RIGHT)) / earlier.accuracy
+    : (changes * CHANGED_MIND_IS_RIGHT) / (1 - earlier.accuracy);
+  const key = randomKey(
+    "lineage-second-reading-v1",
+    state.engineRulesVersion,
+    state.run.seed,
+    lineage.lineageId,
+    String(Math.round(accuracy * 100)),
+  );
+  const changedMind = oracle.uniform(key) < chance;
+  return {
+    saysGenuine: changedMind ? !earlier.saysGenuine : earlier.saysGenuine,
+    accuracy: fraction(accuracy),
+    lookedAgainAt: state.run.tick,
+    changedMind,
+  };
+}
+
+/** Every open question the player's team has, looked at with its new skill. */
+export function lookAgainAtCandidates(
+  tx: SimulationTransaction,
+  oracle: RandomOracle,
+): void {
+  const state = tx.read();
+  const accuracy = safetyPracticeProfile(
+    state.labs[state.run.playerLabId]?.safety.practiceXp ?? 0,
+  ).readingAccuracy;
+  for (const lineage of Object.values(state.lineageSIRecords)) {
+    const model = state.models[lineage.firstQualifyingModelId];
+    if (model?.ownerLabId !== state.run.playerLabId) continue;
+    // A launch already settled this one, so there is nothing left to judge.
+    if (lineageFinding(state, lineage.lineageId) !== undefined) continue;
+    const reading = secondTeamReading(state, lineage, accuracy, oracle);
+    if (reading === undefined || reading === lineage.teamReading) continue;
+    tx.update((draft) => {
+      const record = draft.lineageSIRecords[lineage.lineageId];
+      if (record !== undefined) record.teamReading = { ...reading };
+    });
+  }
 }
 
 function initialTrainingExposure(

@@ -14,6 +14,7 @@ import {
   isProgressiveOpeningProtected,
 } from "../campaign/progressive-opening.ts";
 import { resolveGpuReservations } from "../compute/gpu-portfolio.ts";
+import { lookAgainAtCandidates } from "../endgame/candidate-lifecycle.ts";
 import { crisisHoldsModelWarning } from "../endgame/clock-policy.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -1161,6 +1162,7 @@ function resolveEvaluation(
     if (record !== undefined) record.practiceXpGranted = granted;
   });
   if (model.ownerLabId === state.run.playerLabId && definition.playerStartable) {
+    lookAgainAtCandidates(tx, oracle);
     awardFinishedSafetyTest(tx, content, {
       definitionId: definition.id,
       modelId,

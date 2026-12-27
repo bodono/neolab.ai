@@ -288,6 +288,33 @@ describe("advisory board navigation", () => {
     expect(withWork("available", [])?.title).toBe(`${String(name)} can begin`);
   });
 
+  it("asks about a warning only while it waits for the player", () => {
+    const base = viewWithAnomaly();
+    const advice = (
+      status: "unresolved" | "investigating" | "confirmed" | "mitigating",
+    ) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: {
+            ...base.models,
+            cards: base.models.cards.map((model) => ({
+              ...model,
+              anomalies: model.anomalies.map((anomaly) => ({ ...anomaly, status })),
+            })),
+          },
+        },
+        true,
+      ).find((item) => item.id === "investigate-anomalies");
+    expect(advice("unresolved")?.title).toMatch(
+      /^A warning about .+ is waiting for you$/,
+    );
+    expect(advice("investigating")).toBeUndefined();
+    expect(advice("mitigating")).toBeUndefined();
+    expect(advice("confirmed")?.title).toMatch(/was real, and nobody is repairing it$/);
+    expect(advice("confirmed")?.reason).toContain("What it wants is not quite");
+  });
+
   it("routes the Open evaluations recommendation to the evaluations workspace", () => {
     const recommendation = buildAdvisoryRecommendations(viewWithAnomaly(), true).find(
       (item) => item.id === "investigate-anomalies",

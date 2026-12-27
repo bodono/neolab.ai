@@ -92,20 +92,25 @@ export interface ModelSafetyReadout {
  * that day's count. Dismissals only accumulate, so today's count can only
  * widen the bound, never invalidate it.
  */
-function observationSystematicBias(
+function observationSystematicBias(independence: number): number {
+  const candour = CANDOUR_BIAS_MAX * (1 - independence);
+  const masking =
+    DECEPTIVE_MASKING_MAX * (1 - independence * MASKING_INDEPENDENCE_RELIEF);
+  return candour + masking;
+}
+
+/** How far this lab's record of dismissing warnings bends one observation. */
+function observationDismissalBias(
   independence: number,
   anomaliesDismissed: number,
 ): number {
-  const institutional =
-    (CANDOUR_BIAS_MAX +
-      Math.min(
-        DISMISSED_ANOMALY_BIAS_MAX,
-        anomaliesDismissed * DISMISSED_ANOMALY_BIAS_STEP,
-      )) *
-    (1 - independence);
-  const masking =
-    DECEPTIVE_MASKING_MAX * (1 - independence * MASKING_INDEPENDENCE_RELIEF);
-  return institutional + masking;
+  return (
+    Math.min(
+      DISMISSED_ANOMALY_BIAS_MAX,
+      anomaliesDismissed * DISMISSED_ANOMALY_BIAS_STEP,
+    ) *
+    (1 - independence)
+  );
 }
 
 /** Independence at which a report counts as genuinely outside the building. */
@@ -117,6 +122,13 @@ export const INDEPENDENT_REPORT_THRESHOLD = 0.9;
  */
 const NOISE_SHARE = 0.65;
 const SYSTEMATIC_SHARE = 0.25;
+/**
+ * Dismissed warnings bend every reading by a known amount, where the rest of the bias is
+ * only a possibility. Counting a quarter of that too left the truth outside the range
+ * two times in three for a lab that had dismissed six. So the price of dismissing is a
+ * wider range on every model, never a range that quietly lies.
+ */
+const DISMISSAL_SHARE = 1;
 /** No range is ever narrower than this to either side of the estimate. */
 const NARROWEST_RADIUS = 4;
 
@@ -224,19 +236,21 @@ export function modelSafetyReadout(
           sum + observation.estimate * observation.informationWeight,
         0,
       ) / information;
-    const weightedStructuralBias =
+    const weighted = (bias: (independence: number) => number): number =>
       observed.reduce(
         (sum, { observation, independence }) =>
-          sum +
-          observationSystematicBias(independence, anomaliesDismissed) *
-            observation.informationWeight,
+          sum + bias(independence) * observation.informationWeight,
         0,
       ) / information;
+    const structuralBias = weighted(observationSystematicBias);
+    const dismissalBias = weighted((independence) =>
+      observationDismissalBias(independence, anomaliesDismissed),
+    );
     // Masking and institutional bias are the same on every evaluation of this
     // model, so repeating an evaluation does not average them away the way it
     // averages noise. Only evaluator independence (inside each observation's
     // bias) shrinks this term, never the number of reports.
-    const systematicBiasAllowance = weightedStructuralBias;
+    const systematicBiasAllowance = structuralBias + dismissalBias;
     // What the panel said before the latest report landed: the same weighted
     // mean with the newest observing report excluded. An independent audit
     // dragging alignment from 71 to 54 is the most dramatic string in the
@@ -265,7 +279,7 @@ export function modelSafetyReadout(
         ),
       ) / information;
     const radius = Math.max(NARROWEST_RADIUS, noiseRadius * NOISE_SHARE);
-    const flattery = systematicBiasAllowance * SYSTEMATIC_SHARE;
+    const flattery = structuralBias * SYSTEMATIC_SHARE + dismissalBias * DISMISSAL_SHARE;
     const minimum = Math.max(0, estimate - radius - (upward ? flattery : 0));
     const maximum = Math.min(100, estimate + radius + (upward ? 0 : flattery));
     targets[target] = {

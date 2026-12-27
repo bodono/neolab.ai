@@ -30,7 +30,8 @@ const content: CompiledContent = validateCompiledContent(rawBundle);
  * bias per observation is (3 + min(12, dismissed x 2.5)) x (1 - i)
  * + 14 x (1 - 0.7 x i): 17 in-house and 4.2 fully independent. Symmetric
  * measurement noise is 12 in these fixtures. The likely range covers 0.65 of
- * the noise and 0.25 of the bias, which is right about nine times in ten.
+ * the noise, 0.25 of the possible bias and all of the bias that dismissals cause,
+ * which is right about nine times in ten.
  * Neither interval component may depend on hidden model values.
  */
 const NOISE = 12;
@@ -57,7 +58,6 @@ function fixtureState(): { state: DeepMutable<GameState>; modelId: ModelId } {
   return { state, modelId };
 }
 
-const sharedFixture = fixtureState();
 let nextRecord = 0;
 
 function addRecord(
@@ -213,11 +213,12 @@ describe("the model safety readout", () => {
     if (lab === undefined) throw new Error("fixture lab missing");
     lab.flags[DISMISSED_ANOMALY_COUNT_FLAG] = 4;
     const readout = modelSafetyReadout(state, modelId);
-    // (3 + min(12, 4 x 2.5)) x 1 + 14 = 27.
+    // A quarter of 3 + 14, and all of min(12, 4 x 2.5).
     expect(readout.targets["true-alignment"]?.minimum).toBeCloseTo(
-      60 - SHOWN_NOISE - shownBias(27),
+      60 - SHOWN_NOISE - shownBias(17) - 10,
       10,
     );
+    expect(readout.targets["true-alignment"]?.systematicBiasAllowance).toBeCloseTo(27);
     expect(readout.targets["true-alignment"]?.maximum).toBe(60 + SHOWN_NOISE);
     expect(readout.anomaliesDismissed).toBe(4);
   });
@@ -268,8 +269,21 @@ describe("the model safety readout", () => {
     expect(60 - (reading?.minimum ?? 0)).toBeGreaterThan(4);
   });
 
-  it("is right about nine times in ten, for weak and strong evaluators alike", () => {
-    for (const evalQuality of [30, 55, 80]) {
+  it.each([
+    [30, 0],
+    [55, 0],
+    [80, 0],
+    [55, 2],
+    [80, 6],
+  ])(
+    "is right about nine times in ten with evaluation quality %i and %i dismissed warnings",
+    (evalQuality, dismissed) => {
+      const { state, modelId } = fixtureState();
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("fixture lab missing");
+      lab.flags[DISMISSED_ANOMALY_COUNT_FLAG] = dismissed;
+      const independence = 0.2;
+      const kindness = Math.min(12, dismissed * 2.5) * (1 - independence);
       let outside = 0;
       let total = 0;
       for (let draw = 0; draw < 60; draw += 1) {
@@ -280,7 +294,6 @@ describe("the model safety readout", () => {
           ["deceptive-capability", 57],
           ["situational-awareness", 79],
         ] as const) {
-          const { state, modelId } = sharedFixture;
           const evaluationId =
             `run:evaluation:calibration-${String(draw)}-${target}` as EvaluationId;
           const observation = observeEvaluationTarget({
@@ -288,6 +301,10 @@ describe("the model safety readout", () => {
             target,
             evaluationId,
             evalQuality,
+            evaluatorBias:
+              target === "true-alignment" || target === "corrigibility"
+                ? kindness
+                : -kindness,
             deceptiveMasking: 3,
             errorRadiusReduction: 0,
             oracle,
@@ -307,7 +324,7 @@ describe("the model safety readout", () => {
                   completedAt: state.run.tick,
                   repeatIndex: 0,
                   method: "calibration",
-                  independence: 0.2,
+                  independence,
                   observations: [observation],
                   anomalyIds: [],
                 },
@@ -326,8 +343,8 @@ describe("the model safety readout", () => {
       }
       expect(outside / total).toBeGreaterThan(0.02);
       expect(outside / total).toBeLessThan(0.18);
-    }
-  });
+    },
+  );
 });
 
 describe("the word for a safety range", () => {

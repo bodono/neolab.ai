@@ -1011,6 +1011,12 @@ function SafetyPlan({
                       <dt>Improves</dt>
                       <dd>{response.improves}</dd>
                     </div>
+                    {response.adds === undefined ? null : (
+                      <div className="improves">
+                        <dt>What it adds today</dt>
+                        <dd>{response.adds}</dd>
+                      </div>
+                    )}
                     <div className="limit">
                       <dt>Cannot fix</dt>
                       <dd>{response.cannotFix}</dd>
