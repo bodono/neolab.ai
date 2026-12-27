@@ -9320,10 +9320,22 @@ input[type="range"]::-webkit-slider-thumb {
 .facility-blocker-line {
   color: #9b3d2a;
 }
-.facility-next-wave {
+.facility-next-wave,
+.facility-later-plans {
   margin-top: 18px;
   padding-top: 15px;
   border-top: 2px dashed #8c9b96;
+}
+.facility-later-plans h3 {
+  margin: 1px 0 0;
+  font: 800 16px/1.35 var(--font-mono);
+}
+.facility-later-plans > p:last-child {
+  max-width: 900px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .facility-next-wave > header {
   display: flex;

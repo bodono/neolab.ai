@@ -65,7 +65,10 @@ import {
   OverlayHost,
   type UserOverlayRequest,
 } from "../features/overlays/overlay-host.tsx";
-import { PhaseTransitionDialog } from "../features/overlays/phase-transition-dialog.tsx";
+import {
+  modelThatOpenedEra,
+  PhaseTransitionDialog,
+} from "../features/overlays/phase-transition-dialog.tsx";
 import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.tsx";
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
 import { clockStillNeeded, useClockRestart } from "../features/race/clock-restart.ts";
@@ -1123,6 +1126,7 @@ export function GameShell({
           <PhaseTransitionDialog
             phase={phase}
             content={content}
+            ownModelName={modelThatOpenedEra(safeView, phase)}
             onReviewFacilities={() => {
               acknowledgePhase();
               navigateSection("facilities");

@@ -121,9 +121,14 @@ import {
 import {
   calculateFacilityCapacity,
   facilityConstructionMajorProjectSlots,
+  facilityHardwareEra,
   facilityTierLimit,
   quoteFacilityConstruction,
 } from "../facilities/facilities.ts";
+import {
+  FRONTIER_PHASE_FRONTIER_CAPABILITY,
+  SCALING_PHASE_FRONTIER_CAPABILITY,
+} from "../engine/world-progression.ts";
 import {
   NEGATIVE_CASH_BANKRUPTCY_WEEKS,
   bankedRevenue,
@@ -907,7 +912,37 @@ export interface FacilitiesView {
     readonly upcoming: boolean;
     readonly blockers: readonly string[];
   }[];
+  /** The next size of building, and what the world has to do before it can be drawn. */
+  readonly nextPlans?: {
+    /** Capability that any lab's model has to reach. */
+    readonly opensAtCapability?: number;
+    /** Hardware generation that has to arrive. */
+    readonly opensWithHardware?: string;
+    readonly displayNames: readonly string[];
+  };
   readonly projects: readonly ProjectView[];
+}
+
+function projectNextPlans(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  offered: (definition: CompiledContent["facilities"][string]) => boolean,
+): FacilitiesView["nextPlans"] {
+  const tier = facilityTierLimit(state, content) + 1;
+  const displayNames = Object.values(content.facilities)
+    .filter((definition) => definition.tier === tier && offered(definition))
+    .map((definition) => definition.displayName);
+  if (displayNames.length === 0) return undefined;
+  if (tier === 2) {
+    return { opensAtCapability: SCALING_PHASE_FRONTIER_CAPABILITY, displayNames };
+  }
+  if (tier === 3) {
+    return { opensAtCapability: FRONTIER_PHASE_FRONTIER_CAPABILITY, displayNames };
+  }
+  const hardware = facilityHardwareEra(content, tier);
+  return hardware === undefined
+    ? undefined
+    : { opensWithHardware: hardware, displayNames };
 }
 
 function facilityModifierBenefit(
@@ -2006,6 +2041,8 @@ export interface CapabilityTierPresentationQueueItemView {
     readonly previousTierLevel: number;
     readonly tierDelta: number;
     readonly frontierCapabilityDelta: number;
+    /** True when no earlier model of this lab, not only the last one, measured as high. */
+    readonly labBest: boolean;
   };
 }
 
@@ -3636,7 +3673,11 @@ function projectFacilities(
       )
     );
   };
+  const nextPlans = progressiveFacilityGate
+    ? undefined
+    : projectNextPlans(state, content, constructionCatalogueDefinition);
   return {
+    ...(nextPlans === undefined ? {} : { nextPlans }),
     capacity: {
       baseMajorProjectSlots: projectCapacity.baseMajorProjectSlots,
       facilityBonusMajorProjectSlots: projectCapacity.facilityBonusMajorProjectSlots,
@@ -6490,6 +6531,16 @@ export function projectGameView(
                 previousTierLevel: previousTier.level,
                 tierDelta,
                 frontierCapabilityDelta,
+                labBest: (ownerLab?.models.modelIds ?? []).every((modelId) => {
+                  const earlier = state.models[modelId];
+                  return (
+                    earlier === undefined ||
+                    model === undefined ||
+                    earlier.generationIndex >= model.generationIndex ||
+                    (earlier.measuredCapability?.frontierCapability ?? 0) <
+                      (model.measuredCapability?.frontierCapability ?? 0)
+                  );
+                }),
               },
             }),
       };

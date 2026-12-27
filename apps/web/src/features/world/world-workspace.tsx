@@ -90,7 +90,21 @@ function raceStatusTitle(view: GameView): string {
       leader.worksTotal,
     )} candidate works standing`;
   }
-  return `${leader.labName} leads the field`;
+  return playerLeads(leader)
+    ? `You are out in front. ${leader.labName} is closest behind`
+    : `${leader.labName} leads the field`;
+}
+
+type RaceLeader = NonNullable<GameView["meta"]["raceEscalation"]["leader"]>;
+
+/** True only when the player's measured best is above everything the rival might have. */
+function playerLeads(leader: RaceLeader): boolean {
+  return (
+    leader.phase === "capability" &&
+    leader.playerCapability !== undefined &&
+    leader.capabilityRange !== undefined &&
+    leader.playerCapability > leader.capabilityRange[1]
+  );
 }
 
 function raceStatusMarker(view: GameView): string {
@@ -125,6 +139,9 @@ function raceStatusBody(view: GameView): string {
     leader.capabilityConfidence === undefined
       ? ""
       : ` at ${leader.capabilityConfidence} confidence`;
+  if (playerLeads(leader) && leader.playerCapability !== undefined) {
+    return `Your best model measures ${formatCapabilityScore(leader.playerCapability)}, above our highest guess for ${leader.labName}${confidence}. They will have noticed.`;
+  }
   return `${leader.labName} leads current estimates${confidence}. No countdown until full candidacy.`;
 }
 

@@ -1130,6 +1130,30 @@ describe("projectGameView", () => {
     );
   });
 
+  it("says which bigger buildings are still to come, and what opens them", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const plans = () =>
+      projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).facilities.nextPlans;
+
+    expect(plans()).toMatchObject({ opensAtCapability: 30 });
+    expect(plans()?.displayNames).toContain("Data Centre II");
+
+    state.run.phase = "scaling";
+    expect(plans()).toMatchObject({ opensAtCapability: 60 });
+    expect(plans()?.displayNames).toContain("Data Centre III — Hyperscale Campus");
+
+    state.run.phase = "frontier";
+    expect(plans()?.opensAtCapability).toBeUndefined();
+    expect(plans()?.opensWithHardware).toBe("Rubin");
+
+    state.world.currentGpuGenerationId = contentId("base:gpu.markov");
+    expect(plans()).toBeUndefined();
+  });
+
   it("reveals buildable facilities plus exactly one prerequisite wave", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const project = () =>

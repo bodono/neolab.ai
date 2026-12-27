@@ -23,6 +23,7 @@ function completionView(
         readonly tierDelta: number;
         readonly frontierCapabilityDelta: number;
       },
+  labBest = false,
 ): GameView {
   return {
     meta: {
@@ -65,6 +66,7 @@ function completionView(
                   typeof comparison === "number"
                     ? comparison
                     : comparison.frontierCapabilityDelta,
+                labBest,
               },
             }),
       },
@@ -248,6 +250,33 @@ describe("OverlayHost training completion actions", () => {
     expect(mount.textContent).toContain("SAME CAPABILITY TIER");
     expect(mount.textContent).toContain("5.3 FC above DeepSearch-1.");
     expect(mount.textContent).not.toContain("Matched DeepSearch-1");
+  });
+
+  it("cheers the lab's best model even when it stays in the same tier", () => {
+    act(() =>
+      root.render(
+        <OverlayHost
+          view={completionView(true, true, 4.1, true)}
+          runtime={runtime}
+          deferredEventIds={new Set()}
+          requestedEventId={undefined}
+          exclusiveSequenceActive={false}
+          userOverlay={undefined}
+          onAcknowledgePresentation={vi.fn()}
+          onDeferEvent={vi.fn()}
+          onCloseRequestedEvent={vi.fn()}
+          onEventResolved={vi.fn()}
+          onResolveEndgameReturn={vi.fn()}
+          onResolveArrival={vi.fn()}
+          onInspectPresentation={vi.fn()}
+          onProductisePresentation={vi.fn()}
+        />,
+      ),
+    );
+
+    expect(mount.textContent).toContain("MODEL EVALUATION // NEW LAB BEST");
+    expect(mount.textContent).toContain("4.1 FC above DeepSearch-1.");
+    expect(mount.textContent).not.toContain("TIER HELD");
   });
 
   it("shows both tier and FC gains for a new lab best", () => {
