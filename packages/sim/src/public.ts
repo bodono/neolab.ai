@@ -72,6 +72,7 @@ export {
   type StartTrainingRunCommand,
   type StartEvaluationCommand,
   type DismissAnomalyCommand,
+  type DeferAnomalyCommand,
   type InvestigateAnomalyCommand,
   type CancelProjectCommand,
   type MoveQueuedProjectCommand,

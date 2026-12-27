@@ -311,7 +311,7 @@ describe("player-safe audio presentation", () => {
         cueId: "safety-win",
         occurrenceKey: "evaluation:evaluation-1",
         notice: {
-          title: "A safety test found nothing worrying",
+          title: "A safety test raised no warning",
           detail: "This is useful evidence, not proof that the model is safe.",
           tone: "positive",
         },

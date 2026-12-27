@@ -26,6 +26,7 @@ import { chooseGenericAdvance } from "../research/research.ts";
 import { startTrainingRun } from "../training/training.ts";
 import { startAgiComponent } from "../endgame/candidate-programme.ts";
 import {
+  deferAnomaly,
   dismissAnomaly,
   investigateAnomaly,
   synchroniseAnomalyProjectDueDate,
@@ -307,6 +308,10 @@ export function applyCommand(
     }
     case "dismiss-anomaly": {
       dismissAnomaly(tx, command.anomalyId);
+      break;
+    }
+    case "defer-anomaly": {
+      deferAnomaly(tx, command.anomalyId);
       break;
     }
     case "investigate-anomaly": {

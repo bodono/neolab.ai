@@ -381,6 +381,46 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     expect(onLeave).toHaveBeenCalledOnce();
     expect(onDecided).not.toHaveBeenCalled();
     expect(dispatch).not.toHaveBeenCalled();
+
+    // A lab that can't pay today can put the answer off, once.
+    const later = () =>
+      [...mount.querySelectorAll<HTMLButtonElement>("button")].find(
+        (button) => button.textContent?.trim() === "Decide later",
+      );
+    expect(later()).toBeUndefined();
+    onLeave.mockClear();
+    const show = (changes: Partial<DialogProps["anomaly"]>): void =>
+      act(() =>
+        root.render(
+          <AnomalyInvestigationDialog
+            anomaly={{ ...anomaly, ...changes }}
+            model={model}
+            onDecided={onDecided}
+            onLeave={onLeave}
+            onReviewEvidence={vi.fn()}
+            onResume={vi.fn()}
+            runtime={runtime}
+            view={view}
+          />,
+        ),
+      );
+    show({ canWaitWeeks: 8 });
+    expect(mount.textContent).toContain("asks again in 8 weeks");
+    act(() => later()?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "defer-anomaly" }),
+    );
+    expect(onLeave).toHaveBeenCalledOnce();
+
+    // A warning that was called a false alarm says so when it comes back.
+    expect(mount.textContent).not.toContain("You have paid for an answer before");
+    show({
+      investigationAttempts: 1,
+      observationCount: 2,
+      dismissalAlreadyCounted: true,
+    });
+    expect(mount.textContent).toContain("You have paid for an answer before");
+    expect(mount.textContent).toContain("Safety cultureAlready paid");
   });
 
   it("attaches an inconclusive retry blocker to its full quote", () => {

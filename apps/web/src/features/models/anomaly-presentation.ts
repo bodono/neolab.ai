@@ -53,6 +53,8 @@ export function selectAnomalyForPresentation<
   return records.find(({ anomaly }) => {
     if (acknowledgedKeys.has(anomalyPresentationKey(anomaly))) return false;
     if (anomaly.heldByCrisis) return false;
+    // The player said "decide later", and later has not come.
+    if (anomaly.asksAgainInWeeks !== undefined) return false;
     if (!anomaly.shelved) {
       if (anomaly.status === "unresolved") return true;
       if (anomalyDetectionPending && anomaly.status === "confirmed") return true;

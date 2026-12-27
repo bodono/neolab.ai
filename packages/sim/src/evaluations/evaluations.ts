@@ -848,6 +848,7 @@ function createAnomaly(
         mutable.status = reopenedStatus;
         delete mutable.resolvedAt;
         delete mutable.investigationDueAt;
+        delete mutable.askAgainAt;
       }
     });
     if (reopenedStatus !== undefined) {
@@ -1378,6 +1379,34 @@ export function dismissAnomaly(tx: SimulationTransaction, anomalyId: AnomalyId):
   tx.emit({ kind: "anomaly-status-changed", anomalyId, status: "dismissed" });
 }
 
+/** How long a warning waits for an answer once the player has put it off. */
+export const WARNING_WAIT_WEEKS = 8;
+
+/** Leaves the warning open, costs nothing, and asks again once. */
+export function deferAnomaly(tx: SimulationTransaction, anomalyId: AnomalyId): void {
+  const anomaly = tx.read().anomalies[anomalyId];
+  if (anomaly?.status !== "unresolved" || anomaly.askAgainAt !== undefined) {
+    throw new Error("Only a warning that has not waited yet can wait");
+  }
+  tx.update((draft) => {
+    const mutable = draft.anomalies[anomalyId];
+    if (mutable === undefined) throw new Error(`Unknown anomaly ${anomalyId}`);
+    mutable.askAgainAt = tick(draft.run.tick + WARNING_WAIT_WEEKS);
+  });
+}
+
+/** Whether the player has put this warning off and the wait is not over. */
+export function warningIsWaiting(
+  anomaly: Pick<AnomalyState, "askAgainAt" | "status">,
+  now: number,
+): boolean {
+  return (
+    anomaly.status === "unresolved" &&
+    anomaly.askAgainAt !== undefined &&
+    anomaly.askAgainAt > now
+  );
+}
+
 function anomalyInvestigationBand(
   content: CompiledContent,
   observedSeverity: number,
@@ -1750,6 +1779,18 @@ export function advanceAnomalyInvestigations(
       `legacy-${String(anomaly.investigationDueAt ?? tx.read().run.tick)}`,
       oracle,
     );
+  }
+  for (const anomaly of Object.values(tx.read().anomalies)) {
+    const model = tx.read().models[anomaly.modelId];
+    // Time moves on at the end of the week, so the window opens on the day itself.
+    if (
+      model !== undefined &&
+      anomaly.status === "unresolved" &&
+      anomaly.askAgainAt === tx.read().run.tick + 1 &&
+      warningStopsTheClock(tx.read(), model)
+    ) {
+      tx.requestAutoPause("anomaly-detected");
+    }
   }
   for (const modelId of Object.keys(tx.read().models).sort() as ModelId[]) {
     checkMandatorySafetyReview(tx, content, modelId);

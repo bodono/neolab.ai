@@ -405,9 +405,11 @@ import {
   type SafetyTarget,
 } from "../evaluations/safety-readout.ts";
 import {
+  WARNING_WAIT_WEEKS,
   hasSelectedEvaluation,
   quoteAnomalyAction,
   quoteEvaluation,
+  warningIsWaiting,
 } from "../evaluations/evaluations.ts";
 import { arrivalIsCurrent } from "../endgame/candidate-arrival.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
@@ -1394,9 +1396,15 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** Dismissing it cost safety culture and candour once, and cannot again. */
+  readonly dismissalAlreadyCounted: boolean;
   /** Its own follow-up ended in the week just played, whatever it found. */
   readonly followUpJustFinished: boolean;
   readonly investigationDueAtTick?: number;
+  /** The player put the warning off, and it asks again after this many weeks. */
+  readonly asksAgainInWeeks?: number;
+  /** How long the warning would wait, while it can still be put off. */
+  readonly canWaitWeeks?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
   /** The warning can wait until the crisis is over. */
   readonly heldByCrisis: boolean;
@@ -5069,6 +5077,7 @@ function projectModels(
           severityLabel: quote.severityLabel,
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          dismissalAlreadyCounted: anomaly.dismissalConsequencesApplied === true,
           followUpJustFinished:
             (anomaly.investigationAttempts ?? 0) > 0 &&
             anomaly.investigationDueAt !== undefined &&
@@ -5077,6 +5086,13 @@ function projectModels(
           ...(investigationDueAt === undefined
             ? {}
             : { investigationDueAtTick: investigationDueAt }),
+          ...(anomaly.askAgainAt !== undefined &&
+          warningIsWaiting(anomaly, state.run.tick)
+            ? { asksAgainInWeeks: anomaly.askAgainAt - state.run.tick }
+            : {}),
+          ...(anomaly.status === "unresolved" && anomaly.askAgainAt === undefined
+            ? { canWaitWeeks: WARNING_WAIT_WEEKS }
+            : {}),
           ...(actionProject === undefined ||
           (actionProject.status !== "queued" &&
             actionProject.status !== "active" &&

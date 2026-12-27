@@ -18,6 +18,7 @@ import type {
   StartProductisationCommand,
   SetModelDeploymentPolicyCommand,
   DismissAnomalyCommand,
+  DeferAnomalyCommand,
   InvestigateAnomalyCommand,
   CancelProjectCommand,
   MoveQueuedProjectCommand,
@@ -550,10 +551,10 @@ export function deploymentCommand(
 export function anomalyCommand(
   view: GameView,
   anomalyId: string,
-  action: "dismiss" | "investigate",
-): DismissAnomalyCommand | InvestigateAnomalyCommand {
+  action: "dismiss" | "defer" | "investigate",
+): DismissAnomalyCommand | DeferAnomalyCommand | InvestigateAnomalyCommand {
   return {
-    kind: action === "dismiss" ? "dismiss-anomaly" : "investigate-anomaly",
+    kind: `${action}-anomaly`,
     meta: meta(view),
     labId: labId(view),
     anomalyId: anomalyId as DismissAnomalyCommand["anomalyId"],

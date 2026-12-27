@@ -20,6 +20,7 @@ function anomaly(status: PresentableAnomaly["status"]): PresentableAnomaly {
     severityLabel: "Critical",
     status,
     investigationAttempts: status === "unresolved" ? 0 : 1,
+    dismissalAlreadyCounted: false,
     followUpJustFinished: status !== "unresolved",
     actionQuote: {
       cashCostMillions: 50,
@@ -46,6 +47,22 @@ describe("anomaly popup selection", () => {
       })?.anomaly,
     ).toBe(confirmed);
     expect(anomalyPresentationKey(confirmed)).toBe("anomaly:test:confirmed:1:1");
+  });
+
+  it("leaves a warning alone while it waits, and asks again afterwards", () => {
+    const present = (warning: PresentableAnomaly, activeAnomalyId?: string) =>
+      selectAnomalyForPresentation({
+        acknowledgedKeys: new Set(),
+        activeAnomalyId,
+        anomalyDetectionPending: true,
+        models: [{ anomalies: [warning] }],
+      })?.anomaly;
+    const waiting = { ...anomaly("unresolved"), asksAgainInWeeks: 3 };
+    expect(present(waiting)).toBeUndefined();
+    expect(warningNeedsDecision(waiting)).toBe(true);
+    // The player can still open it from the model's page.
+    expect(present(waiting, waiting.anomalyId)).toBe(waiting);
+    expect(present(anomaly("unresolved"))).toBeDefined();
   });
 
   it("presents each repeated inconclusive follow-up once", () => {

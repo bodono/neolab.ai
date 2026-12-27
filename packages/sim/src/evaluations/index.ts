@@ -1,6 +1,7 @@
 export {
   ANOMALY_INVESTIGATION_PROJECT_HANDLER,
   EVALUATION_PROJECT_HANDLER,
+  WARNING_WAIT_WEEKS,
   advanceAnomalyInvestigations,
   alignmentLabelForEstimate,
   calculateAnomalyDetectionProbability,
@@ -8,6 +9,7 @@ export {
   completeBaselineEvaluation,
   completeEvaluationProject,
   confidenceForQuality,
+  deferAnomaly,
   dismissAnomaly,
   investigateAnomaly,
   observeEvaluationTarget,
