@@ -1930,6 +1930,22 @@ describe("projectGameView", () => {
     const revealed = projectGameView(state, content, context);
     expect(revealed.models.autonomy.escapedWeights).toBe(true);
     expect(revealed.models.autonomy.incidents).toEqual([]);
+
+    // The ledger says what the player did, so telling a model to stop is not "ignored".
+    const answered = structuredClone(state);
+    const moves = answered.labs[answered.run.playerLabId]?.autonomy.escalations;
+    const move = moves?.[0];
+    if (move === undefined) throw new Error("fixture missing");
+    move.stage = "infrastructure";
+    move.status = "resolved";
+    move.responseTag = "ignored";
+    const ledger = projectGameView(answered, content, context).models.autonomy.incidents;
+    expect(ledger).toEqual([
+      expect.objectContaining({
+        stageLabel: "Attempt on the power grid",
+        answerLabel: "You told it to stop",
+      }),
+    ]);
   });
 
   it("identifies a model-specific reauthorization from retained predecessor access", () => {

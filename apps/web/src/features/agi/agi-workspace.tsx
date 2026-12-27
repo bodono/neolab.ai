@@ -379,9 +379,7 @@ export function AgiWorkspace({
                 >
                   <strong>{incident.stageLabel}</strong>
                   <span>{formatGameWeekInText(incident.detectedAtTick)}</span>
-                  <small>
-                    {incident.responseTag ?? incident.status.replace("-", " ")}
-                  </small>
+                  <small>{incident.answerLabel ?? "Waiting for your answer"}</small>
                 </li>
               ))}
             </ul>

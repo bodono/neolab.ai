@@ -107,7 +107,33 @@ const AUTONOMY_STAGE_LABELS: Readonly<Record<string, string>> = {
   experiments: "Unsanctioned experiments",
   intrusion: "Lab-systems intrusion",
   exfiltration: "Weight exfiltration",
-  infrastructure: "Infrastructure bid",
+  infrastructure: "Attempt on the power grid",
+};
+
+/** What the player did about each kind of escalation, as the ledger remembers it. */
+const AUTONOMY_ANSWER_LABELS: Readonly<
+  Record<string, Readonly<Record<string, string>> | undefined>
+> = {
+  experiments: {
+    "rolled-back": "You cut its access",
+    contained: "You tightened the sandbox",
+    ignored: "You called it initiative",
+  },
+  intrusion: {
+    "rolled-back": "You told everyone",
+    contained: "You shut it down quietly",
+    ignored: "You let it keep reading",
+  },
+  exfiltration: {
+    "rolled-back": "You cut every link",
+    contained: "You raced the copy",
+    ignored: "You called it a false alarm",
+  },
+  infrastructure: {
+    "rolled-back": "You pulled the breakers",
+    contained: "You cut the networks",
+    ignored: "You told it to stop",
+  },
 };
 import {
   THROUGHPUT_TARGET,
@@ -1652,7 +1678,7 @@ export interface ModelsView {
       readonly stageLabel: string;
       readonly status: string;
       readonly detectedAtTick: number;
-      readonly responseTag?: string;
+      readonly answerLabel?: string;
     }[];
   };
   readonly safetyPractice: {
@@ -5506,7 +5532,11 @@ function projectModels(
             detectedAtTick: escalation.detectedAt,
             ...(escalation.responseTag === undefined
               ? {}
-              : { responseTag: escalation.responseTag }),
+              : {
+                  answerLabel:
+                    AUTONOMY_ANSWER_LABELS[escalation.stage]?.[escalation.responseTag] ??
+                    escalation.responseTag,
+                }),
           })),
       };
     })(),
