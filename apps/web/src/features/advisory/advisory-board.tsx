@@ -2,6 +2,8 @@ import type { ReactElement } from "react";
 
 import { formatTeraflops, formatValuation, type GameView } from "@neolab/sim/public";
 
+import { trainingCouldStartNow } from "../models/training-queue.ts";
+
 export type AdvisoryDestination =
   | "compute"
   | "facilities"
@@ -169,6 +171,25 @@ export function buildAdvisoryRecommendations(
       actionLabel: "Open fundraising",
       destination: "fundraising",
       urgency: view.finance.runway.band === "critical" ? "now" : "next",
+    });
+  }
+
+  const heldFor = view.facilities.capacity.slotsHeldFor;
+  if (
+    heldFor !== undefined &&
+    view.facilities.projects.some(
+      (project) => project.kind === "training" && trainingCouldStartNow(view, project),
+    )
+  ) {
+    recommendations.push({
+      id: "stuck-training",
+      score: 109,
+      adviser: "OPERATIONS",
+      title: "The next model is stuck behind a building",
+      reason: `${heldFor.displayName} needs ${String(heldFor.slotsNeeded)} slots, and keeps a free one empty until they are ready. The training run could start in it today.`,
+      actionLabel: "See the training run",
+      destination: "models",
+      urgency: "now",
     });
   }
 

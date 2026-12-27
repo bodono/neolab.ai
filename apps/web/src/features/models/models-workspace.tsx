@@ -55,6 +55,11 @@ import {
 } from "../endgame/candidate-retirement-dialog.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import { lastLaunchChoice, lastTrainingChoice } from "./last-choices.ts";
+import {
+  letTrainingGoFirst,
+  trainingCouldStartNow,
+  trainingRunDetail,
+} from "./training-queue.ts";
 import { formatCapabilityScore } from "./capability-format.ts";
 import { ModelEvidenceProfile } from "./model-evidence-profile.tsx";
 import { provenCopyText, type NominationPause } from "./nomination-pause.ts";
@@ -3118,6 +3123,8 @@ export function ModelsWorkspace({
         project.status === "paused"),
   );
   const firstModelRun = inFlightTraining[0];
+  const trainingWaits =
+    firstModelRun !== undefined && trainingCouldStartNow(view, firstModelRun);
   const chosen =
     view.models.cards.find((model) => model.modelId === selectedId) ??
     view.models.cards[0];
@@ -3354,12 +3361,14 @@ export function ModelsWorkspace({
           trainingActionLabel={
             firstModelRun === undefined
               ? "Configure first training run"
-              : "View training run"
+              : trainingWaits
+                ? "Let it go first"
+                : "View training run"
           }
           trainingDetail={
             firstModelRun === undefined
               ? "Create the lab's first internal model."
-              : `${firstModelRun.displayName} is ${firstModelRun.status}.`
+              : trainingRunDetail(firstModelRun)
           }
           trainingStatus={
             firstModelRun === undefined ? "READY" : firstModelRun.status.toUpperCase()
@@ -3369,6 +3378,8 @@ export function ModelsWorkspace({
             onWorkspaceChange?.("train");
             if (firstModelRun === undefined) {
               setTrainingOpen(true);
+            } else if (trainingWaits) {
+              letTrainingGoFirst(runtime, firstModelRun.projectId);
             } else {
               scrollToModelSection("model-training-section");
             }
@@ -3793,14 +3804,18 @@ export function ModelsWorkspace({
                   : "archived alternative"
           }`}
           trainingActionLabel={
-            firstModelRun === undefined ? "Configure training" : "View active run"
+            firstModelRun === undefined
+              ? "Configure training"
+              : trainingWaits
+                ? "Let it go first"
+                : "View active run"
           }
           trainingDetail={
             firstModelRun === undefined
               ? nextParent === undefined
                 ? "No earlier model can be the parent, so this starts a new lineage."
                 : `Train a successor while keeping ${nextParent.displayName}.`
-              : `${firstModelRun.displayName} is ${firstModelRun.status}.`
+              : trainingRunDetail(firstModelRun)
           }
           trainingStatus={
             firstModelRun === undefined ? "READY" : firstModelRun.status.toUpperCase()
@@ -3826,6 +3841,8 @@ export function ModelsWorkspace({
             onWorkspaceChange?.("train");
             if (firstModelRun === undefined) {
               setTrainingOpen(true);
+            } else if (trainingWaits) {
+              letTrainingGoFirst(runtime, firstModelRun.projectId);
             } else {
               scrollToModelSection("model-training-section");
             }
