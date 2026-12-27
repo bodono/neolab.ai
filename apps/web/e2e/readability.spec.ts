@@ -316,11 +316,11 @@ for (const scenario of [
     await page.getByRole("button", { name: "Deployment Crisis", exact: true }).click();
     await check(page, `${scenario} / crisis command`);
 
-    await page.getByRole("button", { name: "Nominate this exact artifact" }).click();
+    await page.getByRole("button", { name: /^Nominate / }).click();
     const nomination = page.getByRole("dialog", { name: /Nominate .+\?/ });
     await expect(nomination).toBeVisible();
     await check(page, `${scenario} / nomination dialog`);
-    await nomination.getByRole("button", { name: "Nominate exact artifact" }).click();
+    await nomination.getByRole("button", { name: /^Nominate / }).click();
     const declaration = page.getByRole("dialog", {
       name: /clears the candidate threshold/,
     });

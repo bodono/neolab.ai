@@ -130,7 +130,7 @@ describe("autonomy access request dialog", () => {
         crisisControlled: true,
         grantAvailable: false,
         grantBlocker:
-          "During the Deployment Crisis, access is governed from the crisis console",
+          "During the Deployment Crisis, access is set on the Deployment Crisis page",
         item: {
           ...request,
           level: 5,

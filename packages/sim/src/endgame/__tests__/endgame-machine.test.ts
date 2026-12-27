@@ -473,7 +473,7 @@ describe("Deployment Crisis candidate lifecycle", () => {
         posture: "normal",
       }).blockers,
     ).toContain(
-      "Formal candidacy has committed the lab to one exact artifact; ordinary training resumes only after the Deployment Crisis is resolved",
+      "The lab has nominated a model, so ordinary training waits until the Deployment Crisis is over",
     );
   });
 

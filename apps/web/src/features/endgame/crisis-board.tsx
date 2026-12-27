@@ -228,7 +228,7 @@ function CrisisClocks({
       <div>
         <span>TIME SPENT</span>
         <strong>{weekCount(endgame.weeksInCrisis)}</strong>
-        <small>Every preparation week is purchased.</small>
+        <small>The one thing that you can&apos;t buy more of.</small>
       </div>
       {clocks.map((clock) => (
         <div className={`urgency-${clock.urgency}`} key={clock.kind}>
@@ -315,8 +315,8 @@ function ActivationBoard({
     <section className="candidate-activation-board">
       <header className="endgame-chapter-brief gravity-orange">
         <div>
-          <p className="eyebrow">CANDIDATE CONTROL // EXACT ARTIFACT REQUIRED</p>
-          <h3>Choose which weights face the world.</h3>
+          <p className="eyebrow">YOU CAN NOMINATE ONE MODEL</p>
+          <h3>Choose which model faces the world.</h3>
         </div>
         <p>{actions.instruction}</p>
       </header>
@@ -325,10 +325,14 @@ function ActivationBoard({
           <article key={option.modelId}>
             <header>
               <div>
-                <span>WEIGHT ARTIFACT</span>
+                <span>CANDIDATE</span>
                 <h3>{option.displayName}</h3>
               </div>
-              <b>{humanLabel(option.lifecycle)}</b>
+              <b>
+                {option.lifecycle === "capability-qualified-latent-candidate"
+                  ? "strong enough"
+                  : humanLabel(option.lifecycle)}
+              </b>
             </header>
             <dl>
               <div>
@@ -374,14 +378,15 @@ function ActivationBoard({
                   {option.genuineChance?.teamReading === undefined
                     ? ""
                     : `${option.genuineChance.teamReading} `}
-                  Fixed when this lineage first qualified at FC{" "}
+                  The starting chance was set when this lineage first qualified, at
+                  frontier capability{" "}
                   {capabilityLabel(
                     option.capabilityDerivedPrior.firstCrossingFrontierCapability,
                   )}
                   .{" "}
                   {(option.genuineChance?.proofCount ?? 0) === 0
-                    ? "Every proof moves it, and a better evaluation team narrows it."
-                    : "Its proofs have moved it since. It is never a certainty."}
+                    ? "Every proof moves our estimate, and a better evaluation team narrows it."
+                    : "Its proofs have moved our estimate since. It is never a certainty."}
                 </small>
               </aside>
             )}
@@ -402,7 +407,7 @@ function ActivationBoard({
             )}
             <small>Trained {formatGameWeekInText(option.trainedAtTick)}</small>
             <button type="button" onClick={() => onNominate(option.modelId)}>
-              Nominate this exact artifact
+              Nominate {option.displayName}
             </button>
           </article>
         ))}
@@ -898,11 +903,11 @@ function SafetyPlan({
           aria-labelledby="candidate-remediation-title"
         >
           <header>
-            <p className="eyebrow">EXACT WEIGHT REVIEW // NOMINATION DID NOT TRANSFER</p>
-            <h3 id="candidate-remediation-title">Two artifacts now exist.</h3>
+            <p className="eyebrow">THE FIX IS FINISHED // YOUR CHOICE</p>
+            <h3 id="candidate-remediation-title">There are now two of them.</h3>
             <p>
-              The bounded pass produced new weights in the same lineage. Choose which
-              exact artifact remains the formal candidate; the other stays in custody.
+              The fix made a new version and left the old one as it was. Choose which one
+              you put forward. The other stays locked away.
             </p>
           </header>
           <p className="candidate-remediation-safety-range">
@@ -1141,7 +1146,7 @@ function FinalReview({
             <dl>
               {actions.report.evidenceRows.map((row) => (
                 <div key={row.label}>
-                  <dt>{row.label}</dt>
+                  <dt>{row.label} evidence</dt>
                   <dd>{row.confidence}</dd>
                 </div>
               ))}
@@ -1722,7 +1727,7 @@ function CommandRail({
     <aside className="endgame-command-rail" aria-label="Irreversible candidate commands">
       <div>
         <span>THE CANDIDATE EXISTS</span>
-        <strong>Preparation remains optional. Consequences do not.</strong>
+        <strong>You can launch it, or let it go.</strong>
         <small>
           {endgame.candidate.displayName} · {endgame.candidate.accessLabel}
         </small>
@@ -1865,7 +1870,7 @@ export function CrisisBoard({
       view.endgame.candidate?.modelId !== requestedRetirementModelId ||
       !view.endgame.commandRail.retirement.available
     ) {
-      setNotice("Controlled retirement is unavailable for this candidate artifact.");
+      setNotice("This model can't be shut down right now.");
       onRequestedRetirementHandled?.();
       return;
     }
@@ -2014,7 +2019,7 @@ export function CrisisBoard({
 
   const stageTitle =
     actions.kind === "candidate-activation"
-      ? "Choose the candidate artifact"
+      ? "Choose your candidate"
       : actions.kind === "confirmation"
         ? disputed
           ? "The claim is disputed"

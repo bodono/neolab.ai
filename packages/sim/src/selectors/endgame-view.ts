@@ -1045,8 +1045,7 @@ function playerSafeProofHistory(
         : genuineChanceAroundProof(state, attempt.historyId, lineageId)?.after;
     return {
       historyId: attempt.historyId,
-      modelDisplayName:
-        state.models[attempt.modelId]?.displayName ?? "Unknown weight artifact",
+      modelDisplayName: state.models[attempt.modelId]?.displayName ?? "Unknown model",
       currentArtifact:
         state.endgame.stage !== "inactive" &&
         state.endgame.stage !== "candidate-activation" &&
@@ -2028,8 +2027,7 @@ function projectCommandRail(
       ? undefined
       : falseDawnPauseWeeks(state.endgame.capabilityProofHistory, model.id);
   const deployBlockers: string[] = [];
-  if (model === undefined)
-    deployBlockers.push("Nominate an exact candidate artifact first");
+  if (model === undefined) deployBlockers.push("Nominate a model first");
   if (!PRE_COMMAND_STAGES.has(state.endgame.stage)) {
     deployBlockers.push("No stable pre-command deployment decision is active");
   }
@@ -2095,7 +2093,7 @@ function projectCommandRail(
     : [
         ...new Set(
           quotes.length === 0
-            ? ["Nominate an exact candidate artifact first"]
+            ? ["Nominate a model first"]
             : quotes.flatMap((quote) => quote.blockers),
         ),
       ];

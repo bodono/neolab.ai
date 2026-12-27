@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 import { formatGameWeek, formatGameWeekInText } from "@neolab/sim/public";
 
 import {
@@ -263,9 +269,12 @@ export function CandidateCustodyPanel({
     >
       <header className="candidate-custody-heading">
         <div>
-          <p className="eyebrow">QUALIFIED WEIGHTS // CONTINUING CUSTODY</p>
-          <h2 id="candidate-custody-title">Capability-qualified artifacts</h2>
-          <p>Qualified ≠ confirmed. Formal candidacy requires all four works.</p>
+          <p className="eyebrow">YOUR CANDIDATES</p>
+          <h2 id="candidate-custody-title">Models strong enough to be the one</h2>
+          <p>
+            Strong enough is not the same as real. Nominating one takes all four AGI
+            works.
+          </p>
         </div>
         <div className="candidate-custody-capacity" role="status">
           <span>SECURE CONTAINMENT LOAD</span>
@@ -291,13 +300,13 @@ export function CandidateCustodyPanel({
       <div
         className={`candidate-custody-programme-state${declarationCooldown === undefined ? "" : " declarations-paused"}`}
       >
-        <span>FORMAL PROGRAMME</span>
+        <span>AGI WORKS</span>
         <strong>
           {declarationCooldown === undefined
             ? formalProgrammeReady
               ? "4 / 4 WORKS COMPLETE"
               : "WORKS INCOMPLETE"
-            : `CANDIDATE DECLARATIONS PAUSED · ${String(declarationCooldown.remainingWeeks)} WEEKS`}
+            : `NOMINATIONS PAUSED · ${String(declarationCooldown.remainingWeeks)} WEEKS`}
         </strong>
         <small>
           {declarationCooldown === undefined
@@ -383,8 +392,8 @@ export function CandidateCustodyPanel({
                   {artifact.incidentReview.closedBy === "retirement" ? null : (
                     <p>
                       {artifact.incidentReview.containmentLoadRemoved > 0
-                        ? `Closes this signal and removes the ${String(artifact.incidentReview.containmentLoadRemoved)} containment load the breach added; does not make the artifact safer.`
-                        : "Closes this signal; does not make the artifact safer."}
+                        ? `Closes this signal and removes the ${String(artifact.incidentReview.containmentLoadRemoved)} containment load the breach added. It does not make the model safer.`
+                        : "Closes this signal. It does not make the model safer."}
                     </p>
                   )}
                   {artifact.incidentReview.blockers.length === 0 ? null : (
@@ -446,7 +455,7 @@ export function CandidateCustodyPanel({
                 <div className="candidate-custody-review-actions">
                   {artifact.legalActions.includes("inspect") ? (
                     <button type="button" onClick={() => onInspect(artifact.modelId)}>
-                      Inspect artifact
+                      Look at the model
                     </button>
                   ) : null}
                   {artifact.legalActions.includes("evaluate") ? (
@@ -491,7 +500,7 @@ export function CandidateCustodyPanel({
                       type="button"
                       onClick={() => onRetire(artifact.modelId)}
                     >
-                      Open RETIRE controls
+                      Shut it down…
                     </button>
                   ) : null}
                   {artifact.retirementBlocker === undefined ? null : (
@@ -506,7 +515,7 @@ export function CandidateCustodyPanel({
                       type="button"
                       onClick={() => onNominate(artifact.modelId)}
                     >
-                      Nominate exact artifact
+                      Nominate {artifact.displayName}
                     </button>
                   ) : null}
                 </div>
@@ -743,6 +752,26 @@ function EvaluationWorkspaceIntroduction({
 /** A long game has dozens of archived models; the live one should be in view. */
 function newestFirst<T>(cards: readonly T[]): readonly T[] {
   return [...cards].reverse();
+}
+
+/** How many of the newest models are listed before the rest is folded away. */
+const NEWEST_MODELS_SHOWN = 6;
+
+/** The models worth testing now. The rest of a long history stays one press away. */
+export function modelsWorthListing<
+  T extends {
+    readonly modelId: string;
+    readonly isCurrentModel: boolean;
+  },
+>(cards: readonly T[], selectedModelId: string, candidateIds: ReadonlySet<string>) {
+  const newest = newestFirst(cards);
+  return newest.filter(
+    (model, index) =>
+      index < NEWEST_MODELS_SHOWN ||
+      model.isCurrentModel ||
+      model.modelId === selectedModelId ||
+      candidateIds.has(model.modelId),
+  );
 }
 
 function sentence(value: string): string {
@@ -1317,7 +1346,11 @@ function EvaluationPacingStep({
           {commitment.totalFlopLabel} · {formatValuation(commitment.cashCostMillions)}
           {commitment.auraCost > 0 ? ` · ${String(commitment.auraCost)} Aura` : ""}
         </strong>
-        <p>Choose the completion speed. The total bill and evidence stay the same.</p>
+        <p>
+          {options.length > 1
+            ? "Choose the completion speed. The total bill and evidence stay the same."
+            : "It takes the time it takes. There is only one speed for this one."}
+        </p>
       </div>
       {chosen === undefined ? (
         <p className="evaluation-pacing-impossible">
@@ -1365,10 +1398,13 @@ function EvaluationPacingStep({
               );
             })}
           </div>
-          <small className="evaluation-pacing-note">
-            Research and customers can&apos;t use this compute until the report lands. The
-            suggested pace takes a quarter of it at most, when one that slow is on offer.
-          </small>
+          {options.every((option) => option.requiredTeraflops <= 0) ? null : (
+            <small className="evaluation-pacing-note">
+              Research and customers can&apos;t use this compute until the report lands.
+              The suggested pace takes a quarter of it at most, when one that slow is on
+              offer.
+            </small>
+          )}
           <button
             className="primary evaluation-pacing-confirm"
             type="button"
@@ -2870,7 +2906,7 @@ function TrainingDialog({
                   undefined ? null : (
                     <div className="training-candidate-cooldown" role="status">
                       <strong>
-                        CANDIDATE DECLARATIONS PAUSED ·{" "}
+                        NOMINATIONS PAUSED ·{" "}
                         {
                           view.models.candidateProgramme.declarationCooldown
                             .remainingWeeks
@@ -3141,6 +3177,7 @@ export function ModelsWorkspace({
     requestedEvaluationWorkspace === "run",
   );
   const [trainingOpen, setTrainingOpen] = useState(false);
+  const [olderModelsShown, setOlderModelsShown] = useState(false);
   const [productisationOpen, setProductisationOpen] = useState(false);
   useEffect(() => {
     if (!launchRequested) return;
@@ -3504,6 +3541,17 @@ export function ModelsWorkspace({
   const completedCandidateWorks = view.models.candidateProgramme.components.filter(
     (component) => component.status === "complete",
   ).length;
+  const worthListing = modelsWorthListing(
+    view.models.cards,
+    selected.modelId,
+    new Set(
+      view.models.candidateCustody.artifacts
+        .filter((artifact) => artifact.legalActions.length > 0)
+        .map((artifact) => artifact.modelId),
+    ),
+  );
+  const olderModelCount = view.models.cards.length - worthListing.length;
+  const shownModels = olderModelsShown ? newestFirst(view.models.cards) : worthListing;
   const candidateWorksMet = view.models.candidateProgramme.componentsComplete;
   const candidateReady = candidateFrontierMet && candidateBreadthMet && candidateWorksMet;
   const releaseDefinition = content.deployment.policies[releasePolicy];
@@ -3812,7 +3860,7 @@ export function ModelsWorkspace({
               </small>
             </div>
             <div className="model-tabs" role="tablist" aria-label="Model portfolio">
-              {newestFirst(view.models.cards).map((model) => (
+              {shownModels.map((model) => (
                 <button
                   type="button"
                   role="tab"
@@ -3833,6 +3881,18 @@ export function ModelsWorkspace({
                   </small>
                 </button>
               ))}
+              {olderModelCount === 0 ? null : (
+                <button
+                  className="model-tabs-toggle"
+                  type="button"
+                  aria-expanded={olderModelsShown}
+                  onClick={() => setOlderModelsShown((shown) => !shown)}
+                >
+                  {olderModelsShown
+                    ? "Hide older models"
+                    : `Show ${String(olderModelCount)} older ${olderModelCount === 1 ? "model" : "models"}`}
+                </button>
+              )}
             </div>
           </section>
         </>
@@ -5129,25 +5189,18 @@ export function ModelsWorkspace({
                       key={anomaly.anomalyId}
                     >
                       <div
+                        className="anomaly-outcome"
                         role="status"
-                        style={{
-                          background: outcome.background,
-                          borderLeft: `0.5rem solid ${outcome.border}`,
-                          color: outcome.text,
-                          marginBottom: "0.75rem",
-                          padding: "0.8rem 1rem",
-                        }}
+                        style={
+                          {
+                            "--anomaly-outcome-background": outcome.background,
+                            "--anomaly-outcome-border": outcome.border,
+                            "--anomaly-outcome-text": outcome.text,
+                          } as CSSProperties
+                        }
                       >
-                        <strong
-                          style={{
-                            display: "block",
-                            fontFamily: "var(--font-mono)",
-                            marginBottom: "0.35rem",
-                          }}
-                        >
-                          {outcome.label}
-                        </strong>
-                        <p style={{ color: "inherit", margin: 0 }}>{outcome.summary}</p>
+                        <strong>{outcome.label}</strong>
+                        <p>{outcome.summary}</p>
                       </div>
                       <div>
                         <span>{anomaly.severityLabel} signal</span>

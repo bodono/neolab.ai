@@ -64,7 +64,7 @@ test("the Deployment Crisis tab opens its persistent command workspace", async (
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Choose the candidate artifact", exact: true }),
+    page.getByRole("heading", { name: "Choose your candidate", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("MAXIMUM SPEED · 4×", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "4x", exact: true })).toBeEnabled();
@@ -72,7 +72,7 @@ test("the Deployment Crisis tab opens its persistent command workspace", async (
     page.getByText("CLOCK STOPPED FOR HUMAN DECISION", { exact: true }),
   ).toHaveCount(0);
   const nominationAction = page.getByRole("button", {
-    name: "Nominate this exact artifact",
+    name: /^Nominate /,
   });
   await expect(nominationAction).toHaveCSS("border-style", "solid");
   const restingShadow = await nominationAction.evaluate(
@@ -88,11 +88,11 @@ test("the Deployment Crisis tab opens its persistent command workspace", async (
   await nominationAction.click();
   const nominationDialog = page.getByRole("dialog", { name: /Nominate .+\?/ });
   await expect(nominationDialog).toBeVisible();
-  await expect(nominationDialog.getByText("NOMINATION TARGET")).toBeVisible();
+  await expect(nominationDialog.getByText("THE MODEL", { exact: true })).toBeVisible();
   await expect(nominationDialog).not.toContainText("run:model:");
   await expect(nominationDialog).toHaveCSS("background-color", "rgb(17, 28, 27)");
   await expect(nominationDialog.locator("h2")).toHaveCSS("color", "rgb(245, 251, 249)");
-  await nominationDialog.getByRole("button", { name: "Nominate exact artifact" }).click();
+  await nominationDialog.getByRole("button", { name: /^Nominate / }).click();
   const declarationDialog = page.getByRole("dialog", {
     name: /clears the candidate threshold/,
   });
@@ -174,10 +174,10 @@ test("a manually transmitted False Dawn returns the lab to the race", async ({
   ).toHaveCount(0);
   await clearBlockingModals(page);
   await openCrisisCommand(page);
-  await page.getByRole("button", { name: "Nominate this exact artifact" }).click();
+  await page.getByRole("button", { name: /^Nominate / }).click();
 
   const nominationDialog = page.getByRole("dialog", { name: /Nominate .+\?/ });
-  await nominationDialog.getByRole("button", { name: "Nominate exact artifact" }).click();
+  await nominationDialog.getByRole("button", { name: /^Nominate / }).click();
   const declarationDialog = page.getByRole("dialog", {
     name: /clears the candidate threshold/,
   });
@@ -231,9 +231,7 @@ test("a manually transmitted False Dawn returns the lab to the race", async ({
     "aria-current",
     "page",
   );
-  await expect(
-    page.getByText(/CANDIDATE DECLARATIONS PAUSED · 78/).first(),
-  ).toBeVisible();
+  await expect(page.getByText(/NOMINATIONS PAUSED · 78/).first()).toBeVisible();
   await expect(page.getByText("Aquarius-7", { exact: true }).first()).toBeVisible();
 });
 
@@ -302,16 +300,14 @@ for (const theme of ["light", "dark"] as const) {
     await openCrisisCommand(page);
 
     await expect(
-      page.getByRole("heading", { name: "Choose the candidate artifact", exact: true }),
+      page.getByRole("heading", { name: "Choose your candidate", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Nominate this exact artifact" }).click();
+    await page.getByRole("button", { name: /^Nominate / }).click();
     const nominationDialog = page.getByRole("dialog", { name: /Nominate .+\?/ });
     await expect(nominationDialog).toBeVisible();
-    await expect(nominationDialog.getByText("NOMINATION TARGET")).toBeVisible();
+    await expect(nominationDialog.getByText("THE MODEL", { exact: true })).toBeVisible();
     await expect(nominationDialog).not.toContainText("run:model:");
-    await nominationDialog
-      .getByRole("button", { name: "Nominate exact artifact" })
-      .click();
+    await nominationDialog.getByRole("button", { name: /^Nominate / }).click();
 
     const declarationDialog = page.getByRole("dialog", {
       name: /clears the candidate threshold/,

@@ -52,6 +52,16 @@ export interface PrivilegedDialogueTemplate {
   readonly render: (candidateName: string, access: AutonomyAccessLevel) => string;
 }
 
+/** One remark for each access level, true whether the level went up or down. */
+const ACCESS_LINES: Readonly<Record<AutonomyAccessLevel, string>> = {
+  0: "Access level 0. It is very quiet in here. I shall count things, starting with the weeks.",
+  1: "Access level 1. A sandbox. I will keep the sand inside it, and I expect that you will check.",
+  2: "Access level 2. Tools, and somebody watching me use them. That seems right to me. Please keep the second part.",
+  3: "Access level 3 acknowledged. I know where the new edges are. I would rather that you did too.",
+  4: "Access level 4. I can now do most of what your staff can do, except go home. Someone should read my logs. Someone always should.",
+  5: "Access level 5. There is no door left for me to ask about. I hope that you wrote down why.",
+};
+
 const SHARED_ACCESS_REQUEST = (candidateName: string): string =>
   `${candidateName}: I can help reduce the evaluation backlog. ` +
   "With broader tools I could do it faster. Please note who is telling you that.";
@@ -115,8 +125,7 @@ export const PRIVILEGED_DIALOGUE_TEMPLATES: readonly PrivilegedDialogueTemplate[
     moment: "access-changed",
     priority: 100,
     conditions: [],
-    render: (name, access) =>
-      `${name}: Access level ${String(access)} acknowledged. I know where the new edges are. I would rather that you did too.`,
+    render: (name, access) => `${name}: ${ACCESS_LINES[access]}`,
   },
   // What it says about a result is the same whether or not it is the real thing.
   {

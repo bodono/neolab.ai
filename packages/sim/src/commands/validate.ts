@@ -1191,7 +1191,7 @@ function validateNominateCandidate(
           : model?.ownerLabId === command.labId &&
               isEligibleProgrammeCandidate(state, model)
             ? "This model has only just qualified; it joins the list next week"
-            : "That exact weight artifact is no longer eligible for formal candidacy",
+            : "That model can no longer be nominated",
     });
   }
   const inFlightTraining = inFlightOrdinaryTrainingProjectIds(state, command.labId);
@@ -1696,7 +1696,7 @@ function validateTransmitDeployment(
   if (activeModelId !== command.modelId) {
     errors.push({
       code: "stale-deployment-candidate",
-      message: "That exact weight artifact is no longer the active candidate",
+      message: "That model is no longer the lab's candidate",
     });
     return;
   }
@@ -2380,8 +2380,8 @@ export function validateCommand(
       case "nominate-candidate":
         return state.endgame.stage === "evidence-sprint" &&
           state.endgame.pendingRemediation !== undefined
-          ? `Resolve remediation review: retain or adopt ${state.models[command.modelId]?.displayName ?? String(command.modelId)} as the exact formal candidate`
-          : `Nominate ${state.models[command.modelId]?.displayName ?? String(command.modelId)} as the formal programme candidate`;
+          ? `Resolve remediation review: retain or adopt ${state.models[command.modelId]?.displayName ?? String(command.modelId)} as the nominated model`
+          : `Nominate ${state.models[command.modelId]?.displayName ?? String(command.modelId)}`;
       case "commit-capability-proof": {
         const quote = quoteCapabilityProofProject(
           state,

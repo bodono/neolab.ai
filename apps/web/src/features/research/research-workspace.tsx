@@ -734,6 +734,93 @@ export function PaperDossierDialog({
   );
 }
 
+/** Several results in one week: the jokes, the gains, and one decision for all. */
+export function PapersThisWeekDialog({
+  papers,
+  runtime,
+  view,
+  onPublished,
+  onRead,
+}: {
+  readonly papers: readonly ResearchPaperView[];
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+  readonly onPublished: (paperIds: readonly string[]) => void;
+  readonly onRead: (paperId: string) => void;
+}): ReactElement {
+  const aura = papers.reduce((sum, paper) => sum + (paper.publicationAuraAward ?? 0), 0);
+  const score = papers.reduce(
+    (sum, paper) => sum + (paper.publicationScoreAward ?? 0),
+    0,
+  );
+  const publishable = papers.every(
+    (paper) =>
+      runtime.validate(publicationPolicyCommand(view, paper.paperId, "publish-openly"))
+        .ok,
+  );
+  return (
+    <div className="modal-backdrop discovery-backdrop">
+      <section
+        className="discovery-dialog papers-this-week-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="papers-this-week-title"
+      >
+        <p className="eyebrow">WORLD FIRSTS // TIME PAUSED</p>
+        <h2 id="papers-this-week-title">
+          {["Two", "Three", "Four", "Five"][papers.length - 2] ?? String(papers.length)}{" "}
+          papers are waiting
+        </h2>
+        <p className="milestone-summary">
+          The printer has asked for a holiday. Publishing shares the science with every
+          lab. Keeping one secret keeps its gains yours, and earns nothing.
+        </p>
+        <ul>
+          {papers.map((paper) => (
+            <li key={paper.paperId}>
+              <div>
+                <h3>{paper.title}</h3>
+                <p>{paper.playerSummary}</p>
+                {paper.unlockLabels.length === 0 ? null : (
+                  <small>{paper.unlockLabels.join(" · ")}</small>
+                )}
+              </div>
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => onRead(paper.paperId)}
+              >
+                Read it first
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="milestone-actions">
+          <button
+            className="primary"
+            type="button"
+            disabled={!publishable}
+            onClick={() => {
+              for (const paper of papers) {
+                runtime.dispatch(
+                  publicationPolicyCommand(
+                    runtime.getView(),
+                    paper.paperId,
+                    "publish-openly",
+                  ),
+                );
+              }
+              onPublished(papers.map(({ paperId }) => paperId));
+            }}
+          >
+            Publish all · +{String(aura)} Aura · +{score.toLocaleString("en-US")} score
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function PaperDiscoveryDialog({
   paper,
   runtime,

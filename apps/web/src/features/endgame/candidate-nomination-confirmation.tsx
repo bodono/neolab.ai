@@ -91,14 +91,21 @@ export function ConfirmationDecisionContext({
     endgame?.clocks
       .map((clock) => `${clock.label}: ${clock.estimateLabel}`)
       .join(" · ") ?? "";
+  // A model on the list is not a crisis yet. Nominating it is what starts one.
+  const inCrisis =
+    endgame !== undefined && endgame.stageActions.kind !== "candidate-activation";
   return (
     <div className="manual-command-target endgame-decision-context" role="status">
-      <span>DECISION CONTEXT // CLOCKS AND COST</span>
+      <span>WHAT IT COSTS</span>
       <strong>{actionCost}</strong>
       <small>
-        {endgame === undefined
-          ? `It is ${formatGameWeekInText(currentTick ?? 0)} · ordinary clocks are held while this order awaits you`
-          : `Crisis week ${String(endgame.weeksInCrisis)} · clocks held while this order awaits you; they resume if you return${clocks.length === 0 ? " · no external clock estimate" : ` · ${clocks}`}`}
+        {inCrisis
+          ? `Crisis week ${String(endgame.weeksInCrisis)}. `
+          : currentTick === undefined
+            ? ""
+            : `It is ${formatGameWeekInText(currentTick)}. `}
+        The clock is stopped while you decide.
+        {clocks.length === 0 ? "" : ` ${clocks}`}
       </small>
     </div>
   );
@@ -112,7 +119,7 @@ export function CandidateNominationConfirmationContent({
   endgame,
   measuredFrontierCapability,
   inFlightTraining = [],
-  cancelLabel = "Return to custody",
+  cancelLabel = "Not yet",
   onCancel,
   onConfirm,
   trainedAtTick,
@@ -137,14 +144,15 @@ export function CandidateNominationConfirmationContent({
 }): ReactElement {
   return (
     <>
-      <p className="eyebrow">FORMAL CANDIDACY // EXACT ARTIFACT</p>
+      <p className="eyebrow">THE BIG DECISION // ONE MODEL</p>
       <h2 id="endgame-command-title">Nominate {displayName}?</h2>
       <p>
-        This designates one specific weight artifact. Other qualifying models remain
-        hazardous objects, but cannot be deployed for victory unless nominated later.
+        You are saying, out loud, that this might be the one. It starts the Deployment
+        Crisis: prove it, launch it, or call it off. Any other candidate stays locked away
+        and can still be nominated later.
       </p>
       <div className="manual-command-target">
-        <span>NOMINATION TARGET</span>
+        <span>THE MODEL</span>
         <strong>{displayName}</strong>
         <small>
           Trained {formatGameWeekInText(trainedAtTick)} · Frontier capability{" "}
@@ -160,9 +168,9 @@ export function CandidateNominationConfirmationContent({
           className="manual-command-warnings candidate-training-commitment"
           role="alert"
         >
-          <strong>TRAINING PROGRAMME STILL IN FLIGHT</strong>
+          <strong>TRAINING STILL UNDER WAY</strong>
           <p>
-            Nominating commits the lab to these exact weights. No new model can be trained
+            Nominating commits the lab to this one model. No new model can be trained
             until the Deployment Crisis is over, and this work is lost with no refund:
           </p>
           <ul>
@@ -189,7 +197,7 @@ export function CandidateNominationConfirmationContent({
         </button>
         <button type="button" className="nomination-order" onClick={onConfirm}>
           {inFlightTraining.length === 0
-            ? "Nominate exact artifact"
+            ? `Nominate ${displayName}`
             : "Abandon training and nominate"}
         </button>
       </footer>

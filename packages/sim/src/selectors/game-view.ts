@@ -5351,9 +5351,11 @@ function projectModels(
                 : artifact.lifecycle === "capability-qualified-latent-candidate" &&
                     !satisfiesAgiCandidateCapabilityGate(model.trueCapability)
                   ? "No longer capable enough to nominate"
-                  : artifact.lifecycle
-                      .replaceAll("-", " ")
-                      .replace(/^./, (letter) => letter.toUpperCase());
+                  : artifact.lifecycle === "capability-qualified-latent-candidate"
+                    ? "Strong enough to nominate"
+                    : artifact.lifecycle
+                        .replaceAll("-", " ")
+                        .replace(/^./, (letter) => letter.toUpperCase());
         const isolated =
           model.accessLevel === 0 &&
           model.deployment.policy === "internal-only" &&

@@ -80,7 +80,7 @@ export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefin
             actionLabel: "Decide the next step",
           }
         : {
-            headline: "Choose which weights stay the candidate",
+            headline: "Choose which version stays your candidate",
             actionLabel: "Choose the weights",
           };
     case "pressure-collision":

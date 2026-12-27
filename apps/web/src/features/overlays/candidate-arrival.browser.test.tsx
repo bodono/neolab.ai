@@ -158,7 +158,7 @@ describe("the arrival of the player's own candidate", () => {
     expect(onResolveArrival).not.toHaveBeenCalled();
 
     act(() => button("Nominate it").click());
-    act(() => button("Nominate exact artifact").click());
+    act(() => button(`Nominate ${item.modelDisplayName}`).click());
     expect(onResolveArrival).toHaveBeenCalledWith(item.key, item.modelId, "nominated");
     const { endgame, presentationQueue } = runtime.getView();
     expect(endgame.active && endgame.stage).toBe("confirmation");

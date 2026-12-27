@@ -58,6 +58,7 @@ import {
 import {
   PaperDossierDialog,
   PaperDiscoveryDialog,
+  PapersThisWeekDialog,
   ResearchDirectionDialog,
   ResearchWorkspace,
   researchDirectionKey,
@@ -105,7 +106,10 @@ import {
   operatingMilestoneForTick,
   shouldShowOperatingMilestone,
 } from "./operating-milestone.ts";
-import { selectUnacknowledgedPlayerPaper } from "./player-paper-discovery.ts";
+import {
+  papersAwaitingDecision,
+  selectUnacknowledgedPlayerPaper,
+} from "./player-paper-discovery.ts";
 import { crisisDecisionKey, crisisDecisionWait } from "./crisis-decision-key.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
@@ -203,6 +207,8 @@ export function GameShell({
   const [requestedEventId, setRequestedEventId] = useState<string>();
   const [selectedFeedPaperId, setSelectedFeedPaperId] = useState<string>();
   const [deferredEvents, setDeferredEvents] = useState(() => new Set<string>());
+  /** The paper picked from the week's list, while several wait for a decision. */
+  const [openedPaperId, setOpenedPaperId] = useState<string>();
   const [acknowledgedPaperIds, setAcknowledgedPaperIds] = useState(
     () => new Set<string>(),
   );
@@ -469,6 +475,12 @@ export function GameShell({
     currentTick: view.meta.tick,
     heldByCrisis: labBusinessHeld,
     paperDiscoveryPauseActive,
+  });
+  const waitingPapers = papersAwaitingDecision({
+    papers: view.research.papers,
+    pendingPublicationPaperIds: view.research.pendingPublicationPaperIds,
+    acknowledgedPaperIds,
+    heldByCrisis: labBusinessHeld,
   });
   const resolvedAutoPauseAction = resolveAutoPauseAction(autoPause, view.endgame.active);
   const mappedAutoPauseAction = orphanedTrainingPause
@@ -1083,17 +1095,34 @@ export function GameShell({
         ),
       };
     }
-    if (unacknowledgedPlayerPaper !== undefined) {
+    const openedPaper = waitingPapers.find((paper) => paper.paperId === openedPaperId);
+    if (waitingPapers.length > 1 && openedPaper === undefined) {
+      return {
+        key: `papers-this-week:${waitingPapers.map(({ paperId }) => paperId).join("|")}`,
+        node: (
+          <PapersThisWeekDialog
+            papers={waitingPapers}
+            runtime={runtime}
+            view={safeView}
+            onPublished={(paperIds) =>
+              setAcknowledgedPaperIds((current) => new Set([...current, ...paperIds]))
+            }
+            onRead={setOpenedPaperId}
+          />
+        ),
+      };
+    }
+    const shownPaper = openedPaper ?? unacknowledgedPlayerPaper;
+    if (shownPaper !== undefined) {
       const markAcknowledged = (): void => {
-        setAcknowledgedPaperIds(
-          (current) => new Set([...current, unacknowledgedPlayerPaper.paperId]),
-        );
+        setOpenedPaperId(undefined);
+        setAcknowledgedPaperIds((current) => new Set([...current, shownPaper.paperId]));
       };
       return {
-        key: `paper-discovery:${unacknowledgedPlayerPaper.paperId}`,
+        key: `paper-discovery:${shownPaper.paperId}`,
         node: (
           <PaperDiscoveryDialog
-            paper={unacknowledgedPlayerPaper}
+            paper={shownPaper}
             runtime={runtime}
             view={safeView}
             onAcknowledge={markAcknowledged}

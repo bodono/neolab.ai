@@ -19,7 +19,8 @@ const artifact = {
 
 const endgame = {
   active: true,
-  weeksInCrisis: 0,
+  weeksInCrisis: 56,
+  stageActions: { kind: "candidate-activation" },
   clocks: [
     { label: "Rival window", estimateLabel: "No credible rival deployment window" },
     { label: "Political window", estimateLabel: "12–25 weeks" },
@@ -28,7 +29,7 @@ const endgame = {
 } as unknown as Extract<GameView["endgame"], { readonly active: true }>;
 
 describe("candidate nomination confirmation", () => {
-  it("uses the formal exact-artifact confirmation in every nomination surface", () => {
+  it("says in plain words what a nomination starts and costs", () => {
     const markup = renderToStaticMarkup(
       createElement(CandidateNominationConfirmationContent, {
         accessLevel: 1,
@@ -42,7 +43,9 @@ describe("candidate nomination confirmation", () => {
       }),
     );
 
-    expect(markup).toContain("FORMAL CANDIDACY // EXACT ARTIFACT");
+    expect(markup).toContain("It starts the Deployment Crisis");
+    // Weeks on the list are not weeks in a crisis.
+    expect(markup).not.toContain("Crisis week");
     expect(markup).toContain("Nominate Aquarius-7?");
     expect(markup).toContain("Trained week 1 of 2012 · Frontier capability 100");
     expect(markup).toContain("CHANCE THIS IS REAL SUPERINTELLIGENCE");
@@ -51,8 +54,9 @@ describe("candidate nomination confirmation", () => {
       "No new model can be trained until the Deployment Crisis is over · nominating is free",
     );
     expect(markup).toContain("Rival window: No credible rival deployment window");
-    expect(markup).toContain("Return to custody");
-    expect(markup).toContain("Nominate exact artifact");
+    expect(markup).toContain("Not yet");
+    expect(markup).toMatch(/nomination-order">Nominate Aquarius-7</);
+    expect(markup).not.toMatch(/artifact/i);
   });
 
   it.each([
@@ -107,7 +111,7 @@ describe("candidate nomination confirmation", () => {
       }),
     );
 
-    expect(markup).toContain("TRAINING PROGRAMME STILL IN FLIGHT");
+    expect(markup).toContain("TRAINING STILL UNDER WAY");
     expect(markup).toContain(
       "Frontier training · active · 5 of 12 scheduled weeks elapsed",
     );

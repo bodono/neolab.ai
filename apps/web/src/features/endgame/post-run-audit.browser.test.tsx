@@ -232,6 +232,33 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent?.toLowerCase()).not.toContain("coalition");
   });
 
+  it("tells the story of the model that was put forward, not of the last one trained", () => {
+    const audit = auditFixture();
+    const [candidate] = audit.modelTruth;
+    if (candidate === undefined) throw new Error("Fixture model missing");
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...audit,
+            modelTruth: [
+              candidate,
+              {
+                ...candidate,
+                modelId: "model:aquarius-8",
+                displayName: "Aquarius-8",
+                generationIndex: 8,
+              },
+            ],
+          }}
+        />,
+      ),
+    );
+    const story = mount.querySelector(".audit-story")?.textContent ?? "";
+    expect(story).toContain("YOUR CANDIDATEAquarius-7");
+    expect(story).not.toContain("Aquarius-8");
+  });
+
   it("names the model that ended the run, and says when another was not real", () => {
     const audit = auditFixture();
     const [custody] = audit.artifactCustody;

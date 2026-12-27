@@ -59,7 +59,7 @@ export function falseDawnMoratoriumBlocker(
 ): string | undefined {
   const model = state.models[modelId];
   return model === undefined
-    ? "The candidate artifact is no longer available"
+    ? "The candidate is no longer available"
     : longPauseBlocker(model);
 }
 

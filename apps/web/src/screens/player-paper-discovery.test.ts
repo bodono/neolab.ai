@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { ResearchPaperView } from "@neolab/sim/public";
 
-import { selectUnacknowledgedPlayerPaper } from "./player-paper-discovery.ts";
+import {
+  papersAwaitingDecision,
+  selectUnacknowledgedPlayerPaper,
+} from "./player-paper-discovery.ts";
 
 function paper(
   overrides: Partial<ResearchPaperView> &
@@ -25,6 +28,28 @@ function paper(
     ...overrides,
   };
 }
+
+describe("papersAwaitingDecision", () => {
+  it("lists the world firsts that wait for a decision, and nothing else", () => {
+    const own = { playerHasDiscovered: true, worldFirst: true };
+    const papers = [
+      paper({ paperId: "one", ...own }),
+      paper({ paperId: "two", ...own }),
+      paper({ paperId: "decided", ...own }),
+      paper({ paperId: "closed", ...own }),
+      paper({ paperId: "rediscovery", playerHasDiscovered: true, worldFirst: false }),
+    ];
+    const waiting = (heldByCrisis: boolean) =>
+      papersAwaitingDecision({
+        papers,
+        pendingPublicationPaperIds: ["one", "two", "closed", "rediscovery"],
+        acknowledgedPaperIds: new Set(["closed"]),
+        heldByCrisis,
+      }).map(({ paperId }) => paperId);
+    expect(waiting(false)).toEqual(["one", "two"]);
+    expect(waiting(true)).toEqual([]);
+  });
+});
 
 describe("selectUnacknowledgedPlayerPaper", () => {
   it("keeps a player rediscovery out of the blocking discovery dialog", () => {

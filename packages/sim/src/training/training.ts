@@ -640,7 +640,7 @@ export function quoteTrainingRun(
   const blockers: string[] = [];
   if (deploymentCrisisBlocksOrdinaryTraining(state, request.labId)) {
     blockers.push(
-      "Formal candidacy has committed the lab to one exact artifact; ordinary training resumes only after the Deployment Crisis is resolved",
+      "The lab has nominated a model, so ordinary training waits until the Deployment Crisis is over",
     );
   }
   const storedFailureCooldownUntil = lab.flags["training:failure-cooldown-until"];

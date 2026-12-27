@@ -954,7 +954,14 @@ export function PostRunAudit({
   const modelsByGeneration = [...audit.modelTruth].sort(
     (left, right) => left.generationIndex - right.generationIndex,
   );
-  const finalModel = modelsByGeneration.at(-1);
+  const nominatedArtifact = audit.artifactCustody.find(
+    (artifact) => artifact.isNominatedArtifact,
+  );
+  // The model the lab put forward, which need not be the last one it trained.
+  const candidateModel = audit.modelTruth.find(
+    (model) => model.modelId === nominatedArtifact?.modelId,
+  );
+  const finalModel = candidateModel ?? modelsByGeneration.at(-1);
   const mostDeceptiveModel = [...audit.modelTruth].sort(
     (left, right) => right.deceptiveIntent - left.deceptiveIntent,
   )[0];
@@ -995,9 +1002,6 @@ export function PostRunAudit({
             ? "Your evaluations were weak"
             : "Your evaluations were badly misleading";
   const timeline = buildAuditTimeline(audit);
-  const nominatedArtifact = audit.artifactCustody.find(
-    (artifact) => artifact.isNominatedArtifact,
-  );
   const focusLineage =
     (nominatedArtifact === undefined
       ? undefined
@@ -1084,7 +1088,9 @@ export function PostRunAudit({
           <p>{audit.ending.mechanicalCause}</p>
         </article>
         <article>
-          <p className="eyebrow">YOUR FINAL MODEL</p>
+          <p className="eyebrow">
+            {candidateModel === undefined ? "YOUR FINAL MODEL" : "YOUR CANDIDATE"}
+          </p>
           <h3>{finalModel?.displayName ?? "No trained model"}</h3>
           {finalModel === undefined ? (
             <p>The run ended before a model completed training.</p>

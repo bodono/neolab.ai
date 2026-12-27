@@ -306,8 +306,11 @@ test("replaying from Crisis Start keeps the later autosave", async ({ page }) =>
   await page.evaluate(() => window.history.replaceState(null, "", "/"));
   await dismissDialogs();
   await page.getByRole("button", { name: "Deployment Crisis", exact: true }).click();
-  await page.getByRole("button", { name: "Nominate this exact artifact" }).click();
-  await page.getByRole("button", { name: "Nominate exact artifact" }).click();
+  await page.getByRole("button", { name: /^Nominate / }).click();
+  await page
+    .getByRole("dialog", { name: /Nominate .+\?/ })
+    .getByRole("button", { name: /^Nominate / })
+    .click();
   await declareAndLeave();
   const autosave = savedLab(/Autosave · /);
   await expect(autosave).toHaveCount(1);

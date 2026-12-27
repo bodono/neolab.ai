@@ -196,9 +196,11 @@ export function quoteStandingAutonomy(
   const model = modelId === undefined ? undefined : state.models[modelId];
   const blockers: string[] = [];
   if (model === undefined) blockers.push("Requires a current frontier model");
-  if (state.endgame.stage !== "inactive") {
+  if (state.endgame.stage === "candidate-activation") {
+    blockers.push("Access stays as it is while a model is waiting to be nominated");
+  } else if (state.endgame.stage !== "inactive") {
     blockers.push(
-      "During the Deployment Crisis, access is governed from the crisis console",
+      "During the Deployment Crisis, access is set on the Deployment Crisis page",
     );
   }
   const currentLevel = model?.accessLevel ?? 0;
