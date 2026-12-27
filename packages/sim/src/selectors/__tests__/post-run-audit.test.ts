@@ -12,9 +12,10 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { PRESSURE_COLLISIONS } from "../../endgame/crisis-stages.ts";
 import { ENDING_DEFINITIONS } from "../../endgame/endings.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
-import type { LabId } from "../../model/ids.ts";
+import type { EventInstanceId, LabId } from "../../model/ids.ts";
 import type {
   CrisisConfirmationState,
+  EventInstanceState,
   GameState,
   GateResolutionState,
 } from "../../model/state.ts";
@@ -300,6 +301,60 @@ describe("post-run candidate reconstruction", () => {
     });
     expect(audit.epilogueAudit.pivotalMoment?.week).toBe(118);
     expect(audit.epilogueAudit.pivotalMoment?.title).toContain("disputed");
+  });
+
+  it("names each event's roll in words, once for every time it happened", () => {
+    const state = terminalCandidateState();
+    const settle = (
+      id: string,
+      definitionId: string,
+      optionId: string,
+      checkId: string,
+      outcomeId: string,
+      week: number,
+    ): void => {
+      const outcomes = [{ optionId, checkId, draw: fraction(0.25), outcomeId }];
+      const instance: DeepMutable<EventInstanceState> = {
+        id: id as EventInstanceId,
+        definitionId: contentId(definitionId),
+        definitionVersion: 1,
+        createdAt: tick(week),
+        status: "resolved",
+        source: "opportunity",
+        priority: 1,
+        tokens: { RIVAL_LAB: "Testbed Labs" },
+        evidenceSnapshot: [],
+        enabledOptionIds: [optionId],
+        randomRoot: { version: 1, semanticRoot: id, outcomes },
+        resolution: { optionId, resolvedAt: tick(week), kind: "player", outcomes },
+      };
+      state.eventInstances[instance.id] = instance;
+    };
+    const sighting = [
+      "base:event.rival.candidate-sighting",
+      "call-for-standards",
+      "standards-response",
+      "adopted",
+    ] as const;
+    settle("event-instance:a", ...sighting, 100);
+    settle("event-instance:b", ...sighting, 120);
+    // One possible result, so nothing was rolled.
+    settle(
+      "event-instance:c",
+      "base:event.autonomy.infrastructure",
+      "pull-physical-breakers",
+      "containment",
+      "attempted",
+      130,
+    );
+    const draws = projectPostRunAudit(state, content).majorDraws.filter(
+      (draw) => draw.source === "decision-event",
+    );
+    expect(draws.map((draw) => draw.week)).toEqual([100, 120]);
+    for (const draw of draws) {
+      expect(draw.label).not.toMatch(/base:|event\.|\{/u);
+      expect(draw.label).toContain(" / ");
+    }
   });
 
   it("says in words what a finished shutdown kept", () => {

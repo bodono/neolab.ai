@@ -1650,9 +1650,14 @@ export function PostRunAudit({
               <p>No other roll mattered before this ending.</p>
             ) : (
               <ul className="audit-draws">
-                {audit.majorDraws.map((draw) => (
-                  <li key={`${draw.source}:${draw.label}`}>
-                    <strong>{draw.label}</strong>
+                {audit.majorDraws.map((draw, index) => (
+                  <li key={`${draw.source}:${draw.label}:${String(index)}`}>
+                    <strong>
+                      {draw.label}
+                      {draw.week === undefined
+                        ? ""
+                        : ` · ${formatGameWeekInText(draw.week)}`}
+                    </strong>
                     <code>
                       rolled {draw.draw.toFixed(4)} · {draw.threshold}
                     </code>
