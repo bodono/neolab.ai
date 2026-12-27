@@ -353,7 +353,7 @@ export function CandidateCustodyPanel({
                 <div className="candidate-custody-incident-review">
                   <header>
                     <div>
-                      <span>DETERMINISTIC CONTAINMENT REVIEW</span>
+                      <span>CONTAINMENT REVIEW · NO LUCK INVOLVED</span>
                       <strong>{`Preparedness ${artifact.incidentReview.preparedness.toFixed(1)} / ${artifact.incidentReview.requiredPreparedness.toFixed(1)}`}</strong>
                     </div>
                     <b>{`${formatValuation(artifact.incidentReview.cashCostMillions)} · ${String(artifact.incidentReview.auraCost)} Aura`}</b>
