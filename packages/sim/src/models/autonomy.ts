@@ -278,7 +278,9 @@ export function processStandingAutonomyUnlocks(
     model.ownerLabId !== state.run.playerLabId ||
     lab.models.currentModelId !== modelId ||
     state.endgame.stage !== "inactive" ||
-    !autonomyProgrammeRevealed(state, lab.id)
+    !autonomyProgrammeRevealed(state, lab.id) ||
+    // Nobody can say yes after a rollback, so the request waits until somebody can.
+    state.run.tick < (lab.autonomy.accessIncreaseLockedUntil ?? 0)
   ) {
     return;
   }

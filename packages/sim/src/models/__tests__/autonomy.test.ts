@@ -34,6 +34,7 @@ import {
   autonomyCostLabel,
   processStandingAutonomyUnlocks,
   quoteStandingAutonomy,
+  updateAutonomyWeekly,
 } from "../autonomy.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -297,6 +298,29 @@ describe("the Autonomy Programme", () => {
     processStandingAutonomyUnlocks(repeat, modelId);
     const repeated = repeat.commit({ description: "repeat unlock scan" });
     expect(repeated.state.presentationQueue).toEqual(result.state.presentationQueue);
+  });
+
+  it("holds a new model's request until access can be raised again", () => {
+    const locked = structuredClone(
+      applyCommand(sandboxState(), content, autonomyCommand(sandboxState(), 1)).state,
+    ) as DeepMutable<GameState>;
+    const lab = locked.labs[locked.run.playerLabId];
+    if (lab === undefined) throw new Error("fixture missing");
+    lab.autonomy.accessIncreaseLockedUntil = tick(locked.run.tick + 3);
+    const second = succeed(locked, "Second");
+    expect(accessRequests(second)).toEqual([]);
+
+    const later = structuredClone(second) as DeepMutable<GameState>;
+    const laterLab = later.labs[later.run.playerLabId];
+    if (laterLab === undefined) throw new Error("fixture missing");
+    laterLab.autonomy.accessIncreaseLockedUntil = later.run.tick;
+    const tx = createTransaction(later);
+    updateAutonomyWeekly(tx, content);
+    const asked = tx.commit({ description: "the lock ends" }).state;
+    expect(accessRequests(asked)).toHaveLength(1);
+    expect(
+      currentAccess(applyCommand(asked, content, autonomyCommand(asked, 1)).state),
+    ).toBe(1);
   });
 
   it("lets a new model ask for its predecessor's keys at every rung", () => {
