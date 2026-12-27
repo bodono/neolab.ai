@@ -472,7 +472,7 @@ describe("fundraising campaigns", () => {
     );
   });
 
-  it("does not size a round on cash the lab already holds", () => {
+  it("offers less to a lab that already has more than it can spend", () => {
     const withMark = (cash: number, markMillions: number) => {
       const state = mutable(newState());
       const lab = state.labs[state.run.playerLabId];
@@ -489,10 +489,47 @@ describe("fundraising campaigns", () => {
         content,
         state.run.playerLabId,
         "competitive-round",
-      ).estimatedCashRangeMillions;
+      );
     };
-    // $2bn of idle cash adds $2bn to the mark but nothing to the round.
-    expect(withMark(2_000 + 50, 2_000 + 2_000)).toEqual(withMark(50, 2_000));
+    const needy = withMark(50, 2_000);
+    expect(needy.investorInterest).toBe(1);
+    // $2bn of idle cash adds $2bn to the mark, and nothing to what the lab has built.
+    const rich = withMark(2_000 + 50, 2_000 + 2_000);
+    const richer = withMark(4_000 + 50, 4_000 + 2_000);
+    expect(rich.investorInterest).toBeLessThan(0.5);
+    expect(richer.investorInterest).toBeLessThan(rich.investorInterest);
+    expect(rich.estimatedCashRangeMillions[1]).toBeLessThan(
+      needy.estimatedCashRangeMillions[1] * 0.5,
+    );
+    // The smallest cheque a campaign can bring is still worth having.
+    expect(richer.estimatedCashRangeMillions[0]).toBeGreaterThanOrEqual(
+      content.fundraising.campaigns["competitive-round"].baseCashMillions,
+    );
+  });
+
+  it("always pays more for more conditions, whatever the luck", () => {
+    for (let seed = 0; seed < 24; seed += 1) {
+      const luck: RandomOracle = {
+        ...conditionedOfferOracle,
+        // The offer with the most strings gets the worst luck of its own.
+        uniform: (key) => (JSON.stringify(key).includes("all") ? seed / 23 : 0),
+        integer: () => seed % 4,
+      };
+      const lightLuck: RandomOracle = {
+        ...luck,
+        uniform: (key) => (JSON.stringify(key).includes("all") ? seed / 23 : 1),
+      };
+      const cashFor = (oracle: RandomOracle, conditions: number) =>
+        Object.values(
+          preparedOffers(newState(), "competitive-round", oracle).fundraising.offers,
+        )
+          .filter((offer) => offer.conditions.length === conditions)
+          .map((offer) => offer.cashMillions as number);
+      const heavy = cashFor(luck, 2);
+      const light = cashFor(lightLuck, 1);
+      if (heavy.length === 0 || light.length === 0) continue;
+      expect(Math.min(...heavy)).toBeGreaterThan(Math.max(...light));
+    }
   });
 
   it("keeps campaign cheques below the pre-money mark and quotes post-money valuation", () => {

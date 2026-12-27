@@ -236,6 +236,13 @@ export function FundraisingDialog({
             <h3 id="campaign-title">
               Choose how to pursue {view.fundraising.nextRoundLabel}
             </h3>
+            {view.fundraising.offersReducedByPercent === undefined ? null : (
+              <p>
+                Investors have seen your bank balance. They would add{" "}
+                {String(view.fundraising.offersReducedByPercent)}% less to it than they
+                would to a lab that needed the money.
+              </p>
+            )}
           </header>
           <div className="offer-list campaign-list">
             {view.fundraising.campaigns.map((campaign) => {
