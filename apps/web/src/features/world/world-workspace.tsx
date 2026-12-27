@@ -90,8 +90,11 @@ function raceStatusTitle(view: GameView): string {
       leader.worksTotal,
     )} candidate works standing`;
   }
-  return playerLeads(leader)
-    ? `You are out in front. ${leader.labName} is closest behind`
+  if (playerLeads(leader)) {
+    return `You are out in front. ${leader.labName} is closest behind`;
+  }
+  return playerIsLevel(leader)
+    ? `You and ${leader.labName} are neck and neck`
     : `${leader.labName} leads the field`;
 }
 
@@ -105,6 +108,19 @@ function playerLeads(leader: RaceLeader): boolean {
     leader.capabilityRange !== undefined &&
     leader.playerCapability > leader.capabilityRange[1]
   );
+}
+
+/** The player's best sits in the upper half of our guess, so either could be ahead. */
+function playerIsLevel(leader: RaceLeader): boolean {
+  if (
+    leader.phase !== "capability" ||
+    leader.playerCapability === undefined ||
+    leader.capabilityRange === undefined
+  ) {
+    return false;
+  }
+  const [low, high] = leader.capabilityRange;
+  return leader.playerCapability >= (low + high) / 2 && leader.playerCapability <= high;
 }
 
 function raceStatusMarker(view: GameView): string {
@@ -141,6 +157,9 @@ function raceStatusBody(view: GameView): string {
       : ` at ${leader.capabilityConfidence} confidence`;
   if (playerLeads(leader) && leader.playerCapability !== undefined) {
     return `Your best model measures ${formatCapabilityScore(leader.playerCapability)}, above our highest guess for ${leader.labName}${confidence}. They will have noticed.`;
+  }
+  if (playerIsLevel(leader) && leader.playerCapability !== undefined) {
+    return `Your best model measures ${formatCapabilityScore(leader.playerCapability)}, and theirs could be better or worse${confidence}. They are wondering about yours, too.`;
   }
   return `${leader.labName} leads current estimates${confidence}. No countdown until full candidacy.`;
 }
