@@ -138,6 +138,48 @@ messages:
     She had already written 'extension' on the form, to save time, and had hoped to cross it
     out. It stays open, and she comes back in a year.
 
+  # --- old-question-again: the same question, a year later ---
+  event.office.old-question-again.title: She has found the old letter again
+  event.office.old-question-again.body: >-
+    You still have a question open: {ABOUT}. The letter has survived a move and a small
+    flood, and now has a plastic sleeve. Hester Tarn wonders whether now would be a good time.
+  event.office.old-question-again.education: >-
+    UK public bodies must normally answer a freedom of information request within 20 working
+    days. Some hard cases may take longer, but they have to write and say why.
+  event.office.old-question-again.answer.label: Answer it properly, this time
+  event.office.old-question-again.answer.preview: >-
+    Two people spend a fortnight in the old filing cabinets. The question closes, she sends
+    back the plastic sleeve, and three of her colleagues ask to visit.
+  event.office.old-question-again.consultants.label: Pay somebody to answer it beautifully
+  event.office.old-question-again.consultants.preview: >-
+    A hundred and ten pages, two ribbons and one useful sentence. The question closes. So
+    does part of the budget.
+  event.office.old-question-again.extension.label: Ask for another extension
+  event.office.old-question-again.extension.preview: >-
+    She has had a rubber stamp made for this. It's a nice stamp. The question stays open,
+    and she comes back in a year.
+
+  # --- old-question-cake: every year after that ---
+  event.office.old-question-cake.title: The old letter has had a birthday
+  event.office.old-question-cake.body: >-
+    It's still open: {ABOUT}. The letter has been here longer than the kettle, so there was
+    cake. Hester Tarn has saved you a slice, and wonders whether now would be a good time.
+  event.office.old-question-cake.education: >-
+    In 2007 a US research group asked government offices for their oldest unanswered
+    information requests. Some had been waiting since the 1980s.
+  event.office.old-question-cake.answer.label: Answer it, and bring a candle
+  event.office.old-question-cake.answer.preview: >-
+    Two people spend a fortnight finding out what you did. The question closes. She frames
+    the letter, and her visitors ask to see where it came from.
+  event.office.old-question-cake.consultants.label: Pay somebody to answer it beautifully
+  event.office.old-question-cake.consultants.preview: >-
+    A hundred and fifty pages, with a foreword about the journey. The question closes. So
+    does part of the budget.
+  event.office.old-question-cake.extension.label: Ask for the usual extension
+  event.office.old-question-cake.extension.preview: >-
+    She says yes before you've finished asking. The question stays open, and she comes back
+    in a year. She'll bring the cake.
+
   # --- needs-a-hand ---
   event.office.needs-a-hand.title: The {OFFICE} has one GPU and a question
   event.office.needs-a-hand.body: >-

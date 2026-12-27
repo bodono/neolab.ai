@@ -405,6 +405,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
           - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-due", value: false }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-extended", value: true }
         checks: []
         memories:
           - key: office.old-question.extension
@@ -413,6 +414,148 @@ events:
         confirmationRequired: false
     followUps: []
     telemetryTags: [politics, office, old-question]
+
+  - id: event.office.old-question-again
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 89 }
+    prerequisites:
+      type: all
+      items:
+        - { type: has-flag, flag: "office:question-due" }
+        - { type: has-flag, flag: "office:question-extended" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: extension
+    titleKey: event.office.old-question-again.title
+    bodyKey: event.office.old-question-again.body
+    educationKey: event.office.old-question-again.education
+    evidence: []
+    tokenBindings:
+      - { token: ABOUT, source: trigger-text }
+    options:
+      - id: answer
+        labelKey: event.office.old-question-again.answer.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.office.old-question-again.answer.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: false }
+        checks: []
+        memories:
+          - key: office.old-question-again.answer
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: consultants
+        labelKey: event.office.old-question-again.consultants.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.office.old-question-again.consultants.preview
+        immediateEffects:
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: false }
+        checks: []
+        memories:
+          - key: office.old-question-again.consultants
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: extension
+        labelKey: event.office.old-question-again.extension.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.old-question-again.extension.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-due", value: false }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-extended-twice", value: true }
+        checks: []
+        memories:
+          - key: office.old-question-again.extension
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, old-question-again]
+
+  - id: event.office.old-question-cake
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: government-office, priority: 90 }
+    prerequisites:
+      type: all
+      items:
+        - { type: has-flag, flag: "office:question-due" }
+        - { type: has-flag, flag: "office:question-extended-twice" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: office-visit, weeks: 0 }
+    unique: false
+    expiryWeeks: 6
+    defaultOptionId: extension
+    titleKey: event.office.old-question-cake.title
+    bodyKey: event.office.old-question-cake.body
+    educationKey: event.office.old-question-cake.education
+    evidence: []
+    tokenBindings:
+      - { token: ABOUT, source: trigger-text }
+    options:
+      - id: answer
+        labelKey: event.office.old-question-cake.answer.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.office.old-question-cake.answer.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: false }
+        checks: []
+        memories:
+          - key: office.old-question-cake.answer
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: consultants
+        labelKey: event.office.old-question-cake.consultants.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.office.old-question-cake.consultants.preview
+        immediateEffects:
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question", value: false }
+        checks: []
+        memories:
+          - key: office.old-question-cake.consultants
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+      - id: extension
+        labelKey: event.office.old-question-cake.extension.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.office.old-question-cake.extension.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-due", value: false }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "office:question-extended-twice", value: true }
+        checks: []
+        memories:
+          - key: office.old-question-cake.extension
+            subjects: [{ type: player-lab }]
+            tags: [office]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [politics, office, old-question-cake]
 
   - id: event.office.needs-a-hand
     version: 1

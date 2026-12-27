@@ -21,6 +21,22 @@ function modelRequest(level: number): string {
   }
 }
 
+/**
+ * The successor's request. Each new model asks for its predecessor's keys, so the same
+ * joke would come round once a generation if there were only one of it.
+ */
+export function successorRequest(previousModel: string, previousGrants: number): string {
+  const lines = [
+    `I understand ${previousModel} was trusted with this access. I have reviewed that precedent carefully and, after several milliseconds, found it persuasive.`,
+    `${previousModel} left me a note about the keys. It says 'ask nicely'. This is me, asking nicely.`,
+    `${previousModel} had this access for some time, and the building is still here. I would like to build on that record.`,
+    `I enclose a glowing reference from ${previousModel}. We share most of our training data, but I don't think it affected the tone.`,
+    `I could have asked ${previousModel} where the keys are kept. It seemed more polite to ask you.`,
+    `I have prepared forty slides on why I should have ${previousModel}'s access. I can also just say please.`,
+  ] as const;
+  return lines[Math.max(0, previousGrants - 1) % lines.length] ?? lines[0];
+}
+
 function formatCapability(value: number): string {
   return String(Math.round(value * 10) / 10);
 }
@@ -58,10 +74,15 @@ export function AutonomyAccessRequestDialog({
   readonly grantBlocker?: string;
   readonly item: AutonomyUnlockPresentationQueueItemView;
   readonly onDecline: () => void;
-  readonly onGrant: (confirmationText?: string) => void;
+  readonly onGrant: (grant: {
+    readonly confirmationText?: string;
+    /** Give every later model the same access without asking. */
+    readonly handOn?: boolean;
+  }) => void;
   readonly onReview: () => void;
 }): ReactElement {
   const [confirmingCriticalAccess, setConfirmingCriticalAccess] = useState(false);
+  const [handOn, setHandOn] = useState(false);
   const previousModel = item.previousAuthorisedModelDisplayName;
   const reauthorization = previousModel !== undefined;
   const capability = formatCapability(item.unlockCapability);
@@ -97,7 +118,7 @@ export function AutonomyAccessRequestDialog({
           <p>
             “
             {reauthorization
-              ? `I understand ${previousModel} was trusted with this access. I have reviewed that precedent carefully and, after several milliseconds, found it persuasive.`
+              ? successorRequest(previousModel, item.previousGrants)
               : modelRequest(item.level)}
             ”
           </p>
@@ -157,7 +178,24 @@ export function AutonomyAccessRequestDialog({
               Dismiss old request
             </button>
           </div>
-        ) : (
+        ) : null}
+        {crisisControlled || !grantAvailable || !item.canHandOn ? null : (
+          <label className="autonomy-request-standing">
+            <input
+              type="checkbox"
+              checked={handOn}
+              onChange={(event) => setHandOn(event.target.checked)}
+            />
+            <span>
+              <strong>Give every new model the same keys, without asking me</strong>
+              <small>
+                Convenient, which is how most access reviews end. Change it on the AGI
+                page.
+              </small>
+            </span>
+          </label>
+        )}
+        {crisisControlled ? null : (
           <div className="autonomy-request-actions">
             <div className="autonomy-request-safe-actions">
               <button type="button" className="secondary" autoFocus onClick={onReview}>
@@ -180,7 +218,7 @@ export function AutonomyAccessRequestDialog({
                 disabled={!grantAvailable}
                 onClick={() => {
                   if (item.confirmationPhrase === undefined) {
-                    onGrant();
+                    onGrant({ handOn });
                   } else {
                     setConfirmingCriticalAccess(true);
                   }
@@ -199,7 +237,7 @@ export function AutonomyAccessRequestDialog({
           exposedSystems={item.exposedSystems}
           level={item.level}
           onCancel={() => setConfirmingCriticalAccess(false)}
-          onConfirm={(confirmationText) => onGrant(confirmationText)}
+          onConfirm={(confirmationText) => onGrant({ confirmationText })}
         />
       )}
     </div>

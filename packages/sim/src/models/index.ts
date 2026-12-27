@@ -24,10 +24,12 @@ export {
   autonomyBenefitLabel,
   autonomySafety,
   driftAutonomySafety,
+  isStandingAccessLevel,
   processStandingAutonomyUnlocks,
   quoteStandingAutonomy,
   reconcileAutonomyModifiers,
   setStandingAutonomy,
   updateAutonomyWeekly,
+  wasGrantedAccess,
   type AutonomySafetyTone,
 } from "./autonomy.ts";

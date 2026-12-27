@@ -13,7 +13,12 @@ import { accessLevelAttention } from "../politics/politics.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { LabId, ModelId, ModifierId } from "../model/ids.ts";
-import type { AutonomyAccessLevel, GameState, ModelState } from "../model/state.ts";
+import type {
+  AutonomyAccessLevel,
+  GameState,
+  ModelState,
+  StandingAccessLevel,
+} from "../model/state.ts";
 import { rating } from "../model/units.ts";
 import { STANDING_AUTONOMY_REQUIREMENTS } from "./autonomy-requirements.ts";
 import { capabilityScoreForDisplay } from "./capability.ts";
@@ -31,7 +36,8 @@ export {
  * multiply lab research output — the model is doing science — while the
  * model's hidden situational awareness climbs and, if its true alignment is
  * poor, its deceptive intent compounds. Every new frontier model starts
- * back at its trained access level and must re-earn the ladder.
+ * back at its trained access level and must re-earn the ladder, except for the
+ * two lowest rungs, which the player may hand on by standing order.
  */
 export const AUTONOMY_MODIFIER_TAG = "autonomy";
 /** Governance cooldown imposed after an escalation response rolls access back. */
@@ -143,6 +149,27 @@ export interface StandingAutonomyQuote {
   readonly canApply: boolean;
 }
 
+export function isStandingAccessLevel(level: number): level is StandingAccessLevel {
+  return level === 1 || level === 2;
+}
+
+function grantedFlag(level: number): string {
+  return `autonomy:access-granted:${String(level)}`;
+}
+
+function askedFlag(level: number): string {
+  return `autonomy:access-asked:${String(level)}`;
+}
+
+/** True when the lab has ever let this model work at this level, even if it no longer may. */
+export function wasGrantedAccess(model: Readonly<ModelState>, level: number): boolean {
+  return (
+    model.accessLevel >= level ||
+    model.flags[grantedFlag(level)] === true ||
+    model.flags[`endgame:access-granted:${String(level)}`] === true
+  );
+}
+
 /**
  * Keep the low-level model system independent of the campaign command layer.
  * Classic games have no maturity flags and retain the complete ladder; the
@@ -160,6 +187,7 @@ export function quoteStandingAutonomy(
   state: Readonly<GameState>,
   labId: LabId,
   level: AutonomyAccessLevel,
+  standing?: boolean,
 ): StandingAutonomyQuote {
   const rule = CANDIDATE_ACCESS_RULES[level];
   const lab = state.labs[labId];
@@ -174,8 +202,14 @@ export function quoteStandingAutonomy(
     );
   }
   const currentLevel = model?.accessLevel ?? 0;
-  if (model !== undefined && currentLevel === level) {
+  const order = lab.autonomy.standingAccessLevel;
+  const changesOrder =
+    standing === true ? order !== level : standing === false && order !== undefined;
+  if (model !== undefined && currentLevel === level && !changesOrder) {
     blockers.push("The model already operates at this access level");
+  }
+  if (standing === true && !isStandingAccessLevel(level)) {
+    blockers.push("Only access levels 1 and 2 can be handed on to every new model");
   }
   const requirement = STANDING_AUTONOMY_REQUIREMENTS[level];
   const raising = level > currentLevel;
@@ -226,6 +260,10 @@ export function quoteStandingAutonomy(
  * Record newly crossed capability thresholds and request the highest newly
  * unlocked rung. A single strong training jump can cross several thresholds;
  * one request is presented rather than a stack of near-identical popups.
+ *
+ * The player is asked about a rung once. A yes lets the next model ask for its
+ * predecessor's keys, unless a standing order hands them over. A no stands until the
+ * player changes it on the AGI page, so later models do not ask again.
  */
 export function processStandingAutonomyUnlocks(
   tx: SimulationTransaction,
@@ -240,7 +278,9 @@ export function processStandingAutonomyUnlocks(
     model.ownerLabId !== state.run.playerLabId ||
     lab.models.currentModelId !== modelId ||
     state.endgame.stage !== "inactive" ||
-    !autonomyProgrammeRevealed(state, lab.id)
+    !autonomyProgrammeRevealed(state, lab.id) ||
+    // Nobody can say yes after a rollback, so the request waits until somebody can.
+    state.run.tick < (lab.autonomy.accessIncreaseLockedUntil ?? 0)
   ) {
     return;
   }
@@ -251,8 +291,21 @@ export function processStandingAutonomyUnlocks(
       model.flags[`autonomy:capability-unlocked:${String(level)}`] !== true,
   );
   if (newlyUnlocked.length === 0) return;
+  const standingLevel = lab.autonomy.standingAccessLevel ?? 0;
+  const inheritedLevel = newlyUnlocked.filter((level) => level <= standingLevel).at(-1);
+  if (inheritedLevel !== undefined && inheritedLevel > model.accessLevel) {
+    inheritStandingAccess(tx, lab.id, modelId, inheritedLevel);
+  }
   const requestedLevel = newlyUnlocked.at(-1);
   if (requestedLevel === undefined) return;
+  const earlierModels = lab.models.modelIds
+    .filter((id) => id !== modelId)
+    .map((id) => state.models[id])
+    .filter((earlier): earlier is ModelState => earlier !== undefined);
+  const settled =
+    requestedLevel <= standingLevel ||
+    (earlierModels.some((earlier) => earlier.flags[askedFlag(requestedLevel)] === true) &&
+      !earlierModels.some((earlier) => wasGrantedAccess(earlier, requestedLevel)));
   const presentationKey = `autonomy-unlock:${modelId}:${String(requestedLevel)}`;
   tx.update((draft) => {
     const mutableModel = draft.models[modelId];
@@ -260,7 +313,11 @@ export function processStandingAutonomyUnlocks(
     for (const level of newlyUnlocked) {
       mutableModel.flags[`autonomy:capability-unlocked:${String(level)}`] = true;
     }
+    if (requestedLevel > mutableModel.accessLevel) {
+      mutableModel.flags[askedFlag(requestedLevel)] = true;
+    }
     if (
+      !settled &&
       requestedLevel > mutableModel.accessLevel &&
       !draft.presentationQueue.some((item) => item.key === presentationKey)
     ) {
@@ -274,7 +331,7 @@ export function processStandingAutonomyUnlocks(
       });
     }
   });
-  if (requestedLevel > model.accessLevel) {
+  if (!settled && requestedLevel > model.accessLevel) {
     tx.emit({
       kind: "autonomy-level-unlocked",
       modelId,
@@ -283,13 +340,36 @@ export function processStandingAutonomyUnlocks(
   }
 }
 
+/** Hand a new model the access that the player gives to all of them. */
+function inheritStandingAccess(
+  tx: SimulationTransaction,
+  labId: LabId,
+  modelId: ModelId,
+  level: AutonomyAccessLevel,
+): void {
+  if (!quoteStandingAutonomy(tx.read(), labId, level).canApply) return;
+  setStandingAutonomy(tx, labId, level);
+  tx.update((draft) => {
+    const model = draft.models[modelId];
+    if (model === undefined) throw new Error(`Unknown model ${modelId}`);
+    draft.decisionLog.push({
+      tick: draft.run.tick,
+      summary: `${model.displayName} was handed the usual keys, under your standing order. It had prepared a speech.`,
+      category: "narrative",
+      source: { kind: "system", id: autonomySourceId(labId) },
+      relatedIds: [model.id],
+    });
+  });
+}
+
 export function setStandingAutonomy(
   tx: SimulationTransaction,
   labId: LabId,
   level: AutonomyAccessLevel,
   confirmationText?: string,
+  standing?: boolean,
 ): StandingAutonomyQuote {
-  const quote = quoteStandingAutonomy(tx.read(), labId, level);
+  const quote = quoteStandingAutonomy(tx.read(), labId, level, standing);
   if (!quote.canApply) throw new Error(quote.blockers.join("; "));
   if (
     quote.confirmationPhrase !== undefined &&
@@ -305,6 +385,18 @@ export function setStandingAutonomy(
     const mutableModel = draft.models[model.id];
     if (mutableModel === undefined) throw new Error("Current model disappeared");
     mutableModel.accessLevel = level;
+    if (level > 0) mutableModel.flags[grantedFlag(level)] = true;
+    const mutableLab = draft.labs[labId];
+    if (mutableLab === undefined) throw new Error(`Unknown lab ${labId}`);
+    if (standing === true && isStandingAccessLevel(level)) {
+      mutableLab.autonomy.standingAccessLevel = level;
+    } else if (
+      standing === false ||
+      level < (mutableLab.autonomy.standingAccessLevel ?? 0)
+    ) {
+      // Taking access away from this model says what the next one should get, too.
+      delete mutableLab.autonomy.standingAccessLevel;
+    }
     if (mutableModel.candidateArtifact !== undefined) {
       mutableModel.candidateArtifact.maximumAccessEver = Math.max(
         mutableModel.candidateArtifact.maximumAccessEver,
@@ -314,6 +406,19 @@ export function setStandingAutonomy(
     if (level === 4 || level === 5) {
       mutableModel.flags[`endgame:access-granted:${String(level)}`] = true;
       mutableModel.flags["accepted-high-risk-access"] = true;
+    }
+    if (level === quote.currentLevel) {
+      draft.decisionLog.push({
+        tick: draft.run.tick,
+        summary:
+          standing === true
+            ? `Standing order: every new model starts with ${quote.rule.displayName}.`
+            : "Standing order withdrawn: every new model has to ask for access again.",
+        category: "narrative",
+        source: { kind: "system", id: autonomySourceId(labId) },
+        relatedIds: [model.id],
+      });
+      return;
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
@@ -326,6 +431,7 @@ export function setStandingAutonomy(
       relatedIds: [model.id],
     });
   });
+  if (level === quote.currentLevel) return quote;
   tx.emit({
     kind: "candidate-access-changed",
     modelId: model.id,

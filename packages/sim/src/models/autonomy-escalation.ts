@@ -516,6 +516,7 @@ function recordContainedInfrastructureEmergency(
     delete mutableLab.autonomy.escapedWeightsAt;
     delete mutableLab.autonomy.escapeRevealedAt;
     mutableLab.autonomy.undetectedPressure = 0;
+    delete mutableLab.autonomy.standingAccessLevel;
     mutableLab.autonomy.accessIncreaseLockedUntil = tick(
       Math.max(
         mutableLab.autonomy.accessIncreaseLockedUntil ?? 0,
@@ -1044,6 +1045,7 @@ function resolveAutonomyEscalation(
           draft.aiCharacter.currentAccess = model.accessLevel;
         }
       }
+      delete lab.autonomy.standingAccessLevel;
       lab.autonomy.accessIncreaseLockedUntil = tick(
         Math.max(
           lab.autonomy.accessIncreaseLockedUntil ?? 0,

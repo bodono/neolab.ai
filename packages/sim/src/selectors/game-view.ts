@@ -75,7 +75,9 @@ import {
   autonomyBenefitLabel,
   type AutonomySafetyTone,
   autonomyCostLabel,
+  isStandingAccessLevel,
   quoteStandingAutonomy,
+  wasGrantedAccess,
 } from "../models/autonomy.ts";
 import { autonomyBelievedDetectionChance } from "../models/autonomy-escalation.ts";
 import {
@@ -1578,6 +1580,8 @@ export interface ModelsView {
   };
   /** The Autonomy Programme: standing RSI access, its benefit, and its ledger. */
   readonly autonomy: {
+    /** Access every new model is given without asking, by the player's order. */
+    readonly standingAccessLevel?: number;
     readonly currentLevel: number;
     readonly currentLevelName: string;
     readonly currentModelDisplayName: string;
@@ -1614,6 +1618,8 @@ export interface ModelsView {
       readonly exposedSystems: readonly string[];
       readonly current: boolean;
       readonly available: boolean;
+      /** True for the low rungs that can be handed on to every new model by one order. */
+      readonly canHandOn: boolean;
       readonly confirmationPhrase?: string;
       readonly blockers: readonly string[];
     }[];
@@ -1915,8 +1921,12 @@ export interface AutonomyUnlockPresentationQueueItemView {
   readonly benefitLabel: string;
   readonly exposedSystems: readonly string[];
   readonly confirmationPhrase?: string;
-  /** A prior model that retained this rung, making this a reauthorization. */
+  /** The newest earlier model that was given this rung, making this a reauthorization. */
   readonly previousAuthorisedModelDisplayName?: string;
+  /** How many earlier models were given this rung. */
+  readonly previousGrants: number;
+  /** True for the low rungs that can be handed on to every new model by one order. */
+  readonly canHandOn: boolean;
 }
 
 /** What a practice level tells the lab about its own models before any test is paid for. */
@@ -5403,6 +5413,9 @@ function projectModels(
       // Player-facing: the believed rate, which reads no hidden state.
       const detection = autonomyBelievedDetectionChance(state);
       return {
+        ...(lab.autonomy.standingAccessLevel === undefined
+          ? {}
+          : { standingAccessLevel: lab.autonomy.standingAccessLevel }),
         currentLevel,
         currentLevelName: currentRule.displayName,
         currentModelDisplayName: model?.displayName ?? "No current model",
@@ -5442,6 +5455,7 @@ function projectModels(
             exposedSystems: quote.rule.exposedSystems,
             current: level === currentLevel,
             available: quote.canApply,
+            canHandOn: isStandingAccessLevel(level),
             ...(quote.confirmationPhrase === undefined
               ? {}
               : { confirmationPhrase: quote.confirmationPhrase }),
@@ -6390,21 +6404,19 @@ export function projectGameView(
           unlockOwnerLab === undefined
             ? undefined
             : content.labs[unlockOwnerLab.definitionId];
-        const previousAuthorisedModel = unlockOwnerLab?.models.modelIds
+        const authorisedModels = (unlockOwnerLab?.models.modelIds ?? [])
           .filter((modelId) => modelId !== item.modelId)
           .map((modelId) => state.models[modelId])
           .filter(
             (model): model is ModelState =>
-              model !== undefined &&
-              (model.accessLevel >= item.level ||
-                model.flags[`endgame:access-granted:${String(item.level)}`] === true),
-          )
-          .sort(
-            (left, right) =>
-              right.trainedAt - left.trainedAt ||
-              right.generationIndex - left.generationIndex ||
-              (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
-          )[0];
+              model !== undefined && wasGrantedAccess(model, item.level),
+          );
+        const previousAuthorisedModel = [...authorisedModels].sort(
+          (left, right) =>
+            right.trainedAt - left.trainedAt ||
+            right.generationIndex - left.generationIndex ||
+            (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
+        )[0];
         return {
           key: item.key,
           kind: item.kind,
@@ -6413,6 +6425,8 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           level: item.level,
           levelName: rule.displayName,
+          previousGrants: authorisedModels.length,
+          canHandOn: isStandingAccessLevel(item.level),
           unlockCapability: unlockModel?.measuredCapability?.frontierCapability ?? 0,
           safetyTone: safety.tone,
           safetyLabel: safety.label,

@@ -195,6 +195,11 @@ export interface LabAutonomyState {
    * Autonomy Programme access. Reductions remain legal while this is active.
    */
   readonly accessIncreaseLockedUntil?: Tick;
+  /**
+   * Access that every new model is given without anyone being asked, because the player
+   * said so once. Only the lower levels can be handed on like this.
+   */
+  readonly standingAccessLevel?: StandingAccessLevel;
   readonly undetectedPressure: number;
 }
 
@@ -1252,6 +1257,8 @@ export interface HiddenModelSafetyState {
 }
 
 export type AutonomyAccessLevel = 0 | 1 | 2 | 3 | 4 | 5;
+/** The levels a player may hand on to every new model without being asked. */
+export type StandingAccessLevel = 1 | 2;
 
 /** HIDDEN ontic truth fixed once, at a lineage's first complete qualification. */
 export type SuperintelligenceTruth = "genuine" | "not-genuine";
