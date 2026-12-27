@@ -15,6 +15,7 @@ import {
   formatEventEvidenceValue,
 } from "./decision-event-formatters.ts";
 import { useEventCopy } from "./event-copy.ts";
+import { eventResult, type EventResult } from "./event-result-dialog.tsx";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 const AUTONOMY_ESCALATION_EVENT_PREFIX = "base:event.autonomy.";
@@ -51,7 +52,8 @@ export function DecisionEventDialog({
   readonly runtime: BrowserGameRuntime;
   readonly closable: boolean;
   readonly onClose: () => void;
-  readonly onResolved: () => void;
+  /** The answer was accepted. A gamble also says how it went. */
+  readonly onResolved: (result: EventResult | undefined) => void;
 }): ReactElement {
   const [pendingConfirmation, setPendingConfirmation] = useState<string>();
   const [error, setError] = useState<string>();
@@ -78,8 +80,8 @@ export function DecisionEventDialog({
       optionId: option.optionId,
     } as GameCommand;
     try {
-      runtime.dispatch(command);
-      onResolved();
+      const receipt = runtime.dispatch(command);
+      onResolved(eventResult(item, option.optionId, receipt.domainEvents));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }

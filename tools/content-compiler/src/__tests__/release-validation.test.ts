@@ -96,6 +96,8 @@ function messages(
       "event.test.body": "The lab calendar says {YEAR, number}.",
       "event.test.accept.label": "Accept",
       "event.test.accept.preview": "The outcome is uncertain.",
+      "event.test.accept.outcome.mixed": "It goes quite well.",
+      "event.test.accept.outcome.good": "It goes very well.",
       ...overrides,
     },
   };

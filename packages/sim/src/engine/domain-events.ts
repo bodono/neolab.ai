@@ -6,6 +6,7 @@ import type {
   EventSeverity,
 } from "@neolab/content-schema";
 
+import type { EventGambleResult } from "../events/gamble-results.ts";
 import type {
   AnomalyId,
   CoalitionId,
@@ -726,6 +727,8 @@ export type DomainEvent =
       readonly definitionId: ContentId;
       readonly optionId: string;
       readonly resolutionKind: "player" | "default";
+      /** How the uncertain parts of the answer went. Empty when nothing was uncertain. */
+      readonly results: readonly EventGambleResult[];
     }
   | {
       readonly kind: "decision-event-invalidated";

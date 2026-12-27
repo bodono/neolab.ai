@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { formatGameWeek } from "@neolab/sim/public";
 
 import type { GameView, PresentationQueueItemView } from "@neolab/sim/public";
@@ -9,6 +9,7 @@ import {
 } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { DecisionEventDialog } from "../events/decision-event-dialog.tsx";
+import { EventResultDialog, type EventResult } from "../events/event-result-dialog.tsx";
 import { AgiWorkCompleteDialog } from "./agi-work-complete-dialog.tsx";
 import { AutonomyAccessRequestDialog } from "./autonomy-access-request-dialog.tsx";
 import {
@@ -117,6 +118,7 @@ export function OverlayHost({
   readonly onInspectPresentation: (key: string) => void;
   readonly onProductisePresentation: (key: string) => void;
 }): ReactElement | null {
+  const [gambleResult, setGambleResult] = useState<EventResult>();
   const selection = chooseOverlay({
     events: view.eventQueue.items,
     presentations: view.presentationQueue,
@@ -125,6 +127,19 @@ export function OverlayHost({
     ...(requestedEventId === undefined ? {} : { requestedEventId }),
     ...(userOverlay === undefined ? {} : { userOverlayKey: userOverlay.key }),
   });
+  // How a gamble went follows straight on from the choice, ahead of anything else.
+  if (gambleResult !== undefined && !exclusiveSequenceActive) {
+    const close = () => setGambleResult(undefined);
+    return (
+      <ModalFocusBoundary
+        key={`${gambleResult.item.instanceId}:result`}
+        onOpen={() => runtime.pause("window")}
+        onEscape={close}
+      >
+        <EventResultDialog result={gambleResult} onContinue={close} />
+      </ModalFocusBoundary>
+    );
+  }
   if (selection === undefined) return null;
   if (selection.kind === "event") {
     return (
@@ -156,7 +171,10 @@ export function OverlayHost({
               onCloseRequestedEvent();
             }
           }}
-          onResolved={() => onEventResolved(selection.item.instanceId)}
+          onResolved={(result) => {
+            setGambleResult(result);
+            onEventResolved(selection.item.instanceId);
+          }}
         />
       </ModalFocusBoundary>
     );

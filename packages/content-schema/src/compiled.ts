@@ -1041,6 +1041,14 @@ export interface EventOutcomeDefinition {
   readonly memories: readonly EventMemoryDefinition[];
 }
 
+/**
+ * The copy that says how a gamble went, named after the option that took it. Options with
+ * only one possible result have none.
+ */
+export function eventOutcomeTextKey(labelKey: string, outcomeId: string): string {
+  return `${labelKey.replace(/\.label$/, "")}.outcome.${outcomeId}`;
+}
+
 export interface EventLikelihoodPromiseDefinition {
   readonly label: EventLikelihoodLabel;
   /** Outcome IDs which count as the promised check succeeding. Never project to UI. */

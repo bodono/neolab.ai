@@ -358,6 +358,7 @@ import {
   modifierTone,
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
+import { gambleRecord } from "../events/gamble-results.ts";
 import { readableEventDecision } from "../presentation/event-decision-copy.ts";
 import {
   projectResearchCandidateOdds,
@@ -505,6 +506,23 @@ function projectRoundTheClock(
   return {
     roundTheClock: { on: false, ...terms, ...(blocker === undefined ? {} : { blocker }) },
   };
+}
+
+/** An answered event whose result was uncertain also says how it went. */
+function withGambleRecord(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  entry: GameState["decisionLog"][number],
+  summary: string,
+): string {
+  if (entry.category !== "event-resolved" || entry.source?.kind !== "event") {
+    return summary;
+  }
+  const instance = Object.values(state.eventInstances).find(
+    (candidate) => candidate.id === entry.source?.id,
+  );
+  const record = instance === undefined ? undefined : gambleRecord(content, instance);
+  return record === undefined ? summary : `${summary} ${record}`;
 }
 
 function projectRivalIncidentDecisionSummary(
@@ -6292,11 +6310,16 @@ export function projectGameView(
       .filter((entry) => !entry.summary.startsWith("Delayed knowledge transfer from "))
       .map((entry) => ({
         tick: entry.tick,
-        summary: readableEventDecision(
-          projectDecisionEntityNames(
-            state,
-            content,
-            projectRivalIncidentDecisionSummary(state, content, entry) ?? entry.summary,
+        summary: withGambleRecord(
+          state,
+          content,
+          entry,
+          readableEventDecision(
+            projectDecisionEntityNames(
+              state,
+              content,
+              projectRivalIncidentDecisionSummary(state, content, entry) ?? entry.summary,
+            ),
           ),
         ),
         category: entry.category ?? "narrative",

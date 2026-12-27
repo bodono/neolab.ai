@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 
 import {
+  eventOutcomeTextKey,
   isKnownEffectTarget,
   SCORE_CATEGORY_IDS,
   type CompiledContent,
@@ -498,6 +499,14 @@ function eventMessageKeys(definition: EventDefinition): readonly string[] {
       option.labelKey,
       option.previewKey,
       ...(option.disabledReasonKey === undefined ? [] : [option.disabledReasonKey]),
+      // A gamble has to be able to tell the player how it went.
+      ...option.checks
+        .filter((check) => check.outcomes.length > 1)
+        .flatMap((check) =>
+          check.outcomes.map((outcome) =>
+            eventOutcomeTextKey(option.labelKey, outcome.id),
+          ),
+        ),
     ]),
   ];
 }

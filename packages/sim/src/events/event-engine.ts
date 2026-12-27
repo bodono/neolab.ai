@@ -1,4 +1,5 @@
 import {
+  eventOutcomeTextKey,
   contentId,
   type CompiledContent,
   type ContentId,
@@ -9,6 +10,8 @@ import {
 } from "@neolab/content-schema";
 import { eventCashMultiplier, scaleEventCash } from "./event-cash.ts";
 import { governmentInterventionTriggerKey } from "./government-intervention-lifecycle.ts";
+import { gambleSettles, isGamble, type EventGambleResult } from "./gamble-results.ts";
+import { shownEventEffect } from "./shown-effect.ts";
 import { eventHasSpentOption } from "./spent-gains.ts";
 
 import { cannotPay } from "../finance/affordability.ts";
@@ -1290,24 +1293,35 @@ export function resolveEventOption(
   addDecisionMemories(tx, instance, option.memories);
   applyCandidateDeclarationPosture(tx, instance, optionId);
   applyAgiClauseAnswer(tx, instance, optionId);
+  const results: EventGambleResult[] = [];
   for (const commitment of commitments) {
     const check = option.checks.find((candidate) => candidate.id === commitment.checkId);
     const outcome = check?.outcomes.find(
       (candidate) => candidate.id === commitment.outcomeId,
     );
-    if (outcome === undefined) {
+    if (check === undefined || outcome === undefined) {
       throw new Error(
         `Committed event outcome ${commitment.checkId}/${commitment.outcomeId} is missing`,
       );
     }
-    applyEffects(
-      tx,
-      eventEffects(definition, scaleEventCash(outcome.effects, cashMultiplier)),
-      {
-        kind: "event",
-        id: instanceId,
-      },
-    );
+    const effects = scaleEventCash(outcome.effects, cashMultiplier);
+    if (isGamble(check)) {
+      const settled = gambleSettles(check);
+      const before = tx.read();
+      results.push({
+        textKey: eventOutcomeTextKey(option.labelKey, outcome.id),
+        effects: settled
+          ? effects
+              .filter((effect) => effect.kind !== "set-flag")
+              .map((effect) => shownEventEffect(before, effect))
+          : [],
+        settled,
+      });
+    }
+    applyEffects(tx, eventEffects(definition, effects), {
+      kind: "event",
+      id: instanceId,
+    });
     addDecisionMemories(tx, instance, outcome.memories);
   }
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
@@ -1338,6 +1352,7 @@ export function resolveEventOption(
     definitionId: definition.id,
     optionId,
     resolutionKind: kind,
+    results,
   });
   return {
     instanceId,
