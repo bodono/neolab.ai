@@ -68,6 +68,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
           anomaly={anomaly}
           model={model}
           onDecided={vi.fn()}
+          onLeave={vi.fn()}
           onReviewEvidence={vi.fn()}
           onResume={onResume}
           runtime={runtime}
@@ -134,6 +135,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
             } as unknown as DialogProps["model"]
           }
           onDecided={onDecided}
+          onLeave={vi.fn()}
           onReviewEvidence={vi.fn()}
           onResume={vi.fn()}
           runtime={
@@ -209,6 +211,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
           anomaly={anomaly}
           model={model}
           onDecided={vi.fn()}
+          onLeave={vi.fn()}
           onReviewEvidence={vi.fn()}
           onResume={vi.fn()}
           runtime={runtime}
@@ -303,6 +306,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
           anomaly={anomaly}
           model={model}
           onDecided={onDecided}
+          onLeave={vi.fn()}
           onReviewEvidence={vi.fn()}
           onResume={vi.fn()}
           runtime={runtime}
@@ -341,6 +345,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
           anomaly={{ ...anomaly, observedSeverity: 50, severityLabel: "Serious" }}
           model={model}
           onDecided={onDecided}
+          onLeave={vi.fn()}
           onReviewEvidence={vi.fn()}
           onResume={vi.fn()}
           runtime={runtime}
@@ -349,6 +354,33 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       ),
     );
     expect(mount.textContent).toContain(secret);
+
+    // A model nobody uses costs nothing to leave alone, and nothing is recorded.
+    dispatch.mockClear();
+    onDecided.mockClear();
+    const onLeave = vi.fn();
+    act(() =>
+      root.render(
+        <AnomalyInvestigationDialog
+          anomaly={{ ...anomaly, shelved: true }}
+          model={model}
+          onDecided={onDecided}
+          onLeave={onLeave}
+          onReviewEvidence={vi.fn()}
+          onResume={vi.fn()}
+          runtime={runtime}
+          view={view}
+        />,
+      ),
+    );
+    expect(mount.textContent).not.toContain("Dismiss");
+    const leave = [...mount.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.textContent?.trim() === "Leave it on the shelf",
+    );
+    act(() => leave?.click());
+    expect(onLeave).toHaveBeenCalledOnce();
+    expect(onDecided).not.toHaveBeenCalled();
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it("attaches an inconclusive retry blocker to its full quote", () => {
@@ -396,6 +428,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
           anomaly={anomaly}
           model={model}
           onDecided={vi.fn()}
+          onLeave={vi.fn()}
           onReviewEvidence={vi.fn()}
           onResume={vi.fn()}
           runtime={runtime}

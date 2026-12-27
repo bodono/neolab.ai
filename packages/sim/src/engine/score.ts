@@ -6,6 +6,7 @@ import {
   findProsperityProgramme,
   PROSPERITY_PROGRAMME_IDS,
 } from "../prosperity/prosperity.ts";
+import { modelIsShelved } from "../models/shelved.ts";
 import { publicWorksProgress } from "../prosperity/public-works.ts";
 import type {
   FinalScoreRecord,
@@ -356,7 +357,9 @@ function awardEndingTruthPenalties(
       anomaly.trueSeverity >= 60 &&
       ["unresolved", "investigating", "inconclusive", "confirmed", "mitigating"].includes(
         anomaly.status,
-      )
+      ) &&
+      // The game says these need no answer, so it does not charge for one.
+      !modelIsShelved(state, anomaly.modelId)
     ) {
       addPenalty(
         `safety/penalty/unresolved-severe-anomaly/${anomaly.id}`,

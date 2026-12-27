@@ -2,14 +2,18 @@ import type { GameView } from "@neolab/sim/public";
 
 export type PresentableAnomaly = GameView["models"]["cards"][number]["anomalies"][number];
 
-/** Whether a warning waits for the player. One that is being worked on does not. */
+/**
+ * Whether a warning waits for the player. One that is being worked on does not, and
+ * nor does one about a model on the shelf.
+ */
 export function warningNeedsDecision(
-  anomaly: Pick<PresentableAnomaly, "status">,
+  anomaly: Pick<PresentableAnomaly, "shelved" | "status">,
 ): boolean {
   return (
-    anomaly.status === "unresolved" ||
-    anomaly.status === "inconclusive" ||
-    anomaly.status === "confirmed"
+    !anomaly.shelved &&
+    (anomaly.status === "unresolved" ||
+      anomaly.status === "inconclusive" ||
+      anomaly.status === "confirmed")
   );
 }
 
@@ -49,8 +53,11 @@ export function selectAnomalyForPresentation<
   return records.find(({ anomaly }) => {
     if (acknowledgedKeys.has(anomalyPresentationKey(anomaly))) return false;
     if (anomaly.heldByCrisis) return false;
-    if (anomaly.status === "unresolved") return true;
-    if (anomalyDetectionPending && anomaly.status === "confirmed") return true;
+    if (!anomaly.shelved) {
+      if (anomaly.status === "unresolved") return true;
+      if (anomalyDetectionPending && anomaly.status === "confirmed") return true;
+    }
+    // The player paid for this answer, so it is shown whatever became of the model.
     return (
       anomaly.followUpJustFinished &&
       (anomaly.status === "confirmed" ||

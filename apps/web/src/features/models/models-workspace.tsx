@@ -1432,10 +1432,14 @@ function EvaluationPacingStep({
 
 type ModelAnomaly = ModelCard["anomalies"][number];
 
+const SHELVED_WARNING_NOTE =
+  "The lab has moved on from this model and never sold it, so no answer is needed. The warning will ask again if you train from it or sell it.";
+
 export function AnomalyInvestigationDialog({
   anomaly,
   model,
   onDecided,
+  onLeave,
   onReviewEvidence,
   onResume,
   runtime,
@@ -1444,6 +1448,8 @@ export function AnomalyInvestigationDialog({
   readonly anomaly: ModelAnomaly;
   readonly model: ModelCard;
   readonly onDecided: () => void;
+  /** Close without an answer, so the warning can ask again if the model is used. */
+  readonly onLeave: () => void;
   readonly onReviewEvidence: () => void;
   readonly onResume: () => void;
   readonly runtime: BrowserGameRuntime;
@@ -1649,7 +1655,7 @@ export function AnomalyInvestigationDialog({
                 <button
                   className="primary"
                   type="button"
-                  autoFocus={investigateValidation.ok}
+                  autoFocus={investigateValidation.ok && !anomaly.shelved}
                   disabled={!investigateValidation.ok}
                   onClick={() => {
                     // Resolve directly: dispatch and close, rather than
@@ -1667,58 +1673,85 @@ export function AnomalyInvestigationDialog({
                   )}
                 </button>
               </article>
-              <article className="anomaly-dismiss-choice">
-                <p className="eyebrow">OPTION B // ACCEPT UNCERTAINTY</p>
-                <h3>Dismiss the warning</h3>
-                <p>
-                  Spend nothing and leave the warning unresolved. Each case costs you
-                  once. Make a habit of it and your own evaluators start telling you what
-                  you would like to hear.
-                  {anomaly.severityLabel === "Serious" ||
-                  anomaly.severityLabel === "Critical"
-                    ? " If this model goes on sale, somebody may tell the world."
-                    : ""}
-                </p>
-                <dl>
-                  <div>
-                    <dt>Cash</dt>
-                    <dd>None</dd>
-                  </div>
-                  <div>
-                    <dt>Safety culture</dt>
-                    <dd>−5</dd>
-                  </div>
-                  <div>
-                    <dt>Internal candour</dt>
-                    <dd>−5</dd>
-                  </div>
-                  <div>
-                    <dt>Safety readings</dt>
-                    <dd>Less exact on every model</dd>
-                  </div>
-                  <div>
-                    <dt>Safety Case</dt>
-                    <dd>Stays open</dd>
-                  </div>
-                </dl>
-                {dismissValidation.ok ? null : (
-                  <small className="evaluation-blocker">
-                    {dismissValidation.errors.map((error) => error.message).join(" · ")}
-                  </small>
-                )}
-                <button
-                  className="secondary"
-                  type="button"
-                  autoFocus={!investigateValidation.ok && dismissValidation.ok}
-                  disabled={!dismissValidation.ok}
-                  onClick={() => {
-                    runtime.dispatch(anomalyCommand(view, anomaly.anomalyId, "dismiss"));
-                    onDecided();
-                  }}
-                >
-                  Dismiss warning
-                </button>
-              </article>
+              {anomaly.shelved ? (
+                <article className="anomaly-dismiss-choice">
+                  <p className="eyebrow">OPTION B // LET IT GATHER DUST</p>
+                  <h3>Leave it on the shelf</h3>
+                  <p>{SHELVED_WARNING_NOTE}</p>
+                  <dl>
+                    <div>
+                      <dt>Cash</dt>
+                      <dd>None</dd>
+                    </div>
+                    <div>
+                      <dt>Safety culture</dt>
+                      <dd>No change</dd>
+                    </div>
+                    <div>
+                      <dt>The warning</dt>
+                      <dd>Stays on the model&apos;s record</dd>
+                    </div>
+                  </dl>
+                  <button className="secondary" type="button" autoFocus onClick={onLeave}>
+                    Leave it on the shelf
+                  </button>
+                </article>
+              ) : (
+                <article className="anomaly-dismiss-choice">
+                  <p className="eyebrow">OPTION B // ACCEPT UNCERTAINTY</p>
+                  <h3>Dismiss the warning</h3>
+                  <p>
+                    Spend nothing and leave the warning unresolved. Each case costs you
+                    once. Make a habit of it and your own evaluators start telling you
+                    what you would like to hear.
+                    {anomaly.severityLabel === "Serious" ||
+                    anomaly.severityLabel === "Critical"
+                      ? " If this model goes on sale, somebody may tell the world."
+                      : ""}
+                  </p>
+                  <dl>
+                    <div>
+                      <dt>Cash</dt>
+                      <dd>None</dd>
+                    </div>
+                    <div>
+                      <dt>Safety culture</dt>
+                      <dd>−5</dd>
+                    </div>
+                    <div>
+                      <dt>Internal candour</dt>
+                      <dd>−5</dd>
+                    </div>
+                    <div>
+                      <dt>Safety readings</dt>
+                      <dd>Less exact on every model</dd>
+                    </div>
+                    <div>
+                      <dt>Safety Case</dt>
+                      <dd>Stays open</dd>
+                    </div>
+                  </dl>
+                  {dismissValidation.ok ? null : (
+                    <small className="evaluation-blocker">
+                      {dismissValidation.errors.map((error) => error.message).join(" · ")}
+                    </small>
+                  )}
+                  <button
+                    className="secondary"
+                    type="button"
+                    autoFocus={!investigateValidation.ok && dismissValidation.ok}
+                    disabled={!dismissValidation.ok}
+                    onClick={() => {
+                      runtime.dispatch(
+                        anomalyCommand(view, anomaly.anomalyId, "dismiss"),
+                      );
+                      onDecided();
+                    }}
+                  >
+                    Dismiss warning
+                  </button>
+                </article>
+              )}
             </div>
           </>
         ) : anomaly.status === "confirmed" ? (
@@ -3239,6 +3272,7 @@ export function ModelsWorkspace({
   const nominationModel = view.models.cards.find(
     (model) => model.modelId === nominationModelId,
   );
+  const shelvedWarnings = selected?.anomalies.some((anomaly) => anomaly.shelved) === true;
   const activeEvaluationProjects = view.facilities.projects.filter(
     (project) =>
       project.kind === "evaluation" &&
@@ -4231,7 +4265,8 @@ export function ModelsWorkspace({
           selected.safetyCase.warningSignalsDismissed > 0 ? (
             <div className="model-dossier-alert">
               <strong>
-                {selected.safetyCase.warningSignalsOpen} actionable warning{" "}
+                {selected.safetyCase.warningSignalsOpen}{" "}
+                {shelvedWarnings ? "shelved" : "actionable"} warning{" "}
                 {selected.safetyCase.warningSignalsOpen === 1 ? "signal" : "signals"}
                 {selected.safetyCase.warningSignalsDismissed > 0
                   ? ` · ${String(selected.safetyCase.warningSignalsDismissed)} dismissed without resolution`
@@ -4239,7 +4274,9 @@ export function ModelsWorkspace({
               </strong>
               <span>
                 {selected.safetyCase.warningSignalsOpen > 0
-                  ? "Investigate actionable signals before treating clean readings as reassuring."
+                  ? shelvedWarnings
+                    ? SHELVED_WARNING_NOTE
+                    : "Investigate actionable signals before treating clean readings as reassuring."
                   : "Dismissed signals remain uncertain and continue to weaken the evidence picture."}
               </span>
             </div>
@@ -5018,15 +5055,25 @@ export function ModelsWorkspace({
         <>
           <div className="evaluation-priority-strip">
             <article
-              className={selected.safetyCase.warningSignalsOpen > 0 ? "urgent" : ""}
+              className={
+                selected.safetyCase.warningSignalsOpen > 0 && !shelvedWarnings
+                  ? "urgent"
+                  : ""
+              }
             >
-              <span>Actionable warning signals</span>
+              <span>
+                {shelvedWarnings
+                  ? "Shelved warning signals"
+                  : "Actionable warning signals"}
+              </span>
               <strong>{selected.safetyCase.warningSignalsOpen}</strong>
               <small>
                 {selected.safetyCase.warningSignalsOpen > 0
-                  ? selected.anomalies.some(warningNeedsDecision)
-                    ? "Decide what to do about each one"
-                    : "The team is already on it"
+                  ? shelvedWarnings
+                    ? "On the shelf · no answer needed"
+                    : selected.anomalies.some(warningNeedsDecision)
+                      ? "Decide what to do about each one"
+                      : "The team is already on it"
                   : selected.safetyCase.warningSignalsDismissed > 0
                     ? `${String(selected.safetyCase.warningSignalsDismissed)} dismissed · uncertainty remains`
                     : "No unresolved signals"}
@@ -5091,7 +5138,9 @@ export function ModelsWorkspace({
               <span>{selected.anomalies.length} detected</span>
             </header>
             <p>
-              Severity 70+ raises incident risk; three unresolved signals force review.
+              {shelvedWarnings
+                ? "Kept on record, in case you ever use this model again."
+                : "Severity 70+ raises incident risk; three unresolved signals force review."}
             </p>
             <div>
               {[...selected.anomalies]
@@ -5175,14 +5224,22 @@ export function ModelsWorkspace({
                                       border: "#d8aa2d",
                                       text: "#694f08",
                                     }
-                                  : {
-                                      label: "INVESTIGATION NEEDED",
-                                      summary:
-                                        "This warning has not yet been investigated. It is evidence worth checking, not a conclusion.",
-                                      background: "#fff4eb",
-                                      border: "#ff8b4a",
-                                      text: "#7c3514",
-                                    };
+                                  : anomaly.shelved
+                                    ? {
+                                        label: "ON THE SHELF",
+                                        summary: SHELVED_WARNING_NOTE,
+                                        background: "#e9f5ff",
+                                        border: "#4aa3df",
+                                        text: "#174e73",
+                                      }
+                                    : {
+                                        label: "INVESTIGATION NEEDED",
+                                        summary:
+                                          "This warning has not yet been investigated. It is evidence worth checking, not a conclusion.",
+                                        background: "#fff4eb",
+                                        border: "#ff8b4a",
+                                        text: "#7c3514",
+                                      };
                   return (
                     <article
                       className={`anomaly-card ${anomaly.severityLabel.toLowerCase()}`}
@@ -5233,7 +5290,9 @@ export function ModelsWorkspace({
                             ? "Mitigate warning"
                             : anomaly.status === "inconclusive"
                               ? "Review follow-up"
-                              : "Decide response"}
+                              : anomaly.shelved
+                                ? "Look at warning"
+                                : "Decide response"}
                         </button>
                       ) : (
                         <span className="anomaly-status">

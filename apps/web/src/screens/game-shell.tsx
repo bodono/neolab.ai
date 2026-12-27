@@ -13,6 +13,7 @@ import { useGameSession, useGameStore } from "../app/runtime-provider.tsx";
 import {
   chooseFalseDawnPathCommand,
   reviewRivalRaceCommand,
+  pressureCollisionCommand,
   rolloutDecisionCommand,
 } from "../app/command-builders.ts";
 import { ThemeControl } from "../app/theme-control.tsx";
@@ -83,12 +84,13 @@ import {
   rivalStageOpensWindow,
 } from "../features/overlays/rival-crisis-stage-news.ts";
 import { RivalDeploymentImminentDialog } from "../features/overlays/rival-deployment-imminent-dialog.tsx";
-import { WorldWorkspace } from "../features/world/world-workspace.tsx";
+import { rivalCardId, WorldWorkspace } from "../features/world/world-workspace.tsx";
 import { AiCharacterPanel } from "../features/endgame/ai-character-panel.tsx";
 import { CrisisBoard, type CrisisSelection } from "../features/endgame/crisis-board.tsx";
 import { EndingScreen } from "../features/endgame/ending-screen.tsx";
 import { ContainmentFailureExperience } from "../features/endgame/containment-failure-experience.tsx";
 import { VictoryDeploymentExperience } from "../features/endgame/victory-deployment-experience.tsx";
+import { PressureDecisionDialog } from "../features/endgame/pressure-decision-dialog.tsx";
 import { RolloutDecisionDialog } from "../features/endgame/rollout-decision-dialog.tsx";
 import type { GameView } from "../runtime/index.ts";
 import { FEEDBACK_URL } from "../runtime/local-diagnostics.ts";
@@ -110,7 +112,11 @@ import {
   papersAwaitingDecision,
   selectUnacknowledgedPlayerPaper,
 } from "./player-paper-discovery.ts";
-import { crisisDecisionKey, crisisDecisionWait } from "./crisis-decision-key.ts";
+import {
+  crisisDecisionHasOwnWindow,
+  crisisDecisionKey,
+  crisisDecisionWait,
+} from "./crisis-decision-key.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
 function formatSignedCashflow(millions: number): string {
@@ -168,6 +174,24 @@ const RESEARCHER_PAUSE_WARNINGS = new Set([
   "Ultimatum pending",
   "Rival contact reported",
 ]);
+
+/** Scroll to a panel once the page that holds it is on screen, and flash it. */
+function revealPanel(preferredTargetId: string): void {
+  window.requestAnimationFrame(() => {
+    const target =
+      document.getElementById(preferredTargetId) ??
+      document.getElementById("game-workspace-top");
+    target?.scrollIntoView({ block: "start", behavior: "smooth" });
+    // Flash the revealed panel so the navigation is visible even when the
+    // target was already on screen.
+    const panel = target?.closest("section");
+    if (panel !== null && panel !== undefined) {
+      panel.classList.remove("attention-flash");
+      window.requestAnimationFrame(() => panel.classList.add("attention-flash"));
+      window.setTimeout(() => panel.classList.remove("attention-flash"), 2000);
+    }
+  });
+}
 
 export function GameShell({
   onRestart,
@@ -269,6 +293,7 @@ export function GameShell({
       }
       setFocusedRivalId(labId);
       setSection("world");
+      revealPanel(rivalCardId(labId));
     },
     [runtime, view],
   );
@@ -617,20 +642,30 @@ export function GameShell({
   ): void {
     markSentElsewhere();
     setSection(nextSection);
-    window.requestAnimationFrame(() => {
-      const target =
-        document.getElementById(preferredTargetId) ??
-        document.getElementById("game-workspace-top");
-      target?.scrollIntoView({ block: "start", behavior: "smooth" });
-      // Flash the revealed panel so the navigation is visible even when the
-      // target was already on screen.
-      const panel = target?.closest("section");
-      if (panel !== null && panel !== undefined) {
-        panel.classList.remove("attention-flash");
-        window.requestAnimationFrame(() => panel.classList.add("attention-flash"));
-        window.setTimeout(() => panel.classList.remove("attention-flash"), 2000);
-      }
-    });
+    revealPanel(preferredTargetId);
+  }
+
+  /** Open World at one lab, from a window that has just named it. */
+  function openRival(rivalId: string | undefined): void {
+    setFocusedRivalId(rivalId);
+    navigateSection("world");
+    revealPanel(rivalId === undefined ? "rivals-title" : rivalCardId(rivalId));
+  }
+
+  function openCrisisDecision(): void {
+    if (
+      view !== undefined &&
+      openCrisisDecisionKey !== undefined &&
+      crisisDecisionHasOwnWindow(view)
+    ) {
+      setDeferredCrisisDecisions((current) => {
+        const next = new Set(current);
+        next.delete(openCrisisDecisionKey);
+        return next;
+      });
+      return;
+    }
+    revealAttentionPanel("crisis", "crisis-command-room");
   }
 
   function requestExit(): void {
@@ -720,7 +755,7 @@ export function GameShell({
         return;
       case "crisis":
         if (endgameActive) {
-          revealAttentionPanel("crisis", "crisis-command-room");
+          openCrisisDecision();
         } else {
           revealAttentionPanel("models", "models-title");
         }
@@ -877,6 +912,36 @@ export function GameShell({
       };
     }
     if (
+      pendingCrisisDecisionKey !== undefined &&
+      safeView.endgame.active &&
+      safeView.endgame.stageActions.kind === "pressure-collision" &&
+      !safeView.endgame.stageActions.resolved &&
+      !deferredCrisisDecisions.has(pendingCrisisDecisionKey)
+    ) {
+      const deferPressure = (): void => {
+        setDeferredCrisisDecisions((current) =>
+          new Set(current).add(pendingCrisisDecisionKey),
+        );
+      };
+      return {
+        key: `pressure-decision:${pendingCrisisDecisionKey}`,
+        onEscape: deferPressure,
+        node: (
+          <PressureDecisionDialog
+            actions={safeView.endgame.stageActions}
+            raceLine={raceLine(safeView.race)}
+            onChoose={(id) => {
+              const command = pressureCollisionCommand(safeView, id);
+              if (!runtime.validate(command).ok) return;
+              const receipt = runtime.dispatch(command);
+              if (receipt.fault === undefined) deferPressure();
+            }}
+            onDefer={deferPressure}
+          />
+        ),
+      };
+    }
+    if (
       section !== "crisis" &&
       pendingCrisisDecisionKey !== undefined &&
       !deferredCrisisDecisions.has(pendingCrisisDecisionKey)
@@ -964,7 +1029,7 @@ export function GameShell({
             onContinue={acknowledgeNews}
             onOpenRivalWatch={() => {
               acknowledgeNews();
-              navigateSection("world");
+              openRival(rivalCrisisStageNews.labId);
             }}
           />
         ),
@@ -1030,8 +1095,7 @@ export function GameShell({
                   }
                   return next;
                 });
-                navigateSection("world");
-                setFocusedRivalId(warning.labId);
+                openRival(warning.labId);
               }}
             />
           ),
@@ -1080,6 +1144,7 @@ export function GameShell({
             runtime={runtime}
             view={safeView}
             onDecided={acknowledge}
+            onLeave={() => setActiveAnomalyId(undefined)}
             onReviewEvidence={() => {
               acknowledge();
               setEvaluationRequest(
@@ -1676,7 +1741,7 @@ export function GameShell({
             <button
               className="crisis-wait-command"
               type="button"
-              onClick={() => revealAttentionPanel("crisis", "crisis-command-room")}
+              onClick={openCrisisDecision}
             >
               Go to the decision
             </button>
@@ -2538,11 +2603,10 @@ export function GameShell({
             presentation?.kind === "capability-tier" &&
             presentation.isPlayerModel === false
           ) {
-            const owner = view.world.rivals.find(
-              (rival) => rival.labId === presentation.ownerLabId,
+            openRival(
+              view.world.rivals.find((rival) => rival.labId === presentation.ownerLabId)
+                ?.labId,
             );
-            setFocusedRivalId(owner?.labId);
-            navigateSection("world");
           } else if (
             presentation?.kind === "capability-tier" &&
             presentation.isPlayerModel

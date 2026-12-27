@@ -1473,7 +1473,7 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
   {
     id: contentId("base:endgame-collision.rival-verification-offer"),
     category: "rival",
-    title: "Verification, with reciprocal footnotes",
+    title: "A verification pact, with reciprocal footnotes",
     body: "A rival offers a temporary evaluation pact if the lab shares enough evidence to make secrecy largely ceremonial.",
     options: [
       {

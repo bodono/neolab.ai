@@ -42,6 +42,7 @@ import {
 } from "../models/capability.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 import { processStandingAutonomyUnlocks } from "../models/autonomy.ts";
+import { modelIsShelved } from "../models/shelved.ts";
 import { retiredModelRefusal } from "../models/surviving.ts";
 import {
   classifyCapabilityTier,
@@ -897,13 +898,14 @@ function createAnomaly(
   return anomalyId;
 }
 
-/** A crisis holds warnings about the player's models that nobody is using. */
+/** A warning about a shelved model asks nothing; a crisis holds the unused ones. */
 function warningStopsTheClock(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
 ): boolean {
   return (
     model.ownerLabId === state.run.playerLabId &&
+    !modelIsShelved(state, model.id) &&
     !crisisHoldsModelWarning(state, model.id)
   );
 }
@@ -1760,6 +1762,8 @@ export function checkMandatorySafetyReview(
   modelId: ModelId,
 ): void {
   const model = requireModel(tx.read(), modelId);
+  // Open warnings can pile up on a shelved model, because none of them is asked about.
+  if (modelIsShelved(tx.read(), modelId)) return;
   const threshold = content.evaluations.investigation.severeObservedThreshold;
   const count = model.anomalies.filter((id) => {
     const anomaly = tx.read().anomalies[id];

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { GameView } from "../runtime/index.ts";
 import { isDisputedClaim } from "../features/endgame/disputed-claim.ts";
-import { crisisDecisionKey, crisisDecisionWait } from "./crisis-decision-key.ts";
+import {
+  crisisDecisionHasOwnWindow,
+  crisisDecisionKey,
+  crisisDecisionWait,
+} from "./crisis-decision-key.ts";
 
 type ActiveEndgameView = Extract<GameView["endgame"], { readonly active: true }>;
 type StageActions = ActiveEndgameView["stageActions"];
@@ -112,6 +116,23 @@ describe("crisisDecisionKey", () => {
       "model:player:7:88:remediation:model:player:7-r1",
     );
     expect(crisisDecisionWait(view)?.actionLabel).toBe("Choose the weights");
+  });
+
+  it("names the outside pressure, and opens a window for it until it is answered", () => {
+    const pressure = (resolved: boolean): GameView =>
+      crisisView({
+        kind: "pressure-collision",
+        title: "A rival claims AGI",
+        resolved,
+        canEnterFinalReview: resolved,
+      } as unknown as StageActions);
+
+    expect(crisisDecisionHasOwnWindow(pressure(false))).toBe(true);
+    expect(crisisDecisionHasOwnWindow(pressure(true))).toBe(false);
+    expect(crisisDecisionWait(pressure(false))).toEqual({
+      headline: "A rival claims AGI: no answer yet",
+      actionLabel: "Choose an answer",
+    });
   });
 
   it("asks for the final review only when it can be compiled", () => {
