@@ -15118,6 +15118,9 @@ html[data-theme="dark"] .release-readiness-strip dt {
   color: #edf8f5;
   background: #122d3a;
 }
+.coupled-launch-plan-heading .eyebrow {
+  color: #a9c6cd;
+}
 .coupled-launch-plan-heading h3 {
   margin: 3px 0 0;
   color: inherit;

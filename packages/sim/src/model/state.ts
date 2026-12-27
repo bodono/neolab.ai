@@ -1803,6 +1803,11 @@ export type ProjectPayload =
       readonly cashCostMillions: CashMillions;
       /** The player-chosen FLOPS commitment for the run, in TFLOP/s. */
       readonly committedTeraflops: number;
+      /**
+       * That commitment as a share of the compute free to train with when it was
+       * made, so the next run's form can open on the same choice for a larger lab.
+       */
+      readonly shareOfFreeCompute?: number;
       readonly reservedPhysicalGpus: GpuCount;
       /** Physical GPUs per generation backing the commitment (strongest first). */
       readonly reservationGenerationCounts: Readonly<Record<ContentId, number>>;

@@ -822,6 +822,12 @@ export interface ProjectView {
     /** Derived band name; the player commits size, not a band. */
     readonly scaleLabel: string;
     readonly postureLabel: string;
+    /** What the player asked for, so the next run's form can open on it. */
+    readonly choice: {
+      readonly posture: import("@neolab/content-schema").TrainingPosture;
+      readonly durationWeeks: number;
+      readonly shareOfFreeCompute?: number;
+    };
     /** The two things the player actually chose. */
     readonly committedTeraflops: number;
     readonly plannedDurationWeeks: number;
@@ -842,6 +848,7 @@ export interface ProjectView {
   readonly productisation?: {
     readonly modelId: string;
     readonly modeLabel: string;
+    readonly mode: ProductisationMode;
   };
 }
 
@@ -3911,6 +3918,19 @@ function projectFacilities(
                 scaleLabel: content.training.scales[project.payload.scale].displayName,
                 postureLabel: trainingPostureDefinition(project.payload.posture)
                   .displayName,
+                choice: {
+                  posture: project.payload.posture,
+                  // A retirement grant shortens the run; the player chose the longer one.
+                  durationWeeks: Math.round(
+                    plannedTrainingWeeks({
+                      expectedDurationWeeks: project.expectedDurationWeeks,
+                      payload: project.payload,
+                    }) * (project.payload.successorComputeEfficiencyMultiplier ?? 1),
+                  ),
+                  ...(project.payload.shareOfFreeCompute === undefined
+                    ? {}
+                    : { shareOfFreeCompute: project.payload.shareOfFreeCompute }),
+                },
                 committedTeraflops: project.payload.committedTeraflops,
                 plannedDurationWeeks: plannedTrainingWeeks({
                   expectedDurationWeeks: project.expectedDurationWeeks,
@@ -3980,6 +4000,7 @@ function projectFacilities(
                 modelId: project.payload.modelId,
                 modeLabel:
                   content.deployment.productisation[project.payload.mode].displayName,
+                mode: project.payload.mode,
               },
             }
           : {}),

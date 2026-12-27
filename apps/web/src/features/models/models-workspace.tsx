@@ -54,6 +54,7 @@ import {
   type CandidateRetirementProcedureId,
 } from "../endgame/candidate-retirement-dialog.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
+import { lastLaunchChoice, lastTrainingChoice } from "./last-choices.ts";
 import { formatCapabilityScore } from "./capability-format.ts";
 import { ModelEvidenceProfile } from "./model-evidence-profile.tsx";
 import { provenCopyText, type NominationPause } from "./nomination-pause.ts";
@@ -2097,23 +2098,30 @@ function TrainingDialog({
   // choice, but training already defaults to the requested/current eligible
   // checkpoint and falls back to a fresh lineage when every checkpoint is sealed.
   const parentModelId = parentOptions.initialParentModelId;
-  const [posture, setPosture] = useState<StartTrainingRunCommand["posture"]>("normal");
+  // Every generation asks the same questions, so the form opens on the last answers.
+  const [lastChoice] = useState(() => lastTrainingChoice(view));
+  const [posture, setPosture] = useState<StartTrainingRunCommand["posture"]>(
+    lastChoice?.posture ?? "normal",
+  );
   // Effective FLOP/s is the actual choice; physical GPUs are a derived reservation.
   const [selectedTeraflops, setSelectedTeraflops] = useState<number>();
   const [durationWeeks, setDurationWeeks] = useState<number>(
-    view.meta.labMaturity?.stage === "foundation" ? 12 : TRAINING_DEFAULT_WEEKS,
+    lastChoice?.durationWeeks ??
+      (view.meta.labMaturity?.stage === "foundation" ? 12 : TRAINING_DEFAULT_WEEKS),
   );
   const eraGpuTeraflops = view.compute.eraGpuTeraflops;
   const floorTeraflops = TRAINING_MIN_ERA_GPUS * eraGpuTeraflops;
   const maxTeraflops = Math.max(0, view.compute.trainableTeraflops);
   const sliderMinTeraflops = Math.min(floorTeraflops, maxTeraflops);
   const defaultTeraflops =
-    view.meta.labMaturity?.stage === "foundation"
-      ? maxTeraflops
-      : Math.min(
-          maxTeraflops,
-          Math.max(floorTeraflops, TRAINING_DEFAULT_ERA_GPUS * eraGpuTeraflops),
-        );
+    lastChoice?.shareOfFreeCompute !== undefined
+      ? lastChoice.shareOfFreeCompute * maxTeraflops
+      : view.meta.labMaturity?.stage === "foundation"
+        ? maxTeraflops
+        : Math.min(
+            maxTeraflops,
+            Math.max(floorTeraflops, TRAINING_DEFAULT_ERA_GPUS * eraGpuTeraflops),
+          );
   const committedTeraflops = Math.min(
     maxTeraflops,
     Math.max(sliderMinTeraflops, selectedTeraflops ?? defaultTeraflops),
@@ -2353,7 +2361,9 @@ function TrainingDialog({
                 </div>
               </header>
               <p className="training-run-builder-intro">
-                More time and compute increase capability. Extreme runs fail more often.
+                {lastChoice === undefined
+                  ? "More time and compute increase capability. Extreme runs fail more often."
+                  : "Set up like your last run. Change anything you like."}
               </p>
               <div className="training-run-primary-choices">
                 <fieldset className="training-choice training-duration-choice">
@@ -3475,8 +3485,10 @@ export function ModelsWorkspace({
             : managedLaunch
               ? "Change access policy"
               : "Choose access policy";
-  const draftReleasePolicy = draftReleasePolicies[selected.modelId];
-  const draftProductisationMode = draftProductisationModes[selected.modelId];
+  const usualLaunch = isBuildingLaunchPlan ? lastLaunchChoice(view) : {};
+  const draftReleasePolicy = draftReleasePolicies[selected.modelId] ?? usualLaunch.policy;
+  const draftProductisationMode =
+    draftProductisationModes[selected.modelId] ?? usualLaunch.mode;
   const previewReleasePolicy = draftReleasePolicy ?? releasePolicy;
   const previewReleaseDefinition = content.deployment.policies[previewReleasePolicy];
   const draftProductisationValidation =
@@ -4420,7 +4432,11 @@ export function ModelsWorkspace({
                     <h3>
                       {isChangingAccess
                         ? "Nothing further to prepare"
-                        : "Complete both choices before anything begins"}
+                        : usualLaunch.policy !== undefined &&
+                            draftReleasePolicy === usualLaunch.policy &&
+                            draftProductisationMode === usualLaunch.mode
+                          ? "The same plan as last time. Change either step, or go ahead."
+                          : "Complete both choices before anything begins"}
                     </h3>
                   </div>
                   {isBuildingLaunchPlan ? (
