@@ -123,7 +123,7 @@ describe("OverlayHost training completion actions", () => {
     ]);
     const productise = buttons[0];
     expect(productise?.classList).toContain("primary");
-    expect(mount.textContent).toContain("UNLOCKED");
+    expect(mount.textContent).toContain("WHAT COMES WITH IT");
     expect(mount.textContent).toContain("Benchmark Experiments");
     expect(mount.textContent).not.toContain("Why this appeared");
     expect(mount.textContent).not.toContain("What this does not mean");

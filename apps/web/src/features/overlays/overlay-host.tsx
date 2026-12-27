@@ -519,7 +519,7 @@ export function OverlayHost({
             selection.item.unlockLabels.length > 0 &&
             (comparison === undefined || comparison.kind === "higher-tier") ? (
               <p className="milestone-unlocks">
-                <strong>UNLOCKED</strong>
+                <strong>WHAT COMES WITH IT</strong>
                 <span>{selection.item.unlockLabels.join(" · ")}</span>
               </p>
             ) : null}

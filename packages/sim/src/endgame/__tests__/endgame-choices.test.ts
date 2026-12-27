@@ -231,6 +231,21 @@ describe("which model?", () => {
     );
   });
 
+  it("promises no early return to a lab that has no copy", () => {
+    const { state, copyId } = holdingProvenCopy();
+    state.endgameHistory.candidateDeclarationCooldownUntil = tick(state.run.tick + 52);
+    const promise = (of: typeof state) =>
+      view(of).models.candidateProgramme.declarationCooldown?.provenCopyFromTick;
+    expect(promise(state)).toBeDefined();
+
+    // Any model trained later is a new line, so most labs never hold a copy.
+    const without = structuredClone(state);
+    const gone = without.models[copyId]?.candidateArtifact;
+    if (gone === undefined) throw new Error("Copy missing");
+    gone.lifecycle = "verified-destroyed";
+    expect(promise(without)).toBeUndefined();
+  });
+
   it("needs no exam for a proven copy, and leaves its danger alone", () => {
     const { state, copyId } = holdingProvenCopy();
     const nominated = dispatch(state, { kind: "nominate-candidate", modelId: copyId });

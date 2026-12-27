@@ -53,6 +53,7 @@ import { describeRandomKey, randomKey, type RandomKey } from "../../random/key.t
 import type { RandomOracle } from "../../random/oracle.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
+import { projectPostRunAudit } from "../../selectors/post-run-audit.ts";
 import { playerLaunch } from "../../selectors/race-view.ts";
 import {
   AGI_COMPONENT_TYPES,
@@ -2872,7 +2873,7 @@ describe("canonical candidate retirement", () => {
     expect(recoveryPage(destroyed).trainingOpen).toBe(true);
     // How it went and what it earned, in the lab's own record.
     expect(recoveryPage(destroyed).shutdownReport).toMatch(
-      /^Candidate retirement independently verified\..*\+5 Government Trust, \+5 Spendable Aura/,
+      /^GBT-0 is shut down, and outside experts have checked\..*\+5 Government Trust, \+5 Spendable Aura/,
     );
     for (const disposition of ["filtered-technical-note", "full-archive"] as const) {
       const kept = retirePreparedCandidate(disposition);
@@ -3185,6 +3186,24 @@ describe("canonical candidate retirement", () => {
     const secured = resolutionSuccess.commit({ description: "secure moratorium" }).state;
     expect(secured.run.status).not.toBe("active");
     expect(secured.run.endingId).toContain("the-long-pause");
+    const audit = projectPostRunAudit(secured, content);
+    expect(audit.ending.aftermathTimeline[0]?.text).toContain("archived");
+    expect(audit.causalDecisions.map(({ impactReason }) => impactReason)).toContain(
+      "This asked every lab to stop, and put the whole game on their answer.",
+    );
+    // A lab that destroyed its candidate has no archive to open again.
+    const destroyed = structuredClone(secured) as DeepMutable<GameState>;
+    const shutDownId =
+      destroyed.endgameHistory.candidateRetirementHistory.at(-1)?.modelId;
+    const artifact =
+      shutDownId === undefined
+        ? undefined
+        : destroyed.models[shutDownId]?.candidateArtifact;
+    if (artifact === undefined) throw new Error("Retired artifact missing");
+    artifact.archiveDisposition = "destroy-all-weights";
+    const ending = JSON.stringify(projectPostRunAudit(destroyed, content).ending);
+    expect(ending).toContain("Every copy of the candidate is gone.");
+    expect(ending).not.toMatch(/sealed|confronts the archive|archived/);
     expect(secured.presentationQueue).not.toContainEqual(
       expect.objectContaining({ kind: "moratorium-result" }),
     );

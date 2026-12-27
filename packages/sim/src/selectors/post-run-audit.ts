@@ -11,6 +11,7 @@ import { PRESSURE_COLLISIONS } from "../endgame/crisis-stages.ts";
 import {
   candidateDeclarationCooldownRemaining,
   candidateDeclarationPauseCause,
+  otherHeldCandidateIds,
 } from "../endgame/candidate-programme.ts";
 import { endingAftermathForSlug } from "../endgame/ending-aftermaths.ts";
 import {
@@ -20,6 +21,7 @@ import {
   selectRolloutEnding,
   type EndingClass,
   type FullVictoryGap,
+  PAUSE_WITH_NOTHING_KEPT_EPILOGUE,
 } from "../endgame/endings.ts";
 import type { EndingConsequence } from "../endgame/ending-consequence.ts";
 import {
@@ -1182,6 +1184,7 @@ type CrisisDecision =
   | "final-order"
   | "emergency"
   | "retirement"
+  | "long-pause"
   | "route"
   | "safety-response"
   | "proof"
@@ -1199,6 +1202,10 @@ const CRISIS_DECISION_IMPACT: Readonly<
   retirement: {
     score: 96,
     reason: "This ordered the shutdown, and settled what would be left of the model.",
+  },
+  "long-pause": {
+    score: 95,
+    reason: "This asked every lab to stop, and put the whole game on their answer.",
   },
   route: {
     score: 94,
@@ -1237,7 +1244,9 @@ const CRISIS_OUTCOME_SOURCES: ReadonlySet<string> = new Set([
   "endgame.crisis-start",
   "endgame.final-deployment-ready",
   "endgame.latent-candidate-retired",
+  "endgame.false-dawn-moratorium",
   "endgame.mission-capture",
+  "endgame.moratorium",
   "endgame.precommand-contained",
   "endgame.recovery-supervised",
   "endgame.retired-model-replaced",
@@ -1256,6 +1265,9 @@ function crisisDecisionKind(
       return "final-order";
     case "endgame.retirement-transmitted":
       return "retirement";
+    case "endgame.moratorium-negotiation":
+    case "endgame.false-dawn-moratorium-negotiation":
+      return "long-pause";
     case "endgame.deployment-mode":
       return "route";
     case "endgame.capability-proof":
@@ -1651,6 +1663,32 @@ export function missingForFullVictoryText(gaps: readonly FullVictoryGap[]): stri
     : `For a full victory it still needed ${missing}.`;
 }
 
+/** What the lab's other candidates would have been, had it launched one instead. */
+function candidatesLeftInTheVault(
+  state: Readonly<GameState>,
+  label: "WHAT IF",
+): PostRunAuditView["counterfactuals"] {
+  const shutDown = state.endgameHistory.candidateRetirementHistory.at(-1)?.modelId;
+  if (shutDown === undefined) return [];
+  return otherHeldCandidateIds(state, shutDown).flatMap((modelId) => {
+    const model = state.models[modelId];
+    const lineage =
+      model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
+    if (model === undefined || lineage === undefined) return [];
+    const genuine = lineage.superintelligenceTruth === "genuine";
+    return [
+      {
+        label,
+        title: `Launching ${model.displayName} instead`,
+        changedAssumption: `Suppose the lab had nominated ${model.displayName}, which was still in the building, and had not asked for a pause.`,
+        modelledEffect: genuine
+          ? "It was real. A launch could still have gone wrong, and the race would have been back on while you got ready."
+          : "It was not real. You would have spent months finding that out, and nobody would have been pausing.",
+      },
+    ];
+  });
+}
+
 function projectCounterfactuals(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1711,6 +1749,9 @@ function projectCounterfactuals(
           "The new rules would have been more likely to last. Building that trust takes time, and the race would not have waited.",
       });
     }
+  }
+  if (state.run.endingId?.endsWith("the-long-pause") === true) {
+    results.push(...candidatesLeftInTheVault(state, label));
   }
   if (
     results.length < 2 &&
@@ -2393,7 +2434,7 @@ function modularEpilogue(
       : PROSPERITY_PROGRAMMES[state.endgame.prosperityProgrammeId];
   const routeSentence =
     state.endgame.resolutionPath === "moratorium"
-      ? "The decisive act was verified retirement: the lab accepted the danger of reaching into the cage, then made the resulting pause independently legible."
+      ? "What decided it was the shutdown. The lab switched off the thing it had spent years building, and then showed everybody how to check."
       : state.endgame.resolutionPath === "containment"
         ? "The final route was determined by the containment response after ordinary control failed."
         : state.endgame.deploymentModeId === "accelerated-autonomous-deployment"
@@ -2543,6 +2584,18 @@ function explainedCause(
     : `${ending.mechanicalCause} ${missing}`;
 }
 
+/** Whether the last model the lab shut down was destroyed rather than kept. */
+function pausedCandidateDestroyed(state: Readonly<GameState>): boolean {
+  const last = state.endgameHistory.candidateRetirementHistory.findLast(
+    ({ status }) => status === "verified",
+  );
+  return (
+    last !== undefined &&
+    state.models[last.modelId]?.candidateArtifact?.archiveDisposition ===
+      "destroy-all-weights"
+  );
+}
+
 function resolveEndingPresentation(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -2553,10 +2606,14 @@ function resolveEndingPresentation(
 > {
   const safety = terminalEndingSafetyProfile(state, ending);
   const slug = ending.id.replace("base:ending.", "");
+  const nothingKept = slug === "the-long-pause" && pausedCandidateDestroyed(state);
   const base = {
     displayName: ending.displayName,
-    epilogue: modularEpilogue(state, ending),
-    aftermathTimeline: endingAftermathForSlug(slug, safety),
+    epilogue: modularEpilogue(
+      state,
+      nothingKept ? { ...ending, epilogue: PAUSE_WITH_NOTHING_KEPT_EPILOGUE } : ending,
+    ),
+    aftermathTimeline: endingAftermathForSlug(slug, safety, nothingKept),
     mechanicalCause: explainedCause(state, content, ending),
   };
   if (!ending.id.endsWith("rival-ascendance")) return base;

@@ -17,6 +17,7 @@ import type {
 } from "../model/state.ts";
 import { cashMillions, gpuCount, tick, type Tick } from "../model/units.ts";
 import { satisfiesAgiCandidateCapabilityGate } from "../models/capability.ts";
+import { canBeUsed } from "../models/surviving.ts";
 import {
   isCandidateArtifactEligible,
   isCandidateArtifactFormal,
@@ -119,10 +120,32 @@ export function candidateDeclarationPauseCause(
     : "false-dawn";
 }
 
-/** When a copy of The Caretaker may be nominated, while the pause after it stands. */
+/** Whether the lab still has a model made from the same weights as its Caretaker. */
+function holdsCaretakerCopy(state: Readonly<GameState>): boolean {
+  const models = Object.values(state.models);
+  const caretakers = models.filter(
+    (model) => model.flags["endgame:bounded-caretaker"] === true,
+  );
+  return models.some(
+    (model) =>
+      model.ownerLabId === state.run.playerLabId &&
+      caretakers.some(
+        ({ id, lineageId }) => id !== model.id && lineageId === model.lineageId,
+      ) &&
+      model.flags["endgame:bounded-caretaker"] !== true &&
+      canBeUsed(model),
+  );
+}
+
+/**
+ * When a copy of The Caretaker may be nominated, while the pause after it stands.
+ * A training run never makes one, so most labs have no copy to nominate.
+ */
 export function provenCopyDeclarationUntil(state: Readonly<GameState>): Tick | undefined {
   const until = state.endgameHistory.candidateDeclarationCooldownUntil;
-  return until === undefined || candidateDeclarationPauseCause(state) !== "the-caretaker"
+  return until === undefined ||
+    candidateDeclarationPauseCause(state) !== "the-caretaker" ||
+    !holdsCaretakerCopy(state)
     ? undefined
     : tick(until - (CARETAKER_CANDIDATE_COOLDOWN_WEEKS - PROVEN_COPY_COOLDOWN_WEEKS));
 }

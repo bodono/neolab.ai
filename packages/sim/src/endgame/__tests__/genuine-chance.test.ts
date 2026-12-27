@@ -258,6 +258,20 @@ describe("is it real?", () => {
     expect(chance(false, 0.7)?.teamReading).toContain("thinks it isn't real");
   });
 
+  it("puts the team's view in the past once a proof has spoken", () => {
+    const fixture = candidateState();
+    const lineage = fixture.state.lineageSIRecords[fixture.lineageId];
+    if (lineage === undefined) throw new Error("Lineage missing");
+    lineage.teamReading = { saysGenuine: true, accuracy: fraction(0.7) };
+    expect(
+      genuineChanceEstimate(fixture.state, fixture.lineageId, [
+        proof(fixture, "ambiguous"),
+      ])?.teamReading,
+    ).toBe(
+      "Before any proof, your team thought it was real. A team with your testing record is right 70% of the time.",
+    );
+  });
+
   it("tells a lab that never tested its models why it has no view, and no one else", () => {
     const { state, lineageId } = candidateState();
     const lab = state.labs[state.run.playerLabId];

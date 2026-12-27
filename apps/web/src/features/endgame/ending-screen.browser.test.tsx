@@ -54,6 +54,7 @@ describe("ending screen", () => {
                 irreducibleUncertainty: [],
                 strategicAlternatives: [],
               },
+              earlierAttempts: [],
             } as unknown as BrowserPostRunAudit
           }
           onRestart={() => Promise.resolve(undefined)}

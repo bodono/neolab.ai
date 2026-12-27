@@ -1517,10 +1517,10 @@ function enterVerifiedRetirement(
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary:
-        `Candidate retirement independently verified. ${contested ? "The contained resistance adds thirteen weeks of repairs. " : ""}The lab enters a 13-week quarantine followed by supervised rebuilding.` +
-        (otherEligible.length > 0
-          ? ` ${String(otherEligible.length)} other qualified artifact(s) stay in custody; no candidacy can begin until recovery ends.`
-          : "") +
+        `${state.models[modelId]?.displayName ?? "The candidate"} is shut down, and outside experts have checked. ${contested ? "It put up a fight, so there are 13 more weeks of repairs. " : ""}The lab spends 13 weeks in quarantine, and then rebuilds with somebody watching.` +
+        (otherEligible.length === 0
+          ? ""
+          : ` ${otherEligible.length === 1 ? "Another candidate stays" : `${String(otherEligible.length)} other candidates stay`} locked up, and nothing can be nominated until the recovery ends.`) +
         receptionSummary(reception),
       category: "narrative",
       source: { kind: "system", id: "endgame.candidate-retired" },
@@ -1858,7 +1858,7 @@ export function choosePostRetirementPath(
       structuredClone(negotiation);
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `The lab opened an eight-week Long Pause negotiation. The retired artifact remains unavailable while governments and rival programmes decide whether to reciprocate.`,
+      summary: `The lab asked everybody to stop. Governments and rivals have eight weeks to decide whether to join a Long Pause, and the model that was shut down stays off whatever they say.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.moratorium-negotiation" },
       relatedIds: [draft.endgame.retiredModelId],
