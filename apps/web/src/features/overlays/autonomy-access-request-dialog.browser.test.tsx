@@ -44,16 +44,16 @@ describe("handing on low-level access", () => {
     root = createRoot(mount);
   });
 
-  afterEach(async () => {
-    await act(async () => root.unmount());
+  afterEach(() => {
+    act(() => root.unmount());
     mount.remove();
   });
 
-  async function show(
+  function show(
     item: AutonomyUnlockPresentationQueueItemView,
     onGrant: (grant: { readonly handOn?: boolean }) => void,
-  ): Promise<void> {
-    await act(async () =>
+  ): void {
+    act(() =>
       root.render(
         <AutonomyAccessRequestDialog
           crisisControlled={false}
@@ -75,21 +75,21 @@ describe("handing on low-level access", () => {
     return button;
   };
 
-  it("asks for one model unless the player ticks the box", async () => {
+  it("asks for one model unless the player ticks the box", () => {
     const onGrant = vi.fn();
-    await show(request, onGrant);
-    await act(async () => grantButton().click());
+    show(request, onGrant);
+    act(() => grantButton().click());
     expect(onGrant).toHaveBeenLastCalledWith({ handOn: false });
 
     const box = mount.querySelector<HTMLInputElement>("input[type=checkbox]");
     expect(box?.checked).toBe(false);
-    await act(async () => box?.click());
-    await act(async () => grantButton().click());
+    act(() => box?.click());
+    act(() => grantButton().click());
     expect(onGrant).toHaveBeenLastCalledWith({ handOn: true });
   });
 
-  it("offers no standing order for the riskier rungs", async () => {
-    await show({ ...request, level: 3, safetyTone: "high", canHandOn: false }, vi.fn());
+  it("offers no standing order for the riskier rungs", () => {
+    show({ ...request, level: 3, safetyTone: "high", canHandOn: false }, vi.fn());
     expect(mount.querySelector("input[type=checkbox]")).toBeNull();
   });
 });
