@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import type { AutoPauseReason } from "@neolab/sim/public";
+
 import {
   AnimationFrameClockDriver,
   type AnimationFrameScheduler,
@@ -229,6 +231,23 @@ describe("AnimationFrameClockDriver", () => {
     });
     driver.pause();
     expect(driver.getView().pausedByHand).toBe(true);
+  });
+
+  it("forgets why it stopped once the player has stepped on by a quiet week", () => {
+    const reasons: AutoPauseReason[][] = [["race-emergency"], []];
+    const driver = new AnimationFrameClockDriver(
+      () => ({ autoPauseReasons: reasons.shift() ?? [], runStatus: "active" }),
+      () => undefined,
+      new FakeAnimationFrameScheduler(),
+    );
+    driver.stepOneTick();
+    expect(driver.getView().autoPauseReasons).toEqual(["race-emergency"]);
+    driver.stepOneTick();
+    expect(driver.getView()).toMatchObject({
+      paused: true,
+      pauseReason: "manual",
+      autoPauseReasons: [],
+    });
   });
 
   it("leaves a stopped clock alone when a window opens over it", () => {

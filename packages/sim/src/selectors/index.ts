@@ -59,6 +59,7 @@ export {
   type AutonomyUnlockPresentationQueueItemView,
   type SafetyPracticeBenefitsView,
   type SafetyPracticeLevelPresentationQueueItemView,
+  type AgiWorkCompletePresentationQueueItemView,
   type CandidateArrivalPresentationQueueItemView,
   type CapabilityTierPresentationQueueItemView,
   type CapabilityProofResultPresentationQueueItemView,

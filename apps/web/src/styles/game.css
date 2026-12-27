@@ -22687,6 +22687,21 @@ html[data-theme="dark"] .event-education p {
   flex-wrap: wrap;
   gap: 10px;
 }
+.agi-work-count {
+  display: flex;
+  gap: 8px;
+}
+.discovery-dialog .agi-work-count {
+  margin: 14px 0 0;
+}
+.agi-work-count span {
+  width: 54px;
+  height: 14px;
+  border: 1px solid #6fa58a;
+}
+.agi-work-count .done {
+  background: #86ddb9;
+}
 .milestone-actions .secondary {
   color: #edf5ef;
   border-color: #6d8980;

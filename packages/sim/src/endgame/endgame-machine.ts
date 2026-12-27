@@ -20,7 +20,11 @@ import {
   lineageFinding,
   transitionCandidateArtifactLifecycle,
 } from "./candidate-lifecycle.ts";
-import { announceArrival, clearStaleArrivals } from "./candidate-arrival.ts";
+import {
+  announceArrival,
+  clearStaleArrivals,
+  returnsFromReview,
+} from "./candidate-arrival.ts";
 import { inFlightOrdinaryTrainingProjectIds } from "./training-commitment.ts";
 
 export interface EndgameTrigger {
@@ -133,6 +137,9 @@ function offerNewlyQualifiedModels(tx: SimulationTransaction, effectiveTick: Tic
     effectiveTick,
   ).filter((modelId) => !offered.includes(modelId));
   if (newcomers.length === 0) return;
+  const cleared = new Set(
+    newcomers.filter((modelId) => returnsFromReview(state, modelId, effectiveTick)),
+  );
   tx.update((draft) => {
     if (draft.endgame.stage !== "candidate-activation") {
       throw new Error("Candidate activation closed while a model was joining it");
@@ -142,7 +149,9 @@ function offerNewlyQualifiedModels(tx: SimulationTransaction, effectiveTick: Tic
     for (const modelId of newcomers) {
       draft.decisionLog.push({
         tick: draft.run.tick,
-        summary: `${draft.models[modelId]?.displayName ?? "Another model"} also qualifies as a candidate and joins the list. The models already on it can still be nominated.`,
+        summary: cleared.has(modelId)
+          ? `${draft.models[modelId]?.displayName ?? "The model"} is through its containment review and can be nominated again. What it did stays on its record.`
+          : `${draft.models[modelId]?.displayName ?? "Another model"} also qualifies as a candidate and joins the list. The models already on it can still be nominated.`,
         category: "narrative",
         source: { kind: "system", id: "endgame.candidate-joined" },
         relatedIds: [modelId],
@@ -153,8 +162,9 @@ function offerNewlyQualifiedModels(tx: SimulationTransaction, effectiveTick: Tic
       code: `endgame:candidate-joined:${newcomers.join(",")}`,
     });
   });
+  if (cleared.size === newcomers.length) return;
   for (const modelId of newcomers) {
-    tx.emit({ kind: "agi-candidate-detected", modelId });
+    if (!cleared.has(modelId)) tx.emit({ kind: "agi-candidate-detected", modelId });
   }
   tx.requestAutoPause("agi-candidate");
 }

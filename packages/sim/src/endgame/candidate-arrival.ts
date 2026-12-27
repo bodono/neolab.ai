@@ -18,13 +18,39 @@ export function arrivalIsCurrent(
   );
 }
 
+const ANNOUNCED_FLAG = "endgame:arrival-announced";
+
+/**
+ * A model that is back on the list because its containment review is over. Its great
+ * day was announced already, and "it might be the one" is not the news about a model
+ * that has just reached for a password.
+ */
+export function returnsFromReview(
+  state: Pick<GameState, "models">,
+  modelId: ModelId,
+  week: number,
+): boolean {
+  const model = state.models[modelId];
+  const reviewed = model?.candidateArtifact?.incidentHistory.at(-1)?.resolvedAt;
+  return (
+    model?.flags[ANNOUNCED_FLAG] === true &&
+    reviewed !== undefined &&
+    week - reviewed <= 1
+  );
+}
+
 /** Announces the newest of the models that qualified this week. */
 export function announceArrival(
   draft: DeepMutable<GameState>,
   modelIds: readonly ModelId[],
   week: Tick,
 ): void {
-  const newest = [...modelIds].sort(
+  const arrivals = modelIds.filter((modelId) => !returnsFromReview(draft, modelId, week));
+  for (const modelId of arrivals) {
+    const model = draft.models[modelId];
+    if (model !== undefined) model.flags[ANNOUNCED_FLAG] = true;
+  }
+  const newest = [...arrivals].sort(
     (left, right) =>
       (draft.models[right]?.trainedAt ?? 0) - (draft.models[left]?.trainedAt ?? 0),
   )[0];

@@ -158,6 +158,11 @@ export class AnimationFrameClockDriver {
     }
     const outcome = this.#consumeTick();
     this.#acceptOutcome(outcome);
+    if (outcome.runStatus === "active" && outcome.autoPauseReasons.length === 0) {
+      // The player moved on by a week, so what stopped the clock before is old news.
+      this.#autoPauseReasons = Object.freeze([]);
+      if (this.#pauseReason === "auto-pause") this.#pauseReason = "manual";
+    }
     this.#onChange();
     return outcome;
   }

@@ -3,41 +3,30 @@ import type { ReactElement } from "react";
 interface RivalCrisisStageAnnouncement {
   readonly labName: string;
   readonly modelName: string;
-  readonly stage: string;
-  readonly stageLabel: string;
   readonly kind: "entered" | "completed";
 }
 
-const STAGE_COPY: Readonly<Record<string, string>> = {
-  confirmation: "Independent teams are testing the candidate's capability claim.",
-  "containment-posture": "The lab is setting access and containment boundaries.",
-  "evidence-sprint": "Evaluators and red teams are racing to build a safety case.",
-  "pressure-collision":
-    "Safety review has collided with political and commercial pressure.",
-  "final-review":
-    "Their institutions are turning the evidence into a final recommendation.",
-  rollout: "The candidate is moving from testing into real operations.",
-};
-
-function headline(announcement: RivalCrisisStageAnnouncement): string {
-  return announcement.kind === "entered"
-    ? `${announcement.labName} has entered the Deployment Crisis`
-    : `${announcement.labName} has completed rollout`;
+function headline({ kind, labName }: RivalCrisisStageAnnouncement): string {
+  return kind === "entered"
+    ? `${labName} has a candidate`
+    : `${labName} has completed rollout`;
 }
 
-function transitionSummary(announcement: RivalCrisisStageAnnouncement): string {
-  if (announcement.kind === "entered") {
-    return `${announcement.modelName} has entered ${announcement.stageLabel}, the first stage of the rival's endgame deployment process.`;
-  }
-  return `${announcement.modelName} has left the final rollout stage. Their deployment process is complete.`;
+function summary({ kind, labName, modelName }: RivalCrisisStageAnnouncement): string {
+  return kind === "entered"
+    ? `${labName} thinks ${modelName} might be the one. It might also be a very good imitation, and ${labName} doesn't know which either.`
+    : `${modelName} has left the last stage of its rollout. Whatever it is, it is out there now.`;
 }
 
 export function RivalCrisisStageDialog({
   announcement,
+  estimateLabel,
   onOpenRivalWatch,
   onContinue,
 }: {
   readonly announcement: RivalCrisisStageAnnouncement;
+  /** Our own guess at the weeks left. */
+  readonly estimateLabel: string | undefined;
   readonly onOpenRivalWatch: () => void;
   readonly onContinue: () => void;
 }): ReactElement {
@@ -49,13 +38,21 @@ export function RivalCrisisStageDialog({
         aria-modal="true"
         aria-labelledby="rival-crisis-stage-title"
       >
-        <p className="eyebrow">RACE EMERGENCY // RIVAL DEPLOYMENT CRISIS</p>
+        <p className="eyebrow">THE RACE // A RIVAL CANDIDATE</p>
         <h2 id="rival-crisis-stage-title">{headline(announcement)}</h2>
-        <div className="rival-crisis-stage-transition">
-          <span>{announcement.stageLabel}</span>
-          <strong>{transitionSummary(announcement)}</strong>
-        </div>
-        <p>{STAGE_COPY[announcement.stage] ?? STAGE_COPY["confirmation"]}</p>
+        {announcement.kind === "entered" && estimateLabel !== undefined ? (
+          <div className="rival-crisis-stage-transition">
+            <span>Our guess at their launch</span>
+            <strong>{estimateLabel}</strong>
+          </div>
+        ) : null}
+        <p>{summary(announcement)}</p>
+        {announcement.kind === "entered" ? (
+          <p>
+            If it is real and it works, the race is over. If it is not, they lose months,
+            and you will hear about it.
+          </p>
+        ) : null}
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onContinue}>
             Continue

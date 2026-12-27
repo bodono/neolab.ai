@@ -17,6 +17,16 @@ function sideBatchTitle(items: readonly CapabilityPresentationItem[]): string {
     : `${item.modelDisplayName} reportedly reached Tier ${String(item.tierLevel)}`;
 }
 
+/** How far the rival is along the same road the player is on. */
+function rivalWorksLine(completed: number | undefined): string {
+  if (completed === 4) {
+    return "That is the last of its four AGI works. The next strong model it trains could start its clock.";
+  }
+  return completed === undefined || completed < 1
+    ? "One of its four AGI works is now complete."
+    : `That makes ${["one", "two", "three"][completed - 1] ?? String(completed)} of its four AGI works.`;
+}
+
 export function ActivityNoticeLane({
   view,
   suppressed,
@@ -207,7 +217,11 @@ export function ActivityNoticeLane({
         <p>
           {rivalComponentUpdate.kind === "started"
             ? "A rival AGI Candidate Programme work is now under construction."
-            : "One of its four AGI Candidate Programme works is now complete."}
+            : rivalWorksLine(
+                view.world.rivals.find(
+                  ({ labId }) => labId === rivalComponentUpdate.labId,
+                )?.candidateWorks.completed,
+              )}
         </p>
         <button
           className="notice-action"

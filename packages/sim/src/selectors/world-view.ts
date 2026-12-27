@@ -93,6 +93,8 @@ export interface RivalWorldView {
     readonly confidence: "low" | "medium" | "high";
     readonly urgency: "monitoring" | "urgent" | "imminent";
     readonly finalDeploymentWarningActive: boolean;
+    /** The week of that warning, so the newest one is the one that is shown. */
+    readonly finalDeploymentWarningAtTick?: number;
     readonly stage: RivalDeploymentCrisisStage;
     readonly stageLabel: string;
     readonly latestReaction?: "hurried" | "slowed";
@@ -340,6 +342,12 @@ export function projectWorldView(
                 confidence: countdown.confidence,
                 urgency: countdown.urgency,
                 finalDeploymentWarningActive: countdown.finalDeploymentWarningActive,
+                ...(countdown.finalDeploymentWarningAtTick === undefined
+                  ? {}
+                  : {
+                      finalDeploymentWarningAtTick:
+                        countdown.finalDeploymentWarningAtTick,
+                    }),
                 stage: countdown.stage,
                 stageLabel: countdown.stageLabel,
                 ...(countdown.latestReaction === undefined

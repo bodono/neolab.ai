@@ -760,6 +760,17 @@ describe("weighted utility rival policy", () => {
     const level = staffed();
     expect(raid(level)).toBe(1);
 
+    // Nobody rings in the weeks in which the lab's own launch is under way.
+    const launching = staffed();
+    launching.endgame = { stage: "rollout" } as typeof launching.endgame;
+    const quiet = createTransaction(launching);
+    advanceRivalTalentMoves(quiet, content, new RandomOracleV1(launching.run.seed));
+    expect(
+      Object.values(quiet.read().researchers).filter(
+        (researcher) => researcher.poaching !== undefined,
+      ),
+    ).toEqual([]);
+
     const ahead = staffed();
     const modelId = ahead.labs[ahead.run.playerLabId]?.models.modelIds[0];
     const model = modelId === undefined ? undefined : ahead.models[modelId];

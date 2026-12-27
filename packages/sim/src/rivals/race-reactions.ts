@@ -101,6 +101,22 @@ function reactionWeeks(
     : Math.min(limit, Math.floor(weeksLeft * HURRY_LARGEST_SHARE));
 }
 
+/**
+ * The most a rival could move by, from what the player can see. Its character alone
+ * would promise eight weeks to a rival with ten weeks left, which can save two.
+ */
+function visibleLimitWeeks(
+  state: Readonly<GameState>,
+  labId: LabId,
+  kind: RivalRaceReactionState["kind"],
+  latestLaunchWeeks: number,
+): number {
+  const limit = reactionLimitWeeks(state, labId, kind);
+  return kind === "slowed"
+    ? limit
+    : Math.max(1, Math.min(limit, Math.floor(latestLaunchWeeks * HURRY_LARGEST_SHARE)));
+}
+
 export interface ExpectedRivalReaction {
   readonly labId: LabId;
   readonly kind: RivalRaceReactionState["kind"];
@@ -125,7 +141,7 @@ export function expectedRivalReactions(
         latest <= LAUNCH_COMMITTED_WEEKS ||
         rivalReaction(countdown, kind) !== undefined
         ? []
-        : [{ labId, kind, limitWeeks: reactionLimitWeeks(state, labId, kind) }];
+        : [{ labId, kind, limitWeeks: visibleLimitWeeks(state, labId, kind, latest) }];
     },
   );
 }
@@ -139,7 +155,8 @@ const CAUSE_COPY: Readonly<Record<RivalRaceReactionCause, string>> = {
 
 /** What a hurrying rival does, without its date: follows its name and "is" or "will be". */
 function hurryCopy(limitWeeks: number): string {
-  return `it could launch up to ${String(limitWeeks)} weeks sooner, with fewer safety checks`;
+  const weeks = limitWeeks === 1 ? "a week" : `up to ${String(limitWeeks)} weeks`;
+  return `it could launch ${weeks} sooner, with fewer safety checks`;
 }
 
 function slowCopy(
@@ -203,7 +220,8 @@ export function describeRecentReactions(
             {
               ...latest,
               name: nameOf(labId),
-              limitWeeks: reactionLimitWeeks(state, labId, latest.kind),
+              limitWeeks:
+                latest.limitWeeks ?? reactionLimitWeeks(state, labId, latest.kind),
             },
           ];
     })
@@ -236,7 +254,7 @@ export function reactToPublicNews(
       }
       countdown.reactions = [
         ...(countdown.reactions ?? []),
-        { kind, cause, weeks, at: draft.run.tick },
+        { kind, cause, weeks, at: draft.run.tick, limitWeeks },
       ];
       draft.decisionLog.push({
         tick: draft.run.tick,

@@ -93,6 +93,16 @@ export function candidateDeclarationCooldownRemaining(
   return until === undefined ? 0 : Math.max(0, until - atTick);
 }
 
+/** Weeks of checks left after the lab shut down a spare, which hold every nomination. */
+export function spareShutdownCheckRemaining(
+  state: Readonly<GameState>,
+  labId: LabId,
+  atTick: number = state.run.tick,
+): number {
+  if (labId !== state.run.playerLabId) return 0;
+  return Math.max(0, (state.endgameHistory.spareShutdownCheckUntil ?? 0) - atTick);
+}
+
 /** Which launch the current pause on nominations follows. */
 export function candidateDeclarationPauseCause(
   state: Readonly<GameState>,
@@ -118,13 +128,25 @@ export function provenCopyDeclarationUntil(state: Readonly<GameState>): Tick | u
 }
 
 /**
- * Weeks until this exact model may be nominated, as far as the public pause goes.
- * After The Caretaker, a copy of that model is known to be real and waits less.
+ * Weeks until this exact model may be nominated: the pause after a launch, or the
+ * checks after a spare was shut down, whichever is longer.
  */
 export function candidateDeclarationPauseFor(
   state: Readonly<GameState>,
   model: Readonly<Pick<ModelState, "ownerLabId" | "lineageId">>,
   atTick: number = state.run.tick,
+): number {
+  return Math.max(
+    launchPauseFor(state, model, atTick),
+    spareShutdownCheckRemaining(state, model.ownerLabId, atTick),
+  );
+}
+
+/** After The Caretaker, a copy of that model is known to be real and waits less. */
+function launchPauseFor(
+  state: Readonly<GameState>,
+  model: Readonly<Pick<ModelState, "ownerLabId" | "lineageId">>,
+  atTick: number,
 ): number {
   const remaining = candidateDeclarationCooldownRemaining(
     state,
@@ -346,6 +368,32 @@ export function sharesFalseDawnLineage(
   );
 }
 
+/** Is this model fit to be nominated, leaving aside any week the lab has to wait? */
+function qualifiesForNomination(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): boolean {
+  return (
+    agiComponentsComplete(state, model.ownerLabId) &&
+    !sharesFalseDawnLineage(state, model) &&
+    satisfiesAgiCandidateCapabilityGate(model.trueCapability) &&
+    isCandidateArtifactEligible(model)
+  );
+}
+
+/** The player's other models that could still be nominated if this one were gone. */
+export function otherHeldCandidateIds(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly ModelId[] {
+  return (state.labs[state.run.playerLabId]?.models.modelIds ?? []).filter((otherId) => {
+    const other = state.models[otherId];
+    return (
+      otherId !== modelId && other !== undefined && qualifiesForNomination(state, other)
+    );
+  });
+}
+
 /** Shared deterministic nomination predicate for both player and rivals. */
 export function isEligibleProgrammeCandidate(
   state: Readonly<GameState>,
@@ -353,12 +401,9 @@ export function isEligibleProgrammeCandidate(
   atTick: number = state.run.tick,
 ): boolean {
   return (
-    agiComponentsComplete(state, model.ownerLabId) &&
     candidateDeclarationPauseFor(state, model, atTick) === 0 &&
     !candidacyBlockedByRecovery(state, model.ownerLabId) &&
-    !sharesFalseDawnLineage(state, model) &&
-    satisfiesAgiCandidateCapabilityGate(model.trueCapability) &&
-    isCandidateArtifactEligible(model)
+    qualifiesForNomination(state, model)
   );
 }
 
@@ -649,6 +694,18 @@ export const AGI_COMPONENT_PROJECT_HANDLER: ProjectHandler<"agi-component"> = {
         },
         relatedIds: [],
       });
+      if (project.ownerLabId === draft.run.playerLabId) {
+        draft.presentationQueue.push({
+          key: `agi-work-complete:${componentType}`,
+          kind: "agi-work-complete",
+          attention: "modal",
+          componentType,
+          worksComplete: AGI_COMPONENT_TYPES.filter(
+            (type) => lab.flags[agiComponentFlag(type)] === true,
+          ).length,
+          createdAt: draft.run.tick,
+        });
+      }
     });
     tx.emit({
       kind: "agi-component-completed",

@@ -519,7 +519,9 @@ export function advanceRivalCandidateCountdowns(
     ) {
       tx.update((draft) => {
         const live = draft.world.rivals[labId]?.candidateCountdown;
-        if (live !== undefined) live.finalYearWarningIssued = true;
+        if (live === undefined) return;
+        live.finalYearWarningIssued = true;
+        live.finalYearWarningAt = draft.run.tick;
       });
       tx.emit({
         kind: "rival-candidate-final-year",

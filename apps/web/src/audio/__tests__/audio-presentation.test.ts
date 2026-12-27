@@ -267,6 +267,34 @@ describe("player-safe audio presentation", () => {
     expect(cuesForDomainEvent(rivalPaper, view, 3, 0)).toEqual([]);
   });
 
+  it("says that a spare model is gone and when the next nomination is possible", () => {
+    const modelId = view.models.cards[0]!.modelId as never;
+    const checking = {
+      ...view,
+      models: {
+        ...view.models,
+        candidateProgramme: {
+          ...view.models.candidateProgramme,
+          declarationCooldown: { untilTick: 9, weeksRemaining: 4 },
+        },
+      },
+    } as unknown as GameView;
+    const [cue] = cuesForDomainEvent(
+      {
+        kind: "candidate-retirement-verified",
+        modelId,
+        archiveDisposition: "destroy-all-weights",
+        contested: true,
+      },
+      checking,
+      5,
+      0,
+    );
+    expect(cue?.notice.title).toContain("is shut down");
+    expect(cue?.notice.detail).toContain("It did not want to go, but it went.");
+    expect(cue?.notice.detail).toContain("Nominations reopen in");
+  });
+
   it("does not sound safety success for failed or anomalous evaluations", () => {
     const modelId = view.models.cards[0]!.modelId as never;
     const failed: DomainEvent = {

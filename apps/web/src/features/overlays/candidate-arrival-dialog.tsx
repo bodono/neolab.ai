@@ -237,8 +237,9 @@ export function CandidateArrivalDialog({
             >
               <strong>Shut it down</strong>
               <small>
-                No danger from this model, and no launch either. The lab then needs time
-                to recover.
+                {item.othersOffered > 0
+                  ? "No danger from this model. The lab checks that every copy is gone, then you can nominate another."
+                  : "No danger from this model, and no launch either. The lab then needs half a year to recover."}
               </small>
             </button>
           ) : null}

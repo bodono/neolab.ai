@@ -77,6 +77,7 @@ import { RaceBar } from "../features/race/race-bar.tsx";
 import { raceLine } from "../features/race/race-line.ts";
 import {
   rivalCrisisStageKey,
+  rivalDeploymentWarningKey,
   rivalCrisisStagesSeenAtLoad,
   rivalStageOpensWindow,
 } from "../features/overlays/rival-crisis-stage-news.ts";
@@ -943,6 +944,11 @@ export function GameShell({
         node: (
           <RivalCrisisStageDialog
             announcement={rivalCrisisStageNews}
+            estimateLabel={
+              safeView.world.rivals.find(
+                ({ labId }) => labId === rivalCrisisStageNews.labId,
+              )?.candidateCountdown?.estimateLabel
+            }
             onContinue={acknowledgeNews}
             onOpenRivalWatch={() => {
               acknowledgeNews();
@@ -953,16 +959,20 @@ export function GameShell({
       };
     }
     if (safeView.eventQueue.autoPauseReasons.includes("rival-final-year")) {
-      const warning = safeView.world.rivals.find(
-        (rival) =>
-          rival.candidateCountdown !== undefined &&
-          rival.candidateCountdown.finalDeploymentWarningActive &&
-          !acknowledgedRivalDeploymentWarnings.has(
-            `${rival.labId}:${rival.candidateCountdown.modelName}:${String(safeView.meta.tick)}`,
-          ),
-      );
+      // Two rivals can be close at once. The one to tell is the one warned about last.
+      const [warning] = safeView.world.rivals
+        .filter(
+          (rival) =>
+            rival.candidateCountdown?.finalDeploymentWarningActive === true &&
+            !acknowledgedRivalDeploymentWarnings.has(rivalDeploymentWarningKey(rival)),
+        )
+        .sort(
+          (left, right) =>
+            (right.candidateCountdown?.finalDeploymentWarningAtTick ?? 0) -
+            (left.candidateCountdown?.finalDeploymentWarningAtTick ?? 0),
+        );
       if (warning?.candidateCountdown !== undefined) {
-        const warningKey = `${warning.labId}:${warning.candidateCountdown.modelName}:${String(safeView.meta.tick)}`;
+        const warningKey = rivalDeploymentWarningKey(warning);
         const acknowledgeWarning = (): void => {
           setAcknowledgedRivalDeploymentWarnings(
             (current) => new Set([...current, warningKey]),
@@ -2482,6 +2492,8 @@ export function GameShell({
             setRequestedModelId(presentation.modelId);
             setModelWorkspaceTab("train");
             navigateSection("models");
+          } else if (presentation?.kind === "agi-work-complete") {
+            navigateSection("agi");
           } else if (presentation?.kind === "researcher-poaching") {
             setSelectedResearcherId(presentation.researcherId);
             navigateSection("people");

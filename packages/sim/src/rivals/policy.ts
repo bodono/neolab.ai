@@ -1434,6 +1434,8 @@ export function advanceRivalTalentMoves(
   }
   const year = Math.floor(state.run.tick / TALENT_RAID_INTERVAL_WEEKS);
   if (year === 0 || state.run.tick !== talentRaidTick(random, year)) return;
+  // The lab's own launch is under way. Nobody gets to interrupt that with a phone call.
+  if (state.endgame.stage === "rollout") return;
   const candidates = Object.values(state.researchers)
     .filter((researcher) => {
       if (
