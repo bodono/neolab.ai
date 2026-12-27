@@ -39,7 +39,7 @@ const cash = (amount: number): EventEffectDefinition => ({
   amount,
 });
 const change = (
-  name: "governmentTrust" | "governmentAttention" | "internalCandour",
+  name: "governmentTrust" | "governmentAttention" | "internalCandour" | "safetyCulture",
   amount: number,
 ): EventEffectDefinition => ({
   kind: "add-rating",
@@ -150,6 +150,23 @@ describe("rewards that are used up", () => {
     const candour = option(change("internalCandour", 5));
     expect(eventHasSpentOption(state, content, event(candour))).toBe(false);
     expect(spentGainNotes(state, content, candour)).toEqual([]);
+  });
+
+  it("says when a rating has room for only part of a gain", () => {
+    const state = lateGame();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    const culture = option(change("safetyCulture", 6));
+    lab.safety.safetyCulture = rating(90);
+    expect(spentGainNotes(state, content, culture)).toEqual([]);
+    lab.safety.safetyCulture = rating(98);
+    expect(spentGainNotes(state, content, culture)).toEqual([
+      "Safety culture stops at 100, so only +2 of this counts.",
+    ]);
+    // It reads 100 on the page, so the page treats it as full. The draw does not change.
+    lab.safety.safetyCulture = rating(99.7);
+    expect(spentGainNotes(state, content, culture)[0]).toMatch(/adds nothing\.$/);
+    expect(eventHasSpentOption(state, content, event(culture))).toBe(false);
   });
 
   it("drops such an event from the draw, but tells every story to its end", () => {

@@ -1939,15 +1939,15 @@ function mechanicalCauses(
           "retirement-verified",
         ].includes(gate.resultId),
     )
-    .map((gate) => `${GATE_LABELS[gate.gate]}: ${reportWords(gate.resultId)}.`);
+    .map((gate) => gateLine(gate));
   const evidence =
     review === undefined
       ? []
       : [
           `Evidence about alignment: ${review.alignmentConfidence.toLowerCase()}. Evidence about control: ${review.controlConfidence.toLowerCase()}.`,
           review.unresolvedAnomalyCount === 0
-            ? "The candidate had no open warning sign at the final review."
-            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign on the candidate was" : "warning signs on the candidate were"} still open at the final review.`,
+            ? "The candidate had no open warning sign when the lab last checked."
+            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign on the candidate was" : "warning signs on the candidate were"} still open when the lab last checked.`,
           ...review.knownFailurePaths.map((path) => `Known danger: ${path}.`),
         ];
   const irreducible = gateRecords(state, crisis).flatMap((gate) =>
@@ -1984,6 +1984,22 @@ const GATE_LABELS: Readonly<Record<GateResolutionState["gate"], string>> = {
   benefit: "Public benefit",
   settlement: "Lasting institutions",
 };
+
+/** Results that would only repeat the name of their gate. */
+const PLAIN_RESULTS: Readonly<Record<string, string>> = {
+  catastrophe: "Losing control became a catastrophe.",
+  "catastrophic-failure": "The emergency response could not stop it.",
+  extinction: "Nobody survived.",
+};
+
+function gateLine(
+  gate: Readonly<Pick<GateResolutionState, "gate" | "resultId">>,
+): string {
+  return (
+    PLAIN_RESULTS[gate.resultId] ??
+    `${GATE_LABELS[gate.gate]}: ${reportWords(gate.resultId)}.`
+  );
+}
 
 /** These gates record the chance of harm; every other gate records the chance of success. */
 const HARM_CHANCES: Partial<Readonly<Record<GateResolutionState["gate"], string>>> = {

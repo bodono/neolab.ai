@@ -46,6 +46,7 @@ import {
 } from "../models/capability.ts";
 import { withdrawModelFromService } from "../models/serving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
+import { advanceWeeklyProgress } from "../projects/progress.ts";
 import type { ProjectHandler } from "../projects/project-handler.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
@@ -68,6 +69,7 @@ import {
 import {
   candidateDossier,
   midSentence,
+  SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE,
   type CandidateSafetyResponse,
   type CandidateSafetyResponseId,
 } from "./candidate-dossier.ts";
@@ -78,7 +80,11 @@ import {
   transitionCandidateArtifactLifecycle,
 } from "./candidate-lifecycle.ts";
 import { calculateCrisisProjectCapacity } from "./crisis-capacity.ts";
-import { createAiCharacterState } from "./dialogue-registry.ts";
+import {
+  createAiCharacterState,
+  proofDialogueMoment,
+  renderAiDialogue,
+} from "./dialogue-registry.ts";
 import {
   CANDIDATE_PANEL_REVIEW_FLAG,
   CANDIDATE_PROOF_OPENING_DURATION_FLAG,
@@ -689,6 +695,20 @@ function resolveFixedTruthCapabilityProof(
       };
       draft.endgame = structuredClone(next) as DeepMutable<CrisisEvidenceSprintState>;
     }
+    const character = draft.aiCharacter;
+    if (character?.modelId === payload.modelId) {
+      character.dialogueLines.push(
+        ...structuredClone(
+          renderAiDialogue(
+            state,
+            testedModel,
+            accessLevelAtProof,
+            character.relationshipPractice,
+            proofDialogueMoment(historyEntry),
+          ) as DeepMutable<ReturnType<typeof renderAiDialogue>>,
+        ),
+      );
+    }
     const presentationKey = `capability-proof-result:${historyEntry.historyId}`;
     if (!draft.presentationQueue.some((item) => item.key === presentationKey)) {
       draft.presentationQueue.push({
@@ -782,7 +802,6 @@ export function commitCandidateSafetyResponse(
 
 export const SHUTDOWN_HARDENING_ALIGNMENT_RANGE = [0, 4] as const;
 export const SHUTDOWN_HARDENING_CORRIGIBILITY_RANGE = [4, 8] as const;
-export const SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE = [1, 3] as const;
 export const SHUTDOWN_HARDENING_RELIABILITY_TAX_RANGE = [2, 5] as const;
 
 export interface ShutdownCorrigibilityRemediationOutcome {
@@ -1330,9 +1349,9 @@ export function advanceCrisisProject(
   tx.update((draft) => {
     const mutable = draft.projects[project.id];
     if (mutable === undefined) throw new Error("Crisis project missing");
-    mutable.progress = Math.min(
-      1,
-      mutable.progress + acceleration / mutable.expectedDurationWeeks,
+    mutable.progress = advanceWeeklyProgress(
+      mutable.progress,
+      mutable.expectedDurationWeeks / acceleration,
     );
   });
 }

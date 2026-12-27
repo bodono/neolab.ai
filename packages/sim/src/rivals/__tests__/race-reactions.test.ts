@@ -43,6 +43,7 @@ import {
   advanceRivalCandidateCountdowns,
   rivalCandidateResolutionProbabilities,
 } from "../candidate-countdown.ts";
+import { weeksUntilRivalLaunch } from "../pacing.ts";
 import { rivalIntelligenceRatings } from "../intelligence.ts";
 import {
   describeExpectedReactions,
@@ -508,6 +509,57 @@ describe("a rival's pace during its countdown", () => {
     expect(play(-0.1, 40, 21)).toBe(62);
     // What is permanent is already part of the plan.
     expect(play(-0.1, 21)).toBe(60);
+  });
+
+  it("puts what is known about that pace into the player's estimate", () => {
+    /** The weeks the lab would be told if it could see everything, then what happens. */
+    function told(share: number, weeksLeft: number, durationWeeks: number) {
+      const start = racing(scenario("endgame"), weeksLeft);
+      const tx = createTransaction(start);
+      applyEffect(
+        tx,
+        {
+          kind: "add-modifier",
+          target: "world.rival.progress",
+          operation: "multiply",
+          value: 1 + share,
+          durationWeeks,
+        } as unknown as Parameters<typeof applyEffect>[1],
+        { kind: "system", id: "test" },
+      );
+      let state: GameState = tx.commit({ description: "change pace" }).state;
+      const expected = weeksUntilRivalLaunch(state, countdownOf(state, 0));
+      let weeks = 0;
+      // The real weekly order: the rivals' step comes first, and then the date moves.
+      for (; weeks < 80; weeks += 1) {
+        const step = createTransaction(state);
+        advanceRivalCandidateCountdowns(step, new RandomOracleV1(state.run.seed));
+        const rival = rivalIds(state)[0];
+        if (rival === undefined) throw new Error("No rival");
+        if (step.read().world.rivals[rival]?.candidateCountdown?.status !== "active") {
+          break;
+        }
+        const stepped = step.commit({ description: "week" }).state;
+        const next = structuredClone(stepped) as DeepMutable<GameState>;
+        next.run.tick = tick(next.run.tick + 1);
+        next.run.calendar = calendarFromTick(next.run.tick);
+        state = next;
+      }
+      return { expected, weeks };
+    }
+
+    for (const [share, weeksLeft, durationWeeks] of [
+      [-0.44, 2, 13],
+      [-0.44, 20, 13],
+      [-0.3, 6, 13],
+      [-0.1, 30, 52],
+      [0.25, 20, 13],
+    ] as const) {
+      const { expected, weeks } = told(share, weeksLeft, durationWeeks);
+      expect(expected, `${String(share)} for ${String(durationWeeks)}`).toBe(weeks);
+    }
+    expect(told(-0.44, 4, 13).expected).toBe(6);
+    expect(told(0, 20, 13).expected).toBe(20);
   });
 
   it("announces each stage once when the launch moves back", () => {

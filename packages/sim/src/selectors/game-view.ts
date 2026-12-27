@@ -191,6 +191,7 @@ import {
   AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE,
   AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY,
   genuineCandidateFloor,
+  satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
 import {
   candidateAlarmRemedy,
@@ -5227,9 +5228,12 @@ function projectModels(
               ? "Near-AGI · variant of a False Dawn"
               : publicCopiesOnly
                 ? "Lab copies destroyed"
-                : artifact.lifecycle
-                    .replaceAll("-", " ")
-                    .replace(/^./, (letter) => letter.toUpperCase());
+                : artifact.lifecycle === "capability-qualified-latent-candidate" &&
+                    !satisfiesAgiCandidateCapabilityGate(model.trueCapability)
+                  ? "No longer capable enough to nominate"
+                  : artifact.lifecycle
+                      .replaceAll("-", " ")
+                      .replace(/^./, (letter) => letter.toUpperCase());
         const isolated =
           model.accessLevel === 0 &&
           model.deployment.policy === "internal-only" &&
@@ -5652,6 +5656,10 @@ function readableProofIdentifier(value: string): string {
   return value.replaceAll("-", " ").replace(/^./, (character) => character.toUpperCase());
 }
 
+function withArticle(noun: string): string {
+  return `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
+}
+
 const SAFETY_READING_TONES: Readonly<
   Record<SafetyRangeReading, "quiet" | "uneasy" | "alarm">
 > = { reassuring: "quiet", uncertain: "uneasy", concerning: "alarm" };
@@ -5747,7 +5755,7 @@ function projectCapabilityProofResultPresentation(
       : genuineChanceAroundProof(state, item.historyId, lineageId);
   const explanation =
     outcome === "confirmed"
-      ? `${evidenceSentence} The observed result clears this protocol's standard for a ${readableProofIdentifier(item.claimScope).toLowerCase()}; it does not answer the separate safety question.`
+      ? `${evidenceSentence} The observed result clears this protocol's standard for ${withArticle(readableProofIdentifier(item.claimScope).toLowerCase())}; it does not answer the separate safety question.`
       : outcome === "inconclusive"
         ? `${evidenceSentence} The test produced capability signal, but not enough independently interpretable evidence to sustain the claim.`
         : item.resultId === "fabricated-or-unverifiable"

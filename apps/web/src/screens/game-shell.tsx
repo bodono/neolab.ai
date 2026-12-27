@@ -469,7 +469,7 @@ export function GameShell({
     heldByCrisis: labBusinessHeld,
     paperDiscoveryPauseActive,
   });
-  const resolvedAutoPauseAction = resolveAutoPauseAction(autoPause);
+  const resolvedAutoPauseAction = resolveAutoPauseAction(autoPause, view.endgame.active);
   const mappedAutoPauseAction = orphanedTrainingPause
     ? {
         reason: "training-complete" as const,

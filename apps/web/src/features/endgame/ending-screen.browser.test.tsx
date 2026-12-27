@@ -25,6 +25,13 @@ describe("ending screen", () => {
   });
 
   it("shows a win at once, with no second waiting screen after the final callout", () => {
+    // The game page was scrolled down when the run ended.
+    const page = document.createElement("div");
+    page.style.height = "5000px";
+    document.body.append(page);
+    window.scrollTo(0, 2285);
+    expect(window.scrollY).toBeGreaterThan(1000);
+
     act(() =>
       root.render(
         <EndingScreen
@@ -63,5 +70,6 @@ describe("ending screen", () => {
     expect(heading?.textContent).toBe("A Future Worth Having");
     expect(document.body.textContent).not.toContain("The world is waiting");
     expect(document.activeElement).toBe(document.querySelector(".ending-screen"));
+    expect(window.scrollY).toBe(0);
   });
 });

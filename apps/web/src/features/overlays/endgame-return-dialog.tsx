@@ -153,7 +153,8 @@ export function EndgameReturnDialog({
             </p>
             <p>
               The best test behind the claim sets the wait: independent 26 weeks, your own
-              52, the model&apos;s own or none 78.
+              52, the model&apos;s own or none 78. A test that disputed the claim does not
+              count.
             </p>
           </section>
         </div>

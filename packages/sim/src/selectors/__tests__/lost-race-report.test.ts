@@ -105,7 +105,7 @@ describe("the report on a race lost to a rival", () => {
     });
     const { mechanicalCauses, counterfactuals } = report(state);
     expect(mechanicalCauses.weakestGates[1]).toMatch(
-      /^You never nominated .+, which had been ready for \d+ weeks\. Its fastest launch would have taken 5 weeks\.$/,
+      /^You never nominated .+, which had been ready for \d+ weeks\. Its fastest launch would have taken 6 weeks\.$/,
     );
     expect(counterfactuals[0]?.title).toMatch(/^Nominating .+ in time$/);
     expect(counterfactuals[0]?.modelledEffect).toContain("could have won the race");

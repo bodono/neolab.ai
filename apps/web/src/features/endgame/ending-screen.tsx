@@ -162,6 +162,8 @@ export function EndingScreen({
   const aftermathTimeline = safeEndingAftermathTimeline(audit.ending.aftermathTimeline);
 
   useEffect(() => {
+    // The game page may have been left scrolled down, and the verdict is at the top.
+    window.scrollTo({ top: 0, left: 0 });
     screenRef.current?.focus({ preventScroll: true });
   }, []);
 

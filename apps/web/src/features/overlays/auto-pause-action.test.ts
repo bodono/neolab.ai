@@ -40,6 +40,20 @@ describe("resolveAutoPauseAction", () => {
   });
 });
 
+describe("an alert about a crisis that has ended", () => {
+  it("only resumes the game, and lets anything else that waits go first", () => {
+    expect(resolveAutoPauseAction(["crisis-stage"], false)).toEqual({
+      reason: "crisis-stage",
+      label: "Resume simulation",
+      destination: "resume",
+    });
+    expect(
+      resolveAutoPauseAction(["crisis-stage", "funding-offers"], false)?.reason,
+    ).toBe("funding-offers");
+    expect(resolveAutoPauseAction([], false)).toBeUndefined();
+  });
+});
+
 describe("visibleAutoPauseReasons", () => {
   it("hides only bankruptcy warnings while a fundraiser is actively running", () => {
     expect(

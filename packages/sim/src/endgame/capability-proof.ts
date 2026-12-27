@@ -274,7 +274,7 @@ export function generatedCapabilityChallenge(
   const trait = strongestTrait(model);
   return {
     ...base,
-    displayName: `${titleCaseTrait(trait)} frontier challenge`,
+    displayName: `${base.displayName}: ${titleCaseTrait(trait).toLowerCase()}`,
     description:
       `Build a novel challenge around ${model.displayName}'s strongest measured domain: ` +
       `${titleCaseTrait(trait).toLowerCase()}.`,

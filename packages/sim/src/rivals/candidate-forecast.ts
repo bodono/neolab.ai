@@ -5,6 +5,7 @@ import type {
   RivalDeploymentCrisisStage,
 } from "../model/state.ts";
 import { compareCodePoints } from "../random/oracle.ts";
+import { weeksUntilRivalLaunch } from "./pacing.ts";
 import { DEFAULT_RIVAL_INTELLIGENCE } from "./signals.ts";
 
 export interface RivalCandidateCountdownView {
@@ -161,7 +162,7 @@ export function projectRivalCandidateCountdowns(
     );
     const latestReaction = countdown.reactions?.at(-1)?.kind;
     const radius = countdownEstimateRadius(intelligence);
-    const actualRemaining = Math.max(0, countdown.completesAt - state.run.tick);
+    const actualRemaining = weeksUntilRivalLaunch(state, countdown);
     const range = countdownRange(
       actualRemaining +
         countdown.estimateNoiseUnit * countdownErrorAt(actualRemaining, radius),

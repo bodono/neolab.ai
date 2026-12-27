@@ -642,6 +642,22 @@ describe("post-run candidate reconstruction", () => {
     expect(shown).toContain("The chance of success was 70%. It failed.");
     expect(shown).toContain("Chance played no part here.");
     expect(shown).not.toMatch(/Gate [a-z]|keyed random|The draw|threshold/);
+
+    // The worst ending does not answer "Extinction:" with "extinction".
+    (state.endgame as { gateResolutions: GateResolutionState[] }).gateResolutions = [
+      gate("control", "control-lost", 0.38, 0.2),
+      gate("emergency-containment", "containment-failed", 0.3, 0.8),
+      gate("catastrophe", "catastrophic-failure"),
+      gate("extinction", "extinction", 0.6, 0.2),
+      gate("extinction-pathway", "tomb-atmosphere", 0.2, 0.1),
+    ];
+    expect(
+      projectPostRunAudit(state, content).mechanicalCauses.weakestGates.slice(-3),
+    ).toEqual([
+      "The emergency response could not stop it.",
+      "Nobody survived.",
+      "How it happened: tomb atmosphere.",
+    ]);
   });
 
   it("counts changes of rival strategy, not quarterly reviews", () => {

@@ -10,7 +10,7 @@ export function LaunchStakes({
 }: {
   readonly deployNow: ActiveEndgame["commandRail"]["deployNow"];
 }): ReactElement | null {
-  const { falseDawnPauseWeeks, underAlarm } = deployNow;
+  const { falseDawnPauseWeeks, falseDawnPauseIsShortest, underAlarm } = deployNow;
   if (falseDawnPauseWeeks === undefined && !underAlarm) return null;
   return (
     <div className="launch-stakes">
@@ -23,8 +23,10 @@ export function LaunchStakes({
       {falseDawnPauseWeeks === undefined ? null : (
         <p>
           <strong>If it is not the real thing,</strong> the lab waits{" "}
-          {String(falseDawnPauseWeeks)} weeks before it can nominate again. A tougher
-          examiner shortens that wait.
+          {String(falseDawnPauseWeeks)} weeks before it can nominate again.{" "}
+          {falseDawnPauseIsShortest === true
+            ? "That is the shortest wait there is."
+            : "A tougher examiner shortens that wait, unless they dispute the claim."}
         </p>
       )}
     </div>

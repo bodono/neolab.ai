@@ -9,7 +9,12 @@ import {
   type SafetyTarget,
 } from "../evaluations/safety-readout.ts";
 import type { ModelId } from "../model/ids.ts";
-import type { GameState } from "../model/state.ts";
+import {
+  CAPABILITY_ATTRIBUTES,
+  satisfiesAgiCandidateCapabilityGate,
+} from "../models/capability.ts";
+import type { CapabilityVector, GameState } from "../model/state.ts";
+import { rating } from "../model/units.ts";
 import {
   effectiveEvaluationQuality,
   effectivePracticalControlStrength,
@@ -57,6 +62,8 @@ export interface CandidateSafetyResponse {
   readonly improves: string;
   /** Completes "It cannot fix ...", so it starts with a noun. */
   readonly cannotFix: string;
+  /** What the work itself takes away, beyond its price. */
+  readonly couldCost?: string;
   readonly durationWeeks: number;
   readonly cashCostMillions: number;
   readonly auraCost: number;
@@ -65,6 +72,28 @@ export interface CandidateSafetyResponse {
   readonly alignmentImprovementRange?: readonly [number, number];
   readonly corrigibilityImprovementRange?: readonly [number, number];
   readonly blockers: readonly string[];
+}
+
+export const SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE = [1, 3] as const;
+
+/**
+ * Hardening makes a new version that is a little weaker. A model that only just
+ * qualified can fall below the line, and then the new version is no use as a candidate.
+ */
+function hardeningCost(state: Readonly<GameState>, modelId: ModelId): string {
+  const [least, most] = SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE;
+  const cost = `A new version is made, ${String(least)} to ${String(most)} points weaker at everything.`;
+  const measured = state.models[modelId]?.measuredCapability?.values;
+  if (measured === undefined) return cost;
+  const weakened = Object.fromEntries(
+    CAPABILITY_ATTRIBUTES.map((attribute) => [
+      attribute,
+      rating(Math.max(0, measured[attribute] - most)),
+    ]),
+  ) as unknown as CapabilityVector;
+  return satisfiesAgiCandidateCapabilityGate(weakened)
+    ? cost
+    : `${cost} This model only just qualifies, so the new one may be too weak to nominate.`;
 }
 
 export interface CandidateDossier {
@@ -275,6 +304,7 @@ function responseRegistry(
       ],
       improves: "Shutdown preparation and, by a small uncertain amount, corrigibility.",
       cannotFix: "Deep misalignment, severe deception, or existing copies.",
+      couldCost: hardeningCost(state, modelId),
       durationWeeks: 6,
       cashCostMillions: 8_000,
       auraCost: 0,

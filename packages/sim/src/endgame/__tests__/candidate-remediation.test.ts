@@ -22,6 +22,7 @@ import { cashMillions, fraction, rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { candidateDossier } from "../candidate-dossier.ts";
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
@@ -214,6 +215,43 @@ function withOpenIncident(
 }
 
 describe("immutable candidate remediation", () => {
+  it("finishes crisis work in the week that was quoted, not one later", () => {
+    const planning = reachSafetyPlanning();
+    const committed = dispatch(planning.state, {
+      kind: "commit-candidate-safety-response",
+      responseId: "shutdown-corrigibility-hardening",
+    });
+    const project = Object.values(committed.projects).find(
+      ({ payload, status }) => payload.kind === "crisis" && status === "active",
+    );
+    if (project === undefined) throw new Error("Hardening missing");
+    expect(project.expectedDurationWeeks).toBe(6);
+    // Six steps of 1/6 fall a hair short of 1, and so do these other lengths.
+    for (const weeks of [6, 7, 10, 13]) {
+      const timed = structuredClone(committed) as DeepMutable<GameState>;
+      const work = timed.projects[project.id];
+      if (work === undefined) throw new Error("Hardening missing");
+      work.expectedDurationWeeks = weeks;
+      const almost = advance(timed, weeks - 1);
+      expect(almost.projects[project.id]?.status, `${String(weeks)} weeks`).toBe(
+        "active",
+      );
+      expect(
+        advance(almost, 1).projects[project.id]?.status,
+        `${String(weeks)} weeks`,
+      ).toBe("completed");
+    }
+  });
+
+  it("lets the candidate answer the result of its own exam", () => {
+    const { state } = reachSafetyPlanning();
+    const lines = state.aiCharacter?.dialogueLines ?? [];
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.at(-1)).toMatchObject({
+      templateId: expect.stringMatching(/^proof-(supported|unclear)/) as string,
+    });
+  });
+
   it("creates a separate same-lineage artifact with bounded deterministic trade-offs", () => {
     const completed = completeHardening();
     const sourceBefore = completed.before.models[completed.sourceModelId];
@@ -520,6 +558,51 @@ describe("immutable candidate remediation", () => {
         ? completed.state.endgame.pendingRemediation
         : undefined,
     ).toBeUndefined();
+
+    // Six weeks of work must not end in silence, nor leave a card that says "qualified".
+    const context = {
+      viewerLabId: completed.state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    };
+    const view = projectEndgameView(completed.state, content, context);
+    expect(view.active ? view.safetyWorkNote : undefined).toBe(
+      `The safety work made ${result.displayName}, but it is no longer capable enough to be a candidate. ${source.displayName} stays nominated, and the lab keeps what the drills taught it.`,
+    );
+    const labels = projectGameView(
+      completed.state,
+      content,
+      context,
+    ).models.candidateCustody?.artifacts.map(({ modelId, lifecycleLabel }) => [
+      modelId,
+      lifecycleLabel,
+    ]);
+    expect(labels).toContainEqual([result.id, "No longer capable enough to nominate"]);
+    expect(labels).toContainEqual([source.id, "Formal candidate"]);
+  });
+
+  it("says before hardening what it takes from the model, and when that is too much", () => {
+    const cost = (capability: number) => {
+      const { state, modelId } = createState(capability);
+      return candidateDossier(state, content, modelId).responses.find(
+        ({ id }) => id === "shutdown-corrigibility-hardening",
+      )?.couldCost;
+    };
+    expect(cost(95)).toBe("A new version is made, 1 to 3 points weaker at everything.");
+    expect(cost(90)).toContain("the new one may be too weak to nominate");
+
+    const { before, state } = completeHardening(95);
+    const note = (shown: GameState) => {
+      const view = projectEndgameView(shown, content, {
+        viewerLabId: shown.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      });
+      return view.active ? view.safetyWorkNote : undefined;
+    };
+    expect(note(before)).toBeUndefined();
+    // Here the player is asked which version to keep, so nothing needs explaining.
+    expect(note(state)).toBeUndefined();
   });
 
   it("finishes committed hardening after an evaluation settles its finding", () => {
