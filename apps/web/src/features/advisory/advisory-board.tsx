@@ -9,6 +9,7 @@ export type AdvisoryDestination =
   | "facilities"
   | "research"
   | "models"
+  | "agi"
   | "evaluations"
   | "people"
   | "world"
@@ -241,6 +242,40 @@ export function buildAdvisoryRecommendations(
       actionLabel: "Choose deployment policy",
       destination: "models",
       urgency: "now",
+    });
+  }
+
+  const readyWork = view.models.candidateProgramme.components.find(
+    (component) => component.status === "available" && component.blockers.length === 0,
+  );
+  if (readyWork !== undefined) {
+    recommendations.push({
+      id: `agi-work:${readyWork.componentType}`,
+      score: 99,
+      adviser: "OPERATIONS",
+      title: `${readyWork.displayName} can begin`,
+      reason: `It is one of the four works an AGI needs, and takes ${String(readyWork.road?.workWeeksLeft ?? 0)} weeks. Rivals have lists of their own.`,
+      actionLabel: "See the four works",
+      destination: "agi",
+      urgency: "next",
+    });
+  }
+
+  if (
+    model !== undefined &&
+    !evaluationRunning &&
+    model.evaluations.every((evaluation) => evaluation.programme === "baseline")
+  ) {
+    recommendations.push({
+      id: "test-model",
+      score: 84,
+      adviser: "SAFETY CHAIR",
+      title: `Nobody has asked ${model.displayName} how it feels about us`,
+      reason:
+        "An alignment interview is quick and cheap. Every test also teaches the lab to read its next model, so it pays to start early.",
+      actionLabel: "Open evaluations",
+      destination: "evaluations",
+      urgency: "next",
     });
   }
 

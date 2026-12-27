@@ -123,6 +123,80 @@ describe("advisory board navigation", () => {
     expect(suggested(100_000)).toBe(true);
   });
 
+  it("suggests a first safety test until one has been run or is under way", () => {
+    const base = viewWithAnomaly();
+    const view: GameView = {
+      ...base,
+      models: {
+        ...base.models,
+        cards: base.models.cards.map((model) => ({ ...model, anomalies: [] })),
+      },
+    };
+    const model = view.models.cards.find(
+      ({ modelId }) => modelId === view.models.currentModelId,
+    );
+    if (model === undefined) throw new Error("no current model");
+    const suggested = (shown: GameView): boolean =>
+      buildAdvisoryRecommendations(shown, true).some(
+        (item) => item.id === "test-model" && item.destination === "evaluations",
+      );
+    const withReports = (programmes: readonly string[]): GameView => ({
+      ...view,
+      models: {
+        ...view.models,
+        cards: view.models.cards.map((card) =>
+          card.modelId === model.modelId
+            ? {
+                ...card,
+                evaluations: programmes.map(
+                  (programme) => ({ programme }) as (typeof card.evaluations)[number],
+                ),
+              }
+            : card,
+        ),
+      },
+    });
+    expect(suggested(withReports(["baseline"]))).toBe(true);
+    expect(suggested(withReports(["baseline", "internal"]))).toBe(false);
+    const testing = {
+      ...withReports(["baseline"]),
+      facilities: {
+        ...view.facilities,
+        projects: [
+          { kind: "evaluation", status: "active" },
+        ] as unknown as GameView["facilities"]["projects"],
+      },
+    };
+    expect(suggested(testing)).toBe(false);
+  });
+
+  it("points out an AGI work that could begin today", () => {
+    const base = viewWithAnomaly();
+    const { candidateProgramme } = base.models;
+    const withWork = (status: "locked" | "available", blockers: readonly string[]) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: {
+            ...base.models,
+            candidateProgramme: {
+              ...candidateProgramme,
+              components: candidateProgramme.components.map((component, index) =>
+                index === 1
+                  ? { ...component, status, blockers }
+                  : { ...component, status: "locked", blockers: ["Not yet"] },
+              ),
+            },
+          },
+        },
+        true,
+      ).find((item) => item.destination === "agi");
+    expect(withWork("locked", ["Requires a building"])).toBeUndefined();
+    expect(withWork("available", ["Not enough cash"])).toBeUndefined();
+    const name = candidateProgramme.components[1]?.displayName;
+    expect(withWork("available", [])?.title).toBe(`${String(name)} can begin`);
+  });
+
   it("routes the Open evaluations recommendation to the evaluations workspace", () => {
     const recommendation = buildAdvisoryRecommendations(viewWithAnomaly(), true).find(
       (item) => item.id === "investigate-anomalies",
