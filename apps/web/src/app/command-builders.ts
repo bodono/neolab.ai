@@ -21,6 +21,7 @@ import type {
   InvestigateAnomalyCommand,
   CancelProjectCommand,
   MoveQueuedProjectCommand,
+  BuildRoundTheClockCommand,
   ChooseGenericAdvanceCommand,
   ChoosePublicationPolicyCommand,
   AssignResearcherCommand,
@@ -568,6 +569,18 @@ export function cancelProjectCommand(
     meta: meta(view),
     labId: labId(view),
     projectId: projectId as CancelProjectCommand["projectId"],
+  };
+}
+
+export function buildRoundTheClockCommand(
+  view: GameView,
+  projectId: string,
+): BuildRoundTheClockCommand {
+  return {
+    kind: "build-round-the-clock",
+    meta: meta(view),
+    labId: labId(view),
+    projectId: projectId as BuildRoundTheClockCommand["projectId"],
   };
 }
 

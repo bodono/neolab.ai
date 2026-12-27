@@ -4,6 +4,7 @@ import type {
   EvaluationTarget,
 } from "@neolab/content-schema";
 import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
+import { readableEventDecision } from "../presentation/event-decision-copy.ts";
 import { reportLabel, reportWords } from "../presentation/report-copy.ts";
 
 import { PRESSURE_COLLISIONS } from "../endgame/crisis-stages.ts";
@@ -1326,7 +1327,7 @@ function humaniseDecisionSummary(
       humanised = humanised.replaceAll(labId, displayName);
     }
   }
-  return humanised;
+  return readableEventDecision(humanised);
 }
 
 function projectCausalDecisions(

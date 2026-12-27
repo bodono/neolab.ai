@@ -25,8 +25,10 @@ function buildingNote(building: Road["buildings"][number]): string {
 /** The one road that decides the earliest date for an AGI, or nothing once all four are done. */
 export function LongestRoadLine({
   components,
+  moneyCanHurry,
 }: {
   readonly components: readonly Component[];
+  readonly moneyCanHurry: boolean;
 }): ReactElement | null {
   const longest = components
     .filter((component) => component.road !== undefined)
@@ -41,6 +43,9 @@ export function LongestRoadLine({
         from now at the earliest.
       </strong>{" "}
       Waiting for a project slot, money or new hardware adds to it.
+      {moneyCanHurry
+        ? " Money can hurry the big works: see Major projects on the Overview page."
+        : ""}
     </p>
   );
 }

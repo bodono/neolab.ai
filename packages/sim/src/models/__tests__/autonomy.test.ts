@@ -614,4 +614,27 @@ describe("the Autonomy Programme", () => {
     expect(quote.canApply).toBe(false);
     expect(quote.blockers.join(" ")).toContain("crisis console");
   });
+
+  it("tells the player what a model's access has become, and stops after a week", () => {
+    const start = capableState(2);
+    const news = (state: Readonly<GameState>): string | undefined =>
+      projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).models.autonomy.latestChange?.summary;
+    expect(news(start)).toBeUndefined();
+    let state: Readonly<GameState> = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 2),
+    ).state;
+    expect(news(state)).toMatch(/ now has access level 2: Supervised research tools\.$/);
+    state = applyCommand(state, content, autonomyCommand(state, 0)).state;
+    expect(news(state)).toMatch(/ is back to access level 0: Air-gapped inference\.$/);
+    state = advanceOneTick(state, content).state;
+    expect(news(state)).toMatch(/access level 0/);
+    state = advanceOneTick(state, content).state;
+    expect(news(state)).toBeUndefined();
+  });
 });

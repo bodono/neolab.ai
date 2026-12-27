@@ -206,6 +206,13 @@ export function ContainmentFailureExperience({
                     happens; it cannot restore the situation that existed five minutes
                     ago.
                   </p>
+                  <p className="containment-response-note">
+                    Each order leans on different work, and what counts most is listed
+                    first. Being ready helps. It does not make an order certain.
+                    {actions.openProblemsHurt
+                      ? " Problems left open in this crisis make every order harder."
+                      : ""}
+                  </p>
                   <div className="containment-response-grid">
                     {actions.responseOptions.map((response) => (
                       <article
@@ -214,6 +221,17 @@ export function ContainmentFailureExperience({
                       >
                         <h2>{response.label}</h2>
                         <p>{response.summary}</p>
+                        <dl aria-label={`What this order leans on: ${response.label}`}>
+                          {response.leansOn.map((preparation) => (
+                            <div
+                              className={`standing-${preparation.standing}`}
+                              key={preparation.label}
+                            >
+                              <dt>{preparation.label}</dt>
+                              <dd>{preparation.finding}</dd>
+                            </div>
+                          ))}
+                        </dl>
                         {response.blocker === undefined ? null : (
                           <small>{response.blocker}</small>
                         )}

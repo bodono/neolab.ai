@@ -9,3 +9,11 @@ export function advanceWeeklyProgress(progress: number, durationWeeks: number): 
   const next = progress + 1 / durationWeeks;
   return next >= 1 - 1e-9 ? 1 : next;
 }
+
+/** Whole weeks until a fixed-duration project is finished. */
+export function weeksOfWorkLeft(project: {
+  readonly progress: number;
+  readonly expectedDurationWeeks: number;
+}): number {
+  return Math.ceil((1 - project.progress) * project.expectedDurationWeeks - 1e-9);
+}

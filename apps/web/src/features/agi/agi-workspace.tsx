@@ -38,6 +38,7 @@ export function AgiWorkspace({
   readonly view: GameView;
 }): ReactElement {
   const [pendingCriticalLevel, setPendingCriticalLevel] = useState<number>();
+  const [askingLevel, setAskingLevel] = useState<number>();
   const programme = view.models.candidateProgramme;
   const completedComponents = programme.components.filter(
     (component) => component.status === "complete",
@@ -181,7 +182,12 @@ export function AgiWorkspace({
               </p>
             </div>
           )}
-          <LongestRoadLine components={programme.components} />
+          <LongestRoadLine
+            components={programme.components}
+            moneyCanHurry={view.facilities.projects.some(
+              ({ roundTheClock }) => roundTheClock?.on === false,
+            )}
+          />
           <div className="agi-component-grid">
             {programme.components.map((component) => {
               const command = startAgiComponentCommand(view, component.componentType);
@@ -305,6 +311,11 @@ export function AgiWorkspace({
           {view.models.autonomy.levels.map((rung) => {
             const raising = rung.level > view.models.autonomy.currentLevel;
             const requiresConfirmation = raising && rung.confirmationPhrase !== undefined;
+            // The two top levels ask for a typed order; the two below them ask once.
+            const asksOnce =
+              raising &&
+              !requiresConfirmation &&
+              (rung.safetyTone === "elevated" || rung.safetyTone === "high");
             const command = setAutonomyCommand(
               view,
               rung.level,
@@ -390,7 +401,37 @@ export function AgiWorkspace({
                     )}
                   </div>
                 ) : null}
-                {rung.current ? null : rung.available ? (
+                {rung.current ? null : asksOnce && askingLevel === rung.level ? (
+                  <div
+                    className="autonomy-rung-ask"
+                    role="group"
+                    aria-label={`Confirm access level ${String(rung.level)}`}
+                  >
+                    <p>
+                      {view.models.autonomy.currentModelDisplayName} gets this at once.
+                      You can take it back later, but not what it has learned by then.
+                    </p>
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={!validation.ok}
+                      onClick={() => {
+                        setAskingLevel(undefined);
+                        runtime.dispatch(command);
+                      }}
+                    >
+                      Hand over the keys
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      autoFocus
+                      onClick={() => setAskingLevel(undefined)}
+                    >
+                      Not yet
+                    </button>
+                  </div>
+                ) : rung.available ? (
                   <button
                     type="button"
                     className={
@@ -400,6 +441,8 @@ export function AgiWorkspace({
                     onClick={() => {
                       if (requiresConfirmation) {
                         setPendingCriticalLevel(rung.level);
+                      } else if (asksOnce) {
+                        setAskingLevel(rung.level);
                       } else {
                         runtime.dispatch(command);
                       }

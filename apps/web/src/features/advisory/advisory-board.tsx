@@ -16,6 +16,7 @@ export type AdvisoryDestination =
   | "fundraising"
   | "buy-compute"
   | "resume"
+  | "running-work"
   | "crisis";
 
 interface AdvisoryRecommendation {
@@ -444,6 +445,29 @@ export function buildAdvisoryRecommendations(
       reason: `Some of it could go to everybody else. A public programme starts at ${formatValuation(cheapestPublicStep.costMillions)} and makes the world readier for your AGI, which counts when you deploy one.`,
       actionLabel: "See public programmes",
       destination: "world",
+      urgency: "watch",
+    });
+  }
+
+  const hurryable = view.facilities.projects
+    .flatMap(({ displayName, roundTheClock }) =>
+      roundTheClock === undefined ||
+      roundTheClock.on ||
+      roundTheClock.blocker !== undefined ||
+      roundTheClock.costMillions * 4 > view.finance.balanceMillions
+        ? []
+        : [{ displayName, ...roundTheClock }],
+    )
+    .sort((left, right) => right.weeksSaved - left.weeksSaved)[0];
+  if (hurryable !== undefined) {
+    recommendations.push({
+      id: "build-round-the-clock",
+      score: 63,
+      adviser: "CFO",
+      title: `Money could hurry ${hurryable.displayName}`,
+      reason: `Crews working day and night would finish ${String(hurryable.weeksSaved)} ${hurryable.weeksSaved === 1 ? "week" : "weeks"} sooner, for ${formatValuation(hurryable.costMillions)}. It would also cost ${String(hurryable.controlCost)} Practical Control for good, and I am told that one is hard to buy back.`,
+      actionLabel: "See the building work",
+      destination: "running-work",
       urgency: "watch",
     });
   }

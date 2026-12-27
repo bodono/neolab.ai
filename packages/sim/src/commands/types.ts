@@ -297,6 +297,14 @@ export interface MoveQueuedProjectCommand {
   readonly direction: ProjectQueueDirection;
 }
 
+/** Pays to finish a big building or AGI work sooner. */
+export interface BuildRoundTheClockCommand {
+  readonly kind: "build-round-the-clock";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly projectId: ProjectId;
+}
+
 export interface RespondToDecisionEventCommand {
   readonly kind: "respond-to-decision-event";
   readonly meta: CommandMeta;
@@ -539,6 +547,7 @@ export type GameCommand =
   | InvestigateAnomalyCommand
   | CancelProjectCommand
   | MoveQueuedProjectCommand
+  | BuildRoundTheClockCommand
   | RespondToDecisionEventCommand
   | StartProductisationCommand
   | SetModelDeploymentPolicyCommand

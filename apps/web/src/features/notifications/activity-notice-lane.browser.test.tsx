@@ -15,6 +15,7 @@ function rivalProjectView(): GameView {
     meta: { tick: 12 },
     people: { roster: [] },
     presentationQueue: [],
+    models: { autonomy: {} },
     world: {
       componentAnnouncements: [
         {
@@ -53,6 +54,7 @@ describe("ActivityNoticeLane", () => {
           view={rivalProjectView()}
           suppressed={false}
           onAcknowledgePresentation={vi.fn()}
+          onInspectAccess={vi.fn()}
           onInspectRival={onInspectRival}
           onInspectResearcher={vi.fn()}
         />,
@@ -70,5 +72,54 @@ describe("ActivityNoticeLane", () => {
     );
     act(() => openButton?.click());
     expect(onInspectRival).toHaveBeenCalledWith("lab:rival:humanic");
+  });
+
+  it("says what a model's access has become, once, and leads back to it", () => {
+    vi.useFakeTimers();
+    const onInspectAccess = vi.fn();
+    const show = (key: string): void => {
+      const view = {
+        ...rivalProjectView(),
+        models: {
+          autonomy: {
+            latestChange: {
+              key,
+              summary: "Maude-12 now has access level 2: Supervised research tools.",
+            },
+          },
+        },
+      } as unknown as GameView;
+      act(() => {
+        root.render(
+          <ActivityNoticeLane
+            view={view}
+            suppressed={false}
+            onAcknowledgePresentation={vi.fn()}
+            onInspectAccess={onInspectAccess}
+            onInspectRival={vi.fn()}
+            onInspectResearcher={vi.fn()}
+          />,
+        );
+      });
+    };
+    const notice = (): HTMLElement | null =>
+      mount.querySelector<HTMLElement>(".access-change");
+    try {
+      show("access:4");
+      expect(notice()?.textContent).toContain("Maude-12 now has access level 2");
+      // It leaves by itself, and the older news behind it gets its turn.
+      act(() => {
+        vi.advanceTimersByTime(12_000);
+      });
+      expect(notice()).toBeNull();
+      expect(mount.querySelector(".rival-component-update")).not.toBeNull();
+
+      show("access:5");
+      act(() => notice()?.querySelector<HTMLButtonElement>(".notice-action")?.click());
+      expect(onInspectAccess).toHaveBeenCalledOnce();
+      expect(notice()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

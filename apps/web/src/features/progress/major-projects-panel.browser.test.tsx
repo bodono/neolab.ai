@@ -370,4 +370,70 @@ describe("the major projects panel under crisis surge", () => {
       "1 slot free, held for Fusion Reactor Array, which needs 2. Move other work ahead of it to use the slot now.",
     );
   });
+
+  it("offers to build day and night, says the price, and asks once more", () => {
+    const sphere = {
+      ...project("p1", "construction", "Time Sphere"),
+      roundTheClock: {
+        on: false,
+        costMillions: 65_000,
+        weeksSaved: 13,
+        weeksLeftAfter: 39,
+        controlCost: 3,
+      },
+    };
+    const render = (entry: Record<string, unknown>): void => {
+      act(() => {
+        root.render(<MajorProjectsPanel runtime={runtime} view={buildView([entry])} />);
+      });
+    };
+    const press = (label: string): void => {
+      const button = [...container.querySelectorAll("button")].find((candidate) =>
+        candidate.textContent?.includes(label),
+      );
+      if (button === undefined) throw new Error(`No button: ${label}`);
+      act(() => button.click());
+    };
+    render(sphere);
+    press("Build day and night · $65B");
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Ready in 39 weeks, 13 sooner.");
+    expect(container.textContent).toContain("Practical Control −3, for good.");
+    press("Let them sleep");
+    expect(dispatch).not.toHaveBeenCalled();
+
+    press("Build day and night");
+    press("Pay $65B");
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch.mock.calls[0]?.[0]).toMatchObject({
+      kind: "build-round-the-clock",
+      projectId: "p1",
+    });
+
+    render({ ...sphere, roundTheClock: { on: true } });
+    expect(container.textContent).toContain("Being built day and night");
+    expect(container.textContent).not.toContain("$65B");
+  });
+
+  it("says why the crews cannot work nights", () => {
+    const entry = {
+      ...project("p1", "construction", "Time Sphere"),
+      roundTheClock: {
+        on: false,
+        costMillions: 65_000,
+        weeksSaved: 13,
+        weeksLeftAfter: 39,
+        controlCost: 3,
+        blocker: "There are no checks left to skip",
+      },
+    };
+    act(() => {
+      root.render(<MajorProjectsPanel runtime={runtime} view={buildView([entry])} />);
+    });
+    const button = container.querySelector<HTMLButtonElement>(
+      "[aria-label='Build Time Sphere day and night']",
+    );
+    expect(button?.disabled).toBe(true);
+    expect(container.textContent).toContain("There are no checks left to skip.");
+  });
 });

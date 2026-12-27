@@ -109,4 +109,58 @@ describe("ContainmentFailureExperience in Chromium", () => {
     expect(document.body.textContent).toContain("Return to review");
     expect(document.body.textContent).not.toContain("The programme is over");
   });
+
+  it("lists what each emergency order leans on beside the order", () => {
+    const view = {
+      ...outcomeView(),
+      endgame: {
+        active: true,
+        stageActions: {
+          kind: "containment-failure",
+          terminalOutcome: true,
+          beat: "decision",
+          signalId: "credential-cascade",
+          openProblemsHurt: true,
+          responseOptions: [
+            {
+              id: "trip-physical-breakers",
+              label: "Trip the physical breakers",
+              summary: "Cut the power.",
+              available: true,
+              leansOn: [
+                {
+                  label: "Practical Control",
+                  finding: "81 out of 100",
+                  standing: "strong",
+                },
+                { label: "Secure Bunker", finding: "Never built", standing: "weak" },
+              ],
+            },
+          ],
+        },
+      },
+    } as unknown as GameView;
+    const runtime = {
+      dispatch: vi.fn(),
+      pause: vi.fn(),
+      validate: vi.fn(() => ({ ok: true, errors: [] })),
+    } as unknown as BrowserGameRuntime;
+    act(() => {
+      root.render(<ContainmentFailureExperience view={view} runtime={runtime} />);
+    });
+    const rows = [
+      ...document.querySelectorAll(".containment-response-grid dl > div"),
+    ].map((row) => [
+      row.className,
+      row.querySelector("dt")?.textContent,
+      row.querySelector("dd")?.textContent,
+    ]);
+    expect(rows).toEqual([
+      ["standing-strong", "Practical Control", "81 out of 100"],
+      ["standing-weak", "Secure Bunker", "Never built"],
+    ]);
+    expect(document.body.textContent).toContain(
+      "Problems left open in this crisis make every order harder.",
+    );
+  });
 });

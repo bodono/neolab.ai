@@ -987,14 +987,14 @@ describe("event option precommitment and resolution", () => {
     expect(audit.causalDecisions).toContainEqual(
       expect.objectContaining({
         summary:
-          "Event expired to: Daphne Kohler has put it in writing / Decline the ultimatum.",
+          "Daphne Kohler has put it in writing. Nobody answered in time, so: Decline the ultimatum.",
         impactReason: "This settled an urgent question.",
       }),
     );
     expect(audit.causalDecisions).toContainEqual(
       expect.objectContaining({
         summary:
-          "Event decision: An offer to audit the control stack / Commission the external review.",
+          "An offer to audit the control stack. You chose: Commission the external review.",
         impactReason: "This settled a question that needed an answer.",
       }),
     );

@@ -84,7 +84,7 @@ const AUTONOMY_SAFETY_LABELS: Readonly<
   },
 };
 
-function autonomySourceId(labId: LabId): string {
+export function autonomySourceId(labId: LabId): string {
   return `autonomy:${labId}`;
 }
 
@@ -424,8 +424,8 @@ export function setStandingAutonomy(
       tick: draft.run.tick,
       summary:
         level > quote.currentLevel
-          ? `${model.displayName} granted autonomy: ${quote.rule.displayName}.`
-          : `${model.displayName} autonomy reduced to ${quote.rule.displayName}.`,
+          ? `${model.displayName} now has access level ${String(level)}: ${quote.rule.displayName}.`
+          : `${model.displayName} is back to access level ${String(level)}: ${quote.rule.displayName}.`,
       category: "narrative",
       source: { kind: "system", id: autonomySourceId(labId) },
       relatedIds: [model.id],

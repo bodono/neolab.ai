@@ -27,6 +27,7 @@ import {
   quoteProjectCancellation,
   quoteProjectMove,
 } from "../projects/project-control.ts";
+import { quoteRoundTheClock } from "../projects/round-the-clock.ts";
 import {
   quoteFundingOffer,
   quoteFundraisingCampaign,
@@ -1961,6 +1962,14 @@ export function validateCommand(
           errors.push({ code: "project-not-movable", message });
         }
         break;
+      case "build-round-the-clock": {
+        if (!validatePlayerLab(state, command.labId, errors)) break;
+        const quote = quoteRoundTheClock(state, command.labId, command.projectId);
+        for (const message of quote?.blockers ?? ["Money cannot hurry this work"]) {
+          errors.push({ code: "work-not-hurried", message });
+        }
+        break;
+      }
       case "dismiss-anomaly":
       case "investigate-anomaly":
         validateAnomalyAction(state, content, command, errors);
@@ -2236,6 +2245,12 @@ export function validateCommand(
       }
       case "move-queued-project":
         return `Moved ${command.direction} in the queue`;
+      case "build-round-the-clock": {
+        const quote = quoteRoundTheClock(state, command.labId, command.projectId);
+        return quote === undefined
+          ? "Money cannot hurry this work"
+          : `${formatValuation(quote.costMillions)} paid. Ready ${String(quote.weeksSaved)} weeks sooner; Practical Control −${String(quote.controlCost)} for good`;
+      }
       case "dismiss-anomaly":
         return "Anomaly dismissed: Safety Culture −5, Internal Candour −5; the unresolved warning remains in the Safety Case and repeated dismissals increasingly bias internal evaluations toward reassuring answers";
       case "investigate-anomaly": {
@@ -2495,6 +2510,7 @@ export function validateCommand(
                                       ? tick(state.run.tick + 1)
                                       : command.kind === "cancel-project" ||
                                           command.kind === "move-queued-project" ||
+                                          command.kind === "build-round-the-clock" ||
                                           command.kind === "dismiss-anomaly" ||
                                           command.kind === "investigate-anomaly"
                                         ? state.run.tick

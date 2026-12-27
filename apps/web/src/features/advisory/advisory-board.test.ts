@@ -167,6 +167,53 @@ describe("advisory board navigation", () => {
     expect(suggested(100_000)).toBe(true);
   });
 
+  it("mentions hurrying a big building only when the money would hardly be missed", () => {
+    const base = viewWithAnomaly();
+    const advice = (cash: number, blocker?: string): string | undefined =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          finance: { ...base.finance, balanceMillions: cash },
+          market: {
+            ...base.market,
+            servingDemandCap: { ...base.market.servingDemandCap, maximumPhysicalGpus: 0 },
+          },
+          people: {
+            ...base.people,
+            roster: [],
+            slots: { ...base.people.slots, vacant: 0 },
+          },
+          facilities: {
+            ...base.facilities,
+            catalogue: [],
+            projects: [
+              {
+                displayName: "Time Sphere",
+                kind: "construction",
+                status: "active",
+                roundTheClock: {
+                  on: false,
+                  costMillions: 65_000,
+                  weeksSaved: 13,
+                  weeksLeftAfter: 39,
+                  controlCost: 3,
+                  ...(blocker === undefined ? {} : { blocker }),
+                },
+              } as unknown as GameView["facilities"]["projects"][number],
+            ],
+          },
+          models: {
+            ...base.models,
+            cards: base.models.cards.map((model) => ({ ...model, anomalies: [] })),
+          },
+        },
+        true,
+      ).find(({ id }) => id === "build-round-the-clock")?.reason;
+    expect(advice(200_000)).toBeUndefined();
+    expect(advice(1_700_000, "There are no checks left to skip")).toBeUndefined();
+    expect(advice(1_700_000)).toContain("13 weeks sooner, for $65B");
+  });
+
   it("suggests a first safety test until one has been run or is under way", () => {
     const base = viewWithAnomaly();
     const view: GameView = {

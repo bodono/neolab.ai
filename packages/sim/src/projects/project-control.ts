@@ -10,6 +10,7 @@ import type { LabId, ProjectId } from "../model/ids.ts";
 import type { AuraCategory, GameState, ProjectState } from "../model/state.ts";
 import { lobbyingObjectiveName } from "../politics/politics.ts";
 import { cancelProject, queuedProjectsInOrder } from "./project-framework.ts";
+import { isBuiltRoundTheClock } from "./round-the-clock.ts";
 
 /**
  * What the player may do to their own project list: change the order of the
@@ -163,6 +164,9 @@ export function quoteProjectCancellation(
   }
   if (payload.kind === "lobbying" && payload.approach === "aggressive-access") {
     notes.push("The rise in Capture Concern stays: people saw the lab ask.");
+  }
+  if (untouched && isBuiltRoundTheClock(state, project)) {
+    notes.push("The money for building day and night is not returned.");
   }
   return {
     mode: untouched ? "refund" : "stop",
