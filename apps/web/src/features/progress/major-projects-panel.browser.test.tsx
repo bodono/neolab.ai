@@ -330,6 +330,27 @@ describe("the major projects panel under crisis surge", () => {
     );
   });
 
+  it("does not ask to stop the project that takes over a stopped one's slot", () => {
+    const stoppable = { cancellation: { mode: "stop", notes: [] } };
+    const [first, second] = [
+      { ...project("p1", "training", "Aquarius 4"), ...stoppable },
+      { ...project("p2", "agi-component", "The Oracle Grid"), ...stoppable },
+    ];
+    act(() => {
+      root.render(
+        <MajorProjectsPanel runtime={runtime} view={buildView([first, second])} />,
+      );
+    });
+    act(() => button("Stop Aquarius 4").click());
+    expect(container.textContent).toContain("Stop it");
+
+    act(() => {
+      root.render(<MajorProjectsPanel runtime={runtime} view={buildView([second])} />);
+    });
+    expect(container.textContent).not.toContain("Stop it");
+    expect(button("Stop The Oracle Grid").textContent).toBe("Stop");
+  });
+
   it("explains a free slot that is being kept for a larger project", () => {
     const view = buildView([project("p1", "training", "Aquarius 4")], 0, 2);
     const held = {

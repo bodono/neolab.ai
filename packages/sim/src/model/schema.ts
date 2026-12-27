@@ -1937,6 +1937,7 @@ const projectSchema = z
           successorEfficiencyRate: finite.min(0).max(1).optional(),
           successorComputeEfficiencyMultiplier: finite.min(1).optional(),
           campaignMaturityStageAtAuthorisation: nonEmpty.optional(),
+          shareOfFreeCompute: finite.positive().max(1).optional(),
           safetyInputsAtAuthorisation: z
             .object({
               alignmentResearch: finite.min(0),

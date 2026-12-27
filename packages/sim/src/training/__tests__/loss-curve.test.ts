@@ -15,11 +15,12 @@ import type { CommandId, ModelId, ProjectId } from "../../model/ids.ts";
 import type { GameState, ProjectPayload, ProjectState } from "../../model/state.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { projectTrainingLossTelemetry } from "../loss-curve.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
-function startedTrainingState(): GameState {
+function startedTrainingState(committedTeraflops?: number): GameState {
   const initial = addBaselineModelForTest(
     createNewGame(
       {
@@ -47,6 +48,7 @@ function startedTrainingState(): GameState {
     parentModelId: lab.models.currentModelId,
     durationWeeks: 5,
     posture: "normal",
+    ...(committedTeraflops === undefined ? {} : { committedTeraflops }),
   }).state;
 }
 
@@ -64,6 +66,23 @@ function requireTrainingProject(state: DeepMutable<GameState>): MutableTrainingP
   }
   return project as MutableTrainingProject;
 }
+
+describe("what a run remembers for the next one", () => {
+  it("shows the posture, the weeks and the share of the free GPUs it was given", () => {
+    const state = startedTrainingState(2_000);
+    const view = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    const run = view.facilities.projects.find(
+      (project) => project.training !== undefined,
+    )?.training;
+    expect(run?.choice).toMatchObject({ posture: "normal", durationWeeks: 5 });
+    const freeBefore = view.compute.trainableTeraflops + 2_000;
+    expect(run?.choice.shareOfFreeCompute).toBeCloseTo(2_000 / freeBefore, 2);
+  });
+});
 
 describe("projectTrainingLossTelemetry", () => {
   it("is deterministic, run-specific, observed-only, and independent of hidden stats", () => {

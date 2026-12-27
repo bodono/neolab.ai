@@ -1059,6 +1059,10 @@ export function startTrainingRun(
       quotedAt: tx.read().run.tick,
       cashCostMillions: cashMillions(quote.cashCostMillions),
       committedTeraflops: quote.committedTeraflops,
+      shareOfFreeCompute: Math.min(
+        1,
+        quote.committedTeraflops / quote.availableTeraflops,
+      ),
       reservedPhysicalGpus: gpuCount(quote.reservedPhysicalGpus),
       reservationGenerationCounts: quote.reservationGenerationCounts,
       eraReferenceTeraflops: quote.eraReferenceTeraflops,
