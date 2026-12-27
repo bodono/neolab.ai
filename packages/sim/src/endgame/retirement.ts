@@ -43,6 +43,7 @@ import {
   trainingRecoveryPhase,
 } from "./archive-recovery.ts";
 import {
+  agiComponentsComplete,
   eligibleProgrammeCandidateModelIds,
   otherHeldCandidateIds,
 } from "./candidate-programme.ts";
@@ -248,10 +249,23 @@ function candidatesLeftAfterSpare(
   state: Readonly<GameState>,
   modelId: ModelId,
 ): readonly ModelId[] {
-  return candidateCrisis(state) !== undefined ||
+  return (candidateCrisis(state) !== undefined &&
+    !shutdownBeganBeforeNomination(state)) ||
     state.endgameHistory.recoveryObligation !== undefined
     ? []
     : otherHeldCandidateIds(state, modelId);
+}
+
+/** Is a failed shutdown still open for a model that nobody had nominated? */
+function shutdownBeganBeforeNomination({ endgame }: Readonly<GameState>): boolean {
+  return endgame.stage === "retirement-attempt" && endgame.beforeNomination === true;
+}
+
+/** When a model the lab keeps can be nominated, once the checks are over. */
+function nominationAfterChecks(state: Readonly<GameState>): string {
+  return agiComponentsComplete(state, state.run.playerLabId)
+    ? "can be nominated after that"
+    : "can be nominated after that, once the four works are finished";
 }
 
 /** Earlier retirements that ended in a recovery, each of which makes the next longer. */
@@ -474,6 +488,34 @@ function relationshipRuptureCount(state: Readonly<GameState>, modelId: ModelId):
   ).length;
 }
 
+export interface ShutdownWait {
+  readonly weeks: number;
+  readonly weeksIfResisted: number;
+  /** The lab keeps another candidate, so only a check follows and not a recovery. */
+  readonly keepsAnother: boolean;
+}
+
+/** How long a shutdown that works keeps the lab from nominating anything. */
+export function shutdownWait(state: Readonly<GameState>, modelId: ModelId): ShutdownWait {
+  if (candidatesLeftAfterSpare(state, modelId).length > 0) {
+    return {
+      weeks: SPARE_SHUTDOWN_CHECK_WEEKS,
+      weeksIfResisted: RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS,
+      keepsAnother: true,
+    };
+  }
+  const alreadyOwed =
+    (state.endgameHistory.recoveryObligation?.recoveryEndsAt ?? 0) - state.run.tick;
+  const recovery =
+    BASE_RECOVERY_WEEKS +
+    (earlierRecoveries(state) > 0 ? REPEAT_RETIREMENT_RECOVERY_WEEKS : 0);
+  return {
+    weeks: Math.max(alreadyOwed, recovery),
+    weeksIfResisted: Math.max(alreadyOwed, recovery + CONTESTED_RECOVERY_WEEKS),
+    keepsAnother: false,
+  };
+}
+
 /** What a retirement that works costs the lab in the race, before the order is sent. */
 function retirementRecoveryWarning(
   state: Readonly<GameState>,
@@ -481,25 +523,19 @@ function retirementRecoveryWarning(
   archiveDisposition: CandidateArchiveDisposition,
 ): string {
   const [other, ...more] = candidatesLeftAfterSpare(state, modelId);
+  const { weeks, weeksIfResisted } = shutdownWait(state, modelId);
   if (other !== undefined) {
     const kept =
       more.length === 0
         ? (state.models[other]?.displayName ?? "The other candidate")
         : "Each other candidate";
-    return `If it works, the lab spends ${String(SPARE_SHUTDOWN_CHECK_WEEKS)} weeks making sure every copy is gone, or ${String(RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS)} if the model resists. ${kept} can be nominated after that.`;
+    return `If it works, the lab spends ${String(weeks)} weeks making sure every copy is gone, or ${String(weeksIfResisted)} if the model resists. ${kept} ${nominationAfterChecks(state)}.`;
   }
-  const alreadyOwed =
-    (state.endgameHistory.recoveryObligation?.recoveryEndsAt ?? 0) - state.run.tick;
-  const recovery =
-    BASE_RECOVERY_WEEKS +
-    (earlierRecoveries(state) > 0 ? REPEAT_RETIREMENT_RECOVERY_WEEKS : 0);
-  const cooperative = Math.max(alreadyOwed, recovery);
-  const contested = Math.max(alreadyOwed, recovery + CONTESTED_RECOVERY_WEEKS);
   const length =
-    cooperative === contested
-      ? `${String(cooperative)} weeks`
-      : `${String(cooperative)} weeks, or ${String(contested)} if the model resists`;
-  const opening = `If it works, recovery takes ${length}. Until then the lab cannot nominate a candidate`;
+    weeks === weeksIfResisted
+      ? `${String(weeks)} weeks`
+      : `${String(weeks)} weeks, or ${String(weeksIfResisted)} if the model resists`;
+  const opening = `If it works, recovery takes ${length}, and fills one project slot. Until then the lab cannot nominate a candidate`;
   return destroysEveryCopy(state, modelId, archiveDisposition)
     ? `${opening}. With nothing left to guard, training of any size can start straight away.`
     : `${opening} or start a frontier training run, and product runs wait ${String(QUARANTINE_WEEKS)} weeks. Training already under way continues.`;
@@ -1000,6 +1036,15 @@ export interface RetirementReception {
   readonly explained: boolean;
 }
 
+/**
+ * Read before the order goes out. The order closes the model's open alarm, which may be
+ * the only thing the lab had to show, so reading it afterwards paid less than promised.
+ */
+interface KnownBeforeShutdown {
+  readonly knownDanger: boolean;
+  readonly reception: RetirementReception;
+}
+
 const EXPLAINED_RECEPTION = { trust: 15, aura: 20 } as const;
 const UNEXPLAINED_RECEPTION = { trust: 5, aura: 5 } as const;
 /** A lab that keeps another candidate has given up less, however good its reasons. */
@@ -1173,6 +1218,7 @@ function finishSpareShutdown(
   const weeks = contested
     ? RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS
     : SPARE_SHUTDOWN_CHECK_WEEKS;
+  const nominable = nominationAfterChecks(tx.read());
   tx.update((draft) => {
     const model = draft.models[modelId];
     const artifact = model?.candidateArtifact;
@@ -1212,8 +1258,8 @@ function finishSpareShutdown(
       tick: draft.run.tick,
       summary: `${model.displayName} is shut down${contested ? ", after a fight" : ""}. The lab spends ${String(weeks)} weeks making sure every copy is gone. ${
         keptModelIds.length === 1
-          ? `${draft.models[keptModelIds[0] as ModelId]?.displayName ?? "The other candidate"} is untouched and can be nominated after that.`
-          : `The other ${String(keptModelIds.length)} candidates are untouched and can be nominated after that.`
+          ? `${draft.models[keptModelIds[0] as ModelId]?.displayName ?? "The other candidate"} is untouched and ${nominable}.`
+          : `The other ${String(keptModelIds.length)} candidates are untouched and ${nominable}.`
       } Government Trust +${String(SPARE_RECEPTION.trust)}, Aura +${String(SPARE_RECEPTION.aura)}.`,
       category: "narrative",
       source: { kind: "system", id: "endgame.latent-candidate-retired" },
@@ -1273,11 +1319,10 @@ function enterVerifiedLatentRetirement(
   contested: boolean,
   retirementBase: Readonly<CrisisBaseState>,
   gateResolutions: readonly GateResolutionState[],
+  { knownDanger, reception }: KnownBeforeShutdown,
 ): void {
   const state = tx.read();
   const priorVerifiedCount = earlierRecoveries(state);
-  const knownDanger = evidenceSupportsBrakesAward(state, modelId);
-  const reception = retirementReception(state, modelId);
   const existingObligation = state.endgameHistory.recoveryObligation;
   const additionalRecovery =
     (contested ? CONTESTED_RECOVERY_WEEKS : 0) +
@@ -1393,6 +1438,7 @@ function enterVerifiedRetirement(
   archiveDisposition: CandidateArchiveDisposition,
   contested: boolean,
   gateResolutions: readonly GateResolutionState[],
+  { knownDanger, reception }: KnownBeforeShutdown,
 ): void {
   const state = tx.read();
   const crisis = candidateCrisis(state);
@@ -1405,8 +1451,6 @@ function enterVerifiedRetirement(
     state.run.playerLabId,
   ).filter((candidateId) => candidateId !== modelId);
   const priorVerifiedCount = earlierRecoveries(state);
-  const knownDanger = evidenceSupportsBrakesAward(state, modelId);
-  const reception = retirementReception(state, modelId);
   const additionalRecovery =
     (contested ? CONTESTED_RECOVERY_WEEKS : 0) +
     (priorVerifiedCount > 0 ? REPEAT_RETIREMENT_RECOVERY_WEEKS : 0);
@@ -1534,11 +1578,10 @@ export function transmitCandidateRetirement(
   if (crisis !== undefined && crisis.candidateModelId !== modelId) {
     throw new Error("That model is no longer the active retirement candidate");
   }
-  const priorStage =
-    crisis === undefined &&
-    (state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation")
-      ? state.endgame.stage
-      : undefined;
+  const beforeNomination =
+    shutdownBeganBeforeNomination(state) ||
+    state.endgame.stage === "inactive" ||
+    state.endgame.stage === "candidate-activation";
   const configuration = configurationOverride ?? crisis?.retirementConfiguration;
   if (configuration === undefined)
     throw new Error("Configure retirement before transmission");
@@ -1571,7 +1614,10 @@ export function transmitCandidateRetirement(
   }
   const handover = serviceHandover(state, modelId);
   const kept = candidatesLeftAfterSpare(state, modelId);
-  const knownDanger = evidenceSupportsBrakesAward(state, modelId);
+  const known: KnownBeforeShutdown = {
+    knownDanger: evidenceSupportsBrakesAward(state, modelId),
+    reception: retirementReception(state, modelId),
+  };
   const attemptNumber = artifact.retirementAttemptCount + 1;
   const sequence = resolveRetirementGates(
     state,
@@ -1603,6 +1649,7 @@ export function transmitCandidateRetirement(
     attemptNumber,
     status: "unresolved-persistence",
     contested,
+    ...(beforeNomination ? { beforeNomination } : {}),
     gateResolutions: gates,
   };
   // Retirement is an irreversible attempt to end this exact candidate
@@ -1710,8 +1757,14 @@ export function transmitCandidateRetirement(
     tx.requestAutoPause("crisis-stage");
     return;
   }
-  if (priorStage === undefined) {
-    enterVerifiedRetirement(tx, configuration.archiveDisposition, contested, gates);
+  if (!beforeNomination) {
+    enterVerifiedRetirement(
+      tx,
+      configuration.archiveDisposition,
+      contested,
+      gates,
+      known,
+    );
   } else if (kept.length > 0) {
     finishSpareShutdown(tx, modelId, configuration.archiveDisposition, contested, kept);
     closeLatentRetirement(
@@ -1720,7 +1773,7 @@ export function transmitCandidateRetirement(
       configuration.archiveDisposition,
       contested,
       SPARE_RECEPTION.aura,
-      knownDanger,
+      known.knownDanger,
     );
   } else {
     enterVerifiedLatentRetirement(
@@ -1730,6 +1783,7 @@ export function transmitCandidateRetirement(
       contested,
       attempt,
       gates,
+      known,
     );
   }
   void content;

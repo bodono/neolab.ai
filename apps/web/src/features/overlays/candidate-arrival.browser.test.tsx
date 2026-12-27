@@ -137,6 +137,17 @@ describe("the arrival of the player's own candidate", () => {
     expect(unknown).toContain("Only a launch settles that");
   });
 
+  it("says how long a shutdown would really take", () => {
+    show({ shutdownWait: { weeks: 26, weeksIfResisted: 39, keepsAnother: false } });
+    expect(mount.textContent).toContain(
+      "The lab then has to recover for 26 weeks, or 39 if it resists.",
+    );
+    show({ shutdownWait: { weeks: 4, weeksIfResisted: 8, keepsAnother: true } });
+    expect(mount.textContent).toContain(
+      "The lab checks for copies for 4 weeks, or 8 if it resists, and then you can nominate another.",
+    );
+  });
+
   it("does not ask again whether a proven line is real", () => {
     show({
       lineageFinding: {

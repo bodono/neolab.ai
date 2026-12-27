@@ -26,7 +26,8 @@ export function LaunchStakes({
           {String(falseDawnPauseWeeks)} weeks before it can nominate again.{" "}
           {falseDawnPauseIsShortest === true
             ? "That is the shortest wait there is."
-            : "A tougher examiner shortens that wait, unless they dispute the claim."}
+            : "A tougher examiner shortens that wait, unless they dispute the claim."}{" "}
+          It can still get away from you first, though a real one does that more often.
         </p>
       )}
     </div>

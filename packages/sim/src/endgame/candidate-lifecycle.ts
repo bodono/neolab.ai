@@ -1170,7 +1170,12 @@ export function resolveCandidatePressureCrossing(
   ) {
     return false;
   }
-  const incidentClass = chooseIncidentClass(state, model, oracle);
+  const drawnClass = chooseIncidentClass(state, model, oracle);
+  // A model that has never had a safety test has had no evaluators to manipulate.
+  const incidentClass =
+    drawnClass === "evaluator-manipulation" && model.evaluations.length === 0
+      ? "suspicious-signal"
+      : drawnClass;
   const falseAlarmKey = randomKey(
     "candidate-hazard-v1",
     state.engineRulesVersion,

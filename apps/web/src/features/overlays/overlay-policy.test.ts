@@ -137,6 +137,7 @@ const arrival: PresentationQueueItemView = {
   justTrained: true,
   earlierCrises: 0,
   othersOffered: 0,
+  shutdownWait: { weeks: 26, weeksIfResisted: 39, keepsAnother: false },
   safety: { headline: "Unknown", measured: [], untested: ["Alignment"] },
 };
 

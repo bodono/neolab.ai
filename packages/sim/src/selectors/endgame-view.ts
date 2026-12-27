@@ -2005,7 +2005,8 @@ function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined 
   return result === undefined ? weakened : `${weakened} ${result}`;
 }
 
-const RETIREMENT_REPORT_IDS: ReadonlySet<string> = new Set([
+/** The log entries that say how a shutdown went. */
+export const RETIREMENT_REPORT_IDS: ReadonlySet<string> = new Set([
   "endgame.candidate-retired",
   "endgame.latent-candidate-retired",
 ]);

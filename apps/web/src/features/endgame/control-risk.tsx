@@ -33,7 +33,8 @@ export function ControlRiskLegend({
       <strong>Can we stop it?</strong>
       <p>
         This is the risk that the lab loses control on each route, if the model really is
-        superintelligent. It is never zero.
+        superintelligent. A model that isn&apos;t can get away too, though less often. It
+        is never zero.
       </p>
       <p>
         Low is under about 1 in 10, medium is up to about 1 in 3, and severe is worse.
@@ -57,8 +58,8 @@ export function ControlRiskNote({
       <span>Can we stop it?</span>
       <strong>{controlRiskText(risk)}</strong>
       <small>
-        If the model really is superintelligent. {evidenceText(risk, !finalOrder)} The
-        risk is never zero.
+        If the model really is superintelligent, and less if it isn&apos;t.{" "}
+        {evidenceText(risk, !finalOrder)} The risk is never zero.
       </small>
     </div>
   );

@@ -2626,6 +2626,7 @@ const endgameSchema = z.discriminatedUnion("stage", [
       attemptNumber: z.number().int().positive(),
       status: z.literal("unresolved-persistence"),
       contested: z.boolean(),
+      beforeNomination: z.literal(true).optional(),
       gateResolutions: z.array(gateResolutionSchema),
     })
     .strict(),

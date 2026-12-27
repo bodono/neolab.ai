@@ -66,7 +66,7 @@ test("the Deployment Crisis tab opens its persistent command workspace", async (
   await expect(
     page.getByRole("heading", { name: "Choose your candidate", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("MAXIMUM SPEED · 4×", { exact: true })).toBeVisible();
+  await expect(page.getByText("TIME MAY RUN · UP TO 4×", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "4x", exact: true })).toBeEnabled();
   await expect(
     page.getByText("CLOCK STOPPED FOR HUMAN DECISION", { exact: true }),

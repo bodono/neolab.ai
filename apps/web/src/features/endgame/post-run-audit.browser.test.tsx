@@ -467,6 +467,7 @@ describe("terminal post-run audit in Chromium", () => {
                 modelId: "model:aquarius-6",
                 modelName: "Aquarius-6",
                 startedAtWeek: 60,
+                nominated: true,
                 closedAtWeek: 72,
                 launchedAtWeek: 72,
                 outcome: "false-dawn",

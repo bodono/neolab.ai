@@ -22,6 +22,20 @@ function weeksText(weeks: number): string {
   return weeks === 1 ? "1 week" : `${String(weeks)} weeks`;
 }
 
+function shutdownText({
+  weeks,
+  weeksIfResisted,
+  keepsAnother,
+}: Item["shutdownWait"]): string {
+  const wait =
+    weeks === weeksIfResisted
+      ? weeksText(weeks)
+      : `${weeksText(weeks)}, or ${String(weeksIfResisted)} if it resists`;
+  return keepsAnother
+    ? `No danger from this model. The lab checks for copies for ${wait}, and then you can nominate another.`
+    : `No danger from this model, and no launch either. The lab then has to recover for ${wait}.`;
+}
+
 function openingLine(item: Item): string {
   if (item.lineageFinding?.genuine === true) {
     return "An earlier launch proved this line of models real. Whether this one is safe is a separate question, and it has not been answered.";
@@ -236,11 +250,7 @@ export function CandidateArrivalDialog({
               onClick={() => onChoose("retire")}
             >
               <strong>Shut it down</strong>
-              <small>
-                {item.othersOffered > 0
-                  ? "No danger from this model. The lab checks that every copy is gone, then you can nominate another."
-                  : "No danger from this model, and no launch either. The lab then needs half a year to recover."}
-              </small>
+              <small>{shutdownText(item.shutdownWait)}</small>
             </button>
           ) : null}
         </div>

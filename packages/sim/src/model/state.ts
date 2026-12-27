@@ -2404,6 +2404,8 @@ export interface CrisisRetirementAttemptState extends CrisisBaseState {
   readonly attemptNumber: number;
   readonly status: "unresolved-persistence";
   readonly contested: boolean;
+  /** The model was never nominated, so the second order follows the same rules as the first. */
+  readonly beforeNomination?: true;
   readonly gateResolutions: readonly GateResolutionState[];
 }
 

@@ -4,7 +4,10 @@ import {
   isCandidateArtifactEligible,
   launchAlarmBlocker,
 } from "../endgame/candidate-lifecycle.ts";
-import { AGI_COMPONENT_TYPES } from "../endgame/candidate-programme.ts";
+import {
+  AGI_COMPONENT_TYPES,
+  otherHeldCandidateIds,
+} from "../endgame/candidate-programme.ts";
 import { roadToAgiComponent } from "../endgame/candidate-road.ts";
 import {
   CAPABILITY_CHALLENGE_RULES,
@@ -346,17 +349,21 @@ function projectLaunch(
       };
     case "candidate-activation":
       return launchAfterNomination(state, content, actions.options);
-    case "recovery":
+    case "recovery": {
+      const kept = otherHeldCandidateIds(state, actions.retiredModelId as ModelId).length;
       return {
         kind: "no-candidate",
-        label: "No candidate",
+        label: kept === 0 ? "No candidate" : "Not yet",
         detail:
           actions.phase === "moratorium-negotiation"
             ? "The lab is asking everybody else to stop too."
             : actions.phase === "awaiting-path"
               ? "The lab has recovered, and is deciding what to do next."
-              : "The lab is recovering from the shutdown.",
+              : kept === 0
+                ? "The lab is recovering from the shutdown."
+                : `The lab still holds ${kept === 1 ? "another candidate" : `${String(kept)} other candidates`}. Nominations open again in ${weekCount(actions.recoveryWeeksRemaining)}.`,
       };
+    }
     case "pending":
       break;
   }

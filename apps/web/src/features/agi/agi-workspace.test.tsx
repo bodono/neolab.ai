@@ -27,7 +27,6 @@ function autonomyLessonView(): GameView {
         detectionLabel: "High",
         costLabel: "No government attention from access",
         ignoredEscalations: 0,
-        ignoredEscalationLimit: 2,
         escapedWeights: false,
         levels: [],
         incidents: [],
