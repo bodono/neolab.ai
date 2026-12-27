@@ -1096,7 +1096,7 @@ function evaluationCaseGain(
   return earlierRungs === 0 ? 30 : 0;
 }
 
-function EvaluationProgrammeOptions({
+export function EvaluationProgrammeOptions({
   content,
   onChoose,
   runtime,
@@ -1165,6 +1165,12 @@ function EvaluationProgrammeOptions({
               validation.errors.some((error) =>
                 error.message.includes("already been selected for this model"),
               );
+            // No report yet means the test is still running, or waiting for a slot.
+            const usedLabel = selected.evaluations.some(
+              (report) => report.definitionId === definition.id,
+            )
+              ? "Already used for this model"
+              : "Under way, or in the queue";
             const copy = evaluationPurpose(definition);
             const earlierRungs = Object.values(content.evaluations.definitions).filter(
               (other) =>
@@ -1220,7 +1226,7 @@ function EvaluationProgrammeOptions({
                   </div>
                 </dl>
                 {alreadySelected ? (
-                  <p className="evaluation-used">Already used for this model</p>
+                  <p className="evaluation-used">{usedLabel}</p>
                 ) : validation.ok ? (
                   <p className="evaluation-available">Ready to run</p>
                 ) : (
@@ -1239,7 +1245,7 @@ function EvaluationProgrammeOptions({
                   onClick={() => onChoose(definition.id)}
                 >
                   {alreadySelected
-                    ? "Already used for this model"
+                    ? usedLabel
                     : majorProjectActionLabel(
                         view,
                         `Run ${definition.displayName.toLowerCase()} →`,
