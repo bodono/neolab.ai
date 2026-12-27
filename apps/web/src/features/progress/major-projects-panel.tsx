@@ -326,6 +326,9 @@ export function MajorProjectsPanel({
                     <small>{assignment.project.progressLabel}</small>
                     {assignment.reservationIndex > 0 ? null : (
                       <CallOffControl
+                        // A slot outlives its project: without this, the next one to
+                        // take it would already be asking whether to stop.
+                        key={assignment.project.projectId}
                         project={assignment.project}
                         runtime={runtime}
                         view={view}
