@@ -386,6 +386,7 @@ export function setAutonomyCommand(
   view: GameView,
   level: number,
   confirmationText?: string,
+  standing?: boolean,
 ): SetModelAutonomyCommand {
   return {
     kind: "set-model-autonomy",
@@ -393,6 +394,7 @@ export function setAutonomyCommand(
     labId: labId(view),
     level: level as SetModelAutonomyCommand["level"],
     ...(confirmationText === undefined ? {} : { confirmationText }),
+    ...(standing === undefined ? {} : { standing }),
   };
 }
 

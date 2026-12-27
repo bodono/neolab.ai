@@ -1997,7 +1997,12 @@ export function validateCommand(
         validateDecisionEventResponse(state, content, command, errors);
         break;
       case "set-model-autonomy": {
-        const quote = quoteStandingAutonomy(state, command.labId, command.level);
+        const quote = quoteStandingAutonomy(
+          state,
+          command.labId,
+          command.level,
+          command.standing,
+        );
         for (const blocker of quote.blockers) {
           errors.push({ code: "autonomy-blocked", message: blocker });
         }
@@ -2315,7 +2320,12 @@ export function validateCommand(
         return `${preview.labelKey}: ${preview.previewKey}`;
       }
       case "set-model-autonomy": {
-        const quote = quoteStandingAutonomy(state, command.labId, command.level);
+        const quote = quoteStandingAutonomy(
+          state,
+          command.labId,
+          command.level,
+          command.standing,
+        );
         return `${quote.rule.displayName}: ${quote.benefitLabel} · ${autonomyCostLabel(quote.rule)}`;
       }
       case "set-candidate-access": {

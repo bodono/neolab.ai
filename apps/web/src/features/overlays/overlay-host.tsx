@@ -383,12 +383,13 @@ export function OverlayHost({
             grantAvailable={grantAvailable}
             {...(grantBlocker === undefined ? {} : { grantBlocker })}
             onDecline={() => onAcknowledgePresentation(selection.item.key)}
-            onGrant={(confirmationText) => {
+            onGrant={({ confirmationText, handOn }) => {
               if (!grantAvailable) return;
               const confirmedCommand = setAutonomyCommand(
                 view,
                 requestedLevel,
                 confirmationText,
+                handOn === true ? true : undefined,
               );
               if (!runtime.validate(confirmedCommand).ok) return;
               runtime.dispatch(confirmedCommand);

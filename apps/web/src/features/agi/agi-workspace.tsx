@@ -18,6 +18,14 @@ import { formatCapabilityScore } from "../models/capability-format.ts";
 import { provenCopyText } from "../models/nomination-pause.ts";
 import { CriticalAutonomyConfirmationDialog } from "./critical-autonomy-confirmation-dialog.tsx";
 
+/** The order that hands each new model its predecessor's low-level access. */
+interface StandingOrder {
+  readonly active: boolean;
+  readonly levelName: string;
+  readonly command: ReturnType<typeof setAutonomyCommand>;
+  readonly valid: boolean;
+}
+
 function formatMultiplier(value: number): string {
   return value.toFixed(2).replace(/\.?0+$/, "");
 }
@@ -39,6 +47,27 @@ export function AgiWorkspace({
   );
   const candidateProgrammeAvailable =
     view.meta.labMaturity?.features.includes("agi") ?? true;
+  const currentRung = view.models.autonomy.levels.find((rung) => rung.current);
+  const standingOrder = ((): StandingOrder | undefined => {
+    const inForce = view.models.autonomy.standingAccessLevel;
+    if (currentRung === undefined || (inForce === undefined && !currentRung.canHandOn)) {
+      return undefined;
+    }
+    const command = setAutonomyCommand(
+      view,
+      currentRung.level,
+      undefined,
+      inForce === undefined,
+    );
+    return {
+      active: inForce !== undefined,
+      levelName:
+        view.models.autonomy.levels.find((rung) => rung.level === inForce)?.displayName ??
+        currentRung.displayName,
+      command,
+      valid: runtime.validate(command).ok,
+    };
+  })();
   return (
     <>
       <section
@@ -254,6 +283,24 @@ export function AgiWorkspace({
             Copies of your weights are running outside this lab. That cannot be undone.
           </p>
         ) : null}
+        {standingOrder === undefined ? null : (
+          <label className="autonomy-standing-order">
+            <input
+              type="checkbox"
+              checked={standingOrder.active}
+              disabled={!standingOrder.valid}
+              onChange={() => runtime.dispatch(standingOrder.command)}
+            />
+            <span>
+              <strong>Give every new model the same keys, without asking me</strong>
+              <small>
+                {standingOrder.active
+                  ? `In force: each new model starts with ${standingOrder.levelName}.`
+                  : "As it is, each new model has to ask you for its predecessor's access."}
+              </small>
+            </span>
+          </label>
+        )}
         <div className="autonomy-ladder">
           {view.models.autonomy.levels.map((rung) => {
             const raising = rung.level > view.models.autonomy.currentLevel;

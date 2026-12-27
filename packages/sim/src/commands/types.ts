@@ -372,6 +372,11 @@ export interface SetModelAutonomyCommand {
   readonly labId: LabId;
   readonly level: AutonomyAccessLevel;
   readonly confirmationText?: string;
+  /**
+   * True gives every later model the same access without asking, and false withdraws
+   * that order. Left out, the order stays as it is.
+   */
+  readonly standing?: boolean;
 }
 
 export interface SetCandidateAccessCommand {

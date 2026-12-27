@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AutonomyUnlockPresentationQueueItemView } from "@neolab/sim/public";
 
-import { AutonomyAccessRequestDialog } from "./autonomy-access-request-dialog.tsx";
+import {
+  AutonomyAccessRequestDialog,
+  successorRequest,
+} from "./autonomy-access-request-dialog.tsx";
 
 const request: AutonomyUnlockPresentationQueueItemView = {
   key: "autonomy-unlock:model:2",
@@ -25,6 +28,8 @@ const request: AutonomyUnlockPresentationQueueItemView = {
     "Tool use begins hidden situational-awareness drift; an unsafe model may learn to conceal intent.",
   safetyTone: "elevated",
   exposedSystems: ["Sandboxed coding tools", "Approved research datasets"],
+  previousGrants: 0,
+  canHandOn: true,
 };
 
 describe("autonomy access request dialog", () => {
@@ -158,6 +163,7 @@ describe("autonomy access request dialog", () => {
           levelName: "Fixed evaluation sandbox",
           unlockCapability: 14.05196406862016,
           previousAuthorisedModelDisplayName: "Aquarius-1",
+          previousGrants: 1,
         },
         onDecline: vi.fn(),
         onGrant: vi.fn(),
@@ -171,5 +177,14 @@ describe("autonomy access request dialog", () => {
     expect(markup).toContain("Aquarius-1&#x27;s access did not transfer");
     expect(markup).not.toContain("14.05196406862016");
     expect(markup).toContain("Re-authorise Fixed evaluation sandbox");
+  });
+
+  it("does not tell the same joke to two generations running", () => {
+    const lines = Array.from({ length: 6 }, (_, index) =>
+      successorRequest("Aquarius-1", index + 1),
+    );
+    expect(new Set(lines).size).toBe(lines.length);
+    expect(lines.every((line) => line.includes("Aquarius-1"))).toBe(true);
+    expect(successorRequest("Aquarius-1", 7)).toBe(lines[0]);
   });
 });

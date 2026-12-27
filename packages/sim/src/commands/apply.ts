@@ -370,7 +370,13 @@ export function applyCommand(
       break;
     }
     case "set-model-autonomy": {
-      setStandingAutonomy(tx, command.labId, command.level, command.confirmationText);
+      setStandingAutonomy(
+        tx,
+        command.labId,
+        command.level,
+        command.confirmationText,
+        command.standing,
+      );
       break;
     }
     case "set-candidate-access": {

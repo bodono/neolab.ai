@@ -27,6 +27,7 @@ import {
 } from "../../endgame/access.ts";
 import { registerCompletedTrainingArtifact } from "../../endgame/candidate-lifecycle.ts";
 import { accessLevelAttention } from "../../politics/politics.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import {
   AUTONOMY_MODIFIER_TAG,
   STANDING_AUTONOMY_REQUIREMENTS,
@@ -86,6 +87,7 @@ function autonomyCommand(
   state: GameState,
   level: AutonomyAccessLevel,
   confirmationText?: string,
+  standing?: boolean,
 ) {
   return {
     kind: "set-model-autonomy" as const,
@@ -97,7 +99,62 @@ function autonomyCommand(
     labId: state.run.playerLabId,
     level,
     ...(confirmationText === undefined ? {} : { confirmationText }),
+    ...(standing === undefined ? {} : { standing }),
   };
+}
+
+/** A capability-25 model, which has only the first rung to ask for. */
+function sandboxState(): DeepMutable<GameState> {
+  const state = capableState(1);
+  const model = Object.values(state.models).find(
+    (candidate) =>
+      candidate.id === state.labs[state.run.playerLabId]?.models.currentModelId,
+  );
+  if (model?.measuredCapability === undefined) throw new Error("fixture missing");
+  model.measuredCapability.frontierCapability = rating(25);
+  return state;
+}
+
+/** What training does when a newer model takes over, up to its first request. */
+function succeed(state: Readonly<GameState>, name: string): GameState {
+  const draft = structuredClone(state) as DeepMutable<GameState>;
+  const lab = draft.labs[draft.run.playerLabId];
+  const incumbent =
+    lab?.models.currentModelId === undefined
+      ? undefined
+      : draft.models[lab.models.currentModelId];
+  if (lab === undefined || incumbent === undefined) throw new Error("fixture missing");
+  const successor = structuredClone(incumbent);
+  successor.id = `model:${name}` as typeof incumbent.id;
+  successor.displayName = name;
+  successor.generationIndex = incumbent.generationIndex + 1;
+  successor.accessLevel = 0;
+  successor.flags = {};
+  incumbent.accessLevel = 0;
+  draft.models[successor.id] = successor;
+  lab.models.modelIds.push(successor.id);
+  lab.models.currentModelId = successor.id;
+  draft.presentationQueue = [];
+  const tx = createTransaction(draft);
+  processStandingAutonomyUnlocks(tx, successor.id);
+  return tx.commit({ description: "succession" }).state;
+}
+
+function accessRequests(state: Readonly<GameState>) {
+  return projectGameView(state, content, {
+    viewerLabId: state.run.playerLabId,
+    intelligenceRatings: {},
+    evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+  }).presentationQueue.filter((item) => item.kind === "autonomy-unlock");
+}
+
+function currentModel(state: Readonly<GameState>): ModelState | undefined {
+  const id = state.labs[state.run.playerLabId]?.models.currentModelId;
+  return id === undefined ? undefined : state.models[id];
+}
+
+function currentAccess(state: Readonly<GameState>): number | undefined {
+  return currentModel(state)?.accessLevel;
 }
 
 function autonomyModifiers(state: GameState) {
@@ -240,6 +297,95 @@ describe("the Autonomy Programme", () => {
     processStandingAutonomyUnlocks(repeat, modelId);
     const repeated = repeat.commit({ description: "repeat unlock scan" });
     expect(repeated.state.presentationQueue).toEqual(result.state.presentationQueue);
+  });
+
+  it("lets a new model ask for its predecessor's keys at every rung", () => {
+    const granted = applyCommand(
+      sandboxState(),
+      content,
+      autonomyCommand(sandboxState(), 1),
+    ).state;
+    const second = succeed(granted, "Second");
+    expect(currentAccess(second)).toBe(0);
+    expect(accessRequests(second)).toEqual([
+      expect.objectContaining({
+        level: 1,
+        canHandOn: true,
+        previousGrants: 1,
+        previousAuthorisedModelDisplayName: currentModel(granted)?.displayName,
+      }),
+    ]);
+  });
+
+  it("does not ask again about a rung the player has turned down", () => {
+    const asked = succeed(sandboxState(), "First to ask");
+    expect(accessRequests(asked)).toHaveLength(1);
+    const next = succeed(asked, "Second");
+    expect(accessRequests(next)).toHaveLength(0);
+    // It is still there to be given.
+    expect(quoteStandingAutonomy(next, next.run.playerLabId, 1).canApply).toBe(true);
+
+    const granted = applyCommand(next, content, autonomyCommand(next, 1)).state;
+    expect(accessRequests(succeed(granted, "Third"))).toHaveLength(1);
+  });
+
+  it("hands on the low rungs by standing order until the player withdraws it", () => {
+    const start = sandboxState();
+    const ordered = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 1, undefined, true),
+    ).state;
+    const second = succeed(ordered, "Second");
+    expect(currentAccess(second)).toBe(1);
+    expect(accessRequests(second)).toHaveLength(0);
+    expect(autonomyModifiers(second).length).toBeGreaterThan(0);
+    expect(second.decisionLog.at(-1)?.summary).toContain("under your standing order");
+
+    const withdrawn = applyCommand(
+      second,
+      content,
+      autonomyCommand(second, 1, undefined, false),
+    ).state;
+    expect(currentAccess(withdrawn)).toBe(1);
+    expect(
+      withdrawn.labs[withdrawn.run.playerLabId]?.autonomy.standingAccessLevel,
+    ).toBeUndefined();
+    expect(accessRequests(succeed(withdrawn, "Third"))).toHaveLength(1);
+  });
+
+  it("drops the standing order when access is lowered, and refuses one for high rungs", () => {
+    const start = sandboxState();
+    const ordered = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 1, undefined, true),
+    ).state;
+    const lowered = applyCommand(ordered, content, autonomyCommand(ordered, 0)).state;
+    expect(
+      lowered.labs[lowered.run.playerLabId]?.autonomy.standingAccessLevel,
+    ).toBeUndefined();
+
+    const strong = capableState(3);
+    expect(
+      quoteStandingAutonomy(strong, strong.run.playerLabId, 3, true).blockers,
+    ).toEqual(["Only access levels 1 and 2 can be handed on to every new model"]);
+  });
+
+  it("still asks in person when a new model reaches a rung above the standing order", () => {
+    const start = sandboxState();
+    const ordered = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 1, undefined, true),
+    ).state;
+    const draft = structuredClone(ordered) as DeepMutable<GameState>;
+    const model = currentModel(draft) as DeepMutable<ModelState> | undefined;
+    if (model?.measuredCapability === undefined) throw new Error("fixture missing");
+    model.measuredCapability.frontierCapability = rating(35);
+    const second = succeed(draft, "Second");
+    expect(currentAccess(second)).toBe(1);
+    expect(accessRequests(second)).toEqual([expect.objectContaining({ level: 2 })]);
   });
 
   it("does not surface RSI requests before the progressive Autonomy chapter", () => {

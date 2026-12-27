@@ -29011,6 +29011,39 @@ html[data-theme="dark"] .autonomy-current > p:last-child {
   background: rgba(164, 84, 28, 0.08);
   font-weight: 700;
 }
+.autonomy-standing-order,
+.autonomy-request-standing {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.autonomy-request-standing {
+  margin: 12px 0 0;
+}
+.autonomy-standing-order input,
+.autonomy-request-standing input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex: none;
+}
+.autonomy-standing-order strong,
+.autonomy-standing-order small,
+.autonomy-request-standing strong,
+.autonomy-request-standing small {
+  display: block;
+}
+.autonomy-standing-order small,
+.autonomy-request-standing small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
 .autonomy-ladder {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
