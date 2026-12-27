@@ -8,6 +8,7 @@ import type {
 
 import { agiClauseOptionNotes } from "../endgame/opening-posture.ts";
 import { previewEventOption } from "../events/event-engine.ts";
+import { shownEventEffect } from "../events/shown-effect.ts";
 import { spentGainNotes } from "../events/spent-gains.ts";
 import type { EventInstanceState, GameState } from "../model/state.ts";
 import {
@@ -18,10 +19,6 @@ import {
 } from "../politics/office.ts";
 import { pactOptionNotes } from "../politics/pact.ts";
 import { secretOptionNotes } from "../politics/whistleblowers.ts";
-import {
-  alignmentScienceControlEffect,
-  evaluationQualityRecordEffect,
-} from "../safety/effective-safety.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 
@@ -34,32 +31,6 @@ function targetsPlayerLab(
   return Object.values(state.models).some(
     (model) => model.id === modelId && model.ownerLabId === state.run.playerLabId,
   );
-}
-
-/**
- * Options are authored against the lab's own evaluation record, which can be full,
- * and its alignment science, which no screen shows. The player is shown the change
- * in the number they can see.
- */
-function shownEffect(
-  state: Readonly<GameState>,
-  effect: Readonly<EventEffectDefinition>,
-): EventEffectDefinition {
-  const copy = structuredClone(effect);
-  const lab = state.labs[state.run.playerLabId];
-  if (copy.kind !== "add-rating" || lab === undefined) return copy;
-  switch (copy.rating) {
-    case "evalQuality":
-      return { ...copy, amount: evaluationQualityRecordEffect(state, copy.amount) };
-    case "alignmentScience":
-      return {
-        ...copy,
-        rating: "practicalControlStrength",
-        amount: alignmentScienceControlEffect(lab, copy.amount),
-      };
-    default:
-      return copy;
-  }
 }
 
 export interface EventQueueOptionView {
@@ -230,7 +201,7 @@ export function projectEventQueueView(
               blockers: [...preview.blockers],
               knownCosts: preview.knownCosts.map((effect) => structuredClone(effect)),
               immediateEffects: preview.immediateEffects.map((effect) =>
-                shownEffect(state, effect),
+                shownEventEffect(state, effect),
               ),
               notes: [
                 ...officeOptionNotes(state, option),

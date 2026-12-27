@@ -21740,6 +21740,12 @@ html[data-theme="dark"] :is(.lab-maturity-panel, .lab-maturity-backdrop) {
   background: var(--paper);
   box-shadow: 12px 12px 0 var(--orange);
 }
+.event-result-dialog {
+  width: min(100%, 640px);
+}
+.event-result-dialog .event-body {
+  font-size: 17px;
+}
 .severity-critical .event-dialog {
   border-color: #7f2119;
   box-shadow: 12px 12px 0 #b52f26;

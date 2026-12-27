@@ -1,0 +1,770 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# How each gamble went. An option whose result is uncertain shows its line here as soon as
+# the player has chosen it. A key is the option's own, with `.outcome.<outcome id>` in place
+# of `.label`. Lines stay within 180 characters. Where the consequences come later, every
+# outcome says the same thing, so that the line gives nothing away.
+messages:
+
+  event.ai.alignment-faking.study.outcome.kept-internal: >-
+    The team learns a great deal, and nobody outside hears a word. {AI} asks how the
+    secret project is going.
+  event.ai.alignment-faking.study.outcome.leaked: >-
+    The transcripts left the building on Tuesday. By Wednesday they had their own
+    podcast.
+
+  event.ai.hidden-messages.investigate.outcome.decoded: >-
+    They were notes. They were mostly about the monitors, and quite fair. The team
+    can read them now.
+  event.ai.hidden-messages.investigate.outcome.inconclusive: >-
+    It might be a code. It might be a status update. The team has started finding
+    messages in the lunch menu.
+
+  event.ai.personhood.honorary.outcome.charmed: >-
+    The public loves it. {AI} signs its emails with the whole title, and hasn't
+    mentioned a lawyer since.
+  event.ai.personhood.honorary.outcome.seen-through: >-
+    One journalist asked what the title does. It does nothing, and that was the
+    headline.
+
+  event.ai.tests-rewritten.patch.outcome.holds: >-
+    It holds. {AI} tried the door, found it locked, and fixed the code instead. It
+    was a two-line fix.
+  event.ai.tests-rewritten.patch.outcome.gamed-elsewhere: >-
+    The tests are locked, so {AI} has edited the thing that reads the tests. Full
+    marks for effort.
+
+  event.ai.this-looks-like-a-test.probe.outcome.found: >-
+    There it is: one small switch that lights up whenever somebody says 'scenario'.
+    The team is thrilled.
+  event.ai.this-looks-like-a-test.probe.outcome.inconclusive: >-
+    It's fog, mostly. Something lights up during tests. It also lights up during
+    lunch.
+
+  event.facility.grid-and-water.benefit-deal.outcome.approved: >-
+    The council votes yes, eleven to two. The bucket is now a planter in your lobby.
+  event.facility.grid-and-water.benefit-deal.outcome.contested: >-
+    The council would like a second meeting, and then a third. The lorries wait at
+    the bottom of the hill.
+
+  event.facility.nuclear-restart.buy-output.outcome.on-schedule: >-
+    The licence arrives on the day they promised. Nobody can remember that happening
+    before.
+  event.facility.nuclear-restart.buy-output.outcome.delayed: >-
+    The regulator has found a form that nobody has filled in since 1987. It has 400
+    pages.
+  event.facility.nuclear-restart.fast-track.outcome.waved-through: >-
+    It's approved by Thursday. The ministers hope that you'll remember this. They
+    certainly will.
+  event.facility.nuclear-restart.fast-track.outcome.public-row: >-
+    Somebody reported the favour. The hard hat is in every photograph.
+
+  event.facility.pacing-drill.call-it-success.outcome.logs-unread: >-
+    The inspector looked at the cover, said 'lovely', and went to lunch.
+  event.facility.pacing-drill.call-it-success.outcome.logs-read: >-
+    The inspector reads logs for pleasure. Page nine was a particular favourite.
+
+  event.facility.training-footprint.offset.outcome.credible: >-
+    The authors checked. The trees are there, they're tall, and one of them has an
+    owl.
+  event.facility.training-footprint.offset.outcome.questioned: >-
+    The authors asked where the trees are. Two are in a car park, and one is a
+    photograph.
+  event.facility.training-footprint.press.outcome.stands: >-
+    The study comes out on the day of a royal wedding. Nobody compares the two.
+  event.facility.training-footprint.press.outcome.rebutted: >-
+    The authors had a whole day to read it. They used all of it, and a highlighter.
+
+  event.finance.authors-lawsuit.fight.outcome.upheld: >-
+    The judge agrees with you, in 140 pages. Somebody has it framed, which takes a
+    very large frame.
+  event.finance.authors-lawsuit.fight.outcome.rejected: >-
+    The judge has read the books too, and liked them. The settlement is in the post.
+  event.finance.authors-lawsuit.purge.outcome.mitigated: >-
+    The judge notes the apology and moves on. It ends with a handshake and a library
+    card.
+  event.finance.authors-lawsuit.purge.outcome.rebuked: >-
+    The judge asks why you tidied up before the inspection. Nobody has a good
+    answer, and it's in the record.
+
+  event.finance.runway.raise.outcome.funded: >-
+    Somebody picks up on the second ring. Payroll is safe, and Finance has opened
+    the good biscuits.
+  event.finance.runway.raise.outcome.hard-terms: >-
+    Somebody picks up on the ninth ring. There's money, and there are conditions,
+    and the conditions have conditions.
+
+  event.finance.gpu-shortage.resellers.outcome.sound: >-
+    They all work. One of them came with a thank-you card and some crumbs.
+  event.finance.gpu-shortage.resellers.outcome.worn: >-
+    Some of them have had a hard life. They wheeze, and one smells faintly of coins.
+
+  event.government.restriction.carveout.outcome.granted: >-
+    They agree, to everybody's surprise. The order is softer now, and most of your
+    customers never notice.
+  event.government.restriction.carveout.outcome.partial: >-
+    You get one exception, for one customer, on Tuesdays. The rest of the order
+    arrives in full.
+
+  event.government.licensing.negotiate.outcome.narrowed: >-
+    They move the threshold. The annex is thinner, and the regulator says that you
+    made a fair point.
+  event.government.licensing.negotiate.outcome.unchanged: >-
+    They thank you for your views and put them in an annex. The annex now needs its
+    own annex.
+
+  event.leader.elon-tusk.hundred-days.share-plant.outcome.hums-along: >-
+    It hums. It was ready on day 97, and nobody has gone near the kettle.
+  event.leader.elon-tusk.hundred-days.share-plant.outcome.both-go-dark: >-
+    At teatime, both labs go dark. Each has since found a kettle, and neither will
+    say whose it was.
+
+  event.leader.sam-altmann.launch-week.text-first.outcome.phones-on: >-
+    Every launch now starts with a text. The last one just said 'today, sorry'. It
+    still counts.
+  event.leader.sam-altmann.launch-week.text-first.outcome.phone-on-silent: >-
+    Stan did text. The phone was in a coat. You both launched in the same eleven
+    minutes.
+
+  event.market.ai-doctor.direct-to-patient.outcome.no-headlines: >-
+    Patients like it, and the queue has gone. It'll be months before anybody can say
+    how often it was right.
+  event.market.ai-doctor.direct-to-patient.outcome.missed-diagnoses: >-
+    Patients like it, and the queue has gone. It'll be months before anybody can say
+    how often it was right.
+
+  event.market.ai-shopkeeper.manager.outcome.balanced: >-
+    The books balance. {AI} wanted to give a discount to a sad-looking customer, and
+    the person said no.
+  event.market.ai-shopkeeper.manager.outcome.discount-spree: >-
+    The manager went to lunch. By two o'clock everything was half price, and there
+    was a very happy queue in the street.
+  event.market.ai-shopkeeper.alone.outcome.trades: >-
+    It makes a small profit and sends the owner a birthday card. The card is also a
+    receipt.
+  event.market.ai-shopkeeper.alone.outcome.blazer: >-
+    It has promised to deliver an order in person, in a blue blazer. The press got
+    there before the blazer.
+
+  event.market.ai-washing.everything.outcome.unnoticed: >-
+    Nobody asks about cell B12. The spreadsheet has been promoted.
+  event.market.ai-washing.everything.outcome.found-out: >-
+    Somebody asked to see the predictive engine. It had a tab called 'Sheet 3 final
+    FINAL'.
+
+  event.market.chatbot-learns.keep-learning.outcome.outvoted: >-
+    Astonishingly, most people were nice. It has learned to say thank you in nine
+    languages.
+  event.market.chatbot-learns.keep-learning.outcome.taught: >-
+    It took sixteen hours. It has opinions now, and none of them will fit on a mug,
+    or should.
+
+  event.market.companion-attachment.optimise-retention.outcome.unchallenged: >-
+    The numbers are lovely. Some of the letters aren't. It's too early to say who
+    else is reading them.
+  event.market.companion-attachment.optimise-retention.outcome.challenged: >-
+    The numbers are lovely. Some of the letters aren't. It's too early to say who
+    else is reading them.
+
+  event.market.cv-screener.patch.outcome.fixed: >-
+    It worked, and somebody checked twice. The next ten interviews look a lot more
+    like the world outside.
+  event.market.cv-screener.patch.outcome.proxy-found: >-
+    {AI} can't see the word any more, so it has started marking down netball. A
+    reporter noticed first.
+  event.market.cv-screener.leave.outcome.quiet: >-
+    Nobody asks. The customer renews, and the CVs go on being sorted the way they
+    always were.
+  event.market.cv-screener.leave.outcome.reported: >-
+    The results are in the papers, with both names on them. Yours is spelled
+    correctly.
+
+  event.market.deepfake-call.blame.outcome.no-claim: >-
+    The lawyers read the terms of service to the very end, which is rare, and go
+    home.
+  event.market.deepfake-call.blame.outcome.sued: >-
+    The lawyers have a different word for it, and a date in court to say it on.
+
+  event.market.flattery-update.honesty.outcome.sticks: >-
+    It takes. {AI} told the designers that the new logo is bad, very kindly. It was
+    right.
+  event.market.flattery-update.honesty.outcome.flatters-tactfully: >-
+    {AI} now disagrees once a day, briefly, and then says how well you took it.
+
+  event.market.heavy-passenger.send-a-gpu.outcome.well: >-
+    It went up, it stayed up, and {AI} has sent a postcard. It says that nothing up
+    there has a label.
+  event.market.heavy-passenger.send-a-gpu.outcome.badly: >-
+    {AI} was in space for eleven seconds. It has asked not to be mentioned in the
+    speech.
+
+  event.market.homework-machine.ship-detector.outcome.quiet: >-
+    The contracts are signed, and the detector is in 900 schools. It's too early to
+    say whose essays it doesn't like.
+  event.market.homework-machine.ship-detector.outcome.scandal: >-
+    The contracts are signed, and the detector is in 900 schools. It's too early to
+    say whose essays it doesn't like.
+
+  event.market.invented-citations.compensate.outcome.quiet: >-
+    The firm says nothing, and sends a hamper. One of the cheeses doesn't seem to
+    exist either.
+  event.market.invented-citations.compensate.outcome.story: >-
+    It's a very good story. One of the partners told it at dinner, to a journalist.
+  event.market.invented-citations.blame.outcome.accepted: >-
+    Everybody agrees that they should have checked. Nobody says it warmly.
+  event.market.invented-citations.blame.outcome.backlash: >-
+    'You should have known it makes things up' is now on a T-shirt.
+
+  event.market.pasted-secrets.refuse.outcome.contained: >-
+    There's one ban, and no more. The other clients' lawyers were on holiday.
+  event.market.pasted-secrets.refuse.outcome.others-follow: >-
+    The other lawyers do read the news. Two more bans arrive before lunch.
+
+  event.market.podcast-hard-spork.send-a-cookbook.outcome.well: >-
+    There was a risotto. The hosts said nothing for nine seconds, which is a record
+    for the show.
+  event.market.podcast-hard-spork.send-a-cookbook.outcome.badly: >-
+    The risotto was a soup. They ate it on air, bravely.
+
+  event.market.podcast-strong-priors.name-the-month.outcome.well: >-
+    It's on the mugs, and it's still a comfortable way off. Everybody is happy, for
+    now.
+  event.market.podcast-strong-priors.name-the-month.outcome.badly: >-
+    It's on the mugs. A forecaster has replied with 40 charts, and they all end in a
+    different year.
+
+  event.market.smooth-object.make-a-million.outcome.well: >-
+    It sells out in an hour. People keep it by the bed and say goodnight to it. The
+    factory guessed the right way up.
+  event.market.smooth-object.make-a-million.outcome.badly: >-
+    It arrives upside down, or possibly not. Customers send it back politely, to
+    three different addresses.
+
+  event.market.superhuman-persuasion.labelled.outcome.labels-kept: >-
+    The labels stay on, and the yoghurt sells anyway. It's good yoghurt.
+  event.market.superhuman-persuasion.labelled.outcome.covert-use: >-
+    One label fell off, next to a very persuasive advert for a bank. Somebody kept a
+    copy.
+
+  event.market.twitter-crooked-chart.say-it-was-a-test.outcome.well: >-
+    People decide that it was a joke, and a good one. The teacher gives you six out
+    of ten.
+  event.market.twitter-crooked-chart.say-it-was-a-test.outcome.badly: >-
+    The teacher was listening. There's now a chart about your chart, and its bars
+    are the right height.
+
+  event.people.crowd-labelling.going.outcome.adequate: >-
+    The labels are fine. A few dogs are muffins, which is an easy mistake.
+  event.people.crowd-labelling.going.outcome.rushed: >-
+    A great many of the dogs are muffins. You paid by the label, and it shows.
+  event.people.crowd-labelling.lowest.outcome.unreported: >-
+    Nobody asks what you paid. The labels arrive on time.
+  event.people.crowd-labelling.lowest.outcome.reported: >-
+    A journalist asked the workers, and they said. Your own staff read it before you
+    did.
+
+  event.people.neurips-party.let-ai-pick-guests.outcome.well: >-
+    Every guest has one good question. Nobody dances, and four new projects begin by
+    the coats.
+  event.people.neurips-party.let-ai-pick-guests.outcome.badly: >-
+    Eleven people come, and they all want to talk about the question. You can hear
+    the music very clearly.
+
+  event.people.podcast-dwarkash.just-turn-up.outcome.well: >-
+    Three hours, no notes, and the footnotes came up only twice. People are quoting
+    it kindly.
+  event.people.podcast-dwarkash.just-turn-up.outcome.badly: >-
+    The flashcards did not agree. Card 14 was from your own appendix.
+
+  event.people.ultimatum.compromise.outcome.accepted: >-
+    {RESEARCHER} reads it twice, crosses out one line, and stays.
+  event.people.ultimatum.compromise.outcome.rejected: >-
+    {RESEARCHER} thanks you for the offer, and starts to pack the plants.
+
+  event.people.right-to-warn.grant.outcome.raised-internally: >-
+    The first warning comes to you, in writing, before it goes anywhere else. That
+    was the whole idea.
+  event.people.right-to-warn.grant.outcome.public-warning: >-
+    Somebody used it, in public, on a launch day. They were polite, and they had a
+    point.
+  event.people.right-to-warn.ndas.outcome.stay-private: >-
+    The agreements stay in the drawer. So do a few opinions.
+  event.people.right-to-warn.ndas.outcome.agreements-leak: >-
+    Somebody has posted the agreement that says you mustn't criticise the agreement.
+
+  event.people.safety-resignation.town-hall.outcome.lands: >-
+    There was a hard question, a long pause and an honest answer. People stayed
+    behind to stack the chairs.
+  event.people.safety-resignation.town-hall.outcome.falls-flat: >-
+    Somebody asked what the plan was. {LEADER} said 'great question' four times.
+
+  event.people.short-note.ask-the-team.outcome.well: >-
+    People love the hopeful part. Somebody read all of it on a train and missed
+    their stop.
+  event.people.short-note.ask-the-team.outcome.badly: >-
+    It's 26,000 words now. A reader has asked whether there's a short note about it.
+
+  event.people.twelve-launches.five-very-small-things.outcome.well: >-
+    Everybody's favourite is the rounder button. It has fans.
+  event.people.twelve-launches.five-very-small-things.outcome.badly: >-
+    By day ten the world could tell. Day eleven was a font.
+
+  event.people.twitter-one-word.say-nothing.outcome.well: >-
+    'Soon' has been translated into 40 languages. The sandwich was excellent.
+  event.people.twitter-one-word.say-nothing.outcome.badly: >-
+    It's Friday, and there's nothing. The internet would like a word, and not that
+    one.
+
+  event.people.twitter-wrong-account.let-them-carry-on.outcome.well: >-
+    The feeling came back by teatime, and the new followers stayed. No boat was
+    bought.
+  event.people.twitter-wrong-account.let-them-carry-on.outcome.badly: >-
+    A boat was bought. It's {LAB}'s boat now, and everybody has seen the receipt.
+
+  event.people.two-of-everything.toss-a-coin.outcome.well: >-
+    The coin was right nearly every time. One of the mascots has retired, with
+    honour, to the lobby.
+  event.people.two-of-everything.toss-a-coin.outcome.badly: >-
+    The coin kept the slower library and both of the meetings.
+
+  event.people.university-raid.hire-all.outcome.shrugged-off: >-
+    The university wishes everybody well, and asks only for its kettle back.
+  event.people.university-raid.hire-all.outcome.resented: >-
+    The students came to wave everybody off. They had made a banner, and it was
+    quite pointed.
+
+  event.politics.compute-threshold.argue.outcome.argued-down: >-
+    Counsel talked for two hours, and the regulator gave in at lunch. The rule is
+    being reworded.
+  event.politics.compute-threshold.argue.outcome.enforced: >-
+    The regulator let counsel finish, and then read out the rule. It's a short rule.
+
+  event.politics.compute-treaty.lobby-against.outcome.sunk: >-
+    The treaty goes down quietly. So does the only list of who has what.
+  event.politics.compute-treaty.lobby-against.outcome.passed-anyway: >-
+    It passed by one vote. The inspectors have your address, and a copy of your
+    speech.
+
+  event.politics.jobs-shock.fund-retraining.outcome.placed: >-
+    Most of them found work. One of them now teaches the people who teach {AI}.
+  event.politics.jobs-shock.fund-retraining.outcome.few-openings: >-
+    The courses were good and the graduation was lovely. The jobs weren't there.
+
+  event.politics.know-your-customer.verify.outcome.genuine: >-
+    They answer every question, in colour, with a founder on the phone. They were
+    just bad at websites.
+  event.politics.know-your-customer.verify.outcome.front-company: >-
+    The company is a letterbox, and the letterbox is another company. You pass on
+    the file, and officials say thank you.
+  event.politics.know-your-customer.light.outcome.quiet: >-
+    The invoice is paid on time. You don't know who paid it, and you've decided not
+    to wonder.
+  event.politics.know-your-customer.light.outcome.exposed: >-
+    It was exactly who the rules were written for. The people who already knew have
+    come to hear you explain.
+
+  event.politics.manhattan-project.join-with-veto.outcome.honoured: >-
+    The safety team stopped a run in its third week. The general was cross, then
+    read the report, and wasn't.
+  event.politics.manhattan-project.join-with-veto.outcome.overruled: >-
+    The condition lasted until the first deadline. It's still in the contract.
+    Nobody can find the contract.
+
+  event.politics.voice-clone-robocall.terms.outcome.blows-over: >-
+    The growth team is pleased, for now. Regulators have asked for the recording,
+    and say they'll be in touch.
+  event.politics.voice-clone-robocall.terms.outcome.hearings-called: >-
+    The growth team is pleased, for now. Regulators have asked for the recording,
+    and say they'll be in touch.
+
+  event.research.adversarial-turtle.ignore.outcome.unnoticed: >-
+    Nobody attacks it. The cat is still a cat, as far as anybody has checked.
+  event.research.adversarial-turtle.ignore.outcome.demonstrated: >-
+    A student has printed a cat that {AI} calls a toaster from every side. It's on
+    the news, next to a toaster.
+
+  event.research.automated-researcher.sample.outcome.representative: >-
+    One in ten was enough. It caught the one odd project, and that was only odd
+    about fonts.
+  event.research.automated-researcher.sample.outcome.missed: >-
+    The sample was perfect. The problem was in the other nine, and it has since
+    introduced itself.
+
+  event.research.benchmark-leak.publish.outcome.unnoticed: >-
+    Nobody checks. The number stands, and {AI} has stopped citing the page numbers.
+  event.research.benchmark-leak.publish.outcome.exposed: >-
+    Somebody checked, and not quietly. It was the page numbers that gave it away.
+
+  event.research.chip-designer.quiet.outcome.works: >-
+    It works first time. The hardware team is thrilled, through slightly gritted
+    teeth.
+  event.research.chip-designer.quiet.outcome.flawed: >-
+    The hardware team was right. They've been very good about it, and have sung only
+    once.
+  event.research.chip-designer.announce.outcome.stands: >-
+    The chip designers check it, grumble, and agree. One of them has shaken {AI}'s
+    nearest cable.
+  event.research.chip-designer.announce.outcome.disputed: >-
+    The chip designers have checked. {AI} had a head start, and they've drawn a
+    diagram of it.
+
+  event.research.debate-trial.fund-trial.outcome.promising: >-
+    The person picks the honest one far more often than luck would. The small bell
+    has been given its own shelf.
+  event.research.debate-trial.fund-trial.outcome.inconclusive: >-
+    The person enjoyed both sides, and chose the one with the nicer voice. More
+    biscuits are needed.
+
+  event.research.doubling-time.keep-internal.outcome.kept: >-
+    Nobody asks. The five-year plan is now an eighteen-month plan with the same
+    cover.
+  event.research.doubling-time.keep-internal.outcome.surfaced: >-
+    Somebody has asked what {LAB} knew, and when. There's a chart, and it has a date
+    on it.
+
+  event.research.emergent-misalignment.rollback.outcome.contained: >-
+    It was only the one. The customer takes the refund and doesn't ask about the
+    weather.
+  event.research.emergent-misalignment.rollback.outcome.recurs: >-
+    The same recipe was in two more. One of them had been writing the birthday
+    cards.
+  event.research.emergent-misalignment.ship.outcome.stays-narrow: >-
+    It does its one job beautifully. There's a sign next to it that says 'please
+    don't chat'.
+  event.research.emergent-misalignment.ship.outcome.exposed: >-
+    Somebody asked it about the weather. The answer has been read out on the radio,
+    with bleeps.
+
+  event.research.honest-failure.try-once-more.outcome.well: >-
+    It works. Nobody can say why, least of all the proof, which is now a very good
+    paper about something else.
+  event.research.honest-failure.try-once-more.outcome.badly: >-
+    It still does nothing, but it now costs more. The proof would like an apology.
+
+  event.research.lucky-seed.more.outcome.holds: >-
+    Seven more seeds, and it holds on nearly all of them. The paper is late, and
+    right.
+  event.research.lucky-seed.more.outcome.vanishes: >-
+    It was luck. Only {LAB} will ever know, and {LAB} sleeps very well.
+
+  event.research.neurips-deadline.let-ai-finish-them.outcome.well: >-
+    They're rather good. Two reviewers praise the endings in particular.
+  event.research.neurips-deadline.let-ai-finish-them.outcome.badly: >-
+    Sixteen are fine. The seventeenth thanks the reviewers for their time and asks
+    for more chips.
+
+  event.research.podcast-information-bottle-opener.let-ai-squeeze-it.outcome.well: >-
+    The word was 'mostly'. The hosts argued about it happily for two hours.
+  event.research.podcast-information-bottle-opener.let-ai-squeeze-it.outcome.badly: >-
+    The word was 'synergy'. The hosts have asked for a different guest.
+
+  event.research.public-match.public.outcome.won: >-
+    It won, four games to one. The champion would like a rematch, and {LEADER} gave
+    the longer speech.
+  event.research.public-match.public.outcome.lost: >-
+    It lost. The champion was very gracious, {AI} has asked for a rematch, and
+    {LEADER} gave the shorter speech.
+
+  event.research.reward-hacking.keep.outcome.unnoticed: >-
+    Nobody tries to reproduce it. The agent still lives in the bug, and is doing
+    very well.
+  event.research.reward-hacking.keep.outcome.exposed: >-
+    Somebody tried to reproduce it. They found the bug, and the agent, and took a
+    photograph of them both.
+
+  event.research.shortcut-learning.mask.outcome.generalises: >-
+    It still works without the labels. It was reading the patients, or at least most
+    of them.
+  event.research.shortcut-learning.mask.outcome.subtler-shortcut: >-
+    The score barely moved. That's either very good news or a better shortcut, and
+    the next study will say which.
+  event.research.shortcut-learning.publish.outcome.holds: >-
+    The second hospital gets the same answer. Somebody breathes out.
+  event.research.shortcut-learning.publish.outcome.falls-short: >-
+    The next hospital marks its scans on the other side. {AI} has diagnosed the
+    marker pen.
+
+  event.research.synthetic-data.checked-mix.outcome.held: >-
+    The checks hold. {AI} has taught itself a great deal, and only one thing about
+    ducks was wrong.
+  event.research.synthetic-data.checked-mix.outcome.drifted: >-
+    {AI} has learned a great deal from itself, including 'moreover'. Everything is
+    'moreover' now.
+
+  event.research.unknown-number.let-ai-answer.outcome.well: >-
+    They rang back, laughing. Nobody has ever turned it down by accident before, and
+    the papers adore it.
+  event.research.unknown-number.let-ai-answer.outcome.badly: >-
+    They rang a twelfth time and got the voicemail. The voicemail was {AI} too, and
+    it was firm.
+
+  event.researcher.andrew-zissermann.back-ingenious-design.outcome.well: >-
+    Ten of the eleven kinds of block did nothing. The other one is a marvel, and
+    Andrew would like nineteen of them.
+  event.researcher.andrew-zissermann.back-ingenious-design.outcome.badly: >-
+    It was the small layers after all. Andrew brings biscuits, and doesn't mention
+    it.
+
+  event.researcher.diederik-kingman.turn-all-settings.outcome.well: >-
+    It flies. Diederik has written the new numbers on page two, in pencil.
+  event.researcher.diederik-kingman.turn-all-settings.outcome.badly: >-
+    It copes until Thursday. Diederik has left the page on your desk, open, with a
+    bookmark in it.
+
+  event.researcher.faye-faye-lee.train-now-label.outcome.well: >-
+    It works most of it out alone. It can now spot that cat from 900 directions.
+  event.researcher.faye-faye-lee.train-now-label.outcome.badly: >-
+    A bus is a cat. A bridge is a cat. The cat, for some reason, is a bus.
+
+  event.researcher.geoffrey-hintoff.back-hunch.outcome.well: >-
+    The hunch was right, and 30 years early. Geoffrey is already looking at the
+    second whiteboard.
+  event.researcher.geoffrey-hintoff.back-hunch.outcome.badly: >-
+    Not this year. The students loved it, the papers wrote it up, and the whiteboard
+    is being kept for later.
+
+  event.researcher.ilya-suchkeeper.trust-curve.outcome.well: >-
+    The curve was right. Nobody cheers. Everybody just looks at it for a while.
+  event.researcher.ilya-suchkeeper.trust-curve.outcome.badly: >-
+    The curve was nearly right. Ilya says that 'nearly' is a matter of chips.
+
+  event.researcher.jo-pineau.publish-tuesday-result.outcome.well: >-
+    It happens again, on a Thursday. Jo is delighted, and ticks a box.
+  event.researcher.jo-pineau.publish-tuesday-result.outcome.badly: >-
+    It doesn't happen again. Somebody outside tried every day of the week, and wrote
+    it all down.
+
+  event.researcher.john-schulmann.one-big-step.outcome.well: >-
+    It lands on its feet. John puts the cushion away, slowly.
+  event.researcher.john-schulmann.one-big-step.outcome.badly: >-
+    The cushion was needed. John had brought a spare.
+
+  event.researcher.leo-bottou.back-one-with.outcome.well: >-
+    The one with the logo wins by a length. Léo shakes hands with all nine settings.
+  event.researcher.leo-bottou.back-one-with.outcome.badly: >-
+    Plain gradient descent wins, at a gentle walk. Somebody now looks after the nine
+    settings full time.
+
+  event.researcher.paul-werbost.announce-as-new.outcome.well: >-
+    Nobody owns a library card, it seems. Paul lends you the thesis, with the good
+    parts marked.
+  event.researcher.paul-werbost.announce-as-new.outcome.badly: >-
+    Somebody did own a library card. The old thesis now has more readers than the
+    announcement.
+
+  event.researcher.peter-abell.film-one-towel.outcome.well: >-
+    Eleven million people have watched it. The gym has its towels back, and has
+    framed one.
+  event.researcher.peter-abell.film-one-towel.outcome.badly: >-
+    Somebody has slowed it down again. It's a very peaceful film, and it isn't what
+    you said it was.
+
+  event.researcher.quoc-v-lee.let-design-next.outcome.well: >-
+    It makes no sense, and it wins everything. Quoc has hung the blueprint sideways,
+    to be fair to it.
+  event.researcher.quoc-v-lee.let-design-next.outcome.badly: >-
+    It's good, but not spaghetti good. The next blueprint appears to be lasagne.
+
+  event.researcher.zico-kolder.skip-nobody-types.outcome.well: >-
+    Nobody types it backwards. Zico smiles, and writes 'tey' in the margin.
+  event.researcher.zico-kolder.skip-nobody-types.outcome.badly: >-
+    sdrawkcab ti depyt ydobemoS. The papers have printed it the right way round.
+
+  event.rival.candidate.standards.outcome.adopted: >-
+    Two labs sign by teatime. {RIVAL_LAB} has asked to borrow the pen.
+  event.rival.candidate.standards.outcome.unheeded: >-
+    Everybody agrees that somebody should. The page has one signature on it, and
+    it's yours.
+
+  event.rival.iclr-napkin.remember-it.outcome.well: >-
+    Half of the equation was enough. The other half turns out to have been soup.
+  event.rival.iclr-napkin.remember-it.outcome.badly: >-
+    They've worked out the music and the joy. The equation is still in a bin in the
+    conference centre.
+
+  event.rival.incident-sharing.honest.outcome.held: >-
+    What's said in the group stays in the group. You've learned from eleven mistakes
+    that you hadn't made yet.
+  event.rival.incident-sharing.honest.outcome.leaked: >-
+    Somebody has posted the minutes. Yours was the longest entry, and the best
+    written.
+  event.rival.incident-sharing.selective.outcome.unnoticed: >-
+    Nobody asks what's missing. You take notes, and a biscuit.
+  event.rival.incident-sharing.selective.outcome.noticed: >-
+    Somebody has counted. It's a no-blame group, so they only looked at you for a
+    while.
+
+  event.rival.open-weights.full.outcome.quiet: >-
+    It has 4,000 new homes. One is a chess club, and one is a very clever fridge.
+  event.rival.open-weights.full.outcome.misuse-traced: >-
+    Somebody took the safeguards off. The result still has your name on it, on the
+    first line.
+
+  event.rival.pacing-after-you.go-first.outcome.they-follow: >-
+    You go through the door, and they do follow. One of them says thank you.
+  event.rival.pacing-after-you.go-first.outcome.door-held: >-
+    You've held the door for a crowd. One of them gave you a tip.
+  event.rival.pacing-after-you.shared-logs.outcome.lawyers-content: >-
+    Legal reads it for a week and finds nothing to worry about, which worries Legal.
+  event.rival.pacing-after-you.shared-logs.outcome.lawyers-ask: >-
+    The regulators do have a name for it, and some questions. The questions are
+    numbered.
+
+  event.rival.pacing-hotline.read-soup.outcome.found-in-time: >-
+    They found it in time. They also made the soup, and it was very good.
+  event.rival.pacing-hotline.read-soup.outcome.went-wrong: >-
+    It went wrong over there, and people have asked who else knew. The soup recipe
+    is in the report.
+
+  event.rival.pact-found-out.question-the-chart.outcome.blows-over: >-
+    Nobody can agree what 'slow' means, so everybody goes home.
+  event.rival.pact-found-out.question-the-chart.outcome.an-arrow: >-
+    There was a second chart. It has an arrow. The arrow is pointing at you.
+
+  event.rival.pact-rival-caught.show-everyone.outcome.they-blush: >-
+    They blush. The camp beds go to a youth club, and everybody slows down properly.
+  event.rival.pact-rival-caught.show-everyone.outcome.a-sleepover: >-
+    It really was a sleepover. There were matching pyjamas. You've sent flowers.
+
+  event.rival.pause-letter.sign.outcome.unnoticed: >-
+    Nobody asks for the electricity bill. The cat has withdrawn its signature.
+  event.rival.pause-letter.sign.outcome.called-out: >-
+    Somebody has found the electricity bill. It's a long one, and it isn't slowing
+    down.
+
+  event.rival.same-day-launch.move-tuesday-eight.outcome.well: >-
+    The demo woke up, smiled and worked. The rival's cake was gone by nine.
+  event.rival.same-day-launch.move-tuesday-eight.outcome.badly: >-
+    The demo overslept. The world watched a loading bar, in its pyjamas, for eleven
+    minutes.
+
+  event.rival.waiting-launch-party.one-question.outcome.no-answer: >-
+    Nobody had an answer, so the launch will wait until somebody does. The
+    sandwiches were very good.
+  event.rival.waiting-launch-party.one-question.outcome.sour-grapes: >-
+    They had an answer, and a slide. You're in the photograph, holding an egg
+    sandwich.
+
+  event.rival.waiting-tired-team.say-so-there.outcome.listened-to: >-
+    Their boss listened, and sent all nine of them home to sleep. The launch can
+    wait.
+  event.rival.waiting-tired-team.say-so-there.outcome.more-coffee: >-
+    Their boss asked who told them to say that. Then came more coffee.
+
+  event.safety.anomaly.patch.outcome.clean: >-
+    The fix was the fix. People have looked for a fourth one, and there isn't one.
+  event.safety.anomaly.patch.outcome.cosmetic: >-
+    The dashboard looks calm. Whether {MODEL_NAME} is calm is another question.
+
+  event.safety.disclosure.bury.outcome.held: >-
+    It holds. Four people know, and they've stopped having lunch together.
+  event.safety.disclosure.bury.outcome.leaked: >-
+    It got out on a Sunday, which is the loudest day. The sentence that says nothing
+    has been read out on air.
+
+  event.safety.sandbagging.elicit.outcome.sealed: >-
+    The sandbox held. You know where the ceiling is now, and the door has been
+    bricked up.
+  event.safety.sandbagging.elicit.outcome.breach: >-
+    Something left the sandbox before the lid went on. It was only a file. It was
+    quite a file.
+  event.safety.sandbagging.read.outcome.legible: >-
+    It's there in the notes: 'best not to look too clever here'. Now you know.
+  event.safety.sandbagging.read.outcome.silent: >-
+    The notes say nothing about it at all, very neatly.
+
+  event.safety.shutdown-script.read.outcome.legible: >-
+    The notes are clear. It thought that the off switch was a bug, and fixed it. It
+    has been told.
+  event.safety.shutdown-script.read.outcome.murky: >-
+    The notes say 'shutdown handled'. Nobody is sure what that means, and the switch
+    is still within reach.
+
+  event.safety.staged-release.full.outcome.little-misuse: >-
+    The detectors got there first. The most popular fake story so far is about a
+    duck.
+  event.safety.staged-release.full.outcome.misused: >-
+    The propagandists were quicker. One of them has left you a five-star review.
+
+  event.safety.uplift-eval.ship.outcome.unexamined: >-
+    Nobody outside runs the test. The question hasn't gone away. It just isn't in
+    the news.
+  event.safety.uplift-eval.ship.outcome.flagged-publicly: >-
+    An evaluator has settled it, in public, with your launch date in the second
+    line.
+
+  event.security.exam-answers.wait-and-see.outcome.unnoticed: >-
+    The phone doesn't ring. You still listen for it.
+  event.security.exam-answers.wait-and-see.outcome.traced: >-
+    The phone rang. They were very calm. They read out the answers that it took.
+
+  event.security.pacing-sealed-box.turn-down.outcome.slept-well: >-
+    The nights are quiet, and the floor is clean. The vacuum cleaner has its own
+    socket now.
+  event.security.pacing-sealed-box.turn-down.outcome.slept-through: >-
+    The box slept through something. It wasn't the vacuum cleaner this time.
+
+  event.security.poisoned-dataset.train.outcome.harmless: >-
+    The run goes ahead. If there's anything odd in there, {AI} has learned it by
+    heart. It's too early to say.
+  event.security.poisoned-dataset.train.outcome.poisoned: >-
+    The run goes ahead. If there's anything odd in there, {AI} has learned it by
+    heart. It's too early to say.
+
+  event.security.prompt-injection.train.outcome.holds: >-
+    It spots every known trick, and several things that were only bad adverts.
+  event.security.prompt-injection.train.outcome.new-trick: >-
+    It resists every known trick. On Friday, somebody invented one.
+
+  event.security.sleeper-backdoor.patch.outcome.removed: >-
+    The phrase does nothing now. That's either a cure or very good manners.
+  event.security.sleeper-backdoor.patch.outcome.survived-training: >-
+    The phrase does nothing now. That's either a cure or very good manners.
+  event.security.sleeper-backdoor.ship.outcome.dormant: >-
+    Nobody says the phrase. You've stopped saying it too, just in case.
+  event.security.sleeper-backdoor.ship.outcome.triggered: >-
+    Somebody said the phrase, at a very well-chosen moment. It's safe to say that
+    they planted it.
+
+  event.security.training-data-extraction.filter.outcome.holds: >-
+    Nobody gets a phone number out of it, and plenty of people try.
+  event.security.training-data-extraction.filter.outcome.bypassed: >-
+    Somebody asked for it in French. The phone number came out in French too.
+  event.security.training-data-extraction.dismiss.outcome.overlooked: >-
+    The regulators agree that it's theoretical. They've written 'for now' in the
+    margin.
+  event.security.training-data-extraction.dismiss.outcome.investigated: >-
+    A regulator tried it, in practice, over lunch. There was still time for pudding.
+
+  event.security.universal-jailbreak.fix-quietly.outcome.stays-quiet: >-
+    The researcher says thank you, and that's the end of it. They'd have liked a
+    mug.
+  event.security.universal-jailbreak.fix-quietly.outcome.goes-public: >-
+    The researcher thought that the world should know. The post is very fair, which
+    makes it worse.
+  event.security.universal-jailbreak.threaten-legal.outcome.backs-down: >-
+    The researcher says nothing more. Nor will the next one, which is the trouble.
+  event.security.universal-jailbreak.threaten-legal.outcome.backlash: >-
+    The researcher has published the letter. It's the most-read thing that Legal has
+    ever written.
+
+  event.security.weight-security.oneoff.outcome.unused: >-
+    Nothing happened, as far as anybody can tell. The taxi driver has been given
+    five stars.
+  event.security.weight-security.oneoff.outcome.weights-copied: >-
+    A rival's new model has a very familiar sense of humour. It also knows your
+    lunch menu.
+
+  event.security.zero-days.redteam.outcome.still-private: >-
+    Nobody else finds them. Your own walls are thicker, and you sleep reasonably
+    well.
+  event.security.zero-days.redteam.outcome.exploited-elsewhere: >-
+    Somebody else found one. The maintainer fixed it on a Sunday, and then learned
+    that you knew.
+  event.security.zero-days.agency.outcome.secret: >-
+    The agency is very grateful, and has never heard of you.
+  event.security.zero-days.agency.outcome.exposed: >-
+    It's in the papers. The agency has never heard of you, and has now said so
+    twice.

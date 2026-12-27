@@ -71,6 +71,7 @@ export {
 export {
   compiledContentSchema,
   EVENT_LIKELIHOOD_LABELS,
+  eventOutcomeTextKey,
   editorialReviewMetadataSchema,
   eventCatalogueDefinitionSchema,
   copyCatalogueDefinitionSchema,

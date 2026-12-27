@@ -122,6 +122,7 @@ describe("researcher reactions", () => {
       definitionId: contentId("base:event.test"),
       optionId: "disclose",
       resolutionKind: "player",
+      results: [],
     });
     advanceResearcherReactions(tx, content, new RandomOracleV1(draft.run.seed));
     const state = tx.commit({ description: "disclosure reaction" }).state;
