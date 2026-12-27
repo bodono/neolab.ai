@@ -47,7 +47,7 @@ function programme(name: string, index: number): Programme {
 /** The widest figures a card shows. */
 const funded = { level: 100, allocationLabel: "11.5 PFLOP/s" };
 const unfunded = {
-  level: 100,
+  level: 99,
   allocationLabel: "0.00 TFLOP/s",
   momentumLabel: "Unfunded",
 } as const;
@@ -178,6 +178,7 @@ describe("research programme grid in Chromium", () => {
                       ...(index % 2 === 0 ? funded : unfunded),
                       researchOutputMultiplier: 30.07,
                     }}
+                    poolFinished={index % 4 === 0}
                     lead={longNamedLead}
                     allocationSharePercent={14}
                     paperFocusLevelDiscount={4}
