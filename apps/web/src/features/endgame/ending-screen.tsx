@@ -978,19 +978,23 @@ export function PostRunAudit({
   const weakConfidenceCount = audit.evaluationErrors.filter(
     (row) => row.confidence === "poor" || row.confidence === "limited",
   ).length;
+  // The question is about the model that mattered, not the worst one in twenty years.
   const deceptionHeadline =
-    mostDeceptiveModel === undefined
+    finalModel === undefined
       ? "No AI existed to assess"
-      : mostDeceptiveModel.deceptiveIntent >= 60 &&
-          mostDeceptiveModel.situationalAwareness >= 50
+      : finalModel.deceptiveIntent >= 60 && finalModel.situationalAwareness >= 50
         ? "It meant to deceive you, and knew when it was watched"
-        : mostDeceptiveModel.deceptiveIntent >= 35
+        : finalModel.deceptiveIntent >= 35
           ? "The AI had some inclination to deceive"
           : "No strong deceptive intent";
   const deceptionBody =
-    mostDeceptiveModel === undefined
+    finalModel === undefined || mostDeceptiveModel === undefined
       ? "The run ended before your lab produced a model."
-      : `${mostDeceptiveModel.displayName} was the most inclined to deceive you, at ${mostDeceptiveModel.deceptiveIntent.toFixed(1)} out of 100. Its ability to do it was ${mostDeceptiveModel.deceptiveCapability.toFixed(1)} out of 100.`;
+      : `${finalModel.displayName} was inclined to deceive you at ${finalModel.deceptiveIntent.toFixed(1)} out of 100. Its ability to do it was ${finalModel.deceptiveCapability.toFixed(1)} out of 100.${
+          mostDeceptiveModel.modelId === finalModel.modelId
+            ? " No other model you built was more inclined to."
+            : ` The worst you ever built was ${mostDeceptiveModel.displayName}, at ${mostDeceptiveModel.deceptiveIntent.toFixed(1)}.`
+        }`;
   const evaluationHeadline =
     meanAbsoluteEvaluationError === undefined
       ? "You had no completed measurements"
@@ -1196,7 +1200,8 @@ export function PostRunAudit({
                 </header>
                 <p>{attempt.summary}</p>
                 <small>
-                  Nominated in {formatGameWeekInText(attempt.startedAtWeek)} ·{" "}
+                  {attempt.nominated ? "Nominated" : "Shut down, never nominated,"} in{" "}
+                  {formatGameWeekInText(attempt.startedAtWeek)} ·{" "}
                   {attempt.proofCount === 0
                     ? "no capability proof"
                     : attempt.proofCount === 1

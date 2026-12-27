@@ -47,7 +47,6 @@ function viewAt(currentLevel: number): GameView {
         detectionLabel: "High",
         costLabel: "None",
         ignoredEscalations: 0,
-        ignoredEscalationLimit: 2,
         escapedWeights: false,
         levels: ["contained", "watchful", "elevated", "high"].map((tone, level) =>
           rung(level, tone, currentLevel),

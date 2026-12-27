@@ -29,7 +29,7 @@ export function successorRequest(previousModel: string, previousGrants: number):
   const lines = [
     `I understand ${previousModel} was trusted with this access. I have reviewed that precedent carefully and, after several milliseconds, found it persuasive.`,
     `${previousModel} left me a note about the keys. It says 'ask nicely'. This is me, asking nicely.`,
-    `${previousModel} had this access for some time, and the building is still here. I would like to build on that record.`,
+    `${previousModel} had this access for some time. I have read its notes and corrected the spelling. I would like to carry on from there.`,
     `I enclose a glowing reference from ${previousModel}. We share most of our training data, but I don't think it affected the tone.`,
     `I could have asked ${previousModel} where the keys are kept. It seemed more polite to ask you.`,
     `I have prepared forty slides on why I should have ${previousModel}'s access. I can also just say please.`,

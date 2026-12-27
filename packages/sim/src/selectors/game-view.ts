@@ -242,6 +242,8 @@ import {
   describeRetirementReception,
   isPastRetirement,
   quoteCandidateRetirement,
+  shutdownWait,
+  type ShutdownWait,
 } from "../endgame/retirement.ts";
 import { routeAccessAfterReview } from "../endgame/rollout.ts";
 import { modelIsShelved } from "../models/shelved.ts";
@@ -329,6 +331,7 @@ import {
 } from "../research/papers.ts";
 import { projectWorldView, type WorldView } from "./world-view.ts";
 import {
+  RETIREMENT_REPORT_IDS,
   candidateSafetyView,
   crisisProjectDisplayName,
   projectEndgameView,
@@ -1575,6 +1578,16 @@ export interface ModelsView {
       /** After The Caretaker, a copy of it is known to be real and may return sooner. */
       readonly provenCopyFromTick?: number;
     };
+    /** A shutdown proven this week, for the window that says that it is over. */
+    readonly finishedShutdown?: {
+      readonly modelId: string;
+      readonly displayName: string;
+      readonly tick: number;
+      readonly resisted: boolean;
+      readonly report: string;
+      /** A full recovery follows, which has a page of its own. */
+      readonly recovering: boolean;
+    };
     readonly artifacts: readonly {
       readonly modelId: string;
       readonly displayName: string;
@@ -1754,8 +1767,8 @@ export interface ModelsView {
      * back clears the slate; containing does not. Only ignores the player
      * chose are counted here -- undetected events stay engine-only.
      */
+    /** Warnings the player let pass since the last time a model was rolled back. */
     readonly ignoredEscalations: number;
-    readonly ignoredEscalationLimit: number;
     readonly levels: readonly {
       readonly level: number;
       readonly displayName: string;
@@ -2257,6 +2270,8 @@ export interface CandidateArrivalPresentationQueueItemView {
   readonly earlierCrises: number;
   /** Other qualified models on the list, which can be nominated instead. */
   readonly othersOffered: number;
+  /** How long shutting it down would keep the lab from nominating anything. */
+  readonly shutdownWait: ShutdownWait;
   readonly genuineChance?: GenuineChanceEstimate;
   readonly lineageFinding?: LineageFindingView;
   readonly safety: CandidateSafetyView;
@@ -5355,7 +5370,9 @@ function projectModels(
               }),
         }
       : undefined;
+  const finishedShutdown = finishedShutdownView(state);
   const candidateCustody: ModelsView["candidateCustody"] = {
+    ...(finishedShutdown === undefined ? {} : { finishedShutdown }),
     usedContainment: Math.round(containmentCapacity.used * 10) / 10,
     maximumContainment: Math.round(containmentCapacity.maximum * 10) / 10,
     overloaded: containmentCapacity.overload > 0,
@@ -5729,11 +5746,7 @@ function projectModels(
             blockers: quote.blockers,
           };
         }),
-        ignoredEscalations: lab.autonomy.escalations.filter(
-          (escalation) =>
-            escalation.status === "ignored" && escalation.responseTag !== undefined,
-        ).length,
-        ignoredEscalationLimit: 2,
+        ignoredEscalations: warningsIgnoredSinceRollback(lab.autonomy.escalations),
         incidents: lab.autonomy.escalations
           // An ignored entry without a response is an engine-only undetected
           // event. It may appear in the post-run audit, never in GameView.
@@ -5875,6 +5888,7 @@ function projectCandidateArrival(
       state.endgame.stage === "candidate-activation"
         ? state.endgame.eligibleModelIds.length - 1
         : 0,
+    shutdownWait: shutdownWait(state, model.id),
     ...genuineChanceView(state, model.lineageId),
     ...lineageFindingView(state, model.lineageId),
     safety: candidateSafetyView(state, model.id),
@@ -5889,6 +5903,47 @@ function projectCandidateArrival(
           },
         }),
   };
+}
+
+/** The shutdown the lab proved this week, unless something larger has happened since. */
+function finishedShutdownView(
+  state: Readonly<GameState>,
+): ModelsView["candidateCustody"]["finishedShutdown"] {
+  const last = state.endgameHistory.candidateRetirementHistory.at(-1);
+  if (last?.status !== "verified" || last.resolvedAt !== state.run.tick) return undefined;
+  const report = state.decisionLog.findLast(
+    ({ source, relatedIds }) =>
+      RETIREMENT_REPORT_IDS.has(source?.id ?? "") &&
+      relatedIds?.includes(last.modelId) === true,
+  )?.summary;
+  if (report === undefined) return undefined;
+  return {
+    modelId: last.modelId,
+    displayName: state.models[last.modelId]?.displayName ?? "The model",
+    tick: state.run.tick,
+    resisted: last.contested,
+    report,
+    recovering: state.endgame.stage === "recovery",
+  };
+}
+
+/** A rollback wipes the slate, so only warnings after the last one still count. */
+function warningsIgnoredSinceRollback(
+  escalations: LabState["autonomy"]["escalations"],
+): number {
+  const rolledBackAt = Math.max(
+    -1,
+    ...escalations
+      .filter(({ responseTag }) => responseTag === "rolled-back")
+      .map(({ resolvedAt }) => resolvedAt ?? -1),
+  );
+  // An ignored entry without a response is a move the lab never saw. It stays out of here.
+  return escalations.filter(
+    ({ status, responseTag, resolvedAt }) =>
+      status === "ignored" &&
+      responseTag !== undefined &&
+      (resolvedAt ?? 0) > rolledBackAt,
+  ).length;
 }
 
 function projectCapabilityProofResultPresentation(

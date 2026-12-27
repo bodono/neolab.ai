@@ -53,6 +53,7 @@ import { describeRandomKey, randomKey, type RandomKey } from "../../random/key.t
 import type { RandomOracle } from "../../random/oracle.ts";
 import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
+import { playerLaunch } from "../../selectors/race-view.ts";
 import {
   AGI_COMPONENT_TYPES,
   agiComponentFlag,
@@ -80,6 +81,7 @@ import {
   quoteCandidateRetirement,
   resolveRetirementGates,
   retirementReception,
+  shutdownWait,
   transmitCandidateRetirement,
 } from "../retirement.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
@@ -438,6 +440,19 @@ function shutDown(
   return tx.commit({ description: "shut a model down" }).state;
 }
 
+/** The player's view, with a market the bare fixture leaves out. */
+function viewOf(state: Readonly<GameState>) {
+  const shown = structuredClone(state) as DeepMutable<GameState>;
+  const lab = shown.labs[shown.run.playerLabId];
+  if (lab === undefined) throw new Error("Player lab missing");
+  lab.market = structuredClone(createInitialMarketState(content, lab.market.marketShare));
+  return projectGameView(shown, content, {
+    viewerLabId: shown.run.playerLabId,
+    intelligenceRatings: {},
+    evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+  });
+}
+
 describe("shutting down a spare while another candidate is held", () => {
   const eligible = (state: GameState, weeks = 0) =>
     eligibleProgrammeCandidateModelIds(
@@ -475,6 +490,34 @@ describe("shutting down a spare while another candidate is held", () => {
     expect(eligible(done, 4)).toEqual([keptId]);
   });
 
+  it("reports the shutdown in the week it is proven, and not after", () => {
+    const { state, spareId } = twoOnTheList();
+    const report = (of: Readonly<GameState>) =>
+      viewOf(of).models.candidateCustody.finishedShutdown;
+    expect(report(state)).toBeUndefined();
+
+    const done = shutDown(state, spareId);
+    expect(report(done)).toMatchObject({
+      modelId: spareId,
+      displayName: "GBT-0",
+      resisted: false,
+      recovering: false,
+    });
+    expect(report(done)?.report).toMatch(/^GBT-0 /);
+    const later = structuredClone(done) as DeepMutable<GameState>;
+    later.run.tick = tick(later.run.tick + 1);
+    expect(report(later)).toBeUndefined();
+  });
+
+  it("tells the race panel that another candidate only has to wait", () => {
+    const { before, firstModelId } = retireFirstOfTwo();
+    expect(playerLaunch(shutDown(before, firstModelId), content)).toMatchObject({
+      label: "Not yet",
+      detail:
+        "The lab still holds another candidate. Nominations open again in 26 weeks.",
+    });
+  });
+
   it("says why nothing can be nominated meanwhile", () => {
     const { state, spareId, keptId } = twoOnTheList();
     const done = shutDown(state, spareId);
@@ -500,6 +543,50 @@ describe("shutting down a spare while another candidate is held", () => {
     );
     const done = shutDown(state, spareId, resists);
     expect(done.endgameHistory.spareShutdownCheckUntil).toBe(state.run.tick + 8);
+  });
+
+  it("counts as a spare while the four works are still being built", () => {
+    const { state, spareId } = twoOnTheList();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    lab.flags[agiComponentFlag("mirror-test")] = false;
+    state.endgame = { stage: "inactive" };
+    state.run.phase = "frontier";
+    const { warnings } = quoteCandidateRetirement(
+      state,
+      spareId,
+      "staged-isolated-shutdown",
+      "destroy-all-weights",
+    );
+    expect(warnings.join(" ")).toContain(
+      "GBT-1 can be nominated after that, once the four works are finished.",
+    );
+    const done = shutDown(state, spareId);
+    expect(done.endgame).toEqual({ stage: "inactive" });
+    expect(done.endgameHistory.recoveryObligation).toBeUndefined();
+  });
+
+  it("still counts as a spare when the first order could not be proven", () => {
+    const { state, spareId, keptId } = twoOnTheList();
+    const unproven = oracleWithDraw((key) =>
+      key.segments.includes("persistence-verification") ? 0.999 : 0,
+    );
+    const failed = shutDown(state, spareId, unproven);
+    expect(failed.endgame).toMatchObject({
+      stage: "retirement-attempt",
+      beforeNomination: true,
+    });
+    expect(() => validateGameState(failed)).not.toThrow();
+    expect(shutdownWait(failed, spareId)).toEqual({
+      weeks: 4,
+      weeksIfResisted: 8,
+      keepsAnother: true,
+    });
+
+    const done = shutDown(failed, spareId);
+    expect(done.endgame).toEqual({ stage: "inactive" });
+    expect(done.endgameHistory.recoveryObligation).toBeUndefined();
+    expect(eligible(done, 4)).toEqual([keptId]);
   });
 
   it("keeps the research of an archived spare, and does not lengthen a later recovery", () => {
@@ -1056,6 +1143,26 @@ describe("canonical candidate retirement", () => {
     expect(retirementReception(initial, modelId).explained).toBe(true);
   });
 
+  it("pays what it promised when an alarm is all the lab can show", () => {
+    const state = structuredClone(latentCandidate(true)) as DeepMutable<GameState>;
+    const modelId = state.labs[state.run.playerLabId]?.models.currentModelId as ModelId;
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Candidate missing");
+    model.evaluations = [];
+    model.anomalies = [];
+    expect(describeRetirementReception(state, modelId)).toContain(
+      "+15 Government Trust and +20 Aura",
+    );
+    const player = (of: Readonly<GameState>) => of.labs[of.run.playerLabId];
+    const done = shutDown(state, modelId);
+    expect(player(done)?.politics.governmentTrust).toBe(
+      (player(state)?.politics.governmentTrust ?? 0) + 15,
+    );
+    expect(player(done)?.aura.spendable).toBeGreaterThanOrEqual(
+      (player(state)?.aura.spendable ?? 0) + 20,
+    );
+  });
+
   it("routes resistance by an active latent incident into full emergency containment", () => {
     const initial = latentCandidate(true);
     const modelId = initial.labs[initial.run.playerLabId]?.models.currentModelId;
@@ -1341,7 +1448,7 @@ describe("canonical candidate retirement", () => {
         "filtered-technical-note",
       ).warnings.join(" ");
     const recovery =
-      "If it works, recovery takes 26 weeks, or 39 if the model resists. Until then the lab cannot nominate a candidate or start a frontier training run";
+      "If it works, recovery takes 26 weeks, or 39 if the model resists, and fills one project slot. Until then the lab cannot nominate a candidate or start a frontier training run";
     expect(quote(configured)).toContain(recovery);
     expect(quote(configured)).not.toContain("earlier order");
     expect(quote(unresolved)).toContain(recovery);
@@ -1602,20 +1709,6 @@ describe("canonical candidate retirement", () => {
       const lab = state.labs[state.run.playerLabId];
       if (lab === undefined) throw new Error("Player lab missing");
       return lab;
-    };
-
-    const viewOf = (state: Readonly<GameState>) => {
-      const shown = structuredClone(state) as DeepMutable<GameState>;
-      const lab = shown.labs[shown.run.playerLabId];
-      if (lab === undefined) throw new Error("Player lab missing");
-      lab.market = structuredClone(
-        createInitialMarketState(content, lab.market.marketShare),
-      );
-      return projectGameView(shown, content, {
-        viewerLabId: shown.run.playerLabId,
-        intelligenceRatings: {},
-        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
-      });
     };
 
     it("get back exactly the load a breach added, even above the usual cap", () => {
@@ -2210,12 +2303,19 @@ describe("canonical candidate retirement", () => {
         if (pressed === undefined) throw new Error("Sealed artifact missing");
         pressed.hazardPressure = pressed.incidentThreshold;
         const alarm = createTransaction(sealed);
+        // Only a model that has met evaluators can manipulate them.
+        alarm.update((draft) => {
+          draft.models[candidate]?.evaluations.push("evaluation:test" as EvaluationId);
+        });
         expect(
           resolveCandidatePressureCrossing(alarm, candidate, "weekly-pressure", {
             ...alwaysPass,
             weighted: <T extends string>(): T => incidentClass as string as T,
           }),
         ).toBe(true);
+        alarm.update((draft) => {
+          draft.models[candidate]?.evaluations.pop();
+        });
         const ringing = structuredClone(
           alarm.commit({ description: "alarm on the archive" }).state,
         ) as DeepMutable<GameState>;

@@ -493,6 +493,82 @@ describe("post-run candidate reconstruction", () => {
     expect(audit.epilogueAudit.truth).toMatch(/ was not a superintelligence\.$/);
   });
 
+  it("lists what the lab's models did while nobody was looking", () => {
+    const state = terminalCandidateState();
+    const lab = state.labs[state.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    if (lab === undefined || modelId === undefined) throw new Error("Lab missing");
+    const move = (
+      id: string,
+      stage: "intrusion" | "exfiltration",
+      week: number,
+      responseTag?: string,
+    ) => ({
+      id,
+      stage,
+      modelId,
+      detectedAt: tick(week),
+      status: "ignored" as const,
+      ...(responseTag === undefined ? {} : { responseTag }),
+    });
+    lab.autonomy.escalations = [move("seen", "intrusion", 100, "let-it-pass")];
+    const unseen = (of: typeof state) =>
+      projectPostRunAudit(of, content)
+        .undiscoveredWarnings.filter(({ id }) => id.startsWith("unseen:"))
+        .map(({ text }) => text);
+    expect(unseen(state)).toEqual([]);
+
+    lab.autonomy.escalations.push(
+      move("unseen-1", "exfiltration", 110),
+      move("unseen-2", "exfiltration", 112),
+    );
+    expect(unseen(state)).toEqual([
+      expect.stringMatching(
+        /copied itself out of the lab in .+, and nobody noticed\. The copies were still out there at the end\.$/,
+      ),
+    ]);
+  });
+
+  it("says that a candidate that was not real could still get away", () => {
+    const state = terminalCandidateState();
+    if (state.endgame.stage !== "confirmation") throw new Error("Candidate missing");
+    expect(projectPostRunAudit(state, content).epilogueAudit.truth).not.toMatch(
+      /get away from you/,
+    );
+    const { candidateModelId } = state.endgame;
+    state.endgame = {
+      stage: "containment-failure",
+      candidateModelId,
+      crisisStartedAt: tick(120),
+      capabilityProofHistory: [],
+      targetedResponseHistory: [],
+      gateResolutions: [
+        {
+          gate: "control",
+          resolvedAt: tick(139),
+          resultId: "loss-of-control",
+          probability: fraction(0.38),
+          draw: fraction(0.2),
+          visibleFactors: [],
+          hiddenFactors: [],
+          effects: [],
+        },
+      ],
+      deploymentTransmittedAtWeek: tick(138),
+      deploymentModeId: "adaptive-monitored-rollout",
+      startSnapshot: state.endgame.startSnapshot,
+      evidence: {
+        fabricatedPass: false,
+        evidenceBonus: 0,
+        methodDiversity: [],
+        reviewerIndependence: 0,
+      },
+    } as unknown as typeof state.endgame;
+    expect(projectPostRunAudit(state, content).epilogueAudit.truth).toMatch(
+      /was not a superintelligence\..*It was clever enough to get away from you all the same\./,
+    );
+  });
+
   it.each([true, false])(
     "says when only public copies of a destroyed model remain (%s)",
     (released) => {

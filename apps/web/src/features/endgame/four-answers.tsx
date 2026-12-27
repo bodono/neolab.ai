@@ -125,7 +125,7 @@ export function FourAnswers({
           <small>
             {route === undefined
               ? "If you deployed now, with no preparation. Never zero."
-              : `By ${route.displayName}, if it is real. Never zero.`}
+              : `By ${route.displayName}, if it is real. Lower if it isn't, but never zero.`}
           </small>
         </div>
       )}

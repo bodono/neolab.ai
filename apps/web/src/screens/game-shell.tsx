@@ -74,6 +74,7 @@ import {
 } from "../features/overlays/phase-transition-dialog.tsx";
 import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.tsx";
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
+import { ShutdownResultDialog } from "../features/overlays/shutdown-result-dialog.tsx";
 import { clockStillNeeded, useClockRestart } from "../features/race/clock-restart.ts";
 import { RaceBar } from "../features/race/race-bar.tsx";
 import { raceLine } from "../features/race/race-line.ts";
@@ -239,6 +240,7 @@ export function GameShell({
   const [acknowledgedAnomalyKeys, setAcknowledgedAnomalyKeys] = useState(
     () => new Set<string>(),
   );
+  const [acknowledgedShutdown, setAcknowledgedShutdown] = useState<string>();
   const [acknowledgedPhases, setAcknowledgedPhases] = useState(() => new Set<string>());
   const [acknowledgedRivalCrisisStages, setAcknowledgedRivalCrisisStages] = useState(() =>
     rivalCrisisStagesSeenAtLoad(view),
@@ -874,6 +876,27 @@ export function GameShell({
           </div>
         ),
       };
+    }
+    const { finishedShutdown } = safeView.models.candidateCustody;
+    if (finishedShutdown !== undefined && !runEnded) {
+      const shutdownKey = `${finishedShutdown.modelId}:${String(finishedShutdown.tick)}`;
+      if (acknowledgedShutdown !== shutdownKey) {
+        const acknowledge = (): void => setAcknowledgedShutdown(shutdownKey);
+        return {
+          key: `shutdown-result:${shutdownKey}`,
+          onEscape: acknowledge,
+          node: (
+            <ShutdownResultDialog
+              shutdown={finishedShutdown}
+              onContinue={acknowledge}
+              onOpenRecovery={() => {
+                acknowledge();
+                navigateSection("crisis");
+              }}
+            />
+          ),
+        };
+      }
     }
     const pendingCrisisDecisionKey = crisisDecisionKey(safeView);
     if (

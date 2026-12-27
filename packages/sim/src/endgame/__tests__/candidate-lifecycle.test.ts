@@ -167,6 +167,7 @@ describe("candidate artifact lifecycle", () => {
         throw new Error("Fixture lacks a candidate artifact");
       }
       artifact.hazardPressure = artifact.incidentThreshold;
+      state.models[modelId]?.evaluations.push("evaluation:test" as EvaluationId);
       const tx = createTransaction(state);
 
       expect(
@@ -188,6 +189,26 @@ describe("candidate artifact lifecycle", () => {
         incidentClass,
       });
     }
+  });
+
+  it("never says that an untested model manipulated its evaluators", () => {
+    const state = mutable(register(qualifyingState()).state);
+    const modelId = state.labs[state.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    if (model?.candidateArtifact === undefined) throw new Error("Candidate missing");
+    model.evaluations = [];
+    model.candidateArtifact.hazardPressure = model.candidateArtifact.incidentThreshold;
+    const tx = createTransaction(state);
+    resolveCandidatePressureCrossing(
+      tx,
+      model.id,
+      "weekly-pressure",
+      candidateIncidentOracle("evaluator-manipulation"),
+    );
+    expect(tx.read().models[model.id]?.candidateArtifact?.activeIncident).toMatchObject({
+      incidentClass: "suspicious-signal",
+      kind: "warning",
+    });
   });
 
   it("lets a fully invested lab review a copying attempt once its security facilities stand", () => {

@@ -239,7 +239,7 @@ function CrisisClocks({
             {clock.confidence} confidence ·{" "}
             {endgame.maxClockSpeed === "paused"
               ? "held at this decision"
-              : "clock remains live"}
+              : "moves whenever time runs"}
           </small>
         </div>
       ))}
@@ -2042,7 +2042,7 @@ export function CrisisBoard({
         <span>
           {endgame.maxClockSpeed === "paused"
             ? "CLOCK STOPPED FOR HUMAN DECISION"
-            : "MAXIMUM SPEED · 4×"}
+            : "TIME MAY RUN · UP TO 4×"}
         </span>
       </header>
       {nominatedArtifact === undefined ? null : (

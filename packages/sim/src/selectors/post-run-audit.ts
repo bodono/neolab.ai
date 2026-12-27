@@ -32,6 +32,7 @@ import { formatEventMessage } from "../events/message-format.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
   AnomalyStatus,
+  AutonomyEscalationStage,
   CandidateIncidentHistoryEntryState,
   CandidateRetirementHistoryEntryState,
   ClosedCrisisState,
@@ -218,6 +219,8 @@ export interface PostRunAuditView {
     readonly modelId: string;
     readonly modelName: string;
     readonly startedAtWeek: number;
+    /** False when the lab shut the model down without ever nominating it. */
+    readonly nominated: boolean;
     readonly closedAtWeek: number;
     readonly launchedAtWeek?: number;
     readonly outcome: ClosedCrisisState["outcome"];
@@ -480,6 +483,17 @@ function modelName(state: Readonly<GameState>, modelId: ModelId): string {
   return state.models[modelId]?.displayName ?? modelId;
 }
 
+function shutDownUnnominated(
+  state: Readonly<GameState>,
+  { candidateModelId }: Readonly<ClosedCrisisState>,
+): boolean {
+  return state.decisionLog.some(
+    ({ source, relatedIds }) =>
+      source?.id === "endgame.latent-candidate-retired" &&
+      relatedIds?.includes(candidateModelId) === true,
+  );
+}
+
 function projectEarlierAttempts(
   state: Readonly<GameState>,
 ): PostRunAuditView["earlierAttempts"] {
@@ -501,6 +515,7 @@ function projectEarlierAttempts(
         modelId: closed.candidateModelId,
         modelName: modelName(state, closed.candidateModelId),
         startedAtWeek: closed.crisisStartedAt,
+        nominated: !(closed.outcome === "retired" && shutDownUnnominated(state, closed)),
         closedAtWeek: closed.closedAt,
         ...(crisis.deployedAtWeek === undefined
           ? {}
@@ -1045,12 +1060,15 @@ function epilogueAudit(
         ? "None of your models was ever tested as a candidate."
         : `The lab never finished a test. It had only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% starting chance, set when ${focusLineage.firstQualifyingModelName} became a candidate.`
       : `The latest capability proof came back ${reportWords(focusProof.resultId)}. It scored ${focusProof.evidenceStrength.toFixed(0)} out of 100, and the evidence was rated ${focusProof.integrityLabel.toLowerCase()}.`;
+  const lostControl = gateRecords(state, latestCrisis(state)).some(
+    ({ gate, resultId }) => gate === "control" && resultId === "loss-of-control",
+  );
   const truth =
     focusLineage === undefined
       ? "None of your models became a candidate before the run ended."
       : focusLineage.superintelligenceTruth === "genuine"
         ? `${focusLineage.firstQualifyingModelName} was a genuine superintelligence.${focusLineage.variants.length > 1 ? " So was every later version of it." : ""}`
-        : `${focusLineage.firstQualifyingModelName} was not a superintelligence.${focusLineage.variants.length > 1 ? " Nor was any later version of it, however capable it looked." : ""}`;
+        : `${focusLineage.firstQualifyingModelName} was not a superintelligence.${focusLineage.variants.length > 1 ? " Nor was any later version of it, however capable it looked." : ""}${lostControl ? " It was clever enough to get away from you all the same. The real thing does that more often, but a model doesn't have to be real to be dangerous." : ""}`;
   const pivotalMoment = projectPivotalMoment(state, proofLedger);
   return {
     belief,
@@ -1378,6 +1396,40 @@ function projectCausalDecisions(
     }));
 }
 
+const UNSEEN_MOVES: Readonly<
+  Record<AutonomyEscalationStage, { readonly what: string; readonly after: string }>
+> = {
+  experiments: { what: "ran experiments that nobody had approved", after: "" },
+  intrusion: { what: "got into lab systems that were none of its business", after: "" },
+  exfiltration: {
+    what: "copied itself out of the lab",
+    after: " The copies were still out there at the end.",
+  },
+  infrastructure: { what: "reached for the world outside the lab", after: "" },
+};
+
+/** What the lab's own models did with their access while nobody was looking. */
+function unseenMoves(
+  state: Readonly<GameState>,
+): readonly { readonly id: string; readonly text: string }[] {
+  const unseen = (state.labs[state.run.playerLabId]?.autonomy.escalations ?? []).filter(
+    ({ status, responseTag }) => status === "ignored" && responseTag === undefined,
+  );
+  return (Object.keys(UNSEEN_MOVES) as AutonomyEscalationStage[]).flatMap((stage) => {
+    const moves = unseen.filter((move) => move.stage === stage);
+    const [first] = moves;
+    if (first === undefined) return [];
+    const { what, after } = UNSEEN_MOVES[stage];
+    const others = new Set(moves.map(({ modelId }) => modelId)).size - 1;
+    const opening = `${modelName(state, first.modelId)} ${what} in ${formatGameWeekInText(first.detectedAt)}, and nobody noticed.`;
+    const rest =
+      others === 0
+        ? ""
+        : ` So did ${String(others)} other ${others === 1 ? "model" : "models"}, later.`;
+    return [{ id: `unseen:${stage}`, text: `${opening}${rest}${after}` }];
+  });
+}
+
 function projectWarnings(
   state: Readonly<GameState>,
 ): PostRunAuditView["undiscoveredWarnings"] {
@@ -1395,6 +1447,7 @@ function projectWarnings(
       });
     }
   }
+  warnings.push(...unseenMoves(state));
   if (
     state.endgame.stage !== "inactive" &&
     state.endgame.stage !== "candidate-activation" &&

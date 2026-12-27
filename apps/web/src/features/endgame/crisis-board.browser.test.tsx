@@ -932,7 +932,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
 
   it("makes the player nominate one model", () => {
     act(() => root.render(<CrisisBoard view={activationView()} runtime={runtime} />));
-    expect(document.body.textContent).toContain("MAXIMUM SPEED · 4×");
+    expect(document.body.textContent).toContain("TIME MAY RUN · UP TO 4×");
     expect(document.body.textContent).not.toContain("CLOCK STOPPED FOR HUMAN DECISION");
     expect(document.body.textContent).toContain("Aquarius-8");
     expect(document.body.textContent).toContain("Aquarius-9");

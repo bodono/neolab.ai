@@ -368,20 +368,22 @@ export function sharesFalseDawnLineage(
   );
 }
 
-/** Is this model fit to be nominated, leaving aside any week the lab has to wait? */
+/** Is this model fit to be nominated, leaving aside the four works and any wait? */
 function qualifiesForNomination(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
 ): boolean {
   return (
-    agiComponentsComplete(state, model.ownerLabId) &&
     !sharesFalseDawnLineage(state, model) &&
     satisfiesAgiCandidateCapabilityGate(model.trueCapability) &&
     isCandidateArtifactEligible(model)
   );
 }
 
-/** The player's other models that could still be nominated if this one were gone. */
+/**
+ * The player's other models that could still be nominated if this one were gone. A lab
+ * that is still building the four works holds them too.
+ */
 export function otherHeldCandidateIds(
   state: Readonly<GameState>,
   modelId: ModelId,
@@ -403,6 +405,7 @@ export function isEligibleProgrammeCandidate(
   return (
     candidateDeclarationPauseFor(state, model, atTick) === 0 &&
     !candidacyBlockedByRecovery(state, model.ownerLabId) &&
+    agiComponentsComplete(state, model.ownerLabId) &&
     qualifiesForNomination(state, model)
   );
 }

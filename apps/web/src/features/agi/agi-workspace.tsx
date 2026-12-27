@@ -276,10 +276,10 @@ export function AgiWorkspace({
               <dd>{view.models.autonomy.costLabel}</dd>
             </div>
             <div>
-              <dt>Ignored warnings</dt>
+              <dt>Warnings let pass</dt>
               <dd>
-                {view.models.autonomy.ignoredEscalations} of{" "}
-                {view.models.autonomy.ignoredEscalationLimit} · rollback resets
+                {view.models.autonomy.ignoredEscalations} since the last rollback. Two are
+                enough for its next step.
               </dd>
             </div>
           </dl>
