@@ -13639,6 +13639,24 @@ html[data-theme="dark"] .programme-card {
   color: color-mix(in srgb, var(--ink) 72%, var(--green));
   font-weight: 800;
 }
+.replace-old-gpus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 2px solid var(--ink);
+}
+.replace-old-gpus > div {
+  flex: 1 1 320px;
+}
+.replace-old-gpus p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .procurement-list {
   display: grid;
   gap: 8px;

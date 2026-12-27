@@ -11,6 +11,7 @@ import { buyGpusCommand, sellGpusCommand } from "../../app/command-builders.ts";
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
+import { planReplacement } from "./replace-old-gpus.ts";
 
 interface ProcurementDialogProps {
   readonly content: BrowserContent;
@@ -32,6 +33,114 @@ function parseUnits(value: string, maximum: number): number | undefined {
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= maximum
     ? parsed
     : undefined;
+}
+
+/** One button for what takes a sale per old generation and an order by hand. */
+function ReplaceOldGpus({
+  content,
+  runtime,
+  view,
+  freeSlots,
+  onDone,
+}: {
+  readonly content: BrowserContent;
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+  readonly freeSlots: number;
+  readonly onDone: (notice: string) => void;
+}): ReactElement | null {
+  const [newestId, ...olderIds] = view.compute.unlockedGenerationIds;
+  const newest = newestId === undefined ? undefined : content.gpuGenerations[newestId];
+  const terms = newestId === undefined ? undefined : view.compute.purchaseTerms[newestId];
+  if (newestId === undefined || newest === undefined || terms === undefined) return null;
+  const power = (generationId: string): number => {
+    const generation = content.gpuGenerations[generationId];
+    return generation === undefined ? 0 : generationTeraflopsPerGpu(generation);
+  };
+  const ratedTeraflops = view.compute.generationMix.reduce(
+    (sum, line) => sum + line.physicalGpus * power(line.generationId),
+    0,
+  );
+  const plan = planReplacement(
+    olderIds.flatMap((generationId) => {
+      const generation = content.gpuGenerations[generationId];
+      const mix = view.compute.generationMix.find(
+        (line) => line.generationId === generationId,
+      );
+      if (generation === undefined || mix === undefined) return [];
+      return [
+        {
+          generationId,
+          displayName: generation.displayName,
+          teraflopsPerGpu: power(generationId),
+          sellablePhysicalGpus: mix.sellablePhysicalGpus,
+        },
+      ];
+    }),
+    ratedTeraflops,
+  );
+  // With room for the new ones there is no reason to part with the old.
+  if (plan === undefined || freeSlots >= plan.thousandUnits * 1_000) return null;
+  const proceeds = plan.parts.reduce((sum, part) => {
+    const sale = runtime.validate(
+      sellGpusCommand(view, part.generationId, part.thousandUnits),
+    );
+    return sum + (sale.ok ? (sale.preview.gpuSaleQuote?.cashProceedsMillions ?? 0) : 0);
+  }, 0);
+  const price = plan.thousandUnits * terms.bulkCostMillionsPerThousand;
+  const affordable = view.finance.balanceMillions + proceeds >= price;
+  // Bonuses and outages change what a GPU really does; every screen counts that.
+  const effect = ratedTeraflops === 0 ? 1 : view.compute.totalTeraflops / ratedTeraflops;
+  const removed = plan.teraflopsRemoved * effect;
+  const added = plan.thousandUnits * 1_000 * power(newestId) * effect;
+  const count = formatCount(plan.thousandUnits * 1_000);
+  return (
+    <section className="replace-old-gpus" aria-label="Replace old GPUs">
+      <div>
+        <strong>
+          Swap {count} {plan.leavesSome ? "of your old GPUs" : "old GPUs"} for{" "}
+          {newest.displayName}
+        </strong>
+        <p>
+          {plan.parts
+            .map(
+              (part) => `${formatCount(part.thousandUnits * 1_000)} ${part.displayName}`,
+            )
+            .join(", ")}{" "}
+          sell for {formatProcurementMoney(proceeds)}. You run {formatTeraflops(removed)}{" "}
+          short for {String(terms.deliveryWeeks)}{" "}
+          {terms.deliveryWeeks === 1 ? "week" : "weeks"}, then gain{" "}
+          {formatTeraflops(added)}.
+        </p>
+      </div>
+      <button
+        className="primary"
+        type="button"
+        disabled={!affordable}
+        onClick={() => {
+          for (const part of plan.parts) {
+            runtime.dispatch(
+              sellGpusCommand(
+                runtime.getSnapshot().gameView,
+                part.generationId,
+                part.thousandUnits,
+              ),
+            );
+          }
+          runtime.dispatch(
+            buyGpusCommand(runtime.getSnapshot().gameView, newestId, plan.thousandUnits),
+          );
+          onDone(
+            `${count} ${newest.displayName} ordered. They arrive in ${String(terms.deliveryWeeks)} ${terms.deliveryWeeks === 1 ? "week" : "weeks"}.`,
+          );
+        }}
+      >
+        {affordable
+          ? `Swap · ${formatProcurementMoney(price - proceeds)}`
+          : `Costs ${formatProcurementMoney(price - proceeds)}`}
+      </button>
+    </section>
+  );
 }
 
 export function ProcurementDialog({
@@ -105,6 +214,13 @@ export function ProcurementDialog({
             </MechanicHelp>
           </div>
         </div>
+        <ReplaceOldGpus
+          content={content}
+          runtime={runtime}
+          view={view}
+          freeSlots={spare}
+          onDone={setNotice}
+        />
         <div className="procurement-list">
           {view.compute.unlockedGenerationIds.map((generationId) => {
             const generation = content.gpuGenerations[generationId];
