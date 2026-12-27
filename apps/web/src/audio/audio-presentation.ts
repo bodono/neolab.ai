@@ -1,5 +1,6 @@
 import {
   endingConsequenceForId,
+  formatGameWeekInText,
   formatValuation,
   isCanonicalEndingId,
   type DomainEvent,
@@ -356,6 +357,12 @@ function cueRequestsForDomainEvent(
         event.anomalyCount === 0
         ? [{ cueId: "safety-win", occurrenceKey: `evaluation:${event.evaluationId}` }]
         : [];
+    case "candidate-retirement-verified":
+      // After the last candidate the crisis page tells the story. After a spare
+      // nothing else would say that it worked.
+      return view.endgame.active
+        ? []
+        : [{ cueId: "safety-win", occurrenceKey: `spare-shutdown:${event.modelId}` }];
     case "funding-offer-accepted":
       return event.labId === playerLabId
         ? [{ cueId: "fundraising-complete", occurrenceKey: `funding:${event.offerId}` }]
@@ -661,6 +668,18 @@ function noticeForDomainEvent(
         tone: "positive",
       };
     case "safety-win":
+      if (event.kind === "candidate-retirement-verified") {
+        const pause = view.models.candidateProgramme.declarationCooldown;
+        return {
+          title: `${modelName(view, event.modelId)} is shut down`,
+          detail: `${event.contested ? "It did not want to go, but it went." : "It went quietly."}${
+            pause === undefined
+              ? ""
+              : ` The lab now checks that every copy is gone. Nominations reopen in ${formatGameWeekInText(pause.untilTick)}.`
+          }`,
+          tone: "positive",
+        };
+      }
       return cleanTestNotice(view, event);
     case "fundraising-complete":
       return {

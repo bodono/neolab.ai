@@ -41,7 +41,7 @@ function playerCandidateProgrammeLabel(view: GameView): string {
     (component) => component.status === "in-progress",
   ).length;
   if (complete === components.length) {
-    return `${String(complete)}/${String(components.length)} works complete · candidate pending`;
+    return `${String(complete)}/${String(components.length)} works complete · needs a strong enough model`;
   }
   if (complete === 0 && building === 0) {
     return `0/${String(components.length)} works · not started`;
@@ -59,7 +59,7 @@ function rivalCandidateProgrammeLabel(rival: RivalWorldView): string {
   if (completed === 0 && building === 0) {
     return "0/4 works · no programme detected";
   }
-  if (completed === 4) return "4/4 works complete · candidate pending";
+  if (completed === 4) return "4/4 works complete · needs a strong enough model";
   return `${String(completed)}/4 complete${
     building === 0 ? "" : ` · ${String(building)} building`
   }`;
@@ -147,9 +147,12 @@ function raceStatusBody(view: GameView): string {
       leader.worksBuilding > 0
         ? `, with ${String(leader.worksBuilding)} more under construction`
         : "";
+    if (leader.worksComplete >= leader.worksTotal) {
+      return `${leader.labName} has finished all four works. The next model it trains could start the clock.`;
+    }
     return `${leader.labName}: ${String(leader.worksComplete)}/${String(
       leader.worksTotal,
-    )} works complete${building}. No countdown until full candidacy.`;
+    )} works complete${building}. The clock starts once all four stand and a model is strong enough.`;
   }
   const confidence =
     leader.capabilityConfidence === undefined
@@ -161,7 +164,7 @@ function raceStatusBody(view: GameView): string {
   if (playerIsLevel(leader) && leader.playerCapability !== undefined) {
     return `Your best model measures ${formatCapabilityScore(leader.playerCapability)}, and theirs could be better or worse${confidence}. They are wondering about yours, too.`;
   }
-  return `${leader.labName} leads current estimates${confidence}. No countdown until full candidacy.`;
+  return `${leader.labName} leads current estimates${confidence}. No lab has a candidate yet, as far as we know.`;
 }
 
 function raceStatusProgress(view: GameView): number {

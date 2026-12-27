@@ -89,6 +89,7 @@ import {
   candidateDeclarationCooldownRemaining,
   candidateDeclarationPauseCause,
   candidateDeclarationPauseFor,
+  spareShutdownCheckRemaining,
   isEligibleProgrammeCandidate,
   sharesFalseDawnLineage,
   isValidFormalProgrammeCandidate,
@@ -1126,6 +1127,16 @@ function validateNominateCandidate(
     model === undefined
       ? candidateDeclarationCooldownRemaining(state, command.labId)
       : candidateDeclarationPauseFor(state, model);
+  if (
+    cooldownRemaining > 0 &&
+    cooldownRemaining === spareShutdownCheckRemaining(state, command.labId)
+  ) {
+    errors.push({
+      code: "candidate-declaration-cooldown",
+      message: `The lab is still making sure that every copy of the model it shut down is gone. Nominations reopen in ${String(cooldownRemaining)} ${cooldownRemaining === 1 ? "week" : "weeks"}.`,
+    });
+    return;
+  }
   if (cooldownRemaining > 0) {
     errors.push({
       code: "candidate-declaration-cooldown",

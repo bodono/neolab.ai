@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GameView } from "../../runtime/index.ts";
 import {
   rivalCrisisStageKey,
+  rivalDeploymentWarningKey,
   rivalCrisisStagesSeenAtLoad,
   rivalStageOpensWindow,
 } from "./rival-crisis-stage-news.ts";
@@ -43,6 +44,24 @@ describe("rival news in a loaded game", () => {
 
   it("starts empty before there is a game", () => {
     expect(rivalCrisisStagesSeenAtLoad(undefined)).toEqual(new Set());
+  });
+});
+
+describe("the warning that a rival launch is close", () => {
+  const rival = (labId: string, warnedAt: number) =>
+    ({
+      labId,
+      candidateCountdown: {
+        modelName: "GBT-23",
+        finalDeploymentWarningAtTick: warnedAt,
+      },
+    }) as unknown as GameView["world"]["rivals"][number];
+
+  it("comes once for each rival, and again only when its launch comes close again", () => {
+    const first = rivalDeploymentWarningKey(rival("lab:one", 90));
+    expect(rivalDeploymentWarningKey(rival("lab:one", 90))).toBe(first);
+    expect(rivalDeploymentWarningKey(rival("lab:two", 90))).not.toBe(first);
+    expect(rivalDeploymentWarningKey(rival("lab:one", 110))).not.toBe(first);
   });
 });
 

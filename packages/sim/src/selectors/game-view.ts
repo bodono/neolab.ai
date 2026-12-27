@@ -52,6 +52,8 @@ import {
   candidateDeclarationCooldownRemaining,
   candidateDeclarationCooldownUntil,
   candidateDeclarationPauseCause,
+  otherHeldCandidateIds,
+  spareShutdownCheckRemaining,
   provenCopyDeclarationUntil,
   isEligibleProgrammeCandidate,
   sharesFalseDawnLineage,
@@ -179,6 +181,7 @@ import {
 } from "../market/market.ts";
 import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
 import {
+  type AgiComponentType,
   calendarFromTick,
   type AuraCategory,
   type GameState,
@@ -2194,6 +2197,20 @@ export interface CapabilityTierPresentationQueueItemView {
   };
 }
 
+/** One of the player's four AGI works is finished. */
+export interface AgiWorkCompletePresentationQueueItemView {
+  readonly key: string;
+  readonly kind: "agi-work-complete";
+  readonly attention: "modal";
+  readonly componentType: AgiComponentType;
+  readonly displayName: string;
+  readonly benefitLabel: string;
+  /** Works that stood on the day this one was finished. */
+  readonly worksComplete: number;
+  readonly worksTotal: number;
+  readonly createdAtTick: number;
+}
+
 /** What the lab knows, and does not know, on the day its own candidate qualifies. */
 export interface CandidateArrivalPresentationQueueItemView {
   readonly key: string;
@@ -2359,6 +2376,8 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly sealed: boolean;
   /** The model has already been deployed, so its candidacy is over. */
   readonly deployed: boolean;
+  /** Other models the lab can still nominate, which this alarm does not touch. */
+  readonly otherCandidates: number;
   /** The step that closes the alarm. */
   readonly closedBy: CandidateAlarmRemedy;
 }
@@ -2374,7 +2393,7 @@ function candidateIncidentPresentationCopy(incidentClass: CandidateIncidentClass
         label: "ROGUE AI SIGNAL",
         headline: "Candidate telemetry does not match the containment record.",
         consequence:
-          "Candidacy is halted until a containment review determines whether the signal has a benign cause.",
+          "It cannot be nominated until a containment review finds out whether the signal has a harmless cause.",
       };
     case "persistence-attempt":
       return {
@@ -2442,6 +2461,7 @@ export type PresentationQueueItemView =
   | SafetyPracticeLevelPresentationQueueItemView
   | CapabilityTierPresentationQueueItemView
   | CandidateArrivalPresentationQueueItemView
+  | AgiWorkCompletePresentationQueueItemView
   | AutonomyUnlockPresentationQueueItemView
   | EndgameReturnPresentationQueueItemView
   | CapabilityProofResultPresentationQueueItemView
@@ -5260,11 +5280,13 @@ function projectModels(
   });
   const practice = safetyPracticeProfile(lab.safety.practiceXp ?? 0);
   const containmentCapacity = candidateContainmentCapacity(state, lab.id);
-  // A retirement recovery also bars nominations until it ends, so the
-  // reopening week is the later of the declaration cooldown and recovery.
+  // A retirement also bars nominations until its recovery ends, or its checks when
+  // the model was a spare, so the reopening week is the later of that and the pause.
   const recoveryEndsAt = candidacyBlockedByRecovery(state, lab.id)
     ? state.endgameHistory.recoveryObligation?.recoveryEndsAt
-    : undefined;
+    : spareShutdownCheckRemaining(state, lab.id) > 0
+      ? state.endgameHistory.spareShutdownCheckUntil
+      : undefined;
   const declarationCooldownUntil = candidateDeclarationCooldownUntil(state, lab.id);
   const cooldownUntil =
     recoveryEndsAt === undefined
@@ -6289,6 +6311,20 @@ export function projectGameView(
       if (item.kind === "leader-banter") {
         return projectLeaderBanter(state, content, item);
       }
+      if (item.kind === "agi-work-complete") {
+        const rule = AGI_COMPONENT_RULES[item.componentType];
+        return {
+          key: item.key,
+          kind: item.kind,
+          attention: item.attention,
+          componentType: item.componentType,
+          displayName: rule.displayName,
+          benefitLabel: rule.benefitLabel,
+          worksComplete: item.worksComplete,
+          worksTotal: AGI_COMPONENT_TYPES.length,
+          createdAtTick: item.createdAt,
+        };
+      }
       if (item.kind === "lab-maturity-unlock") {
         const definition = labMaturityDefinition(item.stage);
         const fullGameCashGrant =
@@ -6598,6 +6634,9 @@ export function projectGameView(
           localBreach: item.incidentClass === "local-containment-breach",
           sealed,
           deployed,
+          otherCandidates: nominated
+            ? 0
+            : otherHeldCandidateIds(state, item.modelId).length,
           closedBy:
             incidentModel === undefined
               ? "review"

@@ -214,6 +214,46 @@ describe("the arrival of the player's own candidate", () => {
     expect(view(nominated).race?.launch.kind).toBe(before?.launch.kind);
   });
 
+  it("does not celebrate a model again when its containment review is over", () => {
+    const { state: qualified, modelId } = qualifyPlayerModel();
+    const detect = (state: GameState): GameState => {
+      const tx = createTransaction(state);
+      detectAndEnterDeploymentCrisis(tx);
+      return tx.commit({ description: "look for candidates" }).state;
+    };
+    const first = detect(qualified);
+    expect(arrivals(first)).toHaveLength(1);
+    const { state: both } = withNewcomer(first, modelId);
+
+    const reviewed = structuredClone(both) as DeepMutable<GameState>;
+    const artifact = reviewed.models[modelId]?.candidateArtifact;
+    if (artifact === undefined || reviewed.endgame.stage !== "candidate-activation") {
+      throw new Error("Fixture missing");
+    }
+    reviewed.presentationQueue = [];
+    reviewed.endgame.eligibleModelIds = reviewed.endgame.eligibleModelIds.filter(
+      (offered) => offered !== modelId,
+    );
+    artifact.incidentHistory.push({
+      id: "candidate-incident:reviewed",
+      epoch: 0,
+      incidentClass: "credential-access",
+      kind: "active-incident",
+      triggeredAt: reviewed.run.tick,
+      resolvedAt: reviewed.run.tick,
+      origin: "weekly-pressure",
+      priorLifecycle: "capability-qualified-latent-candidate",
+    });
+    const back = detect(reviewed);
+    expect(
+      back.endgame.stage === "candidate-activation" ? back.endgame.eligibleModelIds : [],
+    ).toContain(modelId);
+    expect(arrivals(back)).toHaveLength(0);
+    expect(back.decisionLog.at(-1)?.summary).toContain(
+      "What it did stays on its record.",
+    );
+  });
+
   it("announces a newcomer in place of an older arrival", () => {
     const first = advanceOneTick(qualifyPlayerModel().state, content).state;
     const older = arrival(first).modelId as ModelId;

@@ -470,6 +470,7 @@ const rivalStrategySchema = z
           .strict(),
         estimateNoiseUnit: finite.min(-1).max(1),
         finalYearWarningIssued: z.boolean(),
+        finalYearWarningAt: tickSchema.optional(),
         resolutionAttemptCount: z.number().int().nonnegative().optional(),
         reactions: z
           .array(
@@ -483,6 +484,7 @@ const rivalStrategySchema = z
                   "failed-launch",
                 ]),
                 weeks: z.number().int().positive(),
+                limitWeeks: z.number().int().positive().optional(),
                 at: tickSchema,
               })
               .strict(),
@@ -1301,6 +1303,8 @@ const runEndgameHistorySchema = z
     successorEfficiencyGrantConsumed: z.boolean(),
     cumulativeCandidateInterventionPressure: finite.nonnegative(),
     candidateDeclarationCooldownUntil: tickSchema.optional(),
+    spareShutdownCheckUntil: tickSchema.optional(),
+    spareShutdownCount: z.number().int().positive().optional(),
     pendingFalseDawnChoice: z
       .object({
         presentationKey: nonEmpty,
@@ -2943,6 +2947,21 @@ export const gameStateSchema = z
               attention: z.enum(["modal", "side"]),
               definitionId: contentIdSchema,
               modelId: nonEmpty,
+              createdAt: tickSchema,
+            })
+            .strict(),
+          z
+            .object({
+              key: nonEmpty,
+              kind: z.literal("agi-work-complete"),
+              attention: z.literal("modal"),
+              componentType: z.enum([
+                "project-panopticon",
+                "world-engine",
+                "oracle-grid",
+                "mirror-test",
+              ]),
+              worksComplete: z.number().int().min(1).max(4),
               createdAt: tickSchema,
             })
             .strict(),

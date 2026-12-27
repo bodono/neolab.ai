@@ -54,6 +54,7 @@ const candidate: CandidateContainmentIncidentPresentationQueueItemView = {
   localBreach: true,
   sealed: false,
   deployed: false,
+  otherCandidates: 0,
   closedBy: "retirement",
 };
 
@@ -136,6 +137,21 @@ describe("incident alarm dialogs", () => {
     expect(show(false)).toContain("Nomination and deployment are blocked");
     expect(show(true)).toContain("THE ARCHIVE STAYS SEALED");
     expect(show(true)).not.toMatch(/candidacy halted|nomination/i);
+  });
+
+  it("says that the lab's other candidate is not affected", () => {
+    act(() =>
+      root.render(
+        <CandidateContainmentIncidentAlertDialog
+          item={{ ...candidate, otherCandidates: 1 }}
+          onAcknowledge={vi.fn()}
+          onReview={vi.fn()}
+        />,
+      ),
+    );
+    const text = mount.querySelector("[role='alertdialog']")?.textContent ?? "";
+    expect(text).toContain("Your other candidate is not affected");
+    expect(text).not.toContain("CANDIDACY HALTED");
   });
 
   it("does not describe a deployed model as a halted candidate", () => {

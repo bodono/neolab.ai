@@ -17,6 +17,7 @@ export interface RivalCandidateCountdownView {
   readonly confidence: "low" | "medium" | "high";
   readonly urgency: "monitoring" | "urgent" | "imminent";
   readonly finalDeploymentWarningActive: boolean;
+  readonly finalDeploymentWarningAtTick?: number;
   readonly stage: RivalDeploymentCrisisStage;
   readonly stageLabel: string;
   /** How it last answered the player. */
@@ -178,6 +179,9 @@ export function projectRivalCandidateCountdowns(
         confidence: intelligence >= 75 ? "high" : intelligence >= 45 ? "medium" : "low",
         urgency: range[1] <= 4 ? "imminent" : range[0] <= 13 ? "urgent" : "monitoring",
         finalDeploymentWarningActive: countdown.finalYearWarningIssued,
+        ...(countdown.finalYearWarningAt === undefined
+          ? {}
+          : { finalDeploymentWarningAtTick: countdown.finalYearWarningAt }),
         stage: rivalDeploymentCrisisStageAt(countdown, state.run.tick),
         stageLabel: rivalDeploymentCrisisStageLabel(
           rivalDeploymentCrisisStageAt(countdown, state.run.tick),

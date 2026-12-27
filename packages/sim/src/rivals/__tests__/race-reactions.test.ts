@@ -295,6 +295,22 @@ describe("what the player reads", () => {
     );
   });
 
+  it("never promises more haste than the weeks a rival has left allow", () => {
+    for (const weeksLeft of [8, 12, 20, 30]) {
+      const state = racing(scenario("endgame"), 60, weeksLeft);
+      const [nearest] = expectedRivalReactions(state, "public-trial");
+      const latest = viewOf(state).world.rivals.find(
+        ({ labId }) => labId === nearest?.labId,
+      )?.candidateCountdown?.estimateRangeWeeks[1];
+      if (nearest === undefined || latest === undefined) throw new Error("No race");
+      expect(nearest.limitWeeks).toBeLessThanOrEqual(Math.max(1, latest / 4));
+      const before = countdownOf(state, 1).weeksLeft;
+      const moved = before - countdownOf(react(state, "public-trial").state, 1).weeksLeft;
+      expect(moved).toBeGreaterThan(0);
+      expect(moved).toBeLessThanOrEqual(nearest.limitWeeks);
+    }
+  });
+
   it("puts the warnings and then the news in the race the player sees", () => {
     const before = racing(scenario("endgame"), 60, 40);
     expect(viewOf(before).race?.wouldReact["public-trial"]).toContain("will hurry");

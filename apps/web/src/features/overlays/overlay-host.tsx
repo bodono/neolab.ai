@@ -9,6 +9,7 @@ import {
 } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { DecisionEventDialog } from "../events/decision-event-dialog.tsx";
+import { AgiWorkCompleteDialog } from "./agi-work-complete-dialog.tsx";
 import { AutonomyAccessRequestDialog } from "./autonomy-access-request-dialog.tsx";
 import {
   CandidateArrivalDialog,
@@ -270,6 +271,22 @@ export function OverlayHost({
             item={selection.item}
             onAcknowledge={() => onAcknowledgePresentation(selection.item.key)}
             onReview={() => onInspectPresentation(selection.item.key)}
+          />
+        </ModalFocusBoundary>
+      );
+    }
+    if (selection.item.kind === "agi-work-complete") {
+      const { key } = selection.item;
+      return (
+        <ModalFocusBoundary
+          key={key}
+          onOpen={() => runtime.pause("window")}
+          onEscape={() => onAcknowledgePresentation(key)}
+        >
+          <AgiWorkCompleteDialog
+            item={selection.item}
+            onContinue={() => onAcknowledgePresentation(key)}
+            onInspect={() => onInspectPresentation(key)}
           />
         </ModalFocusBoundary>
       );

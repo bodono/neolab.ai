@@ -14,6 +14,7 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { CommandId, FacilityId } from "../../model/ids.ts";
+import { validateGameState } from "../../model/schema.ts";
 import type { AgiComponentType, GameState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -214,6 +215,13 @@ describe("the Candidate Programme", () => {
     expect(quoteAgiComponent(finished, content, labId, "project-panopticon").status).toBe(
       "complete",
     );
+    // A year of work deserves a moment: the finished work opens its own window.
+    expect(
+      finished.presentationQueue.filter(({ kind }) => kind === "agi-work-complete"),
+    ).toEqual([
+      expect.objectContaining({ componentType: "project-panopticon", worksComplete: 1 }),
+    ]);
+    expect(() => validateGameState(finished)).not.toThrow();
   });
 
   it("keeps the World Engine an upgrade rather than a quiet downgrade", () => {

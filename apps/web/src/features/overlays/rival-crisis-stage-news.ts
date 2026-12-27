@@ -12,6 +12,14 @@ export function rivalStageOpensWindow(
   return announcement.kind !== "advanced";
 }
 
+/** One launch warning per rival candidate, until its launch moves away and comes back. */
+export function rivalDeploymentWarningKey(
+  rival: GameView["world"]["rivals"][number],
+): string {
+  const countdown = rival.candidateCountdown;
+  return `${rival.labId}:${countdown?.modelName ?? "none"}:${String(countdown?.finalDeploymentWarningAtTick ?? 0)}`;
+}
+
 export function rivalCrisisStageKey(announcement: Announcement): string {
   return `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`;
 }

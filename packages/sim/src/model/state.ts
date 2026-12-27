@@ -421,6 +421,8 @@ export type RivalRaceReactionCause =
   "confirmed-claim" | "public-trial" | "withdrawal" | "failed-launch";
 
 export interface RivalRaceReactionState {
+  /** The most it could move by, as the player was told. Absent in older saves. */
+  readonly limitWeeks?: number;
   readonly kind: "hurried" | "slowed";
   readonly cause: RivalRaceReactionCause;
   /** Weeks the launch moved by, always positive. */
@@ -438,6 +440,8 @@ export interface RivalCandidateCountdownState {
   /** HIDDEN keyed noise used by intelligence-filtered projections. */
   readonly estimateNoiseUnit: number;
   readonly finalYearWarningIssued: boolean;
+  /** The week of that warning. Absent before it, and in older saves. */
+  readonly finalYearWarningAt?: Tick;
   /** Number of failed/delayed deployment resolutions for this exact artifact. */
   readonly resolutionAttemptCount?: number;
   /** How this rival has answered the player so far, at most once each way. */
@@ -1525,6 +1529,10 @@ export interface RunEndgameHistoryState {
   readonly cumulativeCandidateInterventionPressure: number;
   /** Lab-wide embargo on nominating another candidate after a public False Dawn. */
   readonly candidateDeclarationCooldownUntil?: Tick;
+  /** The checks after shutting down a spare model hold nominations until this week. */
+  readonly spareShutdownCheckUntil?: Tick;
+  /** Verified retirements of a spare, which do not make a later recovery longer. */
+  readonly spareShutdownCount?: number;
   readonly pendingFalseDawnChoice?: PendingFalseDawnChoiceState;
   readonly falseDawnMoratoriumHistory: readonly FalseDawnMoratoriumHistoryEntryState[];
   readonly relationshipPracticeLedger: readonly RelationshipPracticeLedgerEntryState[];
@@ -2632,6 +2640,15 @@ export type PresentationItemState =
       readonly attention: "modal" | "side";
       readonly definitionId: ContentId;
       readonly modelId: ModelId;
+      readonly createdAt: Tick;
+    }
+  | {
+      /** The player finished one of the four works that make a candidate possible. */
+      readonly key: string;
+      readonly kind: "agi-work-complete";
+      readonly attention: "modal";
+      readonly componentType: AgiComponentType;
+      readonly worksComplete: number;
       readonly createdAt: Tick;
     }
   | {

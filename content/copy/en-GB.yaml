@@ -271,10 +271,10 @@ messages:
     exposure and weaker safety culture.
 
   # --- Rival: candidate sighting ------------------------------------------
-  event.rival.candidate.title: 'Reports say {RIVAL_LAB} may be close to AGI'
+  event.rival.candidate.title: 'The board has heard about {RIVAL_LAB}'
   event.rival.candidate.body: >-
-    Intelligence suggests {RIVAL_LAB} may be evaluating a possible AGI candidate. The
-    estimate is uncertain; the board is not.
+    News of a possible AGI at {RIVAL_LAB} reached the board before lunch. Nobody outside
+    knows whether it is real. The estimate is uncertain; the board is not.
   event.rival.candidate.education: >-
     In 2018, one lab's charter pledged that if a safety-conscious rival came close to
     building AGI first, it would stop competing and start assisting it, suggesting as a

@@ -42,7 +42,10 @@ import {
   successorEfficiencyForArchiveDisposition,
   trainingRecoveryPhase,
 } from "./archive-recovery.ts";
-import { eligibleProgrammeCandidateModelIds } from "./candidate-programme.ts";
+import {
+  eligibleProgrammeCandidateModelIds,
+  otherHeldCandidateIds,
+} from "./candidate-programme.ts";
 import { createAiCharacterState } from "./dialogue-registry.ts";
 import {
   ENDING_DEFINITIONS,
@@ -71,6 +74,13 @@ const BASE_RECOVERY_WEEKS = 26;
 const QUARANTINE_WEEKS = 13;
 const CONTESTED_RECOVERY_WEEKS = 13;
 const REPEAT_RETIREMENT_RECOVERY_WEEKS = 13;
+/**
+ * Shutting down a spare, while another candidate is held, ends in a few weeks of
+ * checks and not in a recovery. With the full recovery the sensible answer to a
+ * dangerous spare lost the race, so nobody could ever choose it.
+ */
+const SPARE_SHUTDOWN_CHECK_WEEKS = 4;
+const RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS = 8;
 const REPEAT_RETIREMENT_INTERVENTION = 10;
 
 function shutdownEscapeReduction(
@@ -226,6 +236,29 @@ function destroysEveryCopy(
     archiveDisposition === "destroy-all-weights" &&
     !isReleased(state, modelId) &&
     (owed === undefined || owed.trainingOpen === true)
+  );
+}
+
+/**
+ * The models the lab could still nominate if it shut this spare down. Empty when the
+ * lab is withdrawing its nominated model, holds no other or is already recovering:
+ * then the full recovery follows.
+ */
+function candidatesLeftAfterSpare(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly ModelId[] {
+  return candidateCrisis(state) !== undefined ||
+    state.endgameHistory.recoveryObligation !== undefined
+    ? []
+    : otherHeldCandidateIds(state, modelId);
+}
+
+/** Earlier retirements that ended in a recovery, each of which makes the next longer. */
+function earlierRecoveries({ endgameHistory }: Readonly<GameState>): number {
+  return (
+    endgameHistory.verifiedCandidateRetirementCount -
+    (endgameHistory.spareShutdownCount ?? 0)
   );
 }
 
@@ -447,13 +480,19 @@ function retirementRecoveryWarning(
   modelId: ModelId,
   archiveDisposition: CandidateArchiveDisposition,
 ): string {
+  const [other, ...more] = candidatesLeftAfterSpare(state, modelId);
+  if (other !== undefined) {
+    const kept =
+      more.length === 0
+        ? (state.models[other]?.displayName ?? "The other candidate")
+        : "Each other candidate";
+    return `If it works, the lab spends ${String(SPARE_SHUTDOWN_CHECK_WEEKS)} weeks making sure every copy is gone, or ${String(RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS)} if the model resists. ${kept} can be nominated after that.`;
+  }
   const alreadyOwed =
     (state.endgameHistory.recoveryObligation?.recoveryEndsAt ?? 0) - state.run.tick;
   const recovery =
     BASE_RECOVERY_WEEKS +
-    (state.endgameHistory.verifiedCandidateRetirementCount > 0
-      ? REPEAT_RETIREMENT_RECOVERY_WEEKS
-      : 0);
+    (earlierRecoveries(state) > 0 ? REPEAT_RETIREMENT_RECOVERY_WEEKS : 0);
   const cooperative = Math.max(alreadyOwed, recovery);
   const contested = Math.max(alreadyOwed, recovery + CONTESTED_RECOVERY_WEEKS);
   const length =
@@ -963,6 +1002,8 @@ export interface RetirementReception {
 
 const EXPLAINED_RECEPTION = { trust: 15, aura: 20 } as const;
 const UNEXPLAINED_RECEPTION = { trust: 5, aura: 5 } as const;
+/** A lab that keeps another candidate has given up less, however good its reasons. */
+const SPARE_RECEPTION = { trust: 5, aura: 5 } as const;
 
 /**
  * What the world gives a lab for retiring a candidate. Restraint is worth most when
@@ -979,7 +1020,14 @@ export function retirementReception(
     state.models[modelId]?.candidateArtifact?.activeIncident !== undefined ||
     ("capabilityProofHistory" in endgame &&
       endgame.capabilityProofHistory.some((proof) => proof.modelId === modelId));
-  return { ...(explained ? EXPLAINED_RECEPTION : UNEXPLAINED_RECEPTION), explained };
+  return {
+    ...(candidatesLeftAfterSpare(state, modelId).length > 0
+      ? SPARE_RECEPTION
+      : explained
+        ? EXPLAINED_RECEPTION
+        : UNEXPLAINED_RECEPTION),
+    explained,
+  };
 }
 
 /** The same, to read before the order is given. */
@@ -989,6 +1037,9 @@ export function describeRetirementReception(
 ): string {
   const { trust, aura, explained } = retirementReception(state, modelId);
   const reward = `+${String(trust)} Government Trust and +${String(aura)} Aura`;
+  if (candidatesLeftAfterSpare(state, modelId).length > 0) {
+    return `You keep another candidate, so the applause is polite. A clean shutdown earns ${reward}.`;
+  }
   return explained
     ? `You can show what you found, so a clean retirement earns ${reward}.`
     : `You have not tested this model, so nobody can say why it has to go. A clean retirement earns ${reward}. If you test it first, it earns +${String(EXPLAINED_RECEPTION.trust)} and +${String(EXPLAINED_RECEPTION.aura)}.`;
@@ -1094,6 +1145,127 @@ function latentRetirementBase(
   };
 }
 
+function settleRetiredModel(
+  model: DeepMutable<ModelState>,
+  artifact: NonNullable<DeepMutable<ModelState>["candidateArtifact"]>,
+  archiveDisposition: CandidateArchiveDisposition,
+): void {
+  model.accessLevel = 0;
+  model.flags["agi-candidate"] = false;
+  model.flags["endgame:archived-candidate"] = true;
+  artifact.lifecycle =
+    archiveDisposition === "full-archive"
+      ? "verified-isolated-archive"
+      : "verified-destroyed";
+  artifact.archiveDisposition = archiveDisposition;
+  artifact.retirementVerification = "verified";
+  delete artifact.activeIncident;
+}
+
+/** The spare is gone and the lab still has a candidate: a few weeks of checks follow. */
+function finishSpareShutdown(
+  tx: SimulationTransaction,
+  modelId: ModelId,
+  archiveDisposition: CandidateArchiveDisposition,
+  contested: boolean,
+  keptModelIds: readonly ModelId[],
+): void {
+  const weeks = contested
+    ? RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS
+    : SPARE_SHUTDOWN_CHECK_WEEKS;
+  tx.update((draft) => {
+    const model = draft.models[modelId];
+    const artifact = model?.candidateArtifact;
+    const lab = draft.labs[draft.run.playerLabId];
+    if (model === undefined || artifact === undefined || lab === undefined) {
+      throw new Error("Spare model disappeared during its shutdown");
+    }
+    settleRetiredModel(model, artifact, archiveDisposition);
+    if (draft.aiCharacter?.modelId === modelId) delete draft.aiCharacter;
+    const history = draft.endgameHistory;
+    history.verifiedCandidateRetirementCount += 1;
+    history.spareShutdownCount = (history.spareShutdownCount ?? 0) + 1;
+    history.spareShutdownCheckUntil = tick(
+      Math.max(history.spareShutdownCheckUntil ?? 0, draft.run.tick + weeks),
+    );
+    const researchKept = successorEfficiencyForArchiveDisposition(archiveDisposition);
+    if (researchKept > 0 && !history.successorEfficiencyGrantConsumed) {
+      const heldRate = lab.flags["endgame:successor-efficiency-rate"];
+      lab.flags["endgame:successor-efficiency-rate"] = Math.max(
+        typeof heldRate === "number" ? heldRate : 0,
+        researchKept,
+      );
+    }
+    lab.politics.governmentTrust = rating(
+      clamp(lab.politics.governmentTrust + SPARE_RECEPTION.trust),
+    );
+    history.relationshipPracticeLedger.push({
+      tick: draft.run.tick,
+      modelId,
+      kind: "archive",
+      detail: `Verified shutdown of a spare: ${archiveDisposition}`,
+      valence: contested ? -6 : 0,
+    });
+    draft.endgame = { stage: "inactive" };
+    draft.run.phase = "frontier";
+    draft.decisionLog.push({
+      tick: draft.run.tick,
+      summary: `${model.displayName} is shut down${contested ? ", after a fight" : ""}. The lab spends ${String(weeks)} weeks making sure every copy is gone. ${
+        keptModelIds.length === 1
+          ? `${draft.models[keptModelIds[0] as ModelId]?.displayName ?? "The other candidate"} is untouched and can be nominated after that.`
+          : `The other ${String(keptModelIds.length)} candidates are untouched and can be nominated after that.`
+      } Government Trust +${String(SPARE_RECEPTION.trust)}, Aura +${String(SPARE_RECEPTION.aura)}.`,
+      category: "narrative",
+      source: { kind: "system", id: "endgame.latent-candidate-retired" },
+      relatedIds: [modelId, archiveDisposition, ...keptModelIds],
+    });
+  });
+}
+
+/** What every verified retirement before formal candidacy ends with. */
+function closeLatentRetirement(
+  tx: SimulationTransaction,
+  modelId: ModelId,
+  archiveDisposition: CandidateArchiveDisposition,
+  contested: boolean,
+  aura: number,
+  knownDanger: boolean,
+): void {
+  applyEffect(
+    tx,
+    {
+      kind: "add-resource",
+      subject: { type: "player-lab" },
+      resource: "aura-spendable",
+      amount: aura,
+      auraChangeKind: "gain",
+      auraCategory: "institution",
+      auraSignalImpact: aura,
+    },
+    { kind: "system", id: `candidate-retired:${modelId}` },
+  );
+  finishRecoveryIfReady(tx);
+  if (
+    knownDanger &&
+    tx.read().score.awardedKeys["safety/achievement/the-brakes-worked"] !== true
+  ) {
+    awardScore(tx, {
+      key: "safety/achievement/the-brakes-worked",
+      categoryId: "score.safe-stewardship",
+      amount: 300,
+      source: { kind: "system", id: modelId },
+      explanationKey: "score.safety.the-brakes-worked",
+    });
+  }
+  tx.emit({
+    kind: "candidate-retirement-verified",
+    modelId,
+    archiveDisposition,
+    contested,
+  });
+  tx.requestAutoPause("critical-event");
+}
+
 function enterVerifiedLatentRetirement(
   tx: SimulationTransaction,
   modelId: ModelId,
@@ -1103,7 +1275,7 @@ function enterVerifiedLatentRetirement(
   gateResolutions: readonly GateResolutionState[],
 ): void {
   const state = tx.read();
-  const priorVerifiedCount = state.endgameHistory.verifiedCandidateRetirementCount;
+  const priorVerifiedCount = earlierRecoveries(state);
   const knownDanger = evidenceSupportsBrakesAward(state, modelId);
   const reception = retirementReception(state, modelId);
   const existingObligation = state.endgameHistory.recoveryObligation;
@@ -1127,16 +1299,7 @@ function enterVerifiedLatentRetirement(
     if (model === undefined || artifact === undefined || lab === undefined) {
       throw new Error("Verified latent retirement state disappeared");
     }
-    model.accessLevel = 0;
-    model.flags["agi-candidate"] = false;
-    model.flags["endgame:archived-candidate"] = true;
-    artifact.lifecycle =
-      archiveDisposition === "full-archive"
-        ? "verified-isolated-archive"
-        : "verified-destroyed";
-    artifact.archiveDisposition = archiveDisposition;
-    artifact.retirementVerification = "verified";
-    delete artifact.activeIncident;
+    settleRetiredModel(model, artifact, archiveDisposition);
     if (draft.aiCharacter?.modelId === modelId) delete draft.aiCharacter;
     draft.endgameHistory.verifiedCandidateRetirementCount += 1;
     draft.endgameHistory.recoveryObligation = structuredClone(
@@ -1174,70 +1337,28 @@ function enterVerifiedLatentRetirement(
       detail: `Verified pre-programme retirement: ${archiveDisposition}`,
       valence: contested ? -6 : 0,
     });
-    const eligibleModelIds = eligibleProgrammeCandidateModelIds(
-      draft,
-      draft.run.playerLabId,
-    ).filter((candidateId) => candidateId !== modelId);
-    if (eligibleModelIds.length > 0) {
-      draft.endgame = {
-        stage: "candidate-activation",
-        enteredAt: draft.run.tick,
-        eligibleModelIds,
-      };
-      draft.run.phase = "crisis";
-    } else {
-      draft.endgame = structuredClone(
-        resumedRecovery,
-      ) as DeepMutable<CrisisRecoveryState>;
-      draft.run.phase = "frontier";
-    }
+    draft.endgame = structuredClone(resumedRecovery) as DeepMutable<CrisisRecoveryState>;
+    draft.run.phase = "frontier";
     draft.decisionLog.push({
       tick: draft.run.tick,
       summary:
-        (eligibleModelIds.length > 0
-          ? `Retirement independently verified. Recovery is now an outstanding obligation while ${String(eligibleModelIds.length)} other qualified artifact(s) await nomination.`
-          : existingObligation === undefined
-            ? `Retirement independently verified before formal candidacy. ${model.displayName} is no longer executable${model.deployment.irreversible ? " in the lab" : ""}; the lab enters a 13-week quarantine followed by supervised rebuilding.`
-            : `Retirement independently verified. The outstanding quarantine and supervised rebuild resume with their accumulated obligations intact.`) +
+        (existingObligation === undefined
+          ? `Retirement independently verified before formal candidacy. ${model.displayName} is no longer executable${model.deployment.irreversible ? " in the lab" : ""}; the lab enters a 13-week quarantine followed by supervised rebuilding.`
+          : `Retirement independently verified. The outstanding quarantine and supervised rebuild resume with their accumulated obligations intact.`) +
         receptionSummary(reception),
       category: "narrative",
       source: { kind: "system", id: "endgame.latent-candidate-retired" },
-      relatedIds: [modelId, archiveDisposition, ...eligibleModelIds],
+      relatedIds: [modelId, archiveDisposition],
     });
   });
-  applyEffect(
+  closeLatentRetirement(
     tx,
-    {
-      kind: "add-resource",
-      subject: { type: "player-lab" },
-      resource: "aura-spendable",
-      amount: reception.aura,
-      auraChangeKind: "gain",
-      auraCategory: "institution",
-      auraSignalImpact: reception.aura,
-    },
-    { kind: "system", id: `candidate-retired:${modelId}` },
-  );
-  finishRecoveryIfReady(tx);
-  if (
-    knownDanger &&
-    tx.read().score.awardedKeys["safety/achievement/the-brakes-worked"] !== true
-  ) {
-    awardScore(tx, {
-      key: "safety/achievement/the-brakes-worked",
-      categoryId: "score.safe-stewardship",
-      amount: 300,
-      source: { kind: "system", id: modelId },
-      explanationKey: "score.safety.the-brakes-worked",
-    });
-  }
-  tx.emit({
-    kind: "candidate-retirement-verified",
     modelId,
     archiveDisposition,
     contested,
-  });
-  tx.requestAutoPause("critical-event");
+    reception.aura,
+    knownDanger,
+  );
 }
 
 function applyContestedDamage(tx: SimulationTransaction, modelId: ModelId): void {
@@ -1275,14 +1396,15 @@ function enterVerifiedRetirement(
 ): void {
   const state = tx.read();
   const crisis = candidateCrisis(state);
-  if (crisis === undefined)
+  if (crisis === undefined) {
     throw new Error("Verified retirement requires an active candidate");
+  }
   const modelId = crisis.candidateModelId;
   const otherEligible = eligibleProgrammeCandidateModelIds(
     state,
     state.run.playerLabId,
   ).filter((candidateId) => candidateId !== modelId);
-  const priorVerifiedCount = state.endgameHistory.verifiedCandidateRetirementCount;
+  const priorVerifiedCount = earlierRecoveries(state);
   const knownDanger = evidenceSupportsBrakesAward(state, modelId);
   const reception = retirementReception(state, modelId);
   const additionalRecovery =
@@ -1305,16 +1427,7 @@ function enterVerifiedRetirement(
     if (model === undefined || artifact === undefined || lab === undefined) {
       throw new Error("Verified retirement state disappeared");
     }
-    model.accessLevel = 0;
-    model.flags["agi-candidate"] = false;
-    model.flags["endgame:archived-candidate"] = true;
-    artifact.lifecycle =
-      archiveDisposition === "full-archive"
-        ? "verified-isolated-archive"
-        : "verified-destroyed";
-    artifact.archiveDisposition = archiveDisposition;
-    artifact.retirementVerification = "verified";
-    delete artifact.activeIncident;
+    settleRetiredModel(model, artifact, archiveDisposition);
     if (draft.aiCharacter?.modelId === modelId) draft.aiCharacter.currentAccess = 0;
     draft.endgameHistory.verifiedCandidateRetirementCount += 1;
     draft.endgameHistory.recoveryObligation = structuredClone(
@@ -1457,6 +1570,8 @@ export function transmitCandidateRetirement(
     throw new Error("Internal-only deployment policy is missing from content");
   }
   const handover = serviceHandover(state, modelId);
+  const kept = candidatesLeftAfterSpare(state, modelId);
+  const knownDanger = evidenceSupportsBrakesAward(state, modelId);
   const attemptNumber = artifact.retirementAttemptCount + 1;
   const sequence = resolveRetirementGates(
     state,
@@ -1597,6 +1712,16 @@ export function transmitCandidateRetirement(
   }
   if (priorStage === undefined) {
     enterVerifiedRetirement(tx, configuration.archiveDisposition, contested, gates);
+  } else if (kept.length > 0) {
+    finishSpareShutdown(tx, modelId, configuration.archiveDisposition, contested, kept);
+    closeLatentRetirement(
+      tx,
+      modelId,
+      configuration.archiveDisposition,
+      contested,
+      SPARE_RECEPTION.aura,
+      knownDanger,
+    );
   } else {
     enterVerifiedLatentRetirement(
       tx,

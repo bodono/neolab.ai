@@ -10,13 +10,16 @@ import { ActivityNoticeLane } from "./activity-notice-lane.tsx";
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-function rivalProjectView(): GameView {
+function rivalProjectView(completed = 2): GameView {
   return {
     meta: { tick: 12 },
     people: { roster: [] },
     presentationQueue: [],
     models: { autonomy: {} },
     world: {
+      rivals: [
+        { labId: "lab:rival:humanic", candidateWorks: { building: 0, completed } },
+      ],
       componentAnnouncements: [
         {
           labId: "lab:rival:humanic",
@@ -66,12 +69,31 @@ describe("ActivityNoticeLane", () => {
     expect(mount.querySelector("[role='dialog']")).toBeNull();
     expect(notice.textContent).toContain("RIVAL AGI PROGRAMME");
     expect(notice.textContent).toContain("Humanic completed Project Panopticon");
+    expect(notice.textContent).toContain("That makes two of its four AGI works.");
 
     const openButton = [...notice.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.includes("Open rival intelligence"),
     );
     act(() => openButton?.click());
     expect(onInspectRival).toHaveBeenCalledWith("lab:rival:humanic");
+  });
+
+  it("says so when a rival has finished the last of its four works", () => {
+    act(() => {
+      root.render(
+        <ActivityNoticeLane
+          view={rivalProjectView(4)}
+          suppressed={false}
+          onAcknowledgePresentation={vi.fn()}
+          onInspectAccess={vi.fn()}
+          onInspectRival={vi.fn()}
+          onInspectResearcher={vi.fn()}
+        />,
+      );
+    });
+    expect(mount.querySelector(".rival-component-update")?.textContent).toContain(
+      "The next strong model it trains could start its clock.",
+    );
   });
 
   it("says what a model's access has become, once, and leads back to it", () => {

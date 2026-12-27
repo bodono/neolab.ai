@@ -74,7 +74,11 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
   );
   if (critical !== undefined) return { kind: "event", tier: "critical", item: critical };
 
-  if (input.userOverlayKey?.startsWith("crisis-decision:") === true) {
+  // A rival with a candidate is the news. What the board makes of it comes after.
+  if (
+    input.userOverlayKey?.startsWith("crisis-decision:") === true ||
+    input.userOverlayKey?.startsWith("rival-crisis-stage:") === true
+  ) {
     return { kind: "user", tier: "user", key: input.userOverlayKey };
   }
 

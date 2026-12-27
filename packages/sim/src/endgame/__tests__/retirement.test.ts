@@ -56,6 +56,7 @@ import { projectGameView } from "../../selectors/game-view.ts";
 import {
   AGI_COMPONENT_TYPES,
   agiComponentFlag,
+  eligibleProgrammeCandidateModelIds,
   isEligibleProgrammeCandidate,
 } from "../candidate-programme.ts";
 import {
@@ -386,6 +387,140 @@ function retireFirstOfTwo(): {
   const queued = firstTransmit.commit({ description: "retire first candidate" }).state;
   return { before: initial, queued, firstModelId, secondModelId };
 }
+
+/** The same two qualified models, neither of them nominated yet. */
+function twoOnTheList(): {
+  readonly state: DeepMutable<GameState>;
+  readonly spareId: ModelId;
+  readonly keptId: ModelId;
+} {
+  const { before, firstModelId, secondModelId } = retireFirstOfTwo();
+  const state = structuredClone(before) as DeepMutable<GameState>;
+  const spare = state.models[firstModelId]?.candidateArtifact;
+  if (spare === undefined) throw new Error("Spare fixture missing");
+  spare.lifecycle = "capability-qualified-latent-candidate";
+  state.endgame = {
+    stage: "candidate-activation",
+    enteredAt: state.run.tick,
+    eligibleModelIds: [firstModelId, secondModelId],
+  };
+  state.run.phase = "crisis";
+  delete state.aiCharacter;
+  return { state, spareId: firstModelId, keptId: secondModelId };
+}
+
+function shutDown(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  oracle = alwaysPass,
+  archiveDisposition:
+    "destroy-all-weights" | "filtered-technical-note" = "destroy-all-weights",
+): GameState {
+  const tx = createTransaction(state);
+  const configuration = {
+    procedureId: "staged-isolated-shutdown" as const,
+    archiveDisposition,
+  };
+  const { confirmationPhrase } = quoteCandidateRetirement(
+    state,
+    modelId,
+    configuration.procedureId,
+    archiveDisposition,
+  );
+  transmitCandidateRetirement(
+    tx,
+    content,
+    modelId,
+    confirmationPhrase,
+    oracle,
+    configuration,
+  );
+  return tx.commit({ description: "shut a model down" }).state;
+}
+
+describe("shutting down a spare while another candidate is held", () => {
+  const eligible = (state: GameState, weeks = 0) =>
+    eligibleProgrammeCandidateModelIds(
+      state,
+      state.run.playerLabId,
+      state.run.tick + weeks,
+    );
+
+  it("costs four weeks of checks, not half a year, and says so first", () => {
+    const { state, spareId, keptId } = twoOnTheList();
+    const { warnings } = quoteCandidateRetirement(
+      state,
+      spareId,
+      "staged-isolated-shutdown",
+      "destroy-all-weights",
+    );
+    expect(warnings).toContain(
+      "If it works, the lab spends 4 weeks making sure every copy is gone, or 8 if the model resists. GBT-1 can be nominated after that.",
+    );
+    expect(describeRetirementReception(state, spareId)).toContain("polite");
+
+    const done = shutDown(state, spareId);
+    expect(() => validateGameState(done)).not.toThrow();
+    expect(done.endgame).toEqual({ stage: "inactive" });
+    expect(done.endgameHistory).toMatchObject({
+      spareShutdownCheckUntil: state.run.tick + 4,
+      spareShutdownCount: 1,
+    });
+    expect(done.endgameHistory.recoveryObligation).toBeUndefined();
+    expect(done.models[spareId]?.candidateArtifact?.lifecycle).toBe("verified-destroyed");
+    expect(done.labs[done.run.playerLabId]?.politics.governmentTrust).toBe(
+      (state.labs[state.run.playerLabId]?.politics.governmentTrust ?? 0) + 5,
+    );
+    expect(eligible(done, 3)).toEqual([]);
+    expect(eligible(done, 4)).toEqual([keptId]);
+  });
+
+  it("says why nothing can be nominated meanwhile", () => {
+    const { state, spareId, keptId } = twoOnTheList();
+    const done = shutDown(state, spareId);
+    const result = validateCommand(done, content, {
+      kind: "nominate-candidate",
+      meta: {
+        commandId: "test:nominate-early" as CommandId,
+        expectedTick: done.run.tick,
+        issuedBy: "player",
+      },
+      labId: done.run.playerLabId,
+      modelId: keptId,
+    });
+    expect(result.ok ? [] : result.errors.map(({ message }) => message)).toContain(
+      "The lab is still making sure that every copy of the model it shut down is gone. Nominations reopen in 4 weeks.",
+    );
+  });
+
+  it("takes twice as long when the model resists", () => {
+    const { state, spareId } = twoOnTheList();
+    const resists = oracleWithDraw((key) =>
+      key.segments.includes("cooperation") ? 0.999 : 0,
+    );
+    const done = shutDown(state, spareId, resists);
+    expect(done.endgameHistory.spareShutdownCheckUntil).toBe(state.run.tick + 8);
+  });
+
+  it("keeps the research of an archived spare, and does not lengthen a later recovery", () => {
+    const { state, spareId, keptId } = twoOnTheList();
+    const done = shutDown(state, spareId, alwaysPass, "filtered-technical-note");
+    expect(
+      done.labs[done.run.playerLabId]?.flags["endgame:successor-efficiency-rate"],
+    ).toBeGreaterThan(0);
+    const { warnings } = quoteCandidateRetirement(
+      done,
+      keptId,
+      "staged-isolated-shutdown",
+      "destroy-all-weights",
+    );
+    expect(warnings.join(" ")).toContain("recovery takes 26 weeks");
+    expect(shutDown(done, keptId).endgame).toMatchObject({
+      stage: "recovery",
+      recoveryEndsAt: done.run.tick + 26,
+    });
+  });
+});
 
 describe("canonical candidate retirement", () => {
   it("projects actionable, player-safe custody controls before formal candidacy", () => {
