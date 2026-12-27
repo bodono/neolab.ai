@@ -49,6 +49,19 @@ export function crisisDecisionKey(view: GameView): string | undefined {
   return undefined;
 }
 
+/** Is the open question asked in a window of its own, whatever page is showing? */
+export function crisisDecisionHasOwnWindow(view: GameView): boolean {
+  if (!view.endgame.active) return false;
+  const actions = view.endgame.stageActions;
+  return (
+    (actions.kind === "pressure-collision" && !actions.resolved) ||
+    (actions.kind === "rollout" &&
+      actions.awaitingDecision &&
+      actions.currentBeat !== "settlement" &&
+      actions.options.length > 0)
+  );
+}
+
 export interface CrisisDecisionWait {
   readonly headline: string;
   readonly actionLabel: string;
@@ -89,7 +102,10 @@ export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefin
             headline: "The final review is ready to compile",
             actionLabel: "Compile the final review",
           }
-        : { headline: "Answer the pressure on the lab", actionLabel: "Choose an answer" };
+        : {
+            headline: `${actions.title}: no answer yet`,
+            actionLabel: "Choose an answer",
+          };
     case "final-review":
       return {
         headline: "Choose a deployment route",

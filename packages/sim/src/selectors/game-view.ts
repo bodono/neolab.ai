@@ -243,6 +243,7 @@ import {
   quoteCandidateRetirement,
 } from "../endgame/retirement.ts";
 import { routeAccessAfterReview } from "../endgame/rollout.ts";
+import { modelIsShelved } from "../models/shelved.ts";
 import {
   bestMeasuredCapability,
   canBeUsed,
@@ -1381,6 +1382,8 @@ export interface AnomalyView {
   readonly actionProjectStatus?: "queued" | "active" | "paused";
   /** The warning can wait until the crisis is over. */
   readonly heldByCrisis: boolean;
+  /** The model was replaced and never sold, so the warning needs no answer. */
+  readonly shelved: boolean;
   readonly actionQuote: {
     readonly cashCostMillions: number;
     readonly auraCost: number;
@@ -5041,6 +5044,7 @@ function projectModels(
           sourceEvaluationId: anomaly.sourceEvaluationId,
           underlyingCase: anomaly.underlyingCase,
           heldByCrisis: crisisHoldsModelWarning(state, model.id),
+          shelved: modelIsShelved(state, model.id),
           observationCount: anomaly.observationCount,
           createdAtTick: anomaly.createdAt,
           observedSeverity: anomaly.observedSeverity,

@@ -58,6 +58,7 @@ import { isDisputedClaim } from "./disputed-claim.ts";
 import { FourAnswers } from "./four-answers.tsx";
 import { LaunchStakes } from "./launch-stakes.tsx";
 import { MoratoriumForecast } from "./moratorium-forecast.tsx";
+import { pressureWeeksText } from "./pressure-decision-dialog.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
 type StageActions = ActiveEndgame["stageActions"];
@@ -414,10 +415,6 @@ function ActivationBoard({
       </div>
     </section>
   );
-}
-
-function weeksText(weeks: number): string {
-  return `${String(weeks)} ${weeks === 1 ? "week" : "weeks"}`;
 }
 
 type ProofHistoryEntry = ActiveEndgame["proofHistory"][number];
@@ -1322,13 +1319,7 @@ function PressureBoard({
           >
             <strong>{option.label}</strong>
             <small>{option.consequence}</small>
-            <b className="choice-weeks">
-              {option.waitsWeeks > 0
-                ? `The launch waits ${weeksText(option.waitsWeeks)}`
-                : option.savesWeeks > 0
-                  ? `Up to ${weeksText(option.savesWeeks)} off the trial`
-                  : "No change to the timetable"}
-            </b>
+            <b className="choice-weeks">{pressureWeeksText(option)}</b>
             <span className="pressure-choice-status">
               {actions.selectedOptionId === option.id
                 ? "Response recorded"

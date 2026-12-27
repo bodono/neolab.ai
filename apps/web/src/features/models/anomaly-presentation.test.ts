@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   anomalyPresentationKey,
   selectAnomalyForPresentation,
+  warningNeedsDecision,
   type PresentableAnomaly,
 } from "./anomaly-presentation.ts";
 
@@ -12,6 +13,7 @@ function anomaly(status: PresentableAnomaly["status"]): PresentableAnomaly {
     sourceEvaluationId: "evaluation:test",
     underlyingCase: "alignment",
     heldByCrisis: false,
+    shelved: false,
     observationCount: 1,
     createdAtTick: 12,
     observedSeverity: 80,
@@ -98,6 +100,30 @@ describe("anomaly popup selection", () => {
 
     expect(choose(undefined)).toBeUndefined();
     expect(choose(held.anomalyId)).toBe(held);
+  });
+
+  it("asks nothing about a shelved model, but still delivers a paid-for answer", () => {
+    const choose = (
+      status: PresentableAnomaly["status"],
+      changes: Partial<PresentableAnomaly> = {},
+      activeAnomalyId?: string,
+    ) =>
+      selectAnomalyForPresentation({
+        acknowledgedKeys: new Set(),
+        activeAnomalyId,
+        anomalyDetectionPending: true,
+        models: [{ anomalies: [{ ...anomaly(status), shelved: true, ...changes }] }],
+      })?.anomaly;
+
+    expect(choose("unresolved")).toBeUndefined();
+    expect(choose("confirmed", { followUpJustFinished: false })).toBeUndefined();
+    expect(choose("confirmed")?.status).toBe("confirmed");
+    expect(choose("resolved")?.status).toBe("resolved");
+    // The player can still open it by hand, and it asks again if the model is used.
+    expect(choose("unresolved", {}, "anomaly:test")?.status).toBe("unresolved");
+    expect(choose("unresolved", { shelved: false })?.status).toBe("unresolved");
+    expect(warningNeedsDecision({ status: "unresolved", shelved: true })).toBe(false);
+    expect(warningNeedsDecision({ status: "unresolved", shelved: false })).toBe(true);
   });
 
   it("still presents newly detected unresolved anomalies immediately", () => {

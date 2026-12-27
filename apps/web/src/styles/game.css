@@ -9865,6 +9865,7 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
 .rival-score-card {
   min-width: 0;
   min-height: 260px;
+  scroll-margin-top: 110px;
   padding: 13px;
   display: grid;
   grid-template-rows: auto 1fr auto auto auto;

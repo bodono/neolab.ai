@@ -189,6 +189,11 @@ function raceStatusProgress(view: GameView): number {
   return Math.min(78, works + capability);
 }
 
+/** Where a window that names a rival sends the player on this page. */
+export function rivalCardId(labId: string): string {
+  return `rival-card-${labId}`;
+}
+
 function CompetitiveIntelligence({
   focusedRivalId,
   view,
@@ -272,6 +277,7 @@ function CompetitiveIntelligence({
         {view.world.rivals.map((rival) => (
           <article
             key={rival.labId}
+            id={rivalCardId(rival.labId)}
             className={`rival-score-card${
               rival.labId === focusedRivalId ? " focused-rival-score-card" : ""
             }`}
