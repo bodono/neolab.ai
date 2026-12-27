@@ -50,6 +50,8 @@ import {
   CANDIDATE_SAFETY_RESPONSE_NAMES,
   DOSSIER_FINDING_LABELS,
   candidateDossier,
+  responseGains,
+  responseGainsText,
   type CandidateSafetyResponseId,
 } from "../endgame/candidate-dossier.ts";
 import {
@@ -492,6 +494,8 @@ export type CrisisStageActionsView =
         readonly evidenceBasis: string;
         readonly reliesOn: readonly string[];
         readonly improves: string;
+        /** What it would really add today, once the limit of 100 is counted. */
+        readonly adds?: string;
         readonly cannotFix: string;
         readonly couldCost?: string;
         readonly durationWeeks: number;
@@ -1473,6 +1477,11 @@ function stageActions(
             evidenceBasis: response.evidenceBasis,
             reliesOn: [...response.reliesOn],
             improves: response.improves,
+            ...(response.controlBonus + response.securityBonus <= 0 ||
+            active ||
+            completedResponseIds.has(response.id)
+              ? {}
+              : { adds: responseGainsText(responseGains(state, response)) }),
             cannotFix: response.cannotFix,
             ...(response.couldCost === undefined
               ? {}
@@ -1955,9 +1964,17 @@ function rolloutAnswers(
   });
 }
 
+/** The stages between the fix and the launch, where its result still matters. */
+const FIX_RESULT_STAGES: ReadonlySet<string> = new Set([
+  "evidence-sprint",
+  "pressure-collision",
+  "final-review",
+]);
+
 /**
- * Hardening that weakened the model too much offers no choice, so without this line the
- * player would pay for six weeks of work and hear nothing.
+ * What the one fix did. Without this line the player would pay for weeks of work in the
+ * middle of a race and hear nothing. Hardening that weakened the model too much offers
+ * no choice either, so that is said here as well.
  */
 function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined {
   const crisis = state.endgame;
@@ -1966,8 +1983,14 @@ function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined 
   }
   const work = crisis.targetedResponseHistory.findLast(
     (entry) =>
-      entry.completedAt !== undefined && entry.modelId === crisis.candidateModelId,
+      entry.completedAt !== undefined &&
+      (entry.modelId === crisis.candidateModelId ||
+        entry.resultModelId === crisis.candidateModelId),
   );
+  const result =
+    work?.gains === undefined || !FIX_RESULT_STAGES.has(crisis.stage)
+      ? undefined
+      : `The fix is done. ${responseGainsText(work.gains, true)}`;
   const kept = state.models[crisis.candidateModelId];
   const made =
     work?.resultModelId === undefined ? undefined : state.models[work.resultModelId];
@@ -1977,9 +2000,10 @@ function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined 
     made.id === kept.id ||
     satisfiesAgiCandidateCapabilityGate(made.trueCapability)
   ) {
-    return undefined;
+    return result;
   }
-  return `The safety work made ${made.displayName}, but it is no longer capable enough to be a candidate. ${kept.displayName} stays nominated, and the lab keeps what the drills taught it.`;
+  const weakened = `The safety work made ${made.displayName}, but it is no longer capable enough to be a candidate. ${kept.displayName} stays nominated, and the lab keeps what the drills taught it.`;
+  return result === undefined ? weakened : `${weakened} ${result}`;
 }
 
 const RETIREMENT_REPORT_IDS: ReadonlySet<string> = new Set([

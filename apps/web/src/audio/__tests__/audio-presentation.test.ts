@@ -283,9 +283,8 @@ describe("player-safe audio presentation", () => {
         cueId: "safety-win",
         occurrenceKey: "evaluation:evaluation-1",
         notice: {
-          title: "Evaluation completed without an anomaly",
-          detail:
-            "The latest model evaluation found no reportable anomaly. This is useful evidence, not proof that the model is safe.",
+          title: "A safety test found nothing worrying",
+          detail: "This is useful evidence, not proof that the model is safe.",
           tone: "positive",
         },
       },

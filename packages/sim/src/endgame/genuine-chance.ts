@@ -110,7 +110,12 @@ function teamReadingText(
 ): string | undefined {
   const { teamReading } = lineage;
   if (teamReading !== undefined) {
-    return `Your team thinks ${teamReading.saysGenuine ? "it is real" : "it isn't real"}. A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.`;
+    const view = teamReading.saysGenuine ? "it is real" : "it isn't real";
+    return `${
+      teamReading.changedMind === true
+        ? `Your team looked again and changed its mind: it now thinks ${view}.`
+        : `Your team thinks ${view}.`
+    } A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.`;
   }
   const ownerLabId = state.models[lineage.firstQualifyingModelId]?.ownerLabId;
   const practice = safetyPracticeProfile(

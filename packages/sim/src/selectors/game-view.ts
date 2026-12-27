@@ -205,6 +205,7 @@ import {
 } from "../endgame/candidate-lifecycle.ts";
 import {
   genuineChanceAroundProof,
+  genuineChanceEstimate,
   type GenuineChanceEstimate,
 } from "../endgame/genuine-chance.ts";
 import { candidateContainmentCapacity } from "../endgame/latent-hazard.ts";
@@ -2061,6 +2062,40 @@ function practiceKnowledge(
   };
 }
 
+/** Candidates still in the lab that the team judged again in this week. */
+function secondLooksAt(
+  state: Readonly<GameState>,
+  week: number,
+): readonly SafetyPracticeSecondLookView[] {
+  return Object.values(state.lineageSIRecords).flatMap((lineage) => {
+    const reading = lineage.teamReading;
+    if (reading?.lookedAgainAt !== week) return [];
+    const model = Object.values(state.models).findLast(
+      (candidate) =>
+        candidate.lineageId === lineage.lineageId &&
+        candidate.ownerLabId === state.run.playerLabId &&
+        candidate.candidateArtifact !== undefined &&
+        canBeUsed(candidate),
+    );
+    const chance = genuineChanceEstimate(state, lineage.lineageId);
+    if (model === undefined || chance === undefined) return [];
+    return [
+      {
+        modelId: model.id,
+        modelDisplayName: model.displayName,
+        saysGenuine: reading.saysGenuine,
+        outcome:
+          reading.changedMind === undefined
+            ? "first-view"
+            : reading.changedMind
+              ? "changed-mind"
+              : "same-view",
+        chanceLabel: chance.label,
+      },
+    ];
+  });
+}
+
 export interface SafetyPracticeBenefitsView {
   readonly auditTimeReductionPercent: number;
   readonly evaluationCashReductionPercent: number;
@@ -2098,6 +2133,15 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly createdAtTick: number;
 }
 
+export interface SafetyPracticeSecondLookView {
+  readonly modelId: string;
+  readonly modelDisplayName: string;
+  readonly saysGenuine: boolean;
+  readonly outcome: "first-view" | "same-view" | "changed-mind";
+  /** "49–74%", how likely the lab now thinks it is that the candidate is real. */
+  readonly chanceLabel: string;
+}
+
 export interface SafetyPracticeLevelPresentationQueueItemView {
   readonly key: string;
   readonly kind: "safety-practice-level";
@@ -2116,6 +2160,8 @@ export interface SafetyPracticeLevelPresentationQueueItemView {
   readonly practiceXpGained: number;
   readonly previousBenefits: SafetyPracticeBenefitsView;
   readonly currentBenefits: SafetyPracticeBenefitsView;
+  /** Candidates the team judged again with its new skill, this same week. */
+  readonly secondLooks: readonly SafetyPracticeSecondLookView[];
   readonly nextLevel?: number;
   readonly nextThreshold?: number;
   readonly pointsToNextLevel: number;
@@ -6366,6 +6412,7 @@ export function projectGameView(
           practiceXpGained: item.practiceXpGained,
           previousBenefits: benefits(previousPractice),
           currentBenefits: benefits(currentPractice),
+          secondLooks: secondLooksAt(state, item.createdAt),
           ...(currentPractice.nextThreshold === undefined
             ? {}
             : {

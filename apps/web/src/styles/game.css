@@ -16115,6 +16115,17 @@ html[data-theme="dark"] .evaluation-priority-strip article.urgent {
   font-size: 15px;
   line-height: 1.55;
 }
+.anomaly-dialog-meaning {
+  max-width: 840px;
+  margin: 0 0 12px;
+  color: #4d5c61;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.anomaly-card .anomaly-card-story {
+  margin: 4px 0;
+  line-height: 1.45;
+}
 .anomaly-dossier-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -27977,6 +27988,7 @@ html[data-theme="dark"] .anomaly-dialog-header > span {
   background: #321f1b;
 }
 html[data-theme="dark"] .anomaly-dialog-lede,
+html[data-theme="dark"] .anomaly-dialog-meaning,
 html[data-theme="dark"] .anomaly-severity-note,
 html[data-theme="dark"] .anomaly-decision-grid > article > p:not(.eyebrow) {
   color: #c1cfca;

@@ -1586,6 +1586,7 @@ describe("projectGameView", () => {
       },
       nextLevel: 3,
       nextThreshold: 5,
+      secondLooks: [],
       pointsToNextLevel: 3,
     });
     expect(JSON.stringify(view.presentationQueue.at(-1))).not.toMatch(

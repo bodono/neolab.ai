@@ -83,7 +83,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       "False alarm",
     );
     expect(dialog?.querySelector(".anomaly-result-card")?.textContent).toContain(
-      "Evaluation artefact identified",
+      "The test was wrong, not the model",
     );
     expect(dialog?.textContent).toContain("DeepSearch-3");
     expect(dialog?.textContent).toContain("Alignment interview");
@@ -98,6 +98,72 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     ].find((button) => button.textContent?.trim() === "Continue time");
     act(() => continueButton?.click());
     expect(onResume).toHaveBeenCalledOnce();
+  });
+
+  it("says what was confirmed, about which model, and what it means", () => {
+    const onDecided = vi.fn();
+    act(() =>
+      root.render(
+        <AnomalyInvestigationDialog
+          anomaly={
+            {
+              anomalyId: "anomaly:test",
+              sourceEvaluationId: "evaluation:test",
+              underlyingCase: "deceptive-intent",
+              observationCount: 1,
+              createdAtTick: 18,
+              observedSeverity: 78.4,
+              severityLabel: "Critical",
+              status: "confirmed",
+              investigationAttempts: 1,
+              actionQuote: {
+                cashCostMillions: 50,
+                auraCost: 12,
+                durationWeeks: 6,
+                majorProjectSlots: 1,
+                mitigationControlBonus: 5,
+                mitigationSecurityBonus: 5,
+              },
+            } as DialogProps["anomaly"]
+          }
+          model={
+            {
+              modelId: "model:test",
+              displayName: "DeepSearch-3",
+              evaluations: [],
+            } as unknown as DialogProps["model"]
+          }
+          onDecided={onDecided}
+          onReviewEvidence={vi.fn()}
+          onResume={vi.fn()}
+          runtime={
+            {
+              validate: () => ({ ok: true, errors: [] }),
+              dispatch: vi.fn(),
+            } as unknown as DialogProps["runtime"]
+          }
+          view={
+            {
+              meta: { tick: 24 },
+              identity: { labId: "lab:player" },
+              facilities: { capacity: { slotsForNewWork: 1 } },
+            } as unknown as DialogProps["view"]
+          }
+        />,
+      ),
+    );
+    const dialog = mount.querySelector<HTMLElement>(".anomaly-investigation-dialog");
+    expect(dialog?.querySelector("h2")?.textContent).toBe(
+      "DeepSearch-3: the warning was real",
+    );
+    expect(dialog?.textContent).toContain("DECEPTIVE INTENT");
+    expect(dialog?.textContent).toContain("Its private notes planned one thing");
+    expect(dialog?.textContent).toContain("It misleads people on purpose");
+    const later = [...dialog!.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.textContent === "Not now",
+    );
+    act(() => later?.click());
+    expect(onDecided).toHaveBeenCalledOnce();
   });
 
   it("keeps an inconclusive warning open and points to Evaluation quality", () => {

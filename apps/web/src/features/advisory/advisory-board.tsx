@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 
 import { formatTeraflops, formatValuation, type GameView } from "@neolab/sim/public";
 
+import { warningNeedsDecision } from "../models/anomaly-presentation.ts";
 import { trainingCouldStartNow } from "../models/training-queue.ts";
+import { warningStory } from "../models/warning-story.ts";
 
 export type AdvisoryDestination =
   | "compute"
@@ -62,18 +64,14 @@ function modelHasProductisation(
   );
 }
 
-function activeAnomalyCount(
+/** Warnings that wait for the player. One the lab is already working on does not. */
+function waitingWarnings(
   model: GameView["models"]["cards"][number] | undefined,
-): number {
+): GameView["models"]["cards"][number]["anomalies"] {
   return (
     model?.anomalies.filter(
-      (anomaly) =>
-        anomaly.status === "unresolved" ||
-        anomaly.status === "investigating" ||
-        anomaly.status === "inconclusive" ||
-        anomaly.status === "confirmed" ||
-        anomaly.status === "mitigating",
-    ).length ?? 0
+      (anomaly) => warningNeedsDecision(anomaly) && !anomaly.heldByCrisis,
+    ) ?? []
   );
 }
 
@@ -110,7 +108,8 @@ export function buildAdvisoryRecommendations(
   const recruitableCandidate = view.people.market.candidates.find(
     (candidate) => candidate.listedTerms.blockers.length === 0,
   );
-  const unresolvedAnomalies = activeAnomalyCount(model);
+  const warnings = waitingWarnings(model);
+  const confirmedWarning = warnings.find(({ status }) => status === "confirmed");
   const safetyShareOfResearch =
     view.compute.allocation.research.physicalGpusPerWeek <= 0
       ? 0
@@ -280,14 +279,21 @@ export function buildAdvisoryRecommendations(
     });
   }
 
-  if (model !== undefined && unresolvedAnomalies > 0 && !evaluationRunning) {
+  if (model !== undefined && warnings.length > 0) {
     recommendations.push({
       id: "investigate-anomalies",
       score: 101,
       adviser: "SAFETY CHAIR",
-      title: `${String(unresolvedAnomalies)} model anomal${unresolvedAnomalies === 1 ? "y needs" : "ies need"} scrutiny`,
+      title:
+        confirmedWarning !== undefined
+          ? `A warning about ${model.displayName} was real, and nobody is repairing it`
+          : warnings.length === 1
+            ? `A warning about ${model.displayName} is waiting for you`
+            : `${String(warnings.length)} warnings about ${model.displayName} are waiting for you`,
       reason:
-        "Unresolved warning signals make deployment evidence weaker. Run or review evaluations before treating absence of proof as proof of absence.",
+        confirmedWarning !== undefined
+          ? `${warningStory(view, confirmedWarning).meaning} A repair strengthens the lab's controls around it.`
+          : "An open warning weakens your evidence and can raise the risk of an accident. Look into it, or decide to live with it.",
       actionLabel: "Open evaluations",
       destination: "evaluations",
       urgency: "now",

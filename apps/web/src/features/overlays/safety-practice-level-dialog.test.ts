@@ -38,6 +38,15 @@ const item: SafetyPracticeLevelPresentationQueueItemView = {
     automaticSafetyTraits: 4,
     readingAccuracyPercent: 72,
   },
+  secondLooks: [
+    {
+      modelId: "model:candidate",
+      modelDisplayName: "DeepSearch-11",
+      saysGenuine: false,
+      outcome: "changed-mind",
+      chanceLabel: "12–31%",
+    },
+  ],
   nextLevel: 7,
   nextThreshold: 52,
   pointsToNextLevel: 10,
@@ -64,6 +73,11 @@ describe("SafetyPracticeLevelDialog", () => {
     expect(html).toContain("+16.8%");
     expect(html).toContain("4 of 4");
     expect(html).toContain("your team is right about whether a candidate is real");
+    expect(html).toContain("YOUR TEAM LOOKED AGAIN");
+    expect(html).toContain("12–31%");
+    expect(html).toContain(
+      "The team has changed its mind: it now thinks it isn&#x27;t real.",
+    );
     expect(html).toContain("WHAT IMPROVED THIS TIME");
     expect(html).toContain("Better judgement of candidates, from 70%");
     // Already reading every trait, so there is no gain to announce.
