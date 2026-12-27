@@ -851,6 +851,7 @@ export type EventMetricKey =
   | "player.safety.evalQuality"
   | "player.safety.practicalControl"
   | "player.safety.securityPosture"
+  | "player.safety.unseenMoves"
   | "player.organisation.boardPatience"
   | "player.politics.governmentTrust"
   | "player.politics.governmentAttention"
@@ -1096,7 +1097,7 @@ export interface EventDefinition {
    * generation's price, so opening-era figures stay meaningful late game.
    * "fixed" keeps amounts that are already authored at their intended scale.
    */
-  readonly cashScaling?: "era" | "fixed";
+  readonly cashScaling?: "era" | "fixed" | "emergency";
   readonly expiryWeeks?: number;
   readonly defaultOptionId?: string;
   readonly titleKey: string;
@@ -1154,6 +1155,7 @@ export const eventPredicateDefinitionSchema: z.ZodType = z.lazy(() =>
           "player.safety.evalQuality",
           "player.safety.practicalControl",
           "player.safety.securityPosture",
+          "player.safety.unseenMoves",
           "player.organisation.boardPatience",
           "player.politics.governmentTrust",
           "player.politics.governmentAttention",
@@ -1408,7 +1410,7 @@ export const eventDefinitionSchema = z
       })
       .strict(),
     unique: z.boolean(),
-    cashScaling: z.enum(["era", "fixed"]).optional(),
+    cashScaling: z.enum(["era", "fixed", "emergency"]).optional(),
     expiryWeeks: z.number().int().positive().optional(),
     defaultOptionId: eventNonEmpty.optional(),
     titleKey: eventNonEmpty,
@@ -1428,6 +1430,7 @@ export const eventDefinitionSchema = z
               "player.safety.evalQuality",
               "player.safety.practicalControl",
               "player.safety.securityPosture",
+              "player.safety.unseenMoves",
               "player.organisation.boardPatience",
               "player.politics.governmentTrust",
               "player.politics.governmentAttention",

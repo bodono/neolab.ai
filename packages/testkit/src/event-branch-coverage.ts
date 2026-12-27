@@ -334,6 +334,21 @@ function applyMetric(
       }
       return;
     }
+    case "player.safety.unseenMoves": {
+      const modelId = lab.models.currentModelId;
+      if (modelId === undefined) return;
+      lab.autonomy.escalations = Array.from(
+        { length: Math.max(0, value) },
+        (_, index) => ({
+          id: `event-coverage:unseen-move:${String(index)}`,
+          stage: "experiments",
+          modelId,
+          detectedAt: draft.run.tick,
+          status: "ignored",
+        }),
+      );
+      return;
+    }
     case "player.ai.launched":
       if (value >= 1 && lab.models.currentModelId !== undefined) {
         lab.models.commercialModelId = lab.models.currentModelId;

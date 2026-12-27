@@ -21,7 +21,7 @@ events:
     weightModifiers: []
     cooldown: { group: autonomy-escalation, weeks: 0 }
     unique: false
-    cashScaling: fixed
+    cashScaling: emergency
     expiryWeeks: 4
     defaultOptionId: pull-access
     titleKey: event.autonomy.experiments.title
@@ -90,7 +90,7 @@ events:
     weightModifiers: []
     cooldown: { group: autonomy-escalation, weeks: 0 }
     unique: false
-    cashScaling: fixed
+    cashScaling: emergency
     titleKey: event.autonomy.intrusion.title
     bodyKey: event.autonomy.intrusion.body
     educationKey: event.autonomy.intrusion.education
@@ -99,6 +99,8 @@ events:
         metric: player.safety.evalQuality
       - textKey: event.autonomy.intrusion.evidence.incidents
         metric: player.incidents.recentCount
+      - textKey: event.autonomy.intrusion.evidence.unseen
+        metric: player.safety.unseenMoves
     tokenBindings:
       - { token: MODEL_NAME, source: trigger-text }
     options:
@@ -171,7 +173,7 @@ events:
     weightModifiers: []
     cooldown: { group: autonomy-escalation, weeks: 0 }
     unique: false
-    cashScaling: fixed
+    cashScaling: emergency
     titleKey: event.autonomy.exfiltration.title
     bodyKey: event.autonomy.exfiltration.body
     educationKey: event.autonomy.exfiltration.education
@@ -180,6 +182,8 @@ events:
         metric: player.safety.evalQuality
       - textKey: event.autonomy.exfiltration.evidence.incidents
         metric: player.incidents.recentCount
+      - textKey: event.autonomy.exfiltration.evidence.unseen
+        metric: player.safety.unseenMoves
     tokenBindings:
       - { token: MODEL_NAME, source: trigger-text }
       - { token: LAB, source: player-lab-name }
@@ -239,7 +243,7 @@ events:
     weightModifiers: []
     cooldown: { group: autonomy-escalation, weeks: 0 }
     unique: false
-    cashScaling: fixed
+    cashScaling: emergency
     titleKey: event.autonomy.infrastructure.title
     bodyKey: event.autonomy.infrastructure.body
     educationKey: event.autonomy.infrastructure.education
@@ -248,6 +252,8 @@ events:
         metric: player.safety.practicalControl
       - textKey: event.autonomy.infrastructure.evidence.security
         metric: player.safety.securityPosture
+      - textKey: event.autonomy.infrastructure.evidence.unseen
+        metric: player.safety.unseenMoves
     tokenBindings:
       - { token: MODEL_NAME, source: trigger-text }
     options:

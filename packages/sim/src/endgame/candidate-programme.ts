@@ -1,4 +1,5 @@
 import type { CompiledContent } from "@neolab/content-schema";
+import { cannotPay } from "../finance/affordability.ts";
 import { advanceWeeklyProgress } from "../projects/progress.ts";
 
 import { formatTeraflops, planFlopsReservation } from "../compute/flops.ts";
@@ -482,7 +483,8 @@ export function quoteAgiComponent(
   ) {
     blockers.push(`Requires ${rule.requirement.facilityLabel ?? "a larger facility"}`);
   }
-  if (lab.finance.cash < rule.cashCostMillions) blockers.push("Insufficient cash");
+  if (cannotPay(lab.finance.cash, rule.cashCostMillions))
+    blockers.push("Insufficient cash");
 
   const reservations = resolveGpuReservations(state, content, labId, "committed");
   const teraflops = rule.reservedTeraflops;

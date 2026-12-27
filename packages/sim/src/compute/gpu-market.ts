@@ -1,5 +1,6 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
+import { cannotPay } from "../finance/affordability.ts";
 import type { GpuLotId, LabId } from "../model/ids.ts";
 import type { GameState } from "../model/state.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
@@ -215,11 +216,7 @@ export function quoteGpuPurchase(
         `this order would require ${formatGpuCount(capacity.projectedOwnedPhysicalGpus)}. Build more capacity or sell older hardware.`,
     );
   }
-  if (
-    upfrontCostMillions > 0 &&
-    lab.finance.cash < upfrontCostMillions &&
-    !openingCreditAvailable
-  ) {
+  if (cannotPay(lab.finance.cash, upfrontCostMillions) && !openingCreditAvailable) {
     blockers.push("Insufficient cash");
   }
   return {

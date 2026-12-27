@@ -11,6 +11,7 @@ import { eventCashMultiplier, scaleEventCash } from "./event-cash.ts";
 import { governmentInterventionTriggerKey } from "./government-intervention-lifecycle.ts";
 import { eventHasSpentOption } from "./spent-gains.ts";
 
+import { cannotPay } from "../finance/affordability.ts";
 import { applyEffects } from "../engine/effect-executor.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import { evaluatePredicate, readMetric } from "../engine/predicates.ts";
@@ -1032,7 +1033,7 @@ function affordabilityBlockers(
     0,
   );
   return [
-    ...(lab.finance.cash < cashCost ? ["Insufficient cash"] : []),
+    ...(cannotPay(lab.finance.cash, cashCost) ? ["Insufficient cash"] : []),
     ...(lab.aura.spendable < auraCost ? ["Insufficient Aura"] : []),
   ];
 }

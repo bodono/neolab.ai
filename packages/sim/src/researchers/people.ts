@@ -1,5 +1,6 @@
 import type { CompiledContent, ResearcherDefinition } from "@neolab/content-schema";
 
+import { cannotPay } from "../finance/affordability.ts";
 import { calculateAuraSignal } from "../aura/aura.ts";
 import { applyEffects } from "../engine/effect-executor.ts";
 import { formatValuation } from "../finance/valuation.ts";
@@ -983,7 +984,7 @@ export function quoteRetentionOffer(
   } else if (poaching.playerRetentionStrength > 0) {
     blockers.push("A retention response is already on record");
   }
-  if (lab.finance.cash < signingCash) blockers.push("Insufficient cash");
+  if (cannotPay(lab.finance.cash, signingCash)) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraSpend) blockers.push("Insufficient Aura");
   const strengthGain = terms.strength;
   return {
@@ -1095,7 +1096,7 @@ export function quoteDismissal(
   if (researcher.employerLabId !== labId || researcher.status === "departed") {
     blockers.push("Researcher is not employed by this lab");
   }
-  if (lab.finance.cash < severanceCash) blockers.push("Insufficient cash");
+  if (cannotPay(lab.finance.cash, severanceCash)) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraLoss) blockers.push("Insufficient Aura");
   return {
     researcherId,

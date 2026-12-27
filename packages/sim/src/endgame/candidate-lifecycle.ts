@@ -1,5 +1,6 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
+import { cannotPay } from "../finance/affordability.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { safetyPracticeProfile } from "../evaluations/safety-practice.ts";
@@ -671,7 +672,7 @@ export function quoteCandidateIncidentReview(
         `Requires containment-review preparedness ${String(requiredPreparedness)}; current ${preparedness.toFixed(1)}`,
       );
     }
-    if (lab === undefined || lab.finance.cash < cashCostMillions) {
+    if (lab === undefined || cannotPay(lab.finance.cash, cashCostMillions)) {
       blockers.push("Insufficient cash");
     }
     if (lab === undefined || lab.aura.spendable < auraCost) {
