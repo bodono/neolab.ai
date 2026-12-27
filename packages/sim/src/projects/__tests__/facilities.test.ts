@@ -188,20 +188,20 @@ describe("facility content and quotes", () => {
       ).blockers;
 
     expect(blockers("base:facility.power-and-cooling-2")).toContain(
-      "Requires the scaling phase",
+      "Opens at world capability 30",
     );
 
     state.run.phase = "scaling";
     expect(blockers("base:facility.power-and-cooling-2")).not.toContain(
-      "Requires the scaling phase",
+      "Opens at world capability 30",
     );
     expect(blockers("base:facility.power-and-cooling-3")).toContain(
-      "Requires the frontier phase",
+      "Opens at world capability 60",
     );
 
     state.run.phase = "frontier";
     expect(blockers("base:facility.power-and-cooling-3")).not.toContain(
-      "Requires the frontier phase",
+      "Opens at world capability 60",
     );
     expect(blockers("base:facility.power-and-cooling-4")).toContain(
       "Requires Rubin-era hardware",

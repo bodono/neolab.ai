@@ -2020,7 +2020,12 @@ function TrainingOutcomeReport({
                     ? currentCard === undefined
                       ? "The lab has no model in service."
                       : `The lab now uses ${currentCard.displayName}.`
-                    : "The model is current, but still needs a launch plan."}
+                    : currentCard?.deployment.irreversible === true
+                      ? "The model is current, and anybody can download its weights."
+                      : currentCard !== undefined &&
+                          currentCard.deployment.policy !== "internal-only"
+                        ? "The model is current, and customers are using it."
+                        : "The model is current, but still needs a launch plan."}
       </p>
       {failed || latest.training.capabilityLostToSetbacks === 0 ? null : (
         <p className="training-outcome-loss" role="note">
@@ -3021,6 +3026,8 @@ function TrainingDialog({
 }
 
 export function ModelsWorkspace({
+  launchRequested = false,
+  onLaunchShown,
   content,
   onOpenAnomaly,
   onOpenEvaluations,
@@ -3045,6 +3052,9 @@ export function ModelsWorkspace({
   readonly requestedEvaluationWorkspace?: EvaluationWorkspaceTab;
   readonly requestedModelId?: string;
   readonly requestedWorkspace?: ModelWorkspaceTab;
+  /** Open the launch plan at once; the player has just pressed "Configure launch". */
+  readonly launchRequested?: boolean;
+  readonly onLaunchShown?: () => void;
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
   readonly workspaceMode?: ModelsWorkspaceMode;
@@ -3076,6 +3086,11 @@ export function ModelsWorkspace({
   );
   const [trainingOpen, setTrainingOpen] = useState(false);
   const [productisationOpen, setProductisationOpen] = useState(false);
+  useEffect(() => {
+    if (!launchRequested) return;
+    setProductisationOpen(true);
+    onLaunchShown?.();
+  }, [launchRequested, onLaunchShown]);
   const [confirmingRelease, setConfirmingRelease] = useState<string>();
   const [custodyNotice, setCustodyNotice] = useState<string | undefined>();
   const [nominationModelId, setNominationModelId] = useState<string | undefined>();

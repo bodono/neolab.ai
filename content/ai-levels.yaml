@@ -26,7 +26,7 @@ tiers:
     level: 0
     name: Research Prototype
     nominalFrontierCapability: { min: 0, max: 9 }
-    summary: Works in the lab, on the benchmark, with its author standing next to it. Nobody should build a product on it yet.
+    summary: Works in the lab, on the benchmark, with its author standing next to it. Customers will have to manage without the author.
     unlockTags: [benchmark-experiments]
 
   - id: capability-tier-1-narrow-specialist

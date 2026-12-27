@@ -2215,7 +2215,7 @@ export function validateCommand(
       }
       case "start-training-run": {
         const quote = quoteTrainingRun(state, content, command);
-        return `${quote.displayName} training authorised: ${formatTeraflops(quote.committedTeraflops)} for ${String(quote.durationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)} · ${String(quote.reservedPhysicalGpus)} physical GPUs reserved`;
+        return `${quote.displayName} training authorised: ${formatTeraflops(quote.committedTeraflops)} for ${String(quote.durationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)} · ${quote.reservedPhysicalGpus.toLocaleString("en-US")} physical GPUs reserved`;
       }
       case "start-evaluation": {
         const quote = quoteEvaluation(state, content, command);

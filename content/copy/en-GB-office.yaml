@@ -31,8 +31,8 @@ messages:
     own staff read it and go quiet.
   event.office.first-letter.small-company.label: Say you are a small software company
   event.office.first-letter.small-company.preview: >-
-    True this month. Nobody has to tidy up, so research moves a little faster. She writes
-    down the date and leaves the question open.
+    True, if you don't count the hardware. Nobody has to tidy up, so research moves a little
+    faster. She writes down the date and leaves the question open.
 
   # --- paragraph ---
   event.office.paragraph.title: She needs a paragraph by Friday

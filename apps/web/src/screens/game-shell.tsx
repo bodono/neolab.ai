@@ -225,6 +225,8 @@ export function GameShell({
   const [openedResearchDirection, setOpenedResearchDirection] = useState<string>();
   const [modelWorkspaceTab, setModelWorkspaceTab] = useState<ModelWorkspaceTab>("train");
   const [requestedModelId, setRequestedModelId] = useState<string>();
+  const [launchRequested, setLaunchRequested] = useState(false);
+  const launchShown = useCallback(() => setLaunchRequested(false), []);
   const [evaluationRequest, setEvaluationRequest] = useState<{
     readonly modelId: string;
     readonly workspace: EvaluationWorkspaceTab;
@@ -2066,6 +2068,8 @@ export function GameShell({
                       );
                     }}
                     onWorkspaceChange={setModelWorkspaceTab}
+                    launchRequested={launchRequested}
+                    onLaunchShown={launchShown}
                     {...(requestedModelId === undefined ? {} : { requestedModelId })}
                     requestedWorkspace={modelWorkspaceTab}
                     runtime={runtime}
@@ -2444,6 +2448,7 @@ export function GameShell({
           runtime.acknowledgePresentation(key);
           setRequestedModelId(presentation.modelId);
           setModelWorkspaceTab("release");
+          setLaunchRequested(true);
           navigateSection("models");
         }}
         onInspectPresentation={(key) => {
