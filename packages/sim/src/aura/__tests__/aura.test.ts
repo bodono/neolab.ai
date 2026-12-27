@@ -307,6 +307,45 @@ describe("Aura ledger and public signal", () => {
     );
   });
 
+  it("thanks a lab for progress, not for giving away one weak model after another", () => {
+    const draft = mutable(newState());
+    const lab = draft.labs[draft.run.playerLabId];
+    const model = lab?.models.currentModelId
+      ? draft.models[lab.models.currentModelId]
+      : undefined;
+    if (lab === undefined || model?.measuredCapability === undefined) {
+      throw new Error("fixture missing");
+    }
+    model.measuredCapability.frontierCapability = rating(20);
+    model.flags["deployment:public-launch:aura-awarded"] = true;
+    model.flags["deployment:weights-release:aura-awarded"] = true;
+    const next = structuredClone(model);
+    next.id = "test-model:next" as typeof model.id;
+    next.displayName = "The next one";
+    delete next.flags["deployment:weights-release:aura-awarded"];
+    draft.models[next.id] = next;
+    lab.models.modelIds.push(next.id);
+    const full = content.deployment.policies["weights-release"].oneTimeAura;
+    const quoteAt = (capability: number) => {
+      if (next.measuredCapability === undefined) throw new Error("fixture missing");
+      next.measuredCapability.frontierCapability = rating(capability);
+      return quoteDeploymentAura(draft, content, next.id, "weights-release");
+    };
+
+    expect(quoteAt(3).rawAura).toBe(0);
+    expect(quoteAt(20)).toMatchObject({
+      rawAura: 0,
+      alreadyReleased: { displayName: model.displayName, thanksShare: 0 },
+    });
+    expect(quoteAt(22).rawAura).toBe(Math.round(full * 0.4));
+    expect(quoteAt(25).rawAura).toBe(full);
+    expect(quoteAt(25).alreadyReleased).toBeUndefined();
+
+    // Another lab's gifts do not count against this one.
+    model.ownerLabId = "test-lab:elsewhere" as typeof model.ownerLabId;
+    expect(quoteAt(3).rawAura).toBe(full);
+  });
+
   it("keeps a first weights-release choice planned until productisation completes", () => {
     const draft = mutable(newState());
     const lab = draft.labs[draft.run.playerLabId];

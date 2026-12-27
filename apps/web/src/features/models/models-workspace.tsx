@@ -920,7 +920,7 @@ function deploymentPolicyPurpose(
     case "open-api":
       return "The broadest managed API launch. It attracts more demand, but raises external-access risk and incident pressure.";
     case "weights-release":
-      return "The weights become permanently downloadable. You gain aura, but users run the model themselves: no managed serving demand or API revenue.";
+      return "The weights become permanently downloadable and people run them for themselves: nothing to serve and no API revenue. It earns Aura if it beats what you gave away before.";
   }
 }
 
@@ -938,6 +938,17 @@ function deploymentAuraImpact(
     return "Already earned";
   }
   return "No gain";
+}
+
+/** Why giving away this model earns less than the first one did. */
+export function weightsThanksNote(
+  preview: GameView["models"]["cards"][number]["deployment"]["auraPreviewByPolicy"][SetModelDeploymentPolicyCommand["policy"]],
+): string | undefined {
+  const released = preview.alreadyReleased;
+  if (released === undefined) return undefined;
+  return released.thanksShare <= 0
+    ? `Everyone already has ${released.displayName}, which is at least as good. They will say thank you, but quietly.`
+    : `Everyone already has ${released.displayName}, and this is a small step up from it. Expect about ${String(Math.max(1, Math.round(released.thanksShare * 100)))}% of the usual fuss.`;
 }
 
 function evaluationPurpose(definition: EvaluationDefinition): {
@@ -3544,6 +3555,7 @@ export function ModelsWorkspace({
       policy.policy !== "internal-only" && policy.policy !== "weights-release";
     const exposure = Math.round(policy.exposure * 100);
     const auraPreview = selected.deployment.auraPreviewByPolicy[policy.policy];
+    const thanksNote = weightsThanksNote(auraPreview);
     return (
       <article
         key={policy.policy}
@@ -3591,6 +3603,9 @@ export function ModelsWorkspace({
             <dd>{deploymentAuraImpact(auraPreview, policy.policy)}</dd>
           </div>
         </dl>
+        {thanksNote === undefined ? null : (
+          <small className="deployment-policy-timing">{thanksNote}</small>
+        )}
         <small className="deployment-policy-timing">
           {isBuildingLaunchPlan
             ? isDraftSelected

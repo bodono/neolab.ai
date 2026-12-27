@@ -1447,6 +1447,11 @@ export interface ModelCardView {
           readonly auraAward: number;
           readonly firstPublicLaunch: boolean;
           readonly firstWeightsRelease: boolean;
+          /** Weights the lab has already given away that leave less to be thanked for. */
+          readonly alreadyReleased?: {
+            readonly displayName: string;
+            readonly thanksShare: number;
+          };
         }
       >
     >;
@@ -5105,6 +5110,14 @@ function projectModels(
                   auraAward: preview.auraAward,
                   firstPublicLaunch: preview.firstPublicLaunch,
                   firstWeightsRelease: preview.firstWeightsRelease,
+                  ...(preview.alreadyReleased === undefined
+                    ? {}
+                    : {
+                        alreadyReleased: {
+                          displayName: preview.alreadyReleased.displayName,
+                          thanksShare: preview.alreadyReleased.thanksShare,
+                        },
+                      }),
                 },
               ];
             },
