@@ -14,8 +14,10 @@ import {
   isCatastropheCheckLegal,
   observeEvaluationTarget,
   RandomOracleV1,
+  WARNING_WAIT_WEEKS,
   rating,
   seed128,
+  validateCommand,
   type AnomalyId,
   type CommandId,
   type DeepMutable,
@@ -430,6 +432,44 @@ describe("anomaly decisions", () => {
     expect(state.models[currentModelId(state)]?.deployment.evidencePenalty).toBe(
       modelBeforeDismissal.deployment.evidencePenalty + 5,
     );
+  });
+
+  it("lets a warning wait once, then stops the clock and asks again", () => {
+    let state = insertAnomalies(scenario().withBaselineModel().build(), 1);
+    const anomalyId = state.models[currentModelId(state)]?.anomalies.at(-1);
+    if (anomalyId === undefined) throw new Error("warning missing");
+    const defer = (from: GameState) => ({
+      kind: "defer-anomaly" as const,
+      meta: {
+        commandId: `command:defer-${String(from.run.tick)}` as CommandId,
+        expectedTick: from.run.tick,
+        issuedBy: "player" as const,
+      },
+      labId: from.run.playerLabId,
+      anomalyId,
+    });
+    const lab = state.labs[state.run.playerLabId];
+    const askedAt = state.run.tick + WARNING_WAIT_WEEKS;
+    state = applyCommand(state, content, defer(state)).state;
+    expect(state.anomalies[anomalyId]).toMatchObject({
+      status: "unresolved",
+      askAgainAt: askedAt,
+    });
+    // Waiting costs nothing that dismissing it would.
+    expect(state.labs[state.run.playerLabId]?.safety).toEqual(lab?.safety);
+    expect(validateCommand(state, content, defer(state)).ok).toBe(false);
+
+    const stopped: number[] = [];
+    while (state.run.tick < askedAt) {
+      const week = advanceOneTick(state, content);
+      state = week.state;
+      if (week.state.run.autoPauseReasons.includes("anomaly-detected")) {
+        stopped.push(state.run.tick);
+      }
+    }
+    expect(stopped).toEqual([askedAt]);
+    expect(state.anomalies[anomalyId]?.status).toBe("unresolved");
+    expect(validateCommand(state, content, defer(state)).ok).toBe(false);
   });
 
   it("forces and auto-pauses the placeholder review at three severe unresolved anomalies", () => {

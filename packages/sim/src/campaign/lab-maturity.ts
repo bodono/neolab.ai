@@ -1037,6 +1037,7 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
     // their workspaces unlock. Their mandatory modals require a response, so these
     // reactive commands must remain available throughout the progressive campaign.
     case "dismiss-anomaly":
+    case "defer-anomaly":
     case "investigate-anomaly":
     case "choose-generic-advance":
     case "choose-publication-policy":

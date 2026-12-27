@@ -28,6 +28,7 @@ export type {
   StartTrainingRunCommand,
   StartEvaluationCommand,
   DismissAnomalyCommand,
+  DeferAnomalyCommand,
   InvestigateAnomalyCommand,
   CancelProjectCommand,
   MoveQueuedProjectCommand,

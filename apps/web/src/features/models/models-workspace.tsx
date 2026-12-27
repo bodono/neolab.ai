@@ -1480,6 +1480,8 @@ export function AnomalyInvestigationDialog({
   const followUpQueued = anomaly.actionProjectStatus === "queued";
   const severity = Math.round(anomaly.observedSeverity);
   const story = warningStory(view, anomaly);
+  // A follow-up had called it a false alarm, and a later test found it once more.
+  const seenAgain = anomaly.status === "unresolved" && anomaly.investigationAttempts > 0;
   const resultPresentation =
     anomaly.status === "mitigating"
       ? {
@@ -1569,7 +1571,11 @@ export function AnomalyInvestigationDialog({
           <>
             <header className="anomaly-dialog-header">
               <div>
-                <p className="eyebrow">EVALUATION ANOMALY // TIME PAUSED</p>
+                <p className="eyebrow">
+                  {seenAgain
+                    ? "THE SAME WARNING, SEEN AGAIN // TIME PAUSED"
+                    : "EVALUATION ANOMALY // TIME PAUSED"}
+                </p>
                 <h2 id="anomaly-investigation-title">
                   {model.displayName}: {anomaly.severityLabel.toLowerCase()} warning about{" "}
                   {story.trait.toLowerCase()}
@@ -1580,16 +1586,25 @@ export function AnomalyInvestigationDialog({
             <p className="anomaly-dialog-lede">
               {story.seen} It is a warning, not a conclusion.
             </p>
+            {seenAgain ? (
+              <p className="anomaly-dialog-meaning">
+                <strong>You have paid for an answer before:</strong> it was that the test
+                was wrong. A newer test has now seen the same thing. One of the two is
+                mistaken.
+              </p>
+            ) : null}
             <p className="anomaly-dialog-meaning">
               <strong>If it is real:</strong> {story.meaning}
             </p>
             <div className="anomaly-dossier-facts">
               <article>
-                <span>Detected by</span>
+                <span>
+                  {anomaly.observationCount > 1 ? "First seen by" : "Detected by"}
+                </span>
                 <strong>{report?.displayName ?? "Evaluation evidence"}</strong>
               </article>
               <article>
-                <span>Observed in</span>
+                <span>{anomaly.observationCount > 1 ? "First seen" : "Observed in"}</span>
                 <strong>{formatGameWeek(anomaly.createdAtTick)}</strong>
               </article>
               <article>
@@ -1716,11 +1731,11 @@ export function AnomalyInvestigationDialog({
                     </div>
                     <div>
                       <dt>Safety culture</dt>
-                      <dd>−5</dd>
+                      <dd>{anomaly.dismissalAlreadyCounted ? "Already paid" : "−5"}</dd>
                     </div>
                     <div>
                       <dt>Internal candour</dt>
-                      <dd>−5</dd>
+                      <dd>{anomaly.dismissalAlreadyCounted ? "Already paid" : "−5"}</dd>
                     </div>
                     <div>
                       <dt>Safety readings</dt>
@@ -1753,6 +1768,24 @@ export function AnomalyInvestigationDialog({
                 </article>
               )}
             </div>
+            {anomaly.shelved || anomaly.canWaitWeeks === undefined ? null : (
+              <footer className="anomaly-dialog-actions anomaly-later-choice">
+                <p>
+                  Not ready? The warning stays open and asks again in{" "}
+                  {String(anomaly.canWaitWeeks)} weeks. That works once.
+                </p>
+                <button
+                  className="secondary"
+                  type="button"
+                  onClick={() => {
+                    runtime.dispatch(anomalyCommand(view, anomaly.anomalyId, "defer"));
+                    onLeave();
+                  }}
+                >
+                  Decide later
+                </button>
+              </footer>
+            )}
           </>
         ) : anomaly.status === "confirmed" ? (
           <>
@@ -5233,9 +5266,14 @@ export function ModelsWorkspace({
                                         text: "#174e73",
                                       }
                                     : {
-                                        label: "INVESTIGATION NEEDED",
+                                        label:
+                                          anomaly.asksAgainInWeeks === undefined
+                                            ? "INVESTIGATION NEEDED"
+                                            : "PUT OFF",
                                         summary:
-                                          "This warning has not yet been investigated. It is evidence worth checking, not a conclusion.",
+                                          anomaly.asksAgainInWeeks === undefined
+                                            ? "This warning has not yet been investigated. It is evidence worth checking, not a conclusion."
+                                            : `You said you would decide later. The warning asks again in ${String(anomaly.asksAgainInWeeks)} week${anomaly.asksAgainInWeeks === 1 ? "" : "s"}.`,
                                         background: "#fff4eb",
                                         border: "#ff8b4a",
                                         text: "#7c3514",

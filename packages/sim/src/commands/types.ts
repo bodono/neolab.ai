@@ -273,6 +273,14 @@ export interface DismissAnomalyCommand {
   readonly anomalyId: AnomalyId;
 }
 
+/** Puts an unanswered warning off. It asks again once, some weeks later. */
+export interface DeferAnomalyCommand {
+  readonly kind: "defer-anomaly";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly anomalyId: AnomalyId;
+}
+
 export interface InvestigateAnomalyCommand {
   readonly kind: "investigate-anomaly";
   readonly meta: CommandMeta;
@@ -544,6 +552,7 @@ export type GameCommand =
   | StartTrainingRunCommand
   | StartEvaluationCommand
   | DismissAnomalyCommand
+  | DeferAnomalyCommand
   | InvestigateAnomalyCommand
   | CancelProjectCommand
   | MoveQueuedProjectCommand

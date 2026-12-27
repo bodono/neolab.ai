@@ -110,6 +110,9 @@ export function buildAdvisoryRecommendations(
   );
   const warnings = waitingWarnings(model);
   const confirmedWarning = warnings.find(({ status }) => status === "confirmed");
+  const askedAgainIn = Math.min(
+    ...warnings.map(({ asksAgainInWeeks }) => asksAgainInWeeks ?? 0),
+  );
   const safetyShareOfResearch =
     view.compute.allocation.research.physicalGpusPerWeek <= 0
       ? 0
@@ -305,7 +308,9 @@ export function buildAdvisoryRecommendations(
       reason:
         confirmedWarning !== undefined
           ? `${warningStory(view, confirmedWarning).meaning} A repair strengthens the lab's controls around it.`
-          : "An open warning weakens your evidence and can raise the risk of an accident. Look into it, or decide to live with it.",
+          : askedAgainIn > 0
+            ? `You put it off, and it asks again in ${String(askedAgainIn)} week${askedAgainIn === 1 ? "" : "s"}. It is easier to live with a model you have not sold.`
+            : "An open warning weakens your evidence and can raise the risk of an accident. Look into it, or decide to live with it.",
       actionLabel: "Open evaluations",
       destination: "evaluations",
       urgency: "now",

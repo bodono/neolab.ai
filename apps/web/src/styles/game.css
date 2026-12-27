@@ -16331,6 +16331,18 @@ html[data-theme="dark"] .evaluation-priority-strip article.urgent {
   justify-content: flex-end;
   gap: 8px;
 }
+.anomaly-later-choice {
+  align-items: center;
+}
+.anomaly-later-choice > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.anomaly-later-choice > button {
+  flex: none;
+}
 @media (max-width: 1100px) {
   .evaluation-workflow-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));

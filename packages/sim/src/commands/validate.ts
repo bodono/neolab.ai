@@ -33,7 +33,11 @@ import {
   quoteFundraisingCampaign,
 } from "../fundraising/fundraising.ts";
 import { quoteTrainingRun } from "../training/training.ts";
-import { quoteAnomalyAction, quoteEvaluation } from "../evaluations/evaluations.ts";
+import {
+  WARNING_WAIT_WEEKS,
+  quoteAnomalyAction,
+  quoteEvaluation,
+} from "../evaluations/evaluations.ts";
 import {
   launchHeldForContainment,
   quoteDeploymentAura,
@@ -143,6 +147,7 @@ import type {
   StartTrainingRunCommand,
   StartEvaluationCommand,
   DismissAnomalyCommand,
+  DeferAnomalyCommand,
   InvestigateAnomalyCommand,
   StartProductisationCommand,
   SetModelDeploymentPolicyCommand,
@@ -783,7 +788,7 @@ function validateStartEvaluation(
 function validateAnomalyAction(
   state: GameState,
   content: CompiledContent,
-  command: DismissAnomalyCommand | InvestigateAnomalyCommand,
+  command: DismissAnomalyCommand | DeferAnomalyCommand | InvestigateAnomalyCommand,
   errors: RuleViolation[],
 ): void {
   if (!validatePlayerLab(state, command.labId, errors)) return;
@@ -804,7 +809,15 @@ function validateAnomalyAction(
       message:
         command.kind === "investigate-anomaly"
           ? "Only an unresolved, inconclusive, or confirmed anomaly can be acted on"
-          : "Only an unresolved anomaly can be dismissed",
+          : command.kind === "defer-anomaly"
+            ? "Only an unanswered warning can wait"
+            : "Only an unresolved anomaly can be dismissed",
+    });
+  }
+  if (command.kind === "defer-anomaly" && anomaly.askAgainAt !== undefined) {
+    errors.push({
+      code: "warning-already-put-off",
+      message: "This warning has already been put off once",
     });
   }
   if (command.kind === "investigate-anomaly" && statusAllowed) {
@@ -1982,6 +1995,7 @@ export function validateCommand(
         break;
       }
       case "dismiss-anomaly":
+      case "defer-anomaly":
       case "investigate-anomaly":
         validateAnomalyAction(state, content, command, errors);
         break;
@@ -2264,6 +2278,8 @@ export function validateCommand(
       }
       case "dismiss-anomaly":
         return "Anomaly dismissed: Safety Culture −5, Internal Candour −5; the unresolved warning remains in the Safety Case and repeated dismissals increasingly bias internal evaluations toward reassuring answers";
+      case "defer-anomaly":
+        return `The warning stays open, and asks again in ${String(WARNING_WAIT_WEEKS)} weeks`;
       case "investigate-anomaly": {
         const quote = quoteAnomalyAction(state, content, command.anomalyId);
         const action = quote.mode === "mitigation" ? "mitigation" : "investigation";
@@ -2523,6 +2539,7 @@ export function validateCommand(
                                           command.kind === "move-queued-project" ||
                                           command.kind === "build-round-the-clock" ||
                                           command.kind === "dismiss-anomaly" ||
+                                          command.kind === "defer-anomaly" ||
                                           command.kind === "investigate-anomaly"
                                         ? state.run.tick
                                         : command.kind === "start-productisation"

@@ -1645,6 +1645,8 @@ export interface AnomalyState {
   /** Completed follow-ups, used to distinguish repeat inconclusive results. */
   readonly investigationAttempts?: number;
   readonly investigationDueAt?: Tick;
+  /** The player put the warning off until this week. It can be put off once. */
+  readonly askAgainAt?: Tick;
   readonly resolvedAt?: Tick;
 }
 

@@ -498,19 +498,24 @@ function cleanTestNotice(view: GameView, event: DomainEvent): CueRequest["notice
           (evaluation) => evaluation.evaluationId === event.evaluationId,
         )
       : undefined;
-  const learnt = (report?.observations ?? []).flatMap(({ target }) => {
-    const row = card?.safetyReadout.rows.find((candidate) => candidate.target === target);
-    return row?.minimum === undefined || row.maximum === undefined
+  const rows = (report?.observations ?? []).flatMap(
+    ({ target }) =>
+      card?.safetyReadout.rows.filter((candidate) => candidate.target === target) ?? [],
+  );
+  const learnt = rows.flatMap((row) =>
+    row.minimum === undefined || row.maximum === undefined
       ? []
-      : [`${row.label} ${String(row.minimum)}–${String(row.maximum)}`];
-  });
+      : [`${row.label} ${String(row.minimum)}–${String(row.maximum)}`],
+  );
+  // No warning is not the same as good news: the readings themselves can be bad.
+  const uneasy = rows.some(({ tone }) => tone === "uneasy" || tone === "alarm");
   return {
     title:
       card === undefined || report === undefined
-        ? "A safety test found nothing worrying"
-        : `${report.displayName}: nothing worrying about ${card.displayName}`,
-    detail: `${learnt.length === 0 ? "" : `The lab now reads: ${learnt.join(", ")}. `}This is useful evidence, not proof that the model is safe.`,
-    tone: "positive",
+        ? "A safety test raised no warning"
+        : `${report.displayName}: no warning about ${card.displayName}`,
+    detail: `${learnt.length === 0 ? "" : `The lab now reads: ${learnt.join(", ")}. `}${uneasy ? "It raised no warning, and those numbers are still not good." : "This is useful evidence, not proof that the model is safe."}`,
+    tone: uneasy ? "information" : "positive",
   };
 }
 

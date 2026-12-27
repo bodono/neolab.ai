@@ -2214,6 +2214,7 @@ const anomalySchema = z
     dismissalConsequencesApplied: z.boolean().optional(),
     investigationAttempts: finite.int().min(0).optional(),
     investigationDueAt: tickSchema.optional(),
+    askAgainAt: tickSchema.optional(),
     resolvedAt: tickSchema.optional(),
   })
   .strict();
