@@ -101,6 +101,25 @@ describe("incident alarm dialogs", () => {
     expect(review).toHaveBeenCalledOnce();
   });
 
+  it("counts what was lost in whole points", () => {
+    act(() =>
+      root.render(
+        <ModelIncidentAlertDialog
+          item={{
+            ...ordinary,
+            governmentTrustLost: 0.3,
+            governmentAttentionAdded: 10.841692598021908,
+          }}
+          onAcknowledge={vi.fn()}
+          onReview={vi.fn()}
+        />,
+      ),
+    );
+    const list = mount.querySelector("ul")?.textContent;
+    expect(list).toContain("+11 Government attention");
+    expect(list).not.toContain("Government trust");
+  });
+
   it("does not suggest a sealed archive could be nominated or deployed", () => {
     const show = (sealed: boolean) => {
       act(() =>

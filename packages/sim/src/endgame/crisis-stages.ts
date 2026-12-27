@@ -18,6 +18,7 @@
  */
 import { contentId, type CompiledContent, type ContentId } from "@neolab/content-schema";
 
+import { cannotPay } from "../finance/affordability.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
@@ -150,7 +151,7 @@ function commonBlockers(
   const lab = state.labs[labId];
   if (lab === undefined || lab.control !== "player") return ["Player lab not found"];
   const blockers: string[] = [];
-  if (lab.finance.cash < cashCostMillions) blockers.push("Insufficient cash");
+  if (cannotPay(lab.finance.cash, cashCostMillions)) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraCost) blockers.push("Insufficient Aura");
   if (calculateCrisisProjectCapacity(state, content, labId).available < 1) {
     blockers.push("No crisis project slots free");

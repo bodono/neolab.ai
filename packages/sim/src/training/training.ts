@@ -7,6 +7,7 @@ import {
   type TrainingScale,
 } from "@neolab/content-schema";
 
+import { cannotPay } from "../finance/affordability.ts";
 import { resolveGpuReservations } from "../compute/gpu-portfolio.ts";
 import {
   eraReferenceTeraflops,
@@ -896,11 +897,7 @@ export function quoteTrainingRun(
     "training",
   );
   const cashCostMillions = calculatedCashCostMillions;
-  if (
-    cashCostMillions > 0 &&
-    lab.finance.cash < cashCostMillions &&
-    !openingCreditAvailable
-  ) {
+  if (cannotPay(lab.finance.cash, cashCostMillions) && !openingCreditAvailable) {
     blockers.push("Insufficient cash");
   }
 

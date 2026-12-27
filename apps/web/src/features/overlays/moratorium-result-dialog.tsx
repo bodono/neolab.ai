@@ -68,8 +68,8 @@ export function MoratoriumResultDialog({
           <section className="political-cost">
             <span>POLITICAL CONSEQUENCE</span>
             <strong>
-              −{item.governmentTrustLost} trust · +{item.governmentAttentionAdded}{" "}
-              attention
+              −{Math.round(item.governmentTrustLost)} trust · +
+              {Math.round(item.governmentAttentionAdded)} attention
             </strong>
             <p>The failed appeal weakened the lab&apos;s standing.</p>
           </section>

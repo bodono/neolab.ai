@@ -1,4 +1,5 @@
 import { contentId, type CompiledContent } from "@neolab/content-schema";
+import { cannotPay } from "../finance/affordability.ts";
 import { advanceWeeklyProgress } from "../projects/progress.ts";
 
 import { applyEffects } from "../engine/effect-executor.ts";
@@ -426,7 +427,8 @@ export function quoteCoalitionProject(
   if (coalition.status === "active" || coalition.status === "fractured") {
     blockers.push(`Coalition projects cannot start while ${coalition.status}`);
   }
-  if (player.finance.cash < rule.cashCostMillions) blockers.push("Insufficient cash");
+  if (cannotPay(player.finance.cash, rule.cashCostMillions))
+    blockers.push("Insufficient cash");
   if (player.aura.spendable < rule.auraCost) blockers.push("Insufficient Aura");
   let assetUniqueToPlayer: boolean | undefined;
   if (projectType === "asset-contribution") {

@@ -13,6 +13,7 @@ import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { collectMandatoryTriggers, instantiateEvent } from "../../events/event-engine.ts";
+import { projectEventQueueView } from "../../selectors/event-view.ts";
 import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
 import { finaliseEndedRun } from "../../engine/score.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
@@ -617,6 +618,48 @@ describe("the autonomy escalation engine", () => {
           item.key.includes("autonomy-emergency-contained"),
       ),
     ).toBe(true);
+  });
+
+  it.each([
+    ["$9.2B", 9_200, [-6_900, -5_000, undefined]],
+    ["debts of $20.8B", -20_800, [undefined, undefined, undefined]],
+    ["$100B", 100_000, [-25_000, -18_000, undefined]],
+  ])("leaves a lab with %s every way to stop a model in the grid", (_, cash, costs) => {
+    const state = dangerousState(4);
+    const lab = state.labs[state.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    if (lab === undefined || modelId === undefined) throw new Error("fixture missing");
+    lab.finance.cash = cashMillions(cash);
+    const seen = { modelId, detectedAt: state.run.tick } as const;
+    lab.autonomy.escalations.push(
+      { ...seen, id: "a", stage: "experiments", status: "ignored" },
+      {
+        ...seen,
+        id: "b",
+        stage: "intrusion",
+        status: "ignored",
+        responseTag: "ignored",
+      },
+      { ...seen, id: "c", stage: "exfiltration", status: "ignored" },
+      { ...seen, id: "d", stage: "infrastructure", status: "pending-event" },
+    );
+    const opening = createTransaction(state);
+    instantiateEvent(opening, content, contentId("base:event.autonomy.infrastructure"), {
+      source: "mandatory",
+      triggerKey: "autonomy-escalation:d",
+      tokens: { ESCALATION_ID: "d", MODEL_NAME: "Test", MODEL_ID: modelId },
+    });
+    const opened = opening.commit({ description: "open infrastructure emergency" }).state;
+    const shown = projectEventQueueView(opened, content).items[0];
+    expect(shown?.options.map((option) => option.enabled)).toEqual([true, true, true]);
+    expect(
+      shown?.options.map((option) => {
+        const [cost] = option.knownCosts;
+        return cost?.kind === "add-resource" ? cost.amount : undefined;
+      }),
+    ).toEqual(costs);
+    // The one the player saw and let pass is not one the evaluations missed.
+    expect(shown?.evidence.map((line) => line.value)).toContain(2);
   });
 
   it("names the model that escaped even after the lab has moved to another", () => {

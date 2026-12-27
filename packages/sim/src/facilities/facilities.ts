@@ -1,5 +1,6 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
+import { cannotPay } from "../finance/affordability.ts";
 import { awardScore } from "../engine/score.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
@@ -210,11 +211,7 @@ export function quoteFacilityConstruction(
   if (definition.tier > facilityTierLimit(state, content)) {
     blockers.push(facilityTierBlocker(definition.tier));
   }
-  if (
-    upfrontCostMillions > 0 &&
-    lab.finance.cash < upfrontCostMillions &&
-    !openingCreditAvailable
-  ) {
+  if (cannotPay(lab.finance.cash, upfrontCostMillions) && !openingCreditAvailable) {
     blockers.push("Insufficient cash");
   }
   if (

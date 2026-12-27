@@ -70,6 +70,19 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
     playerVisible: true,
     read: (state) => playerLab(state).safety.securityPosture,
   },
+  "player.safety.unseenMoves": {
+    playerVisible: true,
+    // Found in the logs afterwards, once the model has been caught at something.
+    read: (state) => {
+      const lab = playerLab(state);
+      return lab.autonomy.escalations.filter(
+        (move) =>
+          move.modelId === lab.models.currentModelId &&
+          move.status === "ignored" &&
+          move.responseTag === undefined,
+      ).length;
+    },
+  },
   "player.organisation.boardPatience": {
     playerVisible: true,
     read: (state) => playerLab(state).organisation.boardPatience,

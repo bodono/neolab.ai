@@ -5,6 +5,7 @@ import {
   type ProductisationMode,
   type ProductisationRecipeDefinition,
 } from "@neolab/content-schema";
+import { cannotPay } from "../finance/affordability.ts";
 import { advanceWeeklyProgress } from "../projects/progress.ts";
 
 import { calculateAuraGain, modelLaunchBaseAura } from "../aura/aura.ts";
@@ -317,11 +318,7 @@ export function quoteProductisation(
   ) {
     blockers.push("This model already has an active productisation project");
   }
-  if (
-    cashCostMillions > 0 &&
-    lab.finance.cash < cashCostMillions &&
-    !openingCreditAvailable
-  ) {
+  if (cannotPay(lab.finance.cash, cashCostMillions) && !openingCreditAvailable) {
     blockers.push("Insufficient cash");
   }
   const engineeringBreakdown =

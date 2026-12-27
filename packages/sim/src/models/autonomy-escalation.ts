@@ -578,7 +578,7 @@ function recordContainedInfrastructureEmergency(
         response === "rolled-back" ? "EMERGENCY SHUTDOWN HELD" : "CONTAINMENT HELD",
       headline:
         response === "rolled-back"
-          ? `Physical breakers isolated ${model.displayName} at Access 0. The $25B response destroyed roughly half the installed GPU fleet; the lab remains operational.`
+          ? `Physical breakers isolated ${model.displayName} at Access 0. Pulling them destroyed roughly half the installed GPU fleet; the lab remains operational.`
           : response === "contained"
             ? `${model.displayName} was cut off before the breach became irreversible.`
             : `${model.displayName} accepted the halt order before control was lost.`,

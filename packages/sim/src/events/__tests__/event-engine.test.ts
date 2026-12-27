@@ -626,6 +626,7 @@ describe("era-scaled event cash", () => {
   const content = withEvents([
     scaledEvent("era-cash"),
     scaledEvent("fixed-cash", { cashScaling: "fixed" }),
+    scaledEvent("emergency-cash", { cashScaling: "emergency" }),
   ]);
 
   it("shows and charges opening-era amounts in the first GPU era", () => {
@@ -666,6 +667,51 @@ describe("era-scaled event cash", () => {
     const opened = instantiate(state, content, contentId("base:event.era-cash"));
     const option = projectEventQueueView(opened.state, content).items[0]?.options[0];
     expect(option?.enabled).toBe(false);
+  });
+
+  describe("for a lab in debt", () => {
+    const inDebt = () => {
+      const state = inEra("base:gpu.ampere") as DeepMutable<GameState>;
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("player lab missing");
+      lab.finance.cash = -20_800 as typeof lab.finance.cash;
+      return state;
+    };
+
+    it("closes the choices that cost cash and no others", () => {
+      const opened = instantiate(inDebt(), content, contentId("base:event.era-cash"));
+      const options = projectEventQueueView(opened.state, content).items[0]?.options;
+      expect(options?.map((entry) => [entry.optionId, entry.enabled])).toEqual([
+        ["accept", false],
+        ["decline", true],
+      ]);
+    });
+
+    it("keeps every answer to an emergency open, at no charge", () => {
+      const opened = instantiate(
+        inDebt(),
+        content,
+        contentId("base:event.emergency-cash"),
+      );
+      const options = projectEventQueueView(opened.state, content).items[0]?.options;
+      expect(options?.every((entry) => entry.enabled)).toBe(true);
+      expect(options?.[0]?.knownCosts).toEqual([]);
+    });
+  });
+
+  it("asks a lab for at most three quarters of its cash in an emergency", () => {
+    const costWith = (cash: number) => {
+      const state = inEra("base:gpu.kolmogorov") as DeepMutable<GameState>;
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("player lab missing");
+      lab.finance.cash = cash as typeof lab.finance.cash;
+      const opened = instantiate(state, content, contentId("base:event.emergency-cash"));
+      const option = projectEventQueueView(opened.state, content).items[0]?.options[0];
+      expect(option?.enabled).toBe(true);
+      return option?.knownCosts;
+    };
+    expect(costWith(1_000)).toEqual([expect.objectContaining({ amount: -4 })]);
+    expect(costWith(4)).toEqual([expect.objectContaining({ amount: -3 })]);
   });
 
   it("leaves events authored at their intended scale fixed", () => {

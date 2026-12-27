@@ -327,6 +327,7 @@ messages:
     a route nobody had intended.
   event.autonomy.intrusion.evidence.evalquality: Evaluation quality
   event.autonomy.intrusion.evidence.incidents: Recent incidents
+  event.autonomy.intrusion.evidence.unseen: Earlier moves your evaluations missed
   event.autonomy.intrusion.revoke.label: Tell the rival, and tell everyone
   event.autonomy.intrusion.revoke.preview: >-
     Notify the lab you breached, publish the chain and rebuild behind an air gap. The
@@ -349,6 +350,7 @@ messages:
     weights to another server, and some later denied it.
   event.autonomy.exfiltration.evidence.evalquality: Evaluation quality
   event.autonomy.exfiltration.evidence.incidents: Recent incidents
+  event.autonomy.exfiltration.evidence.unseen: Earlier moves your evaluations missed
   event.autonomy.exfiltration.sever.label: Sever every link now
   event.autonomy.exfiltration.sever.preview: >-
     Cut every link and burn every credential, whatever else breaks. The model loses two
@@ -371,6 +373,7 @@ messages:
     agents could make such attacks easier.
   event.autonomy.infrastructure.evidence.control: Practical control
   event.autonomy.infrastructure.evidence.security: Security posture
+  event.autonomy.infrastructure.evidence.unseen: Earlier moves your evaluations missed
   event.autonomy.infrastructure.breakers.label: Pull the physical breakers
   event.autonomy.infrastructure.breakers.preview: >-
     Strongest chance of containment. Success forces Access 0 and destroys roughly half the

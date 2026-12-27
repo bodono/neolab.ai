@@ -1,4 +1,5 @@
 import { contentId, type CompiledContent } from "@neolab/content-schema";
+import { cannotPay } from "../finance/affordability.ts";
 import { advanceWeeklyProgress } from "../projects/progress.ts";
 import { classifyCapabilityTier } from "../models/tiers.ts";
 import {
@@ -1760,7 +1761,7 @@ export function quoteLobbyingProject(
     Math.max(0.05, logisticProbability(strength.final, objectiveRule.difficulty)),
   );
   const blockers: string[] = [];
-  if (lab.finance.cash < cashCost) blockers.push("Insufficient cash");
+  if (cannotPay(lab.finance.cash, cashCost)) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraCost) blockers.push("Insufficient Aura");
   if (
     Object.values(state.projects).some(

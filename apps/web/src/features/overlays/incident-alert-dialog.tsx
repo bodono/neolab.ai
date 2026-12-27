@@ -36,11 +36,15 @@ export function ModelIncidentAlertDialog({
         incident.
       </>
     );
+  // These can stop at a limit part-way through a point; the screen counts whole ones.
+  const auraLost = Math.round(item.auraLoss);
+  const trustLost = Math.round(item.governmentTrustLost);
+  const attentionAdded = Math.round(item.governmentAttentionAdded);
   const hasDirectPenalty =
-    item.auraLoss > 0 ||
+    auraLost > 0 ||
     item.fineMillions > 0 ||
-    item.governmentTrustLost > 0 ||
-    item.governmentAttentionAdded > 0 ||
+    trustLost > 0 ||
+    attentionAdded > 0 ||
     item.hardwareGpusDestroyed > 0 ||
     item.researchOutputReductionPercent > 0;
   return (
@@ -70,19 +74,15 @@ export function ModelIncidentAlertDialog({
         <section className="incident-alert-consequences" aria-label="Consequences">
           <strong>IMMEDIATE CONSEQUENCES</strong>
           <ul>
-            {item.auraLoss > 0 ? <li>−{item.auraLoss} Aura</li> : null}
+            {auraLost > 0 ? <li>−{auraLost} Aura</li> : null}
             {item.fineMillions > 0 ? (
               <li>
                 {formatValuation(item.fineMillions)}{" "}
                 {item.cashLossLabel ?? "regulatory fine"}
               </li>
             ) : null}
-            {item.governmentTrustLost > 0 ? (
-              <li>−{item.governmentTrustLost} Government trust</li>
-            ) : null}
-            {item.governmentAttentionAdded > 0 ? (
-              <li>+{item.governmentAttentionAdded} Government attention</li>
-            ) : null}
+            {trustLost > 0 ? <li>−{trustLost} Government trust</li> : null}
+            {attentionAdded > 0 ? <li>+{attentionAdded} Government attention</li> : null}
             {item.hardwareGpusDestroyed > 0 ? (
               <li>
                 {item.hardwareGpusDestroyed.toLocaleString("en-GB")} installed GPUs

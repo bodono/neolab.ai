@@ -6,6 +6,7 @@ import {
   type EvaluationDefinition,
   type EvaluationTarget,
 } from "@neolab/content-schema";
+import { cannotPay } from "../finance/affordability.ts";
 import { advanceWeeklyProgress } from "../projects/progress.ts";
 
 import {
@@ -462,11 +463,7 @@ export function quoteEvaluation(
     );
   }
   if (!definition.playerStartable) blockers.push("This evaluation is automatic");
-  if (
-    cashCostMillions > 0 &&
-    lab.finance.cash < cashCostMillions &&
-    !openingCreditAvailable
-  ) {
+  if (cannotPay(lab.finance.cash, cashCostMillions) && !openingCreditAvailable) {
     blockers.push("Insufficient cash");
   }
   if (lab.aura.spendable < auraCost) blockers.push("Insufficient Aura");
@@ -1469,7 +1466,7 @@ export function quoteAnomalyAction(
       "Only an unresolved, inconclusive, or confirmed anomaly can be acted on",
     );
   }
-  if (lab.finance.cash < cashCostMillions) blockers.push("Insufficient cash");
+  if (cannotPay(lab.finance.cash, cashCostMillions)) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraCost) blockers.push("Insufficient Aura");
   return {
     anomalyId,

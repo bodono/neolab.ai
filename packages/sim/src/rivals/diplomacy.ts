@@ -1,3 +1,4 @@
+import { cannotPay } from "../finance/affordability.ts";
 import type { LabId } from "../model/ids.ts";
 import type {
   GameState,
@@ -214,7 +215,8 @@ export function quoteRivalDiplomacy(
     throw new Error(`Diplomacy requires a canonical rival lab, got ${rivalLabId}`);
   }
   const blockers: string[] = [];
-  if (player.finance.cash < rule.cashCostMillions) blockers.push("Insufficient cash");
+  if (cannotPay(player.finance.cash, rule.cashCostMillions))
+    blockers.push("Insufficient cash");
   if (player.aura.spendable < rule.auraCost) blockers.push("Insufficient Aura");
   if (
     strategy.agreements.some(
