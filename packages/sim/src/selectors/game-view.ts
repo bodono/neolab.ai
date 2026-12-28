@@ -1801,6 +1801,8 @@ export interface ModelsView {
     }[];
   };
   readonly safetyPractice: {
+    /** The standing order that sends each new warning to be investigated. */
+    readonly alwaysInvestigateWarnings: boolean;
     readonly score: number;
     readonly level: number;
     readonly label: string;
@@ -5780,6 +5782,7 @@ function projectModels(
         level: practice.level,
         label: practice.label,
         currentThreshold: practice.currentThreshold,
+        alwaysInvestigateWarnings: lab.safety.alwaysInvestigateWarnings === true,
         ...(practice.nextThreshold === undefined
           ? {}
           : { nextThreshold: practice.nextThreshold }),

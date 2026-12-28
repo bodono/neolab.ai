@@ -74,6 +74,7 @@ export {
   type DismissAnomalyCommand,
   type DeferAnomalyCommand,
   type InvestigateAnomalyCommand,
+  type SetWarningOrderCommand,
   type CancelProjectCommand,
   type MoveQueuedProjectCommand,
   type BuildRoundTheClockCommand,

@@ -853,6 +853,8 @@ export interface LabSafetyState {
   readonly controlTheory: Rating;
   readonly practicalControlStrength: Rating;
   readonly securityPosture: Rating;
+  /** The player's standing order: investigate each new warning without asking. */
+  readonly alwaysInvestigateWarnings?: true;
 }
 
 /** Organisational ratings (GDD section 31.3). */

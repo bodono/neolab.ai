@@ -725,14 +725,33 @@ function repeatIndex(
   ).length;
 }
 
+/**
+ * Which of the worrying things a test looked at it raises a warning about. The worst
+ * trait is the likeliest, but not the only one: a model that is mildly bad at three
+ * things should not send the same letter every time.
+ */
+function warningAbout<T extends { readonly danger: number }>(
+  candidates: readonly T[],
+  draw: number,
+): T | undefined {
+  const worstFirst = [...candidates].sort((left, right) => right.danger - left.danger);
+  const weight = ({ danger }: T) => danger * danger;
+  let left = draw * worstFirst.reduce((total, item) => total + weight(item), 0);
+  for (const candidate of worstFirst) {
+    left -= weight(candidate);
+    if (left < 0) return candidate;
+  }
+  return worstFirst[0];
+}
+
 function createAnomaly(
   tx: SimulationTransaction,
+  content: CompiledContent,
   definition: EvaluationDefinition,
   evaluationId: EvaluationId,
   model: ModelState,
   observations: readonly EvaluationObservationState[],
   safetyPracticeXp: number,
-  commissionedAt: Tick,
   oracle: RandomOracle,
 ): AnomalyId | undefined {
   const state = tx.read();
@@ -781,9 +800,10 @@ function createAnomaly(
         break;
     }
   }
-  const caseCandidate = caseCandidates.sort(
-    (left, right) => right.danger - left.danger,
-  )[0];
+  const caseCandidate = warningAbout(
+    caseCandidates,
+    oracle.uniform(randomKey("evaluation", evaluationId, "anomaly-case")),
+  );
   if (caseCandidate === undefined) return undefined;
   const safetyDanger = caseCandidate.danger;
   const detectionProbability = calculateAnomalyDetectionProbability({
@@ -820,18 +840,10 @@ function createAnomaly(
       anomaly.underlyingCase === caseCandidate.underlyingCase,
   );
   if (existing !== undefined) {
-    // A test commissioned before the repair finished says nothing about the repair.
-    const repairedSince =
-      existing.status === "mitigated" &&
-      existing.resolvedAt !== undefined &&
-      commissionedAt < existing.resolvedAt;
-    const reopenedStatus: "unresolved" | "confirmed" | undefined = repairedSince
-      ? undefined
-      : existing.status === "mitigated"
-        ? "confirmed"
-        : existing.status === "resolved" || existing.status === "dismissed"
-          ? "unresolved"
-          : undefined;
+    // Only a false alarm comes back, because a second sighting says that the first
+    // answer was wrong. A repair guards against the weakness without curing it, and
+    // a dismissal was the player's decision, so finding either again is no news.
+    const falseAlarmAfterAll = existing.status === "resolved";
     tx.update((draft) => {
       const mutable = draft.anomalies[existing.id];
       if (mutable === undefined) throw new Error(`Unknown anomaly ${existing.id}`);
@@ -840,22 +852,18 @@ function createAnomaly(
       mutable.observedSeverity = rating(
         Math.max(mutable.observedSeverity, clamp(observedDanger)),
       );
-      if (reopenedStatus !== undefined) {
-        // One underlying failure remains one case, but closing that case cannot
-        // grant permanent immunity from later evidence. A reproduced failure
-        // after mitigation stays confirmed; other closed cases reopen for a
-        // fresh decision without repeating dismissal's institutional penalty.
-        mutable.status = reopenedStatus;
+      if (falseAlarmAfterAll) {
+        mutable.status = "unresolved";
         delete mutable.resolvedAt;
         delete mutable.investigationDueAt;
         delete mutable.askAgainAt;
       }
     });
-    if (reopenedStatus !== undefined) {
+    if (falseAlarmAfterAll) {
       tx.emit({
         kind: "anomaly-status-changed",
         anomalyId: existing.id,
-        status: reopenedStatus,
+        status: "unresolved",
       });
       tx.emit({
         kind: "anomaly-detected",
@@ -863,9 +871,7 @@ function createAnomaly(
         modelId: model.id,
         observedSeverity: rating(clamp(observedDanger)),
       });
-      if (warningStopsTheClock(tx.read(), model)) {
-        tx.requestAutoPause("anomaly-detected");
-      }
+      askAboutWarning(tx, content, model, existing.id);
     }
     // The original evaluation owns the stable case record. Later reports still
     // reference that case so their result cannot be presented as clean evidence.
@@ -893,10 +899,56 @@ function createAnomaly(
     modelId: model.id,
     observedSeverity: anomaly.observedSeverity,
   });
-  if (warningStopsTheClock(tx.read(), model)) {
-    tx.requestAutoPause("anomaly-detected");
-  }
+  askAboutWarning(tx, content, model, anomalyId);
   return anomalyId;
+}
+
+/** Stops the clock for a warning, unless a standing order has already answered it. */
+function askAboutWarning(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  model: Readonly<ModelState>,
+  anomalyId: AnomalyId,
+): void {
+  if (!warningStopsTheClock(tx.read(), model)) return;
+  if (followUpByStandingOrder(tx, content, anomalyId)) return;
+  tx.requestAutoPause("anomaly-detected");
+}
+
+/**
+ * Sends a warning to be investigated because the player once said "always". A lab that
+ * can't pay for it is asked in the usual way.
+ */
+function followUpByStandingOrder(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  anomalyId: AnomalyId,
+): boolean {
+  const state = tx.read();
+  const anomaly = state.anomalies[anomalyId];
+  if (
+    anomaly === undefined ||
+    state.labs[anomaly.ownerLabId]?.safety.alwaysInvestigateWarnings !== true ||
+    quoteAnomalyAction(state, content, anomalyId).blockers.length > 0
+  ) {
+    return false;
+  }
+  investigateAnomaly(tx, content, anomalyId);
+  return true;
+}
+
+/** Turns the standing order on warnings on or off. */
+export function setWarningOrder(
+  tx: SimulationTransaction,
+  labId: LabId,
+  alwaysInvestigate: boolean,
+): void {
+  tx.update((draft) => {
+    const lab = draft.labs[labId];
+    if (lab === undefined) throw new Error(`Unknown lab ${labId}`);
+    if (alwaysInvestigate) lab.safety.alwaysInvestigateWarnings = true;
+    else delete lab.safety.alwaysInvestigateWarnings;
+  });
 }
 
 /** A warning about a shelved model asks nothing; a crisis holds the unused ones. */
@@ -1052,13 +1104,12 @@ function resolveEvaluation(
   });
   const anomalyId = createAnomaly(
     tx,
+    content,
     definition,
     evaluationId,
     model,
     observations,
     lab.safety.practiceXp ?? 0,
-    (projectId === undefined ? undefined : state.projects[projectId]?.createdAt) ??
-      startedAt,
     oracle,
   );
   const evaluation: EvaluationState = {
@@ -1493,11 +1544,10 @@ export function quoteAnomalyAction(
   if (
     anomaly.status !== "unresolved" &&
     anomaly.status !== "inconclusive" &&
-    anomaly.status !== "confirmed"
+    anomaly.status !== "confirmed" &&
+    anomaly.status !== "dismissed"
   ) {
-    blockers.push(
-      "Only an unresolved, inconclusive, or confirmed anomaly can be acted on",
-    );
+    blockers.push("This warning is already closed or being worked on");
   }
   if (cannotPay(lab.finance.cash, cashCostMillions)) blockers.push("Insufficient cash");
   if (lab.aura.spendable < auraCost) blockers.push("Insufficient Aura");
@@ -1670,6 +1720,7 @@ function completeAnomalyInvestigation(
   outcomeKey: string,
   oracle: RandomOracle,
 ): void {
+  const firstLook = (anomaly.investigationAttempts ?? 0) === 0;
   const evalQuality = effectiveEvaluationQuality(tx.read(), anomaly.ownerLabId);
   const probabilities = calculateAnomalyInvestigationOutcomeProbabilities({
     trueSeverity: anomaly.trueSeverity,
@@ -1701,7 +1752,12 @@ function completeAnomalyInvestigation(
     if (status === "confirmed") mutableModel.flags["known-control-breach"] = true;
   });
   tx.emit({ kind: "anomaly-status-changed", anomalyId: anomaly.id, status });
-  if (anomaly.ownerLabId === tx.read().run.playerLabId) {
+  // "Always investigate" includes looking once more when the first look settles nothing.
+  const lookingAgain =
+    status === "inconclusive" &&
+    firstLook &&
+    followUpByStandingOrder(tx, content, anomaly.id);
+  if (anomaly.ownerLabId === tx.read().run.playerLabId && !lookingAgain) {
     tx.requestAutoPause("anomaly-investigation-complete");
   }
   checkMandatorySafetyReview(tx, content, anomaly.modelId);
@@ -1786,10 +1842,9 @@ export function advanceAnomalyInvestigations(
     if (
       model !== undefined &&
       anomaly.status === "unresolved" &&
-      anomaly.askAgainAt === tx.read().run.tick + 1 &&
-      warningStopsTheClock(tx.read(), model)
+      anomaly.askAgainAt === tx.read().run.tick + 1
     ) {
-      tx.requestAutoPause("anomaly-detected");
+      askAboutWarning(tx, content, model, anomaly.id);
     }
   }
   for (const modelId of Object.keys(tx.read().models).sort() as ModelId[]) {

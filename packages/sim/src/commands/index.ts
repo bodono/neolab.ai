@@ -30,6 +30,7 @@ export type {
   DismissAnomalyCommand,
   DeferAnomalyCommand,
   InvestigateAnomalyCommand,
+  SetWarningOrderCommand,
   CancelProjectCommand,
   MoveQueuedProjectCommand,
   BuildRoundTheClockCommand,

@@ -893,6 +893,7 @@ const labSchema = z
         controlTheory: ratingSchema,
         practicalControlStrength: ratingSchema,
         securityPosture: ratingSchema,
+        alwaysInvestigateWarnings: z.literal(true).optional(),
       })
       .strict(),
     organisation: z

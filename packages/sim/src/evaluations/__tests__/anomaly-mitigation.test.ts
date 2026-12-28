@@ -25,6 +25,7 @@ import {
 import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
 import {
   advanceAnomalyInvestigations,
+  completeAnomalyInvestigationProject,
   calculateAnomalyInvestigationOutcomeProbabilities,
   dismissAnomaly,
   investigateAnomaly,
@@ -444,6 +445,50 @@ describe("confirmed anomaly mitigation", () => {
     expect(completed.autoPauseReasons).toContain("anomaly-investigation-complete");
     // It teaches the lab 3 points, but the record holds no more than 30.
     expect(completed.state.labs[lab.id]?.safety.evalQuality).toBe(30);
+  });
+
+  it("looks once more by itself under a standing order, then brings the answer", () => {
+    const { state, anomalyId } = confirmedAnomalyState();
+    const anomaly = state.anomalies[anomalyId];
+    const lab = state.labs[state.run.playerLabId];
+    if (anomaly === undefined || lab === undefined) throw new Error("fixture missing");
+    anomaly.status = "investigating";
+    anomaly.investigationDueAt = state.run.tick;
+    delete anomaly.resolvedAt;
+    lab.safety.alwaysInvestigateWarnings = true;
+    state.run.autoPauseReasons = [];
+
+    const first = createTransaction(state);
+    advanceAnomalyInvestigations(first, content, oracleWithOutcomeDraw(0.99));
+    const lookingAgain = first.commit({ description: "first look settles nothing" });
+    expect(lookingAgain.state.anomalies[anomalyId]?.status).toBe("investigating");
+    expect(lookingAgain.autoPauseReasons).not.toContain("anomaly-investigation-complete");
+
+    const project = Object.values(lookingAgain.state.projects).find(
+      (item) => item.payload.kind === "anomaly-investigation",
+    );
+    if (project === undefined) throw new Error("the second look was never ordered");
+    const second = createTransaction(lookingAgain.state);
+    second.update((draft) => {
+      const mutable = draft.projects[project.id];
+      if (mutable === undefined) throw new Error("the second look was lost");
+      mutable.status = "active";
+      mutable.startedAt = draft.run.tick;
+      mutable.progress = 1;
+    });
+    completeAnomalyInvestigationProject(
+      second,
+      content,
+      project.id,
+      oracleWithOutcomeDraw(0.99),
+    );
+    second.update((draft) => {
+      const mutable = draft.projects[project.id];
+      if (mutable !== undefined) mutable.status = "completed";
+    });
+    const answered = second.commit({ description: "second look settles nothing" });
+    expect(answered.state.anomalies[anomalyId]?.status).toBe("inconclusive");
+    expect(answered.autoPauseReasons).toContain("anomaly-investigation-complete");
   });
 
   it("keeps an inconclusive follow-up open and eligible for another investigation", () => {

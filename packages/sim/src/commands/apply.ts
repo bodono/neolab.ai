@@ -29,6 +29,7 @@ import {
   deferAnomaly,
   dismissAnomaly,
   investigateAnomaly,
+  setWarningOrder,
   synchroniseAnomalyProjectDueDate,
   startEvaluation,
 } from "../evaluations/evaluations.ts";
@@ -318,6 +319,10 @@ export function applyCommand(
       const projectId = investigateAnomaly(tx, content, command.anomalyId);
       activateEligibleQueuedProjects(tx, content, [command.labId]);
       synchroniseAnomalyProjectDueDate(tx, projectId);
+      break;
+    }
+    case "set-warning-order": {
+      setWarningOrder(tx, command.labId, command.alwaysInvestigate);
       break;
     }
     case "start-productisation": {

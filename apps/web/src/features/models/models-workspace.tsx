@@ -40,6 +40,7 @@ import {
   resolveCandidateIncidentCommand,
   trainingCommand,
   transmitCandidateRetirementCommand,
+  warningOrderCommand,
 } from "../../app/command-builders.ts";
 import {
   majorProjectActionLabel,
@@ -1435,6 +1436,33 @@ type ModelAnomaly = ModelCard["anomalies"][number];
 const SHELVED_WARNING_NOTE =
   "The lab has moved on from this model and never sold it, so no answer is needed. The warning will ask again if you train from it or sell it.";
 
+/** The standing order that saves a player from answering each warning by hand. */
+export function WarningOrder({
+  runtime,
+  view,
+}: {
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+}): ReactElement {
+  const active = view.models.safetyPractice.alwaysInvestigateWarnings;
+  return (
+    <label className="autonomy-standing-order">
+      <input
+        type="checkbox"
+        checked={active}
+        onChange={() => runtime.dispatch(warningOrderCommand(view, !active))}
+      />
+      <span>
+        <strong>Always investigate new warnings, without asking me</strong>
+        <small>
+          The lab pays the quoted price, looks twice if it has to, and stops the clock for
+          the answer. You can change this on the Safety &amp; evaluations page.
+        </small>
+      </span>
+    </label>
+  );
+}
+
 export function AnomalyInvestigationDialog({
   anomaly,
   model,
@@ -1768,6 +1796,7 @@ export function AnomalyInvestigationDialog({
                 </article>
               )}
             </div>
+            {anomaly.shelved ? null : <WarningOrder runtime={runtime} view={view} />}
             {anomaly.shelved || anomaly.canWaitWeeks === undefined ? null : (
               <footer className="anomaly-dialog-actions anomaly-later-choice">
                 <p>
@@ -5175,6 +5204,7 @@ export function ModelsWorkspace({
                 ? "Kept on record, in case you ever use this model again."
                 : "Severity 70+ raises incident risk; three unresolved signals force review."}
             </p>
+            {shelvedWarnings ? null : <WarningOrder runtime={runtime} view={view} />}
             <div>
               {[...selected.anomalies]
                 .sort((left, right) => right.createdAtTick - left.createdAtTick)
@@ -5331,6 +5361,24 @@ export function ModelsWorkspace({
                               : anomaly.shelved
                                 ? "Look at warning"
                                 : "Decide response"}
+                        </button>
+                      ) : anomaly.status === "dismissed" && !anomaly.shelved ? (
+                        <button
+                          className="secondary"
+                          type="button"
+                          disabled={
+                            !runtime.validate(
+                              anomalyCommand(view, anomaly.anomalyId, "investigate"),
+                            ).ok
+                          }
+                          onClick={() =>
+                            runtime.dispatch(
+                              anomalyCommand(view, anomaly.anomalyId, "investigate"),
+                            )
+                          }
+                        >
+                          Look into it after all ·{" "}
+                          {formatValuation(anomaly.actionQuote.cashCostMillions)}
                         </button>
                       ) : (
                         <span className="anomaly-status">

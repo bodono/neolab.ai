@@ -125,6 +125,7 @@ const OBJECTIVE_COMMANDS: Readonly<
 const REACTIVE_COMMANDS: readonly ObjectiveCommand[] = [
   { kind: "dismiss-anomaly" },
   { kind: "defer-anomaly" },
+  { kind: "set-warning-order" },
   { kind: "investigate-anomaly" },
   { kind: "choose-generic-advance" },
   { kind: "choose-publication-policy" },

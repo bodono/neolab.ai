@@ -14,15 +14,17 @@ import {
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
-import type { ModelId, ProjectId } from "../../model/ids.ts";
-import { calendarFromTick, type GameState } from "../../model/state.ts";
-import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
+import type { AnomalyId, ModelId, ProjectId } from "../../model/ids.ts";
+import type { GameState } from "../../model/state.ts";
+import { cashMillions, gpuCount, rating } from "../../model/units.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
   completeBaselineEvaluation,
   completeEvaluationProject,
   dismissAnomaly,
+  investigateAnomaly,
+  setWarningOrder,
   startEvaluation,
 } from "../evaluations.ts";
 
@@ -174,11 +176,11 @@ describe("progressive-opening evaluation anomalies", () => {
 
   it.each([
     ["resolved", "unresolved"],
-    ["dismissed", "unresolved"],
-    ["mitigated", "confirmed"],
+    ["dismissed", "dismissed"],
+    ["mitigated", "mitigated"],
   ] as const)(
-    "reopens a %s underlying case when a later evaluation reproduces it",
-    (closedStatus, reopenedStatus) => {
+    "asks again only about a false alarm when a later test finds a %s case",
+    (closedStatus, laterStatus) => {
       const withBaseline = structuredClone(
         completeBaseline(stateAt("frontier")),
       ) as DeepMutable<GameState>;
@@ -202,6 +204,7 @@ describe("progressive-opening evaluation anomalies", () => {
       anomaly.status = closedStatus;
       anomaly.resolvedAt = afterInterview.run.tick;
       afterInterview.presentationQueue = [];
+      afterInterview.run.autoPauseReasons = [];
 
       const reproduced = completeSafetyRung(
         afterInterview,
@@ -219,62 +222,19 @@ describe("progressive-opening evaluation anomalies", () => {
       // that same case so the later evaluation cannot masquerade as clean.
       expect(redTeam?.anomalyIds).toEqual([anomalyId]);
       expect(reproduced.anomalies[anomalyId]).toMatchObject({
-        status: reopenedStatus,
+        status: laterStatus,
         underlyingCase: "deceptive-intent",
         observationCount: 2,
       });
-      expect(reproduced.anomalies[anomalyId]?.resolvedAt).toBeUndefined();
-    },
-  );
-
-  it.each([
-    ["ordered before the repair finished", 0, "mitigated"],
-    ["ordered once the repair was done", 2, "confirmed"],
-  ] as const)(
-    "leaves a repaired fault %s",
-    (_when, orderedAfterWeeks, expectedStatus) => {
-      const withBaseline = structuredClone(
-        completeBaseline(stateAt("frontier")),
-      ) as DeepMutable<GameState>;
-      const modelId =
-        withBaseline.labs[withBaseline.run.playerLabId]?.models.currentModelId;
-      const model = modelId === undefined ? undefined : withBaseline.models[modelId];
-      if (modelId === undefined || model === undefined)
-        throw new Error("fixture missing");
-      model.hiddenSafety.deceptiveIntent = rating(90);
-      const warned = structuredClone(
-        completeSafetyRung(withBaseline, modelId, "base:evaluation.alignment-interview"),
-      ) as DeepMutable<GameState>;
-      const anomalyId = warned.models[modelId]?.anomalies[0];
-      if (anomalyId === undefined) throw new Error("no warning raised");
-      const repairedAt = tick(warned.run.tick + 1);
-      warned.presentationQueue = [];
-      const orderedAt = warned.run.tick + orderedAfterWeeks;
-      warned.run.tick = tick(orderedAt);
-      warned.run.calendar = calendarFromTick(orderedAt);
-
-      const reported = completeSafetyRung(
-        warned,
-        modelId,
-        "base:evaluation.behavioural-red-team",
-        alwaysDetectOracle,
-        (draft) => {
-          const repaired = draft.anomalies[anomalyId];
-          if (repaired === undefined) throw new Error("warning lost");
-          repaired.status = "mitigated";
-          repaired.resolvedAt = repairedAt;
-          draft.run.tick = tick(orderedAt + 3);
-          draft.run.calendar = calendarFromTick(orderedAt + 3);
-        },
+      const asksAgain = closedStatus === "resolved";
+      expect(reproduced.anomalies[anomalyId]?.resolvedAt === undefined).toBe(asksAgain);
+      expect(reproduced.run.autoPauseReasons.includes("anomaly-detected")).toBe(
+        asksAgain,
       );
-      expect(reported.anomalies[anomalyId]).toMatchObject({
-        status: expectedStatus,
-        observationCount: 2,
-      });
     },
   );
 
-  it("does not repeat institutional penalties when a dismissed case is reproduced and dismissed again", () => {
+  it("keeps a dismissal when a later test finds the same thing, and lets the player think again", () => {
     const withBaseline = structuredClone(
       completeBaseline(stateAt("frontier")),
     ) as DeepMutable<GameState>;
@@ -310,24 +270,96 @@ describe("progressive-opening evaluation anomalies", () => {
       modelId,
       "base:evaluation.behavioural-red-team",
     );
-    expect(reproduced.anomalies[anomalyId]?.status).toBe("unresolved");
-
-    const secondDismissal = createTransaction(reproduced);
-    dismissAnomaly(secondDismissal, anomalyId);
-    const dismissedAgain = secondDismissal.commit({
-      description: "dismiss reproduced case",
-    }).state;
-
-    expect(
-      dismissedAgain.labs[dismissedAgain.run.playerLabId]?.safety.safetyCulture,
-    ).toBe(firstPenalty.culture);
-    expect(
-      dismissedAgain.labs[dismissedAgain.run.playerLabId]?.organisation
-        .hiddenInternalCandour,
-    ).toBe(firstPenalty.candour);
-    expect(dismissedAgain.models[modelId]?.deployment.evidencePenalty).toBe(
+    expect(reproduced.anomalies[anomalyId]?.status).toBe("dismissed");
+    const labAfter = reproduced.labs[reproduced.run.playerLabId];
+    expect(labAfter?.safety.safetyCulture).toBe(firstPenalty.culture);
+    expect(labAfter?.organisation.hiddenInternalCandour).toBe(firstPenalty.candour);
+    expect(reproduced.models[modelId]?.deployment.evidencePenalty).toBe(
       firstPenalty.evidence,
     );
+
+    const secondThoughts = createTransaction(reproduced);
+    investigateAnomaly(secondThoughts, content, anomalyId);
+    expect(secondThoughts.read().anomalies[anomalyId]?.status).toBe("investigating");
+  });
+
+  it("varies what a test warns about, with the worst trait likeliest", () => {
+    const withBaseline = structuredClone(
+      completeBaseline(stateAt("frontier")),
+    ) as DeepMutable<GameState>;
+    const modelId =
+      withBaseline.labs[withBaseline.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : withBaseline.models[modelId];
+    if (modelId === undefined || model === undefined) throw new Error("fixture missing");
+    model.hiddenSafety.trueAlignment = rating(40);
+    model.hiddenSafety.corrigibility = rating(40);
+    model.hiddenSafety.deceptiveIntent = rating(80);
+    const caseWhenDrawIs = (draw: number) => {
+      const tested = completeSafetyRung(
+        withBaseline,
+        modelId,
+        "base:evaluation.alignment-interview",
+        {
+          ...alwaysDetectOracle,
+          uniform: (key) => (key.segments.includes("anomaly-case") ? draw : 0),
+        },
+      );
+      return Object.values(tested.anomalies)[0]?.underlyingCase;
+    };
+    const cases = Array.from({ length: 20 }, (_, index) =>
+      caseWhenDrawIs((index + 0.5) / 20),
+    );
+    const count = (wanted: string) => cases.filter((item) => item === wanted).length;
+
+    expect(new Set(cases).size).toBeGreaterThan(1);
+    for (const other of new Set(cases)) {
+      if (other === undefined || other === "deceptive-intent") continue;
+      expect(count("deceptive-intent")).toBeGreaterThan(count(other));
+    }
+  });
+
+  describe("with a standing order to investigate", () => {
+    function warned(cash: number): { state: GameState; anomalyId: AnomalyId } {
+      const withBaseline = structuredClone(
+        completeBaseline(stateAt("frontier")),
+      ) as DeepMutable<GameState>;
+      const labId = withBaseline.run.playerLabId;
+      const modelId = withBaseline.labs[labId]?.models.currentModelId;
+      const model = modelId === undefined ? undefined : withBaseline.models[modelId];
+      if (modelId === undefined || model === undefined) {
+        throw new Error("fixture missing");
+      }
+      model.hiddenSafety.deceptiveIntent = rating(90);
+      const order = createTransaction(withBaseline);
+      setWarningOrder(order, labId, true);
+      const state = completeSafetyRung(
+        order.commit({ description: "always investigate" }).state,
+        modelId,
+        "base:evaluation.alignment-interview",
+        alwaysDetectOracle,
+        (draft) => {
+          const lab = draft.labs[labId];
+          if (lab === undefined) throw new Error("fixture missing");
+          lab.finance.cash = cashMillions(cash);
+        },
+      );
+      const anomalyId = state.models[modelId]?.anomalies[0];
+      if (anomalyId === undefined) throw new Error("no warning raised");
+      return { state, anomalyId };
+    }
+
+    it("starts the work and leaves the clock running", () => {
+      const { state, anomalyId } = warned(1_000_000);
+      expect(state.anomalies[anomalyId]?.status).toBe("investigating");
+      expect(state.run.autoPauseReasons).not.toContain("anomaly-detected");
+      expect(state.labs[state.run.playerLabId]?.finance.cash).toBeLessThan(1_000_000);
+    });
+
+    it("asks as usual when the lab cannot pay", () => {
+      const { state, anomalyId } = warned(0);
+      expect(state.anomalies[anomalyId]?.status).toBe("unresolved");
+      expect(state.run.autoPauseReasons).toContain("anomaly-detected");
+    });
   });
 
   it("attributes observed severity to the selected underlying case", () => {
