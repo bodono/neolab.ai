@@ -101,12 +101,16 @@ import {
 import { claimHasIndependentSupport } from "../endgame/dialogue-registry.ts";
 import {
   controlRiskEstimator,
+  launchHopesEstimator,
   type ControlRiskEstimate,
+  type LaunchHopes,
 } from "../endgame/control-risk.ts";
 import {
   deploymentStrategies,
   PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
 } from "../endgame/deployment-strategies.ts";
+import { victoryGapText } from "./post-run-audit.ts";
+import { bestEndingForRoute } from "../endgame/endings.ts";
 import {
   emergencyResponseOutlooks,
   emergencyResponseRules,
@@ -651,6 +655,15 @@ export type CrisisStageActionsView =
             readonly exposureBand: "lowest" | "lower" | "balanced" | "high" | "highest";
             /** Can we stop it on this route, as far as the lab's evidence can say? */
             readonly controlRisk: ControlRiskEstimate;
+            /** Will it work with us, and will it do good? */
+            readonly hopes: LaunchHopes;
+            /** Where the route leads if everything goes right from here. */
+            readonly bestEnding: {
+              readonly name: string;
+              readonly full: boolean;
+              /** What keeps it from being a full victory, in words. */
+              readonly missing?: string;
+            };
             /** Which of the lab's strengths the route leans on. */
             readonly preparation: string;
             readonly reliesOn: readonly string[];
@@ -1632,7 +1645,10 @@ function stageActions(
       );
       const operationalControl = operationalControlBreakdown(state);
       const controlRisk = controlRiskEstimator(state, content);
-      if (controlRisk === undefined) throw new Error("Final review candidate is missing");
+      const hopes = launchHopesEstimator(state, content);
+      if (controlRisk === undefined || hopes === undefined) {
+        throw new Error("Final review candidate is missing");
+      }
       return {
         kind: "final-review",
         dossier: projectDossier(state, content, review.candidateModelId),
@@ -1685,6 +1701,8 @@ function stageActions(
               const blockers = [
                 ...new Set([...strategy.blockers, ...confirmationBlockers]),
               ];
+              const best = bestEndingForRoute(state, content, strategy.id);
+              const missing = victoryGapText(best.gaps);
               return {
                 id: strategy.id,
                 displayName: strategy.displayName,
@@ -1703,6 +1721,12 @@ function stageActions(
                           ? ("high" as const)
                           : ("highest" as const),
                 controlRisk: controlRisk(strategy),
+                hopes: hopes(strategy, programme),
+                bestEnding: {
+                  name: best.ending.displayName,
+                  full: best.ending.endingClass === "full",
+                  ...(missing === "" ? {} : { missing }),
+                },
                 preparation: strategy.fitExplanation,
                 reliesOn: [...strategy.reliesOn],
                 principalBenefit: strategy.principalBenefit,

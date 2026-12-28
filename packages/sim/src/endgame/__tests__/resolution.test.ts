@@ -35,6 +35,7 @@ import {
   selectPressureCollision,
 } from "../crisis-stages.ts";
 import { PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS } from "../deployment-strategies.ts";
+import { bestEndingForRoute } from "../endings.ts";
 import {
   calculateDerivedEndgameScores,
   compileFinalReview,
@@ -990,6 +991,35 @@ describe("Deployment Crisis final review and resolution", () => {
       ).blockers,
     ).not.toContain(
       "Requires confirmed capability evidence matching the selected mission",
+    );
+  });
+
+  it("names the best ending each route can reach, from what the lab knows", () => {
+    const prepared = structuredClone(reachFinalReview().state) as DeepMutable<GameState>;
+    if (prepared.endgame.stage !== "final-review") throw new Error("Review missing");
+    const { report, candidateModelId } = prepared.endgame;
+    const model = prepared.models[candidateModelId];
+    if (model === undefined) throw new Error("Candidate missing");
+    report.capabilityProofResult = "ambiguous";
+    const weak = bestEndingForRoute(prepared, content, "guarded-public-deployment");
+    expect(weak.ending.endingClass).not.toBe("full");
+    expect(weak.gaps).toContain("proof");
+
+    report.capabilityProofResult = "broadly-confirmed";
+    report.capabilityClaimScope = "broad-superintelligence";
+    const strong = bestEndingForRoute(prepared, content, "guarded-public-deployment");
+    expect(strong.ending.displayName).toBe("The Broadly Shared Future");
+    expect(strong.gaps).toEqual([]);
+
+    // A model that means harm must not show up here before the launch does it.
+    model.hiddenSafety.trueAlignment = rating(0);
+    model.hiddenSafety.corrigibility = rating(0);
+    model.hiddenSafety.deceptiveIntent = rating(100);
+    const lineage = prepared.lineageSIRecords[model.lineageId];
+    if (lineage === undefined) throw new Error("Lineage missing");
+    lineage.superintelligenceTruth = "not-genuine";
+    expect(bestEndingForRoute(prepared, content, "guarded-public-deployment")).toEqual(
+      strong,
     );
   });
 

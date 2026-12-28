@@ -157,7 +157,7 @@ export function CandidateContainmentIncidentAlertDialog({
             <strong>{item.classLabel}</strong>
           </div>
           <span>
-            {item.incidentKind === "warning" ? "SIGNAL UNRESOLVED" : "ACTIVE HAZARD"}
+            {item.incidentKind === "warning" ? "NOT EXPLAINED YET" : "DANGEROUS"}
           </span>
         </header>
         <h2 id={titleId}>CONTAINMENT ALERT: {item.modelDisplayName}</h2>

@@ -329,7 +329,9 @@ export function deploymentStrategies(
         "Leans on government trust, independent review, and an enforceable security boundary.",
       reliesOn: [
         `Government trust ${String(Math.round(governmentTrust))}`,
-        `Standing programme bonus +${String(governmentProgrammeFit)}`,
+        ...(governmentProgrammeFit > 0
+          ? [`Standing programme bonus +${String(governmentProgrammeFit)}`]
+          : []),
         `${String(independentReports)} independent candidate report${independentReports === 1 ? "" : "s"}`,
         `Security ${String(Math.round(security))}`,
       ],

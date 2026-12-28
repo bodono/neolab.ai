@@ -1655,10 +1655,15 @@ function listed(parts: readonly string[]): string {
     : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}`;
 }
 
+/** "stronger human control and better security": what a full victory still needs. */
+export function victoryGapText(gaps: readonly FullVictoryGap[]): string {
+  return listed(gaps.map((gap) => VICTORY_GAP_COPY[gap].missing));
+}
+
 /** The sentence in the final report. Exported for its test. */
 export function missingForFullVictoryText(gaps: readonly FullVictoryGap[]): string {
   if (gaps.length === 0) return "";
-  const missing = listed(gaps.map((gap) => VICTORY_GAP_COPY[gap].missing));
+  const missing = victoryGapText(gaps);
   return gaps.length === 1
     ? `One thing stood between this and a full victory: ${missing}.`
     : `For a full victory it still needed ${missing}.`;

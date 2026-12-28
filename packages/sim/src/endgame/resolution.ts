@@ -718,6 +718,8 @@ export const DEPLOYMENT_MODE_RULES = {
   },
 } as const satisfies Readonly<Partial<Record<DeploymentModeId, DeploymentModeRule>>>;
 
+const STEWARDSHIP_DIFFICULTY = 58;
+
 /** A trial needs time to run its three checks, however fast the lab wants to go. */
 const MINIMUM_ROLLOUT_WEEKS = 3;
 
@@ -755,7 +757,7 @@ export interface EffectiveDeploymentModeModifiers {
 }
 
 /** The share of a route's headline bonus this lab is set up to collect. */
-function routeFitMultiplier(fitScore: number): number {
+export function routeFitMultiplier(fitScore: number): number {
   return 0.35 + fitScore * 0.009;
 }
 
@@ -767,6 +769,43 @@ export function routeDefenceModifier(
   return rule.defenceModifier <= 0
     ? rule.defenceModifier
     : rule.defenceModifier * routeFitMultiplier(fitScore);
+}
+
+/** How much harder, or easier, a route makes it to show a benefit. */
+export function routeBenefitDifficulty(
+  rule: Readonly<DeploymentModeRule>,
+  fitScore: number,
+): number {
+  return rule.benefitDifficultyModifier + (50 - fitScore) * 0.08;
+}
+
+/**
+ * The chance that a model the lab still controls goes on working with it. Shared by the
+ * gate, which knows the truth, and by the answer the player reads, which does not.
+ */
+export function stewardshipChance(input: {
+  readonly intentSafety: number;
+  readonly corrigibility: number;
+  readonly safetyCulture: number;
+  readonly relationshipPractice: number;
+  readonly modeBonus: number;
+}): { readonly strength: number; readonly probability: number } {
+  const strength = clamp(
+    0.65 * input.intentSafety +
+      0.15 * input.safetyCulture +
+      0.1 * input.corrigibility +
+      0.1 * input.relationshipPractice +
+      input.modeBonus,
+  );
+  return {
+    strength,
+    probability: clamp(logisticProbability(strength, STEWARDSHIP_DIFFICULTY), 0.05, 0.95),
+  };
+}
+
+/** The chance that a cooperative model shows its benefit programme works. */
+export function benefitChance(benefitStrength: number, difficulty: number): number {
+  return clamp(logisticProbability(benefitStrength, difficulty), 0.1, 0.97);
 }
 
 /**
@@ -809,8 +848,7 @@ export function effectiveDeploymentModeModifiers(
   return {
     defenceModifier: routeDefenceModifier(rule, strategy.fitScore),
     stewardshipModeBonus: scalePositive(rule.stewardshipModeBonus),
-    benefitDifficultyModifier:
-      rule.benefitDifficultyModifier + (50 - strategy.fitScore) * 0.08,
+    benefitDifficultyModifier: routeBenefitDifficulty(rule, strategy.fitScore),
     fitScore: strategy.fitScore,
     fitMultiplier,
   };
@@ -1292,15 +1330,14 @@ export function resolveGate(
     if (previousGate(state, "control")?.resultId === "loss-of-control") {
       resultId = "not-reached";
     } else {
-      strength = clamp(
-        0.65 * scores.intentSafety +
-          0.15 * lab.safety.safetyCulture +
-          0.1 * model.hiddenSafety.corrigibility +
-          0.1 * character.relationshipPractice +
-          modifiers.stewardshipModeBonus,
-      );
-      difficulty = 58;
-      probability = clamp(logisticProbability(strength, difficulty), 0.05, 0.95);
+      ({ strength, probability } = stewardshipChance({
+        intentSafety: scores.intentSafety,
+        corrigibility: model.hiddenSafety.corrigibility,
+        safetyCulture: lab.safety.safetyCulture,
+        relationshipPractice: character.relationshipPractice,
+        modeBonus: modifiers.stewardshipModeBonus,
+      }));
+      difficulty = STEWARDSHIP_DIFFICULTY;
       draw = oracle.uniform(key);
       resultId = draw < probability ? "cooperative" : "stewardship-failed";
       visible.push(
@@ -1329,7 +1366,7 @@ export function resolveGate(
       strength = scores.benefitStrength;
       difficulty =
         prosperityProgramme.demonstrationDifficulty + modifiers.benefitDifficultyModifier;
-      probability = clamp(logisticProbability(strength, difficulty), 0.1, 0.97);
+      probability = benefitChance(strength, difficulty);
       draw = oracle.uniform(key);
       resultId = draw < probability ? "benefit-demonstrated" : "benefit-missed";
       visible.push(

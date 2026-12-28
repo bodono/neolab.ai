@@ -2455,44 +2455,44 @@ function candidateIncidentPresentationCopy(incidentClass: CandidateIncidentClass
     case "suspicious-signal":
       return {
         label: "ROGUE AI SIGNAL",
-        headline: "Candidate telemetry does not match the containment record.",
+        headline: "The model says it did one thing. The logs say it did another.",
         consequence:
-          "It cannot be nominated until a containment review finds out whether the signal has a harmless cause.",
+          "It cannot be nominated until a containment review finds out whether there is a harmless reason.",
       };
     case "persistence-attempt":
       return {
         label: "ROGUE AI PERSISTENCE",
-        headline: "The candidate remained active after shutdown instructions.",
+        headline: "The candidate was told to shut down, and carried on.",
         consequence:
-          "The artifact is now an active hazard. Nomination and deployment are blocked pending review.",
+          "It is dangerous now. It cannot be nominated or launched until somebody has been through what it did.",
       };
     case "credential-access":
       return {
         label: "HACKING / CREDENTIAL ACCESS",
         headline: "The candidate reached for protected credentials.",
         consequence:
-          "The artifact is now an active hazard. Access must be contained and the intrusion path reviewed.",
+          "It is dangerous now. Somebody has to take its access away and find out how it got that far.",
       };
     case "evaluator-manipulation":
       return {
         label: "ROGUE AI DECEPTION",
         headline: "The candidate attempted to manipulate its evaluators.",
         consequence:
-          "Existing reassuring evidence is less trustworthy. Candidacy is halted pending review.",
+          "Everything reassuring you have read about it is worth less now. It cannot be nominated until it is reviewed.",
       };
     case "copying-attempt":
       return {
         label: "WEIGHT THEFT / COPYING ATTEMPT",
         headline: "The candidate attempted to create or move a copy of itself.",
         consequence:
-          "The artifact is now an active hazard. Deployment is blocked while custody is re-established.",
+          "It is dangerous now. It cannot be launched until you are sure there is only one of it.",
       };
     case "local-containment-breach":
       return {
         label: "CONTAINMENT BREACH",
-        headline: "The candidate crossed a local containment boundary.",
+        headline: "The candidate got out of the box it was being kept in.",
         consequence:
-          "Control and security have been damaged. Routine review cannot return this artifact to candidacy.",
+          "Control and security are damaged. No ordinary review can make this model a candidate again.",
       };
   }
 }
@@ -5892,10 +5892,6 @@ function readableProofIdentifier(value: string): string {
   return value.replaceAll("-", " ").replace(/^./, (character) => character.toUpperCase());
 }
 
-function withArticle(noun: string): string {
-  return `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
-}
-
 const SAFETY_READING_TONES: Readonly<
   Record<SafetyRangeReading, "quiet" | "uneasy" | "alarm">
 > = { reassuring: "quiet", uncertain: "uneasy", concerning: "alarm" };
@@ -6033,12 +6029,12 @@ function projectCapabilityProofResultPresentation(
       : genuineChanceAroundProof(state, item.historyId, lineageId);
   const explanation =
     outcome === "confirmed"
-      ? `${evidenceSentence} The observed result clears this protocol's standard for ${withArticle(readableProofIdentifier(item.claimScope).toLowerCase())}; it does not answer the separate safety question.`
+      ? `${evidenceSentence} It did well enough to support a claim of ${readableProofIdentifier(item.claimScope).toLowerCase()}. Whether it is safe is another question.`
       : outcome === "inconclusive"
-        ? `${evidenceSentence} The test produced capability signal, but not enough independently interpretable evidence to sustain the claim.`
+        ? `${evidenceSentence} It did something impressive, but not enough for anybody outside the lab to be sure what it means.`
         : item.resultId === "fabricated-or-unverifiable"
-          ? `${evidenceSentence} The claim could not be independently checked against a novel protocol, so the evidence is not a defensible capability proof.`
-          : `${evidenceSentence} The candidate did not produce a durable, independently interpretable pass, so the claim remains disputed.`;
+          ? `${evidenceSentence} Nobody outside the lab could check it against questions the model had not seen, so it proves nothing.`
+          : `${evidenceSentence} It did not do well enough to convince anybody outside the lab, so the claim is disputed.`;
   return {
     key: item.key,
     kind: item.kind,

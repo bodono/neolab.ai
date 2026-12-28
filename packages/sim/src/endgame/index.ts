@@ -20,8 +20,10 @@ export {
 } from "./genuine-chance.ts";
 export {
   controlRiskEstimator,
+  launchHopesEstimator,
   type ControlRiskEstimate,
   type ControlRiskLevel,
+  type LaunchHopes,
 } from "./control-risk.ts";
 export { nominatedCrises, type NominatedCrisis } from "./crisis-history.ts";
 export {

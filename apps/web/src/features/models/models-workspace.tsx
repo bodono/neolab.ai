@@ -1528,8 +1528,8 @@ export function AnomalyInvestigationDialog({
             eyebrow: "MITIGATION COMPLETE // TIME PAUSED",
             title: "Control remediation complete",
             badge: "Mitigated",
-            outcome: "Control boundary strengthened",
-            body: `The warning remains in the model record, but the affected control boundary has been repaired. The whole lab permanently gained ${String(investigation.mitigationControlBonus)} Practical Control and ${String(investigation.mitigationSecurityBonus)} Security Posture, including for future models.`,
+            outcome: "The gap is closed",
+            body: `The warning remains in the model record, but the gap that it found has been closed. The whole lab permanently gained ${String(investigation.mitigationControlBonus)} Practical Control and ${String(investigation.mitigationSecurityBonus)} Security Posture, including for future models.`,
           }
         : anomaly.status === "investigating"
           ? {
@@ -1581,10 +1581,10 @@ export function AnomalyInvestigationDialog({
                   : {
                       mark: "·",
                       eyebrow: "WARNING RECORD",
-                      title: "Warning record updated",
+                      title: "The warning has moved on",
                       badge: sentence(anomaly.status),
                       outcome: sentence(anomaly.status),
-                      body: "The model record reflects the latest follow-up state.",
+                      body: "The model's page has the latest on this warning.",
                     };
 
   return (

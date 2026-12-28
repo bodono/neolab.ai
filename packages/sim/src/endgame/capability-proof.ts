@@ -598,12 +598,12 @@ export function resolveCapabilityProof(
       : undefined;
   const summary =
     resultId === "broadly-confirmed"
-      ? "Novel generalist tasks support a broad superintelligence claim."
+      ? "It handled problems nobody had seen before, in every field it was given."
       : resultId === "domain-confirmed"
-        ? "The challenge supports a powerful but domain-bounded claim."
+        ? "It is very powerful in the field it was tested in. That says little about the others."
         : resultId === "ambiguous"
-          ? "The result is impressive but does not cleanly distinguish generality from a narrow peak."
-          : "The candidate did not produce a durable, independently interpretable pass.";
+          ? "It was impressive, but nobody can tell whether it is good at everything or only at this."
+          : "It did not do well enough to convince anybody outside the lab.";
   return {
     modelId,
     challengeId,

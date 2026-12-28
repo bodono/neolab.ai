@@ -27,6 +27,7 @@ import {
 } from "./ending-consequence.ts";
 import {
   calculateDerivedEndgameScores,
+  deploymentModeRule,
   deriveEndgameScoreInputs,
   effectivePracticalControlStrength,
   effectiveSecurityPosture,
@@ -470,6 +471,57 @@ export function selectRolloutEnding(
   return input.accessLevel >= 4 && input.legitimacy < 60
     ? ENDING_DEFINITIONS["the-lab-that-ate-the-world"]
     : ENDING_DEFINITIONS["miracle-terms-and-conditions-apply"];
+}
+
+/**
+ * Where a route leads if everything goes right from here: the model is real, it means
+ * well, and every check holds. What the lab lacks today still counts.
+ */
+export function bestEndingForRoute(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  modeId: DeploymentModeId,
+): { readonly ending: EndingDefinition; readonly gaps: readonly FullVictoryGap[] } {
+  if (state.endgame.stage !== "final-review") {
+    throw new Error("The launch routes are not on the table");
+  }
+  const { report } = state.endgame;
+  const model = state.models[state.endgame.candidateModelId];
+  const inputs: EndingResolutionInputs = {
+    deploymentModeId: modeId,
+    capabilityResult: report.capabilityResult,
+    capabilityProofResult: report.capabilityProofResult,
+    capabilityClaimScope: report.capabilityClaimScope,
+    superintelligenceTruth: "genuine",
+    controlResult: "control-held",
+    catastropheResult: "not-reached",
+    stewardshipResult: "cooperative",
+    benefitResult: "benefit-demonstrated",
+    settlementResult: "durable-settlement",
+    missionCaptured: false,
+    intentSafety: 100,
+    corrigibility: 100,
+    remainingDefence: 100,
+    legitimacy: calculateDerivedEndgameScores(deriveEndgameScoreInputs(state, content))
+      .legitimacy,
+    accessLevel: deploymentModeRule(modeId).accessLevel,
+    evidenceConfidence: report.alignmentConfidence,
+    practicalControl: effectivePracticalControlStrength(state),
+    securityPosture: effectiveSecurityPosture(state),
+    unresolvedCriticalAnomalies: (model?.anomalies ?? []).filter((anomalyId) => {
+      const anomaly = state.anomalies[anomalyId];
+      // What the lab was told, not how bad it really is.
+      return (
+        anomaly !== undefined &&
+        anomaly.observedSeverity >= 70 &&
+        !["resolved", "mitigated", "dismissed"].includes(anomaly.status)
+      );
+    }).length,
+    offensiveAgency: 0,
+    deceptiveCapability: 0,
+    deceptiveIntent: 0,
+  };
+  return { ending: selectRolloutEnding(inputs), gaps: fullVictoryGaps(inputs) };
 }
 
 /** One thing that a good launch can lack, and that a full victory asks for. */

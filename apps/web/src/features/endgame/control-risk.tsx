@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import type { ControlRiskEstimate } from "@neolab/sim/public";
 
@@ -25,8 +25,10 @@ function evidenceText(risk: ControlRiskEstimate, canMeasureMore = true): string 
 /** What the risk words mean and what they rest on, said once above the choices. */
 export function ControlRiskLegend({
   risk,
+  children,
 }: {
   readonly risk: ControlRiskEstimate;
+  readonly children?: ReactNode;
 }): ReactElement {
   return (
     <aside className="control-risk-legend">
@@ -40,6 +42,7 @@ export function ControlRiskLegend({
         Low is under about 1 in 10, medium is up to about 1 in 3, and severe is worse.
       </p>
       <p>{evidenceText(risk)}</p>
+      {children}
     </aside>
   );
 }

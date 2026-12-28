@@ -677,6 +677,16 @@ function finalReviewView(): GameView {
               auraCost: 6,
               exposureBand: "lower",
               controlRisk: CONTROL_RISK,
+              hopes: {
+                cooperation: "Maybe or likely",
+                benefit: "Likely",
+                benefitRestsOn: ["Science 91", "Readiness 78"],
+              },
+              bestEnding: {
+                name: "A Cautious Golden Age",
+                full: false,
+                missing: "better security",
+              },
               preparation: "Control is credible but not complete.",
               reliesOn: ["Operational control 74"],
               principalBenefit: "Limits early exposure.",
@@ -1713,6 +1723,20 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "THE WORLD You can show what you found.",
       "THE RACE Your rivals would slow down.",
     ]);
+  });
+
+  it("answers three questions about each route, and names its best ending", () => {
+    act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
+    const card = document.querySelector(".deployment-strategy-grid article")?.textContent;
+    expect(card).toContain("Can we stop it?");
+    expect(card).toContain("Will it work with us?Maybe or likely");
+    expect(card).toContain("Will it do good?LikelyScience 91 · Readiness 78");
+    expect(card).toContain(
+      "The best it can endA Cautious Golden AgeNot a full victory without better security",
+    );
+    expect(document.querySelector(".control-risk-legend")?.textContent).toContain(
+      "you wait a year before you can nominate another",
+    );
   });
 
   it("preserves clocks plus cost on route confirmation", () => {

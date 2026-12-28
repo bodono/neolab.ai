@@ -198,9 +198,35 @@ export function HowToPlayDialog({
                 </article>
               </li>
             ))}
-            <li className="how-to-play-candidacy-step">
+            <li>
               <article>
                 <span className="how-to-play-step-number">06</span>
+                <div>
+                  <h3>Know how it can end</h3>
+                  <p>
+                    <strong>You launch, and it goes well.</strong> The model has to be
+                    real, stay under control, work with you and do some good. The better
+                    you prepared, the better the ending.
+                  </p>
+                  <p>
+                    <strong>Everybody stops.</strong> If your candidate is not real, or
+                    you shut it down, you can ask every lab for The Long Pause. They may
+                    say no.
+                  </p>
+                  <p>
+                    <strong>A rival gets there first.</strong> Then it is their future,
+                    and you find out whether they were careful.
+                  </p>
+                  <p>
+                    <strong>It gets away.</strong> You have one order left to stop it. If
+                    that fails, nobody wins.
+                  </p>
+                </div>
+              </article>
+            </li>
+            <li className="how-to-play-candidacy-step">
+              <article>
+                <span className="how-to-play-step-number">07</span>
                 <div>
                   <h3>Reach candidacy</h3>
                   <p>A model is strong enough to nominate when:</p>

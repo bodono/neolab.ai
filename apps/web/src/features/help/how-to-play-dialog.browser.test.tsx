@@ -61,6 +61,15 @@ describe("HowToPlayDialog", () => {
     );
   });
 
+  it("says every way a game can end, and that asking everybody to stop is one", () => {
+    const text = (openDialog().textContent ?? "").replaceAll(/\s+/g, " ");
+    expect(text).toContain("Know how it can end");
+    expect(text).toContain("You launch, and it goes well.");
+    expect(text).toContain("you can ask every lab for The Long Pause. They may say no.");
+    expect(text).toContain("A rival gets there first.");
+    expect(text).toContain("It gets away.");
+  });
+
   it("explains how a research focus helps win landmark papers", () => {
     const dialog = openDialog();
     const text = (dialog.textContent ?? "").replaceAll(/\s+/g, " ");

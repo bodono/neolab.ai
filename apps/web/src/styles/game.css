@@ -4551,6 +4551,27 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   font-size: 10px;
   line-height: 1.35;
 }
+.deployment-strategy-grid dl.route-hopes {
+  grid-template-columns: 1fr 1fr;
+}
+.deployment-strategy-grid dl.route-hopes > div:last-child {
+  grid-column: 1 / -1;
+}
+.deployment-strategy-grid dl.route-hopes dt {
+  text-transform: none;
+}
+.deployment-strategy-grid dl.route-hopes dd {
+  color: #f4fcf9;
+  font-size: 13px;
+  font-weight: 700;
+}
+.deployment-strategy-grid dl.route-hopes small {
+  display: block;
+  margin-top: 2px;
+  color: #b9cbc6;
+  font-size: 11px;
+  font-weight: 400;
+}
 .deployment-strategy-grid > article > footer {
   display: grid;
   gap: 2px;

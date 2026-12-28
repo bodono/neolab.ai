@@ -5,11 +5,15 @@ import { calculateFrontierCapability } from "../models/capability.ts";
 import type { DeploymentModeId, GameState } from "../model/state.ts";
 import { hasOpenAlarm } from "./candidate-lifecycle.ts";
 import {
+  benefitChance,
   calculateDerivedEndgameScores,
   controlContest,
   deploymentModeRule,
   deriveEndgameScoreInputs,
+  routeBenefitDifficulty,
   routeDefenceModifier,
+  routeFitMultiplier,
+  stewardshipChance,
 } from "./resolution.ts";
 
 /**
@@ -81,14 +85,8 @@ export interface ControlRiskRoute {
   readonly fitScore: number;
 }
 
-/**
- * Reads everything the routes share once, so a page of route cards stays cheap.
- * Undefined until a candidate is nominated.
- */
-export function controlRiskEstimator(
-  state: Readonly<GameState>,
-  content: CompiledContent,
-): ((route: ControlRiskRoute) => ControlRiskEstimate) | undefined {
+/** The candidate at the best and the worst that fit what the lab has measured. */
+function measuredExtremes(state: Readonly<GameState>, content: CompiledContent) {
   if (
     state.endgame.stage === "inactive" ||
     state.endgame.stage === "candidate-activation"
@@ -100,9 +98,6 @@ export function controlRiskEstimator(
   const readings = modelSafetyReadout(state, model.id).targets;
   const capability = model.measuredCapability?.values ?? model.trueCapability;
   const known = deriveEndgameScoreInputs(state, content);
-  const anomalyPressure = state.endgame.evidence.unresolvedAnomalyPressure;
-  const openAlarm = hasOpenAlarm(model);
-
   const traits = TRAITS.map((trait) => {
     const reading = readings[trait.target];
     const minimum = reading?.minimum ?? 0;
@@ -136,6 +131,7 @@ export function controlRiskEstimator(
     const situationalAwareness = value("situational-awareness");
     return {
       deceptiveIntent: value("deceptive-capability"),
+      corrigibility: value("corrigibility"),
       scores: calculateDerivedEndgameScores({
         ...known,
         trueAlignment: value("true-alignment"),
@@ -157,6 +153,22 @@ export function controlRiskEstimator(
   const traitsMeasured = TRAITS.filter(
     (trait) => readings[trait.target] !== undefined,
   ).length;
+  return { model, capability, known, scenarios, traitsMeasured };
+}
+
+/**
+ * Reads everything the routes share once, so a page of route cards stays cheap.
+ * Undefined until a candidate is nominated.
+ */
+export function controlRiskEstimator(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): ((route: ControlRiskRoute) => ControlRiskEstimate) | undefined {
+  const measured = measuredExtremes(state, content);
+  if (measured === undefined || !("evidence" in state.endgame)) return undefined;
+  const { model, scenarios, traitsMeasured } = measured;
+  const anomalyPressure = state.endgame.evidence.unresolvedAnomalyPressure;
+  const openAlarm = hasOpenAlarm(model);
 
   return (route) => {
     const rule = deploymentModeRule(route.id);
@@ -192,6 +204,94 @@ export function controlRiskEstimator(
           : `${LEVEL_WORDS[lowest]} to ${LEVEL_WORDS[highest].toLowerCase()}`,
       traitsMeasured,
       traitsTotal: TRAITS.length,
+    };
+  };
+}
+
+/**
+ * What has to go right once the lab has held on to the model. It must go on working
+ * with the lab, which rests on traits nobody can see, and its benefit programme must
+ * work, which rests on things the lab can read off a page.
+ */
+export type LaunchHope = "unlikely" | "even" | "likely";
+
+export interface LaunchHopes {
+  /** "Likely", or "Maybe or likely" while the lab knows too little to be sure. */
+  readonly cooperation: string;
+  readonly benefit: string;
+  /** The figures behind the benefit answer. */
+  readonly benefitRestsOn: readonly string[];
+}
+
+/** Worse than 4 in 10 is unlikely, and 7 in 10 or better is likely. */
+const EVEN_FROM = 0.4;
+const LIKELY_FROM = 0.7;
+
+const HOPE_WORDS: Readonly<Record<LaunchHope, string>> = {
+  unlikely: "Unlikely",
+  even: "Maybe",
+  likely: "Likely",
+};
+
+function hopeFor(chance: number): LaunchHope {
+  if (chance < EVEN_FROM) return "unlikely";
+  return chance < LIKELY_FROM ? "even" : "likely";
+}
+
+function hopeRange(worst: number, best: number): string {
+  const [low, high] = [hopeFor(worst), hopeFor(best)];
+  if (low === high) return HOPE_WORDS[low];
+  return low === "unlikely" && high === "likely"
+    ? "Too little is known"
+    : `${HOPE_WORDS[low]} or ${HOPE_WORDS[high].toLowerCase()}`;
+}
+
+export interface LaunchHopeProgramme {
+  readonly readiness: number;
+  readonly demonstrationDifficulty: number;
+}
+
+/** The same rules as the last two checks of a launch, run on what the lab has measured. */
+export function launchHopesEstimator(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+):
+  ((route: ControlRiskRoute, programme: LaunchHopeProgramme) => LaunchHopes) | undefined {
+  const measured = measuredExtremes(state, content);
+  const lab = state.labs[state.run.playerLabId];
+  if (measured === undefined || lab === undefined) return undefined;
+  const { model, capability, known, scenarios } = measured;
+
+  return (route, programme) => {
+    const rule = deploymentModeRule(route.id);
+    const cooperation = ({ scores, corrigibility }: typeof scenarios.safer): number =>
+      stewardshipChance({
+        intentSafety: scores.intentSafety,
+        corrigibility,
+        safetyCulture: lab.safety.safetyCulture,
+        relationshipPractice: state.aiCharacter?.relationshipPractice ?? 50,
+        modeBonus:
+          rule.stewardshipModeBonus <= 0
+            ? rule.stewardshipModeBonus
+            : rule.stewardshipModeBonus * routeFitMultiplier(route.fitScore),
+      }).probability;
+    const benefit = benefitChance(
+      calculateDerivedEndgameScores({
+        ...known,
+        scientificAbility: capability.scientificAbility,
+        bestProsperityReadiness: programme.readiness,
+      }).benefitStrength,
+      programme.demonstrationDifficulty + routeBenefitDifficulty(rule, route.fitScore),
+    );
+    return {
+      cooperation: hopeRange(cooperation(scenarios.worse), cooperation(scenarios.safer)),
+      benefit: HOPE_WORDS[hopeFor(benefit)],
+      benefitRestsOn: [
+        `Science ${String(Math.round(capability.scientificAbility))}`,
+        `Readiness ${String(Math.round(programme.readiness))}`,
+        `Reliability ${String(Math.round(model.reliability))}`,
+        `Product quality ${String(Math.round(model.productQuality))}`,
+      ],
     };
   };
 }

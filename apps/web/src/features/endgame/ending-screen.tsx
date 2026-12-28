@@ -467,7 +467,7 @@ function FinalScore({ view }: { readonly view: GameView }): ReactElement {
     return (
       <section className="ending-score" aria-labelledby="ending-score-title">
         <h2 id="ending-score-title">Score unavailable</h2>
-        <p>This legacy ending predates final score settlement.</p>
+        <p>This game ended before the game kept final scores.</p>
       </section>
     );
   }
@@ -475,7 +475,7 @@ function FinalScore({ view }: { readonly view: GameView }): ReactElement {
     <section className="ending-score" aria-labelledby="ending-score-title">
       <header>
         <div>
-          <p className="eyebrow">FINAL SCORE // {view.score.version}</p>
+          <p className="eyebrow">FINAL SCORE</p>
           <h2 id="ending-score-title">
             {final.adjustedScore.toLocaleString("en-GB")} points
           </h2>
@@ -494,7 +494,7 @@ function FinalScore({ view }: { readonly view: GameView }): ReactElement {
             <dd>×{final.difficultyMultiplier.toFixed(2)}</dd>
           </div>
           <div>
-            <dt>Ending class</dt>
+            <dt>How it ended</dt>
             <dd>×{final.victoryClassMultiplier.toFixed(2)}</dd>
           </div>
         </dl>
@@ -522,10 +522,10 @@ function FinalScore({ view }: { readonly view: GameView }): ReactElement {
       </div>
       <p className="ending-score-eligibility">
         {final.leaderboardEligibility === "winning-run"
-          ? "Recorded on both local boards; eligible for a future verified winning-run board."
+          ? "Saved to both score boards on this computer: all games, and games you won."
           : final.leaderboardEligibility === "local-only"
-            ? "Recorded on the all-finished-runs local board."
-            : "Shown locally but not eligible for leaderboard comparison."}
+            ? "Saved to the score board of all finished games on this computer."
+            : "This game does not count for the score boards."}
       </p>
     </section>
   );
