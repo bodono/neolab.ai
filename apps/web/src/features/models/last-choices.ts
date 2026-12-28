@@ -1,4 +1,4 @@
-import type { GameView } from "@neolab/sim/public";
+import { TRAINING_MIN_ERA_GPUS, type GameView } from "@neolab/sim/public";
 
 type ProjectView = GameView["facilities"]["projects"][number];
 type TrainingChoice = NonNullable<ProjectView["training"]>["choice"];
@@ -23,6 +23,13 @@ function latest(
 /** How the lab set up its last training run, or undefined before the first. */
 export function lastTrainingChoice(view: GameView): TrainingChoice | undefined {
   return latest(view, (project) => project.training !== undefined)?.training?.choice;
+}
+
+/** The compute the last run's share of the free fleet comes to now. */
+export function computeLikeLastTime(view: GameView, share: number): number {
+  const most = Math.max(0, view.compute.trainableTeraflops);
+  const least = Math.min(TRAINING_MIN_ERA_GPUS * view.compute.eraGpuTeraflops, most);
+  return Math.min(most, Math.max(least, share * most));
 }
 
 /**

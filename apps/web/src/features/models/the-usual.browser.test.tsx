@@ -1,0 +1,245 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { loadBrowserCompiledContent } from "@neolab/content/browser";
+import {
+  createNewGame,
+  seed128,
+  type GameView,
+  type NewGameConfig,
+} from "@neolab/sim/public";
+import { withBaselineModels } from "@neolab/testkit/baseline";
+
+import { BrowserGameRuntime } from "../../runtime/index.ts";
+import "../../styles/game.css";
+import { TheUsual } from "./the-usual.tsx";
+
+(
+  globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+const content = loadBrowserCompiledContent();
+
+function firstId(record: Readonly<Record<string, unknown>>): string {
+  const id = Object.keys(record)[0];
+  if (id === undefined) throw new Error("Required content is missing");
+  return id;
+}
+
+type Card = GameView["models"]["cards"][number];
+type Projects = GameView["facilities"]["projects"];
+
+describe("the usual, for a new model", () => {
+  let root: Root;
+  let mount: HTMLDivElement;
+  let runtime: BrowserGameRuntime;
+  const onDone = vi.fn();
+
+  beforeEach(() => {
+    onDone.mockClear();
+    mount = document.createElement("div");
+    document.body.append(mount);
+    root = createRoot(mount);
+    const state = structuredClone(
+      withBaselineModels(
+        createNewGame(
+          {
+            seed: seed128("0123456789abcdef0123456789abcdef"),
+            difficultyId: firstId(content.difficulties) as NewGameConfig["difficultyId"],
+            leaderId: firstId(content.leaders) as NewGameConfig["leaderId"],
+            mandateId: firstId(content.mandates) as NewGameConfig["mandateId"],
+          },
+          content,
+        ),
+        content,
+      ),
+    ) as unknown as {
+      run: { playerLabId: string };
+      labs: Record<
+        string,
+        {
+          models: { currentModelId?: string; commercialModelId?: string };
+          finance: { cash: number };
+        }
+      >;
+      models: Record<
+        string,
+        { deployment: { policy: string; exposure: number; productisationRuns: object } }
+      >;
+    };
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[lab?.models.currentModelId ?? ""];
+    if (lab === undefined || model === undefined) throw new Error("fixture missing");
+    delete lab.models.commercialModelId;
+    lab.finance.cash = 500;
+    model.deployment.policy = "internal-only";
+    model.deployment.exposure = 0;
+    model.deployment.productisationRuns = {};
+    runtime = new BrowserGameRuntime(
+      state as unknown as ConstructorParameters<typeof BrowserGameRuntime>[0],
+      content,
+      {
+        scheduler: {
+          now: () => 0,
+          requestFrame: () => 1,
+          cancelFrame: () => undefined,
+        },
+      },
+    );
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    runtime.dispose();
+    mount.remove();
+  });
+
+  /** The real view, plus an earlier model with its test, its launch and its run. */
+  function withPast(
+    view: GameView,
+    change: (card: Card) => Card = (card) => card,
+  ): GameView {
+    const current = view.models.cards.find(
+      (card) => card.modelId === view.models.currentModelId,
+    );
+    if (current === undefined) throw new Error("fixture missing");
+    const test = Object.keys(current.evaluationCommitments)[0];
+    const earlier = {
+      ...current,
+      modelId: "model:earlier",
+      displayName: "Earlier-1",
+      isCurrentModel: false,
+      trainedAtTick: -1,
+      trainingParentEligible: false,
+      evaluations: [{ definitionId: test }],
+      deployment: { ...current.deployment, policy: "open-api" as const },
+    } as unknown as Card;
+    const past = { status: "completed", createdAtTick: 0, majorProjectSlotsReserved: 1 };
+    const projects = [
+      {
+        ...past,
+        projectId: "p:1",
+        kind: "training",
+        training: {
+          choice: { posture: "yolo", durationWeeks: 16, shareOfFreeCompute: 0.5 },
+        },
+      },
+      {
+        ...past,
+        projectId: "p:2",
+        kind: "productisation",
+        productisation: { modelId: "model:earlier", mode: "hardened" },
+      },
+    ] as unknown as Projects;
+    return {
+      ...view,
+      facilities: {
+        ...view.facilities,
+        projects: [...projects, ...view.facilities.projects],
+      },
+      models: {
+        ...view.models,
+        cards: [
+          ...view.models.cards.map((card) =>
+            card.modelId === current.modelId ? change(card) : card,
+          ),
+          earlier,
+        ],
+      },
+    };
+  }
+
+  function render(labBest = true, change?: (card: Card) => Card): void {
+    const shown = (): GameView => withPast(runtime.getSnapshot().gameView, change);
+    const seen = new Proxy(runtime, {
+      get: (target, key) => {
+        if (key === "getSnapshot") {
+          return () => ({ ...target.getSnapshot(), gameView: shown() });
+        }
+        const value: unknown = Reflect.get(target, key, target);
+        return typeof value === "function"
+          ? (value as (...input: unknown[]) => unknown).bind(target)
+          : value;
+      },
+    });
+    const view = shown();
+    act(() =>
+      root.render(
+        <TheUsual
+          view={view}
+          runtime={seen}
+          modelId={view.models.currentModelId!}
+          labBest={labBest}
+          onDone={onDone}
+        />,
+      ),
+    );
+  }
+
+  const text = (): string => mount.textContent;
+  const boxes = (): HTMLInputElement[] => [
+    ...mount.querySelectorAll<HTMLInputElement>("input"),
+  ];
+  const go = (): HTMLButtonElement => mount.querySelector("button")!;
+  const started = (): string[] =>
+    runtime
+      .getSnapshot()
+      .gameView.facilities.projects.map(({ kind }) => kind)
+      .toSorted();
+
+  it("tests, launches and trains as last time, with one press", () => {
+    const before = started();
+    render();
+    expect(text()).toContain("Test it like Earlier-1");
+    expect(text()).toContain("Launch it like the last one");
+    expect(text()).toContain("Open API · Hardened productisation");
+    expect(text()).toContain("Train the next one the same way");
+    expect(text()).toContain("YOLO run · 16 weeks");
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, true, true]);
+    act(() => go().click());
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(started()).toEqual(
+      [...before, "evaluation", "productisation", "training"].toSorted(),
+    );
+  });
+
+  it("does only what is ticked", () => {
+    const before = started();
+    render();
+    act(() => boxes()[0]!.click());
+    act(() => boxes()[1]!.click());
+    act(() => go().click());
+    expect(started()).toEqual([...before, "training"].toSorted());
+    render();
+    expect(text()).not.toContain("Train the next one the same way");
+  });
+
+  it("leaves a launch unticked when it breaks a promise or is a step back", () => {
+    render(false);
+    expect(text()).toContain("It scores below your best model.");
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, false, true]);
+    const promise = "You promised to test every model before it launches.";
+    act(() => root.render(null));
+    render(true, (card) => ({
+      ...card,
+      deployment: { ...card.deployment, launchPromiseWarning: promise },
+    }));
+    expect(text()).toContain(promise);
+    expect(boxes()[1]!.checked).toBe(false);
+  });
+
+  it("never treats a model that might be superintelligence as routine", () => {
+    render(true, (card) => ({
+      ...card,
+      deployment: { ...card.deployment, launchCandidateWarning: "This may be it." },
+    }));
+    expect(text()).not.toContain("Launch it like the last one");
+  });
+
+  it("can be left alone by unticking everything", () => {
+    render();
+    for (const box of boxes()) act(() => box.click());
+    expect(go().disabled).toBe(true);
+  });
+});

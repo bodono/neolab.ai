@@ -22888,6 +22888,39 @@ html[data-theme="dark"] .event-education p {
   color: #c9d7d2;
   font: 700 12px var(--font-mono);
 }
+.the-usual {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #6d8980;
+}
+.the-usual header,
+.the-usual label > span {
+  display: grid;
+  gap: 2px;
+}
+.the-usual label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.the-usual input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+}
+.the-usual p {
+  margin: 0;
+}
+.the-usual .the-usual-caution {
+  color: #ffc857;
+}
+.the-usual button {
+  justify-self: start;
+}
 .milestone-actions {
   display: flex;
   flex-wrap: wrap;

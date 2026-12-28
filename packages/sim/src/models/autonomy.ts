@@ -300,9 +300,10 @@ export function quoteStandingAutonomy(
  * unlocked rung. A single strong training jump can cross several thresholds;
  * one request is presented rather than a stack of near-identical popups.
  *
- * The player is asked about a rung once. A yes lets the next model ask for its
+ * The player's last answer about a rung counts. A yes lets the next model ask for its
  * predecessor's keys, unless a standing order hands them over. A no stands until the
- * player changes it on the AGI page, so later models do not ask again.
+ * player changes it on the AGI page, so later models do not ask again, whatever an
+ * older model was once given.
  */
 export function processStandingAutonomyUnlocks(
   tx: SimulationTransaction,
@@ -341,10 +342,14 @@ export function processStandingAutonomyUnlocks(
     .filter((id) => id !== modelId)
     .map((id) => state.models[id])
     .filter((earlier): earlier is ModelState => earlier !== undefined);
+  const lastAsked = earlierModels.findLast(
+    (earlier) =>
+      earlier.flags[askedFlag(requestedLevel)] === true ||
+      wasGrantedAccess(earlier, requestedLevel),
+  );
   const settled =
     requestedLevel <= standingLevel ||
-    (earlierModels.some((earlier) => earlier.flags[askedFlag(requestedLevel)] === true) &&
-      !earlierModels.some((earlier) => wasGrantedAccess(earlier, requestedLevel)));
+    (lastAsked !== undefined && !wasGrantedAccess(lastAsked, requestedLevel));
   const presentationKey = `autonomy-unlock:${modelId}:${String(requestedLevel)}`;
   tx.update((draft) => {
     const mutableModel = draft.models[modelId];

@@ -21,6 +21,7 @@ import { EndgameReturnDialog, type FalseDawnNextPath } from "./endgame-return-di
 import { LeaderBanterDialog } from "./leader-banter-dialog.tsx";
 import { ModalFocusBoundary } from "./modal-focus-boundary.tsx";
 import { CaretakerReturnDialog } from "./caretaker-return-dialog.tsx";
+import { TheUsual, usualSteps } from "../models/the-usual.tsx";
 import { MoratoriumResultDialog } from "./moratorium-result-dialog.tsx";
 import { chooseOverlay } from "./overlay-policy.ts";
 import { RivalCandidateSetbackDialog } from "./rival-candidate-setback-dialog.tsx";
@@ -450,6 +451,8 @@ export function OverlayHost({
     const canProductise =
       selection.item.isPlayerModel && productisationUnlocked && !mayBeSuperintelligence;
     const comparison = selection.item.previousModelComparison;
+    const labBest = comparison?.labBest ?? true;
+    const usual = canProductise && usualSteps(view, runtime, modelId, labBest).length > 0;
     const comparisonCopy =
       comparison === undefined
         ? undefined
@@ -527,10 +530,23 @@ export function OverlayHost({
                 <span>{selection.item.unlockLabels.join(" · ")}</span>
               </p>
             ) : null}
+            {canProductise ? (
+              <TheUsual
+                key={selection.item.key}
+                view={view}
+                runtime={runtime}
+                modelId={modelId}
+                labBest={labBest}
+                onDone={() => {
+                  onAcknowledgePresentation(selection.item.key);
+                  runtime.resume();
+                }}
+              />
+            ) : null}
             <div className="milestone-actions">
               {canProductise ? (
                 <button
-                  className="primary"
+                  className={usual ? "secondary" : "primary"}
                   type="button"
                   onClick={() => onProductisePresentation(selection.item.key)}
                 >
