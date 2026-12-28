@@ -92,6 +92,10 @@ events:
     defaultOptionId: hold-course
     titleKey: event.rival.candidate.title
     bodyKey: event.rival.candidate.body
+    retellings:
+      - { titleKey: event.rival.candidate.again-1.title, bodyKey: event.rival.candidate.again-1.body }
+      - { titleKey: event.rival.candidate.again-2.title, bodyKey: event.rival.candidate.again-2.body }
+      - { titleKey: event.rival.candidate.again-3.title, bodyKey: event.rival.candidate.again-3.body }
     educationKey: event.rival.candidate.education
     evidence:
       - textKey: event.rival.candidate.evidence.culture

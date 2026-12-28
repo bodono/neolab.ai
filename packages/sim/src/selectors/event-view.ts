@@ -11,6 +11,7 @@ import {
   launchInspectorOptionNotes,
 } from "../endgame/opening-posture.ts";
 import { previewEventOption } from "../events/event-engine.ts";
+import { eventWording } from "../events/event-wording.ts";
 import { shownEventEffect } from "../events/shown-effect.ts";
 import { spentGainNotes } from "../events/spent-gains.ts";
 import type { EventInstanceState, GameState } from "../model/state.ts";
@@ -171,11 +172,7 @@ export function projectEventQueueView(
             : {}),
           source: instance.source,
           priority: instance.priority,
-          titleKey: definition.titleKey,
-          bodyKey: definition.bodyKey,
-          ...(definition.educationKey === undefined
-            ? {}
-            : { educationKey: definition.educationKey }),
+          ...eventWording(state, definition, instance),
           // A letter an older save left open was written before the office had a name.
           tokens: { OFFICE: officeName(state), ...instance.tokens },
           evidence: instance.evidenceSnapshot.map((line) => ({ ...line })),

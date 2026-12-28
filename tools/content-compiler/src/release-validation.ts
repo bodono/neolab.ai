@@ -494,6 +494,7 @@ function eventMessageKeys(definition: EventDefinition): readonly string[] {
     definition.titleKey,
     definition.bodyKey,
     ...(definition.educationKey === undefined ? [] : [definition.educationKey]),
+    ...(definition.retellings ?? []).flatMap((again) => [again.titleKey, again.bodyKey]),
     ...definition.evidence.map((line) => line.textKey),
     ...definition.options.flatMap((option) => [
       option.labelKey,

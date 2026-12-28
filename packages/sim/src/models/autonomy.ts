@@ -127,6 +127,14 @@ export function autonomyBenefitLabel(
   return parts.join(" · ");
 }
 
+/** How much faster research goes with the access a model has today: "×1.2". */
+export function autonomyResearchLabel(
+  level: AutonomyAccessLevel,
+  measuredCapability: number,
+): string {
+  return `×${formatMultiplier(accessAcceleration(CANDIDATE_ACCESS_RULES[level], measuredCapability))}`;
+}
+
 /**
  * The standing political cost of the rung, which no model quality reduces.
  * Quoted from the politics formula itself so the shown number cannot drift
@@ -150,7 +158,7 @@ export interface StandingAutonomyQuote {
 }
 
 export function isStandingAccessLevel(level: number): level is StandingAccessLevel {
-  return level === 1 || level === 2;
+  return level === 1 || level === 2 || level === 3;
 }
 
 function grantedFlag(level: number): string {
@@ -159,6 +167,32 @@ function grantedFlag(level: number): string {
 
 function askedFlag(level: number): string {
   return `autonomy:access-asked:${String(level)}`;
+}
+
+/** True once any of the lab's models has worked at this level. */
+export function labHasGrantedAccess(
+  state: Readonly<GameState>,
+  labId: LabId,
+  level: number,
+): boolean {
+  return (state.labs[labId]?.models.modelIds ?? []).some((id) => {
+    const model = state.models[id];
+    return model !== undefined && wasGrantedAccess(model, level);
+  });
+}
+
+/** Every yes the lab has given its models, at any level. */
+export function accessGrantCount(models: readonly Readonly<ModelState>[]): number {
+  return models.reduce(
+    (total, model) =>
+      total +
+      ([1, 2, 3, 4, 5] as const).filter(
+        (level) =>
+          model.flags[grantedFlag(level)] === true ||
+          model.flags[`endgame:access-granted:${String(level)}`] === true,
+      ).length,
+    0,
+  );
 }
 
 /** True when the lab has ever let this model work at this level, even if it no longer may. */
@@ -211,7 +245,7 @@ export function quoteStandingAutonomy(
     blockers.push("The model already operates at this access level");
   }
   if (standing === true && !isStandingAccessLevel(level)) {
-    blockers.push("Only access levels 1 and 2 can be handed on to every new model");
+    blockers.push("Only access levels 1 to 3 can be handed on to every new model");
   }
   const requirement = STANDING_AUTONOMY_REQUIREMENTS[level];
   const raising = level > currentLevel;
@@ -243,9 +277,12 @@ export function quoteStandingAutonomy(
     raising &&
     (level === 4 || level === 5) &&
     model?.flags[`endgame:access-granted:${String(level)}`] !== true;
-  const confirmationPhrase = raising
-    ? criticalAccessConfirmationPhrase(level)
-    : undefined;
+  // The phrase is typed for the first model. After that the lab knows what it is doing,
+  // and a yes to the next one is a plain press of a button.
+  const confirmationPhrase =
+    raising && !labHasGrantedAccess(state, labId, level)
+      ? criticalAccessConfirmationPhrase(level)
+      : undefined;
   return {
     rule,
     currentLevel,

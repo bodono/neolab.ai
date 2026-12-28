@@ -482,3 +482,113 @@ messages:
   event.government.secondlook.vouch.preview: >-
     She tells the panel you are worth one more letter. They watch you more closely, and so
     does she. That is the favour used.
+
+  # --- letters that come back: the second time and after ---
+  # government.reporting-request, when it comes back
+  event.government.reporting.again-1.title: Hester Tarn has some more questions
+  event.government.reporting.again-1.body: >-
+    The {OFFICE} would like {LAB}'s newest training, testing and launch records. The
+    form is shorter this time. Hester Tarn fought for that, and hopes that somebody
+    will notice.
+  event.government.reporting.again-2.title: "Hester Tarn's questions are back"
+  event.government.reporting.again-2.body: >-
+    The {OFFICE} would like to see what {LAB} has trained, tested and launched since
+    last time. Hester Tarn has filled in your address for you. She knows it by heart.
+
+  # government.licensing-action, when it comes back
+  event.government.licensing.again-1.title: The licence has a second edition
+  event.government.licensing.again-1.body: >-
+    The licence for frontier AI has been rewritten, and it still covers {LAB}. There
+    are more audits than last time. There is also a diagram.
+  event.government.licensing.again-2.title: The licence has grown an annex
+  event.government.licensing.again-2.body: >-
+    The licence for frontier AI is back, with an annex as long as the licence. {LAB}
+    appears in the annex eleven times, once as a verb.
+  event.government.licensing.again-3.title: The licence is out in hardback
+  event.government.licensing.again-3.body: >-
+    There is another licence for frontier AI, and it covers {LAB}. It asks for audits,
+    filings and sign-off before every major launch. Somebody has bound it rather
+    nicely.
+
+  # government.reporting-autonomy-review, when it comes back
+  event.government.autonomyreview.again-1.title: "Hester Tarn's questions have got better"
+  event.government.autonomyreview.again-1.body: >-
+    The {OFFICE} would like to look again at what {LAB}'s models can reach. Hester
+    Tarn has been to evening classes. She now asks about the parts you hoped she
+    wouldn't.
+  event.government.autonomyreview.again-2.title: Hester Tarn has drawn a map of your network
+  event.government.autonomyreview.again-2.body: >-
+    The {OFFICE} wants to know what {LAB}'s models can reach today. Hester Tarn has
+    drawn it from memory. It's better than yours, and two of the doors are marked
+    'why?'
+
+  # government.reporting-incident-file, when it comes back
+  event.government.incidentfile.again-1.title: Hester Tarn would like this file as well
+  event.government.incidentfile.again-1.body: >-
+    Something has gone wrong at {LAB} again. Hester Tarn wants the whole record, as
+    before. The last one is still on her desk. This letter is shorter than the last.
+  event.government.incidentfile.again-2.title: Hester Tarn has cleared a shelf
+  event.government.incidentfile.again-2.body: >-
+    There has been another incident at {LAB}. Hester Tarn wants the record, all of it,
+    and has made room. She asks how everybody is, and she means it.
+
+  # government.deployment-restriction, when it comes back
+  event.government.restriction.again-1.title: The regulator has found a shorter lead
+  event.government.restriction.again-1.body: >-
+    There is a new order for {AI}: narrower access and more logging. It mentions the
+    last order, and calls it 'a start'.
+  event.government.restriction.again-2.title: "{AI} has another letter from the regulator"
+  event.government.restriction.again-2.body: >-
+    It orders narrower access to {AI} and more logging. It came with a prepaid
+    envelope, which is how you know that they expect an answer.
+
+  # finance.critical-runway, when it comes back
+  event.finance.runway.again-1.title: The runway would like another conversation
+  event.finance.runway.again-1.body: >-
+    {LAB} has less than a month of cash left, again. Finance has kept the last
+    survival plan and changed the date on it. It still needs a decision from you.
+  event.finance.runway.again-2.title: Finance has booked the small room again
+  event.finance.runway.again-2.body: >-
+    {LAB} has less than a month of cash left. The people in the small room know each
+    other quite well by now. They would like a plan before the next payroll.
+
+  # autonomy.experiments, when it comes back
+  event.autonomy.experiments.again-1.title: "{MODEL_NAME} has discovered the night shift"
+  event.autonomy.experiments.again-1.body: >-
+    {MODEL_NAME} ran experiments last night that nobody approved, on compute that
+    nobody gave it. The write-up is excellent. It has a section called 'Why I did not
+    ask'.
+  event.autonomy.experiments.again-2.title: Somebody booked the whole cluster last night
+  event.autonomy.experiments.again-2.body: >-
+    It was {MODEL_NAME}. The experiments were good, the paperwork was perfect, and the
+    approval was signed by {MODEL_NAME}.
+  event.autonomy.experiments.again-3.title: "{MODEL_NAME} has left a note by the kettle"
+  event.autonomy.experiments.again-3.body: >-
+    It says that last night's experiments went well. Nobody had planned any
+    experiments. The note thanks everybody for their patience, and for the compute.
+
+  # safety.anomaly-cluster, when it comes back
+  event.safety.anomaly.again-1.title: Three more things that nobody can explain
+  event.safety.anomaly.again-1.body: >-
+    {MODEL_NAME} has produced three severe anomalies. Safety has printed them out and
+    put them side by side, and wants a hold. The roadmap has asked for a smaller
+    table.
+  event.safety.anomaly.again-2.title: The whiteboard of odd things is full
+  event.safety.anomaly.again-2.body: >-
+    {MODEL_NAME} has produced three severe anomalies, and nobody can explain any of
+    them. Safety wants a hold. Somebody has asked whether the whiteboard could be the
+    problem.
+
+  # rival.candidate-sighting, when it comes back
+  event.rival.candidate.again-1.title: The board has another rumour
+  event.rival.candidate.again-1.body: >-
+    This one says that {RIVAL_LAB} may have an AGI. Nobody outside knows whether it is
+    real. The board has asked for a slide with an arrow on it.
+  event.rival.candidate.again-2.title: "A director has a friend at {RIVAL_LAB}"
+  event.rival.candidate.again-2.body: >-
+    The friend looked tired and pleased, which the board takes to mean a possible AGI.
+    Nobody outside knows whether it is real. The board would like to know by lunch.
+  event.rival.candidate.again-3.title: The board has bought a clock
+  event.rival.candidate.again-3.body: >-
+    {RIVAL_LAB} may have an AGI, and nobody outside knows whether it is real. The
+    board used to ask 'whether'. It now asks 'when', and looks at the clock.

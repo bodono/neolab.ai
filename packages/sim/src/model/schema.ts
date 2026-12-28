@@ -993,7 +993,9 @@ const labSchema = z
         escapedWeightsAt: tickSchema.optional(),
         escapeRevealedAt: tickSchema.optional(),
         accessIncreaseLockedUntil: tickSchema.optional(),
-        standingAccessLevel: z.union([z.literal(1), z.literal(2)]).optional(),
+        standingAccessLevel: z
+          .union([z.literal(1), z.literal(2), z.literal(3)])
+          .optional(),
         undetectedPressure: z.number().int().min(0).default(0),
       })
       .strict()

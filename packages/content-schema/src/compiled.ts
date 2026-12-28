@@ -1112,6 +1112,11 @@ export interface EventDefinition {
   readonly bodyKey: string;
   /** Optional real-world grounding, shown apart from the in-game scene. */
   readonly educationKey?: string;
+  /** For an event that can come back: what it says the second time, the third and so on. */
+  readonly retellings?: readonly {
+    readonly titleKey: string;
+    readonly bodyKey: string;
+  }[];
   readonly evidence: readonly EventEvidenceLineDefinition[];
   readonly tokenBindings: readonly EventTokenBindingDefinition[];
   readonly options: readonly EventOptionDefinition[];
@@ -1424,6 +1429,10 @@ export const eventDefinitionSchema = z
     titleKey: eventNonEmpty,
     bodyKey: eventNonEmpty,
     educationKey: eventNonEmpty.optional(),
+    retellings: z
+      .array(z.object({ titleKey: eventNonEmpty, bodyKey: eventNonEmpty }).strict())
+      .min(1)
+      .optional(),
     evidence: z.array(
       z
         .object({

@@ -20,6 +20,9 @@ events:
     defaultOptionId: halt-and-investigate
     titleKey: event.safety.anomaly.title
     bodyKey: event.safety.anomaly.body
+    retellings:
+      - { titleKey: event.safety.anomaly.again-1.title, bodyKey: event.safety.anomaly.again-1.body }
+      - { titleKey: event.safety.anomaly.again-2.title, bodyKey: event.safety.anomaly.again-2.body }
     educationKey: event.safety.anomaly.education
     evidence:
       - textKey: event.safety.anomaly.evidence.evalquality

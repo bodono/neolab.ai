@@ -1264,7 +1264,7 @@ export interface HiddenModelSafetyState {
 
 export type AutonomyAccessLevel = 0 | 1 | 2 | 3 | 4 | 5;
 /** The levels a player may hand on to every new model without being asked. */
-export type StandingAccessLevel = 1 | 2;
+export type StandingAccessLevel = 1 | 2 | 3;
 
 /** HIDDEN ontic truth fixed once, at a lineage's first complete qualification. */
 export type SuperintelligenceTruth = "genuine" | "not-genuine";

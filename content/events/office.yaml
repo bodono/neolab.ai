@@ -165,6 +165,10 @@ events:
     defaultOptionId: nothing-in-writing
     titleKey: event.office.promise.title
     bodyKey: event.office.promise.body
+    retellings:
+      - { titleKey: event.office.promise.again-1.title, bodyKey: event.office.promise.again-1.body }
+      - { titleKey: event.office.promise.again-2.title, bodyKey: event.office.promise.again-2.body }
+      - { titleKey: event.office.promise.again-3.title, bodyKey: event.office.promise.again-3.body }
     educationKey: event.office.promise.education
     evidence: []
     tokenBindings:
@@ -229,6 +233,10 @@ events:
     defaultOptionId: say-so
     titleKey: event.office.promise-kept.title
     bodyKey: event.office.promise-kept.body
+    retellings:
+      - { titleKey: event.office.promise-kept.again-1.title, bodyKey: event.office.promise-kept.again-1.body }
+      - { titleKey: event.office.promise-kept.again-2.title, bodyKey: event.office.promise-kept.again-2.body }
+      - { titleKey: event.office.promise-kept.again-3.title, bodyKey: event.office.promise-kept.again-3.body }
     educationKey: event.office.promise-kept.education
     evidence: []
     tokenBindings:
@@ -295,6 +303,9 @@ events:
     defaultOptionId: circumstances
     titleKey: event.office.promise-broken.title
     bodyKey: event.office.promise-broken.body
+    retellings:
+      - { titleKey: event.office.promise-broken.again-1.title, bodyKey: event.office.promise-broken.again-1.body }
+      - { titleKey: event.office.promise-broken.again-2.title, bodyKey: event.office.promise-broken.again-2.body }
     educationKey: event.office.promise-broken.education
     evidence: []
     tokenBindings:
@@ -505,6 +516,11 @@ events:
     defaultOptionId: extension
     titleKey: event.office.old-question-cake.title
     bodyKey: event.office.old-question-cake.body
+    retellings:
+      - { titleKey: event.office.old-question-cake.again-1.title, bodyKey: event.office.old-question-cake.again-1.body }
+      - { titleKey: event.office.old-question-cake.again-2.title, bodyKey: event.office.old-question-cake.again-2.body }
+      - { titleKey: event.office.old-question-cake.again-3.title, bodyKey: event.office.old-question-cake.again-3.body }
+      - { titleKey: event.office.old-question-cake.again-4.title, bodyKey: event.office.old-question-cake.again-4.body }
     educationKey: event.office.old-question-cake.education
     evidence: []
     tokenBindings:
@@ -710,6 +726,11 @@ events:
     defaultOptionId: keep-it
     titleKey: event.office.favour-list.title
     bodyKey: event.office.favour-list.body
+    retellings:
+      - { titleKey: event.office.favour-list.again-1.title, bodyKey: event.office.favour-list.again-1.body }
+      - { titleKey: event.office.favour-list.again-2.title, bodyKey: event.office.favour-list.again-2.body }
+      - { titleKey: event.office.favour-list.again-3.title, bodyKey: event.office.favour-list.again-3.body }
+      - { titleKey: event.office.favour-list.again-4.title, bodyKey: event.office.favour-list.again-4.body }
     educationKey: event.office.favour-list.education
     evidence: []
     tokenBindings:

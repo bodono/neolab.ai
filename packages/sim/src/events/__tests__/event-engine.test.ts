@@ -484,6 +484,29 @@ describe("event eligibility and opportunity selection", () => {
     expect(underweight).toEqual([]);
   });
 
+  it("sends no light letters in the weeks when a rival is launching", () => {
+    const content = withEvents([eventDefinition("guaranteed")]);
+    const lettersWith = (startedAt: number) => {
+      const state = mutable(newState());
+      state.run.tick = tick(100);
+      state.run.calendar = calendarFromTick(100);
+      const rival = Object.values(state.world.rivals)[0];
+      if (rival === undefined) throw new Error("Rival fixture missing");
+      rival.candidateCountdown = {
+        status: "active",
+        startedAt: tick(startedAt),
+        completesAt: tick(102),
+        estimateNoiseUnit: 0,
+      } as unknown as NonNullable<typeof rival.candidateCountdown>;
+      const tx = createTransaction(state);
+      advanceEventGeneration(tx, content);
+      return Object.values(tx.read().eventInstances).length;
+    };
+    expect(lettersWith(50)).toBe(0);
+    // The same week, but early in a rival's countdown.
+    expect(lettersWith(99)).toBe(1);
+  });
+
   it("guarantees one stable opportunity after forty quiet weeks", () => {
     const definition = eventDefinition("guaranteed");
     const content = withEvents([definition]);
