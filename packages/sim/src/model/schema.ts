@@ -987,6 +987,7 @@ const labSchema = z
                 status: z.enum(["pending-event", "resolved", "ignored"]),
                 responseTag: nonEmpty.optional(),
                 resolvedAt: tickSchema.optional(),
+                foundAt: tickSchema.optional(),
               })
               .strict(),
           )

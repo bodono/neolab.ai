@@ -53,6 +53,7 @@ import {
   SECRET_TAG,
   SERIOUS_WARNING,
   comesInsideChance,
+  keepingItIsASecret,
   labSecrets,
   ownUpToSecret,
   quoteOwnUp,
@@ -865,6 +866,69 @@ describe("a whistleblower about the pact", () => {
     expect(due(tx)).toEqual([INSIDE]);
     answer(tx, PACT_INSIDE, "keep-your-word");
     expect(capability(tx)).toBeCloseTo(1);
+  });
+});
+
+describe("a discovery the whole world would want", () => {
+  const CURE = contentId("base:paper.adaptive-oncogene-silencing-platform");
+  const ORDINARY = contentId("base:paper.alexnet");
+
+  function keeping(paperId: typeof CURE, policy = "keep-secret"): Tx {
+    return game((draft) => {
+      draft.world.paperRace.discoveries[paperId] = {
+        paperId,
+        discovererLabId: draft.run.playerLabId,
+        discoveredAt: tick(START - 20),
+        publicationPolicy: policy,
+        policyChosenAt: tick(START - 10),
+      } as DeepMutable<GameState>["world"]["paperRace"]["discoveries"][string];
+    });
+  }
+  const policy = (state: Readonly<GameState>): string | undefined =>
+    state.world.paperRace.discoveries[CURE]?.publicationPolicy;
+
+  it("is a secret while it is in the drawer, and other papers are not", () => {
+    expect(
+      labSecrets(keeping(CURE).read()).map(({ text, since }) => [text, since]),
+    ).toEqual([["the lab has cured cancer and put it in a drawer", START - 10]]);
+    expect(labSecrets(keeping(CURE, "publish-openly").read())).toEqual([]);
+    expect(labSecrets(keeping(ORDINARY).read())).toEqual([]);
+    expect(content.papers.definitions[ORDINARY]).toBeDefined();
+  });
+
+  it("belongs to everybody once the lab owns up", () => {
+    const state = keeping(CURE).commit({ description: "keep the cure" }).state;
+    const [secret] = labSecrets(state);
+    const after = applyCommand(state, content, {
+      kind: "own-up-to-secret",
+      meta: {
+        commandId: "test:own-up",
+        expectedTick: state.run.tick,
+        issuedBy: "player",
+      },
+      labId: state.run.playerLabId,
+      secretId: secret?.id ?? "",
+    } as GameCommand).state;
+    expect(policy(after)).toBe("publish-openly");
+    expect(labSecrets(after)).toEqual([]);
+  });
+
+  it("belongs to everybody once it is in the papers, and not when it is hushed up", () => {
+    const told = (optionId: string): Tx => {
+      const tx = keeping(CURE);
+      updateWhistleblowingWeekly(tx, oracle(0));
+      answer(tx, INSIDE, optionId);
+      return tx;
+    };
+    expect(policy(told("tell-everybody").read())).toBe("publish-openly");
+    const hushed = told("keep-it-quiet");
+    expect(policy(hushed.read())).toBe("keep-secret");
+    expect(labSecrets(hushed.read())).toHaveLength(1);
+  });
+
+  it("names papers that exist", () => {
+    const secrets = Object.keys(content.papers.definitions).filter(keepingItIsASecret);
+    expect(secrets).toHaveLength(6);
   });
 });
 

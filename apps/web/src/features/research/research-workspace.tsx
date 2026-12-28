@@ -507,6 +507,9 @@ function PublicationActions({
                     (unlock) => `Exclusive to your lab: ${unlock}`,
                   ),
                   "Rivals must rediscover the result independently",
+                  ...(paper.secretIfKept === true
+                    ? ["Becomes a secret that somebody could reveal"]
+                    : []),
                 ];
           return (
             <article key={policy.value} data-policy={policy.value}>
@@ -653,6 +656,12 @@ function paperRewardSummary(paper: ResearchPaperView): {
         headline:
           "Kept secret: scientific effects remain exclusive · no publication prestige",
         detail: `Prestige was resolved under ${formatPolicy(paper.publicationPolicy)}.`,
+      };
+    }
+    if (paper.auraAward === undefined && paper.discoveryScoreAward === undefined) {
+      return {
+        headline: "It came out in the end: every lab has it, and nobody clapped",
+        detail: "It was a secret first, so it paid no Aura and no score.",
       };
     }
     return {

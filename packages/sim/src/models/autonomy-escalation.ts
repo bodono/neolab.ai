@@ -39,6 +39,7 @@ import {
   AUTONOMY_ACCESS_ROLLBACK_LOCK_WEEKS,
   reconcileAutonomyModifiers,
 } from "./autonomy.ts";
+import { carriedMoves, settleLateFind } from "./autonomy-late-finds.ts";
 
 /**
  * The Autonomy Programme's escalation engine: a model running with real
@@ -93,6 +94,9 @@ const STAGE_INDEX: Readonly<Record<AutonomyEscalationStage, number>> = {
   infrastructure: 3,
 };
 
+/** However much the others got away with, a new model still has to break in first. */
+const LEARNED_STAGE_INDEX_MAXIMUM = STAGE_INDEX.experiments;
+
 export const AUTONOMY_ENDING_BY_STAGE: Readonly<
   Record<"exfiltration" | "infrastructure", string>
 > = {
@@ -146,6 +150,15 @@ function highestReachedStageIndex(
   for (const escalation of escalations) {
     if (escalation.modelId !== modelId) continue;
     highest = Math.max(highest, STAGE_INDEX[escalation.stage]);
+  }
+  // A new model has read what the others got away with, so it skips the first
+  // steps. Before this, a lab that trained often enough never met the last ones.
+  for (const move of carriedMoves(escalations)) {
+    if (move.modelId === modelId) continue;
+    highest = Math.max(
+      highest,
+      Math.min(LEARNED_STAGE_INDEX_MAXIMUM, STAGE_INDEX[move.stage]),
+    );
   }
   return highest;
 }
@@ -962,6 +975,7 @@ export function synchroniseAutonomyEscalationResponses(
   random: RandomOracle,
   labId: LabId = tx.read().run.playerLabId,
 ): void {
+  settleLateFind(tx);
   const pending = (tx.read().labs[labId]?.autonomy.escalations ?? []).filter(
     (escalation) => escalation.status === "pending-event",
   );

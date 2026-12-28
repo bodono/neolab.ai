@@ -129,16 +129,25 @@ const AUTONOMY_ANSWER_LABELS: Readonly<
     "rolled-back": "You cut its access",
     contained: "You tightened the sandbox",
     ignored: "You called it initiative",
+    read: "It came to light later, and you read every log",
+    published: "It came to light later, and you published the logs",
+    filed: "It came to light later, and you filed it",
   },
   intrusion: {
     "rolled-back": "You told everyone",
     contained: "You shut it down quietly",
     ignored: "You let it keep reading",
+    read: "It came to light later, and you read every log",
+    published: "It came to light later, and you published the logs",
+    filed: "It came to light later, and you filed it",
   },
   exfiltration: {
     "rolled-back": "You cut every link",
     contained: "You raced the copy",
     ignored: "You called it a false alarm",
+    read: "It came to light later, and you read every log",
+    published: "It came to light later, and you published the logs",
+    filed: "It came to light later, and you filed it",
   },
   infrastructure: {
     "rolled-back": "You pulled the breakers",
@@ -287,6 +296,9 @@ import { projectCampusView, type CampusView } from "./campus-view.ts";
 import { forecastPoachingDeparture } from "../researchers/people.ts";
 import { projectPeopleView, type PeopleView } from "./people-view.ts";
 import { projectEventQueueView, type EventQueueView } from "./event-view.ts";
+import { carriedMoves } from "../models/autonomy-late-finds.ts";
+import { safetyRecord } from "../politics/safety-record.ts";
+import { keepingItIsASecret } from "../politics/whistleblowers.ts";
 import {
   INTERVENTION_BAND_FLOORS,
   forecastGovernmentAction,
@@ -1376,6 +1388,8 @@ export interface ResearchPaperView {
   readonly unlockLabels: readonly string[];
   readonly realWorldResearcherCredits: readonly ResearcherPaperCredit[];
   readonly publicationPolicy?: string;
+  /** Present for a discovery the whole world would want: keeping it is a secret. */
+  readonly secretIfKept?: true;
 }
 
 export interface EvaluationReportView {
@@ -2028,6 +2042,15 @@ export interface PoliticsView {
   }[];
   /** The level trust drifts toward, from below and from above. */
   readonly governmentTrustFloor: number;
+  /** What the government remembers, and what it takes off that level today. */
+  readonly record: {
+    readonly total: number;
+    readonly items: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly points: number;
+    }[];
+  };
   /** The one civil servant the government consists of. */
   readonly office: GovernmentOfficeView;
   /** What the next formal reading would do to the lab exactly as it stands. */
@@ -3789,6 +3812,15 @@ function projectPolitics(
       return label === undefined ? [] : [{ band: entry.band, floor: entry.floor, label }];
     }),
     governmentTrustFloor: governmentTrustFloor(state, labId),
+    record: ((): PoliticsView["record"] => {
+      const { total, items } = safetyRecord(state);
+      return {
+        total,
+        items: items
+          .map(({ id, label, points }) => ({ id, label, points: Math.round(points) }))
+          .filter(({ points }) => points > 0),
+      };
+    })(),
     office: projectGovernmentOffice(state, lab, pressure.band),
     nextReading: ((): PoliticsView["nextReading"] => {
       const { candidate, quietWeeks } = forecastGovernmentAction(state, labId);
@@ -4875,6 +4907,9 @@ function projectResearch(
               }
             : {}),
           ...(auraAward <= 0 ? {} : { auraAward }),
+          ...(playerWorldFirst && keepingItIsASecret(paper.id)
+            ? { secretIfKept: true }
+            : {}),
           unlockLabels: paperMechanicalBenefits(
             paper,
             isPublicPaperDiscovery(discovery) ? "public" : "private",
@@ -5849,7 +5884,7 @@ function projectModels(
             blockers: quote.blockers,
           };
         }),
-        ignoredEscalations: warningsIgnoredSinceRollback(lab.autonomy.escalations),
+        ignoredEscalations: warningsLetPass(lab.autonomy.escalations),
         incidents: lab.autonomy.escalations
           // An ignored entry without a response is an engine-only undetected
           // event. It may appear in the post-run audit, never in GameView.
@@ -6027,23 +6062,17 @@ function finishedShutdownView(
   };
 }
 
-/** A rollback wipes the slate, so only warnings after the last one still count. */
-function warningsIgnoredSinceRollback(
-  escalations: LabState["autonomy"]["escalations"],
-): number {
-  const rolledBackAt = Math.max(
-    -1,
-    ...escalations
-      .filter(({ responseTag }) => responseTag === "rolled-back")
-      .map(({ resolvedAt }) => resolvedAt ?? -1),
-  );
-  // An ignored entry without a response is a move the lab never saw. It stays out of here.
-  return escalations.filter(
-    ({ status, responseTag, resolvedAt }) =>
-      status === "ignored" &&
-      responseTag !== undefined &&
-      (resolvedAt ?? 0) > rolledBackAt,
-  ).length;
+/** Warnings the player let pass since anybody last went through the logs. */
+function warningsLetPass(escalations: LabState["autonomy"]["escalations"]): number {
+  return new Set(
+    carriedMoves(escalations)
+      // Without an answer it is a move the lab never saw. It stays out of here.
+      .filter(({ responseTag }) => responseTag !== undefined)
+      // Everything filed in one go is one warning.
+      .map(({ id, foundAt }) =>
+        foundAt === undefined ? id : `found:${String(foundAt)}`,
+      ),
+  ).size;
 }
 
 function projectCapabilityProofResultPresentation(

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResearchPaperView } from "@neolab/sim/public";
 
 import type { BrowserGameRuntime, GameView } from "../../runtime/index.ts";
-import { PapersThisWeekDialog } from "./research-workspace.tsx";
+import { PaperDossierDialog, PapersThisWeekDialog } from "./research-workspace.tsx";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -32,6 +32,7 @@ describe("several papers in one week", () => {
   const view = {
     meta: { tick: 900 },
     identity: { labId: "lab:player" },
+    research: { pendingPublicationPaperIds: ["paper:one"] },
   } as unknown as GameView;
 
   beforeEach(() => {
@@ -88,5 +89,44 @@ describe("several papers in one week", () => {
 
   it("does not offer what the rules refuse", () => {
     expect(show(false).at(-1)?.disabled).toBe(true);
+  });
+
+  it("says when keeping a paper to itself would be a secret", () => {
+    const keptAs = (extra: Partial<ResearchPaperView>): string => {
+      const paper = {
+        ...papers[0],
+        authors: [],
+        archiveExplanation: "",
+        insideBaseball: "",
+        worldFirst: true,
+        discoveredAtTick: 899,
+        discovererLabName: "The lab",
+        realWorldResearcherCredits: [],
+        ...extra,
+      } as unknown as ResearchPaperView;
+      const runtime = {
+        dispatch,
+        getView: () => view,
+        validate: () => ({ ok: true, preview: { summary: "" } }),
+      } as unknown as BrowserGameRuntime;
+      act(() =>
+        root.render(
+          <PaperDossierDialog
+            paper={paper}
+            runtime={runtime}
+            view={view}
+            onClose={() => undefined}
+            onOpenResearch={() => undefined}
+            onInspectResearcher={() => undefined}
+          />,
+        ),
+      );
+      return mount.querySelector("[data-policy='keep-secret']")?.textContent ?? "";
+    };
+    expect(keptAs({})).toContain("Rivals must rediscover");
+    expect(keptAs({})).not.toContain("somebody could reveal");
+    expect(keptAs({ secretIfKept: true })).toContain(
+      "Becomes a secret that somebody could reveal",
+    );
   });
 });

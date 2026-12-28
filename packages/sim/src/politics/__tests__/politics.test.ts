@@ -269,7 +269,7 @@ describe("government pressure and due process", () => {
   it("waits longer after a full answer and less after none", () => {
     const makeCoolingState = (
       atTick: number,
-      response: "satisfied" | "negotiated" | "failed",
+      response: "satisfied" | "negotiated" | "failed" | "refused",
       kind: "reporting-request" | "deployment-restriction" = "reporting-request",
     ): GameState => {
       const state = mutable(newState());
@@ -300,7 +300,7 @@ describe("government pressure and due process", () => {
     // The previous letter was opened in quarter 1.
     const reopensIn = (
       quarter: number,
-      response: "satisfied" | "negotiated" | "failed",
+      response: "satisfied" | "negotiated" | "failed" | "refused",
       kind?: "reporting-request" | "deployment-restriction",
     ): boolean => {
       const state = makeCoolingState(quarter * 13 - 1, response, kind);
@@ -320,7 +320,10 @@ describe("government pressure and due process", () => {
   });
 
   it("does not repeat a deployment restriction until three years have passed", () => {
-    const makeRestrictedState = (atTick: number): GameState => {
+    const makeRestrictedState = (
+      atTick: number,
+      response: "negotiated" | "refused" = "negotiated",
+    ): GameState => {
       const state = mutable(newState());
       const lab = state.labs[state.run.playerLabId];
       if (lab === undefined) throw new Error("missing player lab");
@@ -338,7 +341,7 @@ describe("government pressure and due process", () => {
         quarterIndex: 1,
         pressureAtTrigger: rating(70),
         status: "resolved",
-        response: "negotiated",
+        response,
         resolvedAt: tick(14),
       });
       expect(detectGovernmentCrisisTriggers(state, state.run.playerLabId)[0]?.kind).toBe(
@@ -356,6 +359,10 @@ describe("government pressure and due process", () => {
     expect(
       afterThreeYears.labs[afterThreeYears.run.playerLabId]?.politics.interventions,
     ).toHaveLength(2);
+
+    // Refusing an order settles nothing, so it can't buy those three years.
+    const refused = advanceOneTick(makeRestrictedState(64, "refused"), compiled).state;
+    expect(refused.labs[refused.run.playerLabId]?.politics.interventions).toHaveLength(2);
   });
 
   it("lets defiance add scrutiny without shadowing sharper triggers, for a year", () => {

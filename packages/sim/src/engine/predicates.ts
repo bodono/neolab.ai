@@ -1,6 +1,7 @@
 import type { EventMetricKey, EventPredicateDefinition } from "@neolab/content-schema";
 
 import type { GameState } from "../model/state.ts";
+import { lateFindCount } from "../models/autonomy-late-finds.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import { bestMeasuredCapability } from "../models/surviving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
@@ -82,6 +83,11 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
           move.responseTag === undefined,
       ).length;
     },
+  },
+  "player.safety.lateFinds": {
+    playerVisible: true,
+    // Everything that came to light in the same week, in one number.
+    read: (state) => lateFindCount(state),
   },
   "player.organisation.boardPatience": {
     playerVisible: true,

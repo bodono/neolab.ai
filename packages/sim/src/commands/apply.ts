@@ -21,7 +21,7 @@ import type { GameCommand } from "./types.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
 import { validateCommand } from "./validate.ts";
-import { choosePublicationPolicy } from "../research/papers.ts";
+import { choosePublicationPolicy, releaseKeptDiscovery } from "../research/papers.ts";
 import { chooseGenericAdvance, clearStandingPath } from "../research/research.ts";
 import { startTrainingRun } from "../training/training.ts";
 import { startAgiComponent } from "../endgame/candidate-programme.ts";
@@ -58,7 +58,7 @@ import {
   startLobbyingProject,
 } from "../politics/politics.ts";
 import { endPact } from "../politics/pact.ts";
-import { ownUpToSecret } from "../politics/whistleblowers.ts";
+import { discoveryBehindSecret, ownUpToSecret } from "../politics/whistleblowers.ts";
 import { startPublicWorks } from "../prosperity/public-works.ts";
 import { resolveRivalDiplomacy } from "../rivals/diplomacy.ts";
 import {
@@ -203,6 +203,8 @@ export function applyCommand(
     }
     case "own-up-to-secret": {
       if (ownUpToSecret(tx, command.secretId)) endPact(tx, "player-left");
+      const paperId = discoveryBehindSecret(command.secretId);
+      if (paperId !== undefined) releaseKeptDiscovery(tx, content, paperId);
       break;
     }
     case "start-public-works": {

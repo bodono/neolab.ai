@@ -854,6 +854,7 @@ export type EventMetricKey =
   | "player.safety.practicalControl"
   | "player.safety.securityPosture"
   | "player.safety.unseenMoves"
+  | "player.safety.lateFinds"
   | "player.organisation.boardPatience"
   | "player.politics.governmentTrust"
   | "player.politics.governmentAttention"
@@ -909,6 +910,9 @@ export type MandatoryEventDetector =
   | "autonomy-intrusion"
   | "autonomy-exfiltration"
   | "autonomy-egress-postmortem"
+  | "autonomy-late-experiments"
+  | "autonomy-late-intrusion"
+  | "autonomy-late-copies"
   | "autonomy-infrastructure"
   | "milestone"
   | "nomination-wait"
@@ -1173,6 +1177,7 @@ export const eventPredicateDefinitionSchema: z.ZodType = z.lazy(() =>
           "player.safety.practicalControl",
           "player.safety.securityPosture",
           "player.safety.unseenMoves",
+          "player.safety.lateFinds",
           "player.organisation.boardPatience",
           "player.politics.governmentTrust",
           "player.politics.governmentAttention",
@@ -1398,6 +1403,9 @@ export const eventDefinitionSchema = z
             "autonomy-intrusion",
             "autonomy-exfiltration",
             "autonomy-egress-postmortem",
+            "autonomy-late-experiments",
+            "autonomy-late-intrusion",
+            "autonomy-late-copies",
             "autonomy-infrastructure",
             "milestone",
             "nomination-wait",
@@ -1452,6 +1460,7 @@ export const eventDefinitionSchema = z
               "player.safety.practicalControl",
               "player.safety.securityPosture",
               "player.safety.unseenMoves",
+              "player.safety.lateFinds",
               "player.organisation.boardPatience",
               "player.politics.governmentTrust",
               "player.politics.governmentAttention",

@@ -218,6 +218,22 @@ function NextReading({
           </dl>
         </details>
       )}
+      {politics.record.total === 0 ? null : (
+        <details className="office-terms office-record">
+          <summary>
+            What she remembers: trust settles {politics.record.total} lower
+          </summary>
+          <dl>
+            {politics.record.items.map((item) => (
+              <div key={item.id} className="raises">
+                <dt>{item.label}</dt>
+                <dd>{signed(-item.points)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>Each one fades over three years.</p>
+        </details>
+      )}
     </section>
   );
 }

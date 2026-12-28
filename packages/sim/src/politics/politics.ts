@@ -15,6 +15,7 @@ import {
   officeTrustFloorBonus,
   openQuestionTopic,
 } from "./office.ts";
+import { safetyRecord } from "./safety-record.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { logisticProbability, resolveCheck } from "../engine/checks.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -426,7 +427,8 @@ function quietQuartersAfter(
  * A deployment restriction is a durable regulatory settlement, not routine
  * quarterly paperwork. Once one has been resolved, the same order cannot be
  * reopened until three years after it was first imposed. Other intervention
- * kinds may still respond on the ordinary annual cadence.
+ * kinds may still respond on the ordinary annual cadence. An order that the lab
+ * refused settled nothing, so it comes back as soon as any refused request does.
  */
 export const DEPLOYMENT_RESTRICTION_REPEAT_COOLDOWN_QUARTERS = 12;
 
@@ -442,6 +444,8 @@ function interventionCoolingDown(
     interventions.some(
       (intervention) =>
         intervention.kind === "deployment-restriction" &&
+        intervention.response !== "refused" &&
+        intervention.response !== "failed" &&
         currentQuarter - intervention.quarterIndex <
           DEPLOYMENT_RESTRICTION_REPEAT_COOLDOWN_QUARTERS,
     )
@@ -629,8 +633,11 @@ export function governmentTrustFloor(
     state,
     GOVERNMENT_TRUST_FLOOR_MODIFIER,
     // Promises kept to the government's office, and broken, move it for good.
+    // What the lab's models did, and the orders it refused, lower it for years.
     GOVERNMENT_TRUST_FLOOR_BASE +
-      (labId === state.run.playerLabId ? officeTrustFloorBonus(state) : 0),
+      (labId === state.run.playerLabId
+        ? officeTrustFloorBonus(state) - safetyRecord(state).total
+        : 0),
     {
       clampMin: 0,
       clampMax: 100,

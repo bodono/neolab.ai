@@ -278,8 +278,9 @@ export function AgiWorkspace({
             <div>
               <dt>Warnings let pass</dt>
               <dd>
-                {view.models.autonomy.ignoredEscalations} since the last rollback. Two are
-                enough for its next step.
+                {view.models.autonomy.ignoredEscalations} since the logs were last gone
+                through. Two are enough for its next step, and each new model learns from
+                them.
               </dd>
             </div>
           </dl>

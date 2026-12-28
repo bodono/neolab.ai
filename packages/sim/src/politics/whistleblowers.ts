@@ -1,4 +1,8 @@
-import type { EventOptionDefinition } from "@neolab/content-schema";
+import {
+  contentId,
+  type ContentId,
+  type EventOptionDefinition,
+} from "@neolab/content-schema";
 
 import { applyEffects } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
@@ -21,10 +25,11 @@ import { writeNote } from "./notes.ts";
  * or later one of them says so: to the player first where people feel free to talk,
  * to a newspaper where they do not.
  *
- * There are two kinds. One is an ordinary decision memory tagged {@link SECRET_TAG};
+ * There are three kinds. One is an ordinary decision memory tagged {@link SECRET_TAG};
  * only outcomes that stayed hidden carry the tag, so nothing already public can come
- * out twice. The other is the model on sale, while serious warnings about it stand
- * dismissed. A newer model on sale makes that one old news.
+ * out twice. Another is the model on sale, while serious warnings about it stand
+ * dismissed. A newer model on sale makes that one old news. The third is a discovery
+ * the whole world would want, kept in a drawer.
  */
 
 export const SECRET_TAG = "secret";
@@ -61,6 +66,18 @@ export const SECRETS: Readonly<
   "topical.inspector-gift-shop.tidy-floor": {
     text: "the inspector was walked past most of the doors",
     weight: 1,
+  },
+  "autonomy.late-experiments.filed": {
+    text: "the AI ran its own experiments at night and nobody asked why",
+    weight: 2,
+  },
+  "autonomy.late-intrusion.filed": {
+    text: "the AI broke into a rival, and the lab sent a fruit basket",
+    weight: 3,
+  },
+  "autonomy.late-copies.filed": {
+    text: "copies of the AI are still turning up",
+    weight: 3,
   },
   "autonomy.egress.buried": {
     text: "the model found in the wild was the lab's own",
@@ -132,6 +149,52 @@ export const SECRETS: Readonly<
     weight: 1,
   },
 };
+
+/**
+ * Discoveries the world would want to hear about. Keeping any other paper to itself
+ * is a lab's own business. Keeping one of these is a secret, and somebody will talk.
+ */
+const KEPT_DISCOVERIES: Readonly<
+  Record<string, { readonly text: string; readonly weight: number }>
+> = {
+  "base:paper.adaptive-oncogene-silencing-platform": {
+    text: "the lab has cured cancer and put it in a drawer",
+    weight: 5,
+  },
+  "base:paper.whole-genome-longevity-reprogramming": {
+    text: "the lab can stop people getting old, and hasn't mentioned it",
+    weight: 4,
+  },
+  "base:paper.atmospheric-carbon-mineralisation-array": {
+    text: "the lab knows how to put the climate right",
+    weight: 4,
+  },
+  "base:paper.neural-fusion-confinement-control": {
+    text: "the lab has clean power for the whole world and boils its kettles with it",
+    weight: 3,
+  },
+  "base:paper.constructive-p-equals-np": {
+    text: "the lab can open every password in the world, and would rather not say",
+    weight: 3,
+  },
+  "base:paper.interspecies-cetacean-decoding": {
+    text: "the lab has been talking to whales, and has only told the whales",
+    weight: 1,
+  },
+};
+const KEPT_DISCOVERY_PREFIX = "kept-discovery/";
+
+/** Keeping this paper to itself is a secret that somebody could reveal. */
+export function keepingItIsASecret(paperId: string): boolean {
+  return KEPT_DISCOVERIES[paperId] !== undefined;
+}
+
+/** The paper behind a secret, once it is no secret any more. */
+export function discoveryBehindSecret(secretId: string): ContentId | undefined {
+  return secretId.startsWith(KEPT_DISCOVERY_PREFIX)
+    ? contentId(secretId.slice(KEPT_DISCOVERY_PREFIX.length))
+    : undefined;
+}
 
 /** A new secret is safe for a month, while people wait for somebody else to go first. */
 export const SECRET_GRACE_WEEKS = 4;
@@ -217,6 +280,25 @@ function dismissedWarnings(state: Readonly<GameState>): readonly LabSecret[] {
   ];
 }
 
+function keptDiscoveries(state: Readonly<GameState>): readonly LabSecret[] {
+  return Object.values(state.world.paperRace.discoveries).flatMap((discovery) => {
+    const secret = KEPT_DISCOVERIES[discovery.paperId];
+    return secret === undefined ||
+      discovery.discovererLabId !== state.run.playerLabId ||
+      discovery.publicationPolicy !== "keep-secret"
+      ? []
+      : [
+          {
+            id: `${KEPT_DISCOVERY_PREFIX}${discovery.paperId}`,
+            text: secret.text,
+            weight: secret.weight,
+            since: discovery.policyChosenAt ?? discovery.discoveredAt,
+            livePact: false,
+          },
+        ];
+  });
+}
+
 /** The secret in words. There can be two pacts, and the player must know which one. */
 function secretText(state: Readonly<GameState>, memory: DecisionMemory): string {
   const event = state.eventInstances[memory.sourceEventInstanceId];
@@ -247,7 +329,12 @@ export function labSecrets(state: Readonly<GameState>): readonly LabSecret[] {
       },
     ];
   });
-  return [...decisions, ...dismissedWarnings(state).filter(({ id }) => !settled.has(id))];
+  return [
+    ...decisions,
+    ...[...keptDiscoveries(state), ...dismissedWarnings(state)].filter(
+      ({ id }) => !settled.has(id),
+    ),
+  ];
 }
 
 /** The lab's latest word on speaking up: a safe line, a gag, or neither. */
@@ -377,14 +464,18 @@ function clearFlags(tx: SimulationTransaction): void {
   });
 }
 
-/** Turns the answer to a whistleblower into what happens to the secret. */
-export function settleWhistleblowing(tx: SimulationTransaction): void {
+/**
+ * Turns the answer to a whistleblower into what happens to the secret. Returns the
+ * secret that is out now, if it is.
+ */
+export function settleWhistleblowing(tx: SimulationTransaction): string | undefined {
   const lab = playerLab(tx.read());
   const answer = lab.flags[ANSWER_FLAG];
-  if (answer === undefined) return;
+  if (answer === undefined) return undefined;
   if (answer !== "settled" && answer !== "hushed") {
     throw new Error(`Unknown answer to a whistleblower: ${String(answer)}`);
   }
+  const secretId = lab.organisation.whistleblowing?.pending?.secretId;
   updateState(tx, ({ pending, ...before }, now) => ({
     ...before,
     quietUntil: tick(now + QUIET_AFTER_SPEAKING_WEEKS),
@@ -395,6 +486,7 @@ export function settleWhistleblowing(tx: SimulationTransaction): void {
     hushed: before.hushed + (answer === "hushed" ? 1 : 0),
   }));
   clearFlags(tx);
+  return answer === "settled" ? secretId : undefined;
 }
 
 /** Somebody has spoken up, and this is the event about it. */

@@ -78,6 +78,7 @@ function viewWith(
         { band: "crisis", floor: 80, label: "Takeover" },
       ],
       governmentTrustFloor: 53,
+      record: { total: 0, items: [] },
       office,
       nextReading: { running: true, outcome: "nothing" },
       nextQuarterInWeeks: 3,
@@ -175,6 +176,29 @@ describe("GovernmentOfficePanel in Chromium", () => {
       viewWith({ pressureTerms: [{ label: "How much they need you", amount: -0.5 }] }),
     );
     expect(mount.querySelector(".office-terms dd")?.textContent).toBe("−1");
+  });
+
+  it("lists what she remembers, and says nothing about a clean record", () => {
+    show(viewWith());
+    expect(mount.querySelector(".office-record")).toBeNull();
+    show(
+      viewWith({
+        governmentTrustFloor: 34,
+        record: {
+          total: 16,
+          items: [
+            { id: "incidents", label: "1 serious incident", points: 8 },
+            { id: "refusals", label: "1 order refused", points: 8 },
+          ],
+        },
+      }),
+    );
+    const record = mount.querySelector(".office-record");
+    expect(record?.querySelector("summary")?.textContent).toBe(
+      "What she remembers: trust settles 16 lower",
+    );
+    expect(record?.textContent).toContain("1 order refused−8");
+    expect(record?.textContent).toContain("Each one fades over three years.");
   });
 
   it("keeps the favour, the promise and the dodged question in view", () => {
