@@ -831,6 +831,8 @@ export interface PendingGenericAdvanceState {
   readonly programId: ContentId;
   readonly threshold: number;
   readonly optionIds: readonly ContentId[];
+  /** The review that settles this branch. Without it, the branch asks at once. */
+  readonly reviewAt?: Tick;
 }
 
 export interface ResearchState {

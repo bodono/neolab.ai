@@ -583,6 +583,30 @@ function scoreRule(
   return raw as { readonly category: "score.scientific-legacy"; readonly points: number };
 }
 
+/** How long the first waiting branch gathers others, so that one review settles them. */
+export const RESEARCH_REVIEW_WEEKS = 26;
+
+/** When the waiting branches have to be settled, or nothing if none is waiting. */
+export function nextResearchReviewAt(
+  research: Pick<ResearchState, "pendingGenericAdvances">,
+): number | undefined {
+  const reviews = research.pendingGenericAdvances.map((pending) =>
+    Number(pending.reviewAt ?? 0),
+  );
+  return reviews.length === 0 ? undefined : Math.min(...reviews);
+}
+
+/** Must the player settle the waiting branches before the clock may go on? */
+export function researchReviewIsDue(
+  state: Readonly<GameState>,
+  atTick: number = state.run.tick,
+): boolean {
+  if (crisisHoldsLabBusiness(state)) return false;
+  const lab = state.labs[state.run.playerLabId];
+  const reviewAt = lab === undefined ? undefined : nextResearchReviewAt(lab.research);
+  return reviewAt !== undefined && reviewAt <= atTick;
+}
+
 function pendingAdvance(
   program: ResearchProgramDefinition,
   threshold: number,
@@ -687,9 +711,18 @@ export function advanceResearch(
               content.research.genericAdvances[advanceId]?.threshold === threshold,
           );
           if (!alreadyPending && !alreadyChosen) {
-            mutableLab.research.pendingGenericAdvances.push(
-              pendingAdvance(definition, threshold),
-            );
+            // The lab's first branch asks at once, because it explains the rest.
+            const first =
+              mutableLab.research.pendingGenericAdvances.length === 0 &&
+              Object.values(mutableLab.research.genericAdvances).flat().length === 0;
+            // Later ones join the review already set, so it settles them all.
+            const reviewAt =
+              nextResearchReviewAt(mutableLab.research) ??
+              draft.run.tick + RESEARCH_REVIEW_WEEKS;
+            mutableLab.research.pendingGenericAdvances.push({
+              ...pendingAdvance(definition, threshold),
+              ...(first ? {} : { reviewAt: tick(reviewAt) }),
+            });
           }
         }
       }
@@ -747,11 +780,13 @@ export function advanceResearch(
           programId: pending.programId,
           threshold: pending.threshold,
         });
-        if (labId === tx.read().run.playerLabId && !crisisHoldsLabBusiness(tx.read())) {
-          tx.requestAutoPause("research-direction");
-        }
       }
     }
+  }
+  const after = tx.read();
+  // This week ends one tick later, which is when the player would be asked.
+  if (labId === after.run.playerLabId && researchReviewIsDue(after, after.run.tick + 1)) {
+    tx.requestAutoPause("research-direction");
   }
   return outputs;
 }

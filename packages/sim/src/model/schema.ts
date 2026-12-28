@@ -875,6 +875,7 @@ const labSchema = z
               programId: contentIdSchema,
               threshold: z.number().int().min(10).max(100),
               optionIds: z.array(contentIdSchema).length(2),
+              reviewAt: tickSchema.optional(),
             })
             .strict(),
         ),

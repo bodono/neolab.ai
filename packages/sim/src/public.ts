@@ -190,6 +190,7 @@ export {
   type UltimatumResponse,
   type UltimatumResponsePreview,
 } from "./researchers/index.ts";
+export { researchReviewIsDue } from "./research/research.ts";
 export {
   TRAINING_POSTURES,
   quoteTrainingRun,

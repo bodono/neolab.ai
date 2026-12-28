@@ -272,7 +272,8 @@ const genericAdvanceTemplateSchema = z
     id: z.string().regex(/^[a-z0-9-]+$/),
     name: z.string().min(1),
     stageNames: z.array(z.string().min(1)).length(10),
-    description: z.string().min(1),
+    /** One for each branch level, so that no two choices share their words. */
+    descriptions: z.array(z.string().min(1)).length(5),
     effects: z.array(authoredEffectSchema).min(1),
     /** Paid as written at the last level, where a faster field has nothing left to climb. */
     finalEffects: z.array(authoredEffectSchema).min(1).optional(),

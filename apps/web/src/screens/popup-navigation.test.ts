@@ -7,7 +7,7 @@ const source = readFileSync(new URL("./game-shell.tsx", import.meta.url), "utf8"
 describe("popup navigation", () => {
   it("keeps paper decisions on the page that opened the popup", () => {
     const start = source.indexOf("const openedPaper = waitingPapers.find(");
-    const end = source.indexOf("const pendingResearchDirection", start);
+    const end = source.indexOf("const reviewIsDue", start);
     const paperDiscoveryOverlay = source.slice(start, end);
 
     expect(start).toBeGreaterThan(-1);

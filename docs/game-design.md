@@ -1893,6 +1893,8 @@ The safety canon deliberately progresses through three eras:
    verified human veto. These may supply powerful late-game evidence or controls, but never erase
    uncertainty merely because their titles sound reassuring.
 
+A branch does not stop the clock by itself. The lab's first one opens at once, because it explains the rest. Later ones wait on the Research page and share one research review, 26 weeks after the first of them began to wait, so a player is asked at most twice a year. A path pays from the week it is chosen, and the player may open the review early at any time. Every option has words of its own.
+
 Papers and generic safety branches are complementary, not duplicates. A landmark paper teaches
 and unlocks an idea; a level-ten branch represents the lab institutionalising a repeatable
 practice. For example, learning why shutdown incentives can fail is different from funding

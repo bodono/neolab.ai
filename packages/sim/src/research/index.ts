@@ -4,6 +4,8 @@ export {
   calculateResearchOutputModifier,
   chooseGenericAdvance,
   climbResearchLadder,
+  nextResearchReviewAt,
+  researchReviewIsDue,
   reconcileGenericAdvanceModifiers,
   researchPointsForNextLevel,
   type ResearchOutputModifierBreakdown,

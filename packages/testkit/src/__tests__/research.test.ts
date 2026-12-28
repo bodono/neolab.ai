@@ -95,6 +95,14 @@ describe("research content", () => {
     }
   });
 
+  it("never says the same sentence about two choices", () => {
+    const sentences = Object.values(content.research.genericAdvances).flatMap((advance) =>
+      advance.description.split(/(?<=[.?!]) /),
+    );
+    const repeated = sentences.filter((text, at) => sentences.indexOf(text) !== at);
+    expect(repeated).toEqual([]);
+  });
+
   it("gives every programme milestone distinct authored choices and benefits", () => {
     const programmes = [
       ...Object.values(content.research.capabilityDomains),
