@@ -18,6 +18,13 @@ events:
     unique: false
     titleKey: event.endgame.candidate.title
     bodyKey: event.endgame.candidate.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.endgame.candidate.again-1
+        - event.endgame.candidate.again-2
+        - event.endgame.candidate.again-3
+        - event.endgame.candidate.again-4
     educationKey: event.endgame.candidate.education
     evidence:
       - textKey: event.endgame.candidate.evidence.evalquality
@@ -93,9 +100,11 @@ events:
     titleKey: event.rival.candidate.title
     bodyKey: event.rival.candidate.body
     retellings:
-      - { titleKey: event.rival.candidate.again-1.title, bodyKey: event.rival.candidate.again-1.body }
-      - { titleKey: event.rival.candidate.again-2.title, bodyKey: event.rival.candidate.again-2.body }
-      - { titleKey: event.rival.candidate.again-3.title, bodyKey: event.rival.candidate.again-3.body }
+      afterwards: stop
+      words:
+        - event.rival.candidate.again-1
+        - event.rival.candidate.again-2
+        - event.rival.candidate.again-3
     educationKey: event.rival.candidate.education
     evidence:
       - textKey: event.rival.candidate.evidence.culture

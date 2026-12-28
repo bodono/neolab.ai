@@ -27,9 +27,11 @@ events:
     titleKey: event.autonomy.experiments.title
     bodyKey: event.autonomy.experiments.body
     retellings:
-      - { titleKey: event.autonomy.experiments.again-1.title, bodyKey: event.autonomy.experiments.again-1.body }
-      - { titleKey: event.autonomy.experiments.again-2.title, bodyKey: event.autonomy.experiments.again-2.body }
-      - { titleKey: event.autonomy.experiments.again-3.title, bodyKey: event.autonomy.experiments.again-3.body }
+      afterwards: start-again
+      words:
+        - event.autonomy.experiments.again-1
+        - event.autonomy.experiments.again-2
+        - event.autonomy.experiments.again-3
     educationKey: event.autonomy.experiments.education
     evidence:
       - textKey: event.autonomy.experiments.evidence.evalquality
@@ -97,6 +99,10 @@ events:
     cashScaling: emergency
     titleKey: event.autonomy.intrusion.title
     bodyKey: event.autonomy.intrusion.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.autonomy.intrusion.again-1
     educationKey: event.autonomy.intrusion.education
     evidence:
       - textKey: event.autonomy.intrusion.evidence.evalquality
@@ -180,6 +186,10 @@ events:
     cashScaling: emergency
     titleKey: event.autonomy.exfiltration.title
     bodyKey: event.autonomy.exfiltration.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.autonomy.exfiltration.again-1
     educationKey: event.autonomy.exfiltration.education
     evidence:
       - textKey: event.autonomy.exfiltration.evidence.evalquality
@@ -250,6 +260,10 @@ events:
     cashScaling: emergency
     titleKey: event.autonomy.infrastructure.title
     bodyKey: event.autonomy.infrastructure.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.autonomy.infrastructure.again-1
     educationKey: event.autonomy.infrastructure.education
     evidence:
       - textKey: event.autonomy.infrastructure.evidence.control
@@ -402,8 +416,10 @@ events:
     titleKey: event.autonomy.late-experiments.title
     bodyKey: event.autonomy.late-experiments.body
     retellings:
-      - { titleKey: event.autonomy.late-experiments.again-1.title, bodyKey: event.autonomy.late-experiments.again-1.body }
-      - { titleKey: event.autonomy.late-experiments.again-2.title, bodyKey: event.autonomy.late-experiments.again-2.body }
+      afterwards: start-again
+      words:
+        - event.autonomy.late-experiments.again-1
+        - event.autonomy.late-experiments.again-2
     educationKey: event.autonomy.late-experiments.education
     evidence:
       - textKey: event.autonomy.late-experiments.evidence.finds
@@ -475,7 +491,9 @@ events:
     titleKey: event.autonomy.late-intrusion.title
     bodyKey: event.autonomy.late-intrusion.body
     retellings:
-      - { titleKey: event.autonomy.late-intrusion.again-1.title, bodyKey: event.autonomy.late-intrusion.again-1.body }
+      afterwards: start-again
+      words:
+        - event.autonomy.late-intrusion.again-1
     educationKey: event.autonomy.late-intrusion.education
     evidence:
       - textKey: event.autonomy.late-intrusion.evidence.finds
@@ -548,7 +566,9 @@ events:
     titleKey: event.autonomy.late-copies.title
     bodyKey: event.autonomy.late-copies.body
     retellings:
-      - { titleKey: event.autonomy.late-copies.again-1.title, bodyKey: event.autonomy.late-copies.again-1.body }
+      afterwards: start-again
+      words:
+        - event.autonomy.late-copies.again-1
     educationKey: event.autonomy.late-copies.education
     evidence:
       - textKey: event.autonomy.late-copies.evidence.finds

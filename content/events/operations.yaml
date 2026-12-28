@@ -20,8 +20,11 @@ events:
     titleKey: event.finance.runway.title
     bodyKey: event.finance.runway.body
     retellings:
-      - { titleKey: event.finance.runway.again-1.title, bodyKey: event.finance.runway.again-1.body }
-      - { titleKey: event.finance.runway.again-2.title, bodyKey: event.finance.runway.again-2.body }
+      afterwards: start-again
+      words:
+        - event.finance.runway.again-1
+        - event.finance.runway.again-2
+        - event.finance.runway.again-3
     educationKey: event.finance.runway.education
     evidence:
       - textKey: event.finance.runway.evidence.cash
@@ -130,8 +133,11 @@ events:
     titleKey: event.people.homecoming.title
     bodyKey: event.people.homecoming.body
     retellings:
-      - { titleKey: event.people.homecoming.again-1.title, bodyKey: event.people.homecoming.again-1.body }
-      - { titleKey: event.people.homecoming.again-2.title, bodyKey: event.people.homecoming.again-2.body }
+      afterwards: stop
+      words:
+        - event.people.homecoming.again-1
+        - event.people.homecoming.again-2
+        - event.people.homecoming.again-3
     educationKey: event.people.homecoming.education
     evidence:
       - textKey: event.people.homecoming.evidence.places
@@ -200,6 +206,11 @@ events:
     defaultOptionId: decline
     titleKey: event.people.ultimatum.title
     bodyKey: event.people.ultimatum.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.people.ultimatum.again-1
+        - event.people.ultimatum.again-2
     educationKey: event.people.ultimatum.education
     evidence:
       - textKey: event.people.ultimatum.evidence.culture

@@ -10,7 +10,11 @@ import {
 } from "@neolab/content-schema";
 import { eventCashMultiplier, scaleEventCash } from "./event-cash.ts";
 import { governmentInterventionTriggerKey } from "./government-intervention-lifecycle.ts";
-import { eventWording } from "./event-wording.ts";
+import {
+  eventHasRunOutOfWords,
+  eventOptionWording,
+  eventWording,
+} from "./event-wording.ts";
 import { gambleSettles, isGamble, type EventGambleResult } from "./gamble-results.ts";
 import { shownEventEffect } from "./shown-effect.ts";
 import { effectAsItLands } from "./finished-research.ts";
@@ -307,6 +311,7 @@ function commonEligibility(
   ) {
     return false;
   }
+  if (eventHasRunOutOfWords(state, definition)) return false;
   if (!allowParallelDefinition && hasUnresolvedDefinition(state, definition.id)) {
     return false;
   }
@@ -1165,8 +1170,7 @@ export function previewEventOption(
   return {
     instanceId,
     optionId,
-    labelKey: option.labelKey,
-    previewKey: option.previewKey,
+    ...eventOptionWording(state, definition, instance, option),
     enabled: blockers.length === 0,
     blockers,
     knownCosts,
@@ -1399,6 +1403,7 @@ export function resolveEventOption(
   applyCandidateDeclarationPosture(tx, instance, optionId);
   applyAgiClauseAnswer(tx, instance, optionId);
   const results: EventGambleResult[] = [];
+  const wording = eventOptionWording(state, definition, instance, option);
   for (const commitment of commitments) {
     const check = option.checks.find((candidate) => candidate.id === commitment.checkId);
     const outcome = check?.outcomes.find(
@@ -1416,7 +1421,7 @@ export function resolveEventOption(
       const settled = gambleSettles(check);
       const before = tx.read();
       results.push({
-        textKey: eventOutcomeTextKey(option.labelKey, outcome.id),
+        textKey: eventOutcomeTextKey(wording.labelKey, outcome.id),
         effects: settled
           ? effects
               .filter((effect) => effect.kind !== "set-flag")
@@ -1450,7 +1455,7 @@ export function resolveEventOption(
     };
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${kind === "default" ? "Event expired to" : "Event decision"}: ${eventCopy(content, eventWording(state, definition, instance).titleKey, instance.tokens)} / ${eventCopy(content, option.labelKey, instance.tokens)}.`,
+      summary: `${kind === "default" ? "Event expired to" : "Event decision"}: ${eventCopy(content, eventWording(state, definition, instance).titleKey, instance.tokens)} / ${eventCopy(content, wording.labelKey, instance.tokens)}.`,
       category: "event-resolved",
       source: { kind: "event", id: instanceId },
       relatedIds: [instanceId, definition.id, option.id],
@@ -1620,6 +1625,9 @@ export function advanceEventGeneration(
   trackCriticalRunwayEpisode(tx, content);
   expireDueEvents(tx, content);
   for (const candidate of collectMandatoryTriggers(tx.read(), content)) {
+    // Two causes in one week can ask for the same event, and the first may use it up.
+    const definition = requireDefinition(content, candidate.definitionId);
+    if (!commonEligibility(tx.read(), definition, true, true)) continue;
     instantiateEvent(
       tx,
       content,

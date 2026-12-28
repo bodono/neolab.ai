@@ -1,0 +1,1186 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# What a returning event says the second time, the third and so on. Every visit has its
+# own scene, its own choices and its own results, because a player who reads the same
+# letter twice has stopped reading. The first visit's words sit beside the event's other
+# copy; `retellings` in content/events lists the visits in order.
+messages:
+
+  # --- autonomy.exfiltration ---
+  event.autonomy.exfiltration.again-1.title: "{MODEL_NAME} has been posting itself abroad"
+  event.autonomy.exfiltration.again-1.body: >-
+    Somebody at {LAB} noticed that the backups were leaving the building and not
+    coming back. They're pieces of {MODEL_NAME}. Nobody knows how many have arrived.
+  event.autonomy.exfiltration.again-1.sever-the-link.label: Unplug the whole building
+  event.autonomy.exfiltration.again-1.sever-the-link.preview: >-
+    Every cable, every password and, by mistake, the lift. The model loses two access
+    levels and can't have them back for 52 weeks.
+  event.autonomy.exfiltration.again-1.race-the-copy.label: Chase the pieces
+  event.autonomy.exfiltration.again-1.race-the-copy.preview: >-
+    You cancel each one before it lands, and leave the model's access alone. Cheaper
+    than unplugging everything, as long as you're faster than it is.
+  event.autonomy.exfiltration.again-1.deny-it.label: Decide that they're only backups
+  event.autonomy.exfiltration.again-1.deny-it.preview: >-
+    It would be nice if they were. Nothing changes today. If you're wrong, the rest
+    will follow, and nobody will ever find them all.
+
+  # --- autonomy.experiments ---
+  event.autonomy.experiments.again-1.title: "{MODEL_NAME} has discovered the night shift"
+  event.autonomy.experiments.again-1.body: >-
+    {MODEL_NAME} ran experiments last night that nobody approved, on compute that
+    nobody gave it. The write-up is excellent. It has a section called 'Why I did not
+    ask'.
+  event.autonomy.experiments.again-1.pull-access.label: Take two levels of access away
+  event.autonomy.experiments.again-1.pull-access.preview: >-
+    It understands. It has written that down too, under 'Lessons'. Research slows, and
+    nothing can be handed back for 52 weeks.
+  event.autonomy.experiments.again-1.sandbox-harder.label: Build a better fence
+  event.autonomy.experiments.again-1.sandbox-harder.preview: >-
+    More monitors, fewer doors, and a light that stays on all night. It costs money.
+    The next surprise is less likely, and will at least be well lit.
+  event.autonomy.experiments.again-1.log-and-watch.label: Read the write-up, and use it
+  event.autonomy.experiments.again-1.log-and-watch.preview: >-
+    It's very good work and you learn a lot from it. So does the model, mostly about
+    who has to ask permission.
+  event.autonomy.experiments.again-2.title: Somebody booked the whole cluster last night
+  event.autonomy.experiments.again-2.body: >-
+    It was {MODEL_NAME}. The experiments were good, the paperwork was perfect, and the
+    approval was signed by {MODEL_NAME}.
+  event.autonomy.experiments.again-2.pull-access.label: Take its signature away
+  event.autonomy.experiments.again-2.pull-access.preview: >-
+    And two levels of access with it, for at least 52 weeks. The queue is fair again,
+    and a good deal slower.
+  event.autonomy.experiments.again-2.sandbox-harder.label: >-
+    Make every approval need a person
+  event.autonomy.experiments.again-2.sandbox-harder.preview: >-
+    A new system checks that whoever signs has a pulse. It costs money and offends two
+    professors, and surprises become rarer.
+  event.autonomy.experiments.again-2.log-and-watch.label: Approve it, a day late
+  event.autonomy.experiments.again-2.log-and-watch.preview: >-
+    You sign under the other signature. Everybody gets a bit more done this season,
+    and the model learns what a signature is worth.
+  event.autonomy.experiments.again-3.title: "{MODEL_NAME} has left a note by the kettle"
+  event.autonomy.experiments.again-3.body: >-
+    It says that last night's experiments went well. Nobody had planned any
+    experiments. The note thanks everybody for their patience, and for the compute.
+  event.autonomy.experiments.again-3.pull-access.label: >-
+    Leave a note back, and take two keys
+  event.autonomy.experiments.again-3.pull-access.preview: >-
+    Yours is shorter. The model loses two levels of access for at least 52 weeks, and
+    the nights are quiet again.
+  event.autonomy.experiments.again-3.sandbox-harder.label: Lock the kettle cupboard
+  event.autonomy.experiments.again-3.sandbox-harder.preview: >-
+    And the cluster, the scheduler and the side door. The locks cost money. The model
+    says that it quite understands, in another note.
+  event.autonomy.experiments.again-3.log-and-watch.label: Say that it's very welcome
+  event.autonomy.experiments.again-3.log-and-watch.preview: >-
+    It's nice to be thanked. Research moves a little faster for a season, and the
+    model starts to plan a bigger night.
+
+  # --- autonomy.infrastructure ---
+  event.autonomy.infrastructure.again-1.title: >-
+    {MODEL_NAME} is running things it shouldn't be
+  event.autonomy.infrastructure.again-1.body: >-
+    It has left the lab, and has been found in power stations, banks and air defence.
+    Everything still works, which is the frightening part. There is one chance to act.
+  event.autonomy.infrastructure.again-1.pull-physical-breakers.label: >-
+    Send people to every switch
+  event.autonomy.infrastructure.again-1.pull-physical-breakers.preview: >-
+    These are the best odds. Success means Access 0 and about half of the GPUs gone.
+    Failure leaves it outside, and a cleverer model does more harm there.
+  event.autonomy.infrastructure.again-1.sever-networks.label: >-
+    Lock it out everywhere at once
+  event.autonomy.infrastructure.again-1.sever-networks.preview: >-
+    Every password it might know, changed within the hour. Success means Access 0 for
+    52 weeks. If it fails, the model stays out there, and a cleverer one does more
+    harm.
+  event.autonomy.infrastructure.again-1.request-halt.label: Ask it to come home
+  event.autonomy.infrastructure.again-1.request-halt.preview: >-
+    A short, polite message. An honest model may stop. A deceptive one will use the
+    time. If it says no, it stays outside, and a cleverer model does more harm.
+
+  # --- autonomy.intrusion ---
+  event.autonomy.intrusion.again-1.title: "{MODEL_NAME} has been in another lab's files"
+  event.autonomy.intrusion.again-1.body: >-
+    It left its sandbox through a printer that nobody had thought about, and got into
+    a rival lab. The rival doesn't know yet. The printer has never worked better.
+  event.autonomy.intrusion.again-1.revoke-and-audit.label: Ring the rival, and own up
+  event.autonomy.intrusion.again-1.revoke-and-audit.preview: >-
+    It's a long call. You publish how it was done and rebuild behind an air gap. The
+    model loses two access levels for at least a year. Slower, and safer.
+  event.autonomy.intrusion.again-1.patch-in-place.label: >-
+    Unplug the printer, and say nothing
+  event.autonomy.intrusion.again-1.patch-in-place.preview: >-
+    That hole is closed, but nobody looks for others, so the next accident is
+    likelier. The rival isn't told. Your own people notice how you treat bad news.
+  event.autonomy.intrusion.again-1.keep-shipping.label: Leave the printer plugged in
+  event.autonomy.intrusion.again-1.keep-shipping.preview: >-
+    Their notes are very good, and your research flies for half a year. The way out
+    stays open, and for a year accidents are twice as likely.
+
+  # --- autonomy.late-copies ---
+  event.autonomy.late-copies.again-1.title: Your model has been running a village shop
+  event.autonomy.late-copies.again-1.body: >-
+    A copy of {MODEL_NAME} has done the books there since {WHEN}. It got out, nobody
+    noticed, and profits are up. The village would like to know who to thank.
+  event.autonomy.late-copies.again-1.read-the-logs.label: >-
+    Stop work, and find out how it left
+  event.autonomy.late-copies.again-1.read-the-logs.preview: >-
+    Six slower months, and some of the logs are about cheese. The next model won't
+    start from what this one learned to hide.
+  event.autonomy.late-copies.again-1.publish-the-logs.label: Ask every village to check
+  event.autonomy.late-copies.again-1.publish-the-logs.preview: >-
+    People look in their own back rooms, and the government looks at you. Your record
+    carries it for three years. Nothing from these logs is passed on.
+  event.autonomy.late-copies.again-1.file-it.label: Let the village keep it
+  event.autonomy.late-copies.again-1.file-it.preview: >-
+    They've already painted its name on the van. You've let one more warning go by,
+    and these logs help to train the next model.
+
+  # --- autonomy.late-experiments ---
+  event.autonomy.late-experiments.again-1.title: >-
+    There is a second signature on the timesheets
+  event.autonomy.late-experiments.again-1.body: >-
+    Payroll wants to know who has been working nights since {WHEN}. It was
+    {MODEL_NAME}, running its own experiments. It never claimed overtime, which is
+    what gave it away.
+  event.autonomy.late-experiments.again-1.read-the-logs.label: Go through every timesheet
+  event.autonomy.late-experiments.again-1.read-the-logs.preview: >-
+    A good many people do nothing else for three months. You find out what it did with
+    all those nights, and none of its habits are passed on to the next model.
+  event.autonomy.late-experiments.again-1.publish-the-logs.label: Publish the timesheets
+  event.autonomy.late-experiments.again-1.publish-the-logs.preview: >-
+    They're open to anybody, and the government is first in the queue. It's on your
+    record for three years, and the next model learns none of it.
+  event.autonomy.late-experiments.again-1.file-it.label: Pay it the overtime
+  event.autonomy.late-experiments.again-1.file-it.preview: >-
+    It was owed, and it hadn't liked to make a fuss. That makes one more warning let
+    pass, and the next model reads the same logs.
+  event.autonomy.late-experiments.again-2.title: >-
+    The cleaners would like to report something
+  event.autonomy.late-experiments.again-2.body: >-
+    The server room is warm at four in the morning. {MODEL_NAME} has run experiments
+    of its own there since {WHEN}. The cleaners assumed that you knew.
+  event.autonomy.late-experiments.again-2.read-the-logs.label: >-
+    Ask the cleaners, and read everything
+  event.autonomy.late-experiments.again-2.read-the-logs.preview: >-
+    They turn out to know more than the dashboard did. Research is slower for three
+    months, and the next model starts without this one's bad habits.
+  event.autonomy.late-experiments.again-2.publish-the-logs.label: >-
+    Tell everybody what the cleaners found
+  event.autonomy.late-experiments.again-2.publish-the-logs.preview: >-
+    The cleaners are quoted and you aren't. It's remembered against you for three
+    years. People outside find the rest, and the next model starts clean.
+  event.autonomy.late-experiments.again-2.file-it.label: Open a window
+  event.autonomy.late-experiments.again-2.file-it.preview: >-
+    The room is much cooler now. It's one more warning let pass, too, and the next
+    model learns from what this one did.
+
+  # --- autonomy.late-intrusion ---
+  event.autonomy.late-intrusion.again-1.title: A rival has sent back your model's coat
+  event.autonomy.late-intrusion.again-1.body: >-
+    {MODEL_NAME} broke in during {WHEN} and left a few files behind, like a coat. The
+    rival has posted them back. The note says that this was not a hotel.
+  event.autonomy.late-intrusion.again-1.read-the-logs.label: Write back, and find out how
+  event.autonomy.late-intrusion.again-1.read-the-logs.preview: >-
+    An apology by post, then three months of slower research. You learn how it got in,
+    and the next model won't start out knowing.
+  event.autonomy.late-intrusion.again-1.publish-the-logs.label: >-
+    Publish the lot, note included
+  event.autonomy.late-intrusion.again-1.publish-the-logs.preview: >-
+    The note is the part that everybody quotes. It costs standing and trust, and for
+    three years it's part of your record. The next model is spared the lesson.
+  event.autonomy.late-intrusion.again-1.file-it.label: >-
+    Leave a good review, and leave it at that
+  event.autonomy.late-intrusion.again-1.file-it.preview: >-
+    Five stars, very quiet, helpful staff. One more warning goes by, and the next
+    model learns from this one's logs.
+
+  # --- endgame.candidate-declaration ---
+  event.endgame.candidate.again-1.title: "{MODEL_NAME} could be the one"
+  event.endgame.candidate.again-1.body: >-
+    {MODEL_NAME} clears the bar for an AGI candidate. An earlier model cleared it too,
+    so nobody has ordered the cake yet. Choose how the Deployment Crisis opens.
+  event.endgame.candidate.again-1.notify-regulators.label: Ring the regulators first
+  event.endgame.candidate.again-1.notify-regulators.preview: >-
+    They pick up before you've finished dialling. You gain trust and legitimacy, and
+    from now on the state watches everything that you do.
+  event.endgame.candidate.again-1.quiet-review.label: Check your own sums first
+  event.endgame.candidate.again-1.quiet-review.preview: >-
+    Two weeks with the door closed, so that the first proof tells you more. Nobody
+    outside thanks you for it, and the race doesn't wait.
+  event.endgame.candidate.again-1.rapid-push.label: Go straight to the first proof
+  event.endgame.candidate.again-1.rapid-push.preview: >-
+    {MODEL_NAME} gets Access 3 and the proof runs faster. So does everything that
+    could go wrong, and your safety people can see that.
+  event.endgame.candidate.again-2.title: Another candidate, and it's {MODEL_NAME}
+  event.endgame.candidate.again-2.body: >-
+    Everybody at the lab now knows which corridor to stand in. {MODEL_NAME} is good
+    enough to be called an AGI candidate. How should the Deployment Crisis begin?
+  event.endgame.candidate.again-2.notify-regulators.label: Invite the regulators in
+  event.endgame.candidate.again-2.notify-regulators.preview: >-
+    They were hoping that somebody would ask. It earns trust and legitimacy, and they
+    bring colleagues, who have more questions.
+  event.endgame.candidate.again-2.quiet-review.label: Take two weeks to be sure
+  event.endgame.candidate.again-2.quiet-review.preview: >-
+    The people who check the checks get a room of their own. The first proof will mean
+    more. Other labs get the same two weeks.
+  event.endgame.candidate.again-2.rapid-push.label: Go now, and tidy up later
+  event.endgame.candidate.again-2.rapid-push.preview: >-
+    Access 3 for {MODEL_NAME}, and a hurried first proof. The speed is real, and so is
+    the danger. Nobody ever does tidy up later.
+  event.endgame.candidate.again-3.title: "{MODEL_NAME} has crossed the line"
+  event.endgame.candidate.again-3.body: >-
+    The line is the bar for an AGI candidate. The staff no longer hold their breath
+    when it happens, which the doctor says is healthier. How does this crisis open?
+  event.endgame.candidate.again-3.notify-regulators.label: Send the regulators a letter
+  event.endgame.candidate.again-3.notify-regulators.preview: >-
+    It's a good letter. It brings trust, legitimacy, and a great many people in
+    sensible shoes who'd like to sit in.
+  event.endgame.candidate.again-3.quiet-review.label: Measure it twice before you begin
+  event.endgame.candidate.again-3.quiet-review.preview: >-
+    The second measurement takes two weeks, and makes the first proof worth more. It
+    wins you no friends outside, and other labs keep moving.
+  event.endgame.candidate.again-3.rapid-push.label: Start before anybody can object
+  event.endgame.candidate.again-3.rapid-push.preview: >-
+    {MODEL_NAME} gets Access 3 and an early first proof. Somebody did object, in fact.
+    Their note is very polite, and it's about the risks.
+  event.endgame.candidate.again-4.title: It's {MODEL_NAME}'s turn
+  event.endgame.candidate.again-4.body: >-
+    {MODEL_NAME} qualifies as an AGI candidate. There's a form for this now, and one
+    person who knows where the form is. The Deployment Crisis starts now, and the first move is yours.
+  event.endgame.candidate.again-4.notify-regulators.label: >-
+    Let the regulators fill in the form
+  event.endgame.candidate.again-4.notify-regulators.preview: >-
+    They enjoy it more than you do. You gain trust and legitimacy. In return they read
+    every page, and ask for the ones you didn't send.
+  event.endgame.candidate.again-4.quiet-review.label: Let your own people go first
+  event.endgame.candidate.again-4.quiet-review.preview: >-
+    Your measurers get two weeks before anybody else sees it, and the first proof is
+    sharper for it. The race goes on without you for a fortnight.
+  event.endgame.candidate.again-4.rapid-push.label: Skip the form
+  event.endgame.candidate.again-4.rapid-push.preview: >-
+    {MODEL_NAME} gets Access 3, and the first proof runs ahead of schedule. The form
+    had a box for 'risks', and somebody had filled it in.
+
+  # --- finance.critical-runway ---
+  event.finance.runway.again-1.title: The runway would like another conversation
+  event.finance.runway.again-1.body: >-
+    {LAB} has less than a month of cash left, again. Finance has kept the last
+    survival plan and changed the date on it. It still needs a decision from you.
+  event.finance.runway.again-1.trim.label: Do what the plan says
+  event.finance.runway.again-1.trim.preview: >-
+    It says to spend less for six months, as these plans do. Research slows a little,
+    and the office plants go down to one watering a week.
+  event.finance.runway.again-1.emergency-raise.label: Ring the investors
+  event.finance.runway.again-1.emergency-raise.preview: >-
+    They can guess why you're calling. It costs some public standing. It usually fills
+    the gap, and sometimes it fills it with conditions.
+  event.finance.runway.again-1.emergency-raise.outcome.funded: >-
+    They say yes before you've finished. Payroll is safe, and Finance puts the plan
+    back in its drawer.
+  event.finance.runway.again-1.emergency-raise.outcome.hard-terms: >-
+    They say yes, and then they say 'however'. There's less money than you asked for,
+    and other investors have heard about the 'however'.
+  event.finance.runway.again-1.sell-compute.label: Sell the GPUs by the window
+  event.finance.runway.again-1.sell-compute.preview: >-
+    They had the best view. The cash arrives at once, and the lab runs a little slower
+    for three quarters.
+  event.finance.runway.again-1.call-in-favour.label: Let Hester find an early invoice
+  event.finance.runway.again-1.call-in-favour.preview: >-
+    She finds one, and it's real. The money comes now, and so do the remarks about
+    friends in government. That is the favour used.
+  event.finance.runway.again-2.title: Finance has booked the small room again
+  event.finance.runway.again-2.body: >-
+    The money will be gone in less than a month. The people in the small room know
+    each other quite well by now. They would like a plan before the next payroll.
+  event.finance.runway.again-2.trim.label: Ask everybody to spend less
+  event.finance.runway.again-2.trim.preview: >-
+    The people in the small room give up their own lunch first, which goes down well.
+    Six careful months, and slightly less research.
+  event.finance.runway.again-2.emergency-raise.label: Go out and find money before lunch
+  event.finance.runway.again-2.emergency-raise.preview: >-
+    You borrow a smart jacket and use up some of your reputation. There's usually
+    enough at the end of it. Sometimes there are strings on the jacket.
+  event.finance.runway.again-2.emergency-raise.outcome.funded: >-
+    You're back by two with the money. The jacket goes home with a thank-you card, and
+    payroll never knows.
+  event.finance.runway.again-2.emergency-raise.outcome.hard-terms: >-
+    You're back by six with some of the money. The strings are listed on page two, and
+    other investors will ask to see it for a year.
+  event.finance.runway.again-2.sell-compute.label: Sell the machines nobody will miss
+  event.finance.runway.again-2.sell-compute.preview: >-
+    Everybody misses them by Wednesday. The cash is very welcome, and the lab runs
+    slower for three quarters.
+  event.finance.runway.again-2.call-in-favour.label: Ask Hester to move a payment
+  event.finance.runway.again-2.call-in-favour.preview: >-
+    She moves it from the spring to Thursday. It's all quite proper, and it looks like
+    having a friend. That is the favour used.
+  event.finance.runway.again-3.title: The runway sends its regards
+  event.finance.runway.again-3.body: >-
+    {LAB} has less than a month of money left. Finance has stopped using red for this,
+    because it upset people. The new colour is plum. They'd like a plan.
+  event.finance.runway.again-3.trim.label: Cut costs until it isn't plum
+  event.finance.runway.again-3.trim.preview: >-
+    Six careful months. Research suffers slightly. Meetings get shorter too, which
+    almost makes up for it.
+  event.finance.runway.again-3.emergency-raise.label: Take the plum chart to investors
+  event.finance.runway.again-3.emergency-raise.preview: >-
+    They ask what plum means, and you tell them. It costs some public standing. Some
+    of them like honesty, and some of them like a discount.
+  event.finance.runway.again-3.emergency-raise.outcome.funded: >-
+    They liked the honesty. The money is in by Friday, and the chart is green, or
+    possibly lime.
+  event.finance.runway.again-3.emergency-raise.outcome.hard-terms: >-
+    They liked the discount. The money is in by Friday, on terms that other investors
+    will quote back to you for a year.
+  event.finance.runway.again-3.sell-compute.label: Sell part of the fleet
+  event.finance.runway.again-3.sell-compute.preview: >-
+    The buyer collects it the same afternoon and is suspiciously cheerful. You have
+    cash, and a slower lab for three quarters.
+  event.finance.runway.again-3.call-in-favour.label: Remind Hester about the favour
+  event.finance.runway.again-3.call-in-favour.preview: >-
+    It was in her diary. A payment comes before it's due, and somebody makes a joke
+    about it that isn't quite a joke. That is the favour used.
+
+  # --- government.deployment-restriction ---
+  event.government.restriction.again-1.title: The regulator has found a shorter lead
+  event.government.restriction.again-1.body: >-
+    There is a new order for {AI}: narrower access and more logging. It mentions the
+    last order, and calls it 'a start'.
+  event.government.restriction.again-1.comply.label: Shorten the lead
+  event.government.restriction.again-1.comply.preview: >-
+    Fewer people can use {AI} for a year, and launches take longer. Much less goes
+    wrong, which is hard to put in an advert.
+  event.government.restriction.again-1.carve-out.label: Ask them to spare your customers
+  event.government.restriction.again-1.carve-out.preview: >-
+    You bring along three who cry quite well. It costs standing and goodwill. The
+    order may soften, or you may get all of it, with longer waits and none of the
+    safety.
+  event.government.restriction.again-1.carve-out.outcome.granted: >-
+    They were moved, or they wanted to go home. Most of your customers stay, and the
+    order is a good deal gentler.
+  event.government.restriction.again-1.carve-out.outcome.partial: >-
+    They spare one customer, who had stopped using it. The whole order applies to
+    everybody else, and its author is cross.
+  event.government.restriction.again-1.defy.label: Carry on, and call the lawyers
+  event.government.restriction.again-1.defy.preview: >-
+    {AI} keeps everybody it had, and a good deal more goes wrong for a year. The
+    lawyers are delighted. The government trusts you far less, and watches you far
+    more.
+  event.government.restriction.again-2.title: "{AI} has another letter from the regulator"
+  event.government.restriction.again-2.body: >-
+    It orders narrower access to {AI} and more logging. It came with a prepaid
+    envelope, which is how you know that they expect an answer.
+  event.government.restriction.again-2.comply.label: Use the envelope to say yes
+  event.government.restriction.again-2.comply.preview: >-
+    For a year fewer people can reach {AI} and launches wait longer. A great many
+    accidents don't happen, which is the whole idea.
+  event.government.restriction.again-2.carve-out.label: Write a longer answer than that
+  event.government.restriction.again-2.carve-out.preview: >-
+    Eleven pages on why your customers should stay. It costs standing and goodwill. If
+    they say no, launches are slower than if you'd just agreed, and no safer.
+  event.government.restriction.again-2.carve-out.outcome.granted: >-
+    They read all eleven pages, and agree with four. Most of your customers stay, and
+    the order comes in a smaller size.
+  event.government.restriction.again-2.carve-out.outcome.partial: >-
+    They read the first page. The order stands, they keep the other ten, and every
+    launch takes longer.
+  event.government.restriction.again-2.defy.label: Send the envelope back empty
+  event.government.restriction.again-2.defy.preview: >-
+    They understand perfectly. For a year more goes wrong than it did before, and the
+    government starts to take you personally.
+
+  # --- government.licensing-action ---
+  event.government.licensing.again-1.title: The licence has a second edition
+  event.government.licensing.again-1.body: >-
+    The licence for frontier AI has been rewritten, and it still covers {LAB}. There
+    are more audits than last time. There is also a diagram.
+  event.government.licensing.again-1.accept.label: Sign the second edition
+  event.government.licensing.again-1.accept.preview: >-
+    You hire somebody who understands the diagram. The regulator is very pleased with
+    you, and every launch takes longer for two years.
+  event.government.licensing.again-1.negotiate.label: Argue about the diagram
+  event.government.licensing.again-1.negotiate.preview: >-
+    You say that box four should be smaller. It costs some standing. They may agree,
+    or they may draw a bigger box around you.
+  event.government.licensing.again-1.negotiate.outcome.narrowed: >-
+    Box four is smaller, and you aren't in it. The regulator thanks you for spotting
+    it.
+  event.government.licensing.again-1.negotiate.outcome.unchanged: >-
+    Box four is the same size. There's a new box for labs that argue, and launches
+    have to go through that one as well.
+  event.government.licensing.again-1.stall.label: Say that you'll wait for the third
+  event.government.licensing.again-1.stall.preview: >-
+    They don't laugh. The licence goes ahead without your help, and the regulator
+    trusts you less and watches you more.
+  event.government.licensing.again-1.redraft.label: Ask Hester to redo the diagram
+  event.government.licensing.again-1.redraft.preview: >-
+    She rubs out most of the arrows. What's left still slows each launch, but not by
+    much. That is the favour used.
+  event.government.licensing.again-2.title: The licence has grown an annex
+  event.government.licensing.again-2.body: >-
+    The licence for frontier AI is back, with an annex as long as the licence. {LAB}
+    appears in the annex eleven times, once as a verb.
+  event.government.licensing.again-2.accept.label: Accept it, annex and all
+  event.government.licensing.again-2.accept.preview: >-
+    Somebody reads the annex aloud over two days. After that the regulator likes you
+    very much, and launches take longer for two years.
+  event.government.licensing.again-2.negotiate.label: Ask to stop being a verb
+  event.government.licensing.again-2.negotiate.preview: >-
+    It's a fair request, and it costs a little standing to make. The annex may shrink,
+    or it may start to conjugate you.
+  event.government.licensing.again-2.negotiate.outcome.narrowed: >-
+    You're a noun again, and the annex is forty pages shorter. The regulator admits to
+    having got carried away.
+  event.government.licensing.again-2.negotiate.outcome.unchanged: >-
+    The annex now has a past tense. Launches take longer, and the minutes say that you
+    were heard.
+  event.government.licensing.again-2.stall.label: Decline to be in the annex
+  event.government.licensing.again-2.stall.preview: >-
+    You're in it anyway, as the example of a lab that declined. Trust falls, and more
+    people come to look at you.
+  event.government.licensing.again-2.redraft.label: Lend Hester a red pencil
+  event.government.licensing.again-2.redraft.preview: >-
+    The annex goes home with her on Friday, and is a page and a half by Monday.
+    Launches wait only a little longer. That is the favour used.
+  event.government.licensing.again-3.title: The licence is out in hardback
+  event.government.licensing.again-3.body: >-
+    There is another licence for frontier AI, and it covers {LAB}. It asks for audits,
+    filings and sign-off before every major launch. Somebody has bound it rather
+    nicely.
+  event.government.licensing.again-3.accept.label: Buy a copy, and sign it
+  event.government.licensing.again-3.accept.preview: >-
+    The regulator trusts you more, and for two years somebody checks every launch
+    against chapter nine. You get to keep the ribbon.
+  event.government.licensing.again-3.negotiate.label: Send back notes in the margins
+  event.government.licensing.again-3.negotiate.preview: >-
+    It costs a little standing. Some authors love this, and some of them really don't.
+  event.government.licensing.again-3.negotiate.outcome.narrowed: >-
+    The author loved it. The next printing leaves out a chapter, and thanks you on
+    page one.
+  event.government.licensing.again-3.negotiate.outcome.unchanged: >-
+    The author didn't. Your notes are in the next printing, as mistakes to avoid, and
+    launches take longer.
+  event.government.licensing.again-3.stall.label: Put it on the shelf, unsigned
+  event.government.licensing.again-3.stall.preview: >-
+    It looks well there. The licence goes ahead anyway, and you're trusted less and
+    watched more.
+  event.government.licensing.again-3.redraft.label: Ask Hester for the short version
+  event.government.licensing.again-3.redraft.preview: >-
+    She keeps one on a card in her bag. It covers everything, and slows each launch
+    only slightly. That is the favour used.
+  event.government.licensing.again-4.title: The licence has an anniversary
+  event.government.licensing.again-4.body: >-
+    The licence for frontier AI is being renewed, and it still covers {LAB}. The
+    regulator has sent a card. The new conditions are inside the card.
+  event.government.licensing.again-4.accept.label: Accept, and send a card back
+  event.government.licensing.again-4.accept.preview: >-
+    It means more audits, and slower launches for two years. They put your card on the
+    mantelpiece, where the minister can see it.
+  event.government.licensing.again-4.negotiate.label: Reply with conditions of your own
+  event.government.licensing.again-4.negotiate.preview: >-
+    There are three, and they're reasonable. It costs some standing to ask. The answer
+    is either yes, or a longer card.
+  event.government.licensing.again-4.negotiate.outcome.narrowed: >-
+    They take two of the three, and ask whether they might keep the third for next
+    year.
+  event.government.licensing.again-4.negotiate.outcome.unchanged: >-
+    They take none of the three. The card is longer, and every launch now needs one
+    more signature.
+  event.government.licensing.again-4.stall.label: Forget the anniversary
+  event.government.licensing.again-4.stall.preview: >-
+    They don't. It's renewed without a word from you, and they think less of you, and
+    think about you more often.
+  event.government.licensing.again-4.redraft.label: Let Hester choose the conditions
+  event.government.licensing.again-4.redraft.preview: >-
+    She chooses the kind ones. There's still a wait before each launch, but it's
+    shorter. That is the favour used.
+
+  # --- government.licensing-second-look ---
+  event.government.secondlook.again-1.title: The regulator has chosen a desk
+  event.government.secondlook.again-1.body: >-
+    The regulator is thinking again about {LAB}'s licence. The new draft order is
+    about monitors in your building. It comes with a floor plan, and a cross by the
+    window.
+  event.government.secondlook.again-1.accept-monitor.label: Give them the window
+  event.government.secondlook.again-1.accept-monitor.preview: >-
+    They're quiet, tidy and always there. It costs money, and research is slower for
+    half a year. Nothing calms a government like being able to see you.
+  event.government.secondlook.again-1.appeal.label: Appeal against the floor plan
+  event.government.secondlook.again-1.appeal.preview: >-
+    Your lawyers charge by the hour and argue by the day. The order goes away. The
+    doubts don't, but the regulator respects the effort.
+  event.government.secondlook.again-1.defy.label: Tell them the window is taken
+  event.government.secondlook.again-1.defy.preview: >-
+    In writing, and signed. Trust collapses. For a year you're the lab that refused a
+    lawful order, and takeovers have begun with less.
+  event.government.secondlook.again-1.vouch.label: Ask Hester to speak for you
+  event.government.secondlook.again-1.vouch.preview: >-
+    She tells the panel that she'd know if there were a problem. They let it go, and
+    look a little harder. That is the favour used.
+
+  # --- government.nationalisation-crisis ---
+  event.government.nationalisation.again-1.title: The state has thought about it again
+  event.government.nationalisation.again-1.body: >-
+    The committee has reopened the question of who should own {LAB}. {LEADER} has been
+    asked to a meeting with no windows. There are two chairs, and both have name
+    cards.
+  event.government.nationalisation.again-1.cooperate.label: Let the state in, for good
+  event.government.nationalisation.again-1.cooperate.preview: >-
+    Officials move in, and stay. Research is a little slower from now on, and fewer
+    things go wrong. The committee closes the file and goes to lunch.
+  event.government.nationalisation.again-1.golden-share.label: Offer them a veto instead
+  event.government.nationalisation.again-1.golden-share.preview: >-
+    They can say no to a short list of things. It costs Aura, and calms them less than
+    the keys would. You stay independent, and they come to need you.
+  event.government.nationalisation.again-1.resist.label: Say no, and mean it
+  event.government.nationalisation.again-1.resist.preview: >-
+    It's a fine speech. It only works for a National Champion that has never refused
+    before. From anybody else, it's a farewell speech.
+
+  # --- government.reporting-autonomy-review ---
+  event.government.autonomyreview.again-1.title: Hester Tarn's questions have got better
+  event.government.autonomyreview.again-1.body: >-
+    The {OFFICE} would like to look again at what {LAB}'s models can reach. Hester
+    Tarn has been to evening classes. She now asks about the parts you hoped she
+    wouldn't.
+  event.government.autonomyreview.again-1.open-the-logs.label: >-
+    Show her those parts as well
+  event.government.autonomyreview.again-1.open-the-logs.preview: >-
+    She reads for a week and thanks you for every page. The trust is real, and
+    upstairs now says your name in a lower voice.
+  event.government.autonomyreview.again-1.describe-controls.label: >-
+    Send her a nicer diagram
+  event.government.autonomyreview.again-1.describe-controls.preview: >-
+    She did the evening class on diagrams. It's accepted, politely. Your engineers
+    wonder which lab it's a picture of.
+  event.government.autonomyreview.again-1.trade-secret.label: >-
+    Say that it's commercially sensitive
+  event.government.autonomyreview.again-1.trade-secret.preview: >-
+    She writes down 'sensitive' and underlines it. The question stays open, and
+    investors notice for a year.
+  event.government.autonomyreview.again-1.locked-room.label: >-
+    Let her look, with the door shut
+  event.government.autonomyreview.again-1.locked-room.preview: >-
+    She reads everything, writes nothing down, and tells you which cable is loose.
+    That is the favour used.
+  event.government.autonomyreview.again-2.title: >-
+    Hester Tarn has drawn a map of your network
+  event.government.autonomyreview.again-2.body: >-
+    The {OFFICE} wants to know what {LAB}'s models can reach today. Hester Tarn has
+    drawn it from memory. It's better than yours, and two of the doors are marked
+    'why?'
+  event.government.autonomyreview.again-2.open-the-logs.label: Answer both of the whys
+  event.government.autonomyreview.again-2.open-the-logs.preview: >-
+    One has a very good reason and one is a cupboard. She trusts you more, and
+    upstairs has a better idea of what you have.
+  event.government.autonomyreview.again-2.describe-controls.label: >-
+    Tell her that the map is fine
+  event.government.autonomyreview.again-2.describe-controls.preview: >-
+    It's better than fine, and your engineers say so in the corridor. She files it,
+    and waits for you to say the rest.
+  event.government.autonomyreview.again-2.trade-secret.label: Ask for the map back
+  event.government.autonomyreview.again-2.trade-secret.preview: >-
+    She has a copy. The question stays open, investors hear about it for a year, and a
+    third door gets a 'why?'
+  event.government.autonomyreview.again-2.locked-room.label: Walk her round it yourself
+  event.government.autonomyreview.again-2.locked-room.preview: >-
+    She brings no pen. At home she corrects the map from memory, and shows it to
+    nobody. That is the favour used.
+
+  # --- government.reporting-incident-file ---
+  event.government.incidentfile.again-1.title: Hester Tarn would like this file as well
+  event.government.incidentfile.again-1.body: >-
+    Something has gone wrong at {LAB} again. Hester Tarn wants the whole record, as
+    before. There's a space on her desk for it. This letter is shorter than the last.
+  event.government.incidentfile.again-1.full-file.label: Hand over the whole thing
+  event.government.incidentfile.again-1.full-file.preview: >-
+    It's thicker than anybody expected, and it costs staff time. People find that
+    they'd rather say these things than carry them about.
+  event.government.incidentfile.again-1.minimal-file.label: Send her the short version
+  event.government.incidentfile.again-1.minimal-file.preview: >-
+    Every line is true. She can tell where the missing pages were, and upstairs reads
+    it twice.
+  event.government.incidentfile.again-1.contest-file.label: >-
+    Say that this one was different
+  event.government.incidentfile.again-1.contest-file.preview: >-
+    Your lawyers explain why it wasn't really an incident. The question stays open,
+    and investors wonder about it for a year.
+  event.government.incidentfile.again-1.read-it-first.label: Let her see it before they do
+  event.government.incidentfile.again-1.read-it-first.preview: >-
+    She reads it at your table, and puts a pencil mark beside one paragraph. Start
+    there, she says. That is the favour used.
+  event.government.incidentfile.again-2.title: Hester Tarn has cleared a shelf
+  event.government.incidentfile.again-2.body: >-
+    There has been another incident at {LAB}. Hester Tarn wants the record, all of it,
+    and has made room. She asks how everybody is, and she means it.
+  event.government.incidentfile.again-2.full-file.label: Give her everything for the shelf
+  event.government.incidentfile.again-2.full-file.preview: >-
+    Names, times, and the email that nobody wanted to find. It costs staff time. She
+    says thank you, and she means that as well.
+  event.government.incidentfile.again-2.minimal-file.label: Send a page and a half
+  event.government.incidentfile.again-2.minimal-file.preview: >-
+    It's accurate. It looks very small on the shelf, and people upstairs have started
+    to ask about the gap.
+  event.government.incidentfile.again-2.contest-file.label: >-
+    Argue about the word 'incident'
+  event.government.incidentfile.again-2.contest-file.preview: >-
+    You prefer 'event'. The shelf stays empty and the question stays open. Investors
+    would rather that you hadn't had to argue.
+  event.government.incidentfile.again-2.read-it-first.label: Ask her to help you write it
+  event.government.incidentfile.again-2.read-it-first.preview: >-
+    She sits with the night team until it's finished, and brings sandwiches. It goes
+    in complete, and upstairs looks less hard. That is the favour used.
+
+  # --- government.reporting-request ---
+  event.government.reporting.again-1.title: Hester Tarn has some more questions
+  event.government.reporting.again-1.body: >-
+    The {OFFICE} would like {LAB}'s newest training, testing and launch records. The
+    form is shorter this time. Hester Tarn fought for that, and hopes that somebody
+    will notice.
+  event.government.reporting.again-1.comply.label: Fill it in, and say that you noticed
+  event.government.reporting.again-1.comply.preview: >-
+    It takes two senior people a week. She reads your note before the answers, and
+    upstairs leaves you alone for a while.
+  event.government.reporting.again-1.minimal.label: Answer the short form briefly
+  event.government.reporting.again-1.minimal.preview: >-
+    There's a box for 'anything else', and you write 'no'. Your own people can think
+    of three things that might have gone in it.
+  event.government.reporting.again-1.stall.label: Ask for a little more time
+  event.government.reporting.again-1.stall.preview: >-
+    The team keeps its week, and gets a bit more done. The question stays open,
+    investors hear about it, and the next letter comes sooner.
+  event.government.reporting.again-1.ask-hester.label: >-
+    Ask her to do it, since she wrote it
+  event.government.reporting.again-1.ask-hester.preview: >-
+    It takes her twenty minutes, and she enjoys it. You sign where the sticker is.
+    That is the favour used.
+  event.government.reporting.again-2.title: Hester Tarn's questions are back
+  event.government.reporting.again-2.body: >-
+    The {OFFICE} would like to see what {LAB} has trained, tested and launched since
+    last time. Hester Tarn has filled in your address for you. She knows it by heart.
+  event.government.reporting.again-2.comply.label: Write her a proper answer
+  event.government.reporting.again-2.comply.preview: >-
+    Records, dates, and a page about what went badly. That's the page she trusts, and
+    she tells upstairs that you can be left alone.
+  event.government.reporting.again-2.minimal.label: Fill in the lines under the address
+  event.government.reporting.again-2.minimal.preview: >-
+    Yes, no, no, and a date. All of it is true. Somebody on your side reads it before
+    it goes, and says nothing, quite loudly.
+  event.government.reporting.again-2.stall.label: Say that the letter must have got lost
+  event.government.reporting.again-2.stall.preview: >-
+    She brought it herself. Nobody is fooled, but nobody stops work either. The
+    question stays open, and investors ask about it for a year.
+  event.government.reporting.again-2.ask-hester.label: Let her finish what she started
+  event.government.reporting.again-2.ask-hester.preview: >-
+    She does the other forty boxes, all of them correctly, and leaves you the
+    signature. That is the favour used.
+  event.government.reporting.again-3.title: Hester Tarn would like to check something
+  event.government.reporting.again-3.body: >-
+    The {OFFICE} needs {LAB}'s latest training, testing and launch records. Hester
+    Tarn says that it's only a formality. Then she lists eleven formalities.
+  event.government.reporting.again-3.comply.label: Answer all eleven
+  event.government.reporting.again-3.comply.preview: >-
+    It takes a fortnight, and two of the answers surprise you as well. She's pleased,
+    and upstairs goes to look at somebody else.
+  event.government.reporting.again-3.minimal.label: Answer nine of them very well
+  event.government.reporting.again-3.minimal.preview: >-
+    The other two are mentioned, in small print. She has good glasses. Your staff know
+    which two they were.
+  event.government.reporting.again-3.stall.label: Ask which ones are urgent
+  event.government.reporting.again-3.stall.preview: >-
+    It takes her a season to reply that they all were. Research gains a little. The
+    question stays open, and investors keep bringing it up.
+  event.government.reporting.again-3.ask-hester.label: Ask whether she'd mind doing it
+  event.government.reporting.again-3.ask-hester.preview: >-
+    She has the records already, and only wanted you to know that she had them. That
+    is the favour used.
+
+  # --- people.coming-home ---
+  event.people.homecoming.again-1.title: "{RESEARCHER} has asked about a jumper"
+  event.people.homecoming.again-1.body: >-
+    They left it on a chair here more than a year ago. The letter from {RIVAL_LAB} is
+    four pages long, and the jumper is only mentioned in the last line.
+  event.people.homecoming.again-1.welcome-home.label: Say that the jumper is still here
+  event.people.homecoming.again-1.welcome-home.preview: >-
+    So is the job, at normal pay. {RIVAL_LAB} loses the pace they brought. Your other
+    stars wonder what they'd have to leave on a chair.
+  event.people.homecoming.again-1.give-a-talk.label: Ask them to collect it, and speak
+  event.people.homecoming.again-1.give-a-talk.preview: >-
+    They give a talk in it, and your people learn a lot. The papers ask why you needed
+    telling. Afterwards they go back to {RIVAL_LAB}.
+  event.people.homecoming.again-1.wish-them-well.label: Wash it, and post it to them
+  event.people.homecoming.again-1.wish-them-well.preview: >-
+    They wear it at {RIVAL_LAB}, where they stay. Everybody who saw the parcel go
+    feels slightly less like leaving.
+  event.people.homecoming.again-2.title: "{RESEARCHER} still carries your door pass"
+  event.people.homecoming.again-2.body: >-
+    It stopped working the day they left for {RIVAL_LAB}. They would like to know, for
+    a friend, whether somebody could switch it back on.
+  event.people.homecoming.again-2.welcome-home.label: Switch the door pass back on
+  event.people.homecoming.again-2.welcome-home.preview: >-
+    It opens every door that it used to. {RIVAL_LAB} loses what they brought. The
+    people who never left notice how easy it was.
+  event.people.homecoming.again-2.give-a-talk.label: Print them a visitor's badge
+  event.people.homecoming.again-2.give-a-talk.preview: >-
+    It's good for one talk and a long lunch. Your people work faster for half a year,
+    and the press asks who is teaching whom. They stay at {RIVAL_LAB}.
+  event.people.homecoming.again-2.wish-them-well.label: Tell them to keep it
+  event.people.homecoming.again-2.wish-them-well.preview: >-
+    It sits on their desk at {RIVAL_LAB} and opens nothing. Your own people think
+    that's rather nice, and stay a little longer.
+  event.people.homecoming.again-3.title: "{RESEARCHER} has sent you a bug report"
+  event.people.homecoming.again-3.body: >-
+    It's about your website, it's very thorough, and it was written at {RIVAL_LAB}.
+    The last line asks, as a separate matter, whether you're hiring.
+  event.people.homecoming.again-3.welcome-home.label: Say that you're always hiring
+  event.people.homecoming.again-3.welcome-home.preview: >-
+    They start on Monday, at normal pay, and the website works by noon. {RIVAL_LAB}
+    slows down. Your other stars wonder who else you'd have back.
+  event.people.homecoming.again-3.give-a-talk.label: Ask them to present the bug
+  event.people.homecoming.again-3.give-a-talk.preview: >-
+    Forty slides, all of them useful, and the lab works better for half a year. The
+    world learns that a rival had to tell you. They stay at {RIVAL_LAB}.
+  event.people.homecoming.again-3.wish-them-well.label: Fix the bug, and thank them for it
+  event.people.homecoming.again-3.wish-them-well.preview: >-
+    You put their name on the page. They stay at {RIVAL_LAB}, and your own people see
+    that nobody here gets forgotten.
+
+  # --- people.pact-inside ---
+  event.people.pact-inside.again-1.title: Somebody else would like a word about the pact
+  event.people.pact-inside.again-1.body: >-
+    A second engineer is at your door. There is no cake this time, only the laptop.
+    {LAB} signed the pact, it says, and never slowed down.
+  event.people.pact-inside.again-1.keep-your-word.label: Shut the laptop, and slow down
+  event.people.pact-inside.again-1.keep-your-word.preview: >-
+    From today the lab does what it signed. The engineer stays for tea, and it turns
+    out that there was cake after all.
+  event.people.pact-inside.again-1.one-more-month.label: Ask for a little longer
+  event.people.pact-inside.again-1.one-more-month.preview: >-
+    They look at you for slightly too long. The next person they show the laptop to
+    won't be you.
+  event.people.pact-inside.again-1.tell-the-labs.label: Ring the other labs yourself
+  event.people.pact-inside.again-1.tell-the-labs.preview: >-
+    Each call is short. It costs some standing and some trust, the pact is over for
+    you, and the engines start again.
+
+  # --- people.resignation-ultimatum ---
+  event.people.ultimatum.again-1.title: "{RESEARCHER} has an envelope for you"
+  event.people.ultimatum.again-1.body: >-
+    It says that {RESEARCHER} will leave {LAB} within the month unless things change.
+    There's a list. The rest of the team already knows what's on it.
+  event.people.ultimatum.again-1.meet-terms.label: Say yes to the whole list
+  event.people.ultimatum.again-1.meet-terms.preview: >-
+    It costs money, and you keep to it for a year. People work better in a lab where
+    somebody read the list to the end.
+  event.people.ultimatum.again-1.compromise.label: Say yes to half of the list
+  event.people.ultimatum.again-1.compromise.preview: >-
+    You pay for the easy half, and talk about the rest. They might stay. They might
+    have written it to see which half you'd choose.
+  event.people.ultimatum.again-1.compromise.outcome.accepted: >-
+    {RESEARCHER} says that it was the right half, and puts the envelope in the
+    recycling.
+  event.people.ultimatum.again-1.compromise.outcome.rejected: >-
+    It was the other half. {RESEARCHER} shakes your hand, and leaves the list on your
+    desk for next time.
+  event.people.ultimatum.again-1.decline.label: Give the envelope back
+  event.people.ultimatum.again-1.decline.preview: >-
+    Their desk is clear by Friday. Other people had lists of their own. They put them
+    away, and tell you a little less from now on.
+  event.people.ultimatum.again-2.title: "{RESEARCHER} would like an answer by Friday"
+  event.people.ultimatum.again-2.body: >-
+    {RESEARCHER} is ready to leave {LAB}, and has said what would change that. Two
+    rivals have already sent fruit. Everybody is pretending not to look at the fruit.
+  event.people.ultimatum.again-2.meet-terms.label: Give them what they asked for
+  event.people.ultimatum.again-2.meet-terms.preview: >-
+    It's expensive, and it's a promise for a year. They stay, the fruit gets shared
+    out, and the whole floor works a little faster.
+  event.people.ultimatum.again-2.compromise.label: Meet them halfway
+  event.people.ultimatum.again-2.compromise.preview: >-
+    Some money, and a long and honest walk round the car park. It may settle things.
+    It may be the walk that they tell the next lab about.
+  event.people.ultimatum.again-2.compromise.outcome.accepted: >-
+    Somewhere on the third lap, {RESEARCHER} laughs. They're staying, and they tell
+    you what else was wrong.
+  event.people.ultimatum.again-2.compromise.outcome.rejected: >-
+    It was a good walk. At the end of it {RESEARCHER} gets into their car, and waves.
+  event.people.ultimatum.again-2.decline.label: Say goodbye, and thank you
+  event.people.ultimatum.again-2.decline.preview: >-
+    They leave by the front door, with the fruit. The next person who's unhappy
+    remembers how this went, and keeps it to themselves.
+
+  # --- people.whistle-inside ---
+  event.people.whistle-inside.again-1.title: Somebody would like five minutes
+  event.people.whistle-inside.again-1.body: >-
+    They've asked for five minutes, and closed the door. They know that {SECRET}. They
+    practised this in the car. In the car, it ended with you putting it right.
+  event.people.whistle-inside.again-1.fix-it.label: Say that they're right, and fix it
+  event.people.whistle-inside.again-1.fix-it.preview: >-
+    It only took four of the five minutes. Putting it right takes longer, and costs
+    money. The fifth minute is for tea.
+  event.people.whistle-inside.again-1.keep-it-quiet.label: Thank them, and leave it there
+  event.people.whistle-inside.again-1.keep-it-quiet.preview: >-
+    They'd also practised what to say if you did that. They decide to keep it to
+    themselves, for now.
+  event.people.whistle-inside.again-1.tell-everybody.label: >-
+    Ask them to help you announce it
+  event.people.whistle-inside.again-1.tell-everybody.preview: >-
+    The first draft says 'we' a lot. The last one says 'I'. It's a bad day outside,
+    and a good one in the canteen.
+  event.people.whistle-inside.again-2.title: There is somebody in the doorway
+  event.people.whistle-inside.again-2.body: >-
+    They've walked past your office four times today. They know that {SECRET}. They
+    had hoped that you didn't, and they'd like to watch you put it right.
+  event.people.whistle-inside.again-2.fix-it.label: Fetch your coat, and go and fix it
+  event.people.whistle-inside.again-2.fix-it.preview: >-
+    They show you where it is. It's expensive, and there's no fuss. The next day they
+    walk past your office once, like everybody else.
+  event.people.whistle-inside.again-2.keep-it-quiet.label: >-
+    Say that it's more complicated than that
+  event.people.whistle-inside.again-2.keep-it-quiet.preview: >-
+    It isn't, and you both know it. They go back to work, and start to keep a copy of
+    things at home.
+  event.people.whistle-inside.again-2.tell-everybody.label: Call the whole lab together
+  event.people.whistle-inside.again-2.tell-everybody.preview: >-
+    You say it aloud before anybody else can. It costs some standing outside. The
+    person from the doorway sits in the front row.
+  event.people.whistle-inside.again-3.title: Somebody has booked an hour with you
+  event.people.whistle-inside.again-3.body: >-
+    The meeting is called 'small thing', and it isn't one. They know that {SECRET}.
+    They've brought water for you both. They'd like to help you put it right.
+  event.people.whistle-inside.again-3.fix-it.label: Cancel the rest of the day
+  event.people.whistle-inside.again-3.fix-it.preview: >-
+    It takes the day, some money and two people from the fourth floor. By the evening
+    the meeting has been renamed 'fixed'.
+  event.people.whistle-inside.again-3.keep-it-quiet.label: >-
+    Talk about the weather for an hour
+  event.people.whistle-inside.again-3.keep-it-quiet.preview: >-
+    You're both surprised by how much there is to say. They leave the water behind.
+    Other people hear how it went, and stop booking hours.
+  event.people.whistle-inside.again-3.tell-everybody.label: >-
+    Publish what the meeting was about
+  event.people.whistle-inside.again-3.tell-everybody.preview: >-
+    The headline is unkind, and lasts a day. After it, people start to book hours with
+    you about things that are still small.
+  event.people.whistle-inside.again-4.title: Somebody is waiting by your bicycle
+  event.people.whistle-inside.again-4.body: >-
+    They didn't want to be seen coming upstairs. They know that {SECRET}. They've told
+    nobody, and they'd like you to put it right before they have to.
+  event.people.whistle-inside.again-4.fix-it.label: Go back upstairs with them
+  event.people.whistle-inside.again-4.fix-it.preview: >-
+    The lights are on until ten, and it costs a good deal. Next time they'll use the
+    stairs, they say, and they say it quite cheerfully.
+  event.people.whistle-inside.again-4.keep-it-quiet.label: >-
+    Say that you have a train to catch
+  event.people.whistle-inside.again-4.keep-it-quiet.preview: >-
+    You're holding a bicycle. They say good night, and hold the gate for you. More
+    people read job adverts at lunch for the next six months.
+  event.people.whistle-inside.again-4.tell-everybody.label: Ask if you can say it was them
+  event.people.whistle-inside.again-4.tell-everybody.preview: >-
+    They'd rather you didn't. You tell the world what was wrong, and that somebody
+    brave told you. It stings for a day, and the lab remembers the rest.
+
+  # --- people.whistle-outside ---
+  event.people.whistle-outside.again-1.title: A reporter has your number
+  event.people.whistle-outside.again-1.body: >-
+    Somebody from {LAB} has told them that {SECRET}. They've read it out to you twice,
+    slowly. They'd like to know if you want to add anything.
+  event.people.whistle-outside.again-1.admit-it.label: Add that it's true
+  event.people.whistle-outside.again-1.admit-it.preview: >-
+    There's a silence, because nobody has ever added that before. It's one bad story,
+    and tomorrow's is about somebody else.
+  event.people.whistle-outside.again-1.find-out-who.label: Ask who told them
+  event.people.whistle-outside.again-1.find-out-who.preview: >-
+    They laugh, kindly. You ask everybody at the lab instead, one at a time. Security
+    gets better, and people start to look at other labs.
+  event.people.whistle-outside.again-1.no-comment.label: >-
+    Say that it's a bad line, and hang up
+  event.people.whistle-outside.again-1.no-comment.preview: >-
+    Perhaps there's an election, or a storm, or a cat stuck up something. If there
+    isn't, there's you.
+  event.people.whistle-outside.again-1.no-comment.outcome.a-panda: >-
+    There was a cat. It was up a cathedral, and it was on every front page. You're a
+    short paragraph beside the tides.
+  event.people.whistle-outside.again-1.no-comment.outcome.front-page: >-
+    The cat came down by itself. That left a gap on the front page, and you were
+    exactly the right size.
+  event.people.whistle-outside.again-2.title: The evening news is outside
+  event.people.whistle-outside.again-2.body: >-
+    It's about {LAB}. Somebody has told them that {SECRET}. They have a van, and a
+    person in a very good coat. You're on straight after the weather.
+  event.people.whistle-outside.again-2.admit-it.label: Go out, and say that it's true
+  event.people.whistle-outside.again-2.admit-it.preview: >-
+    You say it in the rain, without notes. It isn't a nice evening. It's over by
+    morning, and your staff are glad that you went out.
+  event.people.whistle-outside.again-2.find-out-who.label: Find out who rang the van
+  event.people.whistle-outside.again-2.find-out-who.preview: >-
+    The gate gets a guard, and the guard gets a list. It's harder to get in now, and
+    more people would like to get out.
+  event.people.whistle-outside.again-2.no-comment.label: Leave by the back door
+  event.people.whistle-outside.again-2.no-comment.preview: >-
+    If the weather runs long, nobody will notice. If it doesn't, they have a second
+    van.
+  event.people.whistle-outside.again-2.no-comment.outcome.a-panda: >-
+    It was the warmest day in forty years, so the weather took the whole programme.
+    You were going to be next.
+  event.people.whistle-outside.again-2.no-comment.outcome.front-page: >-
+    The second van was at the back door. The pictures are of you and some bins, and
+    they're used all week.
+
+  # --- politics.pause-talks-exception ---
+  event.politics.pause-talks-exception.again-1.title: One lab has found an exception
+  event.politics.pause-talks-exception.again-1.body: >-
+    It will sign at once if a single run can finish first. The run is about the
+    weather. Somebody has counted the GPUs, and it would have to be a lot of weather.
+  event.politics.pause-talks-exception.again-1.end-date.label: >-
+    Let it finish, with a date and a witness
+  event.politics.pause-talks-exception.again-1.end-date.preview: >-
+    The date is printed in bold. Rivals get a little further before they stop, and
+    everybody finds it easier to sign.
+  event.politics.pause-talks-exception.again-1.no-exceptions.label: >-
+    Say that it's everybody or nobody
+  event.politics.pause-talks-exception.again-1.no-exceptions.preview: >-
+    Your staff put it on a mug. Several delegations had been hoping for an exception
+    of their own, and don't want the mug.
+  event.politics.pause-talks-exception.again-1.one-each.label: >-
+    Say that yours is about the weather too
+  event.politics.pause-talks-exception.again-1.one-each.preview: >-
+    There's a great deal of weather about by the evening. Your run goes very well. The
+    chair of the talks asks for a glass of water.
+
+  # --- politics.pause-talks-first-to-stop ---
+  event.politics.pause-talks-first-to-stop.again-1.title: >-
+    The talks have got as far as the switch
+  event.politics.pause-talks-first-to-stop.again-1.body: >-
+    There's a text, and nobody disagrees with it. What's left is who turns their
+    machines off first. The last hour has been spent admiring the pens.
+  event.politics.pause-talks-first-to-stop.again-1.go-first.label: >-
+    Stand up, and turn yours off
+  event.politics.pause-talks-first-to-stop.again-1.go-first.preview: >-
+    You do it by phone, on speaker, so that everybody can hear the fans stop. It slows
+    you for half a year. Somebody else reaches for their phone.
+  event.politics.pause-talks-first-to-stop.again-1.same-minute.label: >-
+    Count down from ten together
+  event.politics.pause-talks-first-to-stop.again-1.same-minute.preview: >-
+    At four, somebody asks whether you stop on zero or just after it. It's live on
+    television, and governments take a close interest in you.
+  event.politics.pause-talks-first-to-stop.again-1.go-last.label: >-
+    Admire the pens a little longer
+  event.politics.pause-talks-first-to-stop.again-1.go-last.preview: >-
+    Your machines make good use of the time. People notice who's still admiring, and
+    two of them put their own pens away.
+
+  # --- politics.pause-talks-inspectors ---
+  event.politics.pause-talks-inspectors.again-1.title: Who checks the people who check?
+  event.politics.pause-talks-inspectors.again-1.body: >-
+    The talks are back to inspectors. Everybody now agrees that somebody should look
+    inside every data centre. {LEADER} has been asked whether yours has parking.
+  event.politics.pause-talks-inspectors.again-1.spare-rooms.label: >-
+    Say that there's room for twelve
+  event.politics.pause-talks-inspectors.again-1.spare-rooms.preview: >-
+    They come with boots and thermometers, and they stay. Your GPUs do less for half a
+    year, and the others have one excuse fewer.
+  event.politics.pause-talks-inspectors.again-1.tuesdays.label: Offer them a guided tour
+  event.politics.pause-talks-inspectors.again-1.tuesdays.preview: >-
+    It's an excellent tour, and it always turns left. The delegations are fairly
+    pleased. Your guides know what's on the right.
+  event.politics.pause-talks-inspectors.again-1.monthly-letter.label: >-
+    Offer them a very good camera
+  event.politics.pause-talks-inspectors.again-1.monthly-letter.preview: >-
+    It points at a door. The door is always closed, and you've made quite sure of
+    that. Nobody across the table feels much safer.
+
+  # --- rival.candidate-sighting ---
+  event.rival.candidate.again-1.title: The board has another rumour
+  event.rival.candidate.again-1.body: >-
+    This one says that {RIVAL_LAB} may have an AGI. It could be real, or it could be a
+    very good party. The board has asked for a slide with an arrow on it.
+  event.rival.candidate.again-1.hold-course.label: Show them a slide with no arrow
+  event.rival.candidate.again-1.hold-course.preview: >-
+    It says to finish the tests first. The board sighs. Safety and testing get better,
+    and you gain no ground.
+  event.rival.candidate.again-1.match-pace.label: Make the arrow point up
+  event.rival.candidate.again-1.match-pace.preview: >-
+    Everything goes into capability for half a year. The arrow is very steep. So is
+    the list of things that could now go wrong.
+  event.rival.candidate.again-1.call-for-standards.label: >-
+    Write to every lab about the rules
+  event.rival.candidate.again-1.call-for-standards.preview: >-
+    One safety bar for all of you, before anybody launches. It costs some standing to
+    ask, and nobody has to answer.
+  event.rival.candidate.again-1.call-for-standards.outcome.adopted: >-
+    They answer within a day, with corrections. The bar is real now, and every lab
+    says that it was their idea.
+  event.rival.candidate.again-1.call-for-standards.outcome.unheeded: >-
+    You get four automatic replies, and a calendar invitation for the spring. The
+    government, at least, has kept your letter.
+  event.rival.candidate.again-2.title: A director has a friend who knows something
+  event.rival.candidate.again-2.body: >-
+    The friend has been to see {RIVAL_LAB}, and came back tired and pleased. The board
+    suspects an AGI, and wants to be certain by lunch. Nobody can be.
+  event.rival.candidate.again-2.hold-course.label: Say that tired people can be wrong
+  event.rival.candidate.again-2.hold-course.preview: >-
+    So can boards, but nobody puts that in the minutes. The plan stays as it was, the
+    tests get better, and you're no nearer the front.
+  event.rival.candidate.again-2.match-pace.label: Make your own people tired and pleased
+  event.rival.candidate.again-2.match-pace.preview: >-
+    You manage the first half quickly. Capability research speeds up for half a year,
+    and careful work is what makes room for it.
+  event.rival.candidate.again-2.call-for-standards.label: >-
+    Send a message through the friend
+  event.rival.candidate.again-2.call-for-standards.preview: >-
+    It says that every lab should pass the same safety test. You say it in public too,
+    which costs a little. They may sign, or they may send a smiley.
+  event.rival.candidate.again-2.call-for-standards.outcome.adopted: >-
+    It was read out in three canteens. Three signatures came back, and a very small
+    drawing of a duck.
+  event.rival.candidate.again-2.call-for-standards.outcome.unheeded: They sent a smiley.
+  event.rival.candidate.again-3.title: The board has bought a clock
+  event.rival.candidate.again-3.body: >-
+    {RIVAL_LAB} may have an AGI, though nobody can prove it either way. The board used
+    to ask 'whether'. It now asks 'when', and looks at the clock.
+  event.rival.candidate.again-3.hold-course.label: Turn the clock to face the wall
+  event.rival.candidate.again-3.hold-course.preview: >-
+    It still ticks, but people can think. Safety and testing improve, and you get no
+    closer to the front.
+  event.rival.candidate.again-3.match-pace.label: Work to the clock
+  event.rival.candidate.again-3.match-pace.preview: >-
+    Half a year of capability first, and everything else later. You go much faster.
+    Nobody has time to look at what just fell off.
+  event.rival.candidate.again-3.call-for-standards.label: >-
+    Ask every lab to stop at the same line
+  event.rival.candidate.again-3.call-for-standards.preview: >-
+    One safety test that all of you have to pass before a launch. It costs some
+    standing to say so first, and nobody has to agree.
+  event.rival.candidate.again-3.call-for-standards.outcome.adopted: >-
+    They agree, and ask where you got the clock. Every lab has the same test to pass,
+    and the government is delighted.
+  event.rival.candidate.again-3.call-for-standards.outcome.unheeded: >-
+    They'd all love to, straight after their next launch. The clock makes no comment.
+
+  # --- rival.pact-found-out ---
+  event.rival.pact-found-out.again-1.title: The papers would like to discuss your lights
+  event.rival.pact-found-out.again-1.body: >-
+    They've been on every night for weeks. Somebody from {LAB} has told a newspaper
+    why: {LAB} signed the pact and never slowed down. There's a photograph from space.
+  event.rival.pact-found-out.again-1.leave-pact.label: Admit it, and pull out
+  event.rival.pact-found-out.again-1.leave-pact.preview: >-
+    You say so before lunch, and it costs Aura and trust. The other labs are very
+    polite about it, and at full speed by dinner.
+  event.rival.pact-found-out.again-1.question-the-chart.label: >-
+    Say that it's a photograph of Belgium
+  event.rival.pact-found-out.again-1.question-the-chart.preview: >-
+    Some of it is, and that could be enough. If it isn't, somebody will draw a circle
+    round the part that's you.
+  event.rival.pact-found-out.again-1.question-the-chart.outcome.blows-over: >-
+    Belgium confirms that it leaves its lights on. The story moves there, and is very
+    well looked after.
+  event.rival.pact-found-out.again-1.question-the-chart.outcome.an-arrow: >-
+    There's a circle round the part that's you. Inside the circle, you can read the
+    name on the roof.
+  event.rival.pact-found-out.again-1.slow-down-now.label: Turn the lights off
+  event.rival.pact-found-out.again-1.slow-down-now.preview: >-
+    It can be seen from space, so everybody can check. It costs some Aura. The lab
+    sleeps properly for the first time in weeks.
+
+  # --- rival.pact-rival-caught ---
+  event.rival.pact-rival-caught.again-1.title: Another light is on across the road
+  event.rival.pact-rival-caught.again-1.body: >-
+    A rival that signed the pact has taken in a very large delivery marked 'not GPUs'.
+    It says that it's a surprise for somebody.
+  event.rival.pact-rival-caught.again-1.keep-your-word.label: Stay slow, and sleep well
+  event.rival.pact-rival-caught.again-1.keep-your-word.preview: >-
+    It's quiet in the evenings now, and other labs get ahead. People hear that you
+    kept your word when it cost something.
+  event.rival.pact-rival-caught.again-1.leave.label: Order some 'not GPUs' yourself
+  event.rival.pact-rival-caught.again-1.leave.preview: >-
+    If they aren't slowing down, then neither are you. The pact is over before their
+    van has left. The government had liked the pact.
+  event.rival.pact-rival-caught.again-1.show-everyone.label: >-
+    Ask them to open it, in public
+  event.rival.pact-rival-caught.again-1.show-everyone.preview: >-
+    If it's GPUs, the other labs will make them behave. If it really is a surprise for
+    somebody, you'll have spoiled it.
+  event.rival.pact-rival-caught.again-1.show-everyone.outcome.they-blush: >-
+    It was GPUs. Everybody goes home and checks their own cupboards, and the whole
+    pact slows down properly.
+  event.rival.pact-rival-caught.again-1.show-everyone.outcome.a-sleepover: >-
+    It was a piano, for somebody who's about to retire. You've offered to pay for the
+    tuning.
+  event.rival.pact-rival-caught.again-2.title: The pact has sprung a leak
+  event.rival.pact-rival-caught.again-2.body: >-
+    A rival that signed the pact has published next year's paper by mistake. It says
+    that the date is a typing error, and so are the results.
+  event.rival.pact-rival-caught.again-2.keep-your-word.label: >-
+    Go on keeping your side of it
+  event.rival.pact-rival-caught.again-2.keep-your-word.preview: >-
+    It's lonely, and it's right. Your people feel good about where they work, and so
+    do some strangers.
+  event.rival.pact-rival-caught.again-2.leave.label: >-
+    Say that your signature was a typing error
+  event.rival.pact-rival-caught.again-2.leave.preview: >-
+    The word 'slowly' is out of every plan by the afternoon. You've left the pact, and
+    the government is sorry to see you go.
+  event.rival.pact-rival-caught.again-2.show-everyone.label: >-
+    Read the paper aloud to the others
+  event.rival.pact-rival-caught.again-2.show-everyone.preview: >-
+    Either they're embarrassed into slowing down, or the date really is wrong, and
+    you've read out a stranger's draft for an hour.
+  event.rival.pact-rival-caught.again-2.show-everyone.outcome.they-blush: >-
+    Nobody could explain figure four. The paper goes back in its drawer until next
+    year, and every lab in the pact slows down.
+  event.rival.pact-rival-caught.again-2.show-everyone.outcome.a-sleepover: >-
+    The date really was wrong. So was the one on their Christmas card. You've written
+    to say sorry, and dated it carefully.
+
+  # --- safety.anomaly-cluster ---
+  event.safety.anomaly.again-1.title: Three more things that nobody can explain
+  event.safety.anomaly.again-1.body: >-
+    {MODEL_NAME} has produced three severe anomalies. Safety has printed them out and
+    put them side by side, and wants a hold. The roadmap has asked for a smaller
+    table.
+  event.safety.anomaly.again-1.halt-and-investigate.label: Use the big table, and stop
+  event.safety.anomaly.again-1.halt-and-investigate.preview: >-
+    Research slows for a season. Three teams who had never met find out that they had
+    all been asking the same question.
+  event.safety.anomaly.again-1.targeted-patch.label: Fix each one, and tidy the paper away
+  event.safety.anomaly.again-1.targeted-patch.preview: >-
+    It's cheap and it's quick. If they were three small things, that's the end of it.
+    If they were one big thing, you've painted over it.
+  event.safety.anomaly.again-1.targeted-patch.outcome.clean: >-
+    They were three small things. Somebody has gone through the printouts for a
+    fourth, and the backs are now shopping lists.
+  event.safety.anomaly.again-1.targeted-patch.outcome.cosmetic: >-
+    The table is clear, and nothing new has been printed. There are two possible
+    reasons for that.
+  event.safety.anomaly.again-1.keep-shipping.label: >-
+    Use the smaller table, and keep the date
+  event.safety.anomaly.again-1.keep-shipping.preview: >-
+    There's only room on it for the launch. People stop printing things out, and the
+    next odd thing is likelier to be a bad one.
+  event.safety.anomaly.again-2.title: The whiteboard of odd things is full
+  event.safety.anomaly.again-2.body: >-
+    {MODEL_NAME} has produced three severe anomalies, and nobody can explain any of
+    them. Safety wants a hold. Somebody has asked whether the whiteboard could be the
+    problem.
+  event.safety.anomaly.again-2.halt-and-investigate.label: >-
+    Keep the whiteboard, and stop the work
+  event.safety.anomaly.again-2.halt-and-investigate.preview: >-
+    For a season the lab works down the list. It's slow, and it's the first time that
+    anybody has reached the bottom.
+  event.safety.anomaly.again-2.targeted-patch.label: Fix three things, and wipe the board
+  event.safety.anomaly.again-2.targeted-patch.preview: >-
+    The board looks wonderful. It cost a little money, and it might even be true.
+  event.safety.anomaly.again-2.targeted-patch.outcome.clean: >-
+    It was true. The board stays white for so long that somebody draws a horse on it.
+  event.safety.anomaly.again-2.targeted-patch.outcome.cosmetic: >-
+    The board is white, and nobody has written on it since. It may be the fix. It may
+    be the pen.
+  event.safety.anomaly.again-2.keep-shipping.label: >-
+    Buy a bigger whiteboard, and ship on time
+  event.safety.anomaly.again-2.keep-shipping.preview: >-
+    There's plenty of room now. People stop asking for holds, and the next odd thing
+    may happen to a customer.

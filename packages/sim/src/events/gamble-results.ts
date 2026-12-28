@@ -3,10 +3,10 @@ import {
   type CompiledContent,
   type EventCheckDefinition,
   type EventEffectDefinition,
-  type EventOptionDefinition,
 } from "@neolab/content-schema";
 
-import type { EventInstanceState } from "../model/state.ts";
+import type { EventInstanceState, GameState } from "../model/state.ts";
+import { eventOptionWording } from "./event-wording.ts";
 import { formatEventMessage } from "./message-format.ts";
 
 /** How one uncertain part of an answer went. */
@@ -31,26 +31,23 @@ export function gambleSettles(check: Readonly<EventCheckDefinition>): boolean {
   );
 }
 
-function chosenOption(
-  content: CompiledContent,
-  instance: Readonly<EventInstanceState>,
-): EventOptionDefinition | undefined {
-  return content.events.definitions[instance.definitionId]?.options.find(
-    (option) => option.id === instance.resolution?.optionId,
-  );
-}
-
 /** What the record adds to an answered event: how its gamble went, in a line. */
 export function gambleRecord(
+  state: Readonly<GameState>,
   content: CompiledContent,
   instance: Readonly<EventInstanceState>,
 ): string | undefined {
-  const option = chosenOption(content, instance);
+  const definition = content.events.definitions[instance.definitionId];
+  const option = definition?.options.find(
+    ({ id }) => id === instance.resolution?.optionId,
+  );
+  if (definition === undefined || option === undefined) return undefined;
+  const { labelKey } = eventOptionWording(state, definition, instance, option);
   const lines = (instance.resolution?.outcomes ?? []).flatMap((commitment) => {
-    const check = option?.checks.find((candidate) => candidate.id === commitment.checkId);
-    if (option === undefined || check === undefined || !isGamble(check)) return [];
+    const check = option.checks.find((candidate) => candidate.id === commitment.checkId);
+    if (check === undefined || !isGamble(check)) return [];
     const message =
-      content.copy.messages[eventOutcomeTextKey(option.labelKey, commitment.outcomeId)];
+      content.copy.messages[eventOutcomeTextKey(labelKey, commitment.outcomeId)];
     return message === undefined
       ? []
       : [formatEventMessage(message, instance.tokens, content.copy.locale)];

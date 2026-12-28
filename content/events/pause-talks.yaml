@@ -24,6 +24,10 @@ events:
     defaultOptionId: monthly-letter
     titleKey: event.politics.pause-talks-inspectors.title
     bodyKey: event.politics.pause-talks-inspectors.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.politics.pause-talks-inspectors.again-1
     educationKey: event.politics.pause-talks-inspectors.education
     evidence:
       - textKey: event.politics.pause-talks-inspectors.evidence.trust
@@ -91,6 +95,10 @@ events:
     defaultOptionId: no-exceptions
     titleKey: event.politics.pause-talks-exception.title
     bodyKey: event.politics.pause-talks-exception.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.politics.pause-talks-exception.again-1
     educationKey: event.politics.pause-talks-exception.education
     evidence:
       - textKey: event.politics.pause-talks-exception.evidence.trust
@@ -158,6 +166,10 @@ events:
     defaultOptionId: same-minute
     titleKey: event.politics.pause-talks-first-to-stop.title
     bodyKey: event.politics.pause-talks-first-to-stop.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.politics.pause-talks-first-to-stop.again-1
     educationKey: event.politics.pause-talks-first-to-stop.education
     evidence:
       - textKey: event.politics.pause-talks-first-to-stop.evidence.trust

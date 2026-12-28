@@ -3,6 +3,7 @@ import { extname, join, relative } from "node:path";
 
 import {
   eventOutcomeTextKey,
+  eventRetellingKeys,
   isKnownEffectTarget,
   SCORE_CATEGORY_IDS,
   type CompiledContent,
@@ -490,24 +491,33 @@ function collectMessageTokens(template: string): readonly MessageTokenUse[] {
 }
 
 function eventMessageKeys(definition: EventDefinition): readonly string[] {
+  const visits = [
+    { titleKey: definition.titleKey, bodyKey: definition.bodyKey, option: undefined },
+    ...(definition.retellings?.words ?? []).map(eventRetellingKeys),
+  ];
   return [
-    definition.titleKey,
-    definition.bodyKey,
     ...(definition.educationKey === undefined ? [] : [definition.educationKey]),
-    ...(definition.retellings ?? []).flatMap((again) => [again.titleKey, again.bodyKey]),
     ...definition.evidence.map((line) => line.textKey),
-    ...definition.options.flatMap((option) => [
-      option.labelKey,
-      option.previewKey,
-      ...(option.disabledReasonKey === undefined ? [] : [option.disabledReasonKey]),
-      // A gamble has to be able to tell the player how it went.
-      ...option.checks
-        .filter((check) => check.outcomes.length > 1)
-        .flatMap((check) =>
-          check.outcomes.map((outcome) =>
-            eventOutcomeTextKey(option.labelKey, outcome.id),
-          ),
-        ),
+    ...definition.options.flatMap(({ disabledReasonKey }) =>
+      disabledReasonKey === undefined ? [] : [disabledReasonKey],
+    ),
+    // An event that comes back needs words of its own for every answer on every visit.
+    ...visits.flatMap((visit) => [
+      visit.titleKey,
+      visit.bodyKey,
+      ...definition.options.flatMap((option) => {
+        const { labelKey, previewKey } = visit.option?.(option.id) ?? option;
+        return [
+          labelKey,
+          previewKey,
+          // A gamble has to be able to tell the player how it went.
+          ...option.checks
+            .filter((check) => check.outcomes.length > 1)
+            .flatMap((check) =>
+              check.outcomes.map((outcome) => eventOutcomeTextKey(labelKey, outcome.id)),
+            ),
+        ];
+      }),
     ]),
   ];
 }
@@ -1384,6 +1394,17 @@ function validateEvents(
         "event.repeatable-opportunity",
         `${baseLocation}.unique`,
         "an ordinary event must be unique: players should never see the same one twice in a game",
+      );
+    }
+    if (definition.unique !== (definition.retellings === undefined)) {
+      issue(
+        issues,
+        "release-blocking",
+        "event.repeated-words",
+        `${baseLocation}.retellings`,
+        definition.unique
+          ? "an event that comes once a game has no later visits to write for"
+          : "an event that can come back needs its own words and choices for each later visit",
       );
     }
     if (definition.cashScaling === "savings") {

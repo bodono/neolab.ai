@@ -20,7 +20,7 @@ messages:
   event.research.adversarial-turtle.publish.preview: >-
     Show the field that its best classifiers, {AI} included, can be fooled by noise.
     Capability work waits while the team digs in, and {LAB} becomes famous for a flaw.
-  event.research.adversarial-turtle.fix.label: Fix it quietly
+  event.research.adversarial-turtle.fix.label: Teach it about turtles, quietly
   event.research.adversarial-turtle.fix.preview: >-
     Train {AI} on doctored images until this trick stops working, and tell nobody. It
     costs money and earns no credit; the next trick is someone else's discovery.
