@@ -13,7 +13,7 @@ import type { LabId } from "../model/ids.ts";
 import type { AgiComponentType, GameState } from "../model/state.ts";
 import { tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
-import type { RandomOracle } from "../random/oracle.ts";
+import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { rivalInfrastructureFacilityReady } from "./infrastructure.ts";
 import { calculateRivalProgrammeMultiplier } from "./pacing.ts";
 
@@ -102,10 +102,43 @@ export function rivalAgiComponentPrerequisitesMet(
   );
 }
 
+/** The luckiest and the unluckiest building site, against the authored duration. */
+export const RIVAL_BUILD_LENGTH_MIN = 0.85;
+export const RIVAL_BUILD_LENGTH_MAX = 1.4;
+
+/**
+ * No two labs build alike. Half of the draw belongs to the lab, so that somebody
+ * tends to be ahead, and half to the work, so that nobody is safe. The quickest of
+ * four labs takes about the authored time, and the others follow over the next weeks.
+ */
+function rivalBuildLength(
+  state: Readonly<GameState>,
+  labId: LabId,
+  componentType: AgiComponentType,
+): number {
+  const oracle = new RandomOracleV1(state.run.seed);
+  const draw =
+    (oracle.uniform(randomKey("rival-agi-component", labId, "all", "pace")) +
+      oracle.uniform(randomKey("rival-agi-component", labId, componentType, "pace"))) /
+    2;
+  return (
+    RIVAL_BUILD_LENGTH_MIN + (RIVAL_BUILD_LENGTH_MAX - RIVAL_BUILD_LENGTH_MIN) * draw
+  );
+}
+
+/** What the trade press adds when a work is finished far from the plan. */
+function completionRemark(buildLength: number): string {
+  if (buildLength >= 1.25) return ", some weeks after the party to open it.";
+  if (buildLength <= 0.97) {
+    return " ahead of plan. Nobody is more surprised than the builders.";
+  }
+  return ".";
+}
+
 /**
  * Difficulty paces the rival programme. Keep the authored player duration as
  * the baseline and round to whole simulation weeks after applying the rival
- * programme pace.
+ * programme pace and the lab's own luck.
  */
 export function rivalAgiComponentDurationWeeks(
   state: Readonly<GameState>,
@@ -118,7 +151,11 @@ export function rivalAgiComponentDurationWeeks(
   );
   return Math.max(
     1,
-    Math.round(AGI_COMPONENT_RULES[componentType].durationWeeks / progressMultiplier),
+    Math.round(
+      (AGI_COMPONENT_RULES[componentType].durationWeeks *
+        rivalBuildLength(state, labId, componentType)) /
+        progressMultiplier,
+    ),
   );
 }
 
@@ -153,7 +190,7 @@ function announce(
       summary:
         kind === "started"
           ? `Rival watch: ${labId} has broken ground on ${rule.displayName}.`
-          : `Rival watch: ${labId} has completed ${rule.displayName}.`,
+          : `Rival watch: ${labId} has completed ${rule.displayName}${completionRemark(rivalBuildLength(draft, labId, componentType))}`,
       category: "narrative",
       source: { kind: "system", id: `rival-agi-component:${labId}:${componentType}` },
       relatedIds: [labId],
