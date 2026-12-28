@@ -30,8 +30,11 @@ events:
     titleKey: event.government.reporting.title
     bodyKey: event.government.reporting.body
     retellings:
-      - { titleKey: event.government.reporting.again-1.title, bodyKey: event.government.reporting.again-1.body }
-      - { titleKey: event.government.reporting.again-2.title, bodyKey: event.government.reporting.again-2.body }
+      afterwards: start-again
+      words:
+        - event.government.reporting.again-1
+        - event.government.reporting.again-2
+        - event.government.reporting.again-3
     educationKey: event.government.reporting.education
     evidence:
       - textKey: event.government.reporting.evidence.pressure
@@ -122,8 +125,10 @@ events:
     titleKey: event.government.incidentfile.title
     bodyKey: event.government.incidentfile.body
     retellings:
-      - { titleKey: event.government.incidentfile.again-1.title, bodyKey: event.government.incidentfile.again-1.body }
-      - { titleKey: event.government.incidentfile.again-2.title, bodyKey: event.government.incidentfile.again-2.body }
+      afterwards: stop
+      words:
+        - event.government.incidentfile.again-1
+        - event.government.incidentfile.again-2
     educationKey: event.government.incidentfile.education
     evidence:
       - textKey: event.government.incidentfile.evidence.incidents
@@ -216,8 +221,10 @@ events:
     titleKey: event.government.autonomyreview.title
     bodyKey: event.government.autonomyreview.body
     retellings:
-      - { titleKey: event.government.autonomyreview.again-1.title, bodyKey: event.government.autonomyreview.again-1.body }
-      - { titleKey: event.government.autonomyreview.again-2.title, bodyKey: event.government.autonomyreview.again-2.body }
+      afterwards: stop
+      words:
+        - event.government.autonomyreview.again-1
+        - event.government.autonomyreview.again-2
     educationKey: event.government.autonomyreview.education
     evidence:
       - textKey: event.government.autonomyreview.evidence.attention
@@ -304,6 +311,10 @@ events:
     unique: false
     titleKey: event.government.secondlook.title
     bodyKey: event.government.secondlook.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.government.secondlook.again-1
     educationKey: event.government.secondlook.education
     evidence:
       - textKey: event.government.secondlook.evidence.trust
@@ -394,9 +405,12 @@ events:
     titleKey: event.government.licensing.title
     bodyKey: event.government.licensing.body
     retellings:
-      - { titleKey: event.government.licensing.again-1.title, bodyKey: event.government.licensing.again-1.body }
-      - { titleKey: event.government.licensing.again-2.title, bodyKey: event.government.licensing.again-2.body }
-      - { titleKey: event.government.licensing.again-3.title, bodyKey: event.government.licensing.again-3.body }
+      afterwards: start-again
+      words:
+        - event.government.licensing.again-1
+        - event.government.licensing.again-2
+        - event.government.licensing.again-3
+        - event.government.licensing.again-4
     educationKey: event.government.licensing.education
     evidence:
       - textKey: event.government.licensing.evidence.pressure
@@ -502,8 +516,10 @@ events:
     titleKey: event.government.restriction.title
     bodyKey: event.government.restriction.body
     retellings:
-      - { titleKey: event.government.restriction.again-1.title, bodyKey: event.government.restriction.again-1.body }
-      - { titleKey: event.government.restriction.again-2.title, bodyKey: event.government.restriction.again-2.body }
+      afterwards: start-again
+      words:
+        - event.government.restriction.again-1
+        - event.government.restriction.again-2
     educationKey: event.government.restriction.education
     evidence:
       - textKey: event.government.restriction.evidence.pressure
@@ -596,6 +612,10 @@ events:
     unique: false
     titleKey: event.government.nationalisation.title
     bodyKey: event.government.nationalisation.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.government.nationalisation.again-1
     educationKey: event.government.nationalisation.education
     evidence:
       - textKey: event.government.nationalisation.evidence.pressure

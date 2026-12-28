@@ -556,7 +556,8 @@ function withGambleRecord(
   const instance = Object.values(state.eventInstances).find(
     (candidate) => candidate.id === entry.source?.id,
   );
-  const record = instance === undefined ? undefined : gambleRecord(content, instance);
+  const record =
+    instance === undefined ? undefined : gambleRecord(state, content, instance);
   return record === undefined ? summary : `${summary} ${record}`;
 }
 

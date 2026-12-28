@@ -540,6 +540,26 @@ describe("content release validation", () => {
     ).not.toContain("event.repeatable-opportunity");
   });
 
+  it("wants new words from an event that can come back, and only from one", () => {
+    const codes = (event: EventDefinition): readonly string[] =>
+      issueCodes(createContentReleaseReport(withEvents(event), messages(), []));
+    const retellings = {
+      words: ["event.test.example.again-1"],
+      afterwards: "stop",
+    } as const;
+    expect(codes(validEvent({ unique: false }))).toContain("event.repeated-words");
+    expect(codes(validEvent({ unique: true, retellings }))).toContain(
+      "event.repeated-words",
+    );
+    const returning = codes(validEvent({ unique: false, retellings }));
+    expect(returning).not.toContain("event.repeated-words");
+    // Each visit needs a title, a scene, and for its one option a label, a preview and
+    // a line for either result.
+    expect(returning.filter((code) => code === "localisation.missing-key").length).toBe(
+      6,
+    );
+  });
+
   it("rejects parked board patience in event effects, gates and evidence", () => {
     const event = validEvent();
     const option = event.options[0];

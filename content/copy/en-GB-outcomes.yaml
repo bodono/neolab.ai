@@ -573,7 +573,7 @@ messages:
     sdrawkcab ti depyt ydobemoS. The papers have printed it the right way round.
 
   event.rival.candidate.standards.outcome.adopted: >-
-    Two labs sign by teatime. {RIVAL_LAB} has asked to borrow the pen.
+    Two labs sign by teatime. Somebody at {RIVAL_LAB} asks to borrow the pen.
   event.rival.candidate.standards.outcome.unheeded: >-
     Everybody agrees that somebody should. The page has one signature on it, and
     it's yours.

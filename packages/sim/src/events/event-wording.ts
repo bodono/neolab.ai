@@ -1,6 +1,12 @@
-import type { EventDefinition } from "@neolab/content-schema";
+import {
+  eventRetellingKeys,
+  type EventDefinition,
+  type EventOptionDefinition,
+} from "@neolab/content-schema";
 
 import type { EventInstanceState, GameState } from "../model/state.ts";
+
+type Visit = Readonly<Pick<EventInstanceState, "id" | "definitionId" | "createdAt">>;
 
 export interface EventWording {
   readonly titleKey: string;
@@ -8,27 +14,38 @@ export interface EventWording {
   readonly educationKey?: string;
 }
 
+/** The copy prefix of a visit that isn't the first. */
+function retelling(
+  state: Readonly<GameState>,
+  definition: Readonly<EventDefinition>,
+  visit: Visit,
+): string | undefined {
+  const words = definition.retellings?.words ?? [];
+  if (words.length === 0) return undefined;
+  const earlier = Object.values(state.eventInstances).filter(
+    (other) =>
+      other.definitionId === visit.definitionId &&
+      // Two in one week are two visits: the IDs say which opened first.
+      (other.createdAt < visit.createdAt ||
+        (other.createdAt === visit.createdAt && other.id < visit.id)),
+  ).length;
+  return earlier === 0 ? undefined : words[(earlier - 1) % words.length];
+}
+
 /**
- * What a letter says. One that comes back has its own words for the second time, the
- * third and so on, and starts again at the second once it runs out. The real-world note
- * is read once: it is dropped when the letter returns.
+ * What a letter says. One that comes back has its own words every time. The real-world
+ * note is read once: it is dropped when the letter returns.
  */
 export function eventWording(
   state: Readonly<GameState>,
   definition: Readonly<EventDefinition>,
-  instance: Readonly<Pick<EventInstanceState, "definitionId" | "createdAt">>,
+  visit: Visit,
 ): EventWording {
-  const retellings = definition.retellings ?? [];
-  const earlier =
-    retellings.length === 0
-      ? 0
-      : Object.values(state.eventInstances).filter(
-          (other) =>
-            other.definitionId === instance.definitionId &&
-            other.createdAt < instance.createdAt,
-        ).length;
-  const again = earlier === 0 ? undefined : retellings[(earlier - 1) % retellings.length];
-  if (again !== undefined) return again;
+  const again = retelling(state, definition, visit);
+  if (again !== undefined) {
+    const { titleKey, bodyKey } = eventRetellingKeys(again);
+    return { titleKey, bodyKey };
+  }
   return {
     titleKey: definition.titleKey,
     bodyKey: definition.bodyKey,
@@ -36,4 +53,30 @@ export function eventWording(
       ? {}
       : { educationKey: definition.educationKey }),
   };
+}
+
+/** What one of its answers says. The rules of the answer are the same on every visit. */
+export function eventOptionWording(
+  state: Readonly<GameState>,
+  definition: Readonly<EventDefinition>,
+  visit: Visit,
+  option: Readonly<Pick<EventOptionDefinition, "id" | "labelKey" | "previewKey">>,
+): { readonly labelKey: string; readonly previewKey: string } {
+  const again = retelling(state, definition, visit);
+  return again === undefined
+    ? { labelKey: option.labelKey, previewKey: option.previewKey }
+    : eventRetellingKeys(again).option(option.id);
+}
+
+/** Whether everything this event has to say has been said, and nothing waits for it. */
+export function eventHasRunOutOfWords(
+  state: Readonly<GameState>,
+  definition: Readonly<EventDefinition>,
+): boolean {
+  const { retellings } = definition;
+  if (retellings?.afterwards !== "stop") return false;
+  const visits = Object.values(state.eventInstances).filter(
+    ({ definitionId }) => definitionId === definition.id,
+  ).length;
+  return visits > retellings.words.length;
 }

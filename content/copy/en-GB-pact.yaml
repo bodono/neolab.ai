@@ -201,27 +201,7 @@ messages:
 
   # --- letters that come back: the second time and after ---
   # rival.pact-rival-caught, when it comes back
-  event.rival.pact-rival-caught.again-1.title: Another light is on across the road
-  event.rival.pact-rival-caught.again-1.body: >-
-    A rival that signed the pact has taken in a very large delivery marked 'not GPUs'.
-    It says that it's a surprise for somebody.
-  event.rival.pact-rival-caught.again-2.title: The pact has sprung a leak
-  event.rival.pact-rival-caught.again-2.body: >-
-    A rival that signed the pact has published next year's paper by mistake. It says
-    that the date is a typing error, and so are the results.
 
   # people.pact-inside, when it comes back
-  event.people.pact-inside.again-1.title: Somebody else would like a word about the pact
-  event.people.pact-inside.again-1.body: >-
-    A second engineer is at your door. There is no cake this time, only the laptop.
-    {LAB} signed the pact, it says, and never slowed down.
 
   # people.whistle-inside, when it comes back
-  event.people.whistle-inside.again-1.title: Somebody would like five minutes
-  event.people.whistle-inside.again-1.body: >-
-    They've asked for five minutes, and closed the door. They know that {SECRET}. They
-    practised this in the car. They'd rather you put it right than read about it.
-  event.people.whistle-inside.again-2.title: There is somebody in the doorway
-  event.people.whistle-inside.again-2.body: >-
-    They've walked past your office four times today. They know that {SECRET}. They
-    had hoped that you didn't, and they'd like to watch you put it right.

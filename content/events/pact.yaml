@@ -185,8 +185,10 @@ events:
     titleKey: event.rival.pact-rival-caught.title
     bodyKey: event.rival.pact-rival-caught.body
     retellings:
-      - { titleKey: event.rival.pact-rival-caught.again-1.title, bodyKey: event.rival.pact-rival-caught.again-1.body }
-      - { titleKey: event.rival.pact-rival-caught.again-2.title, bodyKey: event.rival.pact-rival-caught.again-2.body }
+      afterwards: start-again
+      words:
+        - event.rival.pact-rival-caught.again-1
+        - event.rival.pact-rival-caught.again-2
     educationKey: event.rival.pact-rival-caught.education
     evidence:
       - textKey: event.rival.pact-rival-caught.evidence.trust
@@ -278,6 +280,10 @@ events:
     defaultOptionId: leave-pact
     titleKey: event.rival.pact-found-out.title
     bodyKey: event.rival.pact-found-out.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.rival.pact-found-out.again-1
     educationKey: event.rival.pact-found-out.education
     evidence:
       - textKey: event.rival.pact-found-out.evidence.culture
@@ -378,7 +384,9 @@ events:
     titleKey: event.people.pact-inside.title
     bodyKey: event.people.pact-inside.body
     retellings:
-      - { titleKey: event.people.pact-inside.again-1.title, bodyKey: event.people.pact-inside.again-1.body }
+      afterwards: start-again
+      words:
+        - event.people.pact-inside.again-1
     educationKey: event.people.pact-inside.education
     evidence:
       - textKey: event.people.pact-inside.evidence.culture
@@ -458,8 +466,12 @@ events:
     titleKey: event.people.whistle-inside.title
     bodyKey: event.people.whistle-inside.body
     retellings:
-      - { titleKey: event.people.whistle-inside.again-1.title, bodyKey: event.people.whistle-inside.again-1.body }
-      - { titleKey: event.people.whistle-inside.again-2.title, bodyKey: event.people.whistle-inside.again-2.body }
+      afterwards: start-again
+      words:
+        - event.people.whistle-inside.again-1
+        - event.people.whistle-inside.again-2
+        - event.people.whistle-inside.again-3
+        - event.people.whistle-inside.again-4
     educationKey: event.people.whistle-inside.education
     evidence:
       - textKey: event.people.whistle-inside.evidence.culture
@@ -537,6 +549,11 @@ events:
     defaultOptionId: no-comment
     titleKey: event.people.whistle-outside.title
     bodyKey: event.people.whistle-outside.body
+    retellings:
+      afterwards: start-again
+      words:
+        - event.people.whistle-outside.again-1
+        - event.people.whistle-outside.again-2
     educationKey: event.people.whistle-outside.education
     evidence:
       - textKey: event.people.whistle-outside.evidence.culture

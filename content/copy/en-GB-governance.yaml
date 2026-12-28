@@ -156,7 +156,7 @@ messages:
     Find out who owns the company and what the compute is for. It costs money, and most buyers
     like this do not survive the questions; if this one does, the deal is clean.
   event.politics.know-your-customer.verify.disabled: Requires available cash
-  event.politics.know-your-customer.decline.label: Decline the contract
+  event.politics.know-your-customer.decline.label: Turn the customer down
   event.politics.know-your-customer.decline.preview: >-
     Say no without finding out. The board watches revenue leave the building; regulators, if
     they ever hear of it, approve.

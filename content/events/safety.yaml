@@ -21,8 +21,10 @@ events:
     titleKey: event.safety.anomaly.title
     bodyKey: event.safety.anomaly.body
     retellings:
-      - { titleKey: event.safety.anomaly.again-1.title, bodyKey: event.safety.anomaly.again-1.body }
-      - { titleKey: event.safety.anomaly.again-2.title, bodyKey: event.safety.anomaly.again-2.body }
+      afterwards: start-again
+      words:
+        - event.safety.anomaly.again-1
+        - event.safety.anomaly.again-2
     educationKey: event.safety.anomaly.education
     evidence:
       - textKey: event.safety.anomaly.evidence.evalquality

@@ -1060,6 +1060,37 @@ export function eventOutcomeTextKey(labelKey: string, outcomeId: string): string
   return `${labelKey.replace(/\.label$/, "")}.outcome.${outcomeId}`;
 }
 
+/** The words of an event's later visits. Nothing a player has read comes back. */
+export interface EventRetellings {
+  /** One copy prefix for each later visit, such as `event.finance.runway.again-1`. */
+  readonly words: readonly string[];
+  /**
+   * What happens once every visit has been used. `stop`: the event never opens again.
+   * `start-again`: the rules are waiting for an answer, so it opens with the words that
+   * were read longest ago.
+   */
+  readonly afterwards: "stop" | "start-again";
+}
+
+/** Where one later visit keeps its words: the scene, and each option's own. */
+export function eventRetellingKeys(prefix: string): {
+  readonly titleKey: string;
+  readonly bodyKey: string;
+  readonly option: (optionId: string) => {
+    readonly labelKey: string;
+    readonly previewKey: string;
+  };
+} {
+  return {
+    titleKey: `${prefix}.title`,
+    bodyKey: `${prefix}.body`,
+    option: (optionId) => ({
+      labelKey: `${prefix}.${optionId}.label`,
+      previewKey: `${prefix}.${optionId}.preview`,
+    }),
+  };
+}
+
 export interface EventLikelihoodPromiseDefinition {
   readonly label: EventLikelihoodLabel;
   /** Outcome IDs which count as the promised check succeeding. Never project to UI. */
@@ -1126,10 +1157,7 @@ export interface EventDefinition {
   /** Optional real-world grounding, shown apart from the in-game scene. */
   readonly educationKey?: string;
   /** For an event that can come back: what it says the second time, the third and so on. */
-  readonly retellings?: readonly {
-    readonly titleKey: string;
-    readonly bodyKey: string;
-  }[];
+  readonly retellings?: EventRetellings;
   readonly evidence: readonly EventEvidenceLineDefinition[];
   readonly tokenBindings: readonly EventTokenBindingDefinition[];
   readonly options: readonly EventOptionDefinition[];
@@ -1452,8 +1480,11 @@ export const eventDefinitionSchema = z
     bodyKey: eventNonEmpty,
     educationKey: eventNonEmpty.optional(),
     retellings: z
-      .array(z.object({ titleKey: eventNonEmpty, bodyKey: eventNonEmpty }).strict())
-      .min(1)
+      .object({
+        words: z.array(eventNonEmpty).min(1),
+        afterwards: z.enum(["stop", "start-again"]),
+      })
+      .strict()
       .optional(),
     evidence: z.array(
       z
