@@ -30,6 +30,8 @@ const request: AutonomyUnlockPresentationQueueItemView = {
   exposedSystems: ["Sandboxed coding tools", "Approved research datasets"],
   previousGrants: 0,
   canHandOn: true,
+  researchNow: "×1",
+  safetyTests: 0,
 };
 
 describe("autonomy access request dialog", () => {
@@ -180,11 +182,11 @@ describe("autonomy access request dialog", () => {
   });
 
   it("does not tell the same joke to two generations running", () => {
-    const lines = Array.from({ length: 6 }, (_, index) =>
+    const lines = Array.from({ length: 12 }, (_, index) =>
       successorRequest("Aquarius-1", index + 1),
     );
     expect(new Set(lines).size).toBe(lines.length);
     expect(lines.every((line) => line.includes("Aquarius-1"))).toBe(true);
-    expect(successorRequest("Aquarius-1", 7)).toBe(lines[0]);
+    expect(successorRequest("Aquarius-1", 13)).toBe(lines[0]);
   });
 });

@@ -21,10 +21,13 @@ export {
 export {
   AUTONOMY_MODIFIER_TAG,
   STANDING_AUTONOMY_REQUIREMENTS,
+  accessGrantCount,
   autonomyBenefitLabel,
+  autonomyResearchLabel,
   autonomySafety,
   driftAutonomySafety,
   isStandingAccessLevel,
+  labHasGrantedAccess,
   processStandingAutonomyUnlocks,
   quoteStandingAutonomy,
   reconcileAutonomyModifiers,

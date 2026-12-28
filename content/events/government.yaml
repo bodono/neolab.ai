@@ -29,6 +29,9 @@ events:
     defaultOptionId: minimal
     titleKey: event.government.reporting.title
     bodyKey: event.government.reporting.body
+    retellings:
+      - { titleKey: event.government.reporting.again-1.title, bodyKey: event.government.reporting.again-1.body }
+      - { titleKey: event.government.reporting.again-2.title, bodyKey: event.government.reporting.again-2.body }
     educationKey: event.government.reporting.education
     evidence:
       - textKey: event.government.reporting.evidence.pressure
@@ -118,6 +121,9 @@ events:
     defaultOptionId: minimal-file
     titleKey: event.government.incidentfile.title
     bodyKey: event.government.incidentfile.body
+    retellings:
+      - { titleKey: event.government.incidentfile.again-1.title, bodyKey: event.government.incidentfile.again-1.body }
+      - { titleKey: event.government.incidentfile.again-2.title, bodyKey: event.government.incidentfile.again-2.body }
     educationKey: event.government.incidentfile.education
     evidence:
       - textKey: event.government.incidentfile.evidence.incidents
@@ -209,6 +215,9 @@ events:
     defaultOptionId: describe-controls
     titleKey: event.government.autonomyreview.title
     bodyKey: event.government.autonomyreview.body
+    retellings:
+      - { titleKey: event.government.autonomyreview.again-1.title, bodyKey: event.government.autonomyreview.again-1.body }
+      - { titleKey: event.government.autonomyreview.again-2.title, bodyKey: event.government.autonomyreview.again-2.body }
     educationKey: event.government.autonomyreview.education
     evidence:
       - textKey: event.government.autonomyreview.evidence.attention
@@ -384,6 +393,10 @@ events:
     defaultOptionId: accept
     titleKey: event.government.licensing.title
     bodyKey: event.government.licensing.body
+    retellings:
+      - { titleKey: event.government.licensing.again-1.title, bodyKey: event.government.licensing.again-1.body }
+      - { titleKey: event.government.licensing.again-2.title, bodyKey: event.government.licensing.again-2.body }
+      - { titleKey: event.government.licensing.again-3.title, bodyKey: event.government.licensing.again-3.body }
     educationKey: event.government.licensing.education
     evidence:
       - textKey: event.government.licensing.evidence.pressure
@@ -488,6 +501,9 @@ events:
     defaultOptionId: comply
     titleKey: event.government.restriction.title
     bodyKey: event.government.restriction.body
+    retellings:
+      - { titleKey: event.government.restriction.again-1.title, bodyKey: event.government.restriction.again-1.body }
+      - { titleKey: event.government.restriction.again-2.title, bodyKey: event.government.restriction.again-2.body }
     educationKey: event.government.restriction.education
     evidence:
       - textKey: event.government.restriction.evidence.pressure

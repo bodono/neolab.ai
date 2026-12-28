@@ -365,14 +365,41 @@ describe("the pact", () => {
     }
   });
 
+  it("says who kept it when it is over, if the lab knows its rivals well enough", () => {
+    const ending = (watchful: number, keeping: (index: number) => boolean) => {
+      const tx = game();
+      answer(tx, FIRST, "agree");
+      tx.update((draft) => {
+        const lab = draft.labs[draft.run.playerLabId];
+        if (lab === undefined) throw new Error("Player lab missing");
+        lab.safety.securityPosture = rating(watchful);
+        lab.politics.governmentTrust = rating(watchful);
+        for (const [index, rival] of (
+          draft.world.pacingPact?.active?.rivals ?? []
+        ).entries()) {
+          rival.keeping = keeping(index);
+        }
+      });
+      goTo(tx, START + 26);
+      updatePactWeekly(tx, content, oracle(0.999));
+      return tx.read().decisionLog.at(-1)?.summary ?? "";
+    };
+    expect(ending(5, () => true)).toContain("You never found out who else slowed down");
+    expect(ending(100, () => true)).toContain("all of them kept their word");
+    expect(ending(100, () => false)).toContain("none of them slowed down");
+    expect(ending(100, (index) => index > 0)).toMatch(
+      /\w+ kept their word\. \w+ never slowed down, and sent the nicest card\./,
+    );
+  });
+
   it("runs its course, then gives everybody their speed back", () => {
     const tx = game();
     answer(tx, FIRST, "agree");
     goTo(tx, START + 25);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(pact(tx).active).toBeDefined();
     goTo(tx, START + 26);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(pact(tx).active).toBeUndefined();
     expect(pact(tx).last).toEqual({ endedAt: START + 26, how: "ran-its-course" });
     expect(pact(tx).nextOfferAt).toBe(START + 26 + PACT_GAP_WEEKS);
@@ -388,7 +415,7 @@ describe("the pact", () => {
     const tx = game();
     answer(tx, FIRST, "agree");
     startCountdown(tx);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(pact(tx).last?.how).toBe("overtaken");
     expect(capability(tx)).toBeCloseTo(1);
 
@@ -430,7 +457,7 @@ describe("the pact", () => {
     const tx = game();
     answer(tx, FIRST, "sign-only");
     goTo(tx, START + 26);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     const ended = pact(tx).last;
     const told = notes(tx);
     endPact(tx, "player-left");
@@ -457,7 +484,7 @@ describe("the pact", () => {
     const tx = game();
     answer(tx, FIRST, "sign-only");
     goTo(tx, START + 26);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(labSecrets(tx.read())).toMatchObject([{ livePact: false, weight: 3 }]);
   });
 
@@ -465,7 +492,7 @@ describe("the pact", () => {
     const tx = game();
     answer(tx, FIRST, "sign-only");
     goTo(tx, START + 26);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     goTo(tx, START + 26 + PACT_GAP_WEEKS);
     answer(tx, SECOND, "sign-only");
     const [first, second] = labSecrets(tx.read()).map(({ text }) => text);
@@ -484,7 +511,7 @@ describe("a rival that breaks the pact", () => {
       }
     });
     goTo(tx, START + RIVAL_CAUGHT_AFTER_WEEKS);
-    updatePactWeekly(tx, oracle(0));
+    updatePactWeekly(tx, content, oracle(0));
     return tx;
   }
 
@@ -492,7 +519,7 @@ describe("a rival that breaks the pact", () => {
     const tx = withACheat();
     expect(due(tx)).toEqual([CAUGHT]);
     answer(tx, CAUGHT, "keep-your-word");
-    updatePactWeekly(tx, oracle(0));
+    updatePactWeekly(tx, content, oracle(0));
     expect(due(tx)).toEqual([]);
     expect(flags(tx)["pact:rival-caught"]).toBeUndefined();
 
@@ -504,7 +531,7 @@ describe("a rival that breaks the pact", () => {
       }
     });
     goTo(honest, START + RIVAL_CAUGHT_AFTER_WEEKS);
-    updatePactWeekly(honest, oracle(0));
+    updatePactWeekly(honest, content, oracle(0));
     expect(due(honest)).toEqual([]);
   });
 
@@ -513,7 +540,7 @@ describe("a rival that breaks the pact", () => {
     const [news] = openDue(tx);
     const before = standing(tx);
     goTo(tx, START + 26);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(statusOf(tx, news)).toBe("invalidated");
     // Only the pact's own two effects are gone.
     expect(standing(tx)).toEqual(
@@ -765,7 +792,7 @@ describe("a whistleblower about the pact", () => {
     goTo(kept, START + 25);
     expect(capability(kept)).toBeCloseTo(0.6);
     goTo(kept, START + 26);
-    updatePactWeekly(kept, oracle(0.999));
+    updatePactWeekly(kept, content, oracle(0.999));
     expect(capability(kept)).toBeCloseTo(1);
     expect(labSecrets(kept.read())).toEqual([]);
 
@@ -790,7 +817,7 @@ describe("a whistleblower about the pact", () => {
     expect(capability(tx)).toBeCloseTo(1);
     expect(throughput(tx)).toBeCloseTo(0.8);
     goTo(tx, START + 26);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(throughput(tx)).toBeCloseTo(1);
   });
 
@@ -813,10 +840,10 @@ describe("a whistleblower about the pact", () => {
     goTo(tx, signed + 5);
     answer(tx, PACT_INSIDE, "keep-your-word");
     goTo(tx, signed + 51);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(capability(tx)).toBeCloseTo(0.5);
     goTo(tx, signed + 52);
-    updatePactWeekly(tx, oracle(0.999));
+    updatePactWeekly(tx, content, oracle(0.999));
     expect(capability(tx)).toBeCloseTo(1);
   });
 

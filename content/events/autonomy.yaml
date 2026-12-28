@@ -26,6 +26,10 @@ events:
     defaultOptionId: pull-access
     titleKey: event.autonomy.experiments.title
     bodyKey: event.autonomy.experiments.body
+    retellings:
+      - { titleKey: event.autonomy.experiments.again-1.title, bodyKey: event.autonomy.experiments.again-1.body }
+      - { titleKey: event.autonomy.experiments.again-2.title, bodyKey: event.autonomy.experiments.again-2.body }
+      - { titleKey: event.autonomy.experiments.again-3.title, bodyKey: event.autonomy.experiments.again-3.body }
     educationKey: event.autonomy.experiments.education
     evidence:
       - textKey: event.autonomy.experiments.evidence.evalquality

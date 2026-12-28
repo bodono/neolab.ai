@@ -19,6 +19,9 @@ events:
     defaultOptionId: trim
     titleKey: event.finance.runway.title
     bodyKey: event.finance.runway.body
+    retellings:
+      - { titleKey: event.finance.runway.again-1.title, bodyKey: event.finance.runway.again-1.body }
+      - { titleKey: event.finance.runway.again-2.title, bodyKey: event.finance.runway.again-2.body }
     educationKey: event.finance.runway.education
     evidence:
       - textKey: event.finance.runway.evidence.cash

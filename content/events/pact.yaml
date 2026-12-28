@@ -184,6 +184,9 @@ events:
     defaultOptionId: keep-your-word
     titleKey: event.rival.pact-rival-caught.title
     bodyKey: event.rival.pact-rival-caught.body
+    retellings:
+      - { titleKey: event.rival.pact-rival-caught.again-1.title, bodyKey: event.rival.pact-rival-caught.again-1.body }
+      - { titleKey: event.rival.pact-rival-caught.again-2.title, bodyKey: event.rival.pact-rival-caught.again-2.body }
     educationKey: event.rival.pact-rival-caught.education
     evidence:
       - textKey: event.rival.pact-rival-caught.evidence.trust
@@ -374,6 +377,8 @@ events:
     defaultOptionId: one-more-month
     titleKey: event.people.pact-inside.title
     bodyKey: event.people.pact-inside.body
+    retellings:
+      - { titleKey: event.people.pact-inside.again-1.title, bodyKey: event.people.pact-inside.again-1.body }
     educationKey: event.people.pact-inside.education
     evidence:
       - textKey: event.people.pact-inside.evidence.culture
@@ -452,6 +457,9 @@ events:
     defaultOptionId: keep-it-quiet
     titleKey: event.people.whistle-inside.title
     bodyKey: event.people.whistle-inside.body
+    retellings:
+      - { titleKey: event.people.whistle-inside.again-1.title, bodyKey: event.people.whistle-inside.again-1.body }
+      - { titleKey: event.people.whistle-inside.again-2.title, bodyKey: event.people.whistle-inside.again-2.body }
     educationKey: event.people.whistle-inside.education
     evidence:
       - textKey: event.people.whistle-inside.evidence.culture

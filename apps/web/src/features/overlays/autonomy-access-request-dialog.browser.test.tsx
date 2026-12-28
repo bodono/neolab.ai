@@ -32,6 +32,8 @@ const request: AutonomyUnlockPresentationQueueItemView = {
   previousAuthorisedModelDisplayName: "Aquarius-4",
   previousGrants: 1,
   canHandOn: true,
+  researchNow: "×1",
+  safetyTests: 0,
 };
 
 describe("handing on low-level access", () => {
@@ -74,6 +76,29 @@ describe("handing on low-level access", () => {
     if (button === undefined) throw new Error("grant button missing");
     return button;
   };
+
+  it("gives lab control to a second model with one press, and says how well you know it", () => {
+    const onGrant = vi.fn();
+    show(
+      {
+        ...request,
+        level: 4,
+        levelName: "Lab operator",
+        safetyTone: "critical",
+        canHandOn: false,
+        benefitLabel: "Research output ×1.9",
+        safetyTests: 1,
+        previousSafetyTests: 6,
+      },
+      onGrant,
+    );
+    const brief = mount.querySelector(".autonomy-request-brief")?.textContent;
+    expect(brief).toContain("Research runs at ×1 with the access it has now.");
+    expect(brief).toContain("Aquarius-5 has had 1 safety test.");
+    expect(brief).toContain("Aquarius-4 has had 6 safety tests.");
+    act(() => grantButton().click());
+    expect(onGrant).toHaveBeenCalledOnce();
+  });
 
   it("asks for one model unless the player ticks the box", () => {
     const onGrant = vi.fn();

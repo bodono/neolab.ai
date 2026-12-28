@@ -390,10 +390,14 @@ describe("the Autonomy Programme", () => {
       lowered.labs[lowered.run.playerLabId]?.autonomy.standingAccessLevel,
     ).toBeUndefined();
 
-    const strong = capableState(3);
+    const partner = capableState(3);
     expect(
-      quoteStandingAutonomy(strong, strong.run.playerLabId, 3, true).blockers,
-    ).toEqual(["Only access levels 1 and 2 can be handed on to every new model"]);
+      quoteStandingAutonomy(partner, partner.run.playerLabId, 3, true).blockers,
+    ).toEqual([]);
+    const strong = capableState(4);
+    expect(
+      quoteStandingAutonomy(strong, strong.run.playerLabId, 4, true).blockers,
+    ).toEqual(["Only access levels 1 to 3 can be handed on to every new model"]);
   });
 
   it("still asks in person when a new model reaches a rung above the standing order", () => {
@@ -495,6 +499,14 @@ describe("the Autonomy Programme", () => {
       expect(autonomyModifier(applied, "lab.research.all.output")?.value).toBeCloseTo(
         multiplier,
       );
+
+      // The next model still has to be told yes, with a button and not a typing test.
+      const next = succeed(applied, "Second");
+      expect(currentAccess(next)).toBe(0);
+      expect(
+        quoteStandingAutonomy(next, next.run.playerLabId, level).confirmationPhrase,
+      ).toBeUndefined();
+      expect(validateCommand(next, content, autonomyCommand(next, level)).ok).toBe(true);
     },
   );
 
@@ -512,7 +524,8 @@ describe("the Autonomy Programme", () => {
     expect(modelId === undefined ? undefined : reduced.models[modelId]?.accessLevel).toBe(
       4,
     );
-    expect(validateCommand(reduced, content, autonomyCommand(reduced, 5)).ok).toBe(false);
+    // Typed once already, so giving it back is a press of a button.
+    expect(validateCommand(reduced, content, autonomyCommand(reduced, 5)).ok).toBe(true);
   });
 
   it("removes the acceleration when access is withdrawn", () => {

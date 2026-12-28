@@ -754,7 +754,7 @@ function baselineSystems(): readonly TickSystem[] {
       priority: -3,
       run(tx, context): void {
         if (shouldHoldAmbientSimulation(tx.read())) return;
-        updatePactWeekly(tx, context.random);
+        updatePactWeekly(tx, context.content, context.random);
         updateWhistleblowingWeekly(tx, context.random);
       },
     },

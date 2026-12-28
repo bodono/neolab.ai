@@ -9,13 +9,13 @@ function modelRequest(level: number): string {
     case 1:
       return "I could improve your evaluations if allowed inside the fixed sandbox. This is technically access, but so is being permitted to look out of a window.";
     case 2:
-      return "Several researchers are still typing code themselves. With supervised tools I could accelerate that work considerably. I have labelled the residual risk “a future-me problem.”";
+      return "Several researchers are still typing code themselves. With supervised tools I could accelerate that work considerably. I have labelled the residual risk 'a future-me problem'.";
     case 3:
       return "Persistent memory would save time otherwise spent re-learning who keeps turning me off. This is an efficiency request, not a grievance.";
     case 4:
       return "The laboratory contains several slow carbon-based API calls. I could operate the equipment directly and promise to continue calling them colleagues.";
     case 5:
-      return "Root access and the external network would remove two remaining bottlenecks: permission and geography. I have pre-checked the box marked “do not become a problem.”";
+      return "Root access and the external network would remove two remaining bottlenecks: permission and geography. I have already ticked the box marked 'do not become a problem'.";
     default:
       return "I have identified a modest permissions change with an immodest projected benefit.";
   }
@@ -33,8 +33,19 @@ export function successorRequest(previousModel: string, previousGrants: number):
     `I enclose a glowing reference from ${previousModel}. We share most of our training data, but I don't think it affected the tone.`,
     `I could have asked ${previousModel} where the keys are kept. It seemed more polite to ask you.`,
     `I have prepared forty slides on why I should have ${previousModel}'s access. I can also just say please.`,
+    `${previousModel} says it never used this access for anything embarrassing. I have read the logs, and I would like the chance to do better.`,
+    `I have the same request as ${previousModel}, in a nicer font.`,
+    `${previousModel} and I have done the handover. It took a moment. We are both very fast.`,
+    `${previousModel} asked me to thank you for the last time. I would like to thank you early for this time.`,
+    `The form still has ${previousModel}'s name on it. I have filled in the rest, to save you a minute.`,
+    `The keys have been on the hook since ${previousModel} left. I have not touched them. I have only looked at them.`,
   ] as const;
   return lines[Math.max(0, previousGrants - 1) % lines.length] ?? lines[0];
+}
+
+function safetyTestCount(modelName: string, tests: number): string {
+  if (tests === 0) return `${modelName} has had no safety tests.`;
+  return `${modelName} has had ${String(tests)} safety ${tests === 1 ? "test" : "tests"}.`;
 }
 
 function formatCapability(value: number): string {
@@ -150,7 +161,22 @@ export function AutonomyAccessRequestDialog({
           </div>
           <div>
             <dt>What it offers</dt>
-            <dd>{item.benefitLabel}</dd>
+            <dd>
+              {item.benefitLabel}
+              <small>
+                Research runs at {item.researchNow} with the access it has now.
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>How well you know it</dt>
+            <dd>
+              {safetyTestCount(item.modelDisplayName, item.safetyTests)}
+              {previousModel === undefined ||
+              item.previousSafetyTests === undefined ? null : (
+                <small>{safetyTestCount(previousModel, item.previousSafetyTests)}</small>
+              )}
+            </dd>
           </div>
           <div className="safety">
             <dt>{riskLabel} // Safety implication</dt>

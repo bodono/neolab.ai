@@ -43,6 +43,7 @@ import {
   quoteGovernmentProgrammeExit,
   championRefusalAvailable,
 } from "../politics/politics.ts";
+import { eventWording } from "../events/event-wording.ts";
 import { formatEventMessage } from "../events/message-format.ts";
 import {
   AGI_COMPONENT_RULES,
@@ -81,6 +82,9 @@ import {
   autonomyCostLabel,
   isStandingAccessLevel,
   quoteStandingAutonomy,
+  accessGrantCount,
+  autonomyResearchLabel,
+  labHasGrantedAccess,
   wasGrantedAccess,
 } from "../models/autonomy.ts";
 import { autonomyBelievedDetectionChance } from "../models/autonomy-escalation.ts";
@@ -2096,10 +2100,15 @@ export interface AutonomyUnlockPresentationQueueItemView {
   readonly confirmationPhrase?: string;
   /** The newest earlier model that was given this rung, making this a reauthorization. */
   readonly previousAuthorisedModelDisplayName?: string;
-  /** How many earlier models were given this rung. */
+  /** Every yes the lab has given to earlier models, which picks the next joke. */
   readonly previousGrants: number;
-  /** True for the low rungs that can be handed on to every new model by one order. */
+  /** True for the rungs that can be handed on to every new model by one order. */
   readonly canHandOn: boolean;
+  /** Research speed with the access the model has now, to set beside the offer. */
+  readonly researchNow: string;
+  /** How well the lab knows the model that is asking, and the one before it. */
+  readonly safetyTests: number;
+  readonly previousSafetyTests?: number;
 }
 
 /** What a practice level tells the lab about its own models before any test is paid for. */
@@ -2737,10 +2746,14 @@ function modifierSourceLabel(
           : Object.values(state.eventInstances).find(
               (candidate) => candidate.id === sourceId,
             );
-      const titleKey =
+      const definition =
         instance === undefined
           ? undefined
-          : content.events.definitions[instance.definitionId]?.titleKey;
+          : content.events.definitions[instance.definitionId];
+      const titleKey =
+        instance === undefined || definition === undefined
+          ? undefined
+          : eventWording(state, definition, instance).titleKey;
       return instance === undefined || titleKey === undefined
         ? "Decision outcome"
         : formatEventMessage(
@@ -6762,8 +6775,14 @@ export function projectGameView(
         // capability. No hidden safety state may cross this boundary.
         const rule = CANDIDATE_ACCESS_RULES[item.level];
         const safety = autonomySafety(item.level);
-        const accessConfirmationPhrase = criticalAccessConfirmationPhrase(item.level);
         const unlockModel = state.models[item.modelId];
+        const accessConfirmationPhrase =
+          unlockModel !== undefined &&
+          labHasGrantedAccess(state, unlockModel.ownerLabId, item.level)
+            ? undefined
+            : criticalAccessConfirmationPhrase(item.level);
+        const safetyTests = (model: ModelState): number =>
+          modelSafetyReadout(state, model.id).safetyReportCount;
         const unlockOwnerLab =
           unlockModel === undefined ? undefined : state.labs[unlockModel.ownerLabId];
         const unlockOwnerDefinition =
@@ -6791,7 +6810,16 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           level: item.level,
           levelName: rule.displayName,
-          previousGrants: authorisedModels.length,
+          previousGrants: accessGrantCount(
+            (unlockOwnerLab?.models.modelIds ?? []).flatMap((modelId) =>
+              modelId === item.modelId ? [] : (state.models[modelId] ?? []),
+            ),
+          ),
+          researchNow: autonomyResearchLabel(
+            unlockModel?.accessLevel ?? 0,
+            unlockModel?.measuredCapability?.frontierCapability ?? 0,
+          ),
+          safetyTests: unlockModel === undefined ? 0 : safetyTests(unlockModel),
           canHandOn: isStandingAccessLevel(item.level),
           unlockCapability: unlockModel?.measuredCapability?.frontierCapability ?? 0,
           safetyTone: safety.tone,
@@ -6813,6 +6841,7 @@ export function projectGameView(
             ? {}
             : {
                 previousAuthorisedModelDisplayName: previousAuthorisedModel.displayName,
+                previousSafetyTests: safetyTests(previousAuthorisedModel),
               }),
         };
       }

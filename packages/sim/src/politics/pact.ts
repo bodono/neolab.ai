@@ -1,4 +1,4 @@
-import type { EventOptionDefinition } from "@neolab/content-schema";
+import type { CompiledContent, EventOptionDefinition } from "@neolab/content-schema";
 
 import { THROUGHPUT_TARGET } from "../compute/flops.ts";
 import { applyEffects } from "../engine/effect-executor.ts";
@@ -46,14 +46,49 @@ export const RIVAL_CAUGHT_FLAG = "pact:rival-caught";
 export const PACT_RUNNING_FLAG = "pact:running";
 
 const ENDING_NOTES: Readonly<Record<PactEnding, string>> = {
-  "ran-its-course":
-    "The pact has run its course. Every lab thanked every other lab, then ran back to its desk.",
+  "ran-its-course": "The pact has run its course. Every lab thanked every other lab.",
   overtaken:
     "The pact is over: somebody has a model that might be the one. Nobody can find the page about what happens next.",
   "player-left":
     "You have left the pact, and so has everybody else. The group photo has been taken down.",
   "fell-apart": "The pact has fallen apart. All the labs are back at full speed.",
 };
+
+/** Knowing this much about its rivals, a lab can tell afterwards who slowed down. */
+const KNOWS_WHO_KEPT_IT = 45;
+
+function names(list: readonly string[]): string {
+  return list.length < 2
+    ? (list[0] ?? "")
+    : `${list.slice(0, -1).join(", ")} and ${String(list.at(-1))}`;
+}
+
+/** Once it no longer matters, the electricity bills say who meant it. */
+function whoKeptIt(state: Readonly<GameState>, content: CompiledContent): string {
+  const active = state.world.pacingPact?.active;
+  if (active === undefined) return "";
+  if (averageIntelligence(state) < KNOWS_WHO_KEPT_IT) {
+    return "You never found out who else slowed down. Better security and more trust in government would have told you.";
+  }
+  const [kept, broke] = [true, false].map((keeping) =>
+    active.rivals
+      .filter((rival) => rival.keeping === keeping)
+      .map(({ labId }) => {
+        const lab = state.labs[labId];
+        const definition = lab === undefined ? undefined : content.labs[lab.definitionId];
+        return definition?.displayName ?? "One lab";
+      }),
+  ) as [string[], string[]];
+  const rivals =
+    broke.length === 0
+      ? "By the electricity bills, all of them kept their word, which surprised all of them."
+      : kept.length === 0
+        ? "By the electricity bills, none of them slowed down at all. They sent lovely cards."
+        : `By the electricity bills, ${names(kept)} kept their word. ${names(broke)} never slowed down, and sent the nicest ${broke.length === 1 ? "card" : "cards"}.`;
+  return active.player === "pretending"
+    ? `${rivals} Nobody has asked to see your bill.`
+    : rivals;
+}
 
 /** What the two pact events of {@link pactOccurrence} are about, as their keys begin. */
 const OFFER_KEY = "pact-offer:";
@@ -173,6 +208,7 @@ export function endPact(
   tx: SimulationTransaction,
   how: PactEnding,
   answering?: EventInstanceId,
+  aftermath = "",
 ): void {
   // Nobody can leave a pact that is already over.
   if (tx.read().world.pacingPact?.active === undefined) return;
@@ -191,7 +227,7 @@ export function endPact(
   });
   removePactEffects(tx);
   withdrawPactEvents(tx, RIVAL_CAUGHT_KEY, "The pact is over", answering);
-  writeNote(tx, "pact", ENDING_NOTES[how]);
+  writeNote(tx, "pact", `${ENDING_NOTES[how]} ${aftermath}`.trimEnd());
 }
 
 function startPact(
@@ -321,7 +357,11 @@ function averageIntelligence(state: Readonly<GameState>): number {
   return ratings.reduce((sum, rating) => sum + rating, 0) / Math.max(1, ratings.length);
 }
 
-export function updatePactWeekly(tx: SimulationTransaction, random: RandomOracle): void {
+export function updatePactWeekly(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  random: RandomOracle,
+): void {
   const state = tx.read();
   const active = state.world.pacingPact?.active;
   if (active === undefined) return;
@@ -331,7 +371,7 @@ export function updatePactWeekly(tx: SimulationTransaction, random: RandomOracle
     return;
   }
   if (now >= active.endsAt) {
-    endPact(tx, "ran-its-course");
+    endPact(tx, "ran-its-course", undefined, whoKeptIt(state, content));
     return;
   }
   if (

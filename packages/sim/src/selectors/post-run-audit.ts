@@ -30,6 +30,7 @@ import {
   type DerivedEndgameScores,
 } from "../endgame/resolution.ts";
 import { DEPLOYMENT_MODE_RULES, deploymentModeRule } from "../endgame/resolution.ts";
+import { eventWording } from "../events/event-wording.ts";
 import { formatEventMessage } from "../events/message-format.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
@@ -1165,7 +1166,7 @@ function projectMajorDraws(
       return [
         {
           source: "decision-event" as const,
-          label: `${copy(definition.titleKey)} / ${copy(option.labelKey)}`,
+          label: `${copy(eventWording(state, definition, instance).titleKey)} / ${copy(option.labelKey)}`,
           week: resolution.resolvedAt,
           draw: commitment.draw,
           threshold:

@@ -376,3 +376,82 @@ messages:
   event.office.two-teas.ask-her.preview: >-
     Nobody ever has. She would sleep better if somebody checked the brakes twice, so for
     half a year you do, and the next model goes a little slower.
+
+  # --- letters that come back: the second time and after ---
+  # office.old-question-cake, when it comes back
+  event.office.old-question-cake.again-1.title: The old letter has its own chair
+  event.office.old-question-cake.again-1.body: >-
+    It's still open: {ABOUT}. The letter is now senior to two of Hester Tarn's
+    colleagues, so they have given it a chair. She wonders whether now would be a good
+    time.
+  event.office.old-question-cake.again-2.title: The old letter is in the training course
+  event.office.old-question-cake.again-2.body: >-
+    It's still open: {ABOUT}. New staff are shown the letter on day one, as an
+    example of patience. Hester Tarn gives the talk. She wonders whether now
+    would be a good time.
+  event.office.old-question-cake.again-3.title: The old letter has been to a museum
+  event.office.old-question-cake.again-3.body: >-
+    It's still open: {ABOUT}. A museum of office life borrowed the letter for the
+    summer, and visitors liked it. Hester Tarn has it back, and wonders whether now
+    would be a good time.
+  event.office.old-question-cake.again-4.title: The old letter may retire before you answer
+  event.office.old-question-cake.again-4.body: >-
+    It's still open: {ABOUT}. The letter has worked for so many years that Hester Tarn
+    has looked up its pension. She wonders whether now would be a good time.
+
+  # office.promise, when it comes back
+  event.office.promise.again-1.title: The promise folder is open again
+  event.office.promise.again-1.body: >-
+    Hester Tarn at the {OFFICE} is collecting promises again. {FOLDER} She would like
+    one from {LAB}, small enough to keep. She still checks.
+  event.office.promise.again-2.title: Promises are back in season
+  event.office.promise.again-2.body: >-
+    Every few years the {OFFICE} asks {LAB} for a promise. {FOLDER} Small is fine.
+    Hester Tarn says that the small ones are the ones people keep.
+  event.office.promise.again-3.title: Hester Tarn has brought the promise pen
+  event.office.promise.again-3.body: >-
+    The {OFFICE} has a pen for this now. {FOLDER} If {LAB} has a promise in it, Hester
+    Tarn doesn't mind waiting. She has brought a sandwich.
+
+  # office.promise-kept, when it comes back
+  event.office.promise-kept.again-1.title: You did what you said, again
+  event.office.promise-kept.again-1.body: >-
+    {LAB} promised {PROMISE}, and did. Hester Tarn only checked once this time. She
+    says that it's the nicest thing she can do for anybody.
+  event.office.promise-kept.again-2.title: You are becoming predictable
+  event.office.promise-kept.again-2.body: >-
+    {LAB} promised {PROMISE}, and did. Hester Tarn had the form ready. She has started
+    to use you as an example, and not the usual sort.
+  event.office.promise-kept.again-3.title: The good drawer is filling up
+  event.office.promise-kept.again-3.body: >-
+    {LAB} promised {PROMISE}, and did. The form for this has been used so often that
+    it now has a second page. Hester Tarn has written 'well done' on it, in pen.
+
+  # office.promise-broken, when it comes back
+  event.office.promise-broken.again-1.title: About the other promise
+  event.office.promise-broken.again-1.body: >-
+    {LAB} promised {PROMISE}. It did not happen. Hester Tarn has brought the original,
+    with your signature, and the same packet of biscuits as last time. Nobody has
+    opened it.
+  event.office.promise-broken.again-2.title: About that promise, again
+  event.office.promise-broken.again-2.body: >-
+    {LAB} promised {PROMISE}. It did not happen. Hester Tarn has stopped bringing
+    biscuits. She puts the page on the table and lets you read your own signature.
+
+  # office.favour-list, when it comes back
+  event.office.favour-list.again-1.title: Hester Tarn has brought the list again
+  event.office.favour-list.again-1.body: >-
+    Hester Tarn owes {LAB} a favour. The list has changed a little: one thing has been
+    added, and one crossed out, because somebody finally did it.
+  event.office.favour-list.again-2.title: The list has been laminated
+  event.office.favour-list.again-2.body: >-
+    Hester Tarn owes {LAB} a favour, and the list has been out so often that she has
+    had it laminated. Everything on it can still be done by Thursday.
+  event.office.favour-list.again-3.title: The list comes with biscuits
+  event.office.favour-list.again-3.body: >-
+    Hester Tarn owes {LAB} a favour. She has brought the list and some biscuits, in
+    case it was the list that was putting you off.
+  event.office.favour-list.again-4.title: She would like to owe you nothing
+  event.office.favour-list.again-4.body: >-
+    Hester Tarn owes {LAB} a favour, and has not been sleeping well. The list is in
+    her bag. She would be very happy if you picked something.

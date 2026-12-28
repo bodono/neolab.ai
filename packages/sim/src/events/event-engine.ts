@@ -10,6 +10,7 @@ import {
 } from "@neolab/content-schema";
 import { eventCashMultiplier, scaleEventCash } from "./event-cash.ts";
 import { governmentInterventionTriggerKey } from "./government-intervention-lifecycle.ts";
+import { eventWording } from "./event-wording.ts";
 import { gambleSettles, isGamble, type EventGambleResult } from "./gamble-results.ts";
 import { shownEventEffect } from "./shown-effect.ts";
 import { effectAsItLands } from "./finished-research.ts";
@@ -32,6 +33,7 @@ import type {
   GameState,
 } from "../model/state.ts";
 import { fraction, tick } from "../model/units.ts";
+import { rivalDeploymentCrisisStageAt } from "../rivals/candidate-forecast.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import {
@@ -599,7 +601,7 @@ export function instantiateEvent(
     );
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `Event opened: ${eventCopy(content, definition.titleKey, instance.tokens)}.`,
+      summary: `Event opened: ${eventCopy(content, eventWording(state, definition, instance).titleKey, instance.tokens)}.`,
       category: "event-opened",
       source: { kind: "event", id: instanceId },
       relatedIds: [instanceId, definition.id],
@@ -1345,7 +1347,7 @@ export function resolveEventOption(
     };
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${kind === "default" ? "Event expired to" : "Event decision"}: ${eventCopy(content, definition.titleKey, instance.tokens)} / ${eventCopy(content, option.labelKey, instance.tokens)}.`,
+      summary: `${kind === "default" ? "Event expired to" : "Event decision"}: ${eventCopy(content, eventWording(state, definition, instance).titleKey, instance.tokens)} / ${eventCopy(content, option.labelKey, instance.tokens)}.`,
       category: "event-resolved",
       source: { kind: "event", id: instanceId },
       relatedIds: [instanceId, definition.id, option.id],
@@ -1483,6 +1485,18 @@ function waitingStorylines(
   );
 }
 
+/**
+ * The weeks in which a rival is rolling its model out belong to the race. Nobody writes to
+ * a lab about its plug sockets then. The lab's own crisis already keeps them away.
+ */
+function aRivalIsLaunching(state: Readonly<GameState>): boolean {
+  return Object.values(state.world.rivals).some(
+    ({ candidateCountdown: countdown }) =>
+      countdown?.status === "active" &&
+      rivalDeploymentCrisisStageAt(countdown, state.run.tick) === "rollout",
+  );
+}
+
 export function advanceEventGeneration(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1507,7 +1521,7 @@ export function advanceEventGeneration(
   const unresolvedOpportunity = Object.values(tx.read().eventInstances).some(
     (instance) => instance.source === "opportunity" && instance.status === "unresolved",
   );
-  if (unresolvedOpportunity) return;
+  if (unresolvedOpportunity || aRivalIsLaunching(tx.read())) return;
   const candidates = listEligibleEventDefinitions(tx.read(), content);
   if (candidates.length === 0) return;
   const chance = calculateOpportunityChance(tx.read());
