@@ -45,16 +45,16 @@ describe("research content", () => {
       )
       .map((option) => option?.effects[0]?.value);
 
-    // Each checkpoint pays its two stages rounded to a round figure (x1.1395
-    // shows as +15%), which keeps the ladder's terminal power within 1.1%. The last
+    // Each checkpoint pays its two stages rounded to a round figure (x1.2375
+    // shows as +25%), which keeps the ladder's terminal power close. The last
     // one is GPU throughput: the field itself is finished by then.
-    expect(cleanerBlockEffects).toEqual([1.15, 1.2, 1.25, 1.35, 1.1]);
+    expect(cleanerBlockEffects).toEqual([1.25, 1.35, 1.45, 1.6, 1.1]);
     expect(
       cleanerBlockEffects.reduce(
         (product: number, value) => product * (typeof value === "number" ? value : 1),
         1,
       ),
-    ).toBeCloseTo(1.15 * 1.2 * 1.25 * 1.35 * 1.1, 12);
+    ).toBeCloseTo(1.25 * 1.35 * 1.45 * 1.6 * 1.1, 12);
   });
 
   it("applies programme personalities inside the separate branch cost curves", () => {
@@ -163,6 +163,7 @@ describe("research content", () => {
       "base:domain.optimisation-scaling/optimizer-cookbook",
       "base:domain.reinforcement-agency/replay-infrastructure",
       "base:domain.robotics-embodiment/simulation-farm",
+      "base:domain.scientific-ai/automated-lab-notebook",
       "base:domain.scientific-ai/reproducibility-desk",
       "base:safety.alignment-control/control-drills",
       "base:safety.interpretability-evals/interpretability-atlas",
@@ -354,7 +355,7 @@ describe("research commands and weekly progression", () => {
       otherProgramme,
     );
     expect(afterArchitecture.outputModifier).toBeCloseTo(
-      beforeArchitecture.outputModifier * 1.15,
+      beforeArchitecture.outputModifier * 1.25,
       12,
     );
     expect(afterOther.outputModifier).toBeCloseTo(beforeOther.outputModifier, 12);

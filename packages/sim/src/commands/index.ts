@@ -5,6 +5,7 @@ export type {
   CommandPreview,
   CommandValidation,
   ChooseGenericAdvanceCommand,
+  ClearStandingPathCommand,
   ChoosePublicationPolicyCommand,
   GameCommand,
   BuyGpusCommand,

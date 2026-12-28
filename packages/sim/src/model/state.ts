@@ -836,6 +836,8 @@ export interface ResearchState {
   readonly safetyPrograms: Readonly<Record<string, DomainState>>;
   readonly pendingGenericAdvances: readonly PendingGenericAdvanceState[];
   readonly genericAdvances: Readonly<Record<string, readonly ContentId[]>>;
+  /** Programmes told to keep to one path at every later branch, by path id. */
+  readonly standingPaths?: Readonly<Record<string, string>>;
   /** HIDDEN exact landmark progress. Thresholds are always derived lazily. */
   readonly paperProgress: Readonly<Record<string, number>>;
   readonly discoveredPaperIds: readonly ContentId[];

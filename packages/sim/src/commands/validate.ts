@@ -1957,6 +1957,18 @@ export function validateCommand(
       case "choose-generic-advance":
         validateGenericAdvance(state, content, command, errors);
         break;
+      case "clear-standing-path":
+        if (
+          validatePlayerLab(state, command.labId, errors) &&
+          state.labs[command.labId]?.research.standingPaths?.[command.programId] ===
+            undefined
+        ) {
+          errors.push({
+            code: "no-standing-path",
+            message: "This programme already asks at every branch",
+          });
+        }
+        break;
       case "choose-publication-policy":
         validatePublicationPolicy(state, content, command, errors);
         break;
@@ -2235,6 +2247,8 @@ export function validateCommand(
         const advance = content.research.genericAdvances[command.optionId];
         return `${advance?.name ?? "Generic advance"} selected`;
       }
+      case "clear-standing-path":
+        return "This programme asks again at its next branch";
       case "choose-publication-policy": {
         const paper = content.papers.definitions[command.paperId];
         if (paper === undefined) return "Unknown paper publication decision";
@@ -2535,7 +2549,8 @@ export function validateCommand(
                             ? state.run.tick
                             : command.kind === "start-coalition-project"
                               ? tick(state.run.tick + 1)
-                              : command.kind === "choose-generic-advance"
+                              : command.kind === "choose-generic-advance" ||
+                                  command.kind === "clear-standing-path"
                                 ? state.run.tick
                                 : command.kind === "choose-publication-policy"
                                   ? state.run.tick

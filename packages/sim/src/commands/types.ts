@@ -224,6 +224,16 @@ export interface ChooseGenericAdvanceCommand {
   readonly programId: ContentId;
   readonly threshold: number;
   readonly optionId: ContentId;
+  /** Take the same path at every later branch of this programme, without asking. */
+  readonly keepToPath?: boolean;
+}
+
+/** Have a programme ask again at its next branch. */
+export interface ClearStandingPathCommand {
+  readonly kind: "clear-standing-path";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly programId: ContentId;
 }
 
 export interface ChoosePublicationPolicyCommand {
@@ -556,6 +566,7 @@ export type GameCommand =
   | StartCoalitionProjectCommand
   | RatifyCoalitionCommand
   | ChooseGenericAdvanceCommand
+  | ClearStandingPathCommand
   | ChoosePublicationPolicyCommand
   | StartTrainingRunCommand
   | StartEvaluationCommand

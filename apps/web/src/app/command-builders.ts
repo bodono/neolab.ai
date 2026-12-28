@@ -25,6 +25,7 @@ import type {
   MoveQueuedProjectCommand,
   BuildRoundTheClockCommand,
   ChooseGenericAdvanceCommand,
+  ClearStandingPathCommand,
   ChoosePublicationPolicyCommand,
   AssignResearcherCommand,
   RecruitResearcherCommand,
@@ -618,6 +619,7 @@ export function genericAdvanceCommand(
   programId: string,
   threshold: number,
   optionId: string,
+  keepToPath = false,
 ): ChooseGenericAdvanceCommand {
   return {
     kind: "choose-generic-advance",
@@ -626,6 +628,19 @@ export function genericAdvanceCommand(
     programId: programId as ChooseGenericAdvanceCommand["programId"],
     threshold,
     optionId: optionId as ChooseGenericAdvanceCommand["optionId"],
+    ...(keepToPath ? { keepToPath } : {}),
+  };
+}
+
+export function clearStandingPathCommand(
+  view: GameView,
+  programId: string,
+): ClearStandingPathCommand {
+  return {
+    kind: "clear-standing-path",
+    meta: meta(view),
+    labId: labId(view),
+    programId: programId as ClearStandingPathCommand["programId"],
   };
 }
 

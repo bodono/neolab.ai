@@ -90,7 +90,7 @@ genericAdvanceOptions:
         - Self-Design Guardrails
         - The Complete Box of Bricks
       description: Standardise the lab's best parts, so that testing a promising variant takes an afternoon rather than a month of replumbing.
-      effects: [{ target: "lab.research.program.base:domain.architectures.output", operation: multiply, value: 1.06 }]
+      effects: [{ target: "lab.research.program.base:domain.architectures.output", operation: multiply, value: 1.1 }]
       finalEffects: [{ target: lab.compute.workloadThroughput, operation: multiply, value: 1.1 }]
     - id: stranger-topologies
       name: Stranger Topologies
@@ -136,8 +136,8 @@ genericAdvanceOptions:
         - Hardware-Aware Model Search
         - Self-Optimising Runtime
         - Near-Lossless Compute Stack
-      description: Give the systems team recurring time to remove tiny inefficiencies from extremely expensive loops. The cluster does not get faster; it gets cheaper to keep running.
-      effects: [{ target: lab.compute.ownedPowerCost, operation: multiply, value: 0.96 }]
+      description: Give the systems team recurring time to hunt for waste in extremely expensive loops. GPU makers want the fixes so badly that they pay for them in discounts.
+      effects: [{ target: lab.compute.ownedPurchasePrice, operation: multiply, value: 0.97 }]
   domain.reinforcement-agency:
     - id: saner-rewards
       name: Saner Reward Design
@@ -168,7 +168,7 @@ genericAdvanceOptions:
         - Civilisation-Scale Simulator
         - Experience Commons
       description: Keep every interesting run, good or dreadful, so that agents can learn from it more than once. It is cheaper than making the same mistake every quarter.
-      effects: [{ target: lab.research.all.output, operation: multiply, value: 1.01 }]
+      effects: [{ target: lab.training.technicalFailureHazard, operation: multiply, value: 0.96 }]
   domain.multimodality:
     - id: shared-embeddings
       name: Shared Embedding Workshop
@@ -266,21 +266,6 @@ genericAdvanceOptions:
       effects: [{ target: "lab.research.program.base:domain.robotics-embodiment.output", operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.revenue.all, operation: multiply, value: 1.1 }]
   domain.scientific-ai:
-    - id: reproducibility-desk
-      name: Reproducibility Desk
-      stageNames:
-        - Reproducibility Desk
-        - Replication Queue
-        - Negative Results Registry
-        - Benchmark Laboratory
-        - Independent Verification Unit
-        - Automated Replication Lab
-        - Multi-Site Evidence Network
-        - Machine-Checked Science Office
-        - Recursive Peer Review
-        - Scientific Truth Infrastructure
-      description: Fund the unfashionable work of checking whether spectacular machine-generated findings happen twice.
-      effects: [{ target: lab.research.all.output, operation: multiply, value: 1.01 }]
     - id: automated-lab-notebook
       name: Automated Lab Notebook
       stageNames:
@@ -295,7 +280,22 @@ genericAdvanceOptions:
         - Recursive Discovery Institute
         - The Notebook That Writes Back
       description: Connect experiments, hypotheses, and results without giving the model control of the building.
-      effects: [{ target: lab.research.security.output, operation: multiply, value: 1.05 }]
+      effects: [{ target: lab.research.all.output, operation: multiply, value: 1.01 }]
+    - id: reproducibility-desk
+      name: Reproducibility Desk
+      stageNames:
+        - Reproducibility Desk
+        - Replication Queue
+        - Negative Results Registry
+        - Benchmark Laboratory
+        - Independent Verification Unit
+        - Automated Replication Lab
+        - Multi-Site Evidence Network
+        - Machine-Checked Science Office
+        - Recursive Peer Review
+        - Scientific Truth Infrastructure
+      description: Fund the unfashionable work of checking whether spectacular machine-generated findings happen twice.
+      effects: [{ target: lab.evidence.displayedQuality, operation: add, value: 1.5 }]
   safety.alignment-control:
     - id: oversight-protocols
       name: Oversight Protocols
@@ -359,7 +359,7 @@ genericAdvanceOptions:
         - Recursive Transparency Programme
         - Mechanistic Understanding Institute
       description: Catalogue recurring internal features without pretending a colourful plot is a complete explanation.
-      effects: [{ target: lab.evidence.displayedQuality, operation: add, value: 1 }]
+      effects: [{ target: lab.evidence.displayedQuality, operation: add, value: 2 }]
   safety.security-containment:
     - id: least-privilege
       name: Least Privilege, Finally
