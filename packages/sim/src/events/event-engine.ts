@@ -1538,7 +1538,8 @@ const CRITICAL_RUNWAY_SINCE_FLAG = "events:critical-runway-since";
 /**
  * A runway episode starts when runway turns critical and ends only once it is
  * healthy again, so a lab hovering between critical and warning is not
- * handed a fresh emergency event every other week.
+ * handed a fresh emergency event every other week. The question about it ends
+ * with it: nobody should have to cut costs over a shortage that has passed.
  */
 function trackCriticalRunwayEpisode(
   tx: SimulationTransaction,
@@ -1557,6 +1558,16 @@ function trackCriticalRunwayEpisode(
       const lab = draft.labs[draft.run.playerLabId];
       if (lab !== undefined) delete lab.flags[CRITICAL_RUNWAY_SINCE_FLAG];
     });
+    for (const { id, status, definitionId } of Object.values(state.eventInstances)) {
+      const trigger = content.events.definitions[definitionId]?.trigger;
+      if (
+        status === "unresolved" &&
+        trigger?.kind === "mandatory" &&
+        trigger.detector === "critical-runway"
+      ) {
+        invalidateEvent(tx, id, "The money problem is over");
+      }
+    }
   }
 }
 
@@ -1605,8 +1616,9 @@ export function advanceEventGeneration(
   content: CompiledContent,
   oracle: RandomOracle = new RandomOracleV1(tx.read().run.seed),
 ): void {
-  expireDueEvents(tx, content);
+  // Before anything expires, or the last answer to a finished shortage would still count.
   trackCriticalRunwayEpisode(tx, content);
+  expireDueEvents(tx, content);
   for (const candidate of collectMandatoryTriggers(tx.read(), content)) {
     instantiateEvent(
       tx,

@@ -628,6 +628,17 @@ describe("runway episodes and the Deployment Crisis", () => {
     expect(runwayEvents(state)).toHaveLength(2);
   });
 
+  it("closes the question about money once the shortage is over", () => {
+    const asked = generate(withCash(newState(), 0));
+    const statusAfter = (cash: number, weeks: number): string | undefined =>
+      runwayEvents(generate(withCash(asked, cash, weeks)))[0]?.status;
+    expect(statusAfter(1_000_000, 1)).toBe("invalidated");
+    // Four weeks on it would have answered itself, with cuts that nobody needed.
+    expect(statusAfter(1_000_000, 4)).toBe("invalidated");
+    expect(statusAfter(0, 1)).toBe("unresolved");
+    expect(statusAfter(0, 4)).toBe("expired");
+  });
+
   it("holds random opportunities during the Deployment Crisis", () => {
     // A launched frontier-era model, so ordinary events are eligible at all:
     // they gate on what the player's own AI can do.
