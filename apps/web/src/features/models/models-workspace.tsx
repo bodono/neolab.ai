@@ -1086,12 +1086,13 @@ function evaluationMethodLabel(definition: EvaluationDefinition): string {
 function evaluationResourceLine(
   commitment:
     GameView["models"]["cards"][number]["evaluationCommitments"][string] | undefined,
+  pace: ReturnType<typeof obviousTestPace>,
 ): string {
   if (commitment === undefined) return "";
   const hasComputeBill = commitment.totalFlopLabel !== "no compute";
   const costs = [
     hasComputeBill
-      ? `${commitment.totalFlopLabel} fixed compute · choose 1–16 weeks`
+      ? `${commitment.totalFlopLabel} fixed compute · ${pace === undefined ? "choose 1–16 weeks" : evaluationDurationLabel(pace.durationWeeks)}`
       : `${String(commitment.durationWeeks)} week${commitment.durationWeeks === 1 ? "" : "s"} · no compute reserved`,
     formatValuation(commitment.cashCostMillions),
   ];
@@ -1286,6 +1287,7 @@ export function EvaluationProgrammeOptions({
                     <dd>
                       {evaluationResourceLine(
                         selected.evaluationCommitments?.[definition.id],
+                        pace,
                       )}
                     </dd>
                   </div>

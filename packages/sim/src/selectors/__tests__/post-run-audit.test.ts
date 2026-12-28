@@ -19,7 +19,7 @@ import type {
   GameState,
   GateResolutionState,
 } from "../../model/state.ts";
-import { fraction, rating, tick } from "../../model/units.ts";
+import { cashMillions, fraction, rating, tick } from "../../model/units.ts";
 import { reportLabel } from "../../presentation/report-copy.ts";
 import { seed128 } from "../../random/seed.ts";
 import { missingForFullVictoryText, projectPostRunAudit } from "../post-run-audit.ts";
@@ -256,6 +256,39 @@ describe("what the final report says was missing", () => {
     expect(missingForFullVictoryText(["proof", "warnings"])).toBe(
       "For a full victory it still needed a clear proof of what the model can do and answers to its open warning signs.",
     );
+  });
+});
+
+describe("what the final report says about a lab that ran out of money", () => {
+  it("talks about the money, not about launches that never happened", () => {
+    const state = structuredClone(
+      createNewGame(
+        {
+          seed: seed128("0000000000000000000000000000ba5e"),
+          difficultyId: contentId("base:difficulty.standard"),
+          leaderId: contentId("base:leader.sam-altmann"),
+          mandateId: contentId("base:mandate.build-the-business"),
+        },
+        content,
+      ),
+    ) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("fixture incomplete");
+    state.run.tick = tick(119);
+    state.run.status = "lost";
+    state.run.endingId = contentId("base:ending.the-worlds-most-expensive-insolvency");
+    lab.finance.cash = cashMillions(-78.5);
+    lab.finance.consecutiveNegativeCashWeeks = 52;
+
+    const audit = projectPostRunAudit(state, content);
+    expect(audit?.mechanicalCauses.weakestGates).toEqual([
+      "The money ran out in week 16 of 2013 and did not come back. By the end the lab was $78.5M short.",
+    ]);
+    expect(audit?.mechanicalCauses.evidenceAvailableBeforeFailure).toHaveLength(1);
+    expect(audit?.epilogueAudit.pivotalMoment).toMatchObject({
+      week: 67,
+      title: "The week the money ran out",
+    });
   });
 });
 

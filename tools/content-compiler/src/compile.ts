@@ -1706,7 +1706,8 @@ export function compileContent(repoRoot: string): CompileResult {
     definitions: evaluationDefinitions,
     baselineEvaluationId: canonicalId("evaluation.baseline", balancePath),
     investigation: {
-      // Cash keeps the agreed early-game floors, then scales with the lab's
+      // Cash keeps the agreed early-game floors (a lab too small for them pays
+      // less: see quoteAnomalyAction), then scales with the lab's
       // valuation into a band-specific ceiling. The ceilings preserve
       // billion-dollar late-game investigations without allowing runaway
       // multi-trillion quotes to disable the decision. Aura remains above the

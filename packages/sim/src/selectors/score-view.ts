@@ -1,5 +1,6 @@
-import type { CompiledContent } from "@neolab/content-schema";
+import { contentId, type CompiledContent } from "@neolab/content-schema";
 
+import { getEndingDefinition } from "../endgame/endings.ts";
 import { SCORE_CATEGORY_IDS } from "../engine/score.ts";
 import {
   PROSPERITY_PROGRAMME_IDS,
@@ -117,8 +118,10 @@ function sourceName(
   }
   // Awards settled with the ending carry it as their source; only the ending's own award
   // should name it.
-  if (entry.source.kind === "ending" && !entry.key.startsWith("ending/")) {
-    return undefined;
+  if (entry.source.kind === "ending") {
+    return entry.key.startsWith("ending/")
+      ? getEndingDefinition(contentId(id)).displayName
+      : undefined;
   }
   const research =
     content?.research.capabilityDomains[id] ??

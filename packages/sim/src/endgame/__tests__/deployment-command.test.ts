@@ -906,8 +906,10 @@ describe("typed final deployment and world-waiting reveal", () => {
         audit.readableGates.find((gate) => gate.id === "human-control")?.status,
         path,
       ).not.toBe("not-reached");
-      // It was not that launch which ended the run.
-      expect(audit.mechanicalCauses.weakestGates, path).toEqual([]);
+      // It was not that launch which ended the run: it was the money.
+      expect(audit.mechanicalCauses.weakestGates, path).toEqual([
+        expect.stringMatching(/^The money ran out in /u),
+      ]);
     }
   });
 

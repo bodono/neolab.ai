@@ -367,6 +367,34 @@ describe("confirmed anomaly mitigation", () => {
     expect(twice.models[model.id]?.deployment.evidencePenalty).toBe(evidenceAfterFirst);
   });
 
+  it.each([
+    { severity: 20, price: 1.5, grownPrice: 2 },
+    { severity: 40, price: 3, grownPrice: 10 },
+    { severity: 60, price: 6, grownPrice: 25 },
+    { severity: 90, price: 11.25, grownPrice: 50 },
+  ] as const)(
+    "lets a small lab afford to look into a warning of $severity",
+    ({ severity, price, grownPrice }) => {
+      const { state, anomalyId } = confirmedAnomalyState();
+      const lab = state.labs[state.run.playerLabId];
+      const anomaly = state.anomalies[anomalyId];
+      if (lab?.finance.valuation === undefined || anomaly === undefined) {
+        throw new Error("fixture missing");
+      }
+      anomaly.status = "unresolved";
+      delete anomaly.resolvedAt;
+      anomaly.observedSeverity = rating(severity);
+
+      lab.finance.valuation.markMillions = cashMillions(150);
+      expect(quoteAnomalyAction(state, content, anomalyId).cashCostMillions).toBe(price);
+      // Once grown into the usual minimum, the lab pays it like everyone else.
+      lab.finance.valuation.markMillions = cashMillions(700);
+      expect(quoteAnomalyAction(state, content, anomalyId).cashCostMillions).toBe(
+        grownPrice,
+      );
+    },
+  );
+
   it("prices late-game critical repair below the investigation it follows", () => {
     const { state, anomalyId } = confirmedAnomalyState();
     const lab = state.labs[state.run.playerLabId];

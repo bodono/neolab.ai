@@ -236,6 +236,13 @@ describe("calculateScoreView", () => {
         ending,
       ),
     ).toBe("The final ending: Rival Ascendance");
+    expect(
+      explanationFor(
+        "ending/base:ending.the-worlds-most-expensive-insolvency",
+        "score.ending.base-award",
+        { kind: "ending", id: "base:ending.the-worlds-most-expensive-insolvency" },
+      ),
+    ).toBe("The final ending: The World's Most Expensive Insolvency");
   });
 });
 
