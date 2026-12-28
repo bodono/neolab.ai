@@ -73,6 +73,25 @@ describe("incident alarm dialogs", () => {
     document.body.replaceChildren();
   });
 
+  it("says that customers are still using the model, and what isolating it does", () => {
+    const onSale =
+      "Customers are still using it. Isolate it, and Aquarius-6 goes back on sale in its place.";
+    const show = (item: CandidateContainmentIncidentPresentationQueueItemView) =>
+      act(() =>
+        root.render(
+          <CandidateContainmentIncidentAlertDialog
+            item={item}
+            onReview={() => undefined}
+            onAcknowledge={() => undefined}
+          />,
+        ),
+      );
+    show(candidate);
+    expect(document.body.textContent).not.toContain("Customers are still using it");
+    show({ ...candidate, onSale });
+    expect(document.body.textContent).toContain(onSale);
+  });
+
   it("renders an ordinary incident as a severity-specific red alarm", () => {
     const acknowledge = vi.fn();
     const review = vi.fn();

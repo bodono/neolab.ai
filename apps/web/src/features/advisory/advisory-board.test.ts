@@ -355,6 +355,50 @@ describe("advisory board navigation", () => {
     ).toEqual([]);
   });
 
+  it("asks for the promised test before a launch, and never for a worse product", () => {
+    const base = viewWithAnomaly();
+    const [current] = base.models.cards.filter(
+      ({ modelId }) => modelId === base.models.currentModelId,
+    );
+    if (current === undefined) throw new Error("No current model");
+    const ids = (options: { readonly promise?: string; readonly onSaleFc?: number }) => {
+      const fresh = {
+        ...current,
+        anomalies: [],
+        deployment: {
+          ...current.deployment,
+          productisationRuns: {} as never,
+          ...(options.promise === undefined
+            ? {}
+            : { launchPromiseWarning: options.promise }),
+        },
+      };
+      const onSale = {
+        ...current,
+        modelId: "model:on-sale",
+        frontierCapabilityEstimate: options.onSaleFc ?? 0,
+      };
+      return buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: {
+            ...base.models,
+            commercialModelId: "model:on-sale",
+            cards: [fresh, onSale],
+          },
+        },
+        true,
+      ).map(({ id }) => id);
+    };
+    expect(ids({})).toContain("productise-model");
+    const promised = ids({ promise: "Launching now breaks your promise." });
+    expect(promised).toContain("test-before-launch");
+    expect(promised).not.toContain("productise-model");
+    const worse = ids({ onSaleFc: current.frontierCapabilityEstimate + 1 });
+    expect(worse).not.toContain("productise-model");
+    expect(worse).not.toContain("deploy-model");
+  });
+
   it("does not advise selling a model that may be superintelligence", () => {
     const withProduct = viewWithAnomaly();
     const modelId = withProduct.models.currentModelId;

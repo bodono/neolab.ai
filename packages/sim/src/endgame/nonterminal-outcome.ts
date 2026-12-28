@@ -28,9 +28,9 @@ import {
   longPauseBlocker,
   outOfServiceWarnings,
   SEALED_MODEL_WARNING,
-  serviceHandover,
   takeModelOutOfService,
 } from "./model-service.ts";
+import { serviceHandover } from "./service-handover.ts";
 import { recoveryStateFromObligation } from "./archive-recovery.ts";
 import {
   FAILED_MORATORIUM_ATTENTION,

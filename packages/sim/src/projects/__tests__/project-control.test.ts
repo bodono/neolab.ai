@@ -387,7 +387,9 @@ describe("building day and night", () => {
     expect(quote(state, id)?.blockers).toEqual(["Not enough cash"]);
     playerLab(state).finance.cash = cashMillions(100_000);
     playerLab(state).safety.practicalControlStrength = rating(2);
-    expect(quote(state, id)?.blockers).toEqual(["There are no checks left to skip"]);
+    expect(quote(state, id)?.blockers).toEqual([
+      expect.stringContaining("no careful habits of its own left to skip"),
+    ]);
   });
 
   it("does not give the money back if the work is then called off", () => {

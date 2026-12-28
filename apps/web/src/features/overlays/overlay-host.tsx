@@ -456,7 +456,7 @@ export function OverlayHost({
             }
           : comparison.kind === "lower-tier"
             ? {
-                label: "BELOW THE PREVIOUS MODEL",
+                label: "BELOW YOUR BEST MODEL",
                 text: `${String(comparison.tierDelta)} ${Math.abs(comparison.tierDelta) === 1 ? "tier" : "tiers"} · ${signedFrontierCapabilityDelta(comparison.frontierCapabilityDelta)} vs ${comparison.previousModelDisplayName}.`,
               }
             : {

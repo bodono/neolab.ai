@@ -26,6 +26,7 @@ import {
 } from "../models/capability.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 import { isModelIsolated, withdrawModelFromService } from "../models/serving.ts";
+import { isolationHandover } from "./service-handover.ts";
 import { retiredAs } from "../models/surviving.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
@@ -973,6 +974,9 @@ export function isolateCandidateArtifact(
   if (internalOnly === undefined) {
     throw new Error("Internal-only deployment policy is missing from content");
   }
+  // Read before the model leaves service, while the lab still names its product.
+  const handover = isolationHandover(tx.read(), modelId);
+  const productId = handover?.product?.id;
   tx.update((draft) => {
     const model = draft.models[modelId];
     const artifact = model?.candidateArtifact;
@@ -989,6 +993,7 @@ export function isolateCandidateArtifact(
     if (lab.models.commercialModelId === modelId) {
       delete lab.models.commercialModelId;
     }
+    if (productId !== undefined) lab.models.commercialModelId = productId;
     if (draft.aiCharacter?.modelId === modelId) {
       draft.aiCharacter.currentAccess = 0;
     }
@@ -998,7 +1003,9 @@ export function isolateCandidateArtifact(
         model.deployment.irreversible
           ? "nothing further served, though its released weights stay public"
           : "serving policy set to internal-only"
-      }. Historical maximum access remains ${String(artifact.maximumAccessEver)}/5.`,
+      }. Historical maximum access remains ${String(artifact.maximumAccessEver)}/5.${
+        handover === undefined ? "" : ` ${handover.text}`
+      }`,
       category: "narrative",
       source: { kind: "system", id: "candidate-custody.isolate" },
       relatedIds: [modelId],

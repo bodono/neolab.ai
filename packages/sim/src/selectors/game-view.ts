@@ -211,6 +211,7 @@ import {
   quoteCandidateIsolation,
   type CandidateAlarmRemedy,
 } from "../endgame/candidate-lifecycle.ts";
+import { isolationHandover } from "../endgame/service-handover.ts";
 import {
   genuineChanceAroundProof,
   genuineChanceEstimate,
@@ -1637,6 +1638,8 @@ export interface ModelsView {
       readonly legalActions: readonly (
         "inspect" | "evaluate" | "isolate" | "review-incident" | "retire" | "nominate"
       )[];
+      /** What isolating the model does to sales, while it is the one on sale. */
+      readonly isolationSales?: string;
       readonly incidentReview?: {
         readonly evaluationQuality: number;
         readonly practicalControl: number;
@@ -2248,13 +2251,14 @@ export interface CapabilityTierPresentationQueueItemView {
   readonly ownerAiName: string;
   readonly isPlayerModel: boolean;
   readonly unlockLabels: readonly string[];
+  /** Against the best model the lab had made before this one. */
   readonly previousModelComparison?: {
     readonly kind: "higher-tier" | "same-tier" | "lower-tier";
     readonly previousModelDisplayName: string;
     readonly previousTierLevel: number;
     readonly tierDelta: number;
     readonly frontierCapabilityDelta: number;
-    /** True when no earlier model of this lab, not only the last one, measured as high. */
+    /** True when no earlier model of this lab measured as high. */
     readonly labBest: boolean;
   };
 }
@@ -2436,6 +2440,8 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly headline: string;
   readonly consequence: string;
   readonly localBreach: boolean;
+  /** Said while customers still use the model: what isolating it does to sales. */
+  readonly onSale?: string;
   /** The model is in a sealed archive, so it was already out of use. */
   readonly sealed: boolean;
   /** The model has already been deployed, so its candidacy is over. */
@@ -5525,6 +5531,9 @@ function projectModels(
         if (quoteCandidateIsolation(state, model.id).blockers.length === 0) {
           legalActions.push("isolate");
         }
+        const isolationSales = legalActions.includes("isolate")
+          ? isolationHandover(state, model.id)?.text
+          : undefined;
         const incidentReview =
           artifact.activeIncident?.status === "unresolved"
             ? quoteCandidateIncidentReview(state, model.id)
@@ -5639,6 +5648,7 @@ function projectModels(
                 },
               }),
           legalActions,
+          ...(isolationSales === undefined ? {} : { isolationSales }),
           ...(incidentReview === undefined
             ? {}
             : {
@@ -6769,6 +6779,12 @@ export function projectGameView(
           state.endgame.stage !== "inactive" &&
           state.endgame.stage !== "candidate-activation" &&
           state.endgame.candidateModelId === item.modelId;
+        const sales = isolationHandover(state, item.modelId)?.text;
+        const onSale =
+          sales === undefined ||
+          quoteCandidateIsolation(state, item.modelId).blockers.length > 0
+            ? undefined
+            : `Customers are still using it. Isolate it, and ${sales.replace(/^Sales/, "sales")}`;
         return {
           key: item.key,
           kind: item.kind,
@@ -6794,6 +6810,7 @@ export function projectGameView(
                 ? "The model stays out of use. Control and security have been damaged, and custody of its archive is in doubt until the alarm is reviewed."
                 : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
           localBreach: item.incidentClass === "local-containment-breach",
+          ...(onSale === undefined ? {} : { onSale }),
           sealed,
           deployed,
           otherCandidates: nominated
@@ -6895,8 +6912,12 @@ export function projectGameView(
                   candidate.id !== model.id &&
                   candidate.generationIndex < model.generationIndex,
               )
+              // The best so far, not the last one: a model that beats a failed run has
+              // not made the lab any better.
               .sort(
                 (left, right) =>
+                  (right.measuredCapability?.frontierCapability ?? 0) -
+                    (left.measuredCapability?.frontierCapability ?? 0) ||
                   right.generationIndex - left.generationIndex ||
                   right.trainedAt - left.trainedAt ||
                   (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
@@ -6954,16 +6975,7 @@ export function projectGameView(
                 previousTierLevel: previousTier.level,
                 tierDelta,
                 frontierCapabilityDelta,
-                labBest: (ownerLab?.models.modelIds ?? []).every((modelId) => {
-                  const earlier = state.models[modelId];
-                  return (
-                    earlier === undefined ||
-                    model === undefined ||
-                    earlier.generationIndex >= model.generationIndex ||
-                    (earlier.measuredCapability?.frontierCapability ?? 0) <
-                      (model.measuredCapability?.frontierCapability ?? 0)
-                  );
-                }),
+                labBest: frontierCapabilityDelta > 0,
               },
             }),
       };

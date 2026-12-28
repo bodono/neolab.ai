@@ -80,7 +80,11 @@ export function quoteRoundTheClock(
   if (isBuiltRoundTheClock(state, project)) {
     blockers.push("This is already being built day and night");
   } else if (lab.safety.practicalControlStrength < ROUND_THE_CLOCK_CONTROL_COST) {
-    blockers.push("There are no checks left to skip");
+    // The control on the Safety page also counts research and buildings, which no
+    // night shift can wear down.
+    blockers.push(
+      "The lab has no careful habits of its own left to skip. The Practical Control it still has comes from research and buildings",
+    );
   } else if (cannotPay(lab.finance.cash, costMillions)) {
     blockers.push("Not enough cash");
   }
