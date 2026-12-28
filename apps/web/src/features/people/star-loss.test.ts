@@ -18,12 +18,19 @@ describe("what losing a star costs, in words", () => {
   it("says afterwards what is still true", () => {
     expect(
       starLossText(
-        { handover: { ...handover, weeks: 20 }, rival: { ...rival, weeks: 98 } },
+        { handover: { ...handover, weeks: 20 }, rival: { ...rival, weeks: 80 } },
         "now",
       ),
     ).toBe(
-      "Reasoning runs 15% slower for 20 weeks while the team works out what they used to do. xMind works 8% faster for 98 weeks.",
+      "Reasoning runs 15% slower for 20 weeks while the team works out what they used to do. xMind works 8% faster for 80 weeks.",
     );
+  });
+
+  it("doesn't count two years in weeks", () => {
+    expect(starLossText({ rival: { ...rival, weeks: 103 } }, "now")).toBe(
+      "xMind works 8% faster for nearly two years.",
+    );
+    expect(starLossText({ rival: { ...rival, weeks: 95 } }, "now")).toContain("95 weeks");
   });
 
   it("says nothing when nothing is lost", () => {

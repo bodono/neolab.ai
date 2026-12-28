@@ -1,7 +1,8 @@
 import type { StarLossView } from "@neolab/sim/public";
 
 function yearsText(weeks: number): string {
-  return weeks === 104 ? "two years" : `${String(weeks)} weeks`;
+  if (weeks === 104) return "two years";
+  return weeks >= 96 ? "nearly two years" : `${String(weeks)} weeks`;
 }
 
 function handoverText({
