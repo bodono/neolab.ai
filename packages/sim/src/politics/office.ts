@@ -5,19 +5,27 @@ import {
   safetyWorkOpen,
 } from "../campaign/progressive-opening.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { ModelId } from "../model/ids.ts";
 import type {
   EventTokenValue,
   GameState,
   GovernmentOfficeState,
   LabState,
-  OfficePromiseKind,
 } from "../model/state.ts";
-import { basisPoints, tick, type BasisPoints } from "../model/units.ts";
+import { rating, tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import { visibleWorldFrontierCapability } from "../rivals/signals.ts";
 import { writeNote } from "./notes.ts";
+import {
+  PROMISE_BROKEN_TRUST_FLOOR,
+  PROMISE_GRACE_WEEKS,
+  PROMISE_KEPT_TRUST_FLOOR,
+  belowPromisedShare,
+  isOfficePromiseKind,
+  promiseText,
+  quoteOfficePromise,
+  readPromise,
+} from "./office-promises.ts";
 
 /**
  * The government is one invented civil servant, Hester Tarn, and an office that
@@ -84,28 +92,21 @@ export const QUESTION_RETURNS_AFTER_WEEKS = 26;
 export const QUESTION_EXTENDED_FOR_WEEKS = 52;
 
 export const MAXIMUM_PROMISES = 3;
-export const PROMISE_KEPT_TRUST_FLOOR = 3;
-export const PROMISE_BROKEN_TRUST_FLOOR = 5;
-/** Weeks after signing before the safety share is checked at all. */
-export const PROMISE_GRACE_WEEKS = 4;
-/** Weeks below the promised share that are forgiven, in total. */
-export const PROMISE_FORGIVEN_WEEKS = 4;
-const PROMISE_WEEKS: Readonly<Record<OfficePromiseKind, number>> = {
-  "safety-share": 52,
-  "evaluate-first": 78,
-};
-const SAFETY_SHARE_STEP = 500;
-const SAFETY_SHARE_MINIMUM = 3_000;
-const SAFETY_SHARE_MAXIMUM = 6_000;
-
 /** What a favour in hand, or an open question, is worth in the endgame. */
 export const OFFICE_ENDGAME_STANDING = 4;
 
 /** Both promises need safety research and evaluations, which guided labs unlock late. */
 const PROMISES_POSSIBLE_FLAG = "office:promises-possible";
 const VISIT_KEY_PREFIX = "office-visit:";
-const PROMISE_KEPT_EVENT_ID = "base:event.office.promise-kept";
-const PROMISE_BROKEN_EVENT_ID = "base:event.office.promise-broken";
+/** Her three requests for a promise, in the order she makes them. */
+const PROMISE_REQUESTS: readonly string[] = [
+  "base:event.office.promise",
+  "base:event.office.promise-again",
+  "base:event.office.promise-last",
+];
+const LAST_QUESTION_EVENT_ID = "base:event.office.old-question-last";
+/** Trust lost when she closes a question herself, because she has stopped asking. */
+export const QUESTION_CLOSED_TRUST_COST = 5;
 
 const QUESTION_ABOUT: Readonly<Record<string, string>> = {
   "first-letter": "what a small software company needs all those GPUs for",
@@ -122,25 +123,24 @@ const PARAGRAPH_TEXT: Readonly<Record<string, string>> = {
   elsewhere: "one somebody else wrote, mostly about you",
 };
 
-const FOLDER_TEXT = [
-  "She has a folder for them, which so far is mostly folder.",
-  "Her folder now has one page in it, and it is yours.",
-  "Her folder now has a label on the spine.",
-] as const;
+/** The folder of promises, by how often she has asked and how many the lab has made. */
+const FOLDER_TEXT: readonly (readonly string[])[] = [
+  ["She has a folder for them, which so far is mostly folder."],
+  [
+    "Her folder is still empty, so she keeps her sandwiches in it.",
+    "Her folder now has one page in it, and it is yours.",
+  ],
+  [
+    "Her folder is still empty, and holds a window open.",
+    "Her folder has one page in it, which has been read a great deal.",
+    "Her folder now has a label on the spine.",
+  ],
+];
 
 function playerLab(state: Readonly<GameState>): LabState {
   const lab = state.labs[state.run.playerLabId];
   if (lab === undefined) throw new Error("Player lab is missing");
   return lab;
-}
-
-function percent(share: number): string {
-  return `${String(Math.round(share / 100))}%`;
-}
-
-/** Safety's share of research compute, in basis points. */
-function safetyShare(lab: LabState): number {
-  return 10_000 - lab.compute.allocation.capabilityBasisPoints;
 }
 
 /** Hester Tarn has a desk and may write. Chapters before that belong to the opening. */
@@ -180,54 +180,6 @@ export function favourOwed(lab: LabState): boolean {
   return lab.flags["office:favour"] === true;
 }
 
-export interface OfficePromiseQuote {
-  readonly safetyShareBasisPoints?: BasisPoints;
-  readonly weeks: number;
-  /** What the player is signing, with today's figure beside the promised one. */
-  readonly terms: string;
-  readonly stakes: string;
-}
-
-/** One source for the button's chip and the stored promise, so they always agree. */
-export function quoteOfficePromise(
-  state: Readonly<GameState>,
-  kind: OfficePromiseKind,
-): OfficePromiseQuote {
-  const weeks = PROMISE_WEEKS[kind];
-  const stakes = `Kept: trust settles ${String(PROMISE_KEPT_TRUST_FLOOR)} higher for good. Broken: ${String(PROMISE_BROKEN_TRUST_FLOOR)} lower for good`;
-  if (kind === "evaluate-first") {
-    return {
-      weeks,
-      terms: `For ${String(weeks)} weeks, every new model finishes a real evaluation, not just the baseline, before its launch starts`,
-      stakes,
-    };
-  }
-  const current = safetyShare(playerLab(state));
-  const promised = Math.min(
-    SAFETY_SHARE_MAXIMUM,
-    Math.max(
-      SAFETY_SHARE_MINIMUM,
-      Math.ceil((current + SAFETY_SHARE_STEP) / SAFETY_SHARE_STEP) * SAFETY_SHARE_STEP,
-    ),
-  );
-  return {
-    safetyShareBasisPoints: basisPoints(promised),
-    weeks,
-    terms: `Safety gets ${percent(promised)} or more of research compute for ${String(weeks)} weeks. It gets ${percent(current)} now. ${String(PROMISE_FORGIVEN_WEEKS)} weeks below are forgiven`,
-    stakes,
-  };
-}
-
-/** The promise in Hester Tarn's words: "{LAB} promised ...". */
-export function promiseText(promise: {
-  readonly kind: OfficePromiseKind;
-  readonly safetyShareBasisPoints?: number;
-}): string {
-  return promise.kind === "safety-share"
-    ? `to keep at least ${percent(promise.safetyShareBasisPoints ?? SAFETY_SHARE_MINIMUM)} of research compute on safety`
-    : "to test every new model before launching it";
-}
-
 /** Promises move the level trust settles at, for the rest of the game. */
 export function officeTrustFloorBonus(state: Readonly<GameState>): number {
   const office = playerLab(state).politics.office;
@@ -255,10 +207,10 @@ export function settleOfficeFlags(tx: SimulationTransaction): void {
   const state = tx.read();
   const lab = playerLab(state);
   const promised = lab.flags["office:promise"];
-  const startsPromise =
-    (promised === "safety-share" || promised === "evaluate-first") &&
-    lab.politics.office?.promise === undefined;
-  const quote = startsPromise ? quoteOfficePromise(state, promised) : undefined;
+  const starts =
+    isOfficePromiseKind(promised) && lab.politics.office?.promise === undefined
+      ? { kind: promised, quote: quoteOfficePromise(state, promised) }
+      : undefined;
   const now = state.run.tick;
   tx.update((draft) => {
     const mutable = draft.labs[draft.run.playerLabId];
@@ -268,8 +220,6 @@ export function settleOfficeFlags(tx: SimulationTransaction): void {
     if (mutable.flags["office:question"] === false) {
       delete mutable.flags["office:question"];
       delete mutable.flags["office:question-due"];
-      delete mutable.flags["office:question-extended"];
-      delete mutable.flags["office:question-extended-twice"];
       if (office !== undefined) delete office.questionAsksAt;
     }
     const putOff = mutable.flags["office:question-due"] === false;
@@ -279,12 +229,16 @@ export function settleOfficeFlags(tx: SimulationTransaction): void {
       if (putOff) office.questionAsksAt = tick(now + QUESTION_EXTENDED_FOR_WEEKS);
       else office.questionAsksAt ??= tick(now + QUESTION_RETURNS_AFTER_WEEKS);
     }
-    if (quote !== undefined && startsPromise) {
+    if (starts !== undefined) {
+      const { kind, quote } = starts;
       office.promise = {
-        kind: promised,
+        kind,
         ...(quote.safetyShareBasisPoints === undefined
           ? {}
           : { safetyShareBasisPoints: quote.safetyShareBasisPoints }),
+        ...(quote.accessCeiling === undefined
+          ? {}
+          : { accessCeiling: quote.accessCeiling }),
         madeAt: now,
         dueAt: tick(now + quote.weeks),
         weeksBelow: 0,
@@ -295,60 +249,6 @@ export function settleOfficeFlags(tx: SimulationTransaction): void {
       }
     }
   });
-}
-
-function evaluatedBefore(
-  state: Readonly<GameState>,
-  modelId: ModelId,
-  week: number,
-): boolean {
-  return Object.values(state.evaluations).some(
-    (evaluation) =>
-      evaluation.modelId === modelId &&
-      evaluation.method !== "baseline" &&
-      evaluation.completedAt <= week,
-  );
-}
-
-type PromiseReading = "running" | "kept" | "broken" | "lapsed";
-
-/** What today does to the running promise, without changing anything. */
-function readPromise(
-  state: Readonly<GameState>,
-  promise: NonNullable<GovernmentOfficeState["promise"]>,
-  weeksBelow: number,
-): PromiseReading {
-  if (promise.kind === "safety-share") {
-    if (weeksBelow > PROMISE_FORGIVEN_WEEKS) return "broken";
-    return state.run.tick >= promise.dueAt ? "kept" : "running";
-  }
-  const launches = Object.values(state.projects).filter(
-    (project) =>
-      project.ownerLabId === state.run.playerLabId &&
-      project.payload.kind === "productisation" &&
-      project.status !== "cancelled" &&
-      // Anything already on its way out the week she asked does not count.
-      project.payload.quotedAt > promise.madeAt,
-  );
-  const untested = launches.some(
-    (project) =>
-      project.payload.kind === "productisation" &&
-      !evaluatedBefore(state, project.payload.modelId, project.payload.quotedAt),
-  );
-  if (untested) return "broken";
-  if (state.run.tick < promise.dueAt) return "running";
-  // Nothing was launched, so nothing was proved either way.
-  return launches.length === 0 ? "lapsed" : "kept";
-}
-
-/** True while the lab is falling short of the share it promised. */
-export function belowPromisedShare(state: Readonly<GameState>): boolean {
-  const lab = playerLab(state);
-  const promise = lab.politics.office?.promise;
-  return (
-    promise?.safetyShareBasisPoints !== undefined &&
-    safetyShare(lab) < promise.safetyShareBasisPoints
-  );
 }
 
 function advancePromise(tx: SimulationTransaction): void {
@@ -379,6 +279,39 @@ function advancePromise(tx: SimulationTransaction): void {
       mutable.flags["office:just-broken"] = promiseText(promise);
     }
   });
+}
+
+/**
+ * Her letters about old questions run out. A question dodged after the last one is
+ * closed for the lab when it comes due, unanswered, and that costs a little trust.
+ */
+function closeUnaskedQuestion(tx: SimulationTransaction): void {
+  const state = tx.read();
+  const lab = playerLab(state);
+  const about = openQuestionAbout(lab);
+  const dueAt = lab.politics.office?.questionAsksAt;
+  if (
+    about === undefined ||
+    dueAt === undefined ||
+    dueAt > state.run.tick ||
+    !hasWritten(state, LAST_QUESTION_EVENT_ID)
+  ) {
+    return;
+  }
+  tx.update((draft) => {
+    const mutable = draft.labs[draft.run.playerLabId];
+    if (mutable?.politics.office === undefined) return;
+    delete mutable.flags["office:question"];
+    delete mutable.politics.office.questionAsksAt;
+    mutable.politics.governmentTrust = rating(
+      Math.max(0, mutable.politics.governmentTrust - QUESTION_CLOSED_TRUST_COST),
+    );
+  });
+  writeNote(
+    tx,
+    "office",
+    `Hester Tarn has closed an old question herself: ${about}. She has written 'no answer' on it, in pencil. Government trust −${String(QUESTION_CLOSED_TRUST_COST)}.`,
+  );
 }
 
 /** The visit she is due to make, or has just made. */
@@ -475,10 +408,10 @@ export function updateOfficeWeekly(
       const mutable = draft.labs[draft.run.playerLabId];
       const office = mutable?.politics.office;
       if (mutable === undefined || office === undefined) return;
-      if (visit.definitionId === PROMISE_KEPT_EVENT_ID) {
+      if (visit.definitionId.startsWith("base:event.office.promise-kept")) {
         delete mutable.flags["office:just-kept"];
       }
-      if (visit.definitionId === PROMISE_BROKEN_EVENT_ID) {
+      if (visit.definitionId.startsWith("base:event.office.promise-broken")) {
         delete mutable.flags["office:just-broken"];
       }
       office.visits = visits;
@@ -487,6 +420,8 @@ export function updateOfficeWeekly(
   }
 
   advancePromise(tx);
+
+  closeUnaskedQuestion(tx);
 
   const promisesPossible = safetyWorkOpen(tx.read());
   tx.update((draft) => {
@@ -513,6 +448,13 @@ export function updateOfficeWeekly(
   });
 }
 
+/** Has this letter ever been sent? */
+function hasWritten(state: Readonly<GameState>, eventId: string): boolean {
+  return Object.values(state.eventInstances).some(
+    ({ definitionId }) => definitionId === eventId,
+  );
+}
+
 /** Text every event signed by the office may use. Empty when it does not apply. */
 function officeTokens(
   state: Readonly<GameState>,
@@ -520,12 +462,13 @@ function officeTokens(
   const lab = playerLab(state);
   const settled = lab.flags["office:just-kept"] ?? lab.flags["office:just-broken"];
   const paragraph = lab.flags["office:paragraph"];
+  const asked = PROMISE_REQUESTS.filter((id) => hasWritten(state, id)).length;
   return {
     OFFICE: officeName(state),
     PROMISE: typeof settled === "string" ? settled : "",
     ABOUT: openQuestionAbout(lab) ?? "",
     PARAGRAPH: typeof paragraph === "string" ? (PARAGRAPH_TEXT[paragraph] ?? "") : "",
-    FOLDER: FOLDER_TEXT[lab.politics.office?.promisesMade ?? 0] ?? "",
+    FOLDER: FOLDER_TEXT[asked]?.[lab.politics.office?.promisesMade ?? 0] ?? "",
   };
 }
 
@@ -590,9 +533,7 @@ export function officeOptionNotes(
       case "office:question-due":
         return ["The question stays open. She asks again in a year"];
       case "office:promise": {
-        if (effect.value !== "safety-share" && effect.value !== "evaluate-first") {
-          return [];
-        }
+        if (!isOfficePromiseKind(effect.value)) return [];
         const quote = quoteOfficePromise(state, effect.value);
         return [quote.terms, quote.stakes];
       }
@@ -623,24 +564,6 @@ export function optionOpensQuestion(option: Readonly<EventOptionDefinition>): bo
       effect.flag === "office:question" &&
       effect.value !== false,
   );
-}
-
-/** Said beside the slider while it sits below the promise. It never blocks. */
-export function safetyShareWarning(promisedPercent: number): string {
-  return `You promised Hester Tarn at least ${String(promisedPercent)}% for safety. She counts the weeks below it.`;
-}
-
-/** Said beside the launch controls before the player commits. It never blocks. */
-export function untestedLaunchWarning(
-  state: Readonly<GameState>,
-  modelId: ModelId,
-): string | undefined {
-  const promise = playerLab(state).politics.office?.promise;
-  return promise?.kind === "evaluate-first" &&
-    state.run.tick > promise.madeAt &&
-    !evaluatedBefore(state, modelId, state.run.tick)
-    ? "Launching now breaks your promise to Hester Tarn: this model has not finished a real evaluation."
-    : undefined;
 }
 
 /** Her line on the government panel. The first that applies wins. */

@@ -26,6 +26,7 @@ import {
   calendarFromTick,
   type EventInstanceState,
   type GameState,
+  type OfficePromiseKind,
 } from "../../model/state.ts";
 import { basisPoints, cashMillions, rating, tick } from "../../model/units.ts";
 import type { RandomKey } from "../../random/key.ts";
@@ -39,10 +40,13 @@ import {
   OPEN_QUESTION_PRESSURE,
   QUESTION_RETURNS_AFTER_WEEKS,
   officeEndgameStanding,
-  quoteOfficePromise,
-  untestedLaunchWarning,
   updateOfficeWeekly,
 } from "../office.ts";
+import {
+  officePromiseWarnings,
+  quoteOfficePromise,
+  untestedLaunchWarning,
+} from "../office-promises.ts";
 import {
   calculateInterventionPressure,
   governmentTrustFloor,
@@ -507,19 +511,128 @@ describe("a promise to Hester Tarn", () => {
     expect(promiseFate(nothingLaunched)).toEqual({ kept: 0, broken: 0, running: false });
   });
 
-  it("stops asking after three", () => {
+  it("asks three times at most, for something new each time", () => {
+    let state = promiseDue();
+    for (const model of Object.values(state.models)) {
+      for (const key of Object.keys(model.trueCapability)) {
+        (model.trueCapability as unknown as Record<string, number>)[key] = 50;
+      }
+    }
+    alreadyAsked(state, "needs-a-hand", "rising-rivers");
+    const offered: string[] = [];
+    const folders: unknown[] = [];
+    const letters: [string, string][] = [
+      ["promise", "nothing-in-writing"],
+      ["promise-again", "that-will-do"],
+      ["promise-last", "your-turn"],
+    ];
+    for (const [eventId, refusal] of letters) {
+      state = visit(state, eventId);
+      const [open] = openOfficeEvents(state);
+      folders.push(open?.tokens["FOLDER"]);
+      offered.push(...(open?.enabledOptionIds ?? []));
+      state = choose(state, refusal);
+      office(state).visits += 1;
+      atWeek(state, state.run.tick + 130);
+    }
+    expect(new Set(offered).size).toBe(9);
+    expect(new Set(folders).size).toBe(3);
+    office(state).nextVisitAt = tick(state.run.tick);
+    expect(openOfficeEvents(generateEvents(state))).toEqual([]);
+  });
+
+  /** A game in which the lab has just promised this, in week 60. */
+  function promised(kind: OfficePromiseKind, accessCeiling?: 0 | 1 | 2): Mutable {
     const state = promiseDue();
-    office(state).promisesMade = 2;
-    setSafetyShare(state, 4_000);
-    const third = choose(visit(state, "promise"), "safety-share");
-    expect(playerLab(third).flags["office:folder-full"]).toBe(true);
-    delete office(third).promise;
-    delete playerLab(third).flags["office:promise"];
-    office(third).visits += 1;
-    office(third).nextVisitAt = tick(third.run.tick);
-    expect(
-      openOfficeEvents(generateEvents(third)).map((instance) => instance.definitionId),
-    ).not.toContain("base:event.office.promise");
+    const { weeks } = quoteOfficePromise(state, kind);
+    playerLab(state).flags["office:promise"] = kind;
+    office(state).promise = {
+      kind,
+      ...(accessCeiling === undefined ? {} : { accessCeiling }),
+      madeAt: tick(60),
+      dueAt: tick(60 + weeks),
+      weeksBelow: 0,
+    };
+    return atWeek(state, 70);
+  }
+
+  const RUNNING = { kept: 0, broken: 0, running: true };
+  const KEPT = { kept: 1, broken: 0, running: false };
+  const BROKEN = { kept: 0, broken: 1, running: false };
+
+  it("counts a discovery kept secret after the promise, not before", () => {
+    const state = promised("open-papers");
+    const keep = (paper: string, week: number, policy: string): void => {
+      const { paperRace } = state.world;
+      (paperRace.discoveries as Record<string, unknown>)[paper] = {
+        paperId: paper,
+        discovererLabId: state.run.playerLabId,
+        discoveredAt: tick(week),
+        publicationPolicy: policy,
+        policyChosenAt: tick(week),
+      };
+    };
+    keep("base:paper.old-secret", 59, "keep-secret");
+    keep("base:paper.shared", 65, "publish-openly");
+    expect(promiseFate(state)).toEqual(RUNNING);
+    expect(promiseFate(atWeek(structuredClone(state), 112))).toEqual(KEPT);
+    expect(officePromiseWarnings(state).secret).toContain("breaks your promise");
+    keep("base:paper.new-secret", 66, "keep-secret");
+    expect(promiseFate(state)).toEqual(BROKEN);
+  });
+
+  it("allows one launch, and warns before the second", () => {
+    const state = promised("single-launch");
+    expect(officePromiseWarnings(state)).toEqual({});
+    addLaunch(state, 59);
+    addLaunch(state, 65);
+    expect(promiseFate(state)).toEqual(RUNNING);
+    expect(officePromiseWarnings(state).launch).toContain("breaks your promise");
+    expect(promiseFate(atWeek(structuredClone(state), 112))).toEqual(KEPT);
+    addLaunch(state, 68);
+    expect(promiseFate(state)).toEqual(BROKEN);
+  });
+
+  it("freezes access at the most any model has on the day", () => {
+    const today = promiseDue();
+    const model = today.models[playerModelId(today)];
+    if (model === undefined) throw new Error("player model missing");
+    model.accessLevel = 1;
+    expect(quoteOfficePromise(today, "access-freeze").accessCeiling).toBe(1);
+    // A standing order is part of today's access: the next model is not a breach.
+    playerLab(today).autonomy.standingAccessLevel = 2;
+    expect(quoteOfficePromise(today, "access-freeze").accessCeiling).toBe(2);
+
+    const state = promised("access-freeze", 1);
+    const current = state.models[playerModelId(state)];
+    if (current === undefined) throw new Error("player model missing");
+    current.accessLevel = 1;
+    expect(promiseFate(state)).toEqual(RUNNING);
+    expect(officePromiseWarnings(state).access).toMatchObject({ level: 1 });
+    expect(promiseFate(atWeek(structuredClone(state), 112))).toEqual(KEPT);
+    current.accessLevel = 2;
+    expect(promiseFate(state)).toEqual(BROKEN);
+  });
+
+  it("lets a run that has started finish, and counts a new one", () => {
+    const state = promised("no-new-training");
+    const train = (quotedAt: number, status: string): void => {
+      (state.projects as unknown as Record<string, unknown>)[
+        `project:test-run:${String(quotedAt)}`
+      ] = {
+        id: `project:test-run:${String(quotedAt)}`,
+        ownerLabId: state.run.playerLabId,
+        status,
+        payload: { kind: "training", quotedAt: tick(quotedAt) },
+      };
+    };
+    train(60, "active");
+    train(63, "cancelled");
+    expect(promiseFate(state)).toEqual(RUNNING);
+    expect(officePromiseWarnings(state).training).toContain("breaks your promise");
+    expect(promiseFate(atWeek(structuredClone(state), 86))).toEqual(KEPT);
+    train(69, "queued");
+    expect(promiseFate(state)).toEqual(BROKEN);
   });
 
   it("is let go when the Deployment Crisis starts", () => {
@@ -539,6 +652,54 @@ describe("a promise to Hester Tarn", () => {
       expect(optionBlockers(state, optionId, asked)).toHaveLength(1);
     }
     expect(optionBlockers(state, "nothing-in-writing", asked)).toEqual([]);
+  });
+});
+
+describe("her letters", () => {
+  const letters = Object.values(content.events.definitions).filter(({ id }) =>
+    id.startsWith("base:event.office."),
+  );
+
+  it("come once a game, and never say the same thing twice", () => {
+    expect(letters.filter(({ unique }) => !unique).map(({ id }) => id)).toEqual([]);
+    const words = letters.flatMap((letterDefinition) => [
+      letterDefinition.titleKey,
+      letterDefinition.bodyKey,
+      ...letterDefinition.options.flatMap(({ labelKey, previewKey }) => [
+        labelKey,
+        previewKey,
+      ]),
+    ]);
+    const said = words.map((key) => content.copy.messages[key]);
+    expect(said.filter((text, index) => said.indexOf(text) !== index)).toEqual([]);
+  });
+
+  it("can always do what they say happens if nobody answers", () => {
+    for (const { id, defaultOptionId, options } of letters) {
+      const fallback = options.find((option) => option.id === defaultOptionId);
+      expect(fallback?.requirements, id).toEqual({ type: "always" });
+      expect(fallback?.knownCosts, id).toEqual([]);
+    }
+  });
+
+  it("offer every kind of promise, and each one once", () => {
+    const kinds = letters.flatMap(({ options }) =>
+      options.flatMap(({ immediateEffects }) =>
+        immediateEffects.flatMap((effect) =>
+          effect.kind === "set-flag" && effect.flag === "office:promise"
+            ? [effect.value]
+            : [],
+        ),
+      ),
+    );
+    expect(kinds.toSorted()).toEqual([
+      "access-freeze",
+      "evaluate-first",
+      "no-new-training",
+      "open-papers",
+      "safety-share",
+      "single-launch",
+    ]);
   });
 });
 
@@ -577,18 +738,32 @@ describe("questions and favours", () => {
 
     // Each extension brings a new letter about the same question, never the old words.
     let later = putOff;
-    for (const letter of ["again", "cake", "cake"]) {
-      later = officeWeek(atWeek(later, later.run.tick + 52));
-      later = generateEvents(later);
+    const waitAndOpen = (letterId: string): void => {
+      later = generateEvents(officeWeek(atWeek(later, later.run.tick + 52)));
       expect(openOfficeEvents(later)[0]).toMatchObject({
-        definitionId: `base:event.office.old-question-${letter}`,
+        definitionId: `base:event.office.old-question-${letterId}`,
         tokens: { ABOUT: "what a small software company needs all those GPUs for" },
       });
+    };
+    for (const letterId of ["again", "cake"]) {
+      waitAndOpen(letterId);
       later = choose(later, "extension");
     }
-    const closed = officeWeek(atWeek(later, later.run.tick + 52));
-    const settled = choose(generateEvents(closed), "answer");
+    // The fourth letter is the last, so it cannot be put off.
+    waitAndOpen("last");
+    expect(openOfficeEvents(later)[0]?.enabledOptionIds).not.toContain("extension");
+    const settled = choose(later, "let-it-retire");
     expect(Object.keys(playerLab(settled).flags).join()).not.toContain("office:question");
+
+    // A question dodged after that is closed for the lab, for a little trust.
+    playerLab(settled).flags["office:question"] = "reporting";
+    let dodged = officeWeek(settled);
+    const trust = playerLab(dodged).politics.governmentTrust;
+    dodged = officeWeek(atWeek(dodged, dodged.run.tick + 26));
+    expect(playerLab(dodged).flags).not.toHaveProperty("office:question");
+    expect(playerLab(dodged).flags).not.toHaveProperty("office:question-due");
+    expect(playerLab(dodged).politics.governmentTrust).toBe(trust - 5);
+    expect(dodged.decisionLog.at(-1)?.summary).toContain("'no answer'");
 
     const answered = choose(state, "consultants");
     expect(playerLab(answered).flags).not.toHaveProperty("office:question");
@@ -631,8 +806,8 @@ describe("questions and favours", () => {
         ),
       ),
     );
-    // Five letters, the runway crisis, and two ways to spend it on her list.
-    expect(spends).toHaveLength(8);
+    // Five letters, the runway crisis, and two ways to spend it on each of her lists.
+    expect(spends).toHaveLength(14);
 
     const state = alreadyAsked(
       withOffice(classicGame()),

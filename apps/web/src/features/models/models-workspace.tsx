@@ -2359,6 +2359,7 @@ function TrainingDialog({
     durationWeeks,
     ...(committedTeraflops <= 0 ? {} : { committedTeraflops }),
   });
+  const promiseWarning = view.politics.office.promise?.warnings.training;
   const validation = runtime.validate(command);
   const quote = validation.ok ? validation.preview.trainingQuote : undefined;
   const leaves =
@@ -3237,6 +3238,9 @@ function TrainingDialog({
                 </p>
               ) : (
                 <p className="consequence-line">{validation.preview.summary}</p>
+              )}
+              {promiseWarning === undefined ? null : (
+                <p className="office-promise-warning">{promiseWarning}</p>
               )}
             </div>
             <button

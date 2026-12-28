@@ -76,6 +76,7 @@ export function AutonomyAccessRequestDialog({
   grantAvailable,
   grantBlocker,
   item,
+  promiseWarning,
   onDecline,
   onGrant,
   onReview,
@@ -83,6 +84,8 @@ export function AutonomyAccessRequestDialog({
   readonly crisisControlled: boolean;
   readonly grantAvailable: boolean;
   readonly grantBlocker?: string;
+  /** Set while saying yes would break a promise to the government. */
+  readonly promiseWarning?: string;
   readonly item: AutonomyUnlockPresentationQueueItemView;
   readonly onDecline: () => void;
   readonly onGrant: (grant: {
@@ -194,6 +197,9 @@ export function AutonomyAccessRequestDialog({
           <p className="autonomy-request-blocker" role="status">
             The situation changed before this request was reviewed: {grantBlocker}
           </p>
+        )}
+        {crisisControlled || !grantAvailable || promiseWarning === undefined ? null : (
+          <p className="office-promise-warning">{promiseWarning}</p>
         )}
         {crisisControlled ? (
           <div className="autonomy-request-actions autonomy-request-crisis-actions">

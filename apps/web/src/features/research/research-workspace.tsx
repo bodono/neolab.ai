@@ -480,6 +480,7 @@ function PublicationActions({
   readonly view: GameView;
   readonly onPublicationChosen?: (() => void) | undefined;
 }): ReactElement {
+  const promiseWarning = view.politics.office.promise?.warnings.secret;
   return (
     <div
       className="publication-actions"
@@ -528,6 +529,9 @@ function PublicationActions({
               >
                 {policy.label}
               </button>
+              {policy.value === "keep-secret" && promiseWarning !== undefined ? (
+                <p className="office-promise-warning">{promiseWarning}</p>
+              ) : null}
               {validation.ok ? (
                 <ul className="publication-outcomes">
                   {outcomeLines.map((line) => (

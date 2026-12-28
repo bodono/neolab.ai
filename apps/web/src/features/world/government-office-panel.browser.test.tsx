@@ -211,6 +211,8 @@ describe("GovernmentOfficePanel in Chromium", () => {
           promisesBroken: 1,
           openQuestion: { about: "who can read the logs", pressure: 8 },
           promise: {
+            kind: "safety-share",
+            warnings: {},
             text: "to keep at least 35% of research compute on safety",
             weeksLeft: 13,
             weeksTotal: 52,

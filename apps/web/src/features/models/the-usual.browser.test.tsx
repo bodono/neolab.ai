@@ -36,6 +36,13 @@ interface Past {
   readonly posture?: "conservative" | "normal" | "yolo";
   readonly share?: number;
   readonly weeks?: number;
+  readonly promise?: Promised;
+}
+
+type Promised = NonNullable<GameView["politics"]["office"]["promise"]>;
+
+function promised(kind: Promised["kind"], warnings: Promised["warnings"] = {}): Promised {
+  return { kind, text: "to do it", weeksLeft: 10, weeksTotal: 20, warnings };
 }
 
 describe("the usual, for a new model", () => {
@@ -112,7 +119,7 @@ describe("the usual, for a new model", () => {
   function withPast(
     view: GameView,
     change: (card: Card) => Card = (card) => card,
-    { tested = true, posture = "normal", share = 0.2, weeks = 16 }: Past = {},
+    { tested = true, posture = "normal", share = 0.2, weeks = 16, promise }: Past = {},
   ): GameView {
     const current = view.models.cards.find(
       (card) => card.modelId === view.models.currentModelId,
@@ -148,6 +155,13 @@ describe("the usual, for a new model", () => {
     ] as unknown as Projects;
     return {
       ...view,
+      politics: {
+        ...view.politics,
+        office: {
+          ...view.politics.office,
+          ...(promise === undefined ? {} : { promise }),
+        },
+      },
       facilities: {
         ...view.facilities,
         projects: [...projects, ...view.facilities.projects],
@@ -251,7 +265,7 @@ describe("the usual, for a new model", () => {
         ...card,
         deployment: { ...card.deployment, launchPromiseWarning: promise },
       }),
-      { tested: false },
+      { tested: false, promise: promised("evaluate-first") },
     );
     expect(text()).toContain("Test it first, as you promised");
     expect(boxes().map(({ checked }) => checked)).toEqual([true, false, true]);
@@ -259,6 +273,13 @@ describe("the usual, for a new model", () => {
     act(() => boxes()[2]!.click());
     act(() => go().click());
     expect(started()).toEqual([...before, "evaluation"].toSorted());
+  });
+
+  it("leaves a run unticked when the lab promised not to start one", () => {
+    const training = "Starting this run breaks your promise.";
+    render(true, undefined, { promise: promised("no-new-training", { training }) });
+    expect(text()).toContain(training);
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, true, false]);
   });
 
   it("leaves a run unticked when it takes the GPUs from everything else", () => {

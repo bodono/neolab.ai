@@ -348,9 +348,12 @@ function respondToMandatory(
     if (subject.startsWith("paper:")) {
       // Publishing earns Aura, which pays for fundraising rounds, but diffuses
       // the result to every rival. Publish while Aura is scarce, then keep
-      // discoveries in-house.
+      // discoveries in-house, unless the government was promised no secrets.
       const policy =
-        planner.view.topBar.aura.spendable < 150 ? "publish-openly" : "keep-secret";
+        planner.view.topBar.aura.spendable < 150 ||
+        planner.view.politics.office.promise?.kind === "open-papers"
+          ? "publish-openly"
+          : "keep-secret";
       planner.take(
         candidates.find(
           (candidate) =>
@@ -410,8 +413,13 @@ const RESEARCH_CUT_WORTH = 0.8;
 const UNCOOPERATIVE_OPTIONS: ReadonlySet<string> = new Set([
   "somebody-else",
   "nothing-in-writing",
+  "that-will-do",
+  "your-turn",
   "circumstances",
+  "other-department",
+  "say-nothing",
   "extension",
+  "let-it-retire",
   "sympathy",
   "just-misses-us",
   "decline",

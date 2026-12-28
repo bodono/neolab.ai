@@ -12,7 +12,7 @@ import { tick } from "../../model/units.ts";
 import { eventWording } from "../event-wording.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
-const FAVOUR_LIST = contentId("base:event.office.favour-list");
+const NIGHT_SHIFT = contentId("base:event.autonomy.experiments");
 
 /** A game in which this letter has arrived in each of these weeks. */
 function arrivedIn(weeks: readonly number[]): GameState {
@@ -20,28 +20,28 @@ function arrivedIn(weeks: readonly number[]): GameState {
     eventInstances: Object.fromEntries(
       weeks.map((week) => [
         `event:${String(week)}`,
-        { definitionId: FAVOUR_LIST, createdAt: tick(week) },
+        { definitionId: NIGHT_SHIFT, createdAt: tick(week) },
       ]),
     ),
   } as unknown as GameState;
 }
 
 describe("what a letter says when it comes back", () => {
-  const definition = content.events.definitions[FAVOUR_LIST];
-  if (definition === undefined) throw new Error("The favour list is missing");
+  const definition = content.events.definitions[NIGHT_SHIFT];
+  if (definition === undefined) throw new Error("The night shift is missing");
   const weeks = [10, 120, 230, 340, 450, 560];
   const state = arrivedIn(weeks);
   const said = weeks.map((week) =>
     eventWording(state, definition, {
-      definitionId: FAVOUR_LIST,
+      definitionId: NIGHT_SHIFT,
       createdAt: tick(week),
     }),
   );
 
   it("has new words each time, and starts again at the second once it runs out", () => {
     expect(said[0]?.titleKey).toBe(definition.titleKey);
-    expect(new Set(said.slice(0, 5).map(({ bodyKey }) => bodyKey)).size).toBe(5);
-    expect(said[5]?.bodyKey).toBe(said[1]?.bodyKey);
+    expect(new Set(said.slice(0, 4).map(({ bodyKey }) => bodyKey)).size).toBe(4);
+    expect(said[4]?.bodyKey).toBe(said[1]?.bodyKey);
     expect(said[1]?.bodyKey).not.toBe(definition.bodyKey);
   });
 
