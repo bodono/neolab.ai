@@ -211,7 +211,7 @@ function constructionStage(project: Readonly<ProjectState>): CampusConstructionS
 function constructionStageLabel(stage: CampusConstructionStage): string {
   switch (stage) {
     case "queued":
-      return "Surveying";
+      return "Waiting for a slot";
     case "foundations":
       return "Foundations";
     case "structure":

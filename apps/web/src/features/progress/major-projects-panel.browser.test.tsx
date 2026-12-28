@@ -261,14 +261,14 @@ describe("the major projects panel under crisis surge", () => {
           ...project("q1", "construction", "Fusion Reactor Array"),
           status: "queued",
           majorProjectSlotsReserved: 2,
-          queue: { canMoveEarlier: false, canMoveLater: true },
+          queue: { canMoveFirst: false, canMoveEarlier: false, canMoveLater: true },
           cancellation: { mode: "refund", refundLabel: "$4B", notes: [] },
         },
         {
           ...project("q2", "evaluation", "Independent Alignment Audit"),
           status: "queued",
           subjectLabel: "Aquarius 4",
-          queue: { canMoveEarlier: true, canMoveLater: false },
+          queue: { canMoveFirst: true, canMoveEarlier: true, canMoveLater: false },
         },
         { ...project("q3", "crisis", "Independent replication"), status: "queued" },
       ],
@@ -294,6 +294,15 @@ describe("the major projects panel under crisis surge", () => {
         projectId: "q2",
         direction: "earlier",
       }),
+    );
+
+    // Only work with two or more ahead of it gets a second, longer jump.
+    expect(
+      container.querySelector('button[aria-label="Move Fusion Reactor Array first"]'),
+    ).toBeNull();
+    act(() => button("Move Independent Alignment Audit first").click());
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ projectId: "q2", direction: "first" }),
     );
 
     expect(button("Call off Fusion Reactor Array").textContent).toBe(

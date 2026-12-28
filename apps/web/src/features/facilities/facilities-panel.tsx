@@ -3,7 +3,7 @@ import { type ReactElement } from "react";
 import { formatValuation, type GameView } from "@neolab/sim/public";
 
 import { facilityCommand } from "../../app/command-builders.ts";
-import { majorProjectActionLabel } from "../../app/major-projects.ts";
+import { majorProjectWait, majorProjectWillQueue } from "../../app/major-projects.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { FacilityBenefitItem } from "./facility-benefit-item.tsx";
@@ -31,6 +31,8 @@ function FacilityCatalogueCard({
     blocker.toLowerCase().includes("insufficient cash"),
   );
   const unlockRequirement = facility.unmetPrerequisiteDisplayNames.join(" + ");
+  const willQueue = majorProjectWillQueue(view, facility.majorProjectSlotsRequired);
+  const queueWait = majorProjectWait(view, facility.majorProjectSlotsRequired);
   const buttonLabel = facility.upcoming
     ? "Upcoming"
     : facility.completed
@@ -40,12 +42,9 @@ function FacilityCatalogueCard({
           ? "Queued"
           : "Building"
         : facility.available
-          ? majorProjectActionLabel(
-              view,
-              "Build",
-              "Add to build queue",
-              facility.majorProjectSlotsRequired,
-            )
+          ? willQueue
+            ? "Add to build queue"
+            : "Build"
           : needsFunding
             ? "Need funds"
             : "Locked";
@@ -94,8 +93,11 @@ function FacilityCatalogueCard({
         <small>
           {formatValuation(facility.cashCostMillions)} up front ·{" "}
           {formatValuation(facility.operatingCostMillionsPerCycle)} / cycle ·{" "}
-          {facility.durationWeeks} weeks · {facility.majorProjectSlotsRequired} project
-          slot{facility.majorProjectSlotsRequired === 1 ? "" : "s"}
+          {facility.durationWeeks} weeks · {facility.majorProjectSlotsRequired} of your{" "}
+          {view.facilities.capacity.majorProjectSlots} project slots
+          {facility.available && willQueue && queueWait !== undefined
+            ? ` · in the queue, ${queueWait}`
+            : ""}
         </small>
         {facility.upcoming ||
         facility.completed ||
@@ -235,7 +237,7 @@ export function FacilitiesPanel({
                 />
               </div>
               <small>
-                {project.progressLabel} · nominal {project.expectedDurationWeeks} weeks
+                {project.progressLabel} · takes {project.expectedDurationWeeks} weeks
               </small>
             </article>
           ))}
