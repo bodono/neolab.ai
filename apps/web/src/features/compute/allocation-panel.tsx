@@ -6,6 +6,11 @@ import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import type { MarketAllocationPreview } from "./market-allocation-preview.ts";
 import {
+  progressiveResearchAvailable,
+  researchHasNoGpus,
+  whoHasTheGpus,
+} from "./research-gpus.ts";
+import {
   ResearchAllocationControl,
   useResearchAllocation,
 } from "./research-allocation-control.tsx";
@@ -71,13 +76,6 @@ export function servingModelLabel(view: GameView): string {
   return servingModel === undefined
     ? "No customer-facing model deployed"
     : `Serving ${servingModel.displayName} · ${servingModel.deployment.displayName}`;
-}
-
-function progressiveResearchAvailable(view: GameView): boolean {
-  return (
-    view.meta.labMaturity === undefined ||
-    view.meta.labMaturity.features.includes("research")
-  );
 }
 
 function demandBlocker(view: GameView): DemandBlocker {
@@ -277,6 +275,15 @@ export function AllocationPanel({
             {number(view.compute.allocatablePhysicalGpus)} GPUs remain schedulable.
           </small>
         </div>
+      ) : null}
+
+      {researchHasNoGpus(view) ? (
+        <p className="research-has-no-gpus" role="status">
+          <strong>Research has no GPUs, so it has stopped.</strong> {whoHasTheGpus(view)}
+          {view.compute.allocation.serving.physicalGpusPerWeek > 0
+            ? " Move the slider below to the left to give it some."
+            : null}
+        </p>
       ) : null}
 
       <div className="slider-control serving-slider">

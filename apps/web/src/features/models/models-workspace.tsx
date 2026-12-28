@@ -55,6 +55,7 @@ import {
   lineageFindingDetail,
   lineageFindingTitle,
 } from "../endgame/candidate-nomination-confirmation.tsx";
+import { whatARunLeaves } from "../compute/research-gpus.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import {
   CandidateRetirementDialog,
@@ -2360,6 +2361,8 @@ function TrainingDialog({
   });
   const validation = runtime.validate(command);
   const quote = validation.ok ? validation.preview.trainingQuote : undefined;
+  const leaves =
+    quote === undefined ? undefined : whatARunLeaves(view, quote.reservedPhysicalGpus);
   const successorContinuity = view.models.successorTrainingContinuity;
   const candidateFrontierForecast =
     quote === undefined
@@ -2661,7 +2664,16 @@ function TrainingDialog({
                     </span>
                   </div>
                   <div className="training-compact-help">
-                    <span>Reserved GPUs cannot serve users or conduct research.</span>
+                    <span
+                      className={
+                        leaves?.stopsSomething === true
+                          ? "training-takes-gpus"
+                          : undefined
+                      }
+                    >
+                      {leaves?.text ??
+                        "Reserved GPUs cannot serve users or conduct research."}
+                    </span>
                     <MechanicHelp label="Training compute and GPU reservations">
                       The slider uses currently free effective compute. The required
                       physical GPUs remain reserved until training ends.

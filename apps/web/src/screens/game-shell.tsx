@@ -26,6 +26,7 @@ import { RuntimeRecoveryPanel } from "../features/recovery/runtime-recovery.tsx"
 import { ComputeWorkspace } from "../features/compute/compute-workspace.tsx";
 import { summarizeFleetCapacity } from "../features/compute/fleet-capacity.ts";
 import { ProcurementDialog } from "../features/compute/procurement-dialog.tsx";
+import { researchHasNoGpus, whoHasTheGpus } from "../features/compute/research-gpus.ts";
 import { FacilitiesWorkspace } from "../features/facilities/facilities-workspace.tsx";
 import { EventFeed } from "../features/events/event-feed.tsx";
 import { ActivityNoticeLane } from "../features/notifications/activity-notice-lane.tsx";
@@ -1875,6 +1876,11 @@ export function GameShell({
           >
             {fleetCapacity.label}
           </small>
+          {researchHasNoGpus(view) ? (
+            <small className="fleet-capacity-line full" title={whoHasTheGpus(view)}>
+              No GPUs left for research
+            </small>
+          ) : null}
           <div className="command-status-actions">
             <button type="button" disabled={runEnded} onClick={() => setBuyingGpus(true)}>
               Buy
