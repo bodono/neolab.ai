@@ -132,4 +132,46 @@ describe("the player's candidate on the World page", () => {
     const behind = shown(undefined, { ...measured, playerCapability: 12 });
     expect(behind).toContain(`${leader.labName} leads the field`);
   });
+
+  it("says which former stars make a rival faster, and for how much longer", () => {
+    const view = runtime.getSnapshot().gameView;
+    const show = (formerStars: readonly { displayName: string; weeksLeft: number }[]) => {
+      act(() =>
+        root.render(
+          <WorldWorkspace
+            view={{
+              ...view,
+              world: {
+                ...view.world,
+                rivals: view.world.rivals.map((rival, index) =>
+                  index === 0
+                    ? {
+                        ...rival,
+                        formerStars,
+                        formerStarsPercent: formerStars.length * 8,
+                      }
+                    : rival,
+                ),
+              },
+            }}
+            runtime={runtime}
+            onOpenDecision={() => undefined}
+          />,
+        ),
+      );
+      return document.body.textContent ?? "";
+    };
+    expect(show([])).not.toContain("left you for this lab");
+    expect(show([{ displayName: "Star One", weeksLeft: 40 }])).toContain(
+      "Star One left you for this lab. It works 8% faster, for up to 40 more weeks.",
+    );
+    expect(
+      show([
+        { displayName: "Star Two", weeksLeft: 104 },
+        { displayName: "Star One", weeksLeft: 40 },
+      ]),
+    ).toContain(
+      "Star Two and Star One left you for this lab. It works 16% faster, for up to 104 more weeks.",
+    );
+  });
 });

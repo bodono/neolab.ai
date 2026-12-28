@@ -25,6 +25,7 @@ import {
   calculateRivalProgrammeMultiplier,
   calculateRivalResearchPace,
 } from "../../rivals/pacing.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { projectStarLoss, selectStarLoss } from "../../selectors/star-loss-view.ts";
 import {
   advanceHomecomings,
@@ -199,6 +200,55 @@ describe("a rival that hires a star away", () => {
     }
     expect(calculateRivalResearchPace(tx.read(), winner)).toBeCloseTo(before * 1.16);
     expect(projectStarLoss(tx.read(), content, last, winner).rival).toBeUndefined();
+  });
+});
+
+describe("what the player is told", () => {
+  const seen = (tx: SimulationTransaction) =>
+    projectGameView(tx.read(), content, {
+      viewerLabId: tx.read().run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+
+  it("counts the cost before a rival's offer is answered, and before a dismissal", () => {
+    const tx = game();
+    const [star] = stars(tx) as [ResearcherId];
+    const [winner] = rivals(tx) as [LabId];
+    goTo(tx, HIRED_AT + 52);
+    tx.update((draft) => {
+      draft.researchers[star]!.poaching = {
+        stage: "counteroffer",
+        rivalLabId: winner,
+        resolvesAt: tick(HIRED_AT + 55),
+        playerRetentionStrength: 0,
+      } as unknown as NonNullable<(typeof draft.researchers)[ResearcherId]["poaching"]>;
+    });
+    const [shown] = seen(tx).people.roster;
+    const handover = { slowerPercent: 15, weeks: HANDOVER_WEEKS };
+    expect(shown?.rivalApproach?.ifTheyLeave).toMatchObject({
+      handover,
+      rival: { fasterPercent: 8, weeks: POACHED_STAR_WEEKS },
+    });
+    expect(shown?.dismissal.ifTheyLeave).toMatchObject({ handover });
+    expect(shown?.dismissal.ifTheyLeave.rival).toBeUndefined();
+  });
+
+  it("names the former star on the rival's card, and explains the slower programme", () => {
+    const tx = game();
+    const [star] = stars(tx) as [ResearcherId];
+    const [winner] = rivals(tx) as [LabId];
+    departResearcher(tx, content, star, "poached", winner);
+    goTo(tx, HIRED_AT + 4);
+    const view = seen(tx);
+    const cards = view.world.rivals.map(({ labId, formerStars, formerStarsPercent }) => [
+      labId === winner,
+      formerStars.map(({ weeksLeft }) => weeksLeft),
+      formerStarsPercent,
+    ]);
+    expect(cards).toContainEqual([true, [POACHED_STAR_WEEKS - 4], 8]);
+    expect(cards.filter(([, left]) => (left as number[]).length > 0)).toHaveLength(1);
+    expect(JSON.stringify(view.research)).toContain("The gap ");
   });
 });
 
