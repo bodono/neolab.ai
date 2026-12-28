@@ -35,6 +35,7 @@ import {
   resolveCandidatePressureCrossing,
   resolveCandidateIncident,
 } from "../candidate-lifecycle.ts";
+import { isolationHandover } from "../service-handover.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { detectAndEnterDeploymentCrisis, nominateCandidate } from "../endgame-machine.ts";
 import {
@@ -726,6 +727,50 @@ describe("candidate artifact lifecycle", () => {
       lifecycle: "formal-candidate",
     });
     expect(reviewed.models[modelId]?.candidateArtifact?.activeIncident).toBeUndefined();
+  });
+
+  it("puts the older model back on sale when the one customers use is isolated", () => {
+    const onSale = (olderPolicy?: "guarded-api" | "internal-only") => {
+      const state = mutable(register(qualifyingState()).state);
+      const lab = state.labs[state.run.playerLabId];
+      const modelId = lab?.models.currentModelId;
+      const model = modelId === undefined ? undefined : state.models[modelId];
+      if (lab === undefined || modelId === undefined || model === undefined) {
+        throw new Error("Fixture lacks a candidate");
+      }
+      model.deployment.policy = "guarded-api";
+      lab.models.commercialModelId = modelId;
+      if (olderPolicy !== undefined) {
+        const older = structuredClone(model);
+        older.id = "model:older" as typeof older.id;
+        older.displayName = "Aquarius-1";
+        older.deployment.policy = olderPolicy;
+        delete older.candidateArtifact;
+        state.models[older.id] = older;
+        lab.models.modelIds.unshift(older.id);
+      }
+      const text = isolationHandover(state, modelId)?.text;
+      const tx = createTransaction(state);
+      isolateCandidateArtifact(tx, content, modelId);
+      const after = tx.read();
+      return {
+        text,
+        product: after.labs[after.run.playerLabId]?.models.commercialModelId,
+        logged: after.decisionLog.at(-1)?.summary,
+      };
+    };
+
+    const replaced = onSale("guarded-api");
+    expect(replaced).toMatchObject({
+      text: "Aquarius-1 goes back on sale in its place.",
+      product: "model:older",
+    });
+    expect(replaced.logged).toContain("Aquarius-1 goes back on sale");
+    // A model customers were never offered is not put on sale behind the player's back.
+    for (const alone of [onSale("internal-only"), onSale()]) {
+      expect(alone.text).toBe("Sales stop until the lab launches another model.");
+      expect(alone.product).toBeUndefined();
+    }
   });
 
   it("isolates a released candidate's access without recalling its public weights", () => {

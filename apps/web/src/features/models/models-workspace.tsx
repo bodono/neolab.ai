@@ -483,6 +483,9 @@ export function CandidateCustodyPanel({
                       {artifact.activeSignal?.kind === "active-incident"
                         ? "Emergency isolate"
                         : "Isolate to Access 0"}
+                      {artifact.isolationSales === undefined ? null : (
+                        <small>{artifact.isolationSales}</small>
+                      )}
                     </button>
                   ) : null}
                   {artifact.incidentReview === undefined ? null : (

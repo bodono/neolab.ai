@@ -12967,6 +12967,11 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
   border-color: #b47b1a;
   background: #f4cc72;
 }
+.candidate-isolate-command small {
+  display: block;
+  margin-top: 3px;
+  font: 600 11px/1.35 var(--font-sans);
+}
 .candidate-custody-command-actions .candidate-incident-review-command {
   color: #fff;
   border-color: #8f2c23;

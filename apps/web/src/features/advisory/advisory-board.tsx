@@ -64,6 +64,21 @@ function modelHasProductisation(
   );
 }
 
+/** Nobody advises putting customers on a model that is worse than the one they have. */
+function beatsTheModelOnSale(
+  view: GameView,
+  model: GameView["models"]["cards"][number],
+): boolean {
+  const onSale = view.models.cards.find(
+    ({ modelId }) => modelId === view.models.commercialModelId,
+  );
+  return (
+    onSale === undefined ||
+    onSale.modelId === model.modelId ||
+    model.frontierCapabilityEstimate > onSale.frontierCapabilityEstimate
+  );
+}
+
 /** Warnings that wait for the player. One the lab is already working on does not. */
 function waitingWarnings(
   model: GameView["models"]["cards"][number] | undefined,
@@ -225,23 +240,38 @@ export function buildAdvisoryRecommendations(
     model !== undefined &&
     !hasProductisation &&
     !productisationRunning &&
+    beatsTheModelOnSale(view, model) &&
     // Nobody advises selling a model that may be superintelligence.
     !view.models.candidateCustody.artifacts.some(
       ({ modelId }) => modelId === model.modelId,
     )
   ) {
-    recommendations.push({
-      id: "productise-model",
-      score: hasMajorProjectSlot ? 105 : 76,
-      adviser: "OPERATIONS",
-      title: `Turn ${model.displayName} into a usable product`,
-      reason: hasMajorProjectSlot
-        ? "Training produced an internal model, not a customer service. Choose a launch plan."
-        : "Training produced an internal model, not a customer service. You can configure its launch now and add it to the waiting queue.",
-      actionLabel: "Configure launch",
-      destination: "models",
-      urgency: hasMajorProjectSlot ? "now" : "watch",
-    });
+    const promise = model.deployment.launchPromiseWarning;
+    if (promise === undefined) {
+      recommendations.push({
+        id: "productise-model",
+        score: hasMajorProjectSlot ? 105 : 76,
+        adviser: "OPERATIONS",
+        title: `Turn ${model.displayName} into a usable product`,
+        reason: hasMajorProjectSlot
+          ? "Training produced an internal model, not a customer service. Choose a launch plan."
+          : "Training produced an internal model, not a customer service. You can configure its launch now and add it to the waiting queue.",
+        actionLabel: "Configure launch",
+        destination: "models",
+        urgency: hasMajorProjectSlot ? "now" : "watch",
+      });
+    } else if (!evaluationRunning) {
+      recommendations.push({
+        id: "test-before-launch",
+        score: 105,
+        adviser: "SAFETY CHAIR",
+        title: `Test ${model.displayName} before you launch it`,
+        reason: promise,
+        actionLabel: "Open evaluations",
+        destination: "evaluations",
+        urgency: "now",
+      });
+    }
   } else if (
     model !== undefined &&
     hasProductisation &&
@@ -287,7 +317,7 @@ export function buildAdvisoryRecommendations(
       adviser: "SAFETY CHAIR",
       title: `Nobody has asked ${model.displayName} how it feels about us`,
       reason:
-        "An alignment interview is quick and cheap. Every test also teaches the lab to read its next model, so it pays to start early.",
+        "An alignment interview is quick and cheap. From Tier 1 up, every test also teaches the lab to read its next model.",
       actionLabel: "Open evaluations",
       destination: "evaluations",
       urgency: "next",

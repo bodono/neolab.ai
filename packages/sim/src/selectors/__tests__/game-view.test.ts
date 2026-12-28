@@ -1743,7 +1743,59 @@ describe("projectGameView", () => {
     );
   });
 
-  it("compares every newly evaluated player model with its predecessor", () => {
+  it("calls a model the lab's best only when it beats the best, not the last", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    const firstId = lab?.models.currentModelId;
+    const first = firstId === undefined ? undefined : state.models[firstId];
+    const tier =
+      content.capabilityTiers.definitions[content.capabilityTiers.orderedIds[0] ?? ""];
+    if (lab === undefined || first === undefined || tier === undefined) {
+      throw new Error("model comparison fixture missing");
+    }
+    const add = (name: string, generation: number, capability: number) => {
+      const model = structuredClone(first);
+      model.id = `run:model:player:${name}` as ModelId;
+      model.displayName = name;
+      model.generationIndex = first.generationIndex + generation;
+      if (model.measuredCapability === undefined) throw new Error("Not measured");
+      model.measuredCapability.frontierCapability = rating(capability);
+      state.models[model.id] = model;
+      lab.models.modelIds.push(model.id);
+      return model;
+    };
+    add("Best", 1, 40);
+    add("Failed", 2, 10);
+    const latest = add("Latest", 3, 30);
+    state.presentationQueue.push({
+      key: "capability-tier:latest",
+      kind: "capability-tier",
+      attention: "modal",
+      definitionId: tier.id,
+      modelId: latest.id,
+      createdAt: state.run.tick,
+    });
+    const shown = () =>
+      projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).presentationQueue.at(-1);
+    expect(shown()).toMatchObject({
+      previousModelComparison: {
+        previousModelDisplayName: "Best",
+        frontierCapabilityDelta: -10,
+        labBest: false,
+      },
+    });
+    if (latest.measuredCapability === undefined) throw new Error("Not measured");
+    latest.measuredCapability.frontierCapability = rating(41);
+    expect(shown()).toMatchObject({
+      previousModelComparison: { previousModelDisplayName: "Best", labBest: true },
+    });
+  });
+
+  it("compares every newly evaluated player model with the best before it", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const lab = state.labs[state.run.playerLabId];
     const previousModelId = lab?.models.currentModelId;

@@ -173,6 +173,23 @@ describe("overlay priority policy", () => {
     expect(chooseOverlay(waiting)).toMatchObject({ item: { key: arrival.key } });
   });
 
+  it("reads out a proof before an alarm that rang in the same week", () => {
+    const alarm = {
+      key: "candidate-containment-incident:1",
+      kind: "candidate-containment-incident",
+      attention: "modal",
+    } as PresentationQueueItemView;
+    const both = {
+      events: [],
+      presentations: [alarm, proofResult],
+      deferredEventIds: new Set<string>(),
+    };
+    expect(chooseOverlay(both)).toMatchObject({ item: { key: proofResult.key } });
+    expect(chooseOverlay({ ...both, presentations: [alarm] })).toMatchObject({
+      item: { key: alarm.key },
+    });
+  });
+
   it("orders critical above discovery above urgent above ordinary decisions and user overlays", () => {
     const common = {
       presentations: [discovery],

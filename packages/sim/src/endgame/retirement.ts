@@ -65,9 +65,9 @@ import {
   releasedWeightsWarnings,
   SEALED_MODEL_WARNING,
   sealedArchiveBlocker,
-  serviceHandover,
   takeModelOutOfService,
 } from "./model-service.ts";
+import { serviceHandover } from "./service-handover.ts";
 import {
   advanceFalseDawnMoratoriumNegotiation,
   recordClosedCrisis,

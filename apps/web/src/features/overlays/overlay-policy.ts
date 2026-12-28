@@ -53,14 +53,19 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
         item.kind === "moratorium-result" ||
         item.kind === "caretaker-return" ||
         item.kind === "rival-candidate-setback" ||
-        item.kind === "model-incident-result" ||
-        item.kind === "candidate-containment-incident") &&
+        item.kind === "model-incident-result") &&
       item.attention === "modal",
   );
   const capabilityProofResult = input.presentations.find(
     (item) => item.kind === "capability-proof-result" && item.attention === "modal",
   );
-  const highAttentionPresentation = highAttentionResult ?? capabilityProofResult;
+  // The lab waited weeks for the verdict, so an alarm in the same week comes after it.
+  const containmentAlarm = input.presentations.find(
+    (item) =>
+      item.kind === "candidate-containment-incident" && item.attention === "modal",
+  );
+  const highAttentionPresentation =
+    highAttentionResult ?? capabilityProofResult ?? containmentAlarm;
   if (highAttentionPresentation !== undefined) {
     return {
       kind: "presentation",

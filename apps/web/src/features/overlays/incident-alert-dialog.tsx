@@ -189,6 +189,7 @@ export function CandidateContainmentIncidentAlertDialog({
             ) : (
               <li>Containment review is required</li>
             )}
+            {item.onSale === undefined ? null : <li>{item.onSale}</li>}
             {item.localBreach ? <li>Control and security systems were damaged</li> : null}
           </ul>
         </section>
