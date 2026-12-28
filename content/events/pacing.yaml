@@ -258,7 +258,7 @@ events:
     severity: decision
     phase: any
     trigger: { kind: opportunity }
-    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 60 }, { type: has-flag, flag: "pacing:letter-seen" }] }
+    prerequisites: { type: all, items: [{ type: compare, metric: world.frontierCapability, op: gte, value: 60 }, { type: has-flag, flag: "pacing:letter-seen" }, { type: not, item: { type: has-flag, flag: "pact:running" } }] }
     baseWeight: 40
     weightModifiers: []
     cooldown: { group: pacing, weeks: 20 }

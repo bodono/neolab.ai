@@ -425,7 +425,8 @@ events:
         knownCosts: []
         previewKey: event.politics.waiting-launch-inspector.every-launch.preview
         immediateEffects:
-          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.75, durationWeeks: 26, tags: [waiting-launch-inspector] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.80, durationWeeks: 26, tags: [waiting-launch-inspector] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "endgame:launch-inspector-first", value: true }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 15 }
           - { kind: add-rating, subject: { type: player-lab }, rating: strategicDependence, amount: 10 }
         checks: []

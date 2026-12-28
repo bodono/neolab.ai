@@ -17,6 +17,7 @@ import type { GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { listEligibleEventDefinitions } from "../event-engine.ts";
+import { effectAsItLands } from "../finished-research.ts";
 import { eventHasSpentOption, spentGainNotes } from "../spent-gains.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -86,10 +87,23 @@ function lateGame(): DeepMutable<GameState> {
   return state;
 }
 
+const VISION = "base:domain.multimodality";
+const VISION_OUTPUT = `lab.research.program.${VISION}.output`;
+
+/** One programme is finished, and the others still have work to do. */
+function visionFinished(): DeepMutable<GameState> {
+  const state = lateGame();
+  const domains = state.labs[state.run.playerLabId]?.research.domains ?? {};
+  for (const [id, domain] of Object.entries(domains)) {
+    if (id !== VISION) domain.level = rating(60);
+  }
+  return state;
+}
+
 describe("rewards that are used up", () => {
   it("spots a choice whose only gain is research that is already complete", () => {
-    const state = lateGame();
-    const spent = option(moreResearch("lab.research.capability.output"));
+    const state = visionFinished();
+    const spent = option(moreResearch(VISION_OUTPUT));
     expect(eventHasSpentOption(state, content, event(spent, option(cash(-5))))).toBe(
       true,
     );
@@ -97,11 +111,21 @@ describe("rewards that are used up", () => {
   });
 
   it("keeps a choice that still gives something else, and says what doesn't count", () => {
-    const state = lateGame();
-    const mixed = option(moreResearch("lab.research.capability.output"), cash(100));
+    const state = visionFinished();
+    const mixed = option(moreResearch(VISION_OUTPUT), cash(100));
     expect(eventHasSpentOption(state, content, event(mixed))).toBe(false);
     expect(spentGainNotes(state, content, mixed)[0]).toMatch(/adds nothing\.$/);
     expect(spentGainNotes(state, content, option(cash(100)))).toEqual([]);
+  });
+
+  it("says when a price is paid in research that is already complete", () => {
+    const state = visionFinished();
+    const free = option(moreResearch(VISION_OUTPUT, 0.9), cash(100));
+    expect(spentGainNotes(state, content, free)).toEqual([
+      expect.stringMatching(/so this costs nothing\.$/),
+    ]);
+    const real = option(moreResearch("lab.research.capability.output", 0.9));
+    expect(spentGainNotes(state, content, real)).toEqual([]);
   });
 
   it("counts all research as open while any of it is", () => {
@@ -114,20 +138,17 @@ describe("rewards that are used up", () => {
   });
 
   it("looks at the one programme that a bonus names", () => {
-    const state = lateGame();
-    const lab = state.labs[state.run.playerLabId];
-    const vision = lab?.research.domains["base:domain.multimodality"];
+    const state = visionFinished();
+    const vision = state.labs[state.run.playerLabId]?.research.domains[VISION];
     if (vision === undefined) throw new Error("programme missing");
-    const bonus = option(
-      moreResearch("lab.research.program.base:domain.multimodality.output"),
-    );
+    const bonus = option(moreResearch(VISION_OUTPUT));
     expect(eventHasSpentOption(state, content, event(bonus))).toBe(true);
     vision.level = rating(99);
     expect(eventHasSpentOption(state, content, event(bonus))).toBe(false);
   });
 
   it("does not mistake a price for a used-up reward", () => {
-    const state = lateGame();
+    const state = visionFinished();
     for (const priced of [
       option(moreResearch("lab.research.capability.output", 0.95)),
       option(cash(-100)),
@@ -170,8 +191,8 @@ describe("rewards that are used up", () => {
   });
 
   it("drops such an event from the draw, but tells every story to its end", () => {
-    const state = lateGame();
-    const spent = event(option(moreResearch("lab.research.capability.output")));
+    const state = visionFinished();
+    const spent = event(option(moreResearch(VISION_OUTPUT)));
     const drawn = (id: string, telemetryTags: readonly string[]): EventDefinition => ({
       ...spent,
       id: contentId(id),
@@ -198,15 +219,53 @@ describe("rewards that are used up", () => {
     ).toEqual(["base:event.test.story"]);
   });
 
-  it("leaves plenty of events for a lab whose research is complete", () => {
-    const state = lateGame();
+  it("holds no event back from a lab whose capability research is complete", () => {
     const optional = Object.values(content.events.definitions).filter(
       (definition) => definition.trigger.kind === "opportunity",
     );
-    const left = optional.filter(
-      (definition) => !eventHasSpentOption(state, content, definition),
-    );
-    expect(left.length).toBeLessThan(optional.length);
-    expect(left.length).toBeGreaterThan(optional.length / 2);
+    const heldBack = (state: GameState) =>
+      optional.filter((definition) => eventHasSpentOption(state, content, definition))
+        .length;
+    expect(heldBack(lateGame())).toBe(0);
+    expect(heldBack(visionFinished())).toBeLessThan(optional.length / 10);
+  });
+});
+
+describe("research effects once every capability programme is finished", () => {
+  const throughput = "lab.compute.workloadThroughput";
+
+  it.each([
+    ["lab.research.capability.output", 1.2, 1.1],
+    ["lab.research.capability.output", 0.9, 0.95],
+    [VISION_OUTPUT, 1.2, 1.04],
+    [VISION_OUTPUT, 0.98, 0.99],
+  ])("turns %s ×%s into GPU throughput ×%s", (target, value, landed) => {
+    expect(
+      effectAsItLands(lateGame(), content, moreResearch(target, value)),
+    ).toMatchObject({ target: throughput, value: landed, durationWeeks: 26 });
+    const note = spentGainNotes(lateGame(), content, option(moreResearch(target, value)));
+    expect(note).toEqual([expect.stringContaining("what your GPUs get done")]);
+  });
+
+  it("leaves research alone while there is any left to do", () => {
+    for (const effect of [
+      moreResearch("lab.research.capability.output"),
+      moreResearch(VISION_OUTPUT),
+    ]) {
+      expect(effectAsItLands(visionFinished(), content, effect)).toBe(effect);
+    }
+    // Safety research goes on after capability research has ended.
+    const all = moreResearch("lab.research.all.output");
+    expect(effectAsItLands(lateGame(), content, all)).toBe(all);
+  });
+
+  it("reaches effects that come later", () => {
+    expect(
+      effectAsItLands(lateGame(), content, {
+        kind: "schedule-effects",
+        dueInWeeks: 8,
+        effects: [moreResearch("lab.research.capability.output", 0.8), cash(5)],
+      }),
+    ).toMatchObject({ effects: [{ target: throughput, value: 0.9 }, cash(5)] });
   });
 });

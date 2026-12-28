@@ -16,10 +16,14 @@ import {
   effectiveSecurityPosture,
   evaluationQualityRecordEffect,
 } from "../safety/effective-safety.ts";
+import { effectAsItLands, touchesOnlyFinishedResearch } from "./finished-research.ts";
 
 type RatingEffect = Extract<EventEffectDefinition, { readonly kind: "add-rating" }>;
 
 const FULL = 100;
+
+const NOW_ON_GPUS =
+  "That research is finished, so this changes what your GPUs get done instead.";
 
 /** Ratings the player would rather see fall. */
 const UNWELCOME_RATINGS: ReadonlySet<RatingEffect["rating"]> = new Set([
@@ -37,39 +41,6 @@ const RATING_LABELS: Partial<Record<RatingEffect["rating"], string>> = {
   boardPatience: "Board patience",
   governmentTrust: "Government trust",
 };
-
-/** The research levels that an output bonus feeds; undefined for any other target. */
-function levelsFedBy(
-  lab: Readonly<LabState>,
-  content: CompiledContent,
-  target: string,
-): readonly number[] | undefined {
-  const capability = Object.values(lab.research.domains).map((entry) => entry.level);
-  const safety = Object.values(lab.research.safetyPrograms).map((entry) => entry.level);
-  switch (target) {
-    case "lab.research.all.output":
-      return [...capability, ...safety];
-    case "lab.research.capability.output":
-      return capability;
-    case "lab.research.safety.output":
-      return safety;
-    default: {
-      const programmeId =
-        /^lab\.research\.program\.(.+)\.output$/.exec(target)?.[1] ??
-        Object.values(content.research.safetyPrograms).find(
-          (programme) => programme.outputModifierTarget === target,
-        )?.id;
-      const level =
-        programmeId === undefined
-          ? undefined
-          : (
-              lab.research.domains[programmeId] ??
-              lab.research.safetyPrograms[programmeId]
-            )?.level;
-      return level === undefined ? undefined : [level];
-    }
-  }
-}
 
 function ratingIsFull(
   state: Readonly<GameState>,
@@ -123,8 +94,7 @@ function gainOf(
       if (modifierTone(effect.target, effect.operation, effect.value) === "hurts") {
         return undefined;
       }
-      const levels = levelsFedBy(lab, content, effect.target);
-      return levels !== undefined && levels.every((level) => level >= FULL)
+      return touchesOnlyFinishedResearch(lab, content, effect)
         ? { spent: true, label: modifierTargetDisplayLabel(effect.target) }
         : { spent: false };
     }
@@ -144,8 +114,23 @@ function gainsOf(
   option: EventOptionDefinition,
 ): readonly Gain[] {
   return option.immediateEffects
-    .map((effect) => gainOf(state, content, effect))
+    .map((effect) => gainOf(state, content, effectAsItLands(state, content, effect)))
     .filter((gain) => gain !== undefined);
+}
+
+/** A price in research that has nothing left to find. */
+function costsNothing(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  effect: EventEffectDefinition,
+): effect is Extract<EventEffectDefinition, { readonly kind: "add-modifier" }> {
+  const lab = state.labs[state.run.playerLabId];
+  return (
+    lab !== undefined &&
+    effect.kind === "add-modifier" &&
+    modifierTone(effect.target, effect.operation, effect.value) === "hurts" &&
+    touchesOnlyFinishedResearch(lab, content, effect)
+  );
 }
 
 /**
@@ -211,7 +196,14 @@ export function spentGainNotes(
   option: EventOptionDefinition,
 ): readonly string[] {
   const lab = state.labs[state.run.playerLabId];
-  const notes = option.immediateEffects.flatMap((effect) => {
+  const notes = option.immediateEffects.flatMap((authored) => {
+    const effect = effectAsItLands(state, content, authored);
+    if (effect !== authored && effect.kind === "add-modifier") return [NOW_ON_GPUS];
+    if (costsNothing(state, content, effect)) {
+      return [
+        `${modifierTargetDisplayLabel(effect.target)} has nothing left to find, so this costs nothing.`,
+      ];
+    }
     const gain = gainOf(state, content, effect);
     if (gain === undefined) return [];
     return gain.spent ? [fullNote(gain.label)] : roomNotes(lab, effect);

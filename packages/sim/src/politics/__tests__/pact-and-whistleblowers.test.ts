@@ -9,6 +9,7 @@ import {
 } from "@neolab/content-schema";
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
+import { THROUGHPUT_TARGET } from "../../compute/flops.ts";
 import { applyCommand } from "../../commands/apply.ts";
 import type { GameCommand } from "../../commands/types.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
@@ -35,10 +36,12 @@ import {
 import { projectPact, projectSecrets } from "../../selectors/pact-view.ts";
 import {
   PACT_GAP_WEEKS,
+  PACT_RUNNING_FLAG,
   PACT_TAG,
   PACT_TERMS,
   RIVAL_CAUGHT_AFTER_WEEKS,
   endPact,
+  pactOptionNotes,
   rivalKeepsWordChance,
   updatePactWeekly,
   withdrawOvertakenOffer,
@@ -191,11 +194,13 @@ function pact(tx: Tx): NonNullable<GameState["world"]["pacingPact"]> {
 }
 
 /** The player's capability research, where 1 is what it was before any pact. */
-function capability(tx: Tx): number {
+function effectOf(tx: Tx, target: string): number {
   const value = (state: GameState): number =>
-    resolveModifierValue(state, CAPABILITY, 1).final;
+    resolveModifierValue(state, target, 1).final;
   return value(tx.read()) / value(game().read());
 }
+const capability = (tx: Tx): number => effectOf(tx, CAPABILITY);
+const throughput = (tx: Tx): number => effectOf(tx, THROUGHPUT_TARGET);
 
 /** Hides one thing: the toaster. */
 function hideTheToaster(tx: Tx): void {
@@ -768,6 +773,33 @@ describe("a whistleblower about the pact", () => {
     answer(over, FOUND_OUT, "leave-pact");
     expect(pact(over).last?.how).toBe("player-left");
     expect(labSecrets(over.read())).toEqual([]);
+  });
+
+  it("takes the player's GPUs instead once its capability research is finished", () => {
+    const tx = pretending(0, 60);
+    tx.update((draft) => {
+      const domains = draft.labs[draft.run.playerLabId]?.research.domains ?? {};
+      for (const domain of Object.values(domains)) domain.level = rating(100);
+    });
+    const [slowDown] = content.events.definitions[PACT_INSIDE]?.options ?? [];
+    if (slowDown === undefined) throw new Error("option missing");
+    expect(pactOptionNotes(tx.read(), slowDown)).toContainEqual(
+      expect.stringContaining("your GPUs get 20% less done"),
+    );
+    answer(tx, PACT_INSIDE, "keep-your-word");
+    expect(capability(tx)).toBeCloseTo(1);
+    expect(throughput(tx)).toBeCloseTo(0.8);
+    goTo(tx, START + 26);
+    updatePactWeekly(tx, oracle(0.999));
+    expect(throughput(tx)).toBeCloseTo(1);
+  });
+
+  it("keeps a second offer to slow down away while the pact runs", () => {
+    const tx = pretending(0, 60);
+    const flags = () => tx.read().labs[tx.read().run.playerLabId]?.flags ?? {};
+    expect(flags()).toHaveProperty(PACT_RUNNING_FLAG, true);
+    endPact(tx, "ran-its-course");
+    expect(flags()).not.toHaveProperty(PACT_RUNNING_FLAG);
   });
 
   it("slows the player for all that is left of the longer second pact", () => {

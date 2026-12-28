@@ -6,7 +6,10 @@ import type {
   EventSeverity,
 } from "@neolab/content-schema";
 
-import { agiClauseOptionNotes } from "../endgame/opening-posture.ts";
+import {
+  agiClauseOptionNotes,
+  launchInspectorOptionNotes,
+} from "../endgame/opening-posture.ts";
 import { previewEventOption } from "../events/event-engine.ts";
 import { shownEventEffect } from "../events/shown-effect.ts";
 import { spentGainNotes } from "../events/spent-gains.ts";
@@ -208,6 +211,7 @@ export function projectEventQueueView(
                 ...pactOptionNotes(state, option),
                 ...secretOptionNotes(option),
                 ...agiClauseOptionNotes(state, instance, option.id),
+                ...launchInspectorOptionNotes(option),
                 ...spentGainNotes(state, content, option),
               ],
               uncertainty: preview.uncertainty,
