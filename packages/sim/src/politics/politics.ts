@@ -1404,6 +1404,13 @@ export function forecastGovernmentAction(
   return { quietWeeks: quarter * 13 - state.run.tick };
 }
 
+const INTERVENTION_LOG_LINE: Readonly<Record<GovernmentInterventionKind, string>> = {
+  "reporting-request": "It asked for a report.",
+  "licensing-action": "It wants the lab to have a licence.",
+  "deployment-restriction": "It wants to limit what the lab may launch.",
+  "nationalisation-crisis": "It is thinking of taking the lab over.",
+};
+
 /** Quarter-boundary assessment. Consequences are represented by pending events. */
 export function updateGovernmentQuarter(
   tx: SimulationTransaction,
@@ -1444,8 +1451,10 @@ export function updateGovernmentQuarter(
     draft.decisionLog.push({
       tick: evaluatedAt,
       summary:
-        `Government quarter: pressure ${pressure.final.toFixed(1)} ` +
-        `(${pressure.band})${intervention === undefined ? "." : `; ${intervention.kind} opened.`}`,
+        `The government reviewed the lab: pressure ${pressure.final.toFixed(0)} out of 100.` +
+        (intervention === undefined
+          ? " It asked for nothing."
+          : ` ${INTERVENTION_LOG_LINE[intervention.kind]}`),
     });
   });
   tx.emit({

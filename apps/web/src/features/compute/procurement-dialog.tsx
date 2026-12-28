@@ -246,6 +246,12 @@ export function ProcurementDialog({
               buyCommand === undefined ? undefined : runtime.validate(buyCommand);
             const sellValidation =
               sellCommand === undefined ? undefined : runtime.validate(sellCommand);
+            const buyBlocker =
+              buyValidation === undefined
+                ? `Enter a whole number from 1 to ${formatCount(maximumUnits)}.`
+                : buyValidation.ok
+                  ? undefined
+                  : buyValidation.errors.map((error) => error.message).join(" · ");
             const perGpu = generationTeraflopsPerGpu(generation);
             const terms = view.compute.purchaseTerms[generationId];
             if (terms === undefined) return null;
@@ -270,6 +276,11 @@ export function ProcurementDialog({
                     Owned {formatCount(owned)} ·{" "}
                     <strong>sellable now {formatCount(sellable)}</strong>
                   </small>
+                  {buyBlocker === undefined || unitDraft === "" ? null : (
+                    <small className="procurement-row-blocker">
+                      Can&apos;t buy: {buyBlocker}
+                    </small>
+                  )}
                 </div>
                 <div className="procurement-row-controls">
                   <label>
@@ -301,15 +312,7 @@ export function ProcurementDialog({
                     className="primary"
                     data-tutorial-target="buy-gpus"
                     disabled={buyValidation?.ok !== true}
-                    title={
-                      rowUnits === undefined
-                        ? `Enter a whole number from 1 to ${formatCount(maximumUnits)}.`
-                        : buyValidation?.ok === true
-                          ? undefined
-                          : buyValidation?.errors
-                              .map((error) => error.message)
-                              .join(" · ")
-                    }
+                    title={buyBlocker}
                     onClick={() => {
                       if (buyCommand === undefined || rowUnits === undefined) return;
                       runtime.dispatch(buyCommand);

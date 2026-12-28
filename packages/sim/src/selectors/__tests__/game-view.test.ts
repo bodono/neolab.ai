@@ -1492,6 +1492,47 @@ describe("projectGameView", () => {
     });
   });
 
+  it("says what the odds were when a star leaves in spite of a counter-offer", () => {
+    const odds = (retention: number, reason: "poached" | "voluntary") => {
+      const state = structuredClone(newState()) as DeepMutable<GameState>;
+      const [researcher] = Object.values(state.researchers);
+      if (researcher === undefined) throw new Error("test researcher missing");
+      const rivalLabId = "run:lab:rival" as LabId;
+      researcher.poaching = {
+        id: "poaching:test",
+        rivalLabId,
+        stage: "resolved",
+        signalledAt: tick(0),
+        counterofferAt: tick(0),
+        resolvesAt: tick(0),
+        rivalOfferStrength: 60,
+        playerRetentionStrength: retention,
+        departureProbability: fraction(0.38),
+        outcome: "departed",
+        resolvedAt: tick(0),
+      };
+      state.presentationQueue.push({
+        key: "researcher-departure:test",
+        kind: "researcher-departure",
+        attention: "modal",
+        researcherId: researcher.id,
+        definitionId: researcher.definitionId,
+        reason,
+        createdAt: state.run.tick,
+      });
+      const item = projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).presentationQueue.at(-1);
+      if (item?.kind !== "researcher-departure") throw new Error("departure missing");
+      return item.leftAgainstOddsPercent;
+    };
+    expect(odds(35, "poached")).toBe(38);
+    expect(odds(0, "poached")).toBeUndefined();
+    expect(odds(35, "voluntary")).toBeUndefined();
+  });
+
   it("projects presentation queue items as player-safe display records", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const lab = state.labs[state.run.playerLabId];
@@ -2237,6 +2278,12 @@ describe("projectGameView", () => {
       intelligenceRatings: {},
       evidenceAccess: { evaluationIds: [], anomalyIds: [] },
     });
+    // An ordinary launch window says what it would be selling, and only then.
+    for (const card of view.models.cards) {
+      expect(card.deployment.launchCandidateWarning !== undefined).toBe(
+        card.modelId === model.id,
+      );
+    }
     const projected = view.models.candidateCustody.artifacts.find(
       (candidate) => candidate.modelId === model.id,
     );

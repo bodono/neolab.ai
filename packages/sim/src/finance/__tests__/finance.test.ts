@@ -92,9 +92,18 @@ describe("finance forecast and runway", () => {
       isInfinite: true,
       weeks: null,
       band: "healthy",
-      explanation: "Projected cashflow is non-negative at the current plan.",
+      explanation: "The lab earns at least as much as it spends.",
     });
     expect(calculateRunway(cashMillions(1), cashMillions(-0.01)).weeks).toBe(40);
+  });
+
+  it("counts weeks only while they are worth counting", () => {
+    expect(calculateRunway(cashMillions(10), cashMillions(-3)).explanation).toBe(
+      "13 weeks of cash at the current rate.",
+    );
+    expect(calculateRunway(cashMillions(10_000), cashMillions(-1)).explanation).toBe(
+      "More than ten years of cash at the current rate.",
+    );
   });
 });
 

@@ -206,6 +206,9 @@ export function OverlayHost({
             {...(selection.item.rivalLabName === undefined
               ? {}
               : { rivalLabName: selection.item.rivalLabName })}
+            {...(selection.item.leftAgainstOddsPercent === undefined
+              ? {}
+              : { leftAgainstOddsPercent: selection.item.leftAgainstOddsPercent })}
             onReviewPeople={() => onInspectPresentation(selection.item.key)}
             onResume={() => onAcknowledgePresentation(selection.item.key)}
           />

@@ -77,7 +77,7 @@ export function leaderContentId(key: LeaderKey): ContentId {
 }
 
 const VENUE_LABELS: Readonly<Record<Exclude<LeaderBanterVenue, "chirper">, string>> = {
-  podcast: "The Swarkesh Podcast",
+  podcast: "The Dwarkash Podcast",
   "group-chat": "Lab leaders' group chat",
   conference: "Overheard at a conference",
   panel: "Live from a summit panel",

@@ -782,7 +782,7 @@ describe("fundraising campaigns", () => {
       expect(targets.has(left) && targets.has(right)).toBe(false);
     }
     expect(accepted.decisionLog.at(-1)?.summary).toMatch(
-      /^Seed closed: accepted .+ funding offer for \$\d+(?:\.\d+)?M with \d+ condition\(s\)\.$/,
+      /^Seed closed: \$\d+(?:\.\d+)?M from the [a-z ]+ investors(?:, no strings attached)?\.$/,
     );
     const envelope = createSaveEnvelope(accepted, {
       saveId: "fundraising-state",

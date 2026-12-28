@@ -1111,6 +1111,27 @@ function computeShareLabel(option: {
   return `Takes ${share < 1 ? "under 1" : String(Math.round(share))}% of free compute, leaves ${option.remainingTeraflopsLabel}`;
 }
 
+/** A test this cheap at full speed gains nothing from a slower one. */
+const CHEAP_TEST_SHARE = 0.1;
+
+/**
+ * The speed a test should simply run at, when there is nothing to weigh: it has
+ * only one, or its fastest hardly touches the free compute.
+ */
+function obviousTestPace(
+  commitment: EvaluationCommitment | undefined,
+): EvaluationCommitment["pacingOptions"][number] | undefined {
+  const options = commitment?.pacingOptions ?? [];
+  const fastest = [...options].sort(
+    (left, right) => left.durationWeeks - right.durationWeeks,
+  )[0];
+  if (fastest?.feasible !== true) return undefined;
+  return options.length === 1 ||
+    fastest.requiredTeraflops <= fastest.availableTeraflops * CHEAP_TEST_SHARE
+    ? fastest
+    : undefined;
+}
+
 function clearAnswerLabel(chance: number): string {
   return `About ${String(Math.round(chance * 100))}%`;
 }
@@ -1146,7 +1167,8 @@ export function EvaluationProgrammeOptions({
   view,
 }: {
   readonly content: BrowserContent;
-  readonly onChoose: (definitionId: string) => void;
+  /** With weeks, the test starts at that speed. Without, the player picks one. */
+  readonly onChoose: (definitionId: string, durationWeeks?: number) => void;
   readonly runtime: BrowserGameRuntime;
   readonly selected: ModelCard;
   readonly view: GameView;
@@ -1213,6 +1235,7 @@ export function EvaluationProgrammeOptions({
             )
               ? "Already used for this model"
               : "Under way, or in the queue";
+            const pace = obviousTestPace(selected.evaluationCommitments?.[definition.id]);
             const copy = evaluationPurpose(definition);
             const earlierRungs = Object.values(content.evaluations.definitions).filter(
               (other) =>
@@ -1270,7 +1293,11 @@ export function EvaluationProgrammeOptions({
                 {alreadySelected ? (
                   <p className="evaluation-used">{usedLabel}</p>
                 ) : validation.ok ? (
-                  <p className="evaluation-available">Ready to run</p>
+                  <p className="evaluation-available">
+                    {pace === undefined || pace.requiredTeraflops <= 0
+                      ? "Ready to run"
+                      : `Ready to run: ${evaluationDurationLabel(pace.durationWeeks)}. ${computeShareLabel(pace)}.`}
+                  </p>
                 ) : (
                   <p className="evaluation-blocker">
                     Unavailable:{" "}
@@ -1284,13 +1311,13 @@ export function EvaluationProgrammeOptions({
                     definition.ladderRung === 1 ? "first-evaluation" : undefined
                   }
                   disabled={!validation.ok}
-                  onClick={() => onChoose(definition.id)}
+                  onClick={() => onChoose(definition.id, pace?.durationWeeks)}
                 >
                   {alreadySelected
                     ? usedLabel
                     : majorProjectActionLabel(
                         view,
-                        `Run ${definition.displayName.toLowerCase()} →`,
+                        `Run ${definition.displayName.toLowerCase()}${pace === undefined ? " →" : ""}`,
                         `Add ${definition.displayName.toLowerCase()} to queue`,
                       )}
                 </button>
@@ -4576,7 +4603,18 @@ export function ModelsWorkspace({
                     runtime={runtime}
                     selected={selected}
                     view={view}
-                    onChoose={(definitionId) => {
+                    onChoose={(definitionId, durationWeeks) => {
+                      if (durationWeeks !== undefined) {
+                        runtime.dispatch(
+                          evaluationCommand(
+                            view,
+                            selected.modelId,
+                            definitionId,
+                            durationWeeks,
+                          ),
+                        );
+                        return;
+                      }
                       setEvaluationPacingWeeks(undefined);
                       setEvaluationPacingFor(definitionId);
                     }}
@@ -5027,6 +5065,12 @@ export function ModelsWorkspace({
                             </p>
                           ) : null}
                         </div>
+                        {selected.deployment.launchCandidateWarning ===
+                        undefined ? null : (
+                          <p className="office-promise-warning">
+                            {selected.deployment.launchCandidateWarning}
+                          </p>
+                        )}
                         {selected.deployment.launchPromiseWarning === undefined ? null : (
                           <p className="office-promise-warning">
                             {selected.deployment.launchPromiseWarning}

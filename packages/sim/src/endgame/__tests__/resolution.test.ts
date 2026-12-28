@@ -543,7 +543,7 @@ describe("Deployment Crisis final review and resolution", () => {
     }
     expect(delayed.endgame.delayEndsAt).toBe(delayed.run.tick + 3);
     expect(() => enterFinalReview(createTransaction(delayed), content)).toThrow(
-      /continues for 3 week/,
+      /asked for a wait: 3 weeks to go/,
     );
 
     const afterDelay = advance(delayed, 3);

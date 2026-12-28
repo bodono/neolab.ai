@@ -130,6 +130,15 @@ describe("GPU procurement quantities in Chromium", () => {
     expect(actions).toHaveLength(2);
     expect(actions.every((button) => button.disabled)).toBe(true);
 
+    // A greyed-out Buy says why on the page, and stays quiet while the box is empty.
+    const reason = (): string | undefined =>
+      row?.querySelector(".procurement-row-blocker")?.textContent;
+    expect(reason()).toBeUndefined();
+    setInputValue(input, String(Number(input.max) + 1));
+    expect(reason()).toBe(
+      `Can't buy: Enter a whole number from 1 to ${Number(input.max).toLocaleString("en-GB")}.`,
+    );
+
     validate.mockClear();
     const replacementUnits = Math.min(30, Number(input.max));
     setInputValue(input, String(replacementUnits));

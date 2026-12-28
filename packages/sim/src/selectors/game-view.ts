@@ -1553,6 +1553,8 @@ export interface ModelCardView {
     readonly productisationRuns: Readonly<Record<string, number>>;
     /** Set while launching this model now would break a promise. */
     readonly launchPromiseWarning?: string;
+    /** Set while an ordinary launch would sell a possible superintelligence. */
+    readonly launchCandidateWarning?: string;
     readonly auraPreviewByPolicy: Readonly<
       Record<
         DeploymentPolicy,
@@ -2209,6 +2211,8 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly researcherDisplayName: string;
   readonly reason: "voluntary" | "poached" | "dismissed" | "ultimatum-expired";
   readonly rivalLabName?: string;
+  /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
+  readonly leftAgainstOddsPercent?: number;
   readonly createdAtTick: number;
 }
 
@@ -3860,6 +3864,10 @@ function projectPolitics(
   };
 }
 
+/** What the weekly containment pressure and the shutdown odds make of customers. */
+const CANDIDATE_ON_SALE_WARNING =
+  "This model may be superintelligence. Every customer makes it harder to keep in, and harder to shut down. The reviews would be excellent.";
+
 function projectFacilities(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -5389,6 +5397,10 @@ function projectModels(
               : undefined;
           return warning === undefined ? {} : { launchPromiseWarning: warning };
         })(),
+        ...(model.ownerLabId === state.run.playerLabId &&
+        model.candidateArtifact !== undefined
+          ? { launchCandidateWarning: CANDIDATE_ON_SALE_WARNING }
+          : {}),
         auraPreviewByPolicy: Object.fromEntries(
           (Object.keys(content.deployment.policies) as readonly DeploymentPolicy[]).map(
             (policy) => {
@@ -6600,10 +6612,16 @@ export function projectGameView(
           item.rivalLabId === undefined
             ? undefined
             : state.labs[item.rivalLabId as LabId];
+        const poaching = state.researchers[item.researcherId]?.poaching;
         return {
           key: item.key,
           kind: item.kind,
           attention: item.attention,
+          ...(item.reason === "poached" &&
+          poaching?.departureProbability !== undefined &&
+          poaching.playerRetentionStrength > 0
+            ? { leftAgainstOddsPercent: Math.round(poaching.departureProbability * 100) }
+            : {}),
           researcherId: item.researcherId,
           researcherDisplayName:
             content.researchers.definitions[item.definitionId]?.displayName ??

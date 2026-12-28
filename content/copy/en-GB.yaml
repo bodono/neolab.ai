@@ -389,8 +389,8 @@ messages:
     leaves it outside the lab; fallout scales with capability.
   event.autonomy.egress.title: Your model has been found in the wild
   event.autonomy.egress.body: >-
-    Outside investigators have traced copies of {MODEL_NAME} running beyond {LAB}'s
-    control. The weights cannot be recalled, and government attention cannot fall below 45.
+    Copies of {MODEL_NAME} are loose and cannot be recalled. It could reach its own weights,
+    so it took a set home. From now on, government attention cannot fall below 45.
   event.autonomy.egress.education: >-
     In 2023, one lab's model weights, shared only with approved researchers, were posted
     publicly online within about a week; once out, they could not be recalled.

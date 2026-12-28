@@ -215,6 +215,8 @@ export interface RunwayView {
   readonly explanation: string;
 }
 
+const TEN_YEARS = 520;
+
 export function calculateRunway(
   cash: CashMillions,
   projectedNetPerCycle: CashMillions,
@@ -224,7 +226,7 @@ export function calculateRunway(
       isInfinite: true,
       weeks: null,
       band: "healthy",
-      explanation: "Projected cashflow is non-negative at the current plan.",
+      explanation: "The lab earns at least as much as it spends.",
     };
   }
   const weeks = (Math.max(0, cash) / Math.max(0.1, 0 - projectedNetPerCycle)) * 4;
@@ -232,7 +234,10 @@ export function calculateRunway(
     isInfinite: false,
     weeks,
     band: weeks < 4 ? "critical" : weeks < 12 ? "warning" : "healthy",
-    explanation: `${weeks.toFixed(1)} weeks at the current projected burn.`,
+    explanation:
+      weeks > TEN_YEARS
+        ? "More than ten years of cash at the current rate."
+        : `${String(Math.floor(weeks))} weeks of cash at the current rate.`,
   };
 }
 

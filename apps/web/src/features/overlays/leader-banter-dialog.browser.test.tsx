@@ -17,7 +17,7 @@ const scene: LeaderBanterPresentationQueueItemView = {
   attention: "modal",
   tone: "tease",
   venue: "podcast",
-  venueLabel: "The Swarkesh Podcast",
+  venueLabel: "The Dwarkash Podcast",
   headline: "Two leaders are asked who has the best slides",
   lines: [
     { by: { role: "host" }, text: "Who has the best slides?" },
@@ -61,7 +61,7 @@ describe("LeaderBanterDialog", () => {
     expect(document.getElementById(dialog.getAttribute("aria-labelledby")!)).toBe(
       dialog.querySelector("h2"),
     );
-    expect(dialog.textContent).toContain("The Swarkesh Podcast");
+    expect(dialog.textContent).toContain("The Dwarkash Podcast");
     expect(dialog.textContent).toContain("Just talk. Nothing in the game changes.");
     const lines = [...dialog.querySelectorAll("li")];
     expect(lines.map((line) => line.querySelectorAll("svg").length > 0)).toEqual([
