@@ -7,15 +7,15 @@ import type { GameState, ResearcherState } from "../model/state.ts";
 import { programmeModifierTarget } from "./researchers.ts";
 
 /** How long a programme needs to work out what its star used to do. */
-export const HANDOVER_WEEKS = 26;
+export const HANDOVER_WEEKS = 39;
 export const HANDOVER_TAG = "handover";
-const HANDOVER_BASE = 0.1;
-const HANDOVER_PER_YEAR = 0.05;
-const HANDOVER_LARGEST = 0.3;
+const HANDOVER_BASE = 0.2;
+const HANDOVER_PER_YEAR = 0.1;
+const HANDOVER_LARGEST = 0.5;
 
 /** How long a star hired away makes the new lab faster, and by how much. */
 export const POACHED_STAR_WEEKS = 104;
-export const POACHED_STAR_PACE = 0.08;
+export const POACHED_STAR_PACE = 0.2;
 export const POACHED_STARS_COUNTED = 2;
 
 const LEFT_AT_FLAG = "leftAt";

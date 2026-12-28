@@ -25,8 +25,9 @@ export function calculateRivalProgressMultiplier(state: Readonly<GameState>): nu
 }
 
 /**
- * How fast one rival researches. Stars hired away from the player help. The pact slows research and nothing else, for the
- * player as for the rivals: building goes on, and a launch ends the pact.
+ * How fast one rival researches. Stars hired away from the player help. The pact slows
+ * research and nothing else, for the player as for the rivals: building goes on, and a
+ * launch ends the pact.
  */
 export function calculateRivalResearchPace(
   state: Readonly<GameState>,

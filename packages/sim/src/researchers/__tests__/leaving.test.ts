@@ -103,11 +103,11 @@ const output = (tx: SimulationTransaction): number =>
   resolveModifierValue(tx.read(), programmeModifierTarget(PROGRAMME), 1).final;
 
 describe("the gap a star leaves", () => {
-  it("slows the programme they led for half a year, more for every year they stayed", () => {
+  it("slows the programme they led for nine months, more for every year they stayed", () => {
     for (const [years, slower] of [
-      [0, 10],
-      [2, 20],
-      [9, 30],
+      [0, 20],
+      [2, 40],
+      [9, 50],
     ] as const) {
       const tx = game();
       const [star] = stars(tx) as [ResearcherId];
@@ -151,9 +151,9 @@ describe("the gap a star leaves", () => {
     });
     goTo(tx, HIRED_AT + 160);
     departResearcher(tx, content, second, "voluntary");
-    expect(output(tx)).toBeCloseTo(0.75);
+    expect(output(tx)).toBeCloseTo(0.5);
     goTo(tx, HIRED_AT + 160 + HANDOVER_WEEKS - 1);
-    expect(output(tx)).toBeCloseTo(0.75);
+    expect(output(tx)).toBeCloseTo(0.5);
   });
 });
 
@@ -165,14 +165,12 @@ describe("a rival that hires a star away", () => {
     const research = calculateRivalResearchPace(tx.read(), winner);
     const works = calculateRivalProgrammeMultiplier(tx.read(), winner);
     expect(projectStarLoss(tx.read(), content, star, winner).rival).toMatchObject({
-      fasterPercent: 8,
+      fasterPercent: 20,
       weeks: POACHED_STAR_WEEKS,
     });
     departResearcher(tx, content, star, "poached", winner);
-    expect(calculateRivalResearchPace(tx.read(), winner)).toBeCloseTo(research * 1.08);
-    expect(calculateRivalProgrammeMultiplier(tx.read(), winner)).toBeCloseTo(
-      works * 1.08,
-    );
+    expect(calculateRivalResearchPace(tx.read(), winner)).toBeCloseTo(research * 1.2);
+    expect(calculateRivalProgrammeMultiplier(tx.read(), winner)).toBeCloseTo(works * 1.2);
     expect(calculateRivalResearchPace(tx.read(), other)).toBe(research);
     goTo(tx, HIRED_AT + POACHED_STAR_WEEKS);
     expect(calculateRivalResearchPace(tx.read(), winner)).toBe(research);
@@ -198,7 +196,7 @@ describe("a rival that hires a star away", () => {
     for (const star of [first, second, third]) {
       departResearcher(tx, content, star, "poached", winner);
     }
-    expect(calculateRivalResearchPace(tx.read(), winner)).toBeCloseTo(before * 1.16);
+    expect(calculateRivalResearchPace(tx.read(), winner)).toBeCloseTo(before * 1.4);
     expect(projectStarLoss(tx.read(), content, last, winner).rival).toBeUndefined();
   });
 });
@@ -225,10 +223,10 @@ describe("what the player is told", () => {
       } as unknown as NonNullable<(typeof draft.researchers)[ResearcherId]["poaching"]>;
     });
     const [shown] = seen(tx).people.roster;
-    const handover = { slowerPercent: 15, weeks: HANDOVER_WEEKS };
+    const handover = { slowerPercent: 30, weeks: HANDOVER_WEEKS };
     expect(shown?.rivalApproach?.ifTheyLeave).toMatchObject({
       handover,
-      rival: { fasterPercent: 8, weeks: POACHED_STAR_WEEKS },
+      rival: { fasterPercent: 20, weeks: POACHED_STAR_WEEKS },
     });
     expect(shown?.dismissal.ifTheyLeave).toMatchObject({ handover });
     expect(shown?.dismissal.ifTheyLeave.rival).toBeUndefined();
@@ -246,7 +244,7 @@ describe("what the player is told", () => {
       formerStars.map(({ weeksLeft }) => weeksLeft),
       formerStarsPercent,
     ]);
-    expect(cards).toContainEqual([true, [POACHED_STAR_WEEKS - 4], 8]);
+    expect(cards).toContainEqual([true, [POACHED_STAR_WEEKS - 4], 20]);
     expect(cards.filter(([, left]) => (left as number[]).length > 0)).toHaveLength(1);
     expect(JSON.stringify(view.research)).toContain("The gap ");
   });
