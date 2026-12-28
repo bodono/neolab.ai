@@ -158,7 +158,9 @@ describe("the usual, for a new model", () => {
           return () => ({ ...target.getSnapshot(), gameView: shown() });
         }
         const value: unknown = Reflect.get(target, key, target);
-        return typeof value === "function" ? value.bind(target) : value;
+        return typeof value === "function"
+          ? (value as (...input: unknown[]) => unknown).bind(target)
+          : value;
       },
     });
     const view = shown();

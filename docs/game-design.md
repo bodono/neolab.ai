@@ -2307,6 +2307,14 @@ A trained model is not automatically a good product. After training, the player 
 
 Normal productisation raises Product Quality and Reliability toward a fixed baseline of 50 (formerly Engineering Quality, which never moved from 50). Hardened productisation also improves monitoring and reduces initial incident exposure. Rushing grants market lead but imposes a data-defined reliability and evidence penalty.
 
+**The usual.** Most models are ordinary, and an ordinary model should take one press. The window that reports a new model offers what the lab did last time, each with its price and forecast and a box to untick:
+
+- the safety tests that the model before it had, as far as this one can have them;
+- a launch to the same audience with the same preparation;
+- the next training run, with the same safety posture, length and share of the free compute.
+
+Each project is quoted afresh as it starts, because the one before may have taken the money, the compute or the slot. What no longer fits is named, and the window stays open. Three things are never routine. A permanent release of the weights is not offered. Nor is a launch of a model that may be superintelligence, or a run whose forecast reaches FC 88. A launch that breaks a promise, or of a model weaker than the lab's best, is offered but starts unticked, with the reason beside it.
+
 ### 35.6 AGI-candidate criteria
 
 A model becomes an **apparent AGI candidate** when the current measured estimates satisfy all of the following:

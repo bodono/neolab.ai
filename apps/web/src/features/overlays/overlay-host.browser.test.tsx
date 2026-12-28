@@ -32,7 +32,8 @@ function completionView(
       },
     },
     eventQueue: { items: [] },
-    models: { candidateCustody: { artifacts: [] } },
+    models: { cards: [], candidateCustody: { artifacts: [] } },
+    facilities: { projects: [] },
     presentationQueue: [
       {
         key: "capability-tier:model:aquarius-7:7",

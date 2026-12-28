@@ -350,7 +350,13 @@ describe("the Autonomy Programme", () => {
     expect(quoteStandingAutonomy(next, next.run.playerLabId, 1).canApply).toBe(true);
 
     const granted = applyCommand(next, content, autonomyCommand(next, 1)).state;
-    expect(accessRequests(succeed(granted, "Third"))).toHaveLength(1);
+    const third = succeed(granted, "Third");
+    expect(accessRequests(third)).toHaveLength(1);
+
+    // An old yes does not outlive a newer no.
+    const fourth = succeed(third, "Fourth");
+    expect(accessRequests(fourth)).toHaveLength(0);
+    expect(accessRequests(succeed(fourth, "Fifth"))).toHaveLength(0);
   });
 
   it("hands on the low rungs by standing order until the player withdraws it", () => {
