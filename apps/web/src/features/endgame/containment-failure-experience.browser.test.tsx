@@ -127,6 +127,7 @@ describe("ContainmentFailureExperience in Chromium", () => {
               label: "Trip the physical breakers",
               summary: "Cut the power.",
               available: true,
+              outlook: { label: "About even to likely", standing: "strong" },
               leansOn: [
                 {
                   label: "Practical Control",
@@ -161,6 +162,9 @@ describe("ContainmentFailureExperience in Chromium", () => {
     ]);
     expect(document.body.textContent).toContain(
       "Problems left open in this crisis make every order harder.",
+    );
+    expect(document.querySelector(".containment-response-outlook")?.textContent).toBe(
+      "Will it work? Your team saysAbout even to likely",
     );
   });
 });

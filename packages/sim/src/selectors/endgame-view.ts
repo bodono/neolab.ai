@@ -85,6 +85,8 @@ import {
 } from "../safety/player-safety-assessment.ts";
 import { endgameClockStopReason } from "../endgame/clock-policy.ts";
 import {
+  FAILED_MORATORIUM_ATTENTION,
+  FAILED_MORATORIUM_TRUST,
   MORATORIUM_NEGOTIATION_WEEKS,
   durableMoratoriumForecast,
 } from "../endgame/moratorium.ts";
@@ -105,13 +107,18 @@ import {
   deploymentStrategies,
   PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS,
 } from "../endgame/deployment-strategies.ts";
-import { emergencyResponseRules } from "../endgame/containment-failure.ts";
+import {
+  emergencyResponseOutlooks,
+  emergencyResponseRules,
+} from "../endgame/containment-failure.ts";
+import type { EmergencyOutlook } from "../endgame/emergency-odds.ts";
 import {
   emergencyPreparations,
   type EmergencyPreparation,
 } from "../endgame/emergency-preparations.ts";
 import {
   DEPLOYMENT_MODE_RULES,
+  MISSION_EVIDENCE_BLOCKER,
   deploymentModeRule,
   operationalControlBreakdown,
   quoteDeploymentMode,
@@ -124,6 +131,8 @@ import {
   describeRetirementReception,
   postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
+  shutdownWait,
+  type ShutdownWait,
 } from "../endgame/retirement.ts";
 import {
   successorEfficiencyForArchiveDisposition,
@@ -208,7 +217,23 @@ export interface MoratoriumForecastView {
     readonly candidateActive: boolean;
     readonly confidence: "low" | "medium" | "high";
   }[];
+  /** What the choice is really between, before the sums. */
+  readonly stakes: {
+    /** Points for The Long Pause, and for the best ending, before difficulty. */
+    readonly pausePoints: number;
+    readonly bestEndingPoints: number;
+    readonly failureTrust: number;
+    readonly failureAttention: number;
+    /** The rival launch that could come first, as closely as the lab can tell. */
+    readonly nextRivalLaunch?: {
+      readonly labName: string;
+      readonly estimateLabel: string;
+      readonly mayBeatTheTalks: boolean;
+    };
+  };
 }
+
+const LONG_PAUSE_ENDING_ID = "base:ending.the-long-pause";
 
 export function projectMoratoriumForecastView(
   state: Readonly<GameState>,
@@ -218,13 +243,20 @@ export function projectMoratoriumForecastView(
 ): MoratoriumForecastView {
   const forecast = durableMoratoriumForecast(state, content, reviewerIndependence);
   const signals = projectRivalPublicSignals(state, intelligenceRatings);
-  const countdownLabs = new Set(
-    projectRivalCandidateCountdowns(state, intelligenceRatings).map(
-      (countdown) => countdown.labId,
-    ),
-  );
+  const countdowns = projectRivalCandidateCountdowns(state, intelligenceRatings);
+  const countdownLabs = new Set(countdowns.map((countdown) => countdown.labId));
+  const labName = (labId: LabId): string => {
+    const lab = state.labs[labId];
+    return (
+      (lab === undefined ? undefined : content.labs[lab.definitionId]?.displayName) ??
+      "Rival laboratory"
+    );
+  };
+  const nextLaunch = countdowns.toSorted(
+    (left, right) => left.estimateRangeWeeks[0] - right.estimateRangeWeeks[0],
+  )[0];
+  const endingPoints = content.scoreRules.endingBasePoints;
   const rivals = forecast.rivalPressure.map((rival) => {
-    const lab = state.labs[rival.labId];
     const latestCapabilitySignal = signals
       .filter(
         (signal) =>
@@ -252,9 +284,7 @@ export function projectMoratoriumForecastView(
       readiness === 0 ? 0 : Math.round((0.5 + readiness * readiness * 7.5) * 10) / 10;
     return {
       labId: rival.labId,
-      labName:
-        (lab === undefined ? undefined : content.labs[lab.definitionId]?.displayName) ??
-        "Rival laboratory",
+      labName: labName(rival.labId),
       readinessPercent: Math.round(readiness * 100),
       contribution,
       completedWorks: progress.completed,
@@ -290,6 +320,22 @@ export function projectMoratoriumForecastView(
     positiveFactors: forecast.positiveFactors.map((factor) => ({ ...factor })),
     pressureFactors,
     rivals,
+    stakes: {
+      pausePoints: endingPoints[LONG_PAUSE_ENDING_ID] ?? 0,
+      bestEndingPoints: Math.max(...Object.values(endingPoints)),
+      failureTrust: FAILED_MORATORIUM_TRUST,
+      failureAttention: FAILED_MORATORIUM_ATTENTION,
+      ...(nextLaunch === undefined
+        ? {}
+        : {
+            nextRivalLaunch: {
+              labName: labName(nextLaunch.labId),
+              estimateLabel: nextLaunch.estimateLabel,
+              mayBeatTheTalks:
+                nextLaunch.estimateRangeWeeks[0] <= MORATORIUM_NEGOTIATION_WEEKS,
+            },
+          }),
+    },
   };
 }
 
@@ -352,6 +398,8 @@ export interface EndgameCommandRailView {
     readonly confirmationPhrase?: string;
     /** What the world gives the lab for it, by how much the lab can explain. */
     readonly reception?: string;
+    /** How long it keeps the lab from nominating anything. */
+    readonly wait?: ShutdownWait;
     readonly blockers: readonly string[];
     readonly procedures: readonly {
       readonly id: RetirementProcedureId;
@@ -739,6 +787,8 @@ export type CrisisStageActionsView =
         readonly blocker?: string;
         /** What it leans on, as far as the lab knows. What counts most comes first. */
         readonly leansOn: readonly EmergencyPreparation[];
+        /** How good its chance looks, as widely as the lab's own tests leave it. */
+        readonly outlook: EmergencyOutlook;
       }[];
       /** Choices made in this crisis left problems open, which hurts every order. */
       readonly openProblemsHurt: boolean;
@@ -1629,7 +1679,8 @@ function stageActions(
                 programme.id,
               );
               const confirmationBlockers = quote.blockers.filter(
-                (blocker) => !blocker.startsWith("Type “"),
+                (blocker) =>
+                  !blocker.startsWith("Type “") && blocker !== MISSION_EVIDENCE_BLOCKER,
               );
               const blockers = [
                 ...new Set([...strategy.blockers, ...confirmationBlockers]),
@@ -1866,6 +1917,7 @@ function stageActions(
       const failure = state.endgame;
       const responseRules = emergencyResponseRules(state);
       const preparations = emergencyPreparations(state, content);
+      const outlooks = emergencyResponseOutlooks(state, content);
       const selectedResponse = responseRules.find(
         (response) => response.id === failure.emergencyResponseId,
       );
@@ -1886,6 +1938,7 @@ function stageActions(
             ? {}
             : { blocker: response.unavailableReason }),
           leansOn: preparations[response.id],
+          outlook: outlooks[response.id],
         })),
         openProblemsHurt: failure.evidence.unresolvedAnomalyPressure > 0,
         ...(failure.emergencyResponseId === undefined
@@ -2130,7 +2183,10 @@ function projectCommandRail(
         : { confirmationPhrase: configuredQuote.confirmationPhrase }),
       ...(modelId === undefined || !retirementAvailable
         ? {}
-        : { reception: describeRetirementReception(state, modelId) }),
+        : {
+            reception: describeRetirementReception(state, modelId),
+            wait: shutdownWait(state, modelId),
+          }),
       blockers: retirementBlockers,
       procedures: procedureIds.map((procedureId) => ({
         id: procedureId,

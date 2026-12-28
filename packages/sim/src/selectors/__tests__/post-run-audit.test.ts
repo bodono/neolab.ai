@@ -748,6 +748,53 @@ describe("post-run candidate reconstruction", () => {
     ]);
   });
 
+  it("names the emergency order that had the best chance, if it was not the one given", () => {
+    const missed = (resultId: string, given: number) => {
+      const state = terminalCandidateState();
+      state.endgame = {
+        stage: "resolved",
+        candidateModelId: state.labs[state.run.playerLabId]?.models.currentModelId,
+        crisisStartedAt: tick(120),
+        capabilityProofHistory: [],
+        completedBeatIds: [],
+        targetedResponseHistory: [],
+        gateResolutions: [
+          {
+            gate: "emergency-containment",
+            resolvedAt: tick(139),
+            resultId,
+            probability: fraction(given),
+            draw: fraction(0.5),
+            visibleFactors: [],
+            hiddenFactors: [],
+            effects: [],
+            otherOrders: [
+              { id: "request-candidate-halt", label: "Ask", probability: fraction(0.1) },
+              { id: "trip-physical-breakers", label: "Trip", probability: fraction(0.6) },
+            ],
+          },
+        ],
+        startSnapshot: { candidate: { modelId: "model:another" } },
+        evidence: {
+          fabricatedPass: false,
+          evidenceBonus: 0,
+          methodDiversity: [],
+          reviewerIndependence: 0,
+        },
+      } as unknown as typeof state.endgame;
+      return projectPostRunAudit(state, content).counterfactuals.find(
+        ({ title }) => title === "A different emergency order",
+      );
+    };
+    expect(missed("emergency-failed", 0.09)).toMatchObject({
+      changedAssumption: 'Suppose the last order had been "Trip".',
+      modelledEffect:
+        "It had a 60% chance of stopping the model. The order you gave had 9%. Neither was ever certain.",
+    });
+    expect(missed("emergency-failed", 0.58)).toBeUndefined();
+    expect(missed("emergency-contained", 0.09)).toBeUndefined();
+  });
+
   it("counts changes of rival strategy, not quarterly reviews", () => {
     const state = terminalCandidateState();
     const rival = Object.values(state.world.rivals)[0];

@@ -835,6 +835,17 @@ function recoveryView(blocker?: string): GameView {
       positiveFactors: [],
       pressureFactors: [],
       rivals: [],
+      stakes: {
+        pausePoints: 5000,
+        bestEndingPoints: 11500,
+        failureTrust: 8,
+        failureAttention: 10,
+        nextRivalLaunch: {
+          labName: "ClopenAI",
+          estimateLabel: "5–8 weeks",
+          mayBeatTheTalks: true,
+        },
+      },
     },
     choices: [
       {
@@ -990,6 +1001,42 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         kind: "nominate-candidate",
         modelId: "model:aquarius-9",
       }),
+    );
+  });
+
+  it("puts two candidates side by side, with the long files folded away", () => {
+    act(() => root.render(<CrisisBoard view={activationView()} runtime={runtime} />));
+    const table = document.querySelector(".candidate-comparison table");
+    const row = (label: string) =>
+      [...(table?.querySelectorAll("tbody tr") ?? [])]
+        .find((line) => line.querySelector("th")?.textContent === label)
+        ?.querySelectorAll("td");
+    const cells = (label: string) =>
+      [...(row(label) ?? [])].map(({ textContent }) => textContent);
+    expect(
+      [...(table?.querySelectorAll("thead th") ?? [])]
+        .slice(1)
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Aquarius-8", "Aquarius-9"]);
+    expect(cells("Is it real?")).toEqual(["16%", "20%"]);
+    expect(cells("Capability")).toEqual(["91.0", "94.0"]);
+    expect(cells("Safety tests")).toEqual(["0, 0 independent", "3, 1 independent"]);
+    expect(cells("Warnings")).toEqual(["None", "1 open"]);
+    expect(cells("Alignment")[0]).toBe("Never tested");
+    expect(cells("Alignment")[1]).toContain("Looks good");
+    const files = document.querySelector<HTMLDetailsElement>(".candidate-full-files");
+    expect(files?.open).toBe(false);
+
+    const only = structuredClone(activationView()) as unknown as {
+      endgame: { stageActions: { options: unknown[] } };
+    };
+    only.endgame.stageActions.options.pop();
+    act(() =>
+      root.render(<CrisisBoard view={only as unknown as GameView} runtime={runtime} />),
+    );
+    expect(document.querySelector(".candidate-comparison")).toBeNull();
+    expect(document.querySelectorAll(".candidate-artifact-grid > article")).toHaveLength(
+      1,
     );
   });
 
@@ -1198,7 +1245,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     act(() => root.render(<CrisisBoard view={recoveryView()} runtime={refusing} />));
     const choose = () =>
       [...document.querySelectorAll<HTMLButtonElement>("button")]
-        .find((item) => item.textContent === "Choose this future")
+        .find((item) => item.textContent === "Return to the race")
         ?.click();
     act(choose);
     expect(notice()).toBe("Not enough cash");
@@ -1921,12 +1968,17 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         (candidate) => candidate.textContent?.trim() === label,
       );
     act(() => root.render(<CrisisBoard view={recoveryView()} runtime={runtime} />));
-    expect(button("Choose this future").map(({ disabled }) => disabled)).toEqual([
-      false,
-      false,
-    ]);
+    for (const label of ["Return to the race", "Ask the world to stop"]) {
+      expect(button(label).map(({ disabled }) => disabled)).toEqual([false]);
+    }
     const open = document.body.innerText;
     expect(open).toContain("50%");
+    // What the choice is between, and whose clock runs meanwhile.
+    expect(open).toContain("It is worth 5,000 points before difficulty.");
+    expect(open).toContain("government trust falls by 8");
+    expect(open).toContain(
+      "ClopenAI could launch in 5–8 weeks. That may be before the talks end.",
+    );
 
     const reason = "These weights have already been released outside the lab.";
     act(() => root.render(<CrisisBoard view={recoveryView(reason)} runtime={runtime} />));
@@ -1935,7 +1987,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(button("Long Pause unavailable").map(({ disabled }) => disabled)).toEqual([
       true,
     ]);
-    act(() => button("Choose this future")[0]?.click());
+    act(() => button("Return to the race")[0]?.click());
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: "choose-post-retirement-path",

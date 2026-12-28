@@ -54,6 +54,8 @@ import {
   resolveTerminalMoratoriumFromBase,
 } from "./endings.ts";
 import {
+  FAILED_MORATORIUM_ATTENTION,
+  FAILED_MORATORIUM_TRUST,
   MORATORIUM_NEGOTIATION_WEEKS,
   resolveDurableMoratoriumGate,
 } from "./moratorium.ts";
@@ -1406,7 +1408,12 @@ function enterVerifiedLatentRetirement(
   );
 }
 
-function applyContestedDamage(tx: SimulationTransaction, modelId: ModelId): void {
+/** A shutdown that is still unproven leaves a model that is harder to hold than before. */
+function applyContestedDamage(
+  tx: SimulationTransaction,
+  modelId: ModelId,
+  verified: boolean,
+): void {
   tx.update((draft) => {
     const lab = draft.labs[draft.run.playerLabId];
     const artifact = draft.models[modelId]?.candidateArtifact;
@@ -1416,7 +1423,7 @@ function applyContestedDamage(tx: SimulationTransaction, modelId: ModelId): void
     );
     lab.safety.securityPosture = rating(clamp(lab.safety.securityPosture - 6));
     lab.politics.governmentTrust = rating(clamp(lab.politics.governmentTrust - 5));
-    artifact.containmentLoad = clamp(artifact.containmentLoad + 10);
+    if (!verified) artifact.containmentLoad = clamp(artifact.containmentLoad + 10);
   });
 }
 
@@ -1726,8 +1733,9 @@ export function transmitCandidateRetirement(
     });
     return;
   }
-  if (contested) applyContestedDamage(tx, modelId);
-  if (sequence.verification?.resultId !== "retirement-verified") {
+  const verified = sequence.verification?.resultId === "retirement-verified";
+  if (contested) applyContestedDamage(tx, modelId, verified);
+  if (!verified) {
     tx.update((draft) => {
       const mutableArtifact = draft.models[modelId]?.candidateArtifact;
       if (mutableArtifact === undefined || draft.endgame.stage !== "retirement-attempt") {
@@ -1902,8 +1910,8 @@ function resolvePostRetirementMoratorium(
     if (resolution.resultId === "moratorium-failed" && lab !== undefined) {
       const trustBefore = lab.politics.governmentTrust;
       const attentionBefore = lab.politics.governmentAttention;
-      const trustAfter = rating(clamp(trustBefore - 8));
-      const attentionAfter = rating(clamp(attentionBefore + 10));
+      const trustAfter = rating(clamp(trustBefore - FAILED_MORATORIUM_TRUST));
+      const attentionAfter = rating(clamp(attentionBefore + FAILED_MORATORIUM_ATTENTION));
       lab.politics.governmentTrust = trustAfter;
       lab.politics.governmentAttention = attentionAfter;
       const presentationKey = `moratorium-result:${draft.endgame.retiredModelId}:${String(effectiveTick)}`;

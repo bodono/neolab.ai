@@ -2396,6 +2396,12 @@ export interface GateResolutionState {
   readonly visibleFactors: readonly GateFactorContributionState[];
   readonly hiddenFactors: readonly GateFactorContributionState[];
   readonly effects: readonly Effect[];
+  /** What the emergency orders that the player did not give would have been worth. */
+  readonly otherOrders?: readonly {
+    readonly id: EmergencyResponseId;
+    readonly label: string;
+    readonly probability: Fraction;
+  }[];
 }
 
 export interface CrisisRetirementAttemptState extends CrisisBaseState {

@@ -207,8 +207,9 @@ export function ContainmentFailureExperience({
                     ago.
                   </p>
                   <p className="containment-response-note">
-                    Each order leans on different work, and what counts most is listed
-                    first. Being ready helps. It does not make an order certain.
+                    Each order leans on different work; what counts most is listed first.
+                    The ratings come from what you built and what the tests say. A clever
+                    model can fool a test.
                     {actions.openProblemsHurt
                       ? " Problems left open in this crisis make every order harder."
                       : ""}
@@ -221,6 +222,12 @@ export function ContainmentFailureExperience({
                       >
                         <h2>{response.label}</h2>
                         <p>{response.summary}</p>
+                        <p
+                          className={`containment-response-outlook standing-${response.outlook.standing}`}
+                        >
+                          <span>Will it work? Your team says</span>
+                          <strong>{response.outlook.label}</strong>
+                        </p>
                         <dl aria-label={`What this order leans on: ${response.label}`}>
                           {response.leansOn.map((preparation) => (
                             <div

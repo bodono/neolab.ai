@@ -36,6 +36,17 @@ const falseDawn: EndgameReturnPresentationQueueItemView = {
     positiveFactors: [],
     pressureFactors: [],
     rivals: [],
+    stakes: {
+      pausePoints: 5000,
+      bestEndingPoints: 11500,
+      failureTrust: 8,
+      failureAttention: 10,
+      nextRivalLaunch: {
+        labName: "ClopenAI",
+        estimateLabel: "5–8 weeks",
+        mayBeatTheTalks: true,
+      },
+    },
   },
 };
 

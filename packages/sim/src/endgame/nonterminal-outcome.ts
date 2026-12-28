@@ -33,6 +33,8 @@ import {
 } from "./model-service.ts";
 import { recoveryStateFromObligation } from "./archive-recovery.ts";
 import {
+  FAILED_MORATORIUM_ATTENTION,
+  FAILED_MORATORIUM_TRUST,
   MORATORIUM_NEGOTIATION_WEEKS,
   resolveDurableMoratoriumGate,
 } from "./moratorium.ts";
@@ -592,10 +594,10 @@ export function advanceFalseDawnMoratoriumNegotiation(
         resolution,
       ) as DeepMutable<GateResolutionState>;
       lab.politics.governmentTrust = rating(
-        Math.max(0, lab.politics.governmentTrust - 8),
+        Math.max(0, lab.politics.governmentTrust - FAILED_MORATORIUM_TRUST),
       );
       lab.politics.governmentAttention = rating(
-        Math.min(100, lab.politics.governmentAttention + 10),
+        Math.min(100, lab.politics.governmentAttention + FAILED_MORATORIUM_ATTENTION),
       );
       draft.presentationQueue.push({
         key: failurePresentationKey,

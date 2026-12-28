@@ -34,6 +34,9 @@ function clamp(value: number, minimum = 0, maximum = 100): number {
 const SHARED_STANDARDS_BONUS_PER_APPEAL = 6;
 const MAX_SHARED_STANDARDS_BONUS = 24;
 export const MORATORIUM_NEGOTIATION_WEEKS = 8;
+/** What asking the world to stop, and being refused, does to the lab's standing. */
+export const FAILED_MORATORIUM_TRUST = 8;
+export const FAILED_MORATORIUM_ATTENTION = 10;
 
 export interface MoratoriumForecastFactor {
   readonly id: string;
