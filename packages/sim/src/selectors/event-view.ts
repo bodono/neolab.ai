@@ -1,4 +1,5 @@
 import type {
+  EventOptionDefinition,
   CompiledContent,
   EventCategory,
   EventEffectDefinition,
@@ -23,6 +24,8 @@ import {
 } from "../politics/office.ts";
 import { pactOptionNotes } from "../politics/pact.ts";
 import { secretOptionNotes } from "../politics/whistleblowers.ts";
+import { PAUSE_TALKS_TARGET, pauseTalksOptionSupport } from "../endgame/pause-talks.ts";
+import { projectMoratoriumForecastView } from "./endgame-view.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 
@@ -110,9 +113,34 @@ export interface EventQueueView {
 }
 
 /** Player-safe event queue. Random commitments and outcome branches stay canonical-only. */
+/** The odds of a Long Pause now, and what they would be after this answer. */
+function pauseTalksOptionNotes(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  option: EventOptionDefinition,
+  intelligenceRatings: Readonly<Record<string, number>>,
+): readonly string[] {
+  const support = pauseTalksOptionSupport(option);
+  if (support === undefined || state.endgame.stage !== "recovery") return [];
+  const odds = (offered: number): string =>
+    `${String(
+      projectMoratoriumForecastView(
+        state,
+        content,
+        state.endgame.stage === "recovery"
+          ? state.endgame.evidence.reviewerIndependence
+          : 0,
+        intelligenceRatings,
+        offered,
+      ).probabilityPercent,
+    )}%`;
+  return [`Chance of a pause: ${odds(0)} now, ${odds(support)} after this`];
+}
+
 export function projectEventQueueView(
   state: Readonly<GameState>,
   content: CompiledContent,
+  intelligenceRatings: Readonly<Record<string, number>> = {},
 ): EventQueueView {
   const items = Object.values(state.eventInstances)
     .filter(
@@ -200,10 +228,16 @@ export function projectEventQueueView(
               enabled: preview.enabled,
               blockers: [...preview.blockers],
               knownCosts: preview.knownCosts.map((effect) => structuredClone(effect)),
-              immediateEffects: preview.immediateEffects.map((effect) =>
-                shownEventEffect(state, effect),
-              ),
+              // Its size means nothing on its own, so the note gives the odds instead.
+              immediateEffects: preview.immediateEffects
+                .filter(
+                  (effect) =>
+                    effect.kind !== "add-modifier" ||
+                    effect.target !== PAUSE_TALKS_TARGET,
+                )
+                .map((effect) => shownEventEffect(state, effect)),
               notes: [
+                ...pauseTalksOptionNotes(state, content, option, intelligenceRatings),
                 ...officeOptionNotes(state, option),
                 ...pactOptionNotes(state, option),
                 ...secretOptionNotes(option),

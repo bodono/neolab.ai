@@ -2020,6 +2020,36 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("says while the talks run that questions will come, and counts the answers", () => {
+    const view = structuredClone(recoveryView()) as unknown as {
+      endgame: {
+        stageActions: {
+          phase: string;
+          moratoriumNegotiationWeeksRemaining?: number;
+          moratoriumForecast: { pressureFactors: unknown[] };
+        };
+      };
+    };
+    const { stageActions } = view.endgame;
+    stageActions.phase = "moratorium-negotiation";
+    stageActions.moratoriumNegotiationWeeksRemaining = 5;
+    stageActions.moratoriumForecast.pressureFactors = [
+      {
+        id: "talks",
+        label: "Your answers at the table",
+        sourceValue: 4,
+        contribution: -4,
+      },
+    ];
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    const shown = document.querySelector(".endgame-recovery-board")?.textContent ?? "";
+    expect(shown).toContain("Diplomatic decision5 weeks");
+    expect(shown).toContain("Three questions will reach your desk");
+    expect(shown).toContain("Your answers at the tablesince the talks began+4.0");
+  });
+
   it("keeps the canonical RETIRE rail available after persistence is unverified", () => {
     act(() =>
       root.render(<CrisisBoard view={unresolvedRetirementView()} runtime={runtime} />),

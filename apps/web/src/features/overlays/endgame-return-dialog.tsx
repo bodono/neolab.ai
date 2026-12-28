@@ -4,6 +4,7 @@ import { formatGameWeek, formatGameWeekInText } from "@neolab/sim/public";
 import type { EndgameReturnPresentationQueueItemView } from "@neolab/sim/public";
 
 import { MoratoriumForecast } from "../endgame/moratorium-forecast.tsx";
+import { pauseRefusedText } from "./pause-refused.ts";
 
 export type FalseDawnNextPath = "successor-programme" | "durable-moratorium";
 
@@ -40,7 +41,8 @@ export function EndgameReturnDialog({
 
           <h2 id={titleId}>The Long Pause attempt failed</h2>
           <p className="endgame-return-deck" id={descriptionId}>
-            The moratorium failed. The race continues without {item.modelDisplayName}.
+            {pauseRefusedText(item.pauseWasClose)} The race continues without{" "}
+            {item.modelDisplayName}.
           </p>
 
           <div className="endgame-return-verdict failed" role="status">

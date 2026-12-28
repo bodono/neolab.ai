@@ -244,6 +244,8 @@ export function projectMoratoriumForecastView(
   content: CompiledContent,
   reviewerIndependence: number,
   intelligenceRatings: Readonly<Record<string, number>>,
+  /** What an answer the player is weighing up would add to the support. */
+  offered = 0,
 ): MoratoriumForecastView {
   const forecast = durableMoratoriumForecast(state, content, reviewerIndependence);
   const signals = projectRivalPublicSignals(state, intelligenceRatings);
@@ -311,7 +313,7 @@ export function projectMoratoriumForecastView(
     0,
     Math.min(
       100,
-      pressureFactors.reduce((sum, factor) => sum + factor.contribution, 0),
+      pressureFactors.reduce((sum, factor) => sum + factor.contribution, -offered),
     ),
   );
   return {

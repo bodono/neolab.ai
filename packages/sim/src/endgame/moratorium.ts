@@ -20,6 +20,7 @@ import {
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import { agiComponentProgress } from "../rivals/candidate-programme-race.ts";
+import { pauseTalksSupport } from "./pause-talks.ts";
 
 function factors(
   rows: readonly (readonly [id: string, label: string, value: number])[],
@@ -186,6 +187,7 @@ export function durableMoratoriumForecast(
     (sum, rival) => sum + rival.contribution,
     0,
   );
+  const talks = pauseTalksSupport(state);
   const interventionPressure =
     state.endgameHistory.cumulativeCandidateInterventionPressure * 0.2;
   const pressureFactors: readonly MoratoriumForecastFactor[] = [
@@ -207,6 +209,18 @@ export function durableMoratoriumForecast(
       sourceValue: state.endgameHistory.cumulativeCandidateInterventionPressure,
       contribution: interventionPressure,
     },
+    // Counted against the resistance, not with the support: support stops at 100,
+    // and a lab that has all of it must still have something to win at the table.
+    ...(talks === 0
+      ? []
+      : [
+          {
+            id: "talks",
+            label: "Your answers at the table",
+            sourceValue: talks,
+            contribution: -talks,
+          },
+        ]),
   ];
   const strength = clamp(
     positiveFactors.reduce((sum, factor) => sum + factor.contribution, 0),
@@ -222,6 +236,22 @@ export function durableMoratoriumForecast(
     pressureFactors,
     rivalPressure,
   };
+}
+
+/** Missed by less than this, a pause was close. */
+const CLOSE_CALL = 0.15;
+
+/**
+ * Whether talks that failed only just failed. The odds themselves count what rivals
+ * keep to themselves, so the player hears this and not the number.
+ */
+export function pauseVerdict(
+  resolution: Readonly<Partial<Pick<GateResolutionState, "draw" | "probability">>> = {},
+): { readonly pauseWasClose?: boolean } {
+  const { draw, probability } = resolution;
+  return draw === undefined || probability === undefined
+    ? {}
+    : { pauseWasClose: draw - probability < CLOSE_CALL };
 }
 
 /**

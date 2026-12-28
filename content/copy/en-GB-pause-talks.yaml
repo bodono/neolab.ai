@@ -1,0 +1,74 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for content/events/pause-talks.yaml. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation, never a country or a real person.
+messages:
+  event.politics.pause-talks-inspectors.title: "Who checks that everybody has stopped?"
+  event.politics.pause-talks-inspectors.body: >-
+    Every lab would like inspectors in everybody else's data centres, and would
+    rather not have any in its own. {LEADER} has been asked, very politely, about
+    spare rooms.
+  event.politics.pause-talks-inspectors.education: >-
+    From 1988 to 2001 American inspectors kept watch outside a missile factory in
+    Russia, and Russian ones outside a factory in Utah. The Russian post led to at
+    least half a dozen marriages.
+  event.politics.pause-talks-inspectors.evidence.trust: "Current government trust"
+  event.politics.pause-talks-inspectors.spare-rooms.label: >-
+    Give them rooms in the data centre
+  event.politics.pause-talks-inspectors.spare-rooms.preview: >-
+    They bring slippers, a kettle and very good torches. One of them would like to
+    know what the red cable does.
+  event.politics.pause-talks-inspectors.tuesdays.label: "Let them visit on Tuesdays"
+  event.politics.pause-talks-inspectors.tuesdays.preview: >-
+    On Tuesdays it's quiet and very tidy. On Wednesdays it's a data centre again.
+  event.politics.pause-talks-inspectors.monthly-letter.label: >-
+    Promise to write once a month
+  event.politics.pause-talks-inspectors.monthly-letter.preview: >-
+    The first letter says that all is well. To save trouble, twelve copies have been
+    printed.
+
+  event.politics.pause-talks-exception.title: >-
+    Everybody will stop, except for one small run
+  event.politics.pause-talks-exception.body: >-
+    One lab will sign today, if it may finish a single training run first. It's for
+    medicine. It has been for medicine since about Tuesday.
+  event.politics.pause-talks-exception.education: >-
+    The treaty that saved the ozone layer still let asthma inhalers use the banned
+    gases for years, because people needed them. The exception was small and written
+    down, and it came to an end.
+  event.politics.pause-talks-exception.evidence.trust: "Current government trust"
+  event.politics.pause-talks-exception.end-date.label: "Allow it, with an end date"
+  event.politics.pause-talks-exception.end-date.preview: >-
+    The exception fits on one page, and comes with somebody who owns a stopwatch.
+  event.politics.pause-talks-exception.no-exceptions.label: "No exceptions, for anybody"
+  event.politics.pause-talks-exception.no-exceptions.preview: >-
+    It's fair and it's simple. Three delegations leave the room to ring their
+    lawyers.
+  event.politics.pause-talks-exception.one-each.label: "Ask for one small run too"
+  event.politics.pause-talks-exception.one-each.preview: >-
+    Yours is for medicine as well. By teatime there are six small runs, and one of
+    them isn't small.
+
+  event.politics.pause-talks-first-to-stop.title: "Everybody has agreed to go second"
+  event.politics.pause-talks-first-to-stop.body: >-
+    The text is finished and the pens are out. Every lab will switch off its
+    training runs as soon as another one has. They've been smiling at each other
+    since lunch.
+  event.politics.pause-talks-first-to-stop.education: >-
+    In 1974 biologists asked each other to stop some gene experiments until the
+    risks were clearer, and everybody did. A meeting in 1975 agreed on rules, and
+    the work began again.
+  event.politics.pause-talks-first-to-stop.evidence.trust: "Current government trust"
+  event.politics.pause-talks-first-to-stop.go-first.label: "Switch yours off first"
+  event.politics.pause-talks-first-to-stop.go-first.preview: >-
+    The hum stops. For a minute nobody in the room says anything. Then a second pen
+    clicks.
+  event.politics.pause-talks-first-to-stop.same-minute.label: "All together, at noon"
+  event.politics.pause-talks-first-to-stop.same-minute.preview: >-
+    Twelve countries set their watches. It takes two days to agree whose noon.
+  event.politics.pause-talks-first-to-stop.go-last.label: "Sign when the others have"
+  event.politics.pause-talks-first-to-stop.go-last.preview: >-
+    It's the sensible thing to do, which is why everybody else is doing it.

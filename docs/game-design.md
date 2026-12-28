@@ -3805,7 +3805,7 @@ Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated.
 
 **False Dawn is a post-deployment result.** After catastrophe, loss-of-control, and mission-capture outcomes take precedence, a deployed lineage whose fixed truth is `not-genuine` produces the named non-terminal setback. The whole lineage's candidacy closes permanently and nominations pause, for as long as the best test behind the claim deserves: 26 weeks with an independent one, 52 with the lab's own, and 78 with the model's own or none. A test that disputed the claim earns no credit. The model remains ordinary Near-AGI for serving, productisation, evaluation, and RSI. A blocking dossier then offers two futures: return to the race, or—provided executable weights have not already been irreversibly released—seal the model at Access 0 and attempt a durable international moratorium. Custody is sealed before diplomacy begins; the moratorium can fail, and the archive remains sealed if it does.
 
-**Waiting is part of the race.** After a False Dawn, The Caretaker or a withdrawal, the lab may not nominate for 26 weeks or more, and its rivals don't stop. The pause is never shortened: its length is what careful testing buys. Instead, decisions about the race are certain to arrive, from the third week and until four weeks before the end, at least eight weeks apart. That is about three in the shortest wait. None comes while the lab is still answering a False Dawn, or while a Long Pause is being negotiated. There are six, each once a game.
+**Waiting is part of the race.** After a False Dawn, The Caretaker or a withdrawal, the lab may not nominate for 26 weeks or more, and its rivals don't stop. The pause is never shortened: its length is what careful testing buys. Instead, decisions about the race are certain to arrive, from the third week and until four weeks before the end, at least eight weeks apart. That is about three in the shortest wait. None comes while the lab is still answering a False Dawn, or while a Long Pause is being negotiated, which has questions of its own (below). There are six, each once a game.
 
 | Decision | When | What can slow the rivals | What it costs |
 |---|---|---|---|
@@ -3817,6 +3817,16 @@ Proof results can be broad, domain-specific, ambiguous, disputed, or fabricated.
 | Should every launch be inspected? | Any wait | Yes, or only for volunteers | Attention and dependence on the government; or capture concern |
 
 Most of these answers slow every rival's research and launch by 15% to 30% for 13 weeks, which is two to four weeks of the race. The strongest answer costs the most, and one answer to each is easy and does nothing to slow anybody. Keeping quiet after a False Dawn, or blaming the paperwork after a withdrawal, leaves the lab with a secret (section 14).
+
+**The eight weeks of a Long Pause are a negotiation.** Three questions reach the player's desk while governments and rivals decide, in the second, fourth and sixth week. A generous answer makes the pause more likely, and is missed if the talks fail; a careful one keeps something back and makes the pause less likely. The window shows the odds now and after each answer, from what the lab knows about its rivals, so a player who is already nearly sure of a pause can see that giving more away buys little.
+
+| Question | Generous | In between | Careful |
+|---|---|---|---|
+| Who checks that everybody has stopped? | Inspectors live in the data centre: less compute for 26 weeks | Visits on Tuesdays: less candour | A monthly letter: better security |
+| One lab wants a small exception | Allow it, with an end date: rivals 10% faster for 26 weeks | No exceptions: better safety culture | Ask for one too: more research, worse culture |
+| Who switches off first? | You do: research down 25% for 26 weeks | Everybody at noon: more attention | Sign last: more research |
+
+The answers count against the resistance to the pause, not with the support for it, because support stops at 100 and a lab that has all of it must still have something to win at the table. The most generous three answers together are worth 18 points, which takes an even chance to about 86%. They are forgotten once the talks are over. If the pause is refused, the window says whether it was close. It does not give the odds, because those count what rivals keep to themselves.
 
 ### 44.6 Stage Two — Containment posture and first request
 
