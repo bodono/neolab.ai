@@ -1,7 +1,12 @@
 import type { EventOptionDefinition } from "@neolab/content-schema";
 
+import { THROUGHPUT_TARGET } from "../compute/flops.ts";
 import { applyEffects } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
+import {
+  asGpuThroughput,
+  capabilityResearchIsFinished,
+} from "../events/finished-research.ts";
 import type { EventInstanceId, LabId } from "../model/ids.ts";
 import type { EventTokenValue, GameState, PactEnding } from "../model/state.ts";
 import { tick } from "../model/units.ts";
@@ -37,6 +42,8 @@ const INFORMED_INTELLIGENCE = 50;
 const ANSWER_FLAG = "pact:answer";
 export const PACT_ANSWERED_FLAG = "pact:first-answered";
 export const RIVAL_CAUGHT_FLAG = "pact:rival-caught";
+/** Set for as long as a pact runs, so that events which offer a second one can wait. */
+export const PACT_RUNNING_FLAG = "pact:running";
 
 const ENDING_NOTES: Readonly<Record<PactEnding, string>> = {
   "ran-its-course":
@@ -178,6 +185,7 @@ export function endPact(
     const flags = draft.labs[draft.run.playerLabId]?.flags;
     if (flags === undefined) return;
     delete flags[RIVAL_CAUGHT_FLAG];
+    delete flags[PACT_RUNNING_FLAG];
     // Somebody may be about to say the lab is breaking it. Now they say it did.
     delete flags[WHISTLE_PACT_FLAG];
   });
@@ -214,6 +222,8 @@ function startPact(
         rivals,
       },
     };
+    const lab = draft.labs[draft.run.playerLabId];
+    if (lab !== undefined) lab.flags[PACT_RUNNING_FLAG] = true;
   });
 }
 
@@ -225,16 +235,18 @@ function keepItAfterAll(tx: SimulationTransaction, pace: number, endsAt: number)
     if (live !== undefined) live.player = "keeping";
   });
   const durationWeeks = endsAt - state.run.tick;
-  if (durationWeeks <= 0) return;
+  const lab = state.labs[state.run.playerLabId];
+  if (durationWeeks <= 0 || lab === undefined) return;
+  const finished = capabilityResearchIsFinished(lab);
   applyEffects(
     tx,
     [
       {
         kind: "add-modifier",
         subject: { type: "lab", labId: state.run.playerLabId },
-        target: CAPABILITY_TARGET,
+        target: finished ? THROUGHPUT_TARGET : CAPABILITY_TARGET,
         operation: "multiply",
-        value: pace,
+        value: finished ? asGpuThroughput(pace) : pace,
         durationWeeks,
         tags: [PACT_TAG],
       },
@@ -362,6 +374,15 @@ export function pactOccurrence(state: Readonly<GameState>):
     : { triggerKey: `${OFFER_KEY}${String(answered + 1)}`, tokens: {} };
 }
 
+/** What keeping the pact from now on takes from the player, in words. */
+function yourShare(state: Readonly<GameState>, pace: number): string {
+  const lab = state.labs[state.run.playerLabId];
+  const less = (value: number) => `${String(Math.round((1 - value) * 100))}% less`;
+  return lab !== undefined && capabilityResearchIsFinished(lab)
+    ? `your GPUs get ${less(asGpuThroughput(pace))} done`
+    : `${less(pace)} capability research`;
+}
+
 /** What an answer does to the other labs, in the words shown on its button. */
 export function pactOptionNotes(
   state: Readonly<GameState>,
@@ -399,7 +420,7 @@ export function pactOptionNotes(
       return active === undefined
         ? ["The pact is already over, so there is nothing left to keep"]
         : [
-            `You slow down too: ${String(Math.round((1 - active.rivalPace) * 100))}% less capability research for the ${String(active.endsAt - state.run.tick)} weeks left in the pact`,
+            `You slow down too: ${yourShare(state, active.rivalPace)} for the ${String(active.endsAt - state.run.tick)} weeks left in the pact`,
           ];
     default:
       return [];

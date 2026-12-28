@@ -89,6 +89,8 @@ import {
 } from "./dialogue-registry.ts";
 import {
   CANDIDATE_PANEL_REVIEW_FLAG,
+  LAUNCH_INSPECTOR_FLAG,
+  PANEL_REVIEW_WEEKS,
   CANDIDATE_PROOF_OPENING_DURATION_FLAG,
 } from "./opening-posture.ts";
 import { enterFinalReview } from "./resolution.ts";
@@ -235,8 +237,13 @@ export function quoteCapabilityProofProject(
   };
   const postureWeeks = openingWeeks(CANDIDATE_PROOF_OPENING_DURATION_FLAG);
   const panelWeeks = openingWeeks(CANDIDATE_PANEL_REVIEW_FLAG);
-  const openingAdjustment = postureWeeks + panelWeeks;
-  const reviewWeeks = Math.max(0, postureWeeks) + panelWeeks;
+  const inspectorWeeks =
+    repeat === 0 && state.labs[labId]?.flags[LAUNCH_INSPECTOR_FLAG] === true
+      ? PANEL_REVIEW_WEEKS
+      : 0;
+  const outsideWeeks = panelWeeks + inspectorWeeks;
+  const openingAdjustment = postureWeeks + outsideWeeks;
+  const reviewWeeks = Math.max(0, postureWeeks) + outsideWeeks;
   const cashCostMillions = proof.cashCostMillions + repeat * 1_000;
   const auraCost = proof.auraCost + (repeat === 0 ? 0 : Math.min(6, repeat * 2));
   const blockers = commonBlockers(state, content, labId, cashCostMillions, auraCost);
@@ -523,6 +530,7 @@ export function beginCapabilityProof(
       delete candidate.flags[CANDIDATE_PROOF_OPENING_DURATION_FLAG];
       delete candidate.flags[CANDIDATE_PANEL_REVIEW_FLAG];
     }
+    delete draft.labs[draft.run.playerLabId]?.flags[LAUNCH_INSPECTOR_FLAG];
   });
   const currentAccess = tx.read().models[candidateModelId]?.accessLevel ?? 0;
   if (currentAccess < quote.proof.accessRequired) {

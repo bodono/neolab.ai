@@ -12,6 +12,7 @@ import { eventCashMultiplier, scaleEventCash } from "./event-cash.ts";
 import { governmentInterventionTriggerKey } from "./government-intervention-lifecycle.ts";
 import { gambleSettles, isGamble, type EventGambleResult } from "./gamble-results.ts";
 import { shownEventEffect } from "./shown-effect.ts";
+import { effectAsItLands } from "./finished-research.ts";
 import { eventHasSpentOption } from "./spent-gains.ts";
 
 import { cannotPay } from "../finance/affordability.ts";
@@ -1087,7 +1088,9 @@ export function previewEventOption(
     enabled: blockers.length === 0,
     blockers,
     knownCosts,
-    immediateEffects: scaleEventCash(option.immediateEffects, cashMultiplier),
+    immediateEffects: scaleEventCash(option.immediateEffects, cashMultiplier).map(
+      (effect) => effectAsItLands(state, content, effect),
+    ),
     uncertainty: option.checks.length === 0 ? "none" : "precommitted-checks",
     checkCount: option.checks.length,
     likelihoodPromises: option.checks.flatMap((check) =>
@@ -1304,7 +1307,9 @@ export function resolveEventOption(
         `Committed event outcome ${commitment.checkId}/${commitment.outcomeId} is missing`,
       );
     }
-    const effects = scaleEventCash(outcome.effects, cashMultiplier);
+    const effects = scaleEventCash(outcome.effects, cashMultiplier).map((effect) =>
+      effectAsItLands(tx.read(), content, effect),
+    );
     if (isGamble(check)) {
       const settled = gambleSettles(check);
       const before = tx.read();

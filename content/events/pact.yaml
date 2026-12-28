@@ -561,8 +561,8 @@ events:
         knownCosts: []
         previewKey: event.people.whistle-outside.find-out-who.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -15 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
           - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: 10, durationWeeks: 39, tags: [hunt] }
           - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
         checks: []
@@ -577,10 +577,23 @@ events:
         knownCosts: []
         previewKey: event.people.whistle-outside.no-comment.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
-          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
           - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
-        checks: []
+        checks:
+          - id: slow-news-day
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [a-panda] }
+            outcomes:
+              - id: a-panda
+                minimumInclusive: 0
+                maximumExclusive: 0.4
+                effects: []
+                memories: []
+              - id: front-page
+                minimumInclusive: 0.4
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -20, auraChangeKind: loss }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+                memories: []
         memories:
           - key: pact.whistle-outside.no-comment
             subjects: [{ type: player-lab }]

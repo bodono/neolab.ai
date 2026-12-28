@@ -23,6 +23,7 @@ import {
   listEligibleEventDefinitions,
   resolveEventOption,
 } from "../event-engine.ts";
+import { PACT_RUNNING_FLAG } from "../../politics/pact.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 const LETTER = contentId("base:event.people.pacing-letter");
@@ -168,6 +169,8 @@ describe("pace the frontier", () => {
     };
     const written = new Set(flags(STORYLINE, "set-flag"));
     const read = new Set(flags(STORYLINE, "has-flag"));
+    // The pact sets this one itself, for as long as it runs.
+    expect(read.delete(PACT_RUNNING_FLAG)).toBe(true);
     expect([...read].sort()).toEqual([...written].sort());
     expect(written.size).toBe(5);
   });

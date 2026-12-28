@@ -623,6 +623,12 @@ messages:
   event.rival.pact-found-out.question-the-chart.outcome.an-arrow: >-
     There was a second chart. It has an arrow. The arrow is pointing at you.
 
+  event.people.whistle-outside.no-comment.outcome.a-panda: >-
+    A panda was born at the zoo. You are on page nineteen, under the crossword.
+  event.people.whistle-outside.no-comment.outcome.front-page: >-
+    It was a quiet day for news. 'Declined to comment' is in the headline, and in the
+    second headline.
+
   event.rival.pact-rival-caught.show-everyone.outcome.they-blush: >-
     They blush. The camp beds go to a youth club, and everybody slows down properly.
   event.rival.pact-rival-caught.show-everyone.outcome.a-sleepover: >-

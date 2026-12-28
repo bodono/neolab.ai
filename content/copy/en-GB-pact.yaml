@@ -150,11 +150,12 @@ messages:
     two weeks.
   event.people.whistle-outside.find-out-who.label: "Find out who it was"
   event.people.whistle-outside.find-out-who.preview: >-
-    You never do. You do find out how many people now eat lunch in the car park.
+    You never do. You do find out how many people now eat lunch in the car park. Every
+    door in the building has a new lock.
   event.people.whistle-outside.no-comment.label: "Say nothing at all"
   event.people.whistle-outside.no-comment.preview: >-
-    The paper prints 'declined to comment' eleven times, each a little larger than the
-    last.
+    Somebody else may have bigger news today. If nobody does, the paper has a very large
+    typeface for 'declined to comment'.
 
   event.people.speaking-up.title: "There's a note under the door"
   event.people.speaking-up.body: >-

@@ -43,6 +43,7 @@ import {
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
 import { quoteCapabilityProofProject } from "../crisis-stages.ts";
+import { LAUNCH_INSPECTOR_FLAG } from "../opening-posture.ts";
 import {
   detectAndEnterDeploymentCrisis,
   detectEndgameTrigger,
@@ -582,6 +583,28 @@ describe("Deployment Crisis candidate lifecycle", () => {
           internallyReviewed: false,
           reviewWeeks: 0,
         });
+    });
+
+    it("sends the launch inspector to the lab that asked for one, once", () => {
+      const plain = declared(false);
+      const asked = structuredClone(plain) as DeepMutable<GameState>;
+      const lab = asked.labs[asked.run.playerLabId];
+      if (lab === undefined) throw new Error("Player lab missing");
+      lab.flags[LAUNCH_INSPECTOR_FLAG] = true;
+      lab.finance.cash = cashMillions(30_000);
+      expect(quote(asked)).toMatchObject({
+        durationWeeks: quote(plain).durationWeeks + 2,
+        internallyReviewed: true,
+        reviewWeeks: 2,
+      });
+      const begun = dispatch(asked, {
+        kind: "commit-capability-proof",
+        challengeId: "generalist-gauntlet",
+        verifierId: "blinded-internal",
+      });
+      expect(begun.labs[begun.run.playerLabId]?.flags).not.toHaveProperty(
+        LAUNCH_INSPECTOR_FLAG,
+      );
     });
 
     it("adds the panel to whatever opening the lab chose, in either order", () => {
