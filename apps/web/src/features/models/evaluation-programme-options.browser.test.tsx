@@ -100,7 +100,11 @@ describe("the list of tests a model can take", () => {
               ...model,
               evaluationCommitments: {
                 ...model.evaluationCommitments,
-                [test.id]: { ...quoted, pacingOptions },
+                [test.id]: {
+                  ...quoted,
+                  totalFlopLabel: "4.28 zettaFLOP",
+                  pacingOptions,
+                },
               },
             }}
             view={view}
@@ -112,6 +116,9 @@ describe("the list of tests a model can take", () => {
       );
       act(() => card?.querySelector("button")?.click());
       if (answer === undefined) throw new Error("the test could not be pressed");
+      // The bill only offers a choice of speed to a player who will be asked for one.
+      const bill = card?.querySelector("dl")?.textContent ?? "";
+      expect(bill.includes("choose 1–16 weeks")).toBe(answer === "asks");
       return answer;
     };
     expect(pressed([4, 2], [1, 8])).toBe(1);

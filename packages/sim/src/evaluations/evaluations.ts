@@ -1506,6 +1506,12 @@ function anomalyMitigationBonus(
 const ANOMALY_REMEDIATION_CASH_MULTIPLIER = 0.4;
 const ANOMALY_REMEDIATION_AURA_MULTIPLIER = 0.25;
 
+// The least a warning costs was set for a lab with a few hundred million behind
+// it. A garage worth $150M would pay a sixth of itself to look into one, so its
+// only working button was "Dismiss". Until the lab has grown into that minimum
+// it pays this many times the usual share of its value instead.
+const SMALL_LAB_SHARE_MULTIPLE = 5;
+
 export function quoteAnomalyAction(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1522,12 +1528,15 @@ export function quoteAnomalyAction(
     includeUnscoped: anomaly.ownerLabId === state.run.playerLabId,
     clampMin: 0,
   }).final;
+  const shareOfMark =
+    currentMark(state, content, anomaly.ownerLabId) * band.cashFractionOfMark;
+  const leastCashMillions =
+    shareOfMark > 0
+      ? Math.min(band.cashCostMillions, shareOfMark * SMALL_LAB_SHARE_MULTIPLE)
+      : band.cashCostMillions;
   const baseCashMillions = Math.min(
     band.maximumCashCostMillions,
-    Math.max(
-      band.cashCostMillions,
-      currentMark(state, content, anomaly.ownerLabId) * band.cashFractionOfMark,
-    ),
+    Math.max(leastCashMillions, shareOfMark),
   );
   const actionCashMultiplier =
     mode === "mitigation" ? ANOMALY_REMEDIATION_CASH_MULTIPLIER : 1;

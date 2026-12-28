@@ -32,6 +32,7 @@ import {
 import { DEPLOYMENT_MODE_RULES, deploymentModeRule } from "../endgame/resolution.ts";
 import { eventWording } from "../events/event-wording.ts";
 import { formatEventMessage } from "../events/message-format.ts";
+import { formatValuation } from "../finance/valuation.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
   AnomalyStatus,
@@ -1072,7 +1073,9 @@ function epilogueAudit(
       : focusLineage.superintelligenceTruth === "genuine"
         ? `${focusLineage.firstQualifyingModelName} was a genuine superintelligence.${focusLineage.variants.length > 1 ? " So was every later version of it." : ""}`
         : `${focusLineage.firstQualifyingModelName} was not a superintelligence.${focusLineage.variants.length > 1 ? " Nor was any later version of it, however capable it looked." : ""}${lostControl ? " It was clever enough to get away from you all the same. The real thing does that more often, but a model doesn't have to be real to be dangerous." : ""}`;
-  const pivotalMoment = projectPivotalMoment(state, proofLedger);
+  const pivotalMoment = wentBankrupt(state)
+    ? weekTheMoneyRanOut(state)
+    : projectPivotalMoment(state, proofLedger);
   return {
     belief,
     truth,
@@ -1791,10 +1794,7 @@ function projectCounterfactuals(
   if (state.run.endingId?.endsWith("the-long-pause") === true) {
     results.push(...candidatesLeftInTheVault(state, label));
   }
-  if (
-    results.length < 2 &&
-    state.run.endingId?.endsWith("the-worlds-most-expensive-insolvency") === true
-  ) {
+  if (results.length < 2 && wentBankrupt(state)) {
     results.push({
       label,
       title: "More cash in the bank",
@@ -1805,6 +1805,37 @@ function projectCounterfactuals(
   }
   return results.slice(0, 3);
 }
+
+function wentBankrupt(state: Readonly<GameState>): boolean {
+  return state.run.endingId?.endsWith("the-worlds-most-expensive-insolvency") === true;
+}
+
+/** The first week of the year below zero that ended the run. */
+function brokeSince(state: Readonly<GameState>): number {
+  const lab = state.labs[state.run.playerLabId];
+  return Math.max(0, state.run.tick - (lab?.finance.consecutiveNegativeCashWeeks ?? 0));
+}
+
+function weekTheMoneyRanOut(state: Readonly<GameState>): PostRunPivotalMoment {
+  return {
+    week: brokeSince(state),
+    title: "The week the money ran out",
+    observableEvidence:
+      "The cash balance went below zero, and the bank started to count.",
+    remainingChoice:
+      "The lab still had a year. It could have raised money, sold GPUs, put a model on sale or spent less.",
+  };
+}
+
+function bankruptcyCauses(state: Readonly<GameState>): readonly string[] {
+  const cash = state.labs[state.run.playerLabId]?.finance.cash ?? 0;
+  return [
+    `The money ran out in ${formatGameWeekInText(brokeSince(state))} and did not come back. By the end the lab was ${formatValuation(Math.abs(cash))} short.`,
+  ];
+}
+
+const BANKRUPTCY_EVIDENCE =
+  "The cash balance, at the top of every page. It had a minus sign in front of it for a year.";
 
 /** Another lab's superintelligence ended the run, well or badly. */
 function rivalWonRace(state: Readonly<GameState>): boolean {
@@ -2247,8 +2278,13 @@ function mechanicalCauses(
       : [`${GATE_LABELS[gate.gate]}: ${gateChance(gate, gate.probability, gate.draw)}`],
   );
   return {
-    weakestGates: raceLost ? [...raceCauses(state, content), ...failures] : failures,
+    weakestGates: [
+      ...(raceLost ? raceCauses(state, content) : []),
+      ...(wentBankrupt(state) ? bankruptcyCauses(state) : []),
+      ...failures,
+    ],
     evidenceAvailableBeforeFailure: [
+      ...(wentBankrupt(state) ? [BANKRUPTCY_EVIDENCE] : []),
       ...(raceLost ? raceEvidence(state, content) : []),
       ...evidence,
     ],
