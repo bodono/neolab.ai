@@ -33,6 +33,7 @@ describe("several papers in one week", () => {
     meta: { tick: 900 },
     identity: { labId: "lab:player" },
     research: { pendingPublicationPaperIds: ["paper:one"] },
+    politics: { office: {} },
   } as unknown as GameView;
 
   beforeEach(() => {
@@ -92,7 +93,8 @@ describe("several papers in one week", () => {
   });
 
   it("says when keeping a paper to itself would be a secret", () => {
-    const keptAs = (extra: Partial<ResearchPaperView>): string => {
+    const keptAs = (extra: Partial<ResearchPaperView>, promise?: object): string => {
+      const shown = { ...view, politics: { office: { promise } } } as unknown as GameView;
       const paper = {
         ...papers[0],
         authors: [],
@@ -114,7 +116,7 @@ describe("several papers in one week", () => {
           <PaperDossierDialog
             paper={paper}
             runtime={runtime}
-            view={view}
+            view={shown}
             onClose={() => undefined}
             onOpenResearch={() => undefined}
             onInspectResearcher={() => undefined}
@@ -128,5 +130,8 @@ describe("several papers in one week", () => {
     expect(keptAs({ secretIfKept: true })).toContain(
       "Becomes a secret that somebody could reveal",
     );
+    const secret = "That breaks your promise.";
+    expect(keptAs({})).not.toContain(secret);
+    expect(keptAs({}, { warnings: { secret } })).toContain(secret);
   });
 });

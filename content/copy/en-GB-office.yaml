@@ -76,6 +76,45 @@ messages:
     She thanks you for saying so plainly. The folder stays thin and she likes you slightly
     less.
 
+  # --- promise-again ---
+  event.office.promise-again.title: Promises are back in season
+  event.office.promise-again.body: >-
+    Hester Tarn at the {OFFICE} is collecting promises again. {FOLDER} She has two new
+    ones for {LAB} to look at, both small enough to keep. She still checks.
+  event.office.promise-again.education: >-
+    In 1996 the laboratories reading the human genome agreed to publish new DNA sequences
+    within 24 hours, so that nobody could keep them to themselves.
+  event.office.promise-again.open-papers.label: Promise to keep no secrets
+  event.office.promise-again.open-papers.preview: >-
+    For a year, whatever you discover goes out with your name on it. Your rivals
+    promise to read every word, and they'll keep that promise.
+  event.office.promise-again.single-launch.label: Promise to launch only once
+  event.office.promise-again.single-launch.preview: >-
+    One launch in a year, so it had better be a good one. Marketing asks whether a
+    launch party counts.
+  event.office.promise-again.that-will-do.label: Ask to be judged on results
+  event.office.promise-again.that-will-do.preview: >-
+    She says that's what the folder is for. She takes it back upstairs, and likes you
+    slightly less.
+
+  # --- promise-last ---
+  event.office.promise-last.title: Hester Tarn has brought the promise pen
+  event.office.promise-last.body: >-
+    The {OFFICE} has a pen for this now. {FOLDER} She has saved the two hardest
+    promises for last, and won't ask {LAB} for another. She doesn't mind waiting.
+  event.office.promise-last.access-freeze.label: Promise your models no more keys
+  event.office.promise-last.access-freeze.preview: >-
+    Whatever your models may touch today, they may touch for a year, and nothing else.
+    One of them has asked to see the minutes.
+  event.office.promise-last.no-new-training.label: Promise to train nothing new
+  event.office.promise-last.no-new-training.preview: >-
+    For half a year no new run starts. The training team discovers weekends, and one
+    of them takes up the cello.
+  event.office.promise-last.your-turn.label: Ask what the government will promise
+  event.office.promise-last.your-turn.preview: >-
+    She writes it down, because it's a fair question. Upstairs is too busy with it to
+    look at you for a while, and trusts you a little less.
+
   # --- promise-kept ---
   event.office.promise-kept.title: You did what you said
   event.office.promise-kept.body: >-
@@ -97,6 +136,42 @@ messages:
     There is a fund for good examples. Taking it makes you one, as several people will point
     out.
 
+  # --- promise-kept-again ---
+  event.office.promise-kept-again.title: You did what you said, again
+  event.office.promise-kept-again.body: >-
+    {LAB} promised {PROMISE}, and did. Hester Tarn only checked once this time. She
+    says that it's the nicest thing she can do for anybody.
+  event.office.promise-kept-again.borrow-checker.label: Ask to borrow the person who checks
+  event.office.promise-kept-again.borrow-checker.preview: >-
+    They come for a month, read your tests and sigh twice. Your testing is better for
+    good, and upstairs hears all about you.
+  event.office.promise-kept-again.good-drawer.label: Ask her to remember this one
+  event.office.promise-kept-again.good-drawer.preview: >-
+    She ties a knot in her handkerchief, which is how it was done before databases. No
+    gift this time, but she'll owe you one.
+  event.office.promise-kept-again.share-form.label: Let her send your form to everybody
+  event.office.promise-kept-again.share-form.preview: >-
+    Every other lab now has to fill it in, and they know whose fault that is. It slows
+    them down. It also makes you look like the government's favourite.
+
+  # --- promise-kept-habit ---
+  event.office.promise-kept-habit.title: You are becoming predictable
+  event.office.promise-kept-habit.body: >-
+    {LAB} promised {PROMISE}, and did. Hester Tarn had the form ready. She has started
+    to use you as an example, and not the usual sort.
+  event.office.promise-kept-habit.surprise-me.label: Ask her to surprise you one day
+  event.office.promise-kept-habit.surprise-me.preview: >-
+    She doesn't do surprises, so she makes a note to practise. Nothing today, a favour
+    later.
+  event.office.promise-kept-habit.tell-investors.label: Tell your investors
+  event.office.promise-kept-habit.tell-investors.preview: >-
+    They had you down as reckless, and had rather liked it. For a year they offer
+    more, because somebody else has done the checking.
+  event.office.promise-kept-habit.frame-it.label: Hang the form in the canteen
+  event.office.promise-kept-habit.frame-it.preview: >-
+    It goes between the menu and the fire drill. People are proud of it for a year,
+    and start to tell you things sooner.
+
   # --- promise-broken ---
   event.office.promise-broken.title: About that promise
   event.office.promise-broken.body: >-
@@ -116,6 +191,43 @@ messages:
   event.office.promise-broken.define-promise.preview: >-
     Your lawyer finds four meanings. It costs money, saves most of your face today and
     leaves the question open.
+
+  # --- promise-broken-again ---
+  event.office.promise-broken-again.title: About the other promise
+  event.office.promise-broken-again.body: >-
+    {LAB} promised {PROMISE}. It did not happen. Hester Tarn has brought the original,
+    with your signature, and the same packet of biscuits as last time. Nobody has
+    opened it.
+  event.office.promise-broken-again.read-it-out.label: Read it out to the whole lab
+  event.office.promise-broken-again.read-it-out.preview: >-
+    It's shorter than anybody remembered. She is still disappointed, and so is the
+    audience, but three people tell you about something else before lunch.
+  event.office.promise-broken-again.half-of-it.label: Offer to do half of it, late
+  event.office.promise-broken-again.half-of-it.preview: >-
+    She calls that a compromise, and writes 'half' beside your name. It costs money
+    and some of her trust.
+  event.office.promise-broken-again.other-department.label: >-
+    Say that it was another department
+  event.office.promise-broken-again.other-department.preview: >-
+    She asks for its phone number. It's yours. She trusts you a good deal less.
+
+  # --- promise-broken-last ---
+  event.office.promise-broken-last.title: There are no biscuits this time
+  event.office.promise-broken-last.body: >-
+    {LAB} promised {PROMISE}. It did not happen. Hester Tarn puts the page on the table
+    and lets you read your own signature.
+  event.office.promise-broken-last.publish-them-all.label: Publish every promise you broke
+  event.office.promise-broken-last.publish-them-all.preview: >-
+    It's a short book, and it sells quite well. It's embarrassing, and your own people
+    now bring you bad news while it's still small.
+  event.office.promise-broken-last.pay-to-be-watched.label: Pay somebody to watch you
+  event.office.promise-broken-last.pay-to-be-watched.preview: >-
+    They sit in your meetings and clear their throat at the right moments. Work slows
+    for half a year. She thinks it's the first good idea you've had.
+  event.office.promise-broken-last.say-nothing.label: Say nothing, and finish your tea
+  event.office.promise-broken-last.say-nothing.preview: >-
+    So does she. It's the longest cup of tea that either of you has had, and at the
+    end of it she trusts you a good deal less.
 
   # --- old-question ---
   event.office.old-question.title: She has found the old letter
@@ -142,43 +254,66 @@ messages:
   event.office.old-question-again.title: She has found the old letter again
   event.office.old-question-again.body: >-
     You still have a question open: {ABOUT}. The letter has survived a move and a small
-    flood, and now has a plastic sleeve. Hester Tarn wonders whether now would be a good time.
+    flood, and now has a plastic sleeve. Hester Tarn asks whether you've had a moment.
   event.office.old-question-again.education: >-
     UK public bodies must normally answer a freedom of information request within 20 working
     days. Some hard cases may take longer, but they have to write and say why.
   event.office.old-question-again.answer.label: Answer it properly, this time
   event.office.old-question-again.answer.preview: >-
-    Two people spend a fortnight in the old filing cabinets. The question closes, she sends
+    Somebody has to go down to the cellar with a torch. The question closes, she sends
     back the plastic sleeve, and three of her colleagues ask to visit.
-  event.office.old-question-again.consultants.label: Pay somebody to answer it beautifully
+  event.office.old-question-again.consultants.label: Pay for a very long opinion
   event.office.old-question-again.consultants.preview: >-
-    A hundred and ten pages, two ribbons and one useful sentence. The question closes. So
-    does part of the budget.
+    A hundred and ten pages, two ribbons and one useful sentence. It costs money, and
+    the question closes.
   event.office.old-question-again.extension.label: Ask for another extension
   event.office.old-question-again.extension.preview: >-
-    She has had a rubber stamp made for this. It's a nice stamp. The question stays open,
-    and she comes back in a year.
+    She has had a rubber stamp made for this. It's a nice stamp. The question stays
+    open, she trusts you a little less, and she comes back in a year.
 
   # --- old-question-cake: every year after that ---
   event.office.old-question-cake.title: The old letter has had a birthday
   event.office.old-question-cake.body: >-
-    It's still open: {ABOUT}. The letter has been here longer than the kettle, so there was
-    cake. Hester Tarn has saved you a slice, and wonders whether now would be a good time.
+    It's still open: {ABOUT}. The letter has been here longer than the kettle, so
+    there was cake. Hester Tarn has saved you a slice, in case you'd like to say
+    something.
   event.office.old-question-cake.education: >-
     In 2007 a US research group asked government offices for their oldest unanswered
     information requests. Some had been waiting since the 1980s.
   event.office.old-question-cake.answer.label: Answer it, and bring a candle
   event.office.old-question-cake.answer.preview: >-
-    Two people spend a fortnight finding out what you did. The question closes. She frames
-    the letter, and her visitors ask to see where it came from.
-  event.office.old-question-cake.consultants.label: Pay somebody to answer it beautifully
+    It takes a week to find anybody who was there. The question closes. She frames the
+    letter, and her visitors ask to see where it came from.
+  event.office.old-question-cake.consultants.label: Pay for an answer with a foreword
   event.office.old-question-cake.consultants.preview: >-
-    A hundred and fifty pages, with a foreword about the journey. The question closes. So
-    does part of the budget.
+    A hundred and fifty pages, and the foreword is about the journey. The question
+    closes. The invoice has a foreword too.
   event.office.old-question-cake.extension.label: Ask for the usual extension
   event.office.old-question-cake.extension.preview: >-
-    She says yes before you've finished asking. The question stays open, and she comes back
-    in a year. She'll bring the cake.
+    She says yes before you've finished asking, and trusts you slightly less. The
+    question can wait another year. She'll bring the cake.
+
+  # --- old-question-last ---
+  event.office.old-question-last.title: The old letter is due to retire
+  event.office.old-question-last.body: >-
+    It's still open: {ABOUT}. The letter has its own chair, and has been lent to a
+    museum. Hester Tarn has looked up its pension. This is the last time that she'll
+    ask.
+  event.office.old-question-last.education: >-
+    In the UK, government records that are worth keeping go to the National Archives,
+    where most are open to the public. The rule is 20 years. It used to be 30.
+  event.office.old-question-last.answer.label: Answer it at its leaving party
+  event.office.old-question-last.answer.preview: >-
+    The answer fits on one side of paper. The question closes, the letter gets a
+    clock, and everybody at the party asks to see your lab.
+  event.office.old-question-last.consultants.label: Pay for an answer in leather
+  event.office.old-question-last.consultants.preview: >-
+    Two hundred pages and an index, which is the only part that anybody reads. It
+    costs a good deal, and the question closes.
+  event.office.old-question-last.let-it-retire.label: Let it retire unanswered
+  event.office.old-question-last.let-it-retire.preview: >-
+    She shakes it by the corner and sees it to the lift. The question closes for good.
+    She had expected better of you.
 
   # --- needs-a-hand ---
   event.office.needs-a-hand.title: The {OFFICE} has one GPU and a question
@@ -242,6 +377,64 @@ messages:
   event.office.favour-list.keep-it.preview: >-
     She folds the list and puts it back in the good drawer. Some letters are easier with a
     favour in hand.
+
+  # --- favour-list-2 ---
+  event.office.favour-list-2.title: Hester Tarn has a new list
+  event.office.favour-list-2.body: >-
+    Hester Tarn owes {LAB} a favour. Somebody finally did everything on the old list,
+    which surprised everyone, so she has written another and checked the spelling
+    twice.
+  event.office.favour-list-2.education: >-
+    The UK's National Archives still has Domesday Book, a survey of who owned what in
+    England. William the Conqueror ordered it in 1085.
+  event.office.favour-list-2.archive.label: Ask her to open the national archive
+  event.office.favour-list-2.archive.preview: >-
+    Nine hundred years of paper, mostly about fields. Training runs cost less for a
+    year, and your models have strong views on hedges. That is the favour used.
+  event.office.favour-list-2.electricity.label: Ask to move up the queue for electricity
+  event.office.favour-list-2.electricity.preview: >-
+    You were behind a swimming pool, which has been very decent about it. Power for
+    your own GPUs costs less for a year. That is the favour used.
+  event.office.favour-list-2.keep-it.label: Say that nothing is urgent
+  event.office.favour-list-2.keep-it.preview: >-
+    She writes that down, because nobody has ever said it to her before. The favour
+    stays yours, and some letters are easier with one in hand.
+
+  # --- favour-list-3 ---
+  event.office.favour-list-3.title: The list has been laminated
+  event.office.favour-list-3.body: >-
+    Hester Tarn owes {LAB} a favour, and has had the newest list laminated. Everything
+    on it can be done by Thursday.
+  event.office.favour-list-3.launch-stamp.label: Have your launch papers stamped early
+  event.office.favour-list-3.launch-stamp.preview: >-
+    There is a stamp, and she knows which drawer it's in. Launches take less time for
+    a year. That is the favour used.
+  event.office.favour-list-3.minister.label: Ask for a minister to press a button
+  event.office.favour-list-3.minister.preview: >-
+    The button isn't connected to anything. The minister says 'remarkable' four times,
+    and new customers come faster for a year. That is the favour used.
+  event.office.favour-list-3.keep-it.label: Put it back in the drawer
+  event.office.favour-list-3.keep-it.preview: >-
+    The drawer is full of other people's birthday cards, but she makes room. The
+    favour is still yours.
+
+  # --- favour-list-4 ---
+  event.office.favour-list-4.title: She would like to owe you nothing
+  event.office.favour-list-4.body: >-
+    Hester Tarn owes {LAB} a favour, and has not been sleeping well. This is the last
+    list that she means to write. She would be very happy if you picked something.
+  event.office.favour-list-4.quiet-word.label: Ask for a quiet word upstairs
+  event.office.favour-list-4.quiet-word.preview: >-
+    It's so quiet that nobody is sure it happened. The government looks at you a good
+    deal less. That is the favour used.
+  event.office.favour-list-4.testers.label: Borrow the government's testers
+  event.office.favour-list-4.testers.preview: >-
+    Four people and a kettle. They find things that you had hoped nobody would, and
+    your safety research speeds up for half a year. That is the favour used.
+  event.office.favour-list-4.keep-it.label: Say that some debts are nice to have
+  event.office.favour-list-4.keep-it.preview: >-
+    She thinks about it for a long time, and decides that you may be right. There
+    won't be another list, but the favour is still yours.
 
   # --- your-paragraph ---
   event.office.your-paragraph.title: The paragraph is now the law
@@ -379,79 +572,11 @@ messages:
 
   # --- letters that come back: the second time and after ---
   # office.old-question-cake, when it comes back
-  event.office.old-question-cake.again-1.title: The old letter has its own chair
-  event.office.old-question-cake.again-1.body: >-
-    It's still open: {ABOUT}. The letter is now senior to two of Hester Tarn's
-    colleagues, so they have given it a chair. She wonders whether now would be a good
-    time.
-  event.office.old-question-cake.again-2.title: The old letter is in the training course
-  event.office.old-question-cake.again-2.body: >-
-    It's still open: {ABOUT}. New staff are shown the letter on day one, as an
-    example of patience. Hester Tarn gives the talk. She wonders whether now
-    would be a good time.
-  event.office.old-question-cake.again-3.title: The old letter has been to a museum
-  event.office.old-question-cake.again-3.body: >-
-    It's still open: {ABOUT}. A museum of office life borrowed the letter for the
-    summer, and visitors liked it. Hester Tarn has it back, and wonders whether now
-    would be a good time.
-  event.office.old-question-cake.again-4.title: The old letter may retire before you answer
-  event.office.old-question-cake.again-4.body: >-
-    It's still open: {ABOUT}. The letter has worked for so many years that Hester Tarn
-    has looked up its pension. She wonders whether now would be a good time.
 
   # office.promise, when it comes back
-  event.office.promise.again-1.title: The promise folder is open again
-  event.office.promise.again-1.body: >-
-    Hester Tarn at the {OFFICE} is collecting promises again. {FOLDER} She would like
-    one from {LAB}, small enough to keep. She still checks.
-  event.office.promise.again-2.title: Promises are back in season
-  event.office.promise.again-2.body: >-
-    Every few years the {OFFICE} asks {LAB} for a promise. {FOLDER} Small is fine.
-    Hester Tarn says that the small ones are the ones people keep.
-  event.office.promise.again-3.title: Hester Tarn has brought the promise pen
-  event.office.promise.again-3.body: >-
-    The {OFFICE} has a pen for this now. {FOLDER} If {LAB} has a promise in it, Hester
-    Tarn doesn't mind waiting. She has brought a sandwich.
 
   # office.promise-kept, when it comes back
-  event.office.promise-kept.again-1.title: You did what you said, again
-  event.office.promise-kept.again-1.body: >-
-    {LAB} promised {PROMISE}, and did. Hester Tarn only checked once this time. She
-    says that it's the nicest thing she can do for anybody.
-  event.office.promise-kept.again-2.title: You are becoming predictable
-  event.office.promise-kept.again-2.body: >-
-    {LAB} promised {PROMISE}, and did. Hester Tarn had the form ready. She has started
-    to use you as an example, and not the usual sort.
-  event.office.promise-kept.again-3.title: The good drawer is filling up
-  event.office.promise-kept.again-3.body: >-
-    {LAB} promised {PROMISE}, and did. The form for this has been used so often that
-    it now has a second page. Hester Tarn has written 'well done' on it, in pen.
 
   # office.promise-broken, when it comes back
-  event.office.promise-broken.again-1.title: About the other promise
-  event.office.promise-broken.again-1.body: >-
-    {LAB} promised {PROMISE}. It did not happen. Hester Tarn has brought the original,
-    with your signature, and the same packet of biscuits as last time. Nobody has
-    opened it.
-  event.office.promise-broken.again-2.title: About that promise, again
-  event.office.promise-broken.again-2.body: >-
-    {LAB} promised {PROMISE}. It did not happen. Hester Tarn has stopped bringing
-    biscuits. She puts the page on the table and lets you read your own signature.
 
   # office.favour-list, when it comes back
-  event.office.favour-list.again-1.title: Hester Tarn has brought the list again
-  event.office.favour-list.again-1.body: >-
-    Hester Tarn owes {LAB} a favour. The list has changed a little: one thing has been
-    added, and one crossed out, because somebody finally did it.
-  event.office.favour-list.again-2.title: The list has been laminated
-  event.office.favour-list.again-2.body: >-
-    Hester Tarn owes {LAB} a favour, and the list has been out so often that she has
-    had it laminated. Everything on it can still be done by Thursday.
-  event.office.favour-list.again-3.title: The list comes with biscuits
-  event.office.favour-list.again-3.body: >-
-    Hester Tarn owes {LAB} a favour. She has brought the list and some biscuits, in
-    case it was the list that was putting you off.
-  event.office.favour-list.again-4.title: She would like to owe you nothing
-  event.office.favour-list.again-4.body: >-
-    Hester Tarn owes {LAB} a favour, and has not been sleeping well. The list is in
-    her bag. She would be very happy if you picked something.

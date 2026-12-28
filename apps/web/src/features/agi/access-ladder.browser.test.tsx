@@ -31,8 +31,12 @@ function rung(level: number, safetyTone: string, currentLevel: number): object {
   };
 }
 
-function viewAt(currentLevel: number): GameView {
+function viewAt(currentLevel: number, promisedLevel?: number): GameView {
+  const access = { level: promisedLevel, text: "That breaks your promise." };
   return {
+    politics: {
+      office: promisedLevel === undefined ? {} : { promise: { warnings: { access } } },
+    },
     meta: { tick: 12, labMaturity: { features: ["autonomy"] } },
     identity: { labId: "run:lab:player" },
     facilities: { projects: [] },
@@ -78,9 +82,11 @@ describe("the access ladder", () => {
     mount.remove();
   });
 
-  function show(currentLevel: number): void {
+  function show(currentLevel: number, promisedLevel?: number): void {
     act(() => {
-      root.render(<AgiWorkspace runtime={runtime} view={viewAt(currentLevel)} />);
+      root.render(
+        <AgiWorkspace runtime={runtime} view={viewAt(currentLevel, promisedLevel)} />,
+      );
     });
   }
   function press(label: string): void {
@@ -107,6 +113,16 @@ describe("the access ladder", () => {
       kind: "set-model-autonomy",
       level: 2,
     });
+  });
+
+  it("says which levels would break a promise to give no more", () => {
+    show(1);
+    expect(mount.textContent).not.toContain("That breaks your promise.");
+    show(1, 1);
+    const warned = [...mount.querySelectorAll(".autonomy-rung")].map((shown) =>
+      shown.textContent?.includes("That breaks your promise."),
+    );
+    expect(warned).toEqual([false, false, true, true]);
   });
 
   it("does not ask about the first level, or about taking access away", () => {

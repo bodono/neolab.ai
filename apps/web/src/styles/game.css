@@ -23244,6 +23244,14 @@ html[data-theme="dark"] .research-has-no-gpus {
 .paper-discovery-publication .publication-tradeoff {
   color: #d8e7e1;
 }
+.publication-actions > div > article > p.office-promise-warning {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.paper-discovery-publication .publication-actions p.office-promise-warning {
+  color: #ffb796;
+}
 .paper-discovery-publication .publication-actions button {
   color: #10241c;
   border-color: #8be2c1;
@@ -31253,6 +31261,9 @@ html[data-theme="dark"] .dossier-assignment-panel {
 .training-dialog-actions .validation-error {
   color: #ffad98 !important;
 }
+.training-dialog-actions .office-promise-warning {
+  color: #ffb796;
+}
 .training-dialog-actions.training-cooldown-active {
   border-top: 4px solid #efb650;
   background: linear-gradient(90deg, rgb(239 182 80 / 17%), transparent 58%), #302017;
@@ -31693,13 +31704,14 @@ html[data-theme="dark"] .training-final-briefing .training-quote div {
 }
 .training-compute-hero {
   margin-bottom: 2px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 2px 14px;
-  align-items: end;
+  align-items: flex-end;
+  justify-content: space-between;
 }
 .training-compute-hero > span {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   color: #4d7586;
   font:
     800 10px "SFMono-Regular",
@@ -31709,6 +31721,7 @@ html[data-theme="dark"] .training-final-briefing .training-quote div {
 }
 .training-compute-hero strong {
   color: #174e68;
+  white-space: nowrap;
   font:
     800 28px/1.05 "SFMono-Regular",
     Consolas,

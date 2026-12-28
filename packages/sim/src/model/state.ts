@@ -1168,7 +1168,13 @@ export type GovernmentProgrammeId =
   | "defence-applications"
   | "national-champion";
 
-export type OfficePromiseKind = "safety-share" | "evaluate-first";
+export type OfficePromiseKind =
+  | "safety-share"
+  | "evaluate-first"
+  | "open-papers"
+  | "single-launch"
+  | "access-freeze"
+  | "no-new-training";
 
 /** What the government's one civil servant remembers about the lab. */
 export interface GovernmentOfficeState {
@@ -1184,6 +1190,8 @@ export interface GovernmentOfficeState {
   readonly promise?: {
     readonly kind: OfficePromiseKind;
     readonly safetyShareBasisPoints?: BasisPoints;
+    /** The most access any model had on the day, for a promise to give no more. */
+    readonly accessCeiling?: AutonomyAccessLevel;
     readonly madeAt: Tick;
     readonly dueAt: Tick;
     readonly weeksBelow: number;

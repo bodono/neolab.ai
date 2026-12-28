@@ -420,6 +420,7 @@ export function OverlayHost({
           ? undefined
           : validation.errors.map((error) => error.message).join(" · ")
         : "a newer model is now current";
+      const promised = view.politics.office.promise?.warnings.access;
       return (
         <ModalFocusBoundary
           key={selection.item.key}
@@ -430,6 +431,9 @@ export function OverlayHost({
             crisisControlled={view.endgame.active}
             grantAvailable={grantAvailable}
             {...(grantBlocker === undefined ? {} : { grantBlocker })}
+            {...(promised === undefined || requestedLevel <= promised.level
+              ? {}
+              : { promiseWarning: promised.text })}
             onDecline={() => onAcknowledgePresentation(selection.item.key)}
             onGrant={({ confirmationText, handOn }) => {
               if (!grantAvailable) return;

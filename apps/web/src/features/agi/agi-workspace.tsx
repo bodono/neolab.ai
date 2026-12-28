@@ -49,6 +49,7 @@ export function AgiWorkspace({
   const candidateProgrammeAvailable =
     view.meta.labMaturity?.features.includes("agi") ?? true;
   const currentRung = view.models.autonomy.levels.find((rung) => rung.current);
+  const promiseWarning = view.politics.office.promise?.warnings.access;
   const standingOrder = ((): StandingOrder | undefined => {
     const inForce = view.models.autonomy.standingAccessLevel;
     if (currentRung === undefined || (inForce === undefined && !currentRung.canHandOn)) {
@@ -378,6 +379,11 @@ export function AgiWorkspace({
                     <p>{rung.exposedSystems.join(" · ")}</p>
                   </section>
                   <small className="autonomy-cost">{rung.costLabel}</small>
+                  {promiseWarning === undefined ||
+                  !rung.unlocked ||
+                  rung.level <= promiseWarning.level ? null : (
+                    <p className="office-promise-warning">{promiseWarning.text}</p>
+                  )}
                 </div>
                 {!rung.unlocked && rung.level > 0 ? (
                   <div className="autonomy-unlock-progress">

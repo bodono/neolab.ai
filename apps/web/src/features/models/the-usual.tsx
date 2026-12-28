@@ -76,7 +76,9 @@ function testsStep(
   );
   const sameAgain = possible.filter(({ definitionId }) => wanted.has(definitionId));
   const promised =
-    sameAgain.length === 0 && card.deployment.launchPromiseWarning !== undefined;
+    sameAgain.length === 0 &&
+    view.politics.office.promise?.kind === "evaluate-first" &&
+    card.deployment.launchPromiseWarning !== undefined;
   const tests = promised
     ? possible
         .toSorted(
@@ -186,7 +188,9 @@ function trainingStep(
   if (high >= AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY) return undefined;
   const { cleanRun, totalLoss } = quote.reliability;
   const leaves = whatARunLeaves(view, quote.reservedPhysicalGpus);
+  const promiseWarning = view.politics.office.promise?.warnings.training;
   const cautions = [
+    ...(promiseWarning === undefined ? [] : [promiseWarning]),
     ...(cleanRun < 0.5
       ? [
           `It will probably run into trouble. The chance of losing it for good is ${String(Math.round(totalLoss * 100))}%.`,

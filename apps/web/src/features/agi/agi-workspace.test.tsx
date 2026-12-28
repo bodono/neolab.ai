@@ -13,6 +13,7 @@ function autonomyLessonView(): GameView {
         features: ["autonomy"],
       },
     },
+    politics: { office: {} },
     models: {
       candidateProgramme: {
         components: [],

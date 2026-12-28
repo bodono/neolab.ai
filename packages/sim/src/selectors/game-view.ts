@@ -312,18 +312,22 @@ import {
 import {
   OFFICIAL,
   OPEN_QUESTION_PRESSURE,
-  PROMISE_FORGIVEN_WEEKS,
-  belowPromisedShare,
   favourOwed,
   officeLetterWaiting,
   officeName,
   officeNote,
   officeOpen,
   openQuestionAbout,
+} from "../politics/office.ts";
+import {
+  PROMISE_FORGIVEN_WEEKS,
+  belowPromisedShare,
+  officePromiseWarnings,
   promiseText,
   safetyShareWarning,
   untestedLaunchWarning,
-} from "../politics/office.ts";
+  type OfficePromiseWarnings,
+} from "../politics/office-promises.ts";
 import {
   projectPact,
   projectSecrets,
@@ -336,6 +340,7 @@ import type {
   LabState,
   LobbyingApproach,
   LobbyingObjective,
+  OfficePromiseKind,
 } from "../model/state.ts";
 import {
   calculateResearchOutputModifier,
@@ -2039,6 +2044,7 @@ export interface GovernmentOfficeView {
     readonly pressure: number;
   };
   readonly promise?: {
+    readonly kind: OfficePromiseKind;
     readonly text: string;
     readonly weeksLeft: number;
     readonly weeksTotal: number;
@@ -2051,6 +2057,8 @@ export interface GovernmentOfficeView {
       /** Shown beside any allocation below the promised share. */
       readonly warning: string;
     };
+    /** Shown beside the buttons that would break it. */
+    readonly warnings: OfficePromiseWarnings;
   };
   readonly promisesKept: number;
   readonly promisesBroken: number;
@@ -3793,7 +3801,9 @@ function projectGovernmentOffice(
       ? {}
       : {
           promise: {
+            kind: promise.kind,
             text: promiseText(promise),
+            warnings: officePromiseWarnings(state),
             weeksLeft: Math.max(0, promise.dueAt - state.run.tick),
             weeksTotal: promise.dueAt - promise.madeAt,
             ...(promise.safetyShareBasisPoints === undefined
@@ -5484,7 +5494,8 @@ function projectModels(
         ...(() => {
           const warning =
             model.ownerLabId === state.run.playerLabId
-              ? untestedLaunchWarning(state, model.id)
+              ? (untestedLaunchWarning(state, model.id) ??
+                officePromiseWarnings(state).launch)
               : undefined;
           return warning === undefined ? {} : { launchPromiseWarning: warning };
         })(),

@@ -1093,8 +1093,16 @@ const labSchema = z
             questionAsksAt: tickSchema.optional(),
             promise: z
               .object({
-                kind: z.enum(["safety-share", "evaluate-first"]),
+                kind: z.enum([
+                  "safety-share",
+                  "evaluate-first",
+                  "open-papers",
+                  "single-launch",
+                  "access-freeze",
+                  "no-new-training",
+                ]),
                 safetyShareBasisPoints: basisPointsSchema.optional(),
+                accessCeiling: z.number().int().min(0).max(5).optional(),
                 madeAt: tickSchema,
                 dueAt: tickSchema,
                 weeksBelow: z.number().int().nonnegative(),
