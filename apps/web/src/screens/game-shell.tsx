@@ -120,6 +120,13 @@ import {
 } from "./crisis-decision-key.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
+/** A lab with two years of cash counts weeks. One with a century of it need not. */
+function runwayLabel(weeks: number): string {
+  return weeks > 520
+    ? "Over ten years' runway"
+    : `${String(Math.floor(weeks))} weeks runway`;
+}
+
 function formatSignedCashflow(millions: number): string {
   return `${millions >= 0 ? "+" : ""}${formatValuation(millions)}`;
 }
@@ -1820,7 +1827,7 @@ export function GameShell({
           <small>
             {view.finance.runway.isInfinite
               ? "Infinite runway"
-              : `${view.finance.runway.weeks?.toFixed(1) ?? "0"} weeks runway`}
+              : runwayLabel(view.finance.runway.weeks ?? 0)}
           </small>
           {view.finance.balanceMillions < 0 ? (
             <small className="negative-cash-clock">

@@ -13820,6 +13820,9 @@ html[data-theme="dark"] .programme-card {
   color: color-mix(in srgb, var(--ink) 72%, var(--green));
   font-weight: 800;
 }
+.procurement-row-blocker {
+  color: var(--orange-text);
+}
 .replace-old-gpus {
   display: flex;
   flex-wrap: wrap;

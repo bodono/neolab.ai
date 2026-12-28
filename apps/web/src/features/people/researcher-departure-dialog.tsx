@@ -9,12 +9,14 @@ export function ResearcherDepartureDialog({
   researcherName,
   reason,
   rivalLabName,
+  leftAgainstOddsPercent,
   onReviewPeople,
   onResume,
 }: {
   readonly researcherName: string;
   readonly reason: ResearcherDepartureReason | undefined;
   readonly rivalLabName?: string;
+  readonly leftAgainstOddsPercent?: number;
   readonly onReviewPeople: () => void;
   readonly onResume: () => void;
 }): ReactElement {
@@ -32,6 +34,9 @@ export function ResearcherDepartureDialog({
           {reason === "poached" && rivalLabName !== undefined
             ? `They accepted an offer from ${rivalLabName}.`
             : describeResearcherDeparture(reason)}
+          {leftAgainstOddsPercent === undefined
+            ? null
+            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. They thanked you for it, twice.`}
         </p>
         <p className="confirmation-warning">
           Their bonuses no longer apply. The Lab feed records why they left.

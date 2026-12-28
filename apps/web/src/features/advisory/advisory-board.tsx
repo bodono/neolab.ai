@@ -451,7 +451,12 @@ export function buildAdvisoryRecommendations(
   const unassignedResearcher = view.people.roster.find(
     (researcher) => researcher.assignment === undefined,
   );
-  if (unassignedResearcher !== undefined) {
+  const led = new Set(view.people.roster.map(({ assignment }) => assignment?.targetId));
+  const openProgramme = [
+    ...view.research.capabilityDomains,
+    ...view.research.safetyPrograms,
+  ].some(({ programId, level }) => level < 100 && !led.has(programId));
+  if (unassignedResearcher !== undefined && openProgramme) {
     recommendations.push({
       id: `assign-researcher:${unassignedResearcher.researcherId}`,
       score: 107,

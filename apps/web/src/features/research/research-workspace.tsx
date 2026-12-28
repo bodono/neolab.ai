@@ -915,7 +915,7 @@ export function PaperDiscoveryDialog({
             </strong>
             <small>
               {paper.unlockLabels.length === 0
-                ? "The discovery still advances science and score"
+                ? "It still adds to science and to your score"
                 : `${paper.unlockLabels[0]}${paper.unlockLabels.length > 1 ? ` · +${String(paper.unlockLabels.length - 1)} more below` : ""}`}
             </small>
           </article>

@@ -1067,7 +1067,7 @@ export const LEADER_BANTER: readonly LeaderBanterDefinition[] = [
     trigger: "any",
     speakers: ["thomas-hassabi", "dario-amodeo"],
     about: "thomas-hassabi",
-    headline: "Swarkesh has read Dennis Hassabi's thesis",
+    headline: "Dwarkash has read Dennis Hassabi's thesis",
     lines: [
       {
         by: "host",
@@ -1202,7 +1202,7 @@ export const LEADER_BANTER: readonly LeaderBanterDefinition[] = [
     trigger: "any",
     speakers: ["dario-amodeo", "sam-altmann"],
     about: "field",
-    headline: "Swarkesh asks two rivals to swap sides",
+    headline: "Dwarkash asks two rivals to swap sides",
     lines: [
       {
         by: "host",
@@ -1253,7 +1253,7 @@ export const LEADER_BANTER: readonly LeaderBanterDefinition[] = [
     trigger: "any",
     speakers: ["dario-amodeo", "liang-wenfang"],
     about: "field",
-    headline: "Swarkesh has drawn two lines on one chart",
+    headline: "Dwarkash has drawn two lines on one chart",
     lines: [
       {
         by: "host",

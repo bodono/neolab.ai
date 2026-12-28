@@ -59,8 +59,10 @@ export function CaretakerReturnDialog({
             <strong>Regular model · Access {item.accessLevel}</strong>
             <p>
               {item.modelDisplayName} returns to its pre-nomination access and cannot be
-              nominated again. It was the real thing, though, so any variant of it is
-              genuine superintelligence too.
+              nominated again.{" "}
+              {item.provenCopyFromTick === undefined
+                ? "It was the real thing, though, and it has been very polite about that."
+                : "It was the real thing, though, so your copy of it is genuine superintelligence too."}
             </p>
           </section>
 

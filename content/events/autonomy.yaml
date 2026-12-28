@@ -347,7 +347,6 @@ events:
         metric: player.politics.governmentAttention
     tokenBindings:
       - { token: MODEL_NAME, source: trigger-text }
-      - { token: LAB, source: player-lab-name }
     options:
       - id: disclose
         labelKey: event.autonomy.egress.disclose.label

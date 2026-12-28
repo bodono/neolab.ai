@@ -1209,7 +1209,7 @@ export function acceptFundingOffer(
     // vacuously for new runs.
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${roundLabel} closed: accepted ${accepted.investorStyle} funding offer for ${formatValuation(accepted.cashMillions)} with ${String(accepted.conditions.length)} condition(s).`,
+      summary: `${roundLabel} closed: ${formatValuation(accepted.cashMillions)} from the ${accepted.investorStyle.replaceAll("-", " ")} investors${accepted.conditions.length === 0 ? ", no strings attached" : ""}.`,
     });
     if (openingRecapitalisation !== undefined) {
       draft.decisionLog.push({

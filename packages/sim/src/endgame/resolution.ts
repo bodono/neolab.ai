@@ -530,6 +530,11 @@ export function compileFinalReview(
   };
 }
 
+/** Why the final review cannot open yet. */
+export function finalReviewDelayText(weeks: number): string {
+  return `The last crisis choice asked for a wait: ${String(weeks)} week${weeks === 1 ? "" : "s"} to go`;
+}
+
 export function enterFinalReview(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -559,7 +564,7 @@ export function enterFinalReview(
       state.endgame.stage === "pressure-collision" &&
         state.endgame.delayEndsAt !== undefined &&
         state.run.tick < state.endgame.delayEndsAt
-        ? `The pressure-response delay continues for ${String(state.endgame.delayEndsAt - state.run.tick)} week(s)`
+        ? finalReviewDelayText(state.endgame.delayEndsAt - state.run.tick)
         : "Final review requires a completed safety response or a resolved pressure collision",
     );
   }

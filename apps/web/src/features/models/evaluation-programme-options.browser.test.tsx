@@ -60,6 +60,66 @@ describe("the list of tests a model can take", () => {
     document.body.replaceChildren();
   });
 
+  it("asks for a speed only when a slower one would spare real compute", () => {
+    const view = runtime.getSnapshot().gameView;
+    const model = view.models.cards[0];
+    const test = Object.values(content.evaluations.definitions).find(
+      (definition) => definition.playerStartable && definition.ladderRung === 1,
+    );
+    const quoted =
+      test === undefined ? undefined : model?.evaluationCommitments?.[test.id];
+    const [option] = quoted?.pacingOptions ?? [];
+    if (
+      model === undefined ||
+      test === undefined ||
+      quoted === undefined ||
+      option === undefined
+    ) {
+      throw new Error("fixture incomplete");
+    }
+    const pressed = (
+      ...paces: readonly (readonly [weeks: number, share: number])[]
+    ): number | "asks" => {
+      let answer: number | "asks" | undefined;
+      const pacingOptions = paces.map(([durationWeeks, share]) => ({
+        ...option,
+        durationWeeks,
+        availableTeraflops: 100,
+        requiredTeraflops: share,
+        feasible: share <= 100,
+      }));
+      act(() =>
+        root.render(
+          <EvaluationProgrammeOptions
+            content={content}
+            onChoose={(_, weeks) => {
+              answer = weeks ?? "asks";
+            }}
+            runtime={runtime}
+            selected={{
+              ...model,
+              evaluationCommitments: {
+                ...model.evaluationCommitments,
+                [test.id]: { ...quoted, pacingOptions },
+              },
+            }}
+            view={view}
+          />,
+        ),
+      );
+      const card = [...document.querySelectorAll("article")].find(
+        (article) => article.querySelector("h3")?.textContent === test.displayName,
+      );
+      act(() => card?.querySelector("button")?.click());
+      if (answer === undefined) throw new Error("the test could not be pressed");
+      return answer;
+    };
+    expect(pressed([4, 2], [1, 8])).toBe(1);
+    expect(pressed([1, 40], [4, 10])).toBe("asks");
+    expect(pressed([1, 140], [4, 35])).toBe("asks");
+    expect(pressed([3, 40])).toBe(3);
+  });
+
   it("only calls a test used once its report is in", () => {
     const view = runtime.getSnapshot().gameView;
     const model = view.models.cards[0];

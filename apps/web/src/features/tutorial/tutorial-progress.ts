@@ -88,7 +88,7 @@ export function tutorialStepForView(view: GameView): TutorialStep {
       title: waiting ? "Let the evaluation finish" : "Evaluate the model",
       instruction: waiting
         ? "Run the clock until the evaluation report is ready."
-        : "Open Safety & evaluations, run the first evaluation, and choose a feasible pace.",
+        : "Open Safety & evaluations and run the first evaluation.",
       why: "Evaluations give you evidence about how safe a model is. A clean result is good news, never proof.",
       destination: "evaluations",
       targetIds: waiting

@@ -21,7 +21,7 @@ function Line({ line }: { readonly line: BanterLine }): ReactElement {
       <li className="leader-banter-narration">{line.text}</li>
     ) : (
       <li className="leader-banter-host">
-        <strong>Swarkesh</strong>
+        <strong>Dwarkash</strong>
         <p>{line.text}</p>
       </li>
     );

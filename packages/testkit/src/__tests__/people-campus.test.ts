@@ -164,7 +164,7 @@ describe("Stage 4 people, Aura, facilities, and funding scenario", () => {
       "Stewart Russel joined the lab at the listed terms",
       "Joshua Benji joined the lab at the listed terms",
       "Seed fundraising started via Competitive round",
-      "Seed closed: accepted",
+      "Seed closed: ",
       "unusually long conference conversation",
       "made Stewart Russel an explicit offer",
       "Stewart Russel left the lab (poached)",

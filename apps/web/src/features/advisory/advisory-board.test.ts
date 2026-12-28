@@ -169,6 +169,38 @@ describe("advisory board navigation", () => {
     expect(suggested(100_000)).toBe(true);
   });
 
+  it("asks to assign a star only while some programme has room for one", () => {
+    const base = viewWithAnomaly();
+    const programmes = [
+      ...base.research.capabilityDomains,
+      ...base.research.safetyPrograms,
+    ];
+    const advised = (led: number): boolean => {
+      const [person] = base.people.roster;
+      const roster = [
+        { ...person, researcherId: "star:idle", displayName: "A Star" },
+        ...programmes.slice(0, led).map(({ programId }) => ({
+          ...person,
+          researcherId: `star:${programId}`,
+          assignment: { targetId: programId },
+        })),
+      ] as unknown as GameView["people"]["roster"];
+      return buildAdvisoryRecommendations(
+        {
+          ...base,
+          people: { ...base.people, roster },
+          models: {
+            ...base.models,
+            cards: base.models.cards.map((model) => ({ ...model, anomalies: [] })),
+          },
+        },
+        true,
+      ).some(({ id }) => id === "assign-researcher:star:idle");
+    };
+    expect(advised(programmes.length - 1)).toBe(true);
+    expect(advised(programmes.length)).toBe(false);
+  });
+
   it("mentions hurrying a big building only when the money would hardly be missed", () => {
     const base = viewWithAnomaly();
     const advice = (cash: number, blocker?: string): string | undefined =>

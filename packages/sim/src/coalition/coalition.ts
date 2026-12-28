@@ -352,7 +352,7 @@ export function evaluateCoalitionEligibility(
     {
       id: "betrayals",
       satisfied: unresolvedBetrayals.length === 0,
-      detail: `${String(unresolvedBetrayals.length)} unresolved major betrayal(s)`,
+      detail: `${String(unresolvedBetrayals.length)} major ${unresolvedBetrayals.length === 1 ? "betrayal" : "betrayals"} still unresolved`,
     },
     {
       id: "formation-aura",
@@ -362,7 +362,7 @@ export function evaluateCoalitionEligibility(
     {
       id: "unique-asset",
       satisfied: uniqueAssets.length >= 1,
-      detail: `${String(uniqueAssets.length)} unique signatory asset(s)`,
+      detail: `${String(uniqueAssets.length)} unique signatory ${uniqueAssets.length === 1 ? "asset" : "assets"}`,
     },
     {
       id: "formation-period",

@@ -100,6 +100,7 @@ import {
 } from "../endgame/candidate-programme.ts";
 import {
   DEPLOYMENT_MODE_RULES,
+  finalReviewDelayText,
   prosperityProgrammeForRoute,
   quoteDeploymentMode,
   rolloutWeeksFor,
@@ -1326,7 +1327,7 @@ function validateEnterFinalReview(
   ) {
     errors.push({
       code: "final-review-blocked",
-      message: `The pressure-response delay continues for ${String(state.endgame.delayEndsAt - state.run.tick)} week(s)`,
+      message: finalReviewDelayText(state.endgame.delayEndsAt - state.run.tick),
     });
   }
   const liveCrisisProject = state.endgame.crisisProjectIds.some((projectId) => {
@@ -2178,15 +2179,17 @@ export function validateCommand(
           aura.emergencyBridgeReliefAuraCost > 0
             ? ` - ${String(aura.emergencyBridgeReliefAuraCost)} emergency relief`
             : "";
-        return `${quote.displayName} takes ${String(quote.durationWeeks)} weeks, spends ${String(aura.baseAuraCost)} base + ${String(aura.globalMarketPressureAuraCost)} global + ${String(aura.recentRoundPressureAuraCost)} recent${relief} = ${String(aura.totalAuraCost)} Aura, and seeks ${String(quote.offerCount)} offer(s)`;
+        return `${quote.displayName} takes ${String(quote.durationWeeks)} weeks, spends ${String(aura.baseAuraCost)} base + ${String(aura.globalMarketPressureAuraCost)} global + ${String(aura.recentRoundPressureAuraCost)} recent${relief} = ${String(aura.totalAuraCost)} Aura, and seeks ${String(quote.offerCount)} ${quote.offerCount === 1 ? "offer" : "offers"}`;
       }
       case "accept-funding-offer": {
         const quote = quoteFundingOffer(state, command.labId, command.offerId);
-        return `Accept ${formatValuation(quote.offer.cashMillions)} with ${String(quote.offer.conditions.length)} recorded condition(s)`;
+        return quote.offer.conditions.length === 0
+          ? `Accept ${formatValuation(quote.offer.cashMillions)}, no strings attached`
+          : `Accept ${formatValuation(quote.offer.cashMillions)} and its terms`;
       }
       case "start-agi-component": {
         const rule = AGI_COMPONENT_RULES[command.componentType];
-        return `${rule.displayName} authorised: ${formatValuation(rule.cashCostMillions)}, ${String(rule.durationWeeks)} weeks, one major-project slot`;
+        return `${rule.displayName}: ${formatValuation(rule.cashCostMillions)}, ${String(rule.durationWeeks)} weeks, one major-project slot`;
       }
       case "join-government-programme":
         return `Joined ${GOVERNMENT_PROGRAMMES[command.programmeId].displayName}; standing effects apply immediately`;
@@ -2274,11 +2277,11 @@ export function validateCommand(
       }
       case "start-training-run": {
         const quote = quoteTrainingRun(state, content, command);
-        return `${quote.displayName} training authorised: ${formatTeraflops(quote.committedTeraflops)} for ${String(quote.durationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)} · ${formatGpuCount(quote.reservedPhysicalGpus)} physical GPUs reserved`;
+        return `${quote.displayName} training: ${formatTeraflops(quote.committedTeraflops)} for ${String(quote.durationWeeks)} weeks, ${formatValuation(quote.cashCostMillions)} · ${formatGpuCount(quote.reservedPhysicalGpus)} physical GPUs reserved`;
       }
       case "start-evaluation": {
         const quote = quoteEvaluation(state, content, command);
-        return `${quote.displayName} authorised: ${formatTeraflops(quote.requiredTeraflops)} for ${String(quote.durationWeeks)} weeks`;
+        return `${quote.displayName}: ${formatTeraflops(quote.requiredTeraflops)} for ${String(quote.durationWeeks)} weeks`;
       }
       case "cancel-project": {
         const quote = quoteProjectCancellation(state, command.labId, command.projectId);
