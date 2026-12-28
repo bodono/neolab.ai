@@ -246,7 +246,7 @@ The 416 ordinary decision events are distributed as follows:
 | Government, lobbying, rivals, and coalitions | 74 |
 | AI-character requests and behaviour | 17 |
 
-Each normal run should expose only 40–55 of them. Eligibility tags, cooldowns, lab voice, people present, paper history, AI tier, and prior choices create variety; low-value pure randomness does not.
+Each normal run should expose only 45–60 of them. Eligibility tags, cooldowns, lab voice, people present, paper history, AI tier, and prior choices create variety; low-value pure randomness does not.
 
 ### 9.2 Required event record
 

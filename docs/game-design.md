@@ -785,7 +785,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 416 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 40–55 ordinary events plus crises and the endgame
+- 416 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 45–60 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -3608,7 +3608,7 @@ Ordinary decision events fill the quiet. The chance of one follows how long it i
 - After sixteen quiet weeks an event is certain, if any eligible event exists.
 - However busy the lab is, an ordinary event also comes within forty weeks of the last one, or the first free week after that.
 
-This gives about three ordinary events a year, or roughly 40–55 in a normal run, in addition to discoveries and fixed crises. The older rule looked only at the last ordinary event and was set when there were 38 of them. With 408 written, scripted games spent half of their weeks in gaps of twenty weeks or more without a single decision; with this rule it is about one week in a hundred.
+This gives about three ordinary events a year, or roughly 45–60 in a normal run, in addition to discoveries and fixed crises. The older rule looked only at the last ordinary event and was set when there were 38 of them. With 408 written, scripted games spent half of their weeks in gaps of twenty weeks or more without a single decision; with this rule it is about one week in a hundred.
 
 Every ordinary event fires at most once a game (`unique: true`; the compiler blocks a repeatable one), and each is gated on its era: a minimum player Frontier Capability or world frontier, so early-deep-learning dilemmas come first and superintelligence-era ones last. The era gate alone decides when an event opens: the compiler blocks a `phase` that opens later than the gate or leaves less than ten points of world Frontier Capability before it closes. Early-era events close their window with an exclusion on world Frontier Capability instead (at FC 45, about 2019) rather than the foundation phase, because the guided opening holds them back until its institution chapter (about week 46; government events open at the same chapter, and other mandatory events wait for the full game at the frontier chapter), and a phase cannot see the opening. Mandatory events may recur because the state that raises them can recur (a second runway crisis, another government intervention, a different rival's candidate).
 
@@ -4814,7 +4814,7 @@ Eval Quality must change decision quality, not merely a hidden score:
 
 ### 48.9 Event calibration
 
-- A normal run sees 40–55 ordinary decision events, and never goes much longer than sixteen weeks without a decision or a warning before the endgame.
+- A normal run sees 45–60 ordinary decision events, and never goes much longer than sixteen weeks without a decision or a warning before the endgame.
 - No category should exceed 35% of a run's ordinary events.
 - At least 60% of events seen should be materially influenced by current state.
 - Across a large seed set, each offered option should be selected by some plausible test policy and should sometimes be best under an appropriate state.
