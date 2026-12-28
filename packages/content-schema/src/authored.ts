@@ -230,6 +230,11 @@ export const facilitiesFileSchema = z
             displayName: z.string().min(1),
             family: z.string().min(1),
             tier: z.number().int().positive(),
+            /** Hardware whose arrival opens this building before the rest of its tier. */
+            opensWithGpuGenerationId: z
+              .string()
+              .regex(/^gpu\.[a-z0-9-]+$/)
+              .optional(),
             cashCostMillions: z.number().nonnegative(),
             operatingCostMillionsPerCycle: z.number().nonnegative(),
             durationWeeks: z.number().int().positive(),

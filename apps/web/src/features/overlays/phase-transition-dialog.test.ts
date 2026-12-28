@@ -45,18 +45,17 @@ describe("PhaseTransitionDialog", () => {
     expect(markup).toContain("Open research tree");
   });
 
-  it("lists every facility plan unlocked by the Frontier era", () => {
+  it("lists the facility plans that the Frontier era itself unlocks", () => {
     expect(facilitiesUnlockedByPhase(content, "frontier")).toEqual([
       "Data Centre III — Hyperscale Campus",
       "Inference Centre III",
-      "Power and Cooling III — Private Grid",
-      "The Embedding Space",
     ]);
 
     const markup = renderPhase("frontier");
-    expect(markup).toContain("4 new facility plans unlocked");
+    expect(markup).toContain("2 new facility plans unlocked");
     expect(markup).toContain("Data Centre III — Hyperscale Campus");
-    expect(markup).toContain("The Embedding Space");
+    // It came with a hardware generation, years before.
+    expect(markup).not.toContain("The Embedding Space");
     expect(markup).toContain("AGI candidacy is ahead");
   });
 

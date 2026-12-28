@@ -20,7 +20,7 @@ import {
 import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { CommandId, EventInstanceId } from "../../model/ids.ts";
-import { rating, tick } from "../../model/units.ts";
+import { cashMillions, rating, tick } from "../../model/units.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import { createTransaction } from "../../engine/transaction.ts";
@@ -197,12 +197,13 @@ describe("event eligibility and opportunity selection", () => {
     }
 
     // The cadence counts from the week random events opened, not week 0.
+    const openedFiveWeeksAgo = tick(protectedState.run.tick - 5);
     lab.flags[LAB_MATURITY_STAGE_FLAG] = OPPORTUNITY_EVENTS_FROM_STAGE;
-    lab.flags[OPPORTUNITY_EVENTS_OPENED_AT_FLAG] = protectedState.run.tick;
+    lab.flags[OPPORTUNITY_EVENTS_OPENED_AT_FLAG] = openedFiveWeeksAgo;
     expect(calculateOpportunityChance(protectedState)).toBe(0.015);
 
     lab.flags[LAB_MATURITY_STAGE_FLAG] = "frontier";
-    lab.flags[LAB_MATURITY_STAGE_ENTERED_AT_FLAG] = protectedState.run.tick;
+    lab.flags[LAB_MATURITY_STAGE_ENTERED_AT_FLAG] = openedFiveWeeksAgo;
     expect(listEligibleEventDefinitions(protectedState, content)).toEqual([
       expect.objectContaining({ definitionId: opportunity.id }),
     ]);
@@ -380,7 +381,78 @@ describe("event eligibility and opportunity selection", () => {
     });
   });
 
-  it("uses the pity curve, predicate boundaries, suppression, and a threefold override", () => {
+  it("fills quiet stretches, and keeps out of the way when a lab is busy", () => {
+    const ordinary = eventDefinition("ordinary");
+    const alarm = eventDefinition("alarm", {
+      trigger: { kind: "mandatory", detector: "three-severe-anomalies", priority: 40 },
+    });
+    const content = withEvents([ordinary, alarm]);
+    const goTo = (state: DeepMutable<GameState>, week: number) => {
+      state.run.tick = tick(week);
+      state.run.calendar = calendarFromTick(week);
+      return state;
+    };
+    const settle = (
+      state: DeepMutable<GameState>,
+      week: number,
+      source: "opportunity" | "mandatory",
+    ) => {
+      const tx = createTransaction(goTo(state, week));
+      const id = instantiateEvent(
+        tx,
+        content,
+        source === "opportunity" ? ordinary.id : alarm.id,
+        { source },
+      );
+      resolveEventOption(tx, content, id, "decline");
+      return mutable(tx.commit({ description: "settle test event" }).state);
+    };
+    const chanceAt = (state: DeepMutable<GameState>, week: number): number =>
+      calculateOpportunityChance(goTo(state, week));
+
+    // A breather first, then a small chance that rises fast, and at last a promise.
+    const quiet = settle(mutable(newState()), 0, "opportunity");
+    expect(chanceAt(quiet, 2)).toBe(0);
+    expect(chanceAt(quiet, 3)).toBe(0.015);
+    expect(chanceAt(quiet, 8)).toBe(0.015);
+    expect(chanceAt(quiet, 12)).toBeCloseTo(0.135, 10);
+    expect(chanceAt(quiet, 15)).toBeLessThan(0.25);
+    expect(chanceAt(quiet, 16)).toBe(1);
+
+    // Any other window starts the quiet again, and so does a warning.
+    const interrupted = settle(quiet, 14, "mandatory");
+    expect(chanceAt(interrupted, 16)).toBe(0);
+    expect(chanceAt(interrupted, 20)).toBe(0.015);
+    expect(chanceAt(interrupted, 30)).toBe(1);
+
+    // A new model needs a few weeks to itself, but it doesn't end a quiet stretch.
+    const model = Object.values(quiet.models).find(
+      (candidate) => candidate.ownerLabId === quiet.run.playerLabId,
+    );
+    if (model === undefined) throw new Error("player model missing");
+    model.trainedAt = tick(15);
+    expect(chanceAt(quiet, 17)).toBe(0);
+    expect(chanceAt(quiet, 18)).toBe(1);
+
+    // However busy the lab is, an ordinary event comes in the end.
+    const busy = settle(interrupted, 36, "mandatory");
+    expect(chanceAt(busy, 39)).toBe(0.015);
+    expect(chanceAt(busy, 40)).toBe(1);
+  });
+
+  it("asks only a lab with more than it needs what its money is for", () => {
+    const spare = eventDefinition("spare", { cashScaling: "savings" });
+    const content = withEvents([spare]);
+    const state = mutable(newState());
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.finance.cash = cashMillions(5);
+    expect(listEligibleEventDefinitions(state, content)).toEqual([]);
+    lab.finance.cash = cashMillions(50_000);
+    expect(listEligibleEventDefinitions(state, content)).toHaveLength(1);
+  });
+
+  it("uses predicate boundaries, suppression, and a threefold override", () => {
     const base = eventDefinition("base", {
       prerequisites: {
         type: "compare",
@@ -412,13 +484,9 @@ describe("event eligibility and opportunity selection", () => {
       (candidate) => candidate.definitionId,
     );
 
-    expect(calculateOpportunityChance(atWeek17)).toBeCloseTo(0.018, 10);
     expect(ids).not.toContain(suppressed.id);
     expect(ids).toContain(urgent.id);
     expect(ids).toContain(other.id);
-    atWeek17.run.tick = tick(40);
-    atWeek17.run.calendar = calendarFromTick(40);
-    expect(calculateOpportunityChance(atWeek17)).toBe(1);
   });
 
   it("falls back to suppressed categories instead of starving the pool", () => {
@@ -438,7 +506,7 @@ describe("event eligibility and opportunity selection", () => {
     resolved.run.calendar = calendarFromTick(40);
 
     // Every eligible event is in the suppressed category, so the pool falls
-    // back to them and the forty-week guarantee still produces an event.
+    // back to them and the guarantee still produces an event.
     expect(
       listEligibleEventDefinitions(resolved, content).map(
         (candidate) => candidate.definitionId,

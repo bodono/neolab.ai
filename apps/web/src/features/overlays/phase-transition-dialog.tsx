@@ -34,10 +34,16 @@ export function facilitiesUnlockedByPhase(
   phase: "scaling" | "frontier",
 ): readonly string[] {
   const tier = facilityTierUnlockedByPhase(phase);
-  return Object.values(content.facilities)
-    .filter((facility) => facility.tier === tier)
-    .map((facility) => facility.displayName)
-    .sort((left, right) => left.localeCompare(right));
+  return (
+    Object.values(content.facilities)
+      // A building with hardware of its own has already been announced.
+      .filter(
+        (facility) =>
+          facility.tier === tier && facility.opensWithGpuGenerationId === undefined,
+      )
+      .map((facility) => facility.displayName)
+      .sort((left, right) => left.localeCompare(right))
+  );
 }
 
 const PHASE_COPY = {

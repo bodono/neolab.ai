@@ -30,11 +30,21 @@ describe("GpuGenerationDialog", () => {
         onOpenFacilities: vi.fn(),
       }),
     );
-    expect(markup).toContain("FACILITIES // NEW TIER UNLOCKED");
+    expect(markup).toContain("FACILITIES // NEW PLANS UNLOCKED");
     expect(markup).toContain("Open facilities");
     // The lab's own terms, not the hardware's list price.
     expect(markup).toContain("$7.3B per 1,000 GPUs, delivery in 1 week.");
     for (const facility of facilities) expect(markup).toContain(facility);
+  });
+
+  it("announces the buildings that arrive before the rest of their tier", () => {
+    expect(facilitiesUnlockedByHardware(content, "base:gpu.turing")).toEqual([
+      "The Embedding Space",
+    ]);
+    expect(facilitiesUnlockedByHardware(content, "base:gpu.ampere")).toEqual([
+      "Power and Cooling III — Private Grid",
+    ]);
+    expect(facilitiesUnlockedByHardware(content, "base:gpu.volta")).toEqual([]);
   });
 
   it("announces the facility tier unlocked by Markov hardware", () => {

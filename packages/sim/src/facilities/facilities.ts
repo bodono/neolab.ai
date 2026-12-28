@@ -175,7 +175,67 @@ export function facilityHardwareEra(
   return undefined;
 }
 
-function facilityTierBlocker(tier: number): string {
+/**
+ * Whether the world has come far enough for anybody to build this. Most
+ * buildings wait for their tier. Tier 3 used to open all at once, about five
+ * years after tier 2, which left a rich lab with an empty catalogue in between.
+ * Two of its buildings now arrive early, each with a hardware generation.
+ */
+export function facilityIsOpen(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  definition: CompiledContent["facilities"][string],
+): boolean {
+  if (definition.tier <= facilityTierLimit(state, content)) return true;
+  if (definition.opensWithGpuGenerationId === undefined) return false;
+  const current = content.gpuGenerations[state.world.currentGpuGenerationId];
+  const opener = content.gpuGenerations[definition.opensWithGpuGenerationId];
+  return (
+    current !== undefined &&
+    opener !== undefined &&
+    current.nominalYear >= opener.nominalYear
+  );
+}
+
+/** What opens a building: a capability that some lab reaches, or the hardware that comes with it. */
+export interface FacilityOpener {
+  readonly atCapability: number;
+  readonly hardware?: string;
+}
+
+export function hardwareOpener(
+  content: CompiledContent,
+  generationId: ContentId,
+): FacilityOpener {
+  const generation = content.gpuGenerations[generationId];
+  if (generation === undefined) throw new Error(`Unknown hardware ${generationId}`);
+  return {
+    atCapability: generation.unlockAtWorldFrontierCapability,
+    hardware: generation.displayName,
+  };
+}
+
+/** What opens the rest of a tier. */
+export function facilityTierOpener(
+  content: CompiledContent,
+  tier: number,
+): FacilityOpener {
+  if (tier >= 5) return hardwareOpener(content, MARKOV_GENERATION_ID as ContentId);
+  if (tier >= 4) return hardwareOpener(content, RUBIN_GENERATION_ID as ContentId);
+  return {
+    atCapability:
+      tier >= 3 ? FRONTIER_PHASE_FRONTIER_CAPABILITY : SCALING_PHASE_FRONTIER_CAPABILITY,
+  };
+}
+
+function facilityTierBlocker(
+  content: CompiledContent,
+  { tier, opensWithGpuGenerationId }: CompiledContent["facilities"][string],
+): string {
+  if (opensWithGpuGenerationId !== undefined) {
+    const opener = content.gpuGenerations[opensWithGpuGenerationId]?.displayName;
+    return `Requires ${opener ?? "newer"}-era hardware`;
+  }
   if (tier >= 5) return "Requires Markov-era hardware";
   if (tier >= 4) return "Requires Rubin-era hardware";
   if (tier >= 3)
@@ -214,8 +274,8 @@ export function quoteFacilityConstruction(
   if (definition.tags.includes("campaign-start-only")) {
     blockers.push("Starting location is not available for construction");
   }
-  if (definition.tier > facilityTierLimit(state, content)) {
-    blockers.push(facilityTierBlocker(definition.tier));
+  if (!facilityIsOpen(state, content, definition)) {
+    blockers.push(facilityTierBlocker(content, definition));
   }
   if (cannotPay(lab.finance.cash, upfrontCostMillions) && !openingCreditAvailable) {
     blockers.push("Insufficient cash");

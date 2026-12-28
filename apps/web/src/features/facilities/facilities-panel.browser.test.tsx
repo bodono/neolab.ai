@@ -89,9 +89,15 @@ describe("the buildings still to come", () => {
   it("says so when there is nothing left to build until then", () => {
     const text = shown({
       catalogue: [],
-      nextPlans: { opensWithHardware: "Rubin", displayNames: ["Data Centre IV"] },
+      nextPlans: {
+        opensAtCapability: 78,
+        opensWithHardware: "Rubin",
+        displayNames: ["Data Centre IV"],
+      },
     });
-    expect(text).toContain("Bigger buildings open once Rubin hardware arrives");
+    expect(text).toContain(
+      "Another building opens when any lab's model reaches capability 78 and Rubin hardware arrives",
+    );
     expect(text).toContain("you own everything there is to build");
   });
 

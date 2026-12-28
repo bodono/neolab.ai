@@ -597,14 +597,27 @@ export function compileContent(repoRoot: string): CompileResult {
   const facilitiesPath = join(contentDir, "facilities", "core-stage-2.yaml");
   const facilitiesFile = parseWith(facilitiesFileSchema, facilitiesPath);
   const facilities: Record<string, FacilityDefinition> = {};
-  for (const facility of facilitiesFile.facilities) {
+  for (const { opensWithGpuGenerationId, ...facility } of facilitiesFile.facilities) {
     const id = canonicalId(facility.id, facilitiesPath);
+    const opener =
+      opensWithGpuGenerationId === undefined
+        ? undefined
+        : canonicalId(opensWithGpuGenerationId, facilitiesPath);
+    if (opener !== undefined && !(opener in gpuGenerations)) {
+      throw new ContentFileError(
+        facilitiesPath,
+        undefined,
+        undefined,
+        `${id}: unknown hardware ${opener}`,
+      );
+    }
     if (id in facilities) {
       throw new ContentFileError(facilitiesPath, undefined, undefined, `duplicate ${id}`);
     }
     facilities[id] = {
       ...facility,
       id,
+      ...(opener === undefined ? {} : { opensWithGpuGenerationId: opener }),
       prerequisiteFacilityIds: facility.prerequisiteFacilityIds.map((prerequisite) =>
         canonicalId(prerequisite, facilitiesPath),
       ),

@@ -22,6 +22,7 @@ import type { DeepMutable } from "../engine/draft.ts";
 import { evaluatePredicate, readMetric } from "../engine/predicates.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { forecastFinance } from "../finance/finance.ts";
+import { savingsCover } from "../finance/savings.ts";
 import type { Effect } from "../model/effects.ts";
 import type { CommandId, EventInstanceId, ModelId, ResearcherId } from "../model/ids.ts";
 import type {
@@ -80,13 +81,25 @@ import {
   researcherUltimatumEventBlockers,
 } from "./researcher-ultimatum-lifecycle.ts";
 
-// A mean gap of about 27 weeks between ordinary decision events: roughly 30
-// in a 900-week run, inside the GDD's 24–36 once the pool rarely runs dry.
+/*
+ * Ordinary decision events fill the quiet. The chance used to follow only the
+ * last ordinary event, at a rate set when there were 38 of them. With ten times
+ * as many written, half of all weeks fell in stretches of five months or more
+ * without one decision, and then two or three windows could open in one week.
+ *
+ * So the chance follows the last decision or warning of any kind: none for a
+ * few weeks, a small one after that, and a fast rise once a season has nearly
+ * gone by. That gives about fifty ordinary events in a 900-week run.
+ */
+/** Nothing ordinary comes this soon after a decision, a warning or a new model. */
+const BREATHER_WEEKS = 3;
 const BASE_OPPORTUNITY_CHANCE = 0.015;
-const PITY_START_WEEKS = 16;
-const PITY_WEEKLY_STEP = 0.003;
-const PITY_MAX_CHANCE = 0.08;
-const GUARANTEE_AFTER_WEEKS = 40;
+const QUIET_START_WEEKS = 8;
+const QUIET_WEEKLY_STEP = 0.03;
+/** After this many quiet weeks the next event is certain. */
+export const LONGEST_QUIET_WEEKS = 16;
+/** A busy lab still gets an ordinary event within this many weeks of the last. */
+const LONGEST_WAIT_WEEKS = 40;
 /**
  * How often an opportunity goes to a researcher's personal event when one is
  * waiting. A fixed share, rather than large weights, keeps it steady however
@@ -106,6 +119,12 @@ const LEADER_OFFER_SHARE = 0.2;
  * pool this size would bury them. They share a year-long cooldown.
  */
 const OWN_LAB_EVENT_SHARE = 0.3;
+/**
+ * How often an opportunity that is not personal goes to an event about spare money,
+ * when the lab has more than it needs. They share a year-long cooldown, so a rich
+ * lab decides what its money is for about once a year.
+ */
+const SPARE_MONEY_EVENT_SHARE = 0.5;
 /**
  * How often a storyline takes an opportunity when it has something waiting: the
  * due follow-up of an answered event, or an eligible event tagged as the
@@ -338,32 +357,59 @@ function recentOpportunityGroups(
   return new Set(groups);
 }
 
-/** GDD 43.3 pity curve. Returns a fraction in [0,1]. */
+/** The week in which each of these last happened to the player; undefined for never. */
+function latestWeeks(state: Readonly<GameState>): {
+  readonly ordinary: number | undefined;
+  /** A decision of any kind or a warning about one of the lab's own models. */
+  readonly window: number | undefined;
+  readonly model: number | undefined;
+} {
+  const latest = (weeks: readonly number[]): number | undefined =>
+    weeks.length === 0 ? undefined : Math.max(...weeks);
+  const playerLabId = state.run.playerLabId;
+  const instances = Object.values(state.eventInstances);
+  return {
+    ordinary: latest(
+      instances
+        .filter((instance) => instance.source === "opportunity")
+        .map((instance) => instance.createdAt),
+    ),
+    window: latest([
+      ...instances.map((instance) => instance.createdAt),
+      ...Object.values(state.anomalies)
+        .filter((anomaly) => anomaly.ownerLabId === playerLabId)
+        .map((anomaly) => anomaly.createdAt),
+    ]),
+    model: latest(
+      Object.values(state.models)
+        .filter((model) => model.ownerLabId === playerLabId)
+        .map((model) => model.trainedAt),
+    ),
+  };
+}
+
+/** GDD 43.3: how likely an ordinary event is this week, from 0 to 1. */
 export function calculateOpportunityChance(state: Readonly<GameState>): number {
   const playerLab = state.labs[state.run.playerLabId];
   // A guided game's cadence starts when random events open, not at week 0, so
-  // the forty-week guarantee does not fire the moment they do. Saves from
-  // before the flag fall back to the current chapter's entry week.
+  // the guarantee does not fire the moment they do. Saves from before the flag
+  // fall back to the current chapter's entry week.
   const openedAt = isProgressiveCampaign(state)
     ? (playerLab?.flags[OPPORTUNITY_EVENTS_OPENED_AT_FLAG] ??
       playerLab?.flags[LAB_MATURITY_STAGE_ENTERED_AT_FLAG])
     : undefined;
   const cadenceStart = typeof openedAt === "number" ? openedAt : 0;
-  const latest = Object.values(state.eventInstances)
-    .filter((instance) => instance.source === "opportunity")
-    .reduce<number | undefined>(
-      (current, instance) =>
-        current === undefined || instance.createdAt > current
-          ? instance.createdAt
-          : current,
-      undefined,
-    );
-  const weeksSince = state.run.tick - Math.max(latest ?? cadenceStart, cadenceStart);
-  if (weeksSince >= GUARANTEE_AFTER_WEEKS) return 1;
-  if (weeksSince <= PITY_START_WEEKS) return BASE_OPPORTUNITY_CHANCE;
-  return Math.min(
-    PITY_MAX_CHANCE,
-    BASE_OPPORTUNITY_CHANCE + (weeksSince - PITY_START_WEEKS) * PITY_WEEKLY_STEP,
+  const since = (week: number | undefined): number =>
+    state.run.tick - Math.max(week ?? cadenceStart, cadenceStart);
+  const latest = latestWeeks(state);
+  const quietWeeks = since(latest.window);
+  if (Math.min(quietWeeks, since(latest.model)) < BREATHER_WEEKS) return 0;
+  if (quietWeeks >= LONGEST_QUIET_WEEKS || since(latest.ordinary) >= LONGEST_WAIT_WEEKS) {
+    return 1;
+  }
+  return (
+    BASE_OPPORTUNITY_CHANCE +
+    Math.max(0, quietWeeks - QUIET_START_WEEKS) * QUIET_WEEKLY_STEP
   );
 }
 
@@ -376,6 +422,7 @@ export function listEligibleEventDefinitions(
   const rivalLabDefinitionIds = new Set(
     Object.values(state.world.rivals).map((rival) => rival.labDefinitionId),
   );
+  const hasSpareMoney = savingsCover(state, content, state.run.playerLabId) > 1;
   const candidates: WeightedEventCandidate[] = [];
   const suppressed: WeightedEventCandidate[] = [];
   for (const definitionId of definitionIds(content)) {
@@ -384,6 +431,7 @@ export function listEligibleEventDefinitions(
       definition === undefined ||
       definition.trigger.kind !== "opportunity" ||
       !commonEligibility(state, definition) ||
+      (definition.cashScaling === "savings" && !hasSpareMoney) ||
       !ownLabEventEligible(state, definition) ||
       !leaderOfferEligible(content, rivalLabDefinitionIds, definition) ||
       // A story is told to its end, whatever its answers are still worth.
@@ -1522,32 +1570,30 @@ export function advanceEventGeneration(
     (instance) => instance.source === "opportunity" && instance.status === "unresolved",
   );
   if (unresolvedOpportunity || aRivalIsLaunching(tx.read())) return;
-  const candidates = listEligibleEventDefinitions(tx.read(), content);
-  if (candidates.length === 0) return;
-  const chance = calculateOpportunityChance(tx.read());
   const opportunityDraw = oracle.uniform(
     randomKey("event-opportunity", String(tx.read().run.tick), "occurs"),
   );
-  if (opportunityDraw >= chance) return;
+  if (opportunityDraw >= calculateOpportunityChance(tx.read())) return;
+  const candidates = listEligibleEventDefinitions(tx.read(), content);
+  if (candidates.length === 0) return;
   /** Split off one kind of event and give it a fixed share of what is left. */
   const share = (
     from: readonly WeightedEventCandidate[],
-    field: "researcherId" | "labId" | "leaderId",
+    isKind: (definition: EventDefinition) => boolean,
     purpose: string,
-    chanceOfField: number,
+    chanceOfKind: number,
   ): readonly WeightedEventCandidate[] => {
     const [matching, others] = [true, false].map((wanted) =>
-      from.filter(
-        (candidate) =>
-          (content.events.definitions[candidate.definitionId]?.[field] !== undefined) ===
-          wanted,
-      ),
+      from.filter((candidate) => {
+        const definition = content.events.definitions[candidate.definitionId];
+        return (definition !== undefined && isKind(definition)) === wanted;
+      }),
     ) as [WeightedEventCandidate[], WeightedEventCandidate[]];
     if (matching.length === 0 || others.length === 0) return from;
     const draw = oracle.uniform(
       randomKey("event-opportunity", String(tx.read().run.tick), purpose),
     );
-    return draw < chanceOfField ? matching : others;
+    return draw < chanceOfKind ? matching : others;
   };
   const storylines = waitingStorylines(tx.read(), content, candidates);
   const pool =
@@ -1556,16 +1602,21 @@ export function advanceEventGeneration(
       randomKey("event-opportunity", String(tx.read().run.tick), "storyline"),
     ) < STORYLINE_SHARE
       ? storylines
-      : share(
-          share(
-            share(candidates, "researcherId", "personal", RESEARCHER_EVENT_SHARE),
-            "labId",
-            "own-lab",
-            OWN_LAB_EVENT_SHARE,
-          ),
-          "leaderId",
-          "leader-offer",
-          LEADER_OFFER_SHARE,
+      : (
+          [
+            ["personal", RESEARCHER_EVENT_SHARE, (d) => d.researcherId !== undefined],
+            ["spare-money", SPARE_MONEY_EVENT_SHARE, (d) => d.cashScaling === "savings"],
+            ["own-lab", OWN_LAB_EVENT_SHARE, (d) => d.labId !== undefined],
+            ["leader-offer", LEADER_OFFER_SHARE, (d) => d.leaderId !== undefined],
+          ] satisfies readonly [
+            string,
+            number,
+            (definition: EventDefinition) => boolean,
+          ][]
+        ).reduce<readonly WeightedEventCandidate[]>(
+          (from, [purpose, chanceOfKind, isKind]) =>
+            share(from, isKind, purpose, chanceOfKind),
+          candidates,
         );
   const selected = oracle.weighted(
     randomKey("event-opportunity", String(tx.read().run.tick), "selection"),

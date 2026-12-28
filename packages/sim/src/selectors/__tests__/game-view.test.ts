@@ -1177,13 +1177,27 @@ describe("projectGameView", () => {
     expect(plans()).toMatchObject({ opensAtCapability: 30 });
     expect(plans()?.displayNames).toContain("Data Centre II");
 
+    // Two buildings of the next size arrive early, each with new hardware.
     state.run.phase = "scaling";
+    expect(plans()).toEqual({
+      opensAtCapability: 38,
+      opensWithHardware: "Turing",
+      displayNames: ["The Embedding Space"],
+    });
+    state.world.currentGpuGenerationId = contentId("base:gpu.turing");
+    expect(plans()).toEqual({
+      opensAtCapability: 48,
+      opensWithHardware: "Ampere",
+      displayNames: ["Power and Cooling III — Private Grid"],
+    });
+    state.world.currentGpuGenerationId = contentId("base:gpu.ampere");
     expect(plans()).toMatchObject({ opensAtCapability: 60 });
+    expect(plans()?.opensWithHardware).toBeUndefined();
     expect(plans()?.displayNames).toContain("Data Centre III — Hyperscale Campus");
+    expect(plans()?.displayNames).not.toContain("The Embedding Space");
 
     state.run.phase = "frontier";
-    expect(plans()?.opensAtCapability).toBeUndefined();
-    expect(plans()?.opensWithHardware).toBe("Rubin");
+    expect(plans()).toMatchObject({ opensAtCapability: 78, opensWithHardware: "Rubin" });
 
     state.world.currentGpuGenerationId = contentId("base:gpu.markov");
     expect(plans()).toBeUndefined();

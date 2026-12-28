@@ -158,14 +158,12 @@ import {
 import {
   calculateFacilityCapacity,
   facilityConstructionMajorProjectSlots,
-  facilityHardwareEra,
+  facilityIsOpen,
   facilityTierLimit,
+  facilityTierOpener,
+  hardwareOpener,
   quoteFacilityConstruction,
 } from "../facilities/facilities.ts";
-import {
-  FRONTIER_PHASE_FRONTIER_CAPABILITY,
-  SCALING_PHASE_FRONTIER_CAPABILITY,
-} from "../engine/world-progression.ts";
 import {
   NEGATIVE_CASH_BANKRUPTCY_WEEKS,
   bankedRevenue,
@@ -1044,8 +1042,8 @@ export interface FacilitiesView {
   /** The next size of building, and what the world has to do before it can be drawn. */
   readonly nextPlans?: {
     /** Capability that any lab's model has to reach. */
-    readonly opensAtCapability?: number;
-    /** Hardware generation that has to arrive. */
+    readonly opensAtCapability: number;
+    /** Hardware generation that this capability brings, when the plans wait for one. */
     readonly opensWithHardware?: string;
     readonly displayNames: readonly string[];
   };
@@ -1057,21 +1055,26 @@ function projectNextPlans(
   content: CompiledContent,
   offered: (definition: CompiledContent["facilities"][string]) => boolean,
 ): FacilitiesView["nextPlans"] {
-  const tier = facilityTierLimit(state, content) + 1;
-  const displayNames = Object.values(content.facilities)
-    .filter((definition) => definition.tier === tier && offered(definition))
+  const closed = Object.values(content.facilities).filter(
+    (definition) => offered(definition) && !facilityIsOpen(state, content, definition),
+  );
+  const opener = (definition: (typeof closed)[number]) =>
+    definition.opensWithGpuGenerationId === undefined
+      ? facilityTierOpener(content, definition.tier)
+      : hardwareOpener(content, definition.opensWithGpuGenerationId);
+  // What the world reaches first is what the lab can plan for.
+  const next = closed
+    .map(opener)
+    .sort((left, right) => left.atCapability - right.atCapability)[0];
+  if (next === undefined) return undefined;
+  const displayNames = closed
+    .filter((definition) => opener(definition).atCapability === next.atCapability)
     .map((definition) => definition.displayName);
-  if (displayNames.length === 0) return undefined;
-  if (tier === 2) {
-    return { opensAtCapability: SCALING_PHASE_FRONTIER_CAPABILITY, displayNames };
-  }
-  if (tier === 3) {
-    return { opensAtCapability: FRONTIER_PHASE_FRONTIER_CAPABILITY, displayNames };
-  }
-  const hardware = facilityHardwareEra(content, tier);
-  return hardware === undefined
-    ? undefined
-    : { opensWithHardware: hardware, displayNames };
+  return {
+    opensAtCapability: next.atCapability,
+    ...(next.hardware === undefined ? {} : { opensWithHardware: next.hardware }),
+    displayNames,
+  };
 }
 
 function facilityModifierBenefit(
@@ -3906,7 +3909,6 @@ function projectFacilities(
         : [],
     ),
   );
-  const phaseTierLimit = facilityTierLimit(state, content);
   const progressiveFacilityGate =
     isProgressiveCampaign(state) && !labFeatureUnlocked(state, "people");
   const constructionCatalogueDefinition = (
@@ -3919,7 +3921,7 @@ function projectFacilities(
   ): boolean =>
     completedDefinitionIds.has(definition.id) ||
     buildingDefinitionIds.has(definition.id) ||
-    (definition.tier <= phaseTierLimit &&
+    (facilityIsOpen(state, content, definition) &&
       definition.prerequisiteFacilityIds.every((prerequisiteId) =>
         lab.facilities.instances.some(
           (instance) => instance.definitionId === prerequisiteId,
@@ -3934,7 +3936,7 @@ function projectFacilities(
   const isUpcoming = (definition: CompiledContent["facilities"][string]): boolean => {
     if (
       isCurrentlyRevealed(definition) ||
-      definition.tier > phaseTierLimit ||
+      !facilityIsOpen(state, content, definition) ||
       definition.prerequisiteFacilityIds.length === 0
     ) {
       return false;
@@ -4070,7 +4072,7 @@ function projectFacilities(
           building,
           queued: queuedDefinitionIds.has(definition.id),
           roadToWorks:
-            phaseTierLimit >= 3 && !completed
+            facilityTierLimit(state, content) >= 3 && !completed
               ? agiComponentsBeyondFacility(content, definition.id)
                   .filter(
                     (componentType) =>
