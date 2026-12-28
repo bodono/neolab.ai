@@ -109,9 +109,13 @@ export function rivalAgiComponentPrerequisitesMet(
  */
 export function rivalAgiComponentDurationWeeks(
   state: Readonly<GameState>,
+  labId: LabId,
   componentType: AgiComponentType,
 ): number {
-  const progressMultiplier = Math.max(0.1, calculateRivalProgrammeMultiplier(state));
+  const progressMultiplier = Math.max(
+    0.1,
+    calculateRivalProgrammeMultiplier(state, labId),
+  );
   return Math.max(
     1,
     Math.round(AGI_COMPONENT_RULES[componentType].durationWeeks / progressMultiplier),
@@ -193,7 +197,7 @@ export function advanceRivalCandidateProgramme(
       if (typeof since !== "number") continue;
       if (
         tx.read().run.tick - since <
-        rivalAgiComponentDurationWeeks(tx.read(), componentType)
+        rivalAgiComponentDurationWeeks(tx.read(), labId, componentType)
       ) {
         continue;
       }

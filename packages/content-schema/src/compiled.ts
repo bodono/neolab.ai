@@ -855,6 +855,7 @@ export type EventMetricKey =
   | "player.safety.securityPosture"
   | "player.safety.unseenMoves"
   | "player.safety.lateFinds"
+  | "player.people.freeStarPlaces"
   | "player.organisation.boardPatience"
   | "player.politics.governmentTrust"
   | "player.politics.governmentAttention"
@@ -895,6 +896,7 @@ export interface EventWeightModifierDefinition {
 export type MandatoryEventDetector =
   | "critical-runway"
   | "researcher-ultimatum"
+  | "researcher-homecoming"
   | "agi-candidate"
   | "agi-clause"
   | "rival-candidate"
@@ -1178,6 +1180,7 @@ export const eventPredicateDefinitionSchema: z.ZodType = z.lazy(() =>
           "player.safety.securityPosture",
           "player.safety.unseenMoves",
           "player.safety.lateFinds",
+          "player.people.freeStarPlaces",
           "player.organisation.boardPatience",
           "player.politics.governmentTrust",
           "player.politics.governmentAttention",
@@ -1388,6 +1391,7 @@ export const eventDefinitionSchema = z
           detector: z.enum([
             "critical-runway",
             "researcher-ultimatum",
+            "researcher-homecoming",
             "agi-candidate",
             "agi-clause",
             "rival-candidate",
@@ -1461,6 +1465,7 @@ export const eventDefinitionSchema = z
               "player.safety.securityPosture",
               "player.safety.unseenMoves",
               "player.safety.lateFinds",
+              "player.people.freeStarPlaces",
               "player.organisation.boardPatience",
               "player.politics.governmentTrust",
               "player.politics.governmentAttention",

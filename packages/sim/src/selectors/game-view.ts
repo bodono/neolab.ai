@@ -220,6 +220,8 @@ import {
   type CandidateAlarmRemedy,
 } from "../endgame/candidate-lifecycle.ts";
 import { isolationHandover } from "../endgame/service-handover.ts";
+import { HANDOVER_TAG } from "../researchers/leaving.ts";
+import { selectStarLoss, type StarLossView } from "./star-loss-view.ts";
 import {
   genuineChanceAroundProof,
   genuineChanceEstimate,
@@ -2239,6 +2241,7 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly rivalLabName?: string;
   /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
   readonly leftAgainstOddsPercent?: number;
+  readonly loss: StarLossView;
   readonly createdAtTick: number;
 }
 
@@ -2767,6 +2770,9 @@ function modifierSourceLabel(
           ? undefined
           : content.researchers.definitions[researcher.definitionId];
       if (definition === undefined) return "Star researcher";
+      if (modifier.tags.includes(HANDOVER_TAG)) {
+        return `The gap ${definition.displayName} left`;
+      }
       const abilityLabel =
         abilityId === definition.signature.id
           ? definition.signature.label
@@ -6664,6 +6670,7 @@ export function projectGameView(
                 rivalLabName:
                   content.labs[rivalLab.definitionId]?.displayName ?? "a rival lab",
               }),
+          loss: selectStarLoss(state, content, item.researcherId, rivalLab?.id),
           createdAtTick: item.createdAt,
         };
       }

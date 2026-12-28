@@ -33,6 +33,7 @@ import {
   staffPayrollMarketMultiplier,
   researcherSalaryMarketMultiplier,
 } from "../researchers/talent-market.ts";
+import { projectStarLoss, type StarLossView } from "./star-loss-view.ts";
 import {
   buildResearcherPaperLinkIndex,
   type RealPaperCitation,
@@ -174,6 +175,7 @@ export interface RosterResearcherView extends PeopleProfileView {
     readonly retentionResponseLabel: string;
     /** Chance that they leave, with the reply on record or with none. */
     readonly leavePercent: number;
+    readonly ifTheyLeave: StarLossView;
     readonly offers: readonly {
       readonly package: RetentionPackage;
       readonly cashMillions: number;
@@ -193,6 +195,7 @@ export interface RosterResearcherView extends PeopleProfileView {
   readonly dismissal: {
     readonly severanceCashMillions: number;
     readonly auraLoss: number;
+    readonly ifTheyLeave: StarLossView;
     readonly blockers: readonly string[];
   };
 }
@@ -861,6 +864,12 @@ export function projectPeopleView(
                 ),
                 ...retentionResponse(researcher.poaching.playerRetentionStrength),
                 ...retentionOffers(state, labId, researcher.id),
+                ifTheyLeave: projectStarLoss(
+                  state,
+                  content,
+                  researcher.id,
+                  researcher.poaching.rivalLabId as LabId,
+                ),
               },
             }),
         warnings: researcherWarnings(researcher, morale.band, burnout.band),
@@ -873,6 +882,7 @@ export function projectPeopleView(
         dismissal: {
           severanceCashMillions: dismissal.severanceCash,
           auraLoss: dismissal.auraLoss,
+          ifTheyLeave: projectStarLoss(state, content, researcher.id),
           blockers: dismissal.blockers,
         },
       },

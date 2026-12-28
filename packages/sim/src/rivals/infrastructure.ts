@@ -85,6 +85,7 @@ function requiredInfrastructureIds(content: CompiledContent): readonly ContentId
 export function rivalFacilityDurationWeeks(
   state: Readonly<GameState>,
   content: CompiledContent,
+  labId: LabId,
   definitionId: ContentId,
 ): number {
   const definition = content.facilities[definitionId];
@@ -94,14 +95,15 @@ export function rivalFacilityDurationWeeks(
       1,
       Math.round(
         (definition.durationWeeks * RIVAL_PREPARED_LATE_FACILITY_REMAINING_FRACTION) /
-          Math.max(1, calculateRivalProgrammeMultiplier(state)),
+          Math.max(1, calculateRivalProgrammeMultiplier(state, labId)),
       ),
     );
   }
   return Math.max(
     1,
     Math.round(
-      definition.durationWeeks / Math.max(0.1, calculateRivalProgrammeMultiplier(state)),
+      definition.durationWeeks /
+        Math.max(0.1, calculateRivalProgrammeMultiplier(state, labId)),
     ),
   );
 }
@@ -159,7 +161,7 @@ export function advanceRivalInfrastructure(
       if (typeof startedAt !== "number") continue;
       if (
         tx.read().run.tick - startedAt <
-        rivalFacilityDurationWeeks(tx.read(), content, definitionId)
+        rivalFacilityDurationWeeks(tx.read(), content, labId, definitionId)
       ) {
         continue;
       }

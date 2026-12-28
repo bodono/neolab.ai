@@ -89,6 +89,13 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
     // Everything that came to light in the same week, in one number.
     read: (state) => lateFindCount(state),
   },
+  "player.people.freeStarPlaces": {
+    playerVisible: true,
+    read: (state) => {
+      const { roster } = playerLab(state);
+      return Math.max(0, roster.starSlots - roster.researcherIds.length);
+    },
+  },
   "player.organisation.boardPatience": {
     playerVisible: true,
     read: (state) => playerLab(state).organisation.boardPatience,

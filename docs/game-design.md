@@ -3005,12 +3005,16 @@ Departure pressure is checked quarterly and after major provocations. Low morale
 
 Before a voluntary departure, the player normally receives an ultimatum unless loyalty is below 15 or a specific event says otherwise. A researcher can be dismissed at any time, but the lab pays contractual cost and may lose Aura, morale, knowledge, or public trust. This is a real decision, not a delete button.
 
+**The gap a star leaves.** When somebody who leads a programme goes, for any reason, that programme runs slower for 39 weeks: 20%, and 10% more for each full year they had been at the lab, up to 50%. A new lead starts at once but doesn't close the gap, because what is missing is what the last one never wrote down. If the next lead leaves too, the larger gap counts, not the sum. The approach, departure and dismissal windows all say how large it would be, and the programme's own list of effects explains it afterwards.
+
 ### 37.6 Poaching and knowledge transfer
 
 - Rivals can target visible researchers according to their strategic needs.
 - A poaching attempt creates signals before resolution: unusual conference meetings, compensation rumours, or an explicit counteroffer.
 - Departing researchers copy 20%–60% of the lab's lead in the programmes behind their still-secret papers, after a delay, modified by security and loyalty. The gain goes to the poacher, or otherwise to the strongest rival, and counts in the paper race.
 - They never erase knowledge already held by the player's lab.
+- A rival that hires one of the player's stars researches and builds its candidate works 20% faster for two years, for at most two stars at a time. That is worth about one point of Frontier Capability to it, or some 5 to 12 weeks of the race. The approach window says so before the player makes an offer, and the rival's card on the World page names them.
+- A year after a star was hired away, they may write to ask whether they could come home. About half ever do. Each asks once, at least a year after anybody else did, and never during an endgame crisis. Welcoming them needs a free star place. They come without a signing fee, on their normal salary and with no assignment, and the rival loses what they brought; the stars who stayed are a little put out for half a year. A talk lifts research for a while and costs Aura. A kind card makes everybody less likely to leave.
 - The player may counteroffer, change assignment, enforce a contract, wish them well, or occasionally recruit the rival's unhappy replacement.
 
 ### 37.7 Facility construction rules

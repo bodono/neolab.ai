@@ -41,6 +41,7 @@ import {
   updateOrganisationRatings,
   updateResearcherStates,
 } from "../researchers/people.ts";
+import { advanceHomecomings } from "../researchers/coming-home.ts";
 import { syncAllResearcherAbilityModifiers } from "../researchers/researchers.ts";
 import { refreshTalentMarket } from "../researchers/talent-market.ts";
 import {
@@ -489,6 +490,7 @@ function baselineSystems(): readonly TickSystem[] {
         if (holdAmbientSimulation(tx.read())) return;
         if (isProgressiveOpeningProtected(tx.read())) return;
         advanceResearcherCrises(tx, context.content);
+        advanceHomecomings(tx, context.random);
       },
     },
     {

@@ -338,7 +338,8 @@ describe("the pact", () => {
     const before = rivals(tx).map((labId) =>
       calculateRivalResearchPace(tx.read(), labId),
     );
-    const programme = calculateRivalProgrammeMultiplier(tx.read());
+    const [aRival] = rivals(tx) as [LabId];
+    const programme = calculateRivalProgrammeMultiplier(tx.read(), aRival);
     answer(tx, FIRST, "agree");
     tx.update((draft) => {
       const [first] = draft.world.pacingPact?.active?.rivals ?? [];
@@ -352,7 +353,7 @@ describe("the pact", () => {
         (before[index] ?? 0) * (labId === keeper?.labId ? 0.6 : 1),
       );
     }
-    expect(calculateRivalProgrammeMultiplier(tx.read())).toBe(programme);
+    expect(calculateRivalProgrammeMultiplier(tx.read(), aRival)).toBe(programme);
     expect(capability(tx)).toBeCloseTo(0.6);
   });
 

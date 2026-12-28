@@ -9,6 +9,7 @@ import {
 
 import { retentionOfferCommand } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { starLossText } from "./star-loss.ts";
 
 type RivalApproach = NonNullable<RosterResearcherView["rivalApproach"]>;
 
@@ -47,6 +48,7 @@ export function RivalApproachPanel({
   readonly onOffered: (message: string) => void;
 }): ReactElement {
   const answered = approach.retentionResponseKind !== "none";
+  const cost = starLossText(approach.ifTheyLeave, "if");
   return (
     <section
       className="researcher-ultimatum-panel researcher-poaching-panel"
@@ -74,6 +76,7 @@ export function RivalApproachPanel({
           stars are harder to hire away, and a better offer helps. Nothing makes it
           certain.
         </p>
+        {cost === undefined ? null : <p>{cost}</p>}
         <div
           className={`retention-response-status ${approach.retentionResponseKind}`}
           role="status"

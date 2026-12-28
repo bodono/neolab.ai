@@ -24,6 +24,7 @@ import { measuredFrontierCapability } from "../endgame/access.ts";
 import { rivalPaperLevel } from "../rivals/research.ts";
 import { fadedEvaluationRecord } from "../safety/effective-safety.ts";
 import { recordRivalPublicSignal } from "../rivals/signals.ts";
+import { markLeftAt, openHandoverGap } from "./leaving.ts";
 import {
   addResearcherPromise,
   recordResearcherMemory,
@@ -229,7 +230,7 @@ function researcherDisplayName(
   return requireDefinition(content, requireResearcher(state, researcherId)).displayName;
 }
 
-function rivalLabDisplayName(
+export function rivalLabDisplayName(
   state: Readonly<GameState>,
   content: CompiledContent,
   labId: string,
@@ -706,6 +707,7 @@ export function departResearcher(
     effect: ZERO_RESEARCHER_MEMORY_EFFECT,
     flagrant: false,
   });
+  openHandoverGap(tx, labId, researcherId);
   tx.update((draft) => {
     const mutable = draft.researchers[researcherId];
     const lab = draft.labs[labId];
@@ -761,6 +763,7 @@ export function departResearcher(
       "The researcher departed before the ultimatum event was resolved",
     );
   }
+  markLeftAt(tx, researcherId);
   invalidateResearcherEvents(tx, content, researcherId);
   syncResearcherAbilityModifiers(tx, content, researcherId);
   reconcileResearcherHousing(tx, labId);

@@ -209,6 +209,7 @@ export function OverlayHost({
             {...(selection.item.leftAgainstOddsPercent === undefined
               ? {}
               : { leftAgainstOddsPercent: selection.item.leftAgainstOddsPercent })}
+            loss={selection.item.loss}
             onReviewPeople={() => onInspectPresentation(selection.item.key)}
             onResume={() => onAcknowledgePresentation(selection.item.key)}
           />
