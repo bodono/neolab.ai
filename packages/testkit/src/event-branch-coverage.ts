@@ -52,6 +52,7 @@ const CRISIS_SCOPED_EVENT_IDS: ReadonlySet<string> = new Set([
   "base:event.endgame.candidate-declaration",
 ]);
 const RESEARCHER_ULTIMATUM_EVENT_ID = "base:event.people.resignation-ultimatum";
+const RESEARCHER_HOMECOMING_EVENT_ID = "base:event.people.coming-home";
 
 export interface EventBranchCoverageEntry {
   readonly id: string;
@@ -577,6 +578,29 @@ function seedResearcherUltimatum(draft: DeepMutable<GameState>): void {
     draft.talentMarket.visibleResearcherIds.filter((id) => id !== researcher.id);
 }
 
+/** Only a star who was hired away can ask to come home. */
+function seedPoachedResearcher(draft: DeepMutable<GameState>): void {
+  const lab = playerLab(draft);
+  const researcher = Object.values(draft.researchers).sort((left, right) =>
+    left.id < right.id ? -1 : left.id > right.id ? 1 : 0,
+  )[0];
+  const rivalLabId = Object.keys(draft.world.rivals).sort()[0];
+  if (researcher === undefined || rivalLabId === undefined) {
+    throw new Error("Event coverage fixture has nobody to come home");
+  }
+  researcher.status = "departed";
+  researcher.housing = "unhoused";
+  delete researcher.unhousedSince;
+  delete researcher.employerLabId;
+  researcher.flags["departureReason"] = "poached";
+  researcher.flags["nextEmployer"] = rivalLabId;
+  lab.roster.researcherIds = lab.roster.researcherIds.filter(
+    (id) => id !== researcher.id,
+  );
+  draft.talentMarket.visibleResearcherIds =
+    draft.talentMarket.visibleResearcherIds.filter((id) => id !== researcher.id);
+}
+
 /** A personal event only opens while its researcher works here and has settled in. */
 function seedEmployedResearcher(
   draft: DeepMutable<GameState>,
@@ -669,6 +693,11 @@ function findWitness(
   if (definition.id === RESEARCHER_ULTIMATUM_EVENT_ID) {
     const draft = structuredClone(base) as DeepMutable<GameState>;
     seedResearcherUltimatum(draft);
+    base = validateGameState(draft);
+  }
+  if (definition.id === RESEARCHER_HOMECOMING_EVENT_ID) {
+    const draft = structuredClone(base) as DeepMutable<GameState>;
+    seedPoachedResearcher(draft);
     base = validateGameState(draft);
   }
   if (definition.researcherId !== undefined) {
@@ -876,6 +905,15 @@ function triggerTokens(
     }
     tokens["RESEARCHER_ID"] = researcher.id;
     tokens["ULTIMATUM_ID"] = researcher.ultimatum?.id ?? researcher.id;
+  }
+  if (definition.id === RESEARCHER_HOMECOMING_EVENT_ID) {
+    const researcher = Object.values(witness.researchers).find(
+      ({ status }) => status === "departed",
+    );
+    if (researcher === undefined) {
+      throw new Error("Event coverage fixture has nobody to come home");
+    }
+    tokens["RESEARCHER_ID"] = researcher.id;
   }
   return tokens;
 }
