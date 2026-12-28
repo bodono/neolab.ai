@@ -579,15 +579,23 @@ function projectRivalIncidentDecisionSummary(
   return formatRivalIncidentSummary(labName, incident.severity, incident.consequences);
 }
 
-/** What was put off has come. The effects themselves follow as entries of their own. */
-function projectDelayedConsequence(
+/**
+ * Lines that are stored under an event's inner name: a late consequence (its effects
+ * follow as entries of their own) and a question that closed before it was answered.
+ */
+function projectEventNote(
   state: Readonly<GameState>,
   content: CompiledContent,
   { category, source }: GameState["decisionLog"][number],
 ): string | undefined {
-  if (category !== "delayed-effect-fired") return undefined;
+  if (category !== "delayed-effect-fired" && category !== "event-invalidated") {
+    return undefined;
+  }
   const title =
     source?.kind === "event" ? eventTitle(state, content, source.id) : undefined;
+  if (category === "event-invalidated") {
+    return `${title === undefined ? "A question" : `"${title}"`} no longer needs an answer.`;
+  }
   return title === undefined
     ? "An earlier choice has caught up with the lab."
     : `An earlier choice has caught up with the lab: "${title}".`;
@@ -6572,7 +6580,7 @@ export function projectGameView(
               state,
               content,
               projectRivalIncidentDecisionSummary(state, content, entry) ??
-                projectDelayedConsequence(state, content, entry) ??
+                projectEventNote(state, content, entry) ??
                 entry.summary,
             ),
           ),

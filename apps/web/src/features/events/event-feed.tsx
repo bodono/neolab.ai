@@ -56,6 +56,8 @@ function activityCategoryLabel(entry: GameView["decisionLog"][number]): string {
       return "EFFECT ENDED";
     case "delayed-effect-fired":
       return "A LATE CONSEQUENCE";
+    case "event-invalidated":
+      return "QUESTION CLOSED";
     default:
       return entry.category.replaceAll("-", " ").toUpperCase();
   }

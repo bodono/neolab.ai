@@ -824,7 +824,7 @@ describe("projectGameView", () => {
     ).toBe(false);
   });
 
-  it("never shows a run's inner names when a late consequence arrives", () => {
+  it("never shows a run's inner names for late consequences and closed questions", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const source = { kind: "event", id: "run:event:world:0062" } as const;
     state.decisionLog.push(
@@ -840,15 +840,22 @@ describe("projectGameView", () => {
         category: "delayed-effect-fired",
         source,
       },
+      {
+        tick: state.run.tick,
+        summary: "Event invalidated: run:event.finance.critical-runway (over).",
+        category: "event-invalidated",
+        source,
+      },
     );
     const { decisionLog } = projectGameView(state, content, {
       viewerLabId: state.run.playerLabId,
       intelligenceRatings: {},
       evidenceAccess: { evaluationIds: [], anomalyIds: [] },
     });
-    expect(decisionLog.at(-1)?.summary).toBe(
+    expect(decisionLog.slice(-2).map(({ summary }) => summary)).toEqual([
       "An earlier choice has caught up with the lab.",
-    );
+      "A question no longer needs an answer.",
+    ]);
     expect(decisionLog.some(({ summary }) => summary.includes("run:"))).toBe(false);
   });
 
