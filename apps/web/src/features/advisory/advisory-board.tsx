@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { formatTeraflops, formatValuation, type GameView } from "@neolab/sim/public";
 
+import { researchHasNoGpus, whoHasTheGpus } from "../compute/research-gpus.ts";
 import { warningNeedsDecision } from "../models/anomaly-presentation.ts";
 import { trainingCouldStartNow } from "../models/training-queue.ts";
 import { warningStory } from "../models/warning-story.ts";
@@ -356,7 +357,23 @@ export function buildAdvisoryRecommendations(
           (view.market.servingDemandCap.maximumPhysicalGpus * 10_000) /
             view.market.servingDemandCap.fleetPhysicalGpus,
         );
+  const researchStopped = researchHasNoGpus(view);
+  if (researchStopped) {
+    recommendations.push({
+      id: "research-stopped",
+      score: 104,
+      adviser: "CHIEF SCIENTIST",
+      title: "Research has no GPUs, so it has stopped",
+      reason: whoHasTheGpus(view),
+      actionLabel: "Review GPU allocation",
+      destination: "compute",
+      urgency: "now",
+    });
+  }
+
+  // With research at a standstill, there is nothing more to give to customers.
   if (
+    !researchStopped &&
     view.models.commercialModelId !== undefined &&
     servingDemandFleetShareBasisPoints > 0 &&
     view.compute.allocation.serving.basisPoints < servingDemandFleetShareBasisPoints

@@ -155,6 +155,28 @@ describe("forms that open on the last answers", () => {
     expect(Number(slider?.value) / view.compute.trainableTeraflops).toBeCloseTo(0.5, 2);
   });
 
+  it("says what a run leaves for research", () => {
+    render();
+    act(() => button("Configure training").click());
+    const slider = document.querySelector<HTMLInputElement>("input[type=range]");
+    if (slider === null) throw new Error("No slider");
+    const commit = (share: number): void => {
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+          slider,
+          String(share * Number(slider.max)),
+        );
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    };
+    commit(0.5);
+    expect(document.body.textContent).toContain("% of the GPUs that it has now.");
+    commit(1);
+    expect(document.querySelector(".training-takes-gpus")?.textContent).toContain(
+      "This takes every GPU.",
+    );
+  });
+
   it("offers the last launch plan, ready to authorise", () => {
     render();
     act(() => button("Configure launch").click());

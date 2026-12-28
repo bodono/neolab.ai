@@ -15,6 +15,7 @@ import {
   trainingCommand,
 } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { whatARunLeaves } from "../compute/research-gpus.ts";
 import {
   computeLikeLastTime,
   lastLaunchChoice,
@@ -30,18 +31,26 @@ interface UsualStep {
   readonly detail: string;
   /** Why the player may not want it this time. It then starts unticked. */
   readonly caution?: string;
+  /** Why it can't be done this time. It is shown, so that nobody looks for it. */
+  readonly blocked?: string;
   /** Each is one project, or one setting that goes with it. */
   readonly commands: readonly GameCommand[];
   readonly projects: number;
 }
 
+const WORSE_THAN_THE_BEST = "It scores below your best model.";
+
 const weeks = (count: number): string => `${String(count)} week${count === 1 ? "" : "s"}`;
 
-/** The tests that the model before this one had, as far as this one can have them. */
+/**
+ * The tests that the model before this one had, as far as this one can have them. If it
+ * had none, but the lab has promised to test every model first, then the cheapest one.
+ */
 function testsStep(
   view: GameView,
   runtime: BrowserGameRuntime,
   modelId: string,
+  labBest: boolean,
 ): UsualStep | undefined {
   const card = view.models.cards.find((model) => model.modelId === modelId);
   const before = view.models.cards
@@ -52,9 +61,8 @@ function testsStep(
     .toSorted((left, right) => right.trainedAtTick - left.trainedAtTick)[0];
   if (card === undefined || before === undefined) return undefined;
   const wanted = new Set(before.evaluations.map(({ definitionId }) => definitionId));
-  const tests = Object.entries(card.evaluationCommitments).flatMap(
+  const possible = Object.entries(card.evaluationCommitments).flatMap(
     ([definitionId, commitment]) => {
-      if (!wanted.has(definitionId)) return [];
       const command = evaluationCommand(
         view,
         modelId,
@@ -63,15 +71,28 @@ function testsStep(
       );
       const validation = runtime.validate(command);
       const quote = validation.ok ? validation.preview.evaluationQuote : undefined;
-      return quote === undefined ? [] : [{ command, quote }];
+      return quote === undefined ? [] : [{ definitionId, command, quote }];
     },
   );
+  const sameAgain = possible.filter(({ definitionId }) => wanted.has(definitionId));
+  const promised =
+    sameAgain.length === 0 && card.deployment.launchPromiseWarning !== undefined;
+  const tests = promised
+    ? possible
+        .toSorted(
+          (left, right) => left.quote.cashCostMillions - right.quote.cashCostMillions,
+        )
+        .slice(0, 1)
+    : sameAgain;
   if (tests.length === 0) return undefined;
   const cost = tests.reduce((sum, { quote }) => sum + quote.cashCostMillions, 0);
   return {
     id: "tests",
-    title: `Test it like ${before.displayName}`,
+    title: promised
+      ? "Test it first, as you promised"
+      : `Test it like ${before.displayName}`,
     detail: `${tests.map(({ quote }) => quote.displayName).join(", ")} · ${formatValuation(cost)}`,
+    ...(labBest ? {} : { caution: WORSE_THAN_THE_BEST }),
     commands: tests.map(({ command }) => command),
     projects: tests.length,
   };
@@ -98,8 +119,7 @@ function launchStep(
     ? audience.preview.deploymentPolicy?.displayName
     : undefined;
   const caution =
-    card.deployment.launchPromiseWarning ??
-    (labBest ? undefined : "It scores below your best model.");
+    card.deployment.launchPromiseWarning ?? (labBest ? undefined : WORSE_THAN_THE_BEST);
   return {
     id: "launch",
     title: "Launch it like the last one",
@@ -145,10 +165,38 @@ function trainingStep(
   });
   const validation = runtime.validate(command);
   const quote = validation.ok ? validation.preview.trainingQuote : undefined;
-  if (quote === undefined) return undefined;
+  if (quote === undefined) {
+    return !validation.ok &&
+      validation.errors.every(({ code }) => code === "insufficient-cash")
+      ? {
+          id: "training",
+          title: "Train the next one the same way",
+          detail: [
+            trainingPostureDefinition(last.posture).displayName,
+            weeks(last.durationWeeks),
+          ].join(" · "),
+          blocked: "There isn't enough money for it. A smaller run may still fit.",
+          commands: [],
+          projects: 0,
+        }
+      : undefined;
+  }
   const [low, high] = quote.estimatedFrontierCapabilityRange;
   // A run that could make a candidate for superintelligence is never routine.
   if (high >= AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY) return undefined;
+  const { cleanRun, totalLoss } = quote.reliability;
+  const leaves = whatARunLeaves(view, quote.reservedPhysicalGpus);
+  const cautions = [
+    ...(cleanRun < 0.5
+      ? [
+          `It will probably run into trouble. The chance of losing it for good is ${String(Math.round(totalLoss * 100))}%.`,
+        ]
+      : []),
+    ...(quote.cashCostMillions > view.finance.balanceMillions / 2
+      ? ["It costs more than half of your money."]
+      : []),
+    ...(leaves?.stopsSomething === true ? [leaves.text] : []),
+  ];
   return {
     id: "training",
     title: "Train the next one the same way",
@@ -156,9 +204,11 @@ function trainingStep(
       trainingPostureDefinition(last.posture).displayName,
       weeks(quote.durationWeeks),
       formatValuation(quote.cashCostMillions),
+      `${quote.reservedPhysicalGpus.toLocaleString("en-US")} GPUs`,
       `about FC ${low.toFixed(0)}–${high.toFixed(0)}`,
-      `${String(Math.round(quote.reliability.cleanRun * 100))}% clean`,
+      `${String(Math.round(cleanRun * 100))}% clean`,
     ].join(" · "),
+    ...(cautions.length === 0 ? {} : { caution: cautions.join(" ") }),
     commands: [command],
     projects: 1,
   };
@@ -172,7 +222,7 @@ export function usualSteps(
   labBest: boolean,
 ): readonly UsualStep[] {
   return [
-    testsStep(view, runtime, modelId),
+    testsStep(view, runtime, modelId, labBest),
     launchStep(view, runtime, modelId, labBest),
     trainingStep(view, runtime),
   ].filter((step) => step !== undefined);
@@ -217,9 +267,11 @@ export function TheUsual({
   const [changed, setChanged] = useState<Readonly<Partial<Record<StepId, boolean>>>>({});
   const [leftOut, setLeftOut] = useState<readonly string[]>([]);
   const steps = usualSteps(view, runtime, modelId, labBest);
-  if (steps.length === 0 && leftOut.length === 0) return null;
+  if (steps.every(({ blocked }) => blocked !== undefined) && leftOut.length === 0) {
+    return null;
+  }
   const ticked = (step: UsualStep): boolean =>
-    changed[step.id] ?? step.caution === undefined;
+    step.blocked === undefined && (changed[step.id] ?? step.caution === undefined);
   const chosen = steps.filter(ticked);
   const needed = chosen.reduce((sum, step) => sum + step.projects, 0);
   const free = Math.max(0, view.facilities.capacity.slotsForNewWork);
@@ -234,6 +286,7 @@ export function TheUsual({
           <input
             type="checkbox"
             checked={ticked(step)}
+            disabled={step.blocked !== undefined}
             onChange={(event) =>
               setChanged({ ...changed, [step.id]: event.target.checked })
             }
@@ -241,8 +294,8 @@ export function TheUsual({
           <span>
             <strong>{step.title}</strong>
             <small>{step.detail}</small>
-            {step.caution === undefined ? null : (
-              <small className="the-usual-caution">{step.caution}</small>
+            {(step.blocked ?? step.caution) === undefined ? null : (
+              <small className="the-usual-caution">{step.blocked ?? step.caution}</small>
             )}
           </span>
         </label>

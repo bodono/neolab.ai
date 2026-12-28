@@ -22888,6 +22888,22 @@ html[data-theme="dark"] .event-education p {
   color: #c9d7d2;
   font: 700 12px var(--font-mono);
 }
+.training-compact-help .training-takes-gpus {
+  color: #a04a27;
+  font-weight: 700;
+}
+html[data-theme="dark"] .training-compact-help .training-takes-gpus {
+  color: #ffab85;
+}
+.research-has-no-gpus {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 4px solid #a04a27;
+  background: rgb(160 74 39 / 10%);
+}
+html[data-theme="dark"] .research-has-no-gpus {
+  border-left-color: #ffab85;
+}
 .the-usual {
   display: grid;
   gap: 10px;

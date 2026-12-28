@@ -129,6 +129,51 @@ describe("advisory board navigation", () => {
     expect(advice(100, 100, 7_000)).toBeUndefined();
   });
 
+  it("says so first when research has no GPUs, and asks for none for customers", () => {
+    const base = viewWithAnomaly();
+    const fleet = base.compute.totalPhysicalGpus;
+    const advice = (customers: number, projects: number) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: {
+            ...base.models,
+            commercialModelId: base.models.currentModelId!,
+          },
+          market: {
+            ...base.market,
+            unmetTeraflops: 5,
+            servingDemandCap: {
+              ...base.market.servingDemandCap,
+              maximumPhysicalGpus: fleet,
+              fleetPhysicalGpus: fleet,
+            },
+          },
+          compute: {
+            ...base.compute,
+            reservedPhysicalGpus: projects,
+            allocation: {
+              ...base.compute.allocation,
+              serving: {
+                ...base.compute.allocation.serving,
+                basisPoints: 7_000,
+                physicalGpusPerWeek: customers,
+              },
+              research: {
+                ...base.compute.allocation.research,
+                physicalGpusPerWeek: fleet - customers - projects,
+              },
+            },
+          },
+        },
+        true,
+      ).map(({ id }) => id);
+    expect(advice(fleet / 2, 0)).toContain("serve-demand");
+    expect(advice(fleet / 2, 0)).not.toContain("research-stopped");
+    expect(advice(fleet / 2, fleet / 2)).toContain("research-stopped");
+    expect(advice(fleet / 2, fleet / 2)).not.toContain("serve-demand");
+  });
+
   it("mentions public programmes only when the lab would hardly miss the money", () => {
     const base = viewWithAnomaly();
     const suggested = (balanceMillions: number): boolean => {

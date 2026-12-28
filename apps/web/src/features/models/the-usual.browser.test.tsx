@@ -30,6 +30,14 @@ function firstId(record: Readonly<Record<string, unknown>>): string {
 type Card = GameView["models"]["cards"][number];
 type Projects = GameView["facilities"]["projects"];
 
+/** What the lab did last time. */
+interface Past {
+  readonly tested?: boolean;
+  readonly posture?: "conservative" | "normal" | "yolo";
+  readonly share?: number;
+  readonly weeks?: number;
+}
+
 describe("the usual, for a new model", () => {
   let root: Root;
   let mount: HTMLDivElement;
@@ -41,6 +49,11 @@ describe("the usual, for a new model", () => {
     mount = document.createElement("div");
     document.body.append(mount);
     root = createRoot(mount);
+    begin(500);
+  });
+
+  /** A lab with one model that isn't on sale yet, and this much money in millions. */
+  function begin(cash: number): void {
     const state = structuredClone(
       withBaselineModels(
         createNewGame(
@@ -72,7 +85,7 @@ describe("the usual, for a new model", () => {
     const model = state.models[lab?.models.currentModelId ?? ""];
     if (lab === undefined || model === undefined) throw new Error("fixture missing");
     delete lab.models.commercialModelId;
-    lab.finance.cash = 500;
+    lab.finance.cash = cash;
     model.deployment.policy = "internal-only";
     model.deployment.exposure = 0;
     model.deployment.productisationRuns = {};
@@ -87,7 +100,7 @@ describe("the usual, for a new model", () => {
         },
       },
     );
-  });
+  }
 
   afterEach(() => {
     act(() => root.unmount());
@@ -99,6 +112,7 @@ describe("the usual, for a new model", () => {
   function withPast(
     view: GameView,
     change: (card: Card) => Card = (card) => card,
+    { tested = true, posture = "normal", share = 0.2, weeks = 16 }: Past = {},
   ): GameView {
     const current = view.models.cards.find(
       (card) => card.modelId === view.models.currentModelId,
@@ -112,7 +126,7 @@ describe("the usual, for a new model", () => {
       isCurrentModel: false,
       trainedAtTick: -1,
       trainingParentEligible: false,
-      evaluations: [{ definitionId: test }],
+      evaluations: tested ? [{ definitionId: test }] : [],
       deployment: { ...current.deployment, policy: "open-api" as const },
     } as unknown as Card;
     const past = { status: "completed", createdAtTick: 0, majorProjectSlotsReserved: 1 };
@@ -122,7 +136,7 @@ describe("the usual, for a new model", () => {
         projectId: "p:1",
         kind: "training",
         training: {
-          choice: { posture: "yolo", durationWeeks: 16, shareOfFreeCompute: 0.5 },
+          choice: { posture, durationWeeks: weeks, shareOfFreeCompute: share },
         },
       },
       {
@@ -150,8 +164,8 @@ describe("the usual, for a new model", () => {
     };
   }
 
-  function render(labBest = true, change?: (card: Card) => Card): void {
-    const shown = (): GameView => withPast(runtime.getSnapshot().gameView, change);
+  function render(labBest = true, change?: (card: Card) => Card, past?: Past): void {
+    const shown = (): GameView => withPast(runtime.getSnapshot().gameView, change, past);
     const seen = new Proxy(runtime, {
       get: (target, key) => {
         if (key === "getSnapshot") {
@@ -195,7 +209,7 @@ describe("the usual, for a new model", () => {
     expect(text()).toContain("Launch it like the last one");
     expect(text()).toContain("Open API · Hardened productisation");
     expect(text()).toContain("Train the next one the same way");
-    expect(text()).toContain("YOLO run · 16 weeks");
+    expect(text()).toContain("Normal run · 16 weeks");
     expect(boxes().map(({ checked }) => checked)).toEqual([true, true, true]);
     act(() => go().click());
     expect(onDone).toHaveBeenCalledTimes(1);
@@ -218,7 +232,7 @@ describe("the usual, for a new model", () => {
   it("leaves a launch unticked when it breaks a promise or is a step back", () => {
     render(false);
     expect(text()).toContain("It scores below your best model.");
-    expect(boxes().map(({ checked }) => checked)).toEqual([true, false, true]);
+    expect(boxes().map(({ checked }) => checked)).toEqual([false, false, true]);
     const promise = "You promised to test every model before it launches.";
     act(() => root.render(null));
     render(true, (card) => ({
@@ -227,6 +241,39 @@ describe("the usual, for a new model", () => {
     }));
     expect(text()).toContain(promise);
     expect(boxes()[1]!.checked).toBe(false);
+  });
+
+  it("offers the promised test when the last model had none", () => {
+    const promise = "You promised to test every model before it launches.";
+    render(
+      true,
+      (card) => ({
+        ...card,
+        deployment: { ...card.deployment, launchPromiseWarning: promise },
+      }),
+      { tested: false },
+    );
+    expect(text()).toContain("Test it first, as you promised");
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, false, true]);
+    const before = started();
+    act(() => boxes()[2]!.click());
+    act(() => go().click());
+    expect(started()).toEqual([...before, "evaluation"].toSorted());
+  });
+
+  it("leaves a run unticked when it takes the GPUs from everything else", () => {
+    render(true, undefined, { share: 1 });
+    expect(text()).toContain("This takes every GPU.");
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, true, false]);
+  });
+
+  it("says so when the money for the same run isn't there", () => {
+    runtime.dispose();
+    begin(6);
+    render(true, undefined, { share: 1, weeks: 48 });
+    expect(text()).toContain("There isn't enough money for it.");
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, true, false]);
+    expect(boxes()[2]!.disabled).toBe(true);
   });
 
   it("never treats a model that might be superintelligence as routine", () => {
