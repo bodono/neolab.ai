@@ -18,7 +18,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import { createTransaction } from "../../engine/transaction.ts";
-import type { CommandId } from "../../model/ids.ts";
+import type { CommandId, ModifierId } from "../../model/ids.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { cashMillions, fraction, rating, tick } from "../../model/units.ts";
@@ -29,10 +29,12 @@ import { seed128 } from "../../random/seed.ts";
 import {
   calculateFundingScore,
   expireFundingOffers,
+  conditionsCashPremium,
   fundingOfferConditionCatalogue,
   fundraisingRoundLabel,
   generateFundingOffers,
   quoteFundraisingCampaign,
+  termWithThoseCarried,
 } from "../fundraising.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -507,28 +509,84 @@ describe("fundraising campaigns", () => {
     );
   });
 
-  it("always pays more for more conditions, whatever the luck", () => {
-    for (let seed = 0; seed < 24; seed += 1) {
-      const luck: RandomOracle = {
-        ...conditionedOfferOracle,
-        // The offer with the most strings gets the worst luck of its own.
-        uniform: (key) => (JSON.stringify(key).includes("all") ? seed / 23 : 0),
-        integer: () => seed % 4,
+  it("always pays more for heavier terms, whatever the luck", () => {
+    for (const campaign of ["competitive-round", "mega-round-roadshow"] as const) {
+      const premiums = new Set<number>();
+      for (let seed = 0; seed < 24; seed += 1) {
+        // Each offer's own luck runs against its place in the roadshow and back.
+        for (const own of [
+          (index: number) => index / 2,
+          (index: number) => 1 - index / 2,
+        ]) {
+          const luck: RandomOracle = {
+            ...conditionedOfferOracle,
+            uniform: (key) => {
+              const text = JSON.stringify(key);
+              const index = ["0", "1", "2"].findIndex((n) => text.includes(`"${n}"`));
+              return text.includes("all") ? seed / 23 : own(Math.max(0, index));
+            },
+            integer: () => seed % 12,
+          };
+          const offers = Object.values(
+            preparedOffers(newState(), campaign, luck).fundraising.offers,
+          ).map((offer) => ({
+            premium: conditionsCashPremium(offer.conditions),
+            cash: offer.cashMillions,
+          }));
+          expect(offers.length).toBeGreaterThan(1);
+          offers.sort((left, right) => left.premium - right.premium);
+          for (const [index, offer] of offers.entries()) {
+            premiums.add(offer.premium);
+            const lighter = offers[index - 1];
+            if (lighter === undefined) continue;
+            expect(offer.premium).toBeGreaterThan(lighter.premium);
+            expect(offer.cash).toBeGreaterThan(lighter.cash);
+          }
+        }
+      }
+      // As much money as when every condition paid the same 10%.
+      const average =
+        [...premiums].reduce((sum, value) => sum + value, 0) / premiums.size;
+      expect(average).toBeGreaterThan(0.14);
+      expect(average).toBeLessThan(0.21);
+    }
+  });
+
+  it("says what a term comes to with the ones the lab already carries", () => {
+    const state = mutable(newState());
+    const labId = state.run.playerLabId;
+    const push = fundingOfferConditionCatalogue().find(
+      ({ id }) => id === "commercialisation-push",
+    );
+    if (push?.kind !== "modifier") throw new Error("test term missing");
+    expect(termWithThoseCarried(state, labId, push)).toBeUndefined();
+
+    const carry = (name: string, endsAt: number, tags = ["funding-condition"]): void => {
+      const id = `run:modifier:test-${name}` as ModifierId;
+      state.modifiers[id] = {
+        id,
+        source: { kind: "system", id: "offer:earlier" },
+        labId,
+        target: push.target,
+        operation: "multiply",
+        value: 0.95,
+        startsAt: tick(0),
+        endsAt: tick(endsAt),
+        tags,
       };
-      const lightLuck: RandomOracle = {
-        ...luck,
-        uniform: (key) => (JSON.stringify(key).includes("all") ? seed / 23 : 1),
-      };
-      const cashFor = (oracle: RandomOracle, conditions: number) =>
-        Object.values(
-          preparedOffers(newState(), "competitive-round", oracle).fundraising.offers,
-        )
-          .filter((offer) => offer.conditions.length === conditions)
-          .map((offer) => offer.cashMillions as number);
-      const heavy = cashFor(luck, 2);
-      const light = cashFor(lightLuck, 1);
-      if (heavy.length === 0 || light.length === 0) continue;
-      expect(Math.min(...heavy)).toBeGreaterThan(Math.max(...light));
+    };
+    state.run.tick = tick(10);
+    carry("over", 10);
+    carry("not a term", 50, ["paper"]);
+    expect(termWithThoseCarried(state, labId, push)).toBeUndefined();
+    carry("first", 50);
+    carry("second", 60);
+    expect(termWithThoseCarried(state, labId, push)).toBeCloseTo(0.95 ** 3, 9);
+  });
+
+  it("prices every term an investor can attach", () => {
+    for (const condition of fundingOfferConditionCatalogue()) {
+      expect(conditionsCashPremium([condition]), condition.id).toBeGreaterThan(0);
     }
   });
 

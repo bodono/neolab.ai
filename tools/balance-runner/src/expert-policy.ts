@@ -376,14 +376,35 @@ function respondToMandatory(
     }
     planner.take(candidates[0]);
   }
+  // A lab that lives by its research does not sell it to the highest bidder.
+  const worth = (candidate: AvailableCommandView): number => {
+    const { command } = candidate;
+    const terms =
+      command.kind === "accept-funding-offer"
+        ? (planner.view.fundraising.offers.find(
+            ({ offerId }) => offerId === command.offerId,
+          )?.conditions ?? [])
+        : [];
+    return (
+      candidate.cashGainMillions *
+      RESEARCH_CUT_WORTH ** terms.filter(({ id }) => RESEARCH_CUTS.has(id)).length
+    );
+  };
   const offers = available
     .filter((candidate) => candidate.category === "funding-offer")
-    .sort((left, right) => right.cashGainMillions - left.cashGainMillions);
+    .sort((left, right) => worth(right) - worth(left));
   if (offers[0] !== undefined) {
     planner.commands.push(offers[0].command);
     planner.cash += offers[0].cashGainMillions;
   }
 }
+
+/** The investor terms that slow research down, and what is left of an offer with one. */
+const RESEARCH_CUTS: ReadonlySet<string> = new Set([
+  "commercialisation-push",
+  "publication-restraint",
+]);
+const RESEARCH_CUT_WORTH = 0.8;
 
 /** What a stonewalling lab says when it has no question left to dodge. */
 const UNCOOPERATIVE_OPTIONS: ReadonlySet<string> = new Set([

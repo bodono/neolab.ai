@@ -186,11 +186,27 @@ export function FundraisingDialog({
                     {offer.conditions.length === 0 ? (
                       <p>No unusual conditions beyond the usual unusual conditions.</p>
                     ) : (
-                      <ul>
-                        {offer.conditions.map((condition) => (
-                          <li key={condition.id}>{condition.label}</li>
-                        ))}
-                      </ul>
+                      <>
+                        <p>
+                          For these terms they add{" "}
+                          {String(offer.conditionsPremiumPercent)}% to the cheque:
+                        </p>
+                        <ul>
+                          {offer.conditions.map((condition) => (
+                            <li key={condition.id}>
+                              {condition.label}
+                              {condition.withEarlierTermsPercent === undefined ? null : (
+                                <strong>
+                                  {" "}
+                                  · {condition.withEarlierTermsPercent < 0 ? "−" : "+"}
+                                  {String(Math.abs(condition.withEarlierTermsPercent))}%
+                                  in all, with earlier rounds
+                                </strong>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
                     )}
                     <button
                       className="primary"

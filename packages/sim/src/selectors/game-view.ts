@@ -15,7 +15,8 @@ import {
 } from "../aura/aura.ts";
 import {
   AURA_COST_PER_RECENT_ROUND,
-  CONDITION_CASH_PREMIUM,
+  conditionsCashPremium,
+  termWithThoseCarried,
   ROUND_FRACTION_OF_MARK,
   countRecentAcceptedRounds,
   acceptedFundingRoundOrdinal,
@@ -1903,8 +1904,6 @@ export interface FundraisingView {
   /** Extra Aura per round closed in the last 52 weeks. */
   readonly recentRoundAuraSurchargePercent: number;
   readonly recentRoundsInWindow: number;
-  /** Cash premium each attached condition pays, as the generator prices it. */
-  readonly conditionCashPremiumPercent: number;
   readonly nextRoundLabel: string;
   readonly latestClosedRound?: {
     readonly label: string;
@@ -1959,7 +1958,14 @@ export interface FundraisingView {
       readonly operatingTopUpMillions: number;
       readonly postCloseCashMillions: number;
     };
-    readonly conditions: readonly { readonly id: string; readonly label: string }[];
+    readonly conditions: readonly {
+      readonly id: string;
+      readonly label: string;
+      /** With the same kind of term from earlier rounds, in percent: −14. */
+      readonly withEarlierTermsPercent?: number;
+    }[];
+    /** How much bigger the terms make the cheque, in percent. */
+    readonly conditionsPremiumPercent: number;
   }[];
   readonly pendingObligationCount: number;
 }
@@ -6164,7 +6170,6 @@ export function projectGameView(
     recentRoundAuraSurchargePercent: Math.round(AURA_COST_PER_RECENT_ROUND * 100),
     recentRoundsInWindow: countRecentAcceptedRounds(state, context.viewerLabId),
     ...(offersReducedByPercent < 1 ? {} : { offersReducedByPercent }),
-    conditionCashPremiumPercent: Math.round(CONDITION_CASH_PREMIUM * 100),
     fundingScoreLabel:
       fundingScore.final >= 75
         ? "Exceptional interest"
@@ -6227,10 +6232,23 @@ export function projectGameView(
           ? {}
           : { impliedMarkMillions: offer.impliedMarkMillions }),
         ...(openingRecapitalisation === undefined ? {} : { openingRecapitalisation }),
-        conditions: offer.conditions.map((condition) => ({
-          id: condition.id,
-          label: condition.label,
-        })),
+        conditionsPremiumPercent: Math.round(
+          conditionsCashPremium(offer.conditions) * 100,
+        ),
+        conditions: offer.conditions.map((condition) => {
+          // Once accepted, the offer's own term is among those the lab carries.
+          const together =
+            offer.status === "available"
+              ? termWithThoseCarried(state, context.viewerLabId, condition)
+              : undefined;
+          return {
+            id: condition.id,
+            label: condition.label,
+            ...(together === undefined
+              ? {}
+              : { withEarlierTermsPercent: Math.round((together - 1) * 100) }),
+          };
+        }),
       };
     }),
     pendingObligationCount: state.fundraising.obligations.filter(

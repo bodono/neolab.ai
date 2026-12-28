@@ -51,7 +51,14 @@ function viewWithOffer(base: GameView): GameView {
           expiresInWeeks: 4,
           status: "available",
           impliedMarkMillions: 60,
-          conditions: [],
+          conditions: [
+            {
+              id: "revenue-share",
+              label: "Product revenue −5%",
+              withEarlierTermsPercent: -10,
+            },
+          ],
+          conditionsPremiumPercent: 13,
         },
       ],
     },
@@ -100,6 +107,10 @@ describe("fundraising offer acceptance in Chromium", () => {
 
     act(() =>
       root.render(<FundraisingDialog runtime={runtime} view={view} onClose={onClose} />),
+    );
+    // The player sees what the terms buy before weighing them.
+    expect(mount.textContent).toContain(
+      "For these terms they add 13% to the cheque:Product revenue −5% · −10% in all, with earlier rounds",
     );
     act(() =>
       mount
