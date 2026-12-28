@@ -179,6 +179,8 @@ export interface AutonomyEscalationState {
   readonly status: "pending-event" | "resolved" | "ignored";
   readonly responseTag?: string;
   readonly resolvedAt?: Tick;
+  /** Nobody at the lab saw it, and somebody else found it in this week. */
+  readonly foundAt?: Tick;
 }
 
 /**

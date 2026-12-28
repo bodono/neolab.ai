@@ -31,6 +31,7 @@ import {
   advanceAutonomyEscalation,
   synchroniseAutonomyEscalationResponses,
 } from "../models/autonomy-escalation.ts";
+import { advanceLateFinds } from "../models/autonomy-late-finds.ts";
 import { advanceIncidentChecks } from "../incidents/incidents.ts";
 import { advanceValuations } from "../finance/valuation.ts";
 import { evaluateResearcherPromises } from "../researchers/promises.ts";
@@ -439,6 +440,7 @@ function baselineSystems(): readonly TickSystem[] {
         if (isProgressiveOpeningProtected(tx.read())) return;
         synchroniseAutonomyEscalationResponses(tx, context.content, context.random);
         advanceAutonomyEscalation(tx, context.content, context.random);
+        advanceLateFinds(tx, context.random);
       },
     },
     {

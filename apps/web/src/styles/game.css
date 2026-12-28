@@ -13686,6 +13686,11 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
 .office-panel > .office-terms {
   margin-top: 0;
 }
+.office-record p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
 .office-terms summary {
   width: fit-content;
   cursor: pointer;

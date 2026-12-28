@@ -932,6 +932,30 @@ export function reconcilePaperBenefits(
   }
 }
 
+/**
+ * A discovery the lab had kept to itself is out: a whistleblower told the world, or
+ * the lab did. Everybody learns from it, and it is far too late for the applause.
+ */
+export function releaseKeptDiscovery(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  paperId: ContentId,
+): void {
+  const paper = content.papers.definitions[paperId];
+  if (
+    paper === undefined ||
+    tx.read().world.paperRace.discoveries[paperId]?.publicationPolicy !== "keep-secret"
+  ) {
+    return;
+  }
+  reconcilePaperBenefits(tx, content);
+  tx.update((draft) => {
+    const discovery = draft.world.paperRace.discoveries[paperId];
+    if (discovery !== undefined) discovery.publicationPolicy = "publish-openly";
+  });
+  grantPublishedPaperBenefits(tx, paper);
+}
+
 export function calculatePublicationScoreBonus(
   content: CompiledContent,
   paper: PaperDefinition,

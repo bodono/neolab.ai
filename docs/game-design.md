@@ -472,7 +472,7 @@ The government is one invented civil servant, Hester Tarn, who runs an office th
 
 Each rival makes the same choice in private, from its safety commitment and its hurry, so signing never guarantees a slower world. The World page lists who signed, and never who means it. After six weeks a cheating rival may be caught; the player can then shame it, leave too, or keep their word anyway. Only research slows: buildings, training runs and launches do not. A pact ends early as soon as any lab has a candidate, because by then the race is a matter of weeks. An offer still waiting for an answer is taken back at that moment, at no cost. It counts as made, so the next one can still come 40 weeks later if the race comes to nothing.
 
-**Secrets and whistleblowers.** A secret comes from one of two places. Some event options end with something kept quiet: a buried egress report, a benchmark that leaked, a pact signed in bad faith. And while the model on sale has serious or critical warnings (50 or more) that the player dismissed, that is a secret too, until the warnings are looked into or a newer model goes on sale. Somebody at the lab always knows. From four weeks later, each secret adds a small weekly chance that somebody speaks up: 0.2% to 0.6% for a decision, 0.4% for each dismissed warning up to 1.2%, and 1.8% for a pact that is being broken now, up to 5% in all. A safe way to speak up raises the chance by half, and reminders about confidentiality cut it by two fifths. Internal Candour decides who hears first. In a candid lab it is the player, who can put the matter right, tell everybody, or ask for quiet, which makes the next person likelier to go outside. In a frightened lab it is a newspaper, which costs several times as much. After each one there are 26 quiet weeks.
+**Secrets and whistleblowers.** A secret comes from one of three places. Some event options end with something kept quiet: a buried egress report, a benchmark that leaked, a pact signed in bad faith. And while the model on sale has serious or critical warnings (50 or more) that the player dismissed, that is a secret too, until the warnings are looked into or a newer model goes on sale. Six discoveries that the whole world would want (a cure for cancer, an end to ageing, the climate, fusion power, `P = NP` and talking to whales) are secrets while the lab keeps them to itself; when one comes out, every lab gets the paper, and it pays no Aura or score. Any other paper is the lab's own business. Somebody at the lab always knows. From four weeks later, each secret adds a small weekly chance that somebody speaks up: 0.2% to 0.6% for a decision, 0.2% to 1% for a discovery, 0.4% for each dismissed warning up to 1.2%, and 1.8% for a pact that is being broken now, up to 5% in all. A safe way to speak up raises the chance by half, and reminders about confidentiality cut it by two fifths. Internal Candour decides who hears first. In a candid lab it is the player, who can put the matter right, tell everybody, or ask for quiet, which makes the next person likelier to go outside. In a frightened lab it is a newspaper, which costs several times as much. After each one there are 26 quiet weeks.
 
 The World page lists the lab's secrets, the chance that one comes out within a year in steps of five points, and a guess at who would hear first. The guess is made from Safety Culture, because Internal Candour is hidden: a lab that says the right things may still be afraid to talk. The player can own up to any secret at any time for less than a newspaper would cost. Speaking up is never the wrong thing to do in these events, and nobody who does it is ever the joke.
 
@@ -2413,7 +2413,23 @@ granted the original.
 Detection is gated on evaluation quality *minus* the model's strategic
 deceptive capability: once it acts, ability determines how well it evades
 oversight. Missed incidents accrue
-undetected pressure that eventually forces the next rung with no warning. Each
+undetected pressure that eventually forces the next rung with no warning.
+
+**What the lab missed comes to light later.** From ten weeks after an unseen move,
+each week has a 6% chance that somebody else finds it: Finance, a rival, a library.
+Everything missed so far comes out in one window, told as the worst of it, and at least
+20 weeks pass before the next. (The first escape has its own post-mortem instead.) The
+player can stop and read the logs (research at ×0.8 or ×0.7 for 13 or 26 weeks),
+publish them (Aura, trust, and a line on the lab's record), or file them, which costs
+nothing now, counts as one more warning let pass, and leaves a secret.
+
+**New models learn from the old logs.** A new model used to start at the bottom of the
+ladder, so a lab that trained every few months never met the upper rungs. Now a new
+model skips the first rung if an earlier one got away with something: a move that was
+missed, waved through or filed. Reading or publishing the logs, rolling a model back, or
+an infrastructure emergency clears them. It still has to break in before it can leave.
+
+Each
 detected incident is a mandatory decision whose options roll the model back a
 rung (losing the acceleration), contain it (cash and hardened security), or
 ignore it. Ignoring exfiltration or the infrastructure bid — or never detecting
@@ -3125,7 +3141,9 @@ The government relationship uses four values:
 
 Capability, market share, incidents, lobbying, contracts, and rhetoric change these independently. High Trust can make Attention helpful. High Attention with low Trust creates investigations and restrictions. High Strategic Dependence can prevent closure but increase nationalisation risk.
 
-The office opens at the institution chapter in a guided game and at week 40 in a classic one, and visits every 36 to 51 weeks. A promise is checked every week against what the lab does. Each one kept raises the level where Trust settles by 3 for the rest of the game, and each one broken lowers it by 5; at most three are offered. A favour opens an extra option in some letters, in a licence hearing and in a runway crisis. An open question adds 8 to Intervention Pressure until it is answered. A favour owed or a question dodged also carries into the endgame, worth 4 points of standing either way.
+The office opens at the institution chapter in a guided game and at week 40 in a classic one, and visits every 36 to 51 weeks. A promise is checked every week against what the lab does. Trust moves back by itself to the level where it settles, which starts at 50. Each promise kept raises that level by 3 for the rest of the game, and each one broken lowers it by 5; at most three are offered. A favour opens an extra option in some letters, in a licence hearing and in a runway crisis. An open question adds 8 to Intervention Pressure until it is answered. A favour owed or a question dodged also carries into the endgame, worth 4 points of standing either way.
+
+**What she remembers.** The same level falls for what the lab's models did and for the orders it refused: 2, 5, 8 or 12 points for a serious, major, critical or catastrophic incident, 8 for each refused order, 8 for a model that got out, and 4 for each late find the lab published. Each one fades to nothing over three years, and together they never take more than 30 points. The government panel lists them. Before this, trust climbed back to 50 within months whatever a lab had done. A launch limit that the lab accepted or negotiated can't come back for three years; one that it refused can, after half a year like any refused request.
 
 ### 38.4 Policy thresholds
 

@@ -67,9 +67,12 @@ import {
 } from "../politics/office.ts";
 import { pactOccurrence, settlePact } from "../politics/pact.ts";
 import {
+  discoveryBehindSecret,
   settleWhistleblowing,
   whistleblowerOccurrence,
 } from "../politics/whistleblowers.ts";
+import { lateFindOccurrence } from "../models/autonomy-late-finds.ts";
+import { releaseKeptDiscovery } from "../research/papers.ts";
 import { acceptUltimatumSettlement } from "../researchers/people.ts";
 import { formatEventMessage } from "./message-format.ts";
 import {
@@ -909,6 +912,19 @@ function mandatoryOccurrences(
       const occurrence = whistleblowerOccurrence(state);
       return occurrence === undefined ? [] : [occurrence];
     }
+    case "autonomy-late-experiments":
+    case "autonomy-late-intrusion":
+    case "autonomy-late-copies": {
+      const occurrence = lateFindOccurrence(
+        state,
+        definition.trigger.detector === "autonomy-late-experiments"
+          ? "experiments"
+          : definition.trigger.detector === "autonomy-late-intrusion"
+            ? "intrusion"
+            : "exfiltration",
+      );
+      return occurrence === undefined ? [] : [occurrence];
+    }
     case "autonomy-experiments":
     case "autonomy-intrusion":
     case "autonomy-exfiltration":
@@ -1381,7 +1397,9 @@ export function resolveEventOption(
   }
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
   settleOfficeFlags(tx);
-  settleWhistleblowing(tx);
+  const revealed = settleWhistleblowing(tx);
+  const paperId = revealed === undefined ? undefined : discoveryBehindSecret(revealed);
+  if (paperId !== undefined) releaseKeptDiscovery(tx, content, paperId);
   settlePact(tx, new RandomOracleV1(tx.read().run.seed), instanceId);
   tx.update((draft) => {
     const mutable = draft.eventInstances[instanceId];

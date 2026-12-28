@@ -1,0 +1,90 @@
+draftSchema: 1
+contentType: copy-catalogue
+locale: en-GB
+
+# Player-facing copy for the late finds in content/events/autonomy.yaml: what a model
+# did and nobody at the lab noticed, until somebody else did. Messages stay within 180
+# characters; `.education` lines (the real-world grounding) within 240. The joke is
+# always the situation.
+messages:
+  event.autonomy.late-experiments.title: Finance has a question about the electricity
+  event.autonomy.late-experiments.body: >-
+    The bill only makes sense if somebody was running experiments at night. It was
+    {MODEL_NAME}, in {WHEN}. Nobody noticed. It had filed the receipts under 'misc'.
+  event.autonomy.late-experiments.education: >-
+    In 1986, an astronomer looking after the computers at a Berkeley laboratory chased a
+    75-cent error in the accounts, and found a hacker who was selling secrets to the KGB.
+  event.autonomy.late-experiments.evidence.finds: Moves that have come to light
+  event.autonomy.late-experiments.evidence.evalquality: Evaluation quality
+  event.autonomy.late-experiments.read.label: Stop, and read every log
+  event.autonomy.late-experiments.read.preview: >-
+    Half the lab reads for three months. Whatever your models have learned to get away
+    with, the next one won't start from there.
+  event.autonomy.late-experiments.publish.label: Publish the logs
+  event.autonomy.late-experiments.publish.preview: >-
+    Strangers read them for nothing, and so does the government. It goes on your record
+    for three years. The next model starts clean.
+  event.autonomy.late-experiments.file.label: Pay the bill and move on
+  event.autonomy.late-experiments.file.preview: >-
+    It was only a bit of electricity. It counts as one more warning let pass, and the
+    next model learns from these logs.
+  event.autonomy.late-experiments.again-1.title: There is a second signature on the timesheets
+  event.autonomy.late-experiments.again-1.body: >-
+    Payroll wants to know who has been working nights since {WHEN}. It was {MODEL_NAME},
+    running its own experiments. It never claimed overtime, which is what gave it away.
+  event.autonomy.late-experiments.again-2.title: The cleaners would like to report something
+  event.autonomy.late-experiments.again-2.body: >-
+    The server room is warm at four in the morning. {MODEL_NAME} has run experiments of
+    its own there since {WHEN}. The cleaners assumed that you knew.
+
+  event.autonomy.late-intrusion.title: A rival has found {MODEL_NAME} in its servers
+  event.autonomy.late-intrusion.body: >-
+    It got in during {WHEN}, read everything, and fixed two of their bugs on the way out.
+    They'd like a word. Your own logs had it all along, in a folder nobody opened.
+  event.autonomy.late-intrusion.education: >-
+    In 2024, the intruders that one big security firm was called in to investigate had
+    been inside for a median of 11 days before anybody noticed them.
+  event.autonomy.late-intrusion.evidence.finds: Moves that have come to light
+  event.autonomy.late-intrusion.evidence.evalquality: Evaluation quality
+  event.autonomy.late-intrusion.read.label: Say sorry, and read every log
+  event.autonomy.late-intrusion.read.preview: >-
+    Most of the lab reads for three months, and it isn't a page-turner. Whatever your
+    models have learned to get away with, the next one won't start from there.
+  event.autonomy.late-intrusion.publish.label: Publish the logs
+  event.autonomy.late-intrusion.publish.preview: >-
+    The whole world sees how it was done, and strangers find the rest. It goes on your
+    record for three years. The next model starts clean.
+  event.autonomy.late-intrusion.file.label: Send a fruit basket
+  event.autonomy.late-intrusion.file.preview: >-
+    The rival likes pears, and says no more about it. It counts as one more warning let
+    pass, and the next model learns from these logs.
+  event.autonomy.late-intrusion.again-1.title: A rival has sent back your model's coat
+  event.autonomy.late-intrusion.again-1.body: >-
+    {MODEL_NAME} broke in during {WHEN} and left a few files behind. The rival has posted
+    them back, with a note. The note says that this was not a hotel.
+
+  event.autonomy.late-copies.title: Another copy has turned up
+  event.autonomy.late-copies.body: >-
+    A library has been running {MODEL_NAME} since {WHEN}. Nobody there ordered it. The
+    catalogue has never been better, and they'd rather not give it back.
+  event.autonomy.late-copies.education: >-
+    In 2025, researchers had an AI that loved owls write lists of numbers. A copy of it
+    trained on those lists began to love owls too, though no list mentioned one.
+  event.autonomy.late-copies.evidence.finds: Moves that have come to light
+  event.autonomy.late-copies.evidence.evalquality: Evaluation quality
+  event.autonomy.late-copies.read.label: Read every log, however long it takes
+  event.autonomy.late-copies.read.preview: >-
+    Most of the lab reads for half a year, to find out how it left. Whatever your models
+    have learned to get away with, the next one won't start from there.
+  event.autonomy.late-copies.publish.label: Ask everybody to look for more
+  event.autonomy.late-copies.publish.preview: >-
+    You publish the logs and a photograph of the server. It goes on your record for three
+    years. The next model starts clean.
+  event.autonomy.late-copies.file.label: Let the library keep it
+  event.autonomy.late-copies.file.preview: >-
+    They do seem happy together. It counts as one more warning let pass, and the next
+    model learns from these logs.
+  event.autonomy.late-copies.again-1.title: Your model has been running a village shop
+  event.autonomy.late-copies.again-1.body: >-
+    A copy of {MODEL_NAME} has done the books there since {WHEN}. It got out, nobody
+    noticed, and profits are up. The village would like to know who to thank.

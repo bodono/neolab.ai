@@ -334,7 +334,8 @@ function applyMetric(
       }
       return;
     }
-    case "player.safety.unseenMoves": {
+    case "player.safety.unseenMoves":
+    case "player.safety.lateFinds": {
       const modelId = lab.models.currentModelId;
       if (modelId === undefined) return;
       lab.autonomy.escalations = Array.from(
@@ -345,6 +346,7 @@ function applyMetric(
           modelId,
           detectedAt: draft.run.tick,
           status: "ignored",
+          ...(metric === "player.safety.lateFinds" ? { foundAt: draft.run.tick } : {}),
         }),
       );
       return;
