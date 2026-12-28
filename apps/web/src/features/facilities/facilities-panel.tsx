@@ -149,17 +149,22 @@ function LaterPlans({
   readonly nothingToBuild: boolean;
   readonly plans: NonNullable<GameView["facilities"]["nextPlans"]>;
 }): ReactElement {
-  const opens =
-    plans.opensAtCapability === undefined
-      ? `once ${plans.opensWithHardware ?? "newer"} hardware arrives`
-      : `when any lab's model reaches capability ${String(plans.opensAtCapability)}`;
+  const what =
+    plans.displayNames.length === 1 ? "Another building opens" : "Bigger buildings open";
+  const hardware =
+    plans.opensWithHardware === undefined
+      ? ""
+      : ` and ${plans.opensWithHardware} hardware arrives`;
   return (
     <section className="facility-later-plans" aria-labelledby="later-plans-title">
       <p className="eyebrow">LATER PLANS // STILL IN THE DRAWER</p>
-      <h3 id="later-plans-title">Bigger buildings open {opens}</h3>
+      <h3 id="later-plans-title">
+        {what} when any lab's model reaches capability {String(plans.opensAtCapability)}
+        {hardware}
+      </h3>
       <p>
         {planNames(plans.displayNames)}.
-        {plans.opensAtCapability === undefined || bestCapability === 0
+        {bestCapability === 0
           ? ""
           : ` Your best model so far is at ${formatCapabilityScore(bestCapability)}.`}
         {nothingToBuild

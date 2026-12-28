@@ -797,6 +797,9 @@ function validateEventEffectCounts(
   });
 }
 
+/** The most of its bank balance, in per cent, that a spare-money event may ask for. */
+const MAXIMUM_SHARE_OF_SAVINGS = 25;
+
 const BOARD_PATIENCE_METRIC = "player.organisation.boardPatience";
 const ERA_GATE_METRICS = new Set([
   "player.ai.frontierCapability",
@@ -1382,6 +1385,25 @@ function validateEvents(
         `${baseLocation}.unique`,
         "an ordinary event must be unique: players should never see the same one twice in a game",
       );
+    }
+    if (definition.cashScaling === "savings") {
+      const amounts = effectsFromEvent(definition).flatMap((effect) =>
+        effect.kind === "add-resource" && effect.resource === "cash"
+          ? [effect.amount]
+          : [],
+      );
+      if (
+        amounts.some((amount) => amount >= 0 || amount < -MAXIMUM_SHARE_OF_SAVINGS) ||
+        definition.cooldown.weeks < 52
+      ) {
+        issue(
+          issues,
+          "release-blocking",
+          "event.spare-money",
+          baseLocation,
+          `an event about spare money comes at most once a year, and an answer costs up to ${String(MAXIMUM_SHARE_OF_SAVINGS)}% of the bank balance`,
+        );
+      }
     }
     if (eventReadsBoardPatience(definition)) {
       issue(

@@ -10,7 +10,7 @@ import {
   quoteAuraMarketPressure,
   type AuraMarketPressureQuote,
 } from "../aura/aura.ts";
-import { forecastFinance } from "../finance/finance.ts";
+import { savingsCover } from "../finance/savings.ts";
 import { currentMark, formatValuation } from "../finance/valuation.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -108,9 +108,6 @@ export function raisableMarkMillions(
   return Math.max(0, currentMark(state, content, labId) - Math.max(0, cash));
 }
 
-/** Investors pay in full until the lab has this many years of costs in the bank. */
-export const YEARS_OF_COSTS_INVESTORS_COVER = 3;
-
 /**
  * How much of a full round investors still offer, from 0 to 1.
  *
@@ -123,14 +120,7 @@ export function investorInterest(
   content: CompiledContent,
   labId: LabId,
 ): number {
-  const cash = Math.max(0, state.labs[labId]?.finance.cash ?? 0);
-  if (cash === 0) return 1;
-  const cyclesPerYear = 52 / MARKET_CYCLE_WEEKS;
-  const covered =
-    forecastFinance(state, content, labId).outgoingsMillionsPerCycle *
-    cyclesPerYear *
-    YEARS_OF_COSTS_INVESTORS_COVER;
-  return Math.min(1, covered / cash);
+  return 1 / Math.max(1, savingsCover(state, content, labId));
 }
 
 /**

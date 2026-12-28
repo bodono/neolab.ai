@@ -16,6 +16,7 @@ import {
   AUTHORED_MILLION_SHARE_OF_REVENUE,
   eraCashMultiplier,
   eventCashMultiplier,
+  scaleEventCash,
 } from "../event-cash.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -52,6 +53,30 @@ describe("what an event costs", () => {
       17_000 * AUTHORED_MILLION_SHARE_OF_REVENUE,
       6,
     );
+  });
+
+  it("asks a lab with too much money for a share of what it has", () => {
+    const state = labSelling(5) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    const price = (cash: number): number => {
+      lab.finance.cash = cashMillions(cash);
+      const [effect] = scaleEventCash(
+        [
+          {
+            kind: "add-resource",
+            subject: { type: "player-lab" },
+            resource: "cash",
+            amount: -15,
+          },
+        ],
+        eventCashMultiplier(state, content, { cashScaling: "savings", options: [] }),
+      );
+      return effect?.kind === "add-resource" ? effect.amount : 0;
+    };
+    expect(price(1_000)).toBe(-150);
+    expect(price(1_000_000)).toBe(-150_000);
+    expect(price(-20)).toBe(0);
   });
 
   it("leaves amounts alone that were written at their real size", () => {

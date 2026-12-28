@@ -17,6 +17,9 @@ import type { GameState } from "../model/state.ts";
  * price is the most they cost: a lab that holds less pays a share of what it
  * has, so the dearest answer never takes everything and no answer is closed to
  * a lab for being poor. Cheaper answers keep their place below the dearest one.
+ *
+ * `cashScaling: savings` is for a lab with more than it needs. The authored price is
+ * a percentage of its bank balance, so it is felt at any size.
  */
 export function eventCashMultiplier(
   state: Readonly<GameState>,
@@ -26,6 +29,9 @@ export function eventCashMultiplier(
   if (definition.cashScaling === "fixed") return 1;
   if (definition.cashScaling === "emergency") {
     return emergencyCashMultiplier(state, definition);
+  }
+  if (definition.cashScaling === "savings") {
+    return Math.max(0, state.labs[state.run.playerLabId]?.finance.cash ?? 0) / 100;
   }
   return playerCashMultiplier(state, content);
 }

@@ -28,14 +28,22 @@ const FACILITY_TIER_BY_HARDWARE: Readonly<Record<string, number>> = {
   "base:gpu.markov": 5,
 };
 
+/** A building opens with its whole tier, or before it with a generation of its own. */
+function opensWithHardware(
+  facility: BrowserContent["facilities"][string],
+  generationId: string,
+): boolean {
+  return facility.opensWithGpuGenerationId === undefined
+    ? facility.tier === FACILITY_TIER_BY_HARDWARE[generationId]
+    : facility.opensWithGpuGenerationId === generationId;
+}
+
 export function facilitiesUnlockedByHardware(
   content: BrowserContent,
   generationId: string,
 ): readonly string[] {
-  const tier = FACILITY_TIER_BY_HARDWARE[generationId];
-  if (tier === undefined) return [];
   return Object.values(content.facilities)
-    .filter((facility) => facility.tier === tier)
+    .filter((facility) => opensWithHardware(facility, generationId))
     .map((facility) => facility.displayName)
     .sort((left, right) => left.localeCompare(right));
 }
@@ -45,12 +53,10 @@ export function agiFacilitiesUnlockedByHardware(
   content: BrowserContent,
   generationId: string,
 ): readonly string[] {
-  const tier = FACILITY_TIER_BY_HARDWARE[generationId];
-  if (tier === undefined) return [];
   return Object.values(content.facilities)
     .filter(
       (facility) =>
-        facility.tier === tier &&
+        opensWithHardware(facility, generationId) &&
         agiComponentsBeyondFacility(content, facility.id).length > 0,
     )
     .map((facility) => facility.displayName)
@@ -131,9 +137,9 @@ export function GpuGenerationDialog({
           rack slot.
         </p>
         {unlockedFacilities.length > 0 ? (
-          <section className="phase-transition-unlocks" aria-label="New facility tier">
+          <section className="phase-transition-unlocks" aria-label="New facility plans">
             <div>
-              <p className="eyebrow">FACILITIES // NEW TIER UNLOCKED</p>
+              <p className="eyebrow">FACILITIES // NEW PLANS UNLOCKED</p>
               <strong>
                 {unlockedFacilities.length} new facility
                 {unlockedFacilities.length === 1 ? " plan is" : " plans are"} now

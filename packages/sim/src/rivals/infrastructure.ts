@@ -4,6 +4,7 @@ import { applyEffect } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import {
   facilityConstructionMajorProjectSlots,
+  facilityIsOpen,
   facilityTierLimit,
   hasOperationalFacility,
   rivalFacilityCompleteFlag,
@@ -219,7 +220,7 @@ export function nextRivalInfrastructureStart(
     return (
       definition !== undefined &&
       facilityConstructionMajorProjectSlots(definition) <= freeSlots &&
-      definition.tier <= facilityTierLimit(state, content) &&
+      facilityIsOpen(state, content, definition) &&
       !rivalInfrastructureFacilityReady(state, labId, definitionId) &&
       typeof lab.flags[rivalFacilityBuildingFlag(definitionId)] !== "number" &&
       definition.prerequisiteFacilityIds.every((prerequisiteId) =>

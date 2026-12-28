@@ -1092,25 +1092,19 @@ describe("runBalanceBatch", () => {
     const run = report.runs[0];
     if (run?.replay === undefined) throw new Error("commercial replay missing");
 
-    const productisationByModel = new Map<string, number>();
-    for (const entry of run.replay.commands) {
-      if (entry.command.kind !== "start-productisation") continue;
-      productisationByModel.set(
-        entry.command.modelId,
-        (productisationByModel.get(entry.command.modelId) ?? 0) + 1,
-      );
+    // Each model is prepared and opened to customers once. How many models fit
+    // into forty weeks depends on the events the lab meets.
+    const prepared: string[] = [];
+    const opened: string[] = [];
+    for (const { command } of run.replay.commands) {
+      if (command.kind === "start-productisation") prepared.push(command.modelId);
+      if (command.kind !== "set-model-deployment-policy") continue;
+      opened.push(command.modelId);
+      expect(command.policy).toBe("open-api");
     }
-
-    expect([...productisationByModel.values()].every((count) => count === 1)).toBe(true);
-    expect(
-      run.replay.commands
-        .filter((entry) => entry.command.kind === "set-model-deployment-policy")
-        .map((entry) =>
-          entry.command.kind === "set-model-deployment-policy"
-            ? entry.command.policy
-            : undefined,
-        ),
-    ).toEqual(["open-api"]);
+    expect(opened.length).toBeGreaterThan(0);
+    expect(new Set(prepared).size).toBe(prepared.length);
+    expect(new Set(opened).size).toBe(opened.length);
     expect(run.rejectedPolicyCommands).toBe(0);
   }, 10_000);
 
@@ -1393,7 +1387,7 @@ describe("runBalanceBatch", () => {
     const balanced = INITIAL_POLICIES.find((policy) => policy.id === "balanced");
     if (balanced === undefined) throw new Error("balanced policy missing");
 
-    // An ordinary event is guaranteed after forty quiet weeks, so run past it.
+    // An ordinary event is guaranteed after sixteen quiet weeks, so run past it.
     const report = await runBalanceBatch({
       ...request(),
       content: eventContent,

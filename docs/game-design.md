@@ -785,7 +785,7 @@ Launch-content target:
   marked fictional future discoveries
 - 56 real-person-inspired star researchers with flattering sourced biographies
 - Eight capability research domains plus three safety programmes
-- 408 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 24–36 ordinary events plus crises and the endgame
+- 416 ordinary decision events, 119 of them personal to one researcher and 25 to one lab, and 30 multi-beat crisis chains, of which a normal run sees roughly 40–55 ordinary events plus crises and the endgame
 - 600 lab-feed templates, at least 400 of them non-mechanical atmosphere or humour
 - 20 facility families represented by 44 construction/upgrade definitions
 - Nine public AI capability tiers which remain separate from alignment
@@ -3004,7 +3004,9 @@ Facilities occupy campus plots, require cash, take time, and consume one major-p
 The build catalogue uses progressive disclosure. A completed or currently building facility is
 always visible. Otherwise, Foundation reveals tier-one definitions, Scaling also reveals tier two,
 and Frontier/Crisis may reveal every tier, but a definition appears only while all of its facility
-prerequisites are operational. A visible but unaffordable or temporarily blocked facility remains
+prerequisites are operational. Two tier-three buildings arrive before the Frontier era, each with a
+hardware generation (`opensWithGpuGenerationId`): The Embedding Space with Turing and Power and
+Cooling III with Ampere. Without them there was nothing new to build for about five years. A visible but unaffordable or temporarily blocked facility remains
 listed with display-name blockers; unrevealed definitions and canonical prerequisite IDs are not
 shown. This makes new facility families feel discovered as the lab grows without turning future
 buildings into an unexplained disabled wall.
@@ -3598,11 +3600,21 @@ At step 13 of the weekly update:
 6. Select one eligible event by weighted deterministic draw.
 7. Instantiate tokens, evidence, option outcomes, expiry, and event memory.
 
-The base chance for an ordinary decision event is `1.5%` per week. After sixteen weeks without one, it rises by `0.3` percentage points per week, to a maximum of `8%`. After forty weeks, an event is guaranteed if any eligible event exists. The mean gap is about 27 weeks, which targets roughly 24–36 decision events in a normal run, in addition to discoveries and fixed crises.
+Ordinary decision events fill the quiet. The chance of one follows how long it is since the last window of any kind: an ordinary event, a mandatory one, or a warning about one of the lab's own models.
+
+- For three weeks after such a window, or after a new model, the chance is zero. Two windows seldom open together.
+- After that it is `1.5%` per week.
+- After eight quiet weeks it rises by three percentage points per week.
+- After sixteen quiet weeks an event is certain, if any eligible event exists.
+- However busy the lab is, an ordinary event also comes within forty weeks of the last one, or the first free week after that.
+
+This gives about three ordinary events a year, or roughly 40–55 in a normal run, in addition to discoveries and fixed crises. The older rule looked only at the last ordinary event and was set when there were 38 of them. With 408 written, scripted games spent half of their weeks in gaps of twenty weeks or more without a single decision; with this rule it is about one week in a hundred.
 
 Every ordinary event fires at most once a game (`unique: true`; the compiler blocks a repeatable one), and each is gated on its era: a minimum player Frontier Capability or world frontier, so early-deep-learning dilemmas come first and superintelligence-era ones last. The era gate alone decides when an event opens: the compiler blocks a `phase` that opens later than the gate or leaves less than ten points of world Frontier Capability before it closes. Early-era events close their window with an exclusion on world Frontier Capability instead (at FC 45, about 2019) rather than the foundation phase, because the guided opening holds them back until its institution chapter (about week 46; government events open at the same chapter, and other mandatory events wait for the full game at the frontier chapter), and a phase cannot see the opening. Mandatory events may recur because the state that raises them can recur (a second runway crisis, another government intervention, a different rival's candidate).
 
 **Rewards that are used up.** An ordinary event is not drawn while one of its answers gives only things that are already at their limit, such as research output when that research is at 100, or trust when trust is full. Storylines are told to their end all the same. When such an answer does come up, the card says that the gain adds nothing. Hidden candour is never mentioned.
+
+**Spare money.** A successful lab earns more than its buildings and chips can use up for much of the game, and money that has no use is no choice. Eight events ask what it is for: students, Fridays, prizes, hospital scanners, robots, a chip of its own, outside checkers and the rest of the country. They open only for a lab with more than three years of its own costs in the bank, which is also when investors begin to offer less. Their prices are a percentage of the bank balance (`cashScaling: savings`), so they are felt at any size (and the stories are written for billions: ten thousand students, not fifty), and one use rules out the others. Keeping the money is always an answer and always worth something. Half of the opportunities that are not personal go to one of these when it is waiting, at most once a year.
 
 **Storylines.** An answered event may name follow-ups. Once a follow-up's delay is over and it is eligible, one in three ordinary opportunities is drawn from the waiting follow-ups alone. The event that opens a storyline joins that pool as soon as it is eligible, so a whole chapter of the game never depends on one lucky draw. Storyline events sit outside the variety rule: they do not wait for it, and they do not push out ordinary events of the same category. The pacing storyline uses this: eight events that begin with a staff letter once the world frontier reaches FC 55. They ask who builds the brakes for AI, whether they work, and what the lab does if it goes first. Racing is always argued fairly, and slowing down always has a cost.
 
@@ -4498,12 +4510,12 @@ authored; 119 of the researcher events are the personal events of section 37.7:
 | Research and papers | 49 | 1 | 130 |
 | Researchers and culture | 151 | 5 | 110 |
 | Compute and facilities | 26 | 6 | 75 |
-| Market and finance | 50 | 4 | 85 |
+| Market and finance | 58 | 4 | 85 |
 | Safety and security | 41 | 6 | 50 |
 | Politics and regulation | 39 | 4 | 30 |
 | Rival and coalition | 35 | 2 | 40 |
 | AI-character | 17 | 2 | 80 |
-| **Total** | **408** | **30** | **600** |
+| **Total** | **416** | **30** | **600** |
 
 These are primary-category assignments; events may carry additional tags without being counted twice. The endgame's 48 decision nodes and 12 crisis inserts are additional to this ordinary-event catalogue. A smaller vertical slice can use 25–35 ordinary records if it covers every system and the complete endgame spine.
 
@@ -4802,7 +4814,7 @@ Eval Quality must change decision quality, not merely a hidden score:
 
 ### 48.9 Event calibration
 
-- A normal run sees 24–36 ordinary decision events.
+- A normal run sees 40–55 ordinary decision events, and never goes much longer than sixteen weeks without a decision or a warning before the endgame.
 - No category should exceed 35% of a run's ordinary events.
 - At least 60% of events seen should be materially influenced by current state.
 - Across a large seed set, each offered option should be selected by some plausible test policy and should sometimes be best under an appropriate state.

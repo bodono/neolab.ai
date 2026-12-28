@@ -59,7 +59,8 @@ describe("privileged developer inspector", () => {
       Object.keys(content.papers.definitions).length,
     );
     expect(view.rivals).toHaveLength(4);
-    expect(view.events.opportunityChance).toBeGreaterThan(0);
+    // Nothing ordinary happens in the first weeks of a game.
+    expect(view.events.opportunityChance).toBe(0);
     expect(view.endgame.scoreInputs).toMatchObject({
       status: "unavailable",
       reason: "Deployment Crisis inactive",

@@ -1,0 +1,548 @@
+draftSchema: 1
+contentType: decision-events
+pack: spare-money
+
+# What to do with too much money. From about 2014 a successful lab earns more than
+# its buildings and chips can use up, and for years its money stopped being a choice.
+# These open only for a lab that has more than three years of its own costs in the bank.
+# With `cashScaling: savings` an amount is a percentage of the bank balance, so the
+# price is felt at any size. One use rules out the others: that is the real choice.
+# Keeping the money is always an answer, and never a silly one. At most one a year.
+events:
+
+  - id: event.finance.bank-hamper
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 8 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 45 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: keep
+    titleKey: event.finance.bank-hamper.title
+    bodyKey: event.finance.bank-hamper.body
+    educationKey: event.finance.bank-hamper.education
+    evidence:
+      - textKey: event.finance.bank-hamper.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: students
+        labelKey: event.finance.bank-hamper.students.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.finance.bank-hamper.students.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 104, tags: [bank-hamper] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [bank-hamper] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: daft-ideas
+        labelKey: event.finance.bank-hamper.daft-ideas.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+        previewKey: event.finance.bank-hamper.daft-ideas.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [bank-hamper] }
+          - { kind: add-modifier, target: lab.training.technicalFailureHazard, operation: multiply, value: 1.15, durationWeeks: 52, tags: [bank-hamper] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep
+        labelKey: event.finance.bank-hamper.keep.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.bank-hamper.keep.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 0.95, durationWeeks: 52, tags: [bank-hamper] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, bank-hamper]
+
+  - id: event.finance.fridays
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 12 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 60 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: cake
+    titleKey: event.finance.fridays.title
+    bodyKey: event.finance.fridays.body
+    educationKey: event.finance.fridays.education
+    evidence:
+      - textKey: event.finance.fridays.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: every-friday
+        labelKey: event.finance.fridays.every-friday.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -12 }
+        previewKey: event.finance.fridays.every-friday.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [fridays] }
+          - kind: schedule-effects
+            dueInWeeks: 26
+            effects:
+              - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [fridays] }
+              - { kind: add-modifier, target: researcher.departurePressure, operation: multiply, value: 0.85, durationWeeks: 104, tags: [fridays] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: one-team
+        labelKey: event.finance.fridays.one-team.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -8 }
+        previewKey: event.finance.fridays.one-team.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 52, tags: [fridays] }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 52, tags: [fridays] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: cake
+        labelKey: event.finance.fridays.cake.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.fridays.cake.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 2, durationWeeks: 52, tags: [fridays] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, fridays]
+
+  - id: event.finance.enormous-cheque
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 15 }
+        - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 65 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: frame-it
+    titleKey: event.finance.enormous-cheque.title
+    bodyKey: event.finance.enormous-cheque.body
+    educationKey: event.finance.enormous-cheque.education
+    evidence:
+      - textKey: event.finance.enormous-cheque.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: cheaper
+        labelKey: event.finance.enormous-cheque.cheaper.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.finance.enormous-cheque.cheaper.preview
+        immediateEffects:
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 0.90, durationWeeks: 104, tags: [enormous-cheque] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.05, durationWeeks: 26, tags: [enormous-cheque] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: break-it
+        labelKey: event.finance.enormous-cheque.break-it.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.finance.enormous-cheque.break-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.85, durationWeeks: 104, tags: [enormous-cheque] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: frame-it
+        labelKey: event.finance.enormous-cheque.frame-it.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.enormous-cheque.frame-it.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [enormous-cheque] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, enormous-cheque]
+
+  - id: event.finance.hospital-scanner
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 20 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 70 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: car-park
+    titleKey: event.finance.hospital-scanner.title
+    bodyKey: event.finance.hospital-scanner.body
+    educationKey: event.finance.hospital-scanner.education
+    evidence:
+      - textKey: event.finance.hospital-scanner.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: no-strings
+        labelKey: event.finance.hospital-scanner.no-strings.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -8 }
+        previewKey: event.finance.hospital-scanner.no-strings.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 52, tags: [hospital-scanner] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: read-the-scans
+        labelKey: event.finance.hospital-scanner.read-the-scans.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+        previewKey: event.finance.hospital-scanner.read-the-scans.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.scientific-ai.output, operation: multiply, value: 1.20, durationWeeks: 104, tags: [hospital-scanner] }
+          - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 1.10, durationWeeks: 52, tags: [hospital-scanner] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: car-park
+        labelKey: event.finance.hospital-scanner.car-park.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -2 }
+        previewKey: event.finance.hospital-scanner.car-park.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, hospital-scanner]
+
+  - id: event.finance.robots-for-sale
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 22 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 72 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: let-them
+    titleKey: event.finance.robots-for-sale.title
+    bodyKey: event.finance.robots-for-sale.body
+    educationKey: event.finance.robots-for-sale.education
+    evidence:
+      - textKey: event.finance.robots-for-sale.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: buy
+        labelKey: event.finance.robots-for-sale.buy.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -20 }
+        previewKey: event.finance.robots-for-sale.buy.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.program.base:domain.robotics-embodiment.output, operation: multiply, value: 1.30, durationWeeks: 104, tags: [robots-for-sale] }
+          - { kind: add-modifier, target: lab.costs.fixed, operation: multiply, value: 1.05, durationWeeks: 104, tags: [robots-for-sale] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: people-only
+        labelKey: event.finance.robots-for-sale.people-only.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.finance.robots-for-sale.people-only.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [robots-for-sale] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: let-them
+        labelKey: event.finance.robots-for-sale.let-them.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.robots-for-sale.let-them.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [robots-for-sale] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, robots-for-sale]
+
+  - id: event.finance.napkin-chip
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 26 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 76 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: keep-napkin
+    titleKey: event.finance.napkin-chip.title
+    bodyKey: event.finance.napkin-chip.body
+    educationKey: event.finance.napkin-chip.education
+    evidence:
+      - textKey: event.finance.napkin-chip.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: build
+        labelKey: event.finance.napkin-chip.build.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -25 }
+        previewKey: event.finance.napkin-chip.build.preview
+        immediateEffects: []
+        checks:
+          - id: result
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [works] }
+            outcomes:
+              - id: works
+                minimumInclusive: 0
+                maximumExclusive: 0.6
+                effects:
+                  - { kind: add-modifier, target: lab.compute.ownedPurchasePrice, operation: multiply, value: 0.80, durationWeeks: 156, tags: [napkin-chip] }
+                memories: []
+              - id: coaster
+                minimumInclusive: 0.6
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -2, durationWeeks: 26, tags: [napkin-chip] }
+                memories: []
+        memories: []
+        confirmationRequired: false
+      - id: old-chips
+        labelKey: event.finance.napkin-chip.old-chips.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -10 }
+        previewKey: event.finance.napkin-chip.old-chips.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 1.10, durationWeeks: 52, tags: [napkin-chip] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: keep-napkin
+        labelKey: event.finance.napkin-chip.keep-napkin.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.napkin-chip.keep-napkin.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.compute.ownedPurchasePrice, operation: multiply, value: 0.95, durationWeeks: 52, tags: [napkin-chip] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, napkin-chip]
+
+  - id: event.finance.old-laptops
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 45 }
+        - { type: compare, metric: player.ai.launched, op: eq, value: 1 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 85 }
+    baseWeight: 6
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: hire-three
+    titleKey: event.finance.old-laptops.title
+    bodyKey: event.finance.old-laptops.body
+    educationKey: event.finance.old-laptops.education
+    evidence:
+      - textKey: event.finance.old-laptops.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: no-strings
+        labelKey: event.finance.old-laptops.no-strings.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -12 }
+        previewKey: event.finance.old-laptops.no-strings.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 15, durationWeeks: 104, tags: [old-laptops] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: the-real-thing
+        labelKey: event.finance.old-laptops.the-real-thing.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -8 }
+        previewKey: event.finance.old-laptops.the-real-thing.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 25, durationWeeks: 104, tags: [old-laptops] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -5 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: hire-three
+        labelKey: event.finance.old-laptops.hire-three.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -5 }
+        previewKey: event.finance.old-laptops.hire-three.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: practicalControlStrength, amount: 4 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -4 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, old-laptops]
+
+  - id: event.finance.out-of-banks
+    version: 1
+    category: finance
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.ai.frontierCapability, op: lt, value: 88 }
+    baseWeight: 12
+    weightModifiers: []
+    cooldown: { group: spare-money, weeks: 52 }
+    unique: true
+    cashScaling: savings
+    expiryWeeks: 13
+    defaultOptionId: mattress
+    titleKey: event.finance.out-of-banks.title
+    bodyKey: event.finance.out-of-banks.body
+    educationKey: event.finance.out-of-banks.education
+    evidence:
+      - textKey: event.finance.out-of-banks.evidence.cash
+        metric: player.cash
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+    options:
+      - id: the-staff
+        labelKey: event.finance.out-of-banks.the-staff.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -20 }
+        previewKey: event.finance.out-of-banks.the-staff.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.departurePressure, operation: multiply, value: 0.75, durationWeeks: 104, tags: [out-of-banks] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.95, durationWeeks: 26, tags: [out-of-banks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: the-town
+        labelKey: event.finance.out-of-banks.the-town.label
+        requirements: { type: always }
+        knownCosts:
+          - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
+        previewKey: event.finance.out-of-banks.the-town.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 10 }
+        checks: []
+        memories: []
+        confirmationRequired: false
+      - id: mattress
+        labelKey: event.finance.out-of-banks.mattress.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.finance.out-of-banks.mattress.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.fundraising.offerCash, operation: multiply, value: 1.15, durationWeeks: 104, tags: [out-of-banks] }
+        checks: []
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [spare-money, out-of-banks]

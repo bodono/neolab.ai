@@ -121,6 +121,8 @@ export interface FacilityDefinition {
   readonly displayName: string;
   readonly family: string;
   readonly tier: number;
+  /** Hardware whose arrival opens this building before the rest of its tier. */
+  readonly opensWithGpuGenerationId?: ContentId;
   readonly cashCostMillions: number;
   readonly operatingCostMillionsPerCycle: number;
   readonly durationWeeks: number;
@@ -1104,8 +1106,10 @@ export interface EventDefinition {
    * "era" (the default) scales the event's cash amounts with the current GPU
    * generation's price, so opening-era figures stay meaningful late game.
    * "fixed" keeps amounts that are already authored at their intended scale.
+   * "savings" is for events about spare money: amounts are a percentage of what
+   * the lab has in the bank, and only a lab with more than it needs sees them.
    */
-  readonly cashScaling?: "era" | "fixed" | "emergency";
+  readonly cashScaling?: "era" | "fixed" | "emergency" | "savings";
   readonly expiryWeeks?: number;
   readonly defaultOptionId?: string;
   readonly titleKey: string;
@@ -1423,7 +1427,7 @@ export const eventDefinitionSchema = z
       })
       .strict(),
     unique: z.boolean(),
-    cashScaling: z.enum(["era", "fixed", "emergency"]).optional(),
+    cashScaling: z.enum(["era", "fixed", "emergency", "savings"]).optional(),
     expiryWeeks: z.number().int().positive().optional(),
     defaultOptionId: eventNonEmpty.optional(),
     titleKey: eventNonEmpty,

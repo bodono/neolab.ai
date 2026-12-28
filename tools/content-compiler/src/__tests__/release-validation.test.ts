@@ -493,6 +493,43 @@ describe("content release validation", () => {
     }
   });
 
+  it("keeps an event about spare money rare and its price bearable", () => {
+    const codes = (amount: number, weeks: number): readonly string[] => {
+      const event = validEvent({
+        cashScaling: "savings",
+        cooldown: { group: "spare-money", weeks },
+      });
+      const [option] = event.options;
+      if (option === undefined) throw new Error("event has no option");
+      return issueCodes(
+        createContentReleaseReport(
+          withEvents({
+            ...event,
+            options: [
+              {
+                ...option,
+                knownCosts: [
+                  {
+                    kind: "add-resource",
+                    subject: { type: "player-lab" },
+                    resource: "cash",
+                    amount,
+                  },
+                ],
+              },
+            ],
+          }),
+          messages(),
+          [],
+        ),
+      );
+    };
+    expect(codes(-25, 52)).not.toContain("event.spare-money");
+    expect(codes(-30, 52)).toContain("event.spare-money");
+    expect(codes(10, 52)).toContain("event.spare-money");
+    expect(codes(-10, 26)).toContain("event.spare-money");
+  });
+
   it("lets an ordinary event fire only once a game", () => {
     const repeatable = validEvent({ unique: false });
     expect(
@@ -995,7 +1032,7 @@ describe("content release validation", () => {
         );
       }
     };
-    addEvents(408, "ordinary", {});
+    addEvents(416, "ordinary", {});
     addEvents(30, "crisis", { phase: "crisis", category: "safety" });
     addEvents(48, "endgame", { category: "endgame", phase: "frontier" });
     addEvents(12, "endgame-insert", {
@@ -1041,7 +1078,7 @@ describe("content release validation", () => {
     const started = performance.now();
     const report = createContentReleaseReport(scaled, messages());
     const durationMs = performance.now() - started;
-    expect(report.eventAnalysis.definitions).toBe(1098);
+    expect(report.eventAnalysis.definitions).toBe(1106);
     expect(report.quotaAnalysis.gaps).toEqual([]);
     expect(durationMs).toBeLessThan(5_000);
   }, 10_000);

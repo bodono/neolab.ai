@@ -195,12 +195,29 @@ describe("facility content and quotes", () => {
     expect(blockers("base:facility.power-and-cooling-2")).not.toContain(
       "Opens at world capability 30",
     );
-    expect(blockers("base:facility.power-and-cooling-3")).toContain(
+    expect(blockers("base:facility.data-centre-3")).toContain(
       "Opens at world capability 60",
     );
 
-    state.run.phase = "frontier";
+    // Two buildings of this size arrive early, each with new hardware.
+    expect(blockers("base:facility.embedding-space")).toContain(
+      "Requires Turing-era hardware",
+    );
+    expect(blockers("base:facility.power-and-cooling-3")).toContain(
+      "Requires Ampere-era hardware",
+    );
+    state.world.currentGpuGenerationId = contentId("base:gpu.turing");
+    expect(blockers("base:facility.embedding-space")).toEqual(["Requires Staff Commons"]);
+    expect(blockers("base:facility.power-and-cooling-3")).toContain(
+      "Requires Ampere-era hardware",
+    );
+    state.world.currentGpuGenerationId = contentId("base:gpu.ampere");
     expect(blockers("base:facility.power-and-cooling-3")).not.toContain(
+      "Requires Ampere-era hardware",
+    );
+
+    state.run.phase = "frontier";
+    expect(blockers("base:facility.data-centre-3")).not.toContain(
       "Opens at world capability 60",
     );
     expect(blockers("base:facility.power-and-cooling-4")).toContain(
