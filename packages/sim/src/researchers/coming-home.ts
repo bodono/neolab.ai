@@ -13,8 +13,10 @@ export const HOMECOMING_WELCOME_OPTION_ID = "welcome-home";
 /** A star hired away starts to miss the place after this long. */
 export const HOMECOMING_AFTER_WEEKS = 52;
 export const HOMECOMING_WEEKLY_CHANCE = 0.05;
+/** Only some ever do: the rest are happy where they are. */
+export const HOMESICK_SHARE = 0.5;
 /** Between two such letters. Each star writes one at most. */
-export const HOMECOMING_GAP_WEEKS = 39;
+export const HOMECOMING_GAP_WEEKS = 52;
 
 const ASKED_AT_FLAG = "askedToComeHomeAt";
 
@@ -46,7 +48,8 @@ export function advanceHomecomings(
         labId !== undefined &&
         state.world.rivals[labId] !== undefined &&
         askedAt(researcher) === undefined &&
-        now - (leftAt(researcher) ?? now) >= HOMECOMING_AFTER_WEEKS
+        now - (leftAt(researcher) ?? now) >= HOMECOMING_AFTER_WEEKS &&
+        random.uniform(randomKey("researcher-homesick", researcher.id)) < HOMESICK_SHARE
       );
     })
     .sort((left, right) => (left.id < right.id ? -1 : 1))
