@@ -12113,6 +12113,36 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   padding-left: 20px;
   margin: 0;
 }
+.research-direction-benefit > small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.research-direction-standing {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.research-direction-standing small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.research-standing-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 0;
+}
 .research-direction-benefit li,
 .research-direction-benefit strong {
   color: var(--ink);

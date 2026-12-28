@@ -133,6 +133,45 @@ describe("research decisions held during a crisis", () => {
     expect(document.querySelector(".held-research")).toBeNull();
   });
 
+  it("offers to stop asking while the programme has more branches to come", () => {
+    const dispatch = vi.spyOn(runtime, "dispatch").mockReturnValue(undefined as never);
+    vi.spyOn(runtime, "validate").mockReturnValue({ ok: true } as never);
+    const render = (laterLabel?: string) =>
+      act(() =>
+        root.render(
+          <ResearchDirectionDialog
+            advance={{
+              ...direction,
+              options: [
+                {
+                  optionId: "base:advance.architectures.20.cleaner-blocks",
+                  name: "Component Library",
+                  description: "",
+                  effectLabels: ["Architectures research speed +25%"],
+                  ...(laterLabel === undefined ? {} : { laterLabel }),
+                },
+              ],
+            }}
+            pendingCount={1}
+            runtime={runtime}
+            view={heldView(false)}
+          />,
+        ),
+      );
+    render("level 40 +35%");
+    expect(document.body.textContent).toContain("Later on this path: level 40 +35%");
+    act(() => document.querySelector<HTMLInputElement>("input[type=checkbox]")?.click());
+    act(() => document.querySelector<HTMLButtonElement>("button.primary")?.click());
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "choose-generic-advance", keepToPath: true }),
+    );
+
+    render();
+    expect(document.querySelector("input[type=checkbox]")).toBeNull();
+    act(() => document.querySelector<HTMLButtonElement>("button.primary")?.click());
+    expect(dispatch.mock.lastCall?.[0]).not.toHaveProperty("keepToPath");
+  });
+
   it("lets a held direction be put off again, but not an ordinary one", () => {
     const onLater = vi.fn();
     const render = (later: boolean) =>

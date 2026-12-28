@@ -9,6 +9,7 @@ import {
 
 import {
   allocationCommand,
+  clearStandingPathCommand,
   genericAdvanceCommand,
   publicationPolicyCommand,
 } from "../../app/command-builders.ts";
@@ -1080,6 +1081,8 @@ export function ResearchDirectionDialog({
   readonly onLater?: () => void;
 }): ReactElement {
   const [error, setError] = useState<string>();
+  const [keepToPath, setKeepToPath] = useState(false);
+  const goesOn = advance.options.some((option) => option.laterLabel !== undefined);
   const titleId = `research-direction-${advance.programId}-${String(advance.threshold)}`;
 
   return (
@@ -1108,6 +1111,22 @@ export function ResearchDirectionDialog({
             : "Choose one permanent specialisation. It can wait until the crisis is over."}
         </p>
 
+        {goesOn ? (
+          <label className="research-direction-standing">
+            <input
+              type="checkbox"
+              checked={keepToPath}
+              onChange={(event) => setKeepToPath(event.target.checked)}
+            />
+            <span>
+              <strong>Take the same path at every later level, without asking me</strong>
+              <small>
+                Only for {advance.programName}. You can change it on the Research page.
+              </small>
+            </span>
+          </label>
+        ) : null}
+
         <div className="research-direction-options">
           {advance.options.map((option, index) => {
             const command = genericAdvanceCommand(
@@ -1115,6 +1134,7 @@ export function ResearchDirectionDialog({
               advance.programId,
               advance.threshold,
               option.optionId,
+              goesOn && keepToPath,
             );
             const validation = runtime.validate(command);
             return (
@@ -1132,6 +1152,9 @@ export function ResearchDirectionDialog({
                         <li key={effect}>{effect}</li>
                       ))}
                     </ul>
+                  )}
+                  {option.laterLabel === undefined ? null : (
+                    <small>Later on this path: {option.laterLabel}</small>
                   )}
                 </div>
                 {!validation.ok ? (
@@ -1888,6 +1911,24 @@ function ResearchTechTree({
                       : `${String(Math.max(0, branchMilestone.threshold - selectedProgramme.level))} programme levels away`}
                   </small>
                 </header>
+                {selectedProgramme.standingPathName === undefined ? null : (
+                  <p className="research-standing-path">
+                    <span>
+                      It will take {selectedProgramme.standingPathName} without asking.
+                    </span>
+                    <button
+                      className="secondary"
+                      type="button"
+                      onClick={() =>
+                        runtime.dispatch(
+                          clearStandingPathCommand(view, selectedProgramme.programId),
+                        )
+                      }
+                    >
+                      Ask me instead
+                    </button>
+                  </p>
+                )}
                 <div>
                   {branchMilestone.options.map((option) => (
                     <article key={option.optionId} className={option.status}>

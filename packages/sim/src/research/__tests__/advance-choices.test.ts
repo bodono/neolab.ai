@@ -59,6 +59,26 @@ describe("research advance choices", () => {
     expect(wasted).toEqual([]);
   });
 
+  it("offers more speed everywhere only against something much bigger or of another kind", () => {
+    // "All research +5%" reaches ten fields for the rest of the game. Next to a
+    // smaller figure in one field it was the answer every time.
+    const everywhere = Object.values(content.research.genericAdvances).filter((advance) =>
+      advance.effects.some((effect) => effect.target === "lab.research.all.output"),
+    );
+    expect(new Set(everywhere.map(({ programId }) => programId)).size).toBe(2);
+    for (const advance of everywhere) {
+      const other = Object.values(content.research.genericAdvances).find(
+        (candidate) =>
+          candidate.programId === advance.programId &&
+          candidate.threshold === advance.threshold &&
+          candidate.pathId !== advance.pathId,
+      );
+      const effect = other?.effects[0];
+      if (effect?.target.endsWith(".output") !== true) continue;
+      expect(Number(effect.value), other?.name).toBeGreaterThanOrEqual(1.25);
+    }
+  });
+
   it("gives every option at least one effect", () => {
     const empty = Object.values(content.research.genericAdvances)
       .filter((a) => a.effects.length === 0)

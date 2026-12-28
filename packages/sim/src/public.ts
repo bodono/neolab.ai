@@ -68,6 +68,7 @@ export {
   type CommandValidation,
   type GameCommand,
   type ChooseGenericAdvanceCommand,
+  type ClearStandingPathCommand,
   type ChoosePublicationPolicyCommand,
   type StartTrainingRunCommand,
   type StartEvaluationCommand,

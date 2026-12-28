@@ -1124,7 +1124,7 @@ describe("projectGameView", () => {
       architectureTree?.milestones[0]?.options.flatMap((option) => option.effectLabels),
     ).toEqual(
       expect.arrayContaining([
-        "Architectures research speed +15%",
+        "Architectures research speed +25%",
         "All research speed +5%",
       ]),
     );
@@ -1137,7 +1137,7 @@ describe("projectGameView", () => {
     expect(labels).toEqual(
       expect.arrayContaining([
         "Reasoning & Tool Use research speed +15%",
-        expect.stringMatching(/^Owned-GPU operating cost −/),
+        expect.stringMatching(/^Owned GPU purchase price −/),
       ]),
     );
     expect(labels.join()).not.toMatch(

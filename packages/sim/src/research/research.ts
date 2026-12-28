@@ -23,7 +23,12 @@ import {
 import { isModifierTarget } from "../engine/modifier-targets.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { LabId, ModifierId } from "../model/ids.ts";
-import type { DomainState, GameState } from "../model/state.ts";
+import type {
+  DomainState,
+  GameState,
+  PendingGenericAdvanceState,
+  ResearchState,
+} from "../model/state.ts";
 import { rating, tick, type Tick } from "../model/units.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
@@ -715,8 +720,27 @@ export function advanceResearch(
   }
   const afterLab = tx.read().labs[labId];
   if (afterLab !== undefined) {
-    for (const pending of afterLab.research.pendingGenericAdvances) {
+    // Copied, because a branch that is settled at once leaves the list.
+    for (const pending of [...afterLab.research.pendingGenericAdvances]) {
       if (!pendingBefore.has(`${pending.programId}/${String(pending.threshold)}`)) {
+        const standing = standingChoice(content, afterLab.research, pending);
+        if (standing !== undefined) {
+          chooseGenericAdvance(
+            tx,
+            content,
+            labId,
+            pending.programId,
+            pending.threshold,
+            standing,
+          );
+          tx.update((draft) => {
+            draft.decisionLog.push({
+              tick: draft.run.tick,
+              summary: `${requireProgram(content, pending.programId).name} reached level ${String(pending.threshold)} and kept to its path: ${content.research.genericAdvances[standing]?.name ?? "the usual one"}.`,
+            });
+          });
+          continue;
+        }
         tx.emit({
           kind: "generic-advance-offered",
           labId,
@@ -739,6 +763,7 @@ export function chooseGenericAdvance(
   programId: ContentId,
   threshold: number,
   optionId: ContentId,
+  keepToPath = false,
 ): void {
   const advance = content.research.genericAdvances[optionId];
   if (
@@ -756,6 +781,12 @@ export function chooseGenericAdvance(
     );
     const selected = lab.research.genericAdvances[programId] ?? [];
     lab.research.genericAdvances[programId] = [...selected, optionId];
+    if (keepToPath) {
+      lab.research.standingPaths = {
+        ...lab.research.standingPaths,
+        [programId]: advance.pathId,
+      };
+    }
   });
   reconcileGenericAdvanceModifiers(tx, content, labId);
   applyAdvanceEffects(tx, advance.effects, optionId, labId, advance.pathId);
@@ -774,6 +805,34 @@ export function chooseGenericAdvance(
     threshold,
     optionId,
   });
+}
+
+export function clearStandingPath(
+  tx: SimulationTransaction,
+  labId: LabId,
+  programId: ContentId,
+): void {
+  tx.update((draft) => {
+    const research = draft.labs[labId]?.research;
+    if (research?.standingPaths === undefined) return;
+    const { [programId]: _cleared, ...rest } = research.standingPaths;
+    if (Object.keys(rest).length === 0) delete research.standingPaths;
+    else research.standingPaths = rest;
+  });
+}
+
+/** The option a programme was told to take whenever it reaches a branch. */
+function standingChoice(
+  content: CompiledContent,
+  research: Readonly<ResearchState>,
+  pending: PendingGenericAdvanceState,
+): ContentId | undefined {
+  const pathId = research.standingPaths?.[pending.programId];
+  return pathId === undefined
+    ? undefined
+    : pending.optionIds.find(
+        (optionId) => content.research.genericAdvances[optionId]?.pathId === pathId,
+      );
 }
 
 /** Advances reward the domain their copy names, mirroring the papers router. */

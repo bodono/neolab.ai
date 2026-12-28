@@ -22,7 +22,7 @@ import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
 import { validateCommand } from "./validate.ts";
 import { choosePublicationPolicy } from "../research/papers.ts";
-import { chooseGenericAdvance } from "../research/research.ts";
+import { chooseGenericAdvance, clearStandingPath } from "../research/research.ts";
 import { startTrainingRun } from "../training/training.ts";
 import { startAgiComponent } from "../endgame/candidate-programme.ts";
 import {
@@ -269,7 +269,12 @@ export function applyCommand(
         command.programId,
         command.threshold,
         command.optionId,
+        command.keepToPath === true,
       );
+      break;
+    }
+    case "clear-standing-path": {
+      clearStandingPath(tx, command.labId, command.programId);
       break;
     }
     case "choose-publication-policy": {

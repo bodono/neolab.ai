@@ -879,6 +879,7 @@ const labSchema = z
             .strict(),
         ),
         genericAdvances: z.record(z.string(), z.array(contentIdSchema)),
+        standingPaths: z.record(z.string(), z.string()).optional(),
         paperProgress: z.record(z.string(), finite.nonnegative()),
         discoveredPaperIds: z.array(contentIdSchema),
         diffusionKnowledge: z.record(z.string(), ratingSchema),

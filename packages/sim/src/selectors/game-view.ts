@@ -1276,6 +1276,8 @@ export interface ResearchView {
       readonly diffusion: ResearchProgramView["diffusion"];
       /** The current allocation makes this programme a paper focus. */
       readonly paperFocus: boolean;
+      /** What it will take at its next branch without asking, when told to. */
+      readonly standingPathName?: string;
       readonly milestones: readonly {
         readonly threshold: number;
         readonly status: "chosen" | "decision" | "next" | "locked";
@@ -1321,6 +1323,8 @@ export interface ResearchView {
       readonly name: string;
       readonly description: string;
       readonly effectLabels: readonly string[];
+      /** What the same path pays at each later level, or nothing at the last one. */
+      readonly laterLabel?: string;
     }[];
   }[];
   readonly discoveredPaperIds: readonly string[];
@@ -4517,6 +4521,12 @@ function projectResearch(
               pending.threshold === threshold,
           ),
       );
+      const standingPathId = lab.research.standingPaths?.[programme.programId];
+      const standingPathName = (
+        definition.genericAdvanceOptionIds[String(nextThreshold)] ?? []
+      )
+        .map((optionId) => content.research.genericAdvances[optionId])
+        .find((option) => option?.pathId === standingPathId)?.name;
       return {
         programId: programme.programId,
         kind: programme.kind,
@@ -4535,6 +4545,7 @@ function projectResearch(
         outputLedger: programme.outputLedger,
         assignedResearcherPercentagePoints: programme.assignedResearcherPercentagePoints,
         paperFocus: paperFocusProgrammeIds.has(programme.programId),
+        ...(standingPathName === undefined ? {} : { standingPathName }),
         milestones: content.research.rules.genericAdvanceThresholds.map((threshold) => {
           const optionIds = definition.genericAdvanceOptionIds[String(threshold)] ?? [];
           const selectedOptionId = selectedOptionIds.find(
@@ -4706,6 +4717,7 @@ function projectResearch(
             name: option.name,
             description: option.description,
             effectLabels: option.effects.map(researchAdvanceEffectLabel),
+            ...laterStepsOnPath(content, program, option),
           };
         }),
       };
@@ -4847,6 +4859,33 @@ function labelTarget(target: string): string {
     .replace("true-", "")
     .replaceAll("-", " ")
     .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+/** "level 40 +20%, level 60 +25%": the rest of the path a branch starts. */
+function laterStepsOnPath(
+  content: CompiledContent,
+  program: CompiledContent["research"]["capabilityDomains"][string],
+  option: CompiledContent["research"]["genericAdvances"][string],
+): { readonly laterLabel?: string } {
+  const split = (label: string): readonly [string, string] => {
+    const at = label.lastIndexOf(" ");
+    return [label.slice(0, at), label.slice(at + 1)];
+  };
+  const [now] = option.effects.map(researchAdvanceEffectLabel);
+  const steps = Object.entries(program.genericAdvanceOptionIds)
+    .filter(([threshold]) => Number(threshold) > option.threshold)
+    .sort(([left], [right]) => Number(left) - Number(right))
+    .flatMap(([threshold, optionIds]) => {
+      const later = optionIds
+        .map((optionId) => content.research.genericAdvances[optionId])
+        .find((candidate) => candidate?.pathId === option.pathId);
+      const [label] = later?.effects.map(researchAdvanceEffectLabel) ?? [];
+      if (label === undefined) return [];
+      const [what, amount] = split(label);
+      const same = now !== undefined && split(now)[0] === what;
+      return [`level ${threshold} ${same ? amount : label}`];
+    });
+  return steps.length === 0 ? {} : { laterLabel: steps.join(", ") };
 }
 
 function researchAdvanceEffectLabel(
