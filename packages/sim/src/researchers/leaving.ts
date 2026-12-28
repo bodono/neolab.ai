@@ -2,7 +2,7 @@ import type { ContentId } from "@neolab/content-schema";
 
 import { applyEffects } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { LabId, ModifierId, ResearcherId } from "../model/ids.ts";
+import type { LabId, ResearcherId } from "../model/ids.ts";
 import type { GameState, ResearcherState } from "../model/state.ts";
 import { programmeModifierTarget } from "./researchers.ts";
 
@@ -71,7 +71,7 @@ export function openHandoverGap(
   );
   const value = Math.min(1 - gap.slowdown, ...open.map((modifier) => modifier.value));
   tx.update((draft) => {
-    for (const { id } of open) delete draft.modifiers[id as ModifierId];
+    for (const { id } of open) delete draft.modifiers[id];
   });
   applyEffects(
     tx,

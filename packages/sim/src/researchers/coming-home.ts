@@ -82,7 +82,7 @@ export function homecomingOccurrences(
             RESEARCHER:
               content.researchers.definitions[researcher.definitionId]?.displayName ??
               researcher.id,
-            RESEARCHER_ID: researcher.id as string,
+            RESEARCHER_ID: researcher.id,
             RIVAL_LAB: rivalLabDisplayName(state, content, labId),
           },
         },

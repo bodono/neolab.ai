@@ -338,7 +338,7 @@ describe("the pact", () => {
     const before = rivals(tx).map((labId) =>
       calculateRivalResearchPace(tx.read(), labId),
     );
-    const aRival = rivals(tx)[0]!;
+    const [aRival] = rivals(tx) as [LabId];
     const programme = calculateRivalProgrammeMultiplier(tx.read(), aRival);
     answer(tx, FIRST, "agree");
     tx.update((draft) => {

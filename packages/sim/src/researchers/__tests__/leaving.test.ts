@@ -43,6 +43,12 @@ const PROGRAMME = contentId("base:domain.architectures");
 const HIRED_AT = 100;
 const always = { uniform: () => 0 } as unknown as RandomOracle;
 
+/** The value, or a failed test: nothing here may be missing. */
+function must<Value>(value: Value | undefined): Value {
+  if (value === undefined) throw new Error("Something this test needs is missing");
+  return value;
+}
+
 /** A lab with some stars, the first of them leading Architectures since week 100. */
 function game(stars = 1): SimulationTransaction {
   const state = structuredClone(
@@ -57,13 +63,13 @@ function game(stars = 1): SimulationTransaction {
     ),
   ) as DeepMutable<GameState>;
   state.run.tick = tick(HIRED_AT);
-  const lab = state.labs[state.run.playerLabId]!;
+  const lab = must(state.labs[state.run.playerLabId]);
   lab.roster.starSlots = Math.max(lab.roster.starSlots, stars);
   for (const [index, id] of Object.keys(state.researchers)
     .sort()
     .slice(0, stars)
     .entries()) {
-    const star = state.researchers[id as ResearcherId]!;
+    const star = must(state.researchers[id as ResearcherId]);
     star.status = "employed";
     star.housing = "housed";
     star.employerLabId = state.run.playerLabId;
@@ -95,7 +101,7 @@ function goTo(tx: SimulationTransaction, week: number): void {
 }
 
 const stars = (tx: SimulationTransaction): readonly ResearcherId[] =>
-  tx.read().labs[tx.read().run.playerLabId]!.roster.researcherIds;
+  must(tx.read().labs[tx.read().run.playerLabId]).roster.researcherIds;
 const rivals = (tx: SimulationTransaction): readonly LabId[] =>
   Object.keys(tx.read().world.rivals).sort() as LabId[];
 /** The programme's output from everything except the star's own abilities. */
@@ -140,7 +146,7 @@ describe("the gap a star leaves", () => {
     goTo(tx, HIRED_AT + 156);
     departResearcher(tx, content, first, "voluntary");
     tx.update((draft) => {
-      const star = draft.researchers[second]!;
+      const star = must(draft.researchers[second]);
       star.employedAt = draft.run.tick;
       star.assignment = {
         kind: "capability-program",
@@ -215,7 +221,7 @@ describe("what the player is told", () => {
     const [winner] = rivals(tx) as [LabId];
     goTo(tx, HIRED_AT + 52);
     tx.update((draft) => {
-      draft.researchers[star]!.poaching = {
+      must(draft.researchers[star]).poaching = {
         stage: "counteroffer",
         rivalLabId: winner,
         resolvesAt: tick(HIRED_AT + 55),
@@ -264,7 +270,7 @@ describe("coming home", () => {
     const [occurrence] = homecomingOccurrences(tx.read(), content);
     const eventId = instantiateEvent(tx, content, contentId(HOMECOMING_EVENT_ID), {
       source: "mandatory",
-      ...occurrence!,
+      ...must(occurrence),
     });
     resolveEventOption(tx, content, eventId, optionId);
   }
@@ -299,10 +305,10 @@ describe("coming home", () => {
     const [winner] = rivals(tx) as [LabId];
     goTo(tx, HIRED_AT + HOMECOMING_AFTER_WEEKS);
     advanceHomecomings(tx, always);
-    const [star] = poachedStars(tx.read(), winner);
+    const star = must(poachedStars(tx.read(), winner)[0]);
     answer(tx, "welcome-home");
-    expect(stars(tx)).toEqual([star!.researcherId]);
-    expect(tx.read().researchers[star!.researcherId]).toMatchObject({
+    expect(stars(tx)).toEqual([star.researcherId]);
+    expect(tx.read().researchers[star.researcherId]).toMatchObject({
       status: "employed",
       contract: { signingCash: 0, auraCost: 0 },
     });
