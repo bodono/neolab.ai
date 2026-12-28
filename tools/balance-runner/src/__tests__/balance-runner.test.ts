@@ -1305,11 +1305,13 @@ describe("runBalanceBatch", () => {
   it(
     "lets a lab that focuses its research win papers before the endgame",
     async () => {
-      // Seeds 1 to 8 measured 5, 7, 6, 12, 8, 9, 8 and 10 world firsts by week 860
-      // with Multimodality focused. Keeping both pacts costs about two of them,
-      // which is the pact's price and not this test's subject.
+      // Sixteen seeds averaged 7.4 world firsts by week 860 with Multimodality
+      // focused, but single games ran from 2 to 12, so one game says little.
+      // Keeping both pacts costs about two of them, which is the pact's price
+      // and not this test's subject.
       const report = await runBalanceBatch({
         ...request(),
+        seeds: [1, 2, 3].map((seed) => seed128(seed.toString(16).padStart(32, "0"))),
         policies: [
           refusingThePact(
             createExpertPolicy({ researchFocus: resolveExpertFocus("multimodality") }),
@@ -1318,9 +1320,10 @@ describe("runBalanceBatch", () => {
         maxTicks: 860,
         traceSampleRate: 0,
       });
-      const run = report.runs[0];
-      expect(run?.rejectedPolicyCommands).toBe(0);
-      expect(run?.playerWorldFirstPapers).toBeGreaterThanOrEqual(5);
+      expect(report.runs).toHaveLength(3);
+      expect(report.runs.map((run) => run.rejectedPolicyCommands)).toEqual([0, 0, 0]);
+      const firsts = report.runs.map((run) => run.playerWorldFirstPapers);
+      expect(firsts.reduce((sum, won) => sum + won, 0)).toBeGreaterThanOrEqual(3 * 5);
     },
     PAPER_RACE_TIMEOUT_MS,
   );
