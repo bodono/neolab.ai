@@ -1,0 +1,210 @@
+draftSchema: 1
+contentType: decision-events
+pack: pause-talks
+
+# The eight weeks in which the world decides whether to join a Long Pause. Three
+# questions reach the player's desk, in the second, fourth and sixth week; the rules
+# are in packages/sim/src/endgame/pause-talks.ts. A generous answer makes the pause
+# more likely and is missed if the talks fail; a careful one keeps something back.
+# No answer changes trust or Aura, so the odds shown beside each are exact.
+# Rivals are never named.
+events:
+  - id: event.politics.pause-talks-inspectors
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: pause-talks-inspectors, priority: 49 }
+    prerequisites: { type: always }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pause-talks-inspectors, weeks: 8 }
+    unique: false
+    expiryWeeks: 2
+    defaultOptionId: monthly-letter
+    titleKey: event.politics.pause-talks-inspectors.title
+    bodyKey: event.politics.pause-talks-inspectors.body
+    educationKey: event.politics.pause-talks-inspectors.education
+    evidence:
+      - textKey: event.politics.pause-talks-inspectors.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LEADER, source: player-leader-name }
+    options:
+      - id: spare-rooms
+        labelKey: event.politics.pause-talks-inspectors.spare-rooms.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-inspectors.spare-rooms.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: 4, durationWeeks: 8, tags: [pause-talks-inspectors] }
+          - { kind: add-modifier, target: lab.compute.workloadThroughput, operation: multiply, value: 0.90, durationWeeks: 26, tags: [pause-talks-inspectors] }
+        checks: []
+        memories:
+          - key: pause-talks.inspectors.spare-rooms
+            subjects: [{ type: player-lab }]
+            tags: [shared-standards]
+        confirmationRequired: false
+      - id: tuesdays
+        labelKey: event.politics.pause-talks-inspectors.tuesdays.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-inspectors.tuesdays.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: 2, durationWeeks: 8, tags: [pause-talks-inspectors] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -5 }
+        checks: []
+        memories:
+          - key: pause-talks.inspectors.tuesdays
+            subjects: [{ type: player-lab }]
+            tags: [shared-standards]
+        confirmationRequired: false
+      - id: monthly-letter
+        labelKey: event.politics.pause-talks-inspectors.monthly-letter.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-inspectors.monthly-letter.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: -4, durationWeeks: 8, tags: [pause-talks-inspectors] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+        checks: []
+        memories:
+          - key: pause-talks.inspectors.monthly-letter
+            subjects: [{ type: player-lab }]
+            tags: [secrecy]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [pause-talks, politics, pause-talks-inspectors]
+
+  - id: event.politics.pause-talks-exception
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: pause-talks-exception, priority: 49 }
+    prerequisites: { type: always }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pause-talks-exception, weeks: 8 }
+    unique: false
+    expiryWeeks: 2
+    defaultOptionId: no-exceptions
+    titleKey: event.politics.pause-talks-exception.title
+    bodyKey: event.politics.pause-talks-exception.body
+    educationKey: event.politics.pause-talks-exception.education
+    evidence:
+      - textKey: event.politics.pause-talks-exception.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings: []
+    options:
+      - id: end-date
+        labelKey: event.politics.pause-talks-exception.end-date.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-exception.end-date.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: 4, durationWeeks: 8, tags: [pause-talks-exception] }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.10, durationWeeks: 26, tags: [pause-talks-exception] }
+        checks: []
+        memories:
+          - key: pause-talks.exception.end-date
+            subjects: [{ type: player-lab }]
+            tags: [shared-standards]
+        confirmationRequired: false
+      - id: no-exceptions
+        labelKey: event.politics.pause-talks-exception.no-exceptions.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-exception.no-exceptions.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: -3, durationWeeks: 8, tags: [pause-talks-exception] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
+        checks: []
+        memories:
+          - key: pause-talks.exception.no-exceptions
+            subjects: [{ type: player-lab }]
+            tags: [principle]
+        confirmationRequired: false
+      - id: one-each
+        labelKey: event.politics.pause-talks-exception.one-each.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-exception.one-each.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: -4, durationWeeks: 8, tags: [pause-talks-exception] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.20, durationWeeks: 26, tags: [pause-talks-exception] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: -5 }
+        checks: []
+        memories:
+          - key: pause-talks.exception.one-each
+            subjects: [{ type: player-lab }]
+            tags: [race]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [pause-talks, politics, pause-talks-exception]
+
+  - id: event.politics.pause-talks-first-to-stop
+    version: 1
+    category: politics
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: pause-talks-first-to-stop, priority: 49 }
+    prerequisites: { type: always }
+    baseWeight: 1
+    weightModifiers: []
+    cooldown: { group: pause-talks-first-to-stop, weeks: 8 }
+    unique: false
+    expiryWeeks: 2
+    defaultOptionId: same-minute
+    titleKey: event.politics.pause-talks-first-to-stop.title
+    bodyKey: event.politics.pause-talks-first-to-stop.body
+    educationKey: event.politics.pause-talks-first-to-stop.education
+    evidence:
+      - textKey: event.politics.pause-talks-first-to-stop.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings: []
+    options:
+      - id: go-first
+        labelKey: event.politics.pause-talks-first-to-stop.go-first.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-first-to-stop.go-first.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: 10, durationWeeks: 8, tags: [pause-talks-first-to-stop] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 0.75, durationWeeks: 26, tags: [pause-talks-first-to-stop] }
+        checks: []
+        memories:
+          - key: pause-talks.first-to-stop.go-first
+            subjects: [{ type: player-lab }]
+            tags: [shared-standards]
+        confirmationRequired: false
+      - id: same-minute
+        labelKey: event.politics.pause-talks-first-to-stop.same-minute.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-first-to-stop.same-minute.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: 3, durationWeeks: 8, tags: [pause-talks-first-to-stop] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 10 }
+        checks: []
+        memories:
+          - key: pause-talks.first-to-stop.same-minute
+            subjects: [{ type: player-lab }]
+            tags: [shared-standards]
+        confirmationRequired: false
+      - id: go-last
+        labelKey: event.politics.pause-talks-first-to-stop.go-last.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.politics.pause-talks-first-to-stop.go-last.preview
+        immediateEffects:
+          - { kind: add-modifier, target: world.longPause.support, operation: add, value: -4, durationWeeks: 8, tags: [pause-talks-first-to-stop] }
+          - { kind: add-modifier, target: lab.research.capability.output, operation: multiply, value: 1.10, durationWeeks: 26, tags: [pause-talks-first-to-stop] }
+        checks: []
+        memories:
+          - key: pause-talks.first-to-stop.go-last
+            subjects: [{ type: player-lab }]
+            tags: [race]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [pause-talks, politics, pause-talks-first-to-stop]

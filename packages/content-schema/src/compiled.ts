@@ -920,7 +920,10 @@ export type MandatoryEventDetector =
   | "nomination-wait"
   | "nomination-wait-false-dawn"
   | "nomination-wait-withdrawal"
-  | "nomination-wait-rival-launching";
+  | "nomination-wait-rival-launching"
+  | "pause-talks-inspectors"
+  | "pause-talks-exception"
+  | "pause-talks-first-to-stop";
 
 export type EventTriggerDefinition =
   | { readonly kind: "opportunity" }
@@ -1416,6 +1419,9 @@ export const eventDefinitionSchema = z
             "nomination-wait-false-dawn",
             "nomination-wait-withdrawal",
             "nomination-wait-rival-launching",
+            "pause-talks-inspectors",
+            "pause-talks-exception",
+            "pause-talks-first-to-stop",
           ]),
           priority: eventFinite,
         })

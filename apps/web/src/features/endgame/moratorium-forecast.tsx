@@ -13,6 +13,7 @@ function sourceLabel(id: string, value: number): string {
     return `${String(value)} ${value === 1 ? "step" : "steps"} taken`;
   }
   if (id === "base-difficulty") return "structural";
+  if (id === "talks") return "since the talks began";
   if (id === "rival-pressure") return `${String(value)} active programmes`;
   if (id === "intervention-pressure") return `${String(value)} accumulated`;
   return `${Math.round(value)}/100`;

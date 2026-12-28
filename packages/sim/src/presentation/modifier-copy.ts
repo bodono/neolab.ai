@@ -65,6 +65,7 @@ const MODIFIER_TARGET_LABELS: Readonly<Record<string, string>> = {
   "serving.computePerRequest": "Compute per served request",
   "world.rival.progress": "Rival research and launch speed",
   "world.rival.programmePace": "Rival Candidate Programme pace",
+  "world.longPause.support": "Support for the Long Pause",
   "assignedProgramme.weeklyVarianceWidth":
     "Assigned programme week-to-week progress variation",
 };

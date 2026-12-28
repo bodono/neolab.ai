@@ -1667,8 +1667,9 @@ function RecoveryBoard({
         <>
           <MoratoriumForecast forecast={actions.moratoriumForecast} />
           <p className="recovery-waiting moratorium-negotiation-live">
-            NEGOTIATIONS ACTIVE · Keep the clock moving. The retired weights remain at
-            Access 0; rival, financial, and political events may change the final odds.
+            THE TALKS ARE ON · Keep the clock moving. Three questions will reach your
+            desk, and your answers change the odds. So can your rivals, and so can the
+            news.
           </p>
         </>
       ) : actions.phase !== "awaiting-path" ? (

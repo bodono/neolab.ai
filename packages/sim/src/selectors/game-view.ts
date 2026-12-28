@@ -7069,6 +7069,6 @@ export function projectGameView(
             }),
       };
     }),
-    eventQueue: projectEventQueueView(state, content),
+    eventQueue: projectEventQueueView(state, content, context.intelligenceRatings),
   };
 }
