@@ -20,6 +20,7 @@ import type {
   DismissAnomalyCommand,
   DeferAnomalyCommand,
   InvestigateAnomalyCommand,
+  SetWarningOrderCommand,
   CancelProjectCommand,
   MoveQueuedProjectCommand,
   BuildRoundTheClockCommand,
@@ -558,6 +559,19 @@ export function anomalyCommand(
     meta: meta(view),
     labId: labId(view),
     anomalyId: anomalyId as DismissAnomalyCommand["anomalyId"],
+  };
+}
+
+/** "Always investigate new warnings", or ask about each one. */
+export function warningOrderCommand(
+  view: GameView,
+  alwaysInvestigate: boolean,
+): SetWarningOrderCommand {
+  return {
+    kind: "set-warning-order",
+    meta: meta(view),
+    labId: labId(view),
+    alwaysInvestigate,
   };
 }
 

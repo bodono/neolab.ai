@@ -34,6 +34,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     const view = {
       meta: { tick: 24 },
       identity: { labId: "lab:player" },
+      models: { safetyPractice: { alwaysInvestigateWarnings: false } },
     } as unknown as DialogProps["view"];
     const anomaly = {
       anomalyId: "anomaly:test",
@@ -148,6 +149,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
             {
               meta: { tick: 24 },
               identity: { labId: "lab:player" },
+              models: { safetyPractice: { alwaysInvestigateWarnings: false } },
               facilities: { capacity: { slotsForNewWork: 1 } },
             } as unknown as DialogProps["view"]
           }
@@ -177,6 +179,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     const view = {
       meta: { tick: 24 },
       identity: { labId: "lab:player" },
+      models: { safetyPractice: { alwaysInvestigateWarnings: false } },
     } as unknown as DialogProps["view"];
     const anomaly = {
       anomalyId: "anomaly:test",
@@ -270,6 +273,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     const view = {
       meta: { tick: 12 },
       identity: { labId: "lab:player" },
+      models: { safetyPractice: { alwaysInvestigateWarnings: false } },
       facilities: { capacity: { slotsForNewWork: 1 } },
     } as unknown as DialogProps["view"];
     const anomaly = {
@@ -412,6 +416,17 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     );
     expect(onLeave).toHaveBeenCalledOnce();
 
+    // One tick answers this kind of warning for the rest of the game.
+    dispatch.mockClear();
+    const order = mount.querySelector<HTMLInputElement>(
+      ".autonomy-standing-order input[type=checkbox]",
+    );
+    expect(order?.checked).toBe(false);
+    act(() => order?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "set-warning-order", alwaysInvestigate: true }),
+    );
+
     // A warning that was called a false alarm says so when it comes back.
     expect(mount.textContent).not.toContain("You have paid for an answer before");
     show({
@@ -434,6 +449,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     const view = {
       meta: { tick: 30 },
       identity: { labId: "lab:player" },
+      models: { safetyPractice: { alwaysInvestigateWarnings: false } },
     } as unknown as DialogProps["view"];
     const anomaly = {
       anomalyId: "anomaly:retry",

@@ -29240,6 +29240,12 @@ html[data-theme="dark"] .autonomy-current > p:last-child {
   font-size: 12px;
   line-height: 1.4;
 }
+.anomaly-investigation-dialog .autonomy-standing-order {
+  margin-top: 14px;
+}
+.autonomy-standing-order small {
+  font-family: var(--font-sans);
+}
 .autonomy-ladder {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

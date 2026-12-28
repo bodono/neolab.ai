@@ -1039,6 +1039,7 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
     case "dismiss-anomaly":
     case "defer-anomaly":
     case "investigate-anomaly":
+    case "set-warning-order":
     case "choose-generic-advance":
     case "choose-publication-policy":
     // Managing work already ordered belongs to no single workspace.

@@ -288,6 +288,14 @@ export interface InvestigateAnomalyCommand {
   readonly anomalyId: AnomalyId;
 }
 
+/** Whether new warnings are investigated at once or put to the player. */
+export interface SetWarningOrderCommand {
+  readonly kind: "set-warning-order";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly alwaysInvestigate: boolean;
+}
+
 /** Takes work off the queue, or stops work that is already running. */
 export interface CancelProjectCommand {
   readonly kind: "cancel-project";
@@ -554,6 +562,7 @@ export type GameCommand =
   | DismissAnomalyCommand
   | DeferAnomalyCommand
   | InvestigateAnomalyCommand
+  | SetWarningOrderCommand
   | CancelProjectCommand
   | MoveQueuedProjectCommand
   | BuildRoundTheClockCommand

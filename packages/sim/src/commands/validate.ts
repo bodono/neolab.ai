@@ -801,14 +801,15 @@ function validateAnomalyAction(
     command.kind === "investigate-anomaly"
       ? anomaly.status === "unresolved" ||
         anomaly.status === "inconclusive" ||
-        anomaly.status === "confirmed"
+        anomaly.status === "confirmed" ||
+        anomaly.status === "dismissed"
       : anomaly.status === "unresolved";
   if (!statusAllowed) {
     errors.push({
       code: "anomaly-not-unresolved",
       message:
         command.kind === "investigate-anomaly"
-          ? "Only an unresolved, inconclusive, or confirmed anomaly can be acted on"
+          ? "This warning is already closed or being worked on"
           : command.kind === "defer-anomaly"
             ? "Only an unanswered warning can wait"
             : "Only an unresolved anomaly can be dismissed",
@@ -1999,6 +2000,9 @@ export function validateCommand(
       case "investigate-anomaly":
         validateAnomalyAction(state, content, command, errors);
         break;
+      case "set-warning-order":
+        validatePlayerLab(state, command.labId, errors);
+        break;
       case "start-productisation":
         validateStartProductisation(state, content, command, errors);
         break;
@@ -2280,6 +2284,10 @@ export function validateCommand(
         return "Anomaly dismissed: Safety Culture −5, Internal Candour −5; the unresolved warning remains in the Safety Case and repeated dismissals increasingly bias internal evaluations toward reassuring answers";
       case "defer-anomaly":
         return `The warning stays open, and asks again in ${String(WARNING_WAIT_WEEKS)} weeks`;
+      case "set-warning-order":
+        return command.alwaysInvestigate
+          ? "Every new warning will be investigated at once. The clock stops for the answer, not for the warning"
+          : "Each new warning will be put to you first";
       case "investigate-anomaly": {
         const quote = quoteAnomalyAction(state, content, command.anomalyId);
         const action = quote.mode === "mitigation" ? "mitigation" : "investigation";
@@ -2540,7 +2548,8 @@ export function validateCommand(
                                           command.kind === "build-round-the-clock" ||
                                           command.kind === "dismiss-anomaly" ||
                                           command.kind === "defer-anomaly" ||
-                                          command.kind === "investigate-anomaly"
+                                          command.kind === "investigate-anomaly" ||
+                                          command.kind === "set-warning-order"
                                         ? state.run.tick
                                         : command.kind === "start-productisation"
                                           ? tick(state.run.tick + 1)
