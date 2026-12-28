@@ -54,6 +54,8 @@ function activityCategoryLabel(entry: GameView["decisionLog"][number]): string {
       return "ONGOING EFFECT";
     case "persistent-modifier-removed":
       return "EFFECT ENDED";
+    case "delayed-effect-fired":
+      return "A LATE CONSEQUENCE";
     default:
       return entry.category.replaceAll("-", " ").toUpperCase();
   }

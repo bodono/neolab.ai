@@ -41,16 +41,93 @@ interface PlacedLabel {
   readonly anchor: "start" | "end";
 }
 
+interface LabelBox {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+function projectY(estimate: number): number {
+  const plotHeight = HEIGHT - TOP - BOTTOM;
+  return TOP + plotHeight - (Math.max(0, Math.min(100, estimate)) / 100) * plotHeight;
+}
+
+interface Marker {
+  readonly modelId: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+function labelBox(right: number, y: number, text: string): LabelBox {
+  return {
+    left: right - text.length * LABEL_CHARACTER_WIDTH,
+    right,
+    top: y - LABEL_HEIGHT + 2,
+    bottom: y + 2,
+  };
+}
+
+function hitsLabel(box: LabelBox, taken: readonly LabelBox[]): boolean {
+  return taken.some(
+    (other) =>
+      box.left < other.right + 4 &&
+      box.right + 4 > other.left &&
+      box.top < other.bottom &&
+      box.bottom > other.top,
+  );
+}
+
+function hitsMarker(box: LabelBox, markers: readonly Marker[]): boolean {
+  return markers.some(
+    ({ x, y }) =>
+      x > box.left - 5 && x < box.right + 5 && y > box.top - 5 && y < box.bottom + 5,
+  );
+}
+
+interface MilestoneLabel {
+  readonly value: number;
+  readonly text: string;
+  readonly y: number;
+  readonly box: LabelBox;
+}
+
+/** Each milestone's name stands on its line, as far right as nothing is in the way. */
+function placeMilestoneLabels(markers: readonly Marker[]): readonly MilestoneLabel[] {
+  const placed: MilestoneLabel[] = [];
+  for (const { value, label } of CAPABILITY_MILESTONES) {
+    const text = `${label} · FC ${String(value)}`;
+    const y = projectY(value) - 3;
+    const spots: LabelBox[] = [];
+    for (let right = WIDTH - RIGHT - 4; ; right -= 10) {
+      const box = labelBox(right, y, text);
+      if (box.left < LEFT) break;
+      if (
+        !hitsLabel(
+          box,
+          placed.map((other) => other.box),
+        )
+      ) {
+        spots.push(box);
+      }
+    }
+    const box = spots.find((spot) => !hitsMarker(spot, markers)) ?? spots[0];
+    if (box !== undefined) placed.push({ value, text, y, box });
+  }
+  return placed;
+}
+
 /**
  * Names the points that matter, most important first, and leaves a name out
  * when it would cover another name or somebody else's marker.
  */
 function placeModelLabels(
   wanted: readonly (TrajectoryPoint & { readonly x: number; readonly y: number })[],
-  points: readonly { readonly modelId: string; readonly x: number; readonly y: number }[],
+  markers: readonly Marker[],
+  milestones: readonly MilestoneLabel[],
 ): ReadonlyMap<string, PlacedLabel> {
   const placed = new Map<string, PlacedLabel>();
-  const taken: { left: number; right: number; top: number; bottom: number }[] = [];
+  const taken = milestones.map(({ box }) => box);
   for (const point of wanted) {
     if (placed.has(point.modelId)) continue;
     const width = point.displayName.length * LABEL_CHARACTER_WIDTH;
@@ -62,30 +139,11 @@ function placeModelLabels(
       { x: point.x - 8, y: point.y + 13, anchor: "end" },
     ];
     for (const option of options) {
-      const left = option.anchor === "end" ? option.x - width : option.x;
-      const box = {
-        left,
-        right: left + width,
-        top: option.y - LABEL_HEIGHT + 2,
-        bottom: option.y + 2,
-      };
+      const right = option.anchor === "end" ? option.x : option.x + width;
+      const box = labelBox(right, option.y, point.displayName);
       if (box.left < LEFT || box.right > WIDTH || box.top < 0) continue;
-      const hitsLabel = taken.some(
-        (other) =>
-          box.left < other.right + 4 &&
-          box.right + 4 > other.left &&
-          box.top < other.bottom &&
-          box.bottom > other.top,
-      );
-      const hitsMarker = points.some(
-        (other) =>
-          other.modelId !== point.modelId &&
-          other.x > box.left - 5 &&
-          other.x < box.right + 5 &&
-          other.y > box.top - 5 &&
-          other.y < box.bottom + 5,
-      );
-      if (hitsLabel || hitsMarker) continue;
+      const others = markers.filter(({ modelId }) => modelId !== point.modelId);
+      if (hitsLabel(box, taken) || hitsMarker(box, others)) continue;
       taken.push(box);
       placed.set(point.modelId, option);
       break;
@@ -189,8 +247,6 @@ export function CapabilityTrajectory({
   const plotWidth = WIDTH - LEFT - RIGHT;
   const plotHeight = HEIGHT - TOP - BOTTOM;
   const projectX = (tick: number): number => LEFT + (tick / maximumTick) * plotWidth;
-  const projectY = (estimate: number): number =>
-    TOP + plotHeight - (Math.max(0, Math.min(100, estimate)) / 100) * plotHeight;
   const projected = points.map((point) => ({
     ...point,
     x: projectX(point.tick),
@@ -227,12 +283,14 @@ export function CapabilityTrajectory({
     const crossing = frontier.find((point) => point.estimate >= milestone.value);
     if (crossing !== undefined) labelledModelIds.add(crossing.modelId);
   }
+  const milestoneLabels = placeMilestoneLabels(projected);
   const modelLabels = placeModelLabels(
     [latestModel, firstModel, largestAdvance, ...frontier]
       .map((model) => projected.find((point) => point.modelId === model?.modelId))
       .filter((point) => point !== undefined)
       .filter((point) => labelledModelIds.has(point.modelId)),
     projected,
+    milestoneLabels,
   );
   const exponentialModels = sampledFrontier(frontier);
   const baselineCapability = firstModel?.estimate ?? 0;
@@ -326,19 +384,16 @@ export function CapabilityTrajectory({
                 </g>
               );
             })}
-            {CAPABILITY_MILESTONES.map((milestone) => {
-              const y = projectY(milestone.value);
-              // The two lowest lines nearly touch, so one name sits further along.
-              const labelX = WIDTH - RIGHT - 4 - (milestone.value === 10 ? 110 : 0);
-              return (
-                <g className="trajectory-milestone" key={milestone.value}>
-                  <line x1={LEFT} y1={y} x2={WIDTH - RIGHT} y2={y} />
-                  <text x={labelX} y={y - 3} textAnchor="end">
-                    {milestone.label} · FC {milestone.value}
-                  </text>
-                </g>
-              );
-            })}
+            {CAPABILITY_MILESTONES.map(({ value }) => (
+              <g className="trajectory-milestone" key={value}>
+                <line
+                  x1={LEFT}
+                  y1={projectY(value)}
+                  x2={WIDTH - RIGHT}
+                  y2={projectY(value)}
+                />
+              </g>
+            ))}
             <line
               className="trajectory-axis"
               x1={LEFT}
@@ -357,6 +412,14 @@ export function CapabilityTrajectory({
             {projectedFrontier.length > 0 ? (
               <path className="trajectory-frontier-line" d={extendedFrontierPath} />
             ) : null}
+            {/* Names go over the lines, or the lab's own line would run through them. */}
+            {milestoneLabels.map(({ value, text, y, box }) => (
+              <g className="trajectory-milestone" key={value}>
+                <text x={box.right} y={y} textAnchor="end">
+                  {text}
+                </text>
+              </g>
+            ))}
             {projected.map((point) => {
               const label = modelLabels.get(point.modelId);
               const labelled = labelledModelIds.has(point.modelId);

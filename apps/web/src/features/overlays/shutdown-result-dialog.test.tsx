@@ -8,6 +8,7 @@ const shutdown = {
   displayName: "GBT-7",
   tick: 700,
   resisted: false,
+  count: 1,
   report: "GBT-7 has been switched off, and every copy accounted for.",
   recovering: false,
 };
@@ -28,6 +29,14 @@ describe("the window that closes a shutdown", () => {
     expect(markup()).toContain("It went without a fuss.");
     expect(markup()).toContain("every copy accounted for");
     expect(markup({ resisted: true })).toContain("It didn&#x27;t want to go.");
+  });
+
+  it("never says goodbye in the same words twice running", () => {
+    const words = (resisted: boolean): Set<string> =>
+      new Set([1, 2, 3].map((count) => markup({ resisted, count })));
+    expect(words(false).size).toBe(3);
+    expect(words(true).size).toBe(3);
+    expect(markup({ count: 4 })).toBe(markup({ count: 1 }));
   });
 
   it("offers the recovery only when there is one", () => {

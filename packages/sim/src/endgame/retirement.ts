@@ -539,7 +539,7 @@ function retirementRecoveryWarning(
       : `${String(weeks)} weeks, or ${String(weeksIfResisted)} if the model resists`;
   const opening = `If it works, recovery takes ${length}, and fills one project slot. Until then the lab cannot nominate a candidate`;
   return destroysEveryCopy(state, modelId, archiveDisposition)
-    ? `${opening}. With nothing left to guard, training of any size can start straight away.`
+    ? `${opening}. With every copy gone, training of any size can start straight away.`
     : `${opening} or start a frontier training run, and product runs wait ${String(QUARANTINE_WEEKS)} weeks. Training already under way continues.`;
 }
 

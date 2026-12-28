@@ -431,7 +431,13 @@ export function responseGainsText(
   return [
     strength("Practical Control", gains.controlBefore, gains.controlAfter),
     strength("Security", gains.securityBefore, gains.securityAfter),
-    ...(gains.defence > 0 ? [`Defence +${String(gains.defence)} for this launch.`] : []),
+    ...(gains.defence > 0
+      ? [`Defence +${String(gains.defence)}${finished ? "" : " for this launch"}.`]
+      : []),
+    // The lab's own values stand on the same page, unchanged, and would seem to deny it.
+    ...(finished
+      ? ["All of this counts for this launch. The lab's own values stay as they were."]
+      : []),
   ].join(" ");
 }
 

@@ -94,8 +94,8 @@ messages:
     She reads it out at a conference, footnotes included. People applaud, then look you up.
   event.office.promise-kept.pilot-money.label: Ask for some of the pilot money
   event.office.promise-kept.pilot-money.preview: >-
-    There is a small fund for good examples. Taking it makes you one, as several people will
-    point out.
+    There is a fund for good examples. Taking it makes you one, as several people will point
+    out.
 
   # --- promise-broken ---
   event.office.promise-broken.title: About that promise

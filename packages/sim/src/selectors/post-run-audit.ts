@@ -13,7 +13,10 @@ import {
   candidateDeclarationPauseCause,
   otherHeldCandidateIds,
 } from "../endgame/candidate-programme.ts";
-import { endingAftermathForSlug } from "../endgame/ending-aftermaths.ts";
+import {
+  endingAftermathForSlug,
+  type PauseLeftovers,
+} from "../endgame/ending-aftermaths.ts";
 import {
   deriveEndingResolutionInputs,
   fullVictoryGaps,
@@ -22,6 +25,7 @@ import {
   type EndingClass,
   type FullVictoryGap,
   PAUSE_WITH_NOTHING_KEPT_EPILOGUE,
+  PAUSE_WITH_OTHERS_SEALED_EPILOGUE,
 } from "../endgame/endings.ts";
 import type { EndingConsequence } from "../endgame/ending-consequence.ts";
 import {
@@ -2658,17 +2662,27 @@ function explainedCause(
     : `${ending.mechanicalCause} ${missing}`;
 }
 
-/** Whether the last model the lab shut down was destroyed rather than kept. */
-function pausedCandidateDestroyed(state: Readonly<GameState>): boolean {
+/** What the lab still had when the world stopped: the model it shut down, others, or none. */
+function pauseLeftovers(state: Readonly<GameState>): PauseLeftovers {
   const last = state.endgameHistory.candidateRetirementHistory.findLast(
     ({ status }) => status === "verified",
   );
-  return (
+  const destroyed =
     last !== undefined &&
     state.models[last.modelId]?.candidateArtifact?.archiveDisposition ===
-      "destroy-all-weights"
-  );
+      "destroy-all-weights";
+  if (!destroyed) return "sealed-candidate";
+  const others = state.labs[state.run.playerLabId]?.models.modelIds.some((modelId) => {
+    const artifact = state.models[modelId]?.candidateArtifact;
+    return artifact !== undefined && artifact.lifecycle !== "verified-destroyed";
+  });
+  return others === true ? "other-candidates" : "nothing";
 }
+
+const PAUSE_EPILOGUES: Readonly<Partial<Record<PauseLeftovers, string>>> = {
+  nothing: PAUSE_WITH_NOTHING_KEPT_EPILOGUE,
+  "other-candidates": PAUSE_WITH_OTHERS_SEALED_EPILOGUE,
+};
 
 function resolveEndingPresentation(
   state: Readonly<GameState>,
@@ -2680,14 +2694,15 @@ function resolveEndingPresentation(
 > {
   const safety = terminalEndingSafetyProfile(state, ending);
   const slug = ending.id.replace("base:ending.", "");
-  const nothingKept = slug === "the-long-pause" && pausedCandidateDestroyed(state);
+  const leftovers =
+    slug === "the-long-pause" ? pauseLeftovers(state) : "sealed-candidate";
   const base = {
     displayName: ending.displayName,
-    epilogue: modularEpilogue(
-      state,
-      nothingKept ? { ...ending, epilogue: PAUSE_WITH_NOTHING_KEPT_EPILOGUE } : ending,
-    ),
-    aftermathTimeline: endingAftermathForSlug(slug, safety, nothingKept),
+    epilogue: modularEpilogue(state, {
+      ...ending,
+      epilogue: PAUSE_EPILOGUES[leftovers] ?? ending.epilogue,
+    }),
+    aftermathTimeline: endingAftermathForSlug(slug, safety, leftovers),
     mechanicalCause: explainedCause(state, content, ending),
   };
   if (!ending.id.endsWith("rival-ascendance")) return base;

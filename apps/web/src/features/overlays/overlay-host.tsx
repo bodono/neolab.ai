@@ -29,6 +29,7 @@ import { LabMaturityUnlockDialog } from "./lab-maturity-unlock-dialog.tsx";
 import { SafetyPracticeLevelDialog } from "./safety-practice-level-dialog.tsx";
 import { ResearcherDepartureDialog } from "../people/researcher-departure-dialog.tsx";
 import { ResearcherPoachingDialog } from "../people/researcher-poaching-dialog.tsx";
+import { starLossText } from "../people/star-loss.ts";
 import {
   CandidateContainmentIncidentAlertDialog,
   ModelIncidentAlertDialog,
@@ -182,6 +183,12 @@ export function OverlayHost({
   }
   if (selection.kind === "presentation") {
     if (selection.item.kind === "researcher-poaching") {
+      const { researcherId } = selection.item;
+      const approach = view.people.roster.find(
+        (researcher) => researcher.researcherId === researcherId,
+      )?.rivalApproach;
+      const ifTheyLeave =
+        approach === undefined ? undefined : starLossText(approach.ifTheyLeave, "if");
       return (
         <ModalFocusBoundary
           key={selection.item.key}
@@ -189,6 +196,7 @@ export function OverlayHost({
         >
           <ResearcherPoachingDialog
             item={selection.item}
+            {...(ifTheyLeave === undefined ? {} : { ifTheyLeave })}
             onReview={() => onInspectPresentation(selection.item.key)}
             onDefer={() => onAcknowledgePresentation(selection.item.key)}
           />

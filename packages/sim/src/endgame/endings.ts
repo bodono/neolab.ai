@@ -81,6 +81,12 @@ function ending(
 export const PAUSE_WITH_NOTHING_KEPT_EPILOGUE =
   "The candidate is gone, however well it talked about human values. Inspectors confirm that there isn't a copy left to talk. Governments lean on the rival laboratories until the race stops, and for a few weeks people go on checking the news out of habit. There was a small, hopeful precedent: in the 1970s biologists paused some gene-splicing experiments until they had agreed how to do them safely.";
 
+/** The same, with other candidates still in the building that nobody ever launched. */
+export const PAUSE_WITH_OTHERS_SEALED_EPILOGUE = PAUSE_WITH_NOTHING_KEPT_EPILOGUE.replace(
+  "Inspectors confirm that there isn't a copy left to talk.",
+  "Inspectors confirm that there isn't a copy left to talk, and seal the lab's other candidates before anybody can ask them what they think.",
+);
+
 export const ENDING_DEFINITIONS = {
   "the-broadly-shared-future": ending(
     "the-broadly-shared-future",

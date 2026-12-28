@@ -9,10 +9,13 @@ type ResearcherPoachingPresentation = Extract<
 
 export function ResearcherPoachingDialog({
   item,
+  ifTheyLeave,
   onReview,
   onDefer,
 }: {
   readonly item: ResearcherPoachingPresentation;
+  /** What the lab would lose and the rival would gain. */
+  readonly ifTheyLeave?: string;
   readonly onReview: () => void;
   readonly onDefer: () => void;
 }): ReactElement {
@@ -45,6 +48,7 @@ export function ResearcherPoachingDialog({
               ? ` The chance that they leave is about ${String(item.leavePercent)}%.`
               : ` With no offer from you, the chance that they leave is about ${String(item.leavePercent)}%.`}
         </p>
+        {ifTheyLeave === undefined ? null : <p>{ifTheyLeave}</p>}
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onDefer}>
             Decide later

@@ -620,6 +620,36 @@ describe("post-run candidate reconstruction", () => {
     },
   );
 
+  it("remembers the candidates that nobody launched when the world stops", () => {
+    const state = terminalCandidateState();
+    state.run.endingId = contentId("base:ending.the-long-pause");
+    const lab = state.labs[state.run.playerLabId];
+    const model = Object.values(state.models).find(
+      ({ candidateArtifact }) => candidateArtifact !== undefined,
+    );
+    if (lab === undefined || model?.candidateArtifact === undefined) {
+      throw new Error("Candidate missing");
+    }
+    const horizon = (): string => {
+      const { epilogue, aftermathTimeline } = projectPostRunAudit(state, content).ending;
+      return `${epilogue} ${aftermathTimeline.at(-1)?.text ?? ""}`;
+    };
+    expect(horizon()).toContain("The candidate is sealed");
+
+    model.candidateArtifact.lifecycle = "verified-destroyed";
+    model.candidateArtifact.archiveDisposition = "destroy-all-weights";
+    expect(horizon()).toContain("a very clean server room");
+
+    const other = structuredClone(model);
+    if (other.candidateArtifact === undefined) throw new Error("Candidate missing");
+    other.id = "model:other" as typeof other.id;
+    other.candidateArtifact.lifecycle = "capability-qualified-latent-candidate";
+    state.models[other.id] = other;
+    lab.models.modelIds.push(other.id);
+    expect(horizon()).toContain("seal the lab's other candidates");
+    expect(horizon()).toContain("the guides are trained not to guess");
+  });
+
   it("does not describe a rival's lineage as the player's when nobody was nominated", () => {
     const state = terminalCandidateState();
     const rivalLabId = Object.keys(state.world.rivals)[0] as LabId | undefined;

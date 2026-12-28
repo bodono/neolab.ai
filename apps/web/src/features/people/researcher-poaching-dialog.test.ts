@@ -23,6 +23,7 @@ describe("researcher poaching dialog", () => {
           leavePercent: 68,
           createdAtTick: 12,
         },
+        ifTheyLeave: "If they leave, xMind works 5% faster for nearly two years.",
         onReview: vi.fn(),
         onDefer: vi.fn(),
       }),
@@ -32,6 +33,7 @@ describe("researcher poaching dialog", () => {
     expect(markup).toContain("xMind is recruiting Dr Test");
     expect(markup).toContain("resolves in 1 week");
     expect(markup).toContain("the chance that they leave is about 68%");
+    expect(markup).toContain("xMind works 5% faster for nearly two years");
     expect(markup).toContain("Review rival approach");
     expect(markup).toContain("Decide later");
   });

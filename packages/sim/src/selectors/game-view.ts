@@ -579,6 +579,20 @@ function projectRivalIncidentDecisionSummary(
   return formatRivalIncidentSummary(labName, incident.severity, incident.consequences);
 }
 
+/** What was put off has come. The effects themselves follow as entries of their own. */
+function projectDelayedConsequence(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  { category, source }: GameState["decisionLog"][number],
+): string | undefined {
+  if (category !== "delayed-effect-fired") return undefined;
+  const title =
+    source?.kind === "event" ? eventTitle(state, content, source.id) : undefined;
+  return title === undefined
+    ? "An earlier choice has caught up with the lab."
+    : `An earlier choice has caught up with the lab: "${title}".`;
+}
+
 function projectDecisionEntityNames(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1623,6 +1637,8 @@ export interface ModelsView {
       readonly displayName: string;
       readonly tick: number;
       readonly resisted: boolean;
+      /** How many models the lab has shut down for good, with this one. */
+      readonly count: number;
       readonly report: string;
       /** A full recovery follows, which has a page of its own. */
       readonly recovering: boolean;
@@ -2753,6 +2769,28 @@ function modifierSourceKind(
   return kind;
 }
 
+/** An event by the name the player saw, for as long as the lab remembers it. */
+function eventTitle(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  instanceId: string | undefined,
+): string | undefined {
+  const instance = Object.values(state.eventInstances).find(
+    (candidate) => candidate.id === instanceId,
+  );
+  const definition =
+    instance === undefined
+      ? undefined
+      : content.events.definitions[instance.definitionId];
+  if (instance === undefined || definition === undefined) return undefined;
+  const { titleKey } = eventWording(state, definition, instance);
+  return formatEventMessage(
+    content.copy.messages[titleKey] ?? titleKey,
+    instance.tokens,
+    content.copy.locale,
+  );
+}
+
 function modifierSourceLabel(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -2800,29 +2838,8 @@ function modifierSourceLabel(
         ? "Lab leader"
         : (content.leaders[leaderId]?.displayName ?? "Lab leader");
     }
-    case "event": {
-      const instance =
-        sourceId === undefined
-          ? undefined
-          : Object.values(state.eventInstances).find(
-              (candidate) => candidate.id === sourceId,
-            );
-      const definition =
-        instance === undefined
-          ? undefined
-          : content.events.definitions[instance.definitionId];
-      const titleKey =
-        instance === undefined || definition === undefined
-          ? undefined
-          : eventWording(state, definition, instance).titleKey;
-      return instance === undefined || titleKey === undefined
-        ? "Decision outcome"
-        : formatEventMessage(
-            content.copy.messages[titleKey] ?? titleKey,
-            instance.tokens,
-            content.copy.locale,
-          );
-    }
+    case "event":
+      return eventTitle(state, content, sourceId) ?? "Decision outcome";
     case "ending":
       return sourceId === undefined
         ? "Ending"
@@ -6054,7 +6071,8 @@ function projectCandidateArrival(
 function finishedShutdownView(
   state: Readonly<GameState>,
 ): ModelsView["candidateCustody"]["finishedShutdown"] {
-  const last = state.endgameHistory.candidateRetirementHistory.at(-1);
+  const history = state.endgameHistory.candidateRetirementHistory;
+  const last = history.at(-1);
   if (last?.status !== "verified" || last.resolvedAt !== state.run.tick) return undefined;
   const report = state.decisionLog.findLast(
     ({ source, relatedIds }) =>
@@ -6067,6 +6085,7 @@ function finishedShutdownView(
     displayName: state.models[last.modelId]?.displayName ?? "The model",
     tick: state.run.tick,
     resisted: last.contested,
+    count: history.filter(({ status }) => status === "verified").length,
     report,
     recovering: state.endgame.stage === "recovery",
   };
@@ -6536,7 +6555,12 @@ export function projectGameView(
     },
     activeModifiers: projectActiveModifiers(state, content),
     decisionLog: state.decisionLog
-      .filter((entry) => !entry.summary.startsWith("Delayed knowledge transfer from "))
+      .filter(
+        (entry) =>
+          !entry.summary.startsWith("Delayed knowledge transfer from ") &&
+          // The option already said that something would follow, and when.
+          entry.category !== "delayed-effect-scheduled",
+      )
       .map((entry) => ({
         tick: entry.tick,
         summary: withGambleRecord(
@@ -6547,7 +6571,9 @@ export function projectGameView(
             projectDecisionEntityNames(
               state,
               content,
-              projectRivalIncidentDecisionSummary(state, content, entry) ?? entry.summary,
+              projectRivalIncidentDecisionSummary(state, content, entry) ??
+                projectDelayedConsequence(state, content, entry) ??
+                entry.summary,
             ),
           ),
         ),

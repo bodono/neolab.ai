@@ -570,7 +570,7 @@ describe("immutable candidate remediation", () => {
     expect(said).toContain(
       `The safety work made ${result.displayName}, but it is no longer capable enough to be a candidate. ${source.displayName} stays nominated, and the lab keeps what the drills taught it.`,
     );
-    expect(said).toContain("Defence +4 for this launch.");
+    expect(said).toContain("Defence +4. All of this counts for this launch.");
     const labels = projectGameView(
       completed.state,
       content,
@@ -604,7 +604,9 @@ describe("immutable candidate remediation", () => {
     };
     expect(note(before)).toBeUndefined();
     // Here the player is asked which version to keep, so only the lab's own gain is told.
-    expect(note(state)).toMatch(/^The fix is done\. .*Defence \+4 for this launch\.$/);
+    expect(note(state)).toMatch(
+      /^The fix is done\. .*Defence \+4\. All of this counts for this launch\. The lab's own values stay as they were\.$/,
+    );
   });
 
   it("finishes committed hardening after an evaluation settles its finding", () => {
