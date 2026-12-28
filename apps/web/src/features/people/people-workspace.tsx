@@ -22,6 +22,7 @@ import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
 import { RealWorldProfile } from "./real-world-profile.tsx";
 import { RivalApproachPanel } from "./rival-approach-panel.tsx";
+import { starLossText } from "./star-loss.ts";
 
 function money(value: number): string {
   return formatValuation(value);
@@ -1128,7 +1129,7 @@ export function ResearcherDossierDialog({
               <p>
                 Severance {money(researcher.dismissal.severanceCashMillions)} · lose{" "}
                 {researcher.dismissal.auraLoss} Aura. Their active bonuses end
-                immediately.
+                immediately. {starLossText(researcher.dismissal.ifTheyLeave, "if")}
               </p>
               <div>
                 <button

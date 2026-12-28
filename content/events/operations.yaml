@@ -114,6 +114,77 @@ events:
     followUps: []
     telemetryTags: [finance, runway, crisis]
 
+  - id: event.people.coming-home
+    version: 1
+    category: people
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: researcher-homecoming, priority: 40 }
+    prerequisites: { type: always }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: people-homecoming, weeks: 0 }
+    unique: false
+    expiryWeeks: 8
+    defaultOptionId: wish-them-well
+    titleKey: event.people.homecoming.title
+    bodyKey: event.people.homecoming.body
+    retellings:
+      - { titleKey: event.people.homecoming.again-1.title, bodyKey: event.people.homecoming.again-1.body }
+      - { titleKey: event.people.homecoming.again-2.title, bodyKey: event.people.homecoming.again-2.body }
+    educationKey: event.people.homecoming.education
+    evidence:
+      - textKey: event.people.homecoming.evidence.places
+        metric: player.people.freeStarPlaces
+    tokenBindings:
+      - { token: RESEARCHER, source: trigger-text }
+      - { token: RIVAL_LAB, source: trigger-text }
+    options:
+      - id: welcome-home
+        labelKey: event.people.homecoming.welcome.label
+        requirements: { type: compare, metric: player.people.freeStarPlaces, op: gte, value: 1 }
+        disabledReasonKey: event.people.homecoming.welcome.disabled
+        knownCosts: []
+        previewKey: event.people.homecoming.welcome.preview
+        # The homecoming itself is applied by rejoinLab: a normal salary, no fee, no Aura.
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -5, durationWeeks: 26, tags: [star-came-home] }
+        checks: []
+        memories:
+          - key: people.homecoming.welcomed
+            subjects: [{ type: player-lab }, { type: token, token: RESEARCHER }]
+            tags: [star-came-home]
+        confirmationRequired: false
+      - id: give-a-talk
+        labelKey: event.people.homecoming.talk.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.homecoming.talk.preview
+        immediateEffects:
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 1.05, durationWeeks: 26, tags: [star-gave-a-talk] }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss, auraCategory: researcher-relations, auraSignalImpact: -10 }
+        checks: []
+        memories:
+          - key: people.homecoming.talk
+            subjects: [{ type: player-lab }, { type: token, token: RESEARCHER }]
+            tags: [star-gave-a-talk]
+        confirmationRequired: false
+      - id: wish-them-well
+        labelKey: event.people.homecoming.well.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.people.homecoming.well.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.departurePressure, operation: add, value: -5, durationWeeks: 52, tags: [kind-to-leavers] }
+        checks: []
+        memories:
+          - key: people.homecoming.well
+            subjects: [{ type: player-lab }, { type: token, token: RESEARCHER }]
+            tags: [kind-to-leavers]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [people, talent]
+
   - id: event.people.resignation-ultimatum
     version: 1
     category: people

@@ -73,7 +73,14 @@ import {
 } from "../politics/whistleblowers.ts";
 import { lateFindOccurrence } from "../models/autonomy-late-finds.ts";
 import { releaseKeptDiscovery } from "../research/papers.ts";
+import {
+  HOMECOMING_EVENT_ID,
+  HOMECOMING_WELCOME_OPTION_ID,
+  homecomingOccurrences,
+  homecomingResearcherId,
+} from "../researchers/coming-home.ts";
 import { acceptUltimatumSettlement } from "../researchers/people.ts";
+import { rejoinLab } from "../researchers/talent-market.ts";
 import { formatEventMessage } from "./message-format.ts";
 import {
   eventResearcherId,
@@ -755,6 +762,8 @@ function mandatoryOccurrences(
             ULTIMATUM_ID: researcher.ultimatum?.id ?? researcher.id,
           },
         }));
+    case "researcher-homecoming":
+      return homecomingOccurrences(state, content);
     case "agi-candidate": {
       const occurrence = formalCandidateDeclarationOccurrence(state);
       return occurrence === undefined
@@ -1327,6 +1336,26 @@ function applyResearcherUltimatumSettlement(
   acceptUltimatumSettlement(tx, researcherId as ResearcherId);
 }
 
+/** A star who asked to come back, and was told yes. */
+function applyHomecoming(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  instance: Readonly<EventInstanceState>,
+  optionId: string,
+): void {
+  if (
+    instance.definitionId === HOMECOMING_EVENT_ID &&
+    optionId === HOMECOMING_WELCOME_OPTION_ID
+  ) {
+    rejoinLab(
+      tx,
+      content,
+      tx.read().run.playerLabId,
+      homecomingResearcherId(instance.tokens),
+    );
+  }
+}
+
 export function resolveEventOption(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1396,6 +1425,7 @@ export function resolveEventOption(
     addDecisionMemories(tx, instance, outcome.memories);
   }
   applyResearcherUltimatumSettlement(tx, instance, optionId, commitments);
+  applyHomecoming(tx, content, instance, optionId);
   settleOfficeFlags(tx);
   const revealed = settleWhistleblowing(tx);
   const paperId = revealed === undefined ? undefined : discoveryBehindSecret(revealed);

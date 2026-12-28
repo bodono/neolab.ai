@@ -10,6 +10,7 @@ import type {
   RivalDiplomacyAction,
 } from "../model/state.ts";
 import type { GameState } from "../model/state.ts";
+import { poachedStarPace, poachedStars } from "../researchers/leaving.ts";
 import type { LabId } from "../model/ids.ts";
 import {
   projectRivalCandidateCountdowns,
@@ -82,6 +83,13 @@ export interface RivalWorldView {
     readonly confidence: "low" | "medium" | "high";
     readonly occurredAtTick: number;
   };
+  /** The player's former stars who make this rival faster. */
+  readonly formerStars: readonly {
+    readonly displayName: string;
+    readonly weeksLeft: number;
+  }[];
+  /** How much faster they make it, together. */
+  readonly formerStarsPercent: number;
   readonly candidateWorks: {
     readonly building: number;
     readonly completed: number;
@@ -283,6 +291,13 @@ export function projectWorldView(
       return {
         labId,
         reportedValuation,
+        formerStars: poachedStars(state, labId).map(({ definitionId, weeksLeft }) => ({
+          displayName:
+            content.researchers.definitions[definitionId]?.displayName ??
+            "A star researcher",
+          weeksLeft,
+        })),
+        formerStarsPercent: Math.round((poachedStarPace(state, labId) - 1) * 100),
         candidateWorks: agiComponentProgress(state, labId),
         labName: definition.displayName,
         leaderId: definition.leaderId,

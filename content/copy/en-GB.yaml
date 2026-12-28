@@ -137,6 +137,35 @@ messages:
     will say you have a friend in government. That is the favour used.
 
   # --- People: resignation ultimatum --------------------------------------
+  event.people.homecoming.title: '{RESEARCHER} would like to come home'
+  event.people.homecoming.body: >-
+    They have learned a lot at {RIVAL_LAB}, and everybody there is very nice. But nobody
+    laughs at the same things, and the good biscuits are kept in a locked cupboard.
+  event.people.homecoming.again-1.title: '{RESEARCHER} has asked about a jumper'
+  event.people.homecoming.again-1.body: >-
+    They left it on a chair here more than a year ago. The letter from {RIVAL_LAB} is four
+    pages long, and the jumper is only mentioned in the last line.
+  event.people.homecoming.again-2.title: '{RESEARCHER} still carries your door pass'
+  event.people.homecoming.again-2.body: >-
+    It stopped working the day they left for {RIVAL_LAB}. They would like to know, for a
+    friend, whether somebody could switch it back on.
+  event.people.homecoming.education: >-
+    In 2024 Google signed a deal with a start-up, reported at 2.7 billion dollars. As part
+    of it, two of its own researchers came back, three years after they had left.
+  event.people.homecoming.evidence.places: Free star places
+  event.people.homecoming.welcome.label: Welcome them home
+  event.people.homecoming.welcome.preview: >-
+    Normal pay, no signing fee, and {RIVAL_LAB} loses the pace they brought. Your other
+    stars start to wonder what a year away would get them.
+  event.people.homecoming.welcome.disabled: Needs a free star place. The offer stands for eight weeks.
+  event.people.homecoming.talk.label: Ask them to give a talk
+  event.people.homecoming.talk.preview: >-
+    One hour on how other people do it, then four hours of questions. They stay at
+    {RIVAL_LAB}, which reads about it in the news and is a little hurt.
+  event.people.homecoming.well.label: Send a card, and wish them well
+  event.people.homecoming.well.preview: >-
+    The whole lab signs it. They stay at {RIVAL_LAB}. A lab that is kind to people who
+    leave turns out to be harder to leave.
   event.people.ultimatum.title: '{RESEARCHER} has put it in writing'
   event.people.ultimatum.body: >-
     {RESEARCHER} will leave {LAB} within the month unless their demands are met. Rival labs

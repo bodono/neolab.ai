@@ -333,6 +333,14 @@ function CompetitiveIntelligence({
               <span>AGI programme</span>
               <strong>{rivalCandidateProgrammeLabel(rival)}</strong>
             </div>
+            {rival.formerStars.length === 0 ? null : (
+              <p className="rival-former-stars">
+                {rival.formerStars.map(({ displayName }) => displayName).join(" and ")}{" "}
+                left you for this lab. It works {String(rival.formerStarsPercent)}%
+                faster, for up to {String(rival.formerStars[0]?.weeksLeft ?? 0)} more
+                weeks.
+              </p>
+            )}
           </article>
         ))}
       </div>

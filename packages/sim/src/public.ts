@@ -350,6 +350,7 @@ export {
   type PeopleBenefitRowView,
   type PeopleAssignmentOptionView,
   type PeopleConditionBand,
+  type StarLossView,
   type PeopleProfileView,
   type PeopleResearchSkillView,
   type PeopleView,

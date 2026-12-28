@@ -3,6 +3,7 @@ import type { LabId, ModifierId } from "../model/ids.ts";
 import type { GameState, RivalCandidateCountdownState } from "../model/state.ts";
 import { tick } from "../model/units.ts";
 import { pactResearchPace } from "../politics/pact.ts";
+import { poachedStarPace } from "../researchers/leaving.ts";
 
 /**
  * Baseline rival research, AGI-works and construction pace. Authored modifiers
@@ -24,14 +25,18 @@ export function calculateRivalProgressMultiplier(state: Readonly<GameState>): nu
 }
 
 /**
- * How fast one rival researches. The pact slows research and nothing else, for the
+ * How fast one rival researches. Stars hired away from the player help. The pact slows research and nothing else, for the
  * player as for the rivals: building goes on, and a launch ends the pact.
  */
 export function calculateRivalResearchPace(
   state: Readonly<GameState>,
   labId: LabId,
 ): number {
-  return calculateRivalProgressMultiplier(state) * pactResearchPace(state, labId);
+  return (
+    calculateRivalProgressMultiplier(state) *
+    pactResearchPace(state, labId) *
+    poachedStarPace(state, labId)
+  );
 }
 
 /**
@@ -86,9 +91,13 @@ function wholeDriftWeeks(drift: number): number {
  * same world clock (phases and hardware eras follow the world frontier) and an
  * easier game is a slower rival race rather than a longer campaign.
  */
-export function calculateRivalProgrammeMultiplier(state: Readonly<GameState>): number {
+export function calculateRivalProgrammeMultiplier(
+  state: Readonly<GameState>,
+  labId: LabId,
+): number {
   return (
     calculateRivalProgressMultiplier(state) *
+    poachedStarPace(state, labId) *
     resolveModifierValue(state, "world.rival.programmePace", 1).final
   );
 }

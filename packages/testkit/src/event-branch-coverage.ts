@@ -351,6 +351,9 @@ function applyMetric(
       );
       return;
     }
+    case "player.people.freeStarPlaces":
+      lab.roster.starSlots = lab.roster.researcherIds.length + Math.max(0, value);
+      return;
     case "player.ai.launched":
       if (value >= 1 && lab.models.currentModelId !== undefined) {
         lab.models.commercialModelId = lab.models.currentModelId;

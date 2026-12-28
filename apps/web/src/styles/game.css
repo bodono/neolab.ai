@@ -10099,6 +10099,11 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
   font-size: 10px;
   line-height: 1.2;
 }
+.rival-former-stars {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
 .rival-programme-status {
   min-width: 0;
   padding-top: 8px;

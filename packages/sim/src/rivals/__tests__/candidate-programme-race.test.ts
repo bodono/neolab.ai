@@ -46,6 +46,10 @@ import {
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
+/** Rivals differ in pace only for the stars they hired away, and here they have none. */
+const aRival = (state: Readonly<GameState>): LabId =>
+  Object.keys(state.world.rivals)[0] as LabId;
+
 function finalEraState(): DeepMutable<GameState> {
   const state = structuredClone(
     addBaselineModelsForTest(
@@ -140,8 +144,8 @@ describe("the rival Candidate Programme race", () => {
     const due = structuredClone(started) as DeepMutable<GameState>;
     due.run.tick = tick(
       Math.max(
-        rivalFacilityDurationWeeks(due, content, powerId),
-        rivalFacilityDurationWeeks(due, content, hallId),
+        rivalFacilityDurationWeeks(due, content, aRival(due), powerId),
+        rivalFacilityDurationWeeks(due, content, aRival(due), hallId),
       ),
     );
     due.run.calendar = calendarFromTick(due.run.tick);
@@ -248,10 +252,12 @@ describe("the rival Candidate Programme race", () => {
   it("applies the difficulty pace to rival Candidate Programme works", () => {
     const state = finalEraState();
     // Standard's rivals work at 0.9 pace: 20, 26, 16 and 20 authored weeks.
-    expect(rivalAgiComponentDurationWeeks(state, "project-panopticon")).toBe(22);
-    expect(rivalAgiComponentDurationWeeks(state, "world-engine")).toBe(29);
-    expect(rivalAgiComponentDurationWeeks(state, "oracle-grid")).toBe(18);
-    expect(rivalAgiComponentDurationWeeks(state, "mirror-test")).toBe(22);
+    expect(
+      rivalAgiComponentDurationWeeks(state, aRival(state), "project-panopticon"),
+    ).toBe(22);
+    expect(rivalAgiComponentDurationWeeks(state, aRival(state), "world-engine")).toBe(29);
+    expect(rivalAgiComponentDurationWeeks(state, aRival(state), "oracle-grid")).toBe(18);
+    expect(rivalAgiComponentDurationWeeks(state, aRival(state), "mirror-test")).toBe(22);
   });
 
   it("slows a Fellowship rival's works but not its research", () => {
@@ -274,17 +280,21 @@ describe("the rival Candidate Programme race", () => {
       calculateRivalResearchStrength(standard, content, labId),
     );
     // The race itself is slower: 26 authored weeks at 0.7 pace.
-    expect(rivalAgiComponentDurationWeeks(fellowship, "world-engine")).toBe(37);
+    expect(
+      rivalAgiComponentDurationWeeks(fellowship, aRival(fellowship), "world-engine"),
+    ).toBe(37);
     expect(
       rivalFacilityDurationWeeks(
         fellowship,
         content,
+        aRival(fellowship),
         contentId("base:facility.fusion-reactor-array-1"),
       ),
     ).toBeGreaterThan(
       rivalFacilityDurationWeeks(
         standard,
         content,
+        aRival(standard),
         contentId("base:facility.fusion-reactor-array-1"),
       ),
     );
@@ -295,14 +305,20 @@ describe("the rival Candidate Programme race", () => {
     const colliderWeeks = rivalFacilityDurationWeeks(
       state,
       content,
+      aRival(state),
       contentId("base:facility.hadron-collider-1"),
     );
     const timeSphereWeeks = rivalFacilityDurationWeeks(
       state,
       content,
+      aRival(state),
       contentId("base:facility.time-sphere-1"),
     );
-    const worldEngineWeeks = rivalAgiComponentDurationWeeks(state, "world-engine");
+    const worldEngineWeeks = rivalAgiComponentDurationWeeks(
+      state,
+      aRival(state),
+      "world-engine",
+    );
 
     expect(colliderWeeks + timeSphereWeeks + worldEngineWeeks).toBeLessThanOrEqual(60);
     expect(colliderWeeks).toBeGreaterThan(0);

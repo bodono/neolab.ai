@@ -27,6 +27,7 @@ export {
   type RosterResearcherView,
   type TalentCandidateView,
 } from "./people-view.ts";
+export { type StarLossView } from "./star-loss-view.ts";
 export {
   buildResearcherPaperLinkIndex,
   personAttributionKey,

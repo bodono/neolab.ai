@@ -10,7 +10,7 @@ import { applyEffects } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { LabId, ResearcherId } from "../model/ids.ts";
 import type { GamePhase, GameState, TalentMarketState } from "../model/state.ts";
-import { cashMillions, tick } from "../model/units.ts";
+import { cashMillions, rating, tick } from "../model/units.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
@@ -24,6 +24,9 @@ import {
  * eight-week board means roughly six fresh shortlists a year.
  */
 export const TALENT_MARKET_REFRESH_WEEKS = 8;
+/** How a star feels in the week they come home. */
+const HOMECOMING_MORALE = 80;
+const HOMECOMING_LOYALTY = 75;
 const TALENT_MARKET_SIZE = 6;
 const FOUNDING_HIRE_GUARANTEE_USED_FLAG = "campaign:founding-hire-guarantee-used";
 
@@ -481,6 +484,55 @@ export function recruitResearcher(
   return {
     researcherId,
   };
+}
+
+/** A star who left comes back to a free place: normal salary, no fee, no Aura. */
+export function rejoinLab(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  labId: LabId,
+  researcherId: ResearcherId,
+): void {
+  const state = tx.read();
+  const lab = requirePlayerLab(state, labId);
+  const definition =
+    content.researchers.definitions[
+      state.researchers[researcherId]?.definitionId ?? ("" as ContentId)
+    ];
+  if (definition === undefined) throw new Error(`Unknown researcher ${researcherId}`);
+  if (state.researchers[researcherId]?.status !== "departed") return;
+  if (lab.roster.researcherIds.length >= lab.roster.starSlots) {
+    throw new Error("No vacant star-researcher slot");
+  }
+  const salaryPerCycle = roundListedCash(
+    definition.contract.baseSalaryPerCycle * listedCashInflation(state),
+  );
+  tx.update((draft) => {
+    const researcher = draft.researchers[researcherId];
+    if (researcher === undefined) throw new Error("The returning star disappeared");
+    researcher.status = "employed";
+    researcher.employerLabId = labId;
+    researcher.employedAt = state.run.tick;
+    researcher.housing = "housed";
+    researcher.morale = rating(HOMECOMING_MORALE);
+    researcher.loyalty = rating(HOMECOMING_LOYALTY);
+    researcher.departurePressure = rating(0);
+    delete researcher.poaching;
+    delete researcher.ultimatum;
+    researcher.contract = {
+      salaryPerCycle: cashMillions(salaryPerCycle),
+      signingCash: cashMillions(0),
+      auraCost: 0,
+      agreedAt: state.run.tick,
+    };
+    draft.labs[labId]?.roster.researcherIds.push(researcherId);
+    draft.decisionLog.push({
+      tick: state.run.tick,
+      summary: `${definition.displayName} came home. Somebody had kept their mug.`,
+    });
+  });
+  syncResearcherAbilityModifiers(tx, content, researcherId);
+  tx.emit({ kind: "researcher-recruited", labId, researcherId });
 }
 
 /** Recompute which employed stars occupy the hard facility-backed slots. */
