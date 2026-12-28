@@ -57,6 +57,7 @@ import { ControlRiskLegend, controlRiskText } from "./control-risk.tsx";
 import { isDisputedClaim } from "./disputed-claim.ts";
 import { FourAnswers } from "./four-answers.tsx";
 import { LaunchStakes } from "./launch-stakes.tsx";
+import { CandidateComparison } from "./candidate-comparison.tsx";
 import { MoratoriumForecast } from "./moratorium-forecast.tsx";
 import { pressureWeeksText } from "./pressure-decision-dialog.tsx";
 
@@ -312,6 +313,100 @@ function ActivationBoard({
   readonly actions: Extract<StageActions, { readonly kind: "candidate-activation" }>;
   readonly onNominate: (modelId: string) => void;
 }): ReactElement {
+  const cards = (
+    <div className="candidate-artifact-grid">
+      {actions.options.map((option) => (
+        <article key={option.modelId}>
+          <header>
+            <div>
+              <span>CANDIDATE</span>
+              <h3>{option.displayName}</h3>
+            </div>
+            <b>
+              {option.lifecycle === "capability-qualified-latent-candidate"
+                ? "strong enough"
+                : humanLabel(option.lifecycle)}
+            </b>
+          </header>
+          <dl>
+            <div>
+              <dt>Frontier capability</dt>
+              <dd>
+                {option.measuredFrontierCapability === undefined
+                  ? "Unmeasured"
+                  : formatCapabilityScore(option.measuredFrontierCapability)}
+              </dd>
+            </div>
+            <div>
+              <dt>Weakest capability</dt>
+              <dd>
+                {option.measuredCapabilityFloor === undefined
+                  ? "Unmeasured"
+                  : formatCapabilityScore(option.measuredCapabilityFloor)}
+              </dd>
+            </div>
+            <div>
+              <dt>Measurement</dt>
+              <dd>{option.measurementConfidence ?? "unknown"}</dd>
+            </div>
+            <div>
+              <dt>Current access</dt>
+              <dd>{option.accessLevel}/5</dd>
+            </div>
+          </dl>
+          {option.lineageFinding !== undefined ? (
+            <aside className="activation-prior" aria-label="Lineage finding">
+              <span>SETTLED BY AN EARLIER LAUNCH</span>
+              <strong>{lineageFindingTitle(option.lineageFinding)}</strong>
+              <small>{lineageFindingDetail(option.lineageFinding)}</small>
+            </aside>
+          ) : option.capabilityDerivedPrior === undefined ? null : (
+            <aside className="activation-prior" aria-label="Capability-derived prior">
+              <span>IS IT REAL? // ESTIMATE, NOT PROOF</span>
+              <strong>
+                {option.genuineChance?.label ??
+                  `${String(option.capabilityDerivedPrior.percent)}%`}{" "}
+                chance of genuine superintelligence
+              </strong>
+              <small>
+                {option.genuineChance?.teamReading === undefined
+                  ? ""
+                  : `${option.genuineChance.teamReading} `}
+                The starting chance was set when this lineage first qualified, at frontier
+                capability{" "}
+                {capabilityLabel(
+                  option.capabilityDerivedPrior.firstCrossingFrontierCapability,
+                )}
+                .{" "}
+                {(option.genuineChance?.proofCount ?? 0) === 0
+                  ? "Every proof moves our estimate, and a better evaluation team narrows it."
+                  : "Its proofs have moved our estimate since. It is never a certainty."}
+              </small>
+            </aside>
+          )}
+          <ModelEvidenceProfile
+            className="endgame-model-evidence-profile"
+            capabilities={option.measuredCapabilities}
+            safetyRows={activationSafetyRows(option.safetyDossier)}
+            safetyReportCount={option.safetyDossier.safetyReportCount}
+            independentReportCount={option.safetyDossier.independentReportCount}
+            dismissedAnomalyCount={option.safetyDossier.dismissedAnomalyCount}
+            safetyAssessment={option.safetyDossier.safetyAssessment}
+          />
+          <p className="artifact-custody">{option.custodyLabel}</p>
+          {option.unresolvedSignal === undefined ? null : (
+            <p className="artifact-signal" role="alert">
+              UNRESOLVED SIGNAL · {humanLabel(option.unresolvedSignal)}
+            </p>
+          )}
+          <small>Trained {formatGameWeekInText(option.trainedAtTick)}</small>
+          <button type="button" onClick={() => onNominate(option.modelId)}>
+            Nominate {option.displayName}
+          </button>
+        </article>
+      ))}
+    </div>
+  );
   return (
     <section className="candidate-activation-board">
       <header className="endgame-chapter-brief gravity-orange">
@@ -321,98 +416,17 @@ function ActivationBoard({
         </div>
         <p>{actions.instruction}</p>
       </header>
-      <div className="candidate-artifact-grid">
-        {actions.options.map((option) => (
-          <article key={option.modelId}>
-            <header>
-              <div>
-                <span>CANDIDATE</span>
-                <h3>{option.displayName}</h3>
-              </div>
-              <b>
-                {option.lifecycle === "capability-qualified-latent-candidate"
-                  ? "strong enough"
-                  : humanLabel(option.lifecycle)}
-              </b>
-            </header>
-            <dl>
-              <div>
-                <dt>Frontier capability</dt>
-                <dd>
-                  {option.measuredFrontierCapability === undefined
-                    ? "Unmeasured"
-                    : formatCapabilityScore(option.measuredFrontierCapability)}
-                </dd>
-              </div>
-              <div>
-                <dt>Weakest capability</dt>
-                <dd>
-                  {option.measuredCapabilityFloor === undefined
-                    ? "Unmeasured"
-                    : formatCapabilityScore(option.measuredCapabilityFloor)}
-                </dd>
-              </div>
-              <div>
-                <dt>Measurement</dt>
-                <dd>{option.measurementConfidence ?? "unknown"}</dd>
-              </div>
-              <div>
-                <dt>Current access</dt>
-                <dd>{option.accessLevel}/5</dd>
-              </div>
-            </dl>
-            {option.lineageFinding !== undefined ? (
-              <aside className="activation-prior" aria-label="Lineage finding">
-                <span>SETTLED BY AN EARLIER LAUNCH</span>
-                <strong>{lineageFindingTitle(option.lineageFinding)}</strong>
-                <small>{lineageFindingDetail(option.lineageFinding)}</small>
-              </aside>
-            ) : option.capabilityDerivedPrior === undefined ? null : (
-              <aside className="activation-prior" aria-label="Capability-derived prior">
-                <span>IS IT REAL? // ESTIMATE, NOT PROOF</span>
-                <strong>
-                  {option.genuineChance?.label ??
-                    `${String(option.capabilityDerivedPrior.percent)}%`}{" "}
-                  chance of genuine superintelligence
-                </strong>
-                <small>
-                  {option.genuineChance?.teamReading === undefined
-                    ? ""
-                    : `${option.genuineChance.teamReading} `}
-                  The starting chance was set when this lineage first qualified, at
-                  frontier capability{" "}
-                  {capabilityLabel(
-                    option.capabilityDerivedPrior.firstCrossingFrontierCapability,
-                  )}
-                  .{" "}
-                  {(option.genuineChance?.proofCount ?? 0) === 0
-                    ? "Every proof moves our estimate, and a better evaluation team narrows it."
-                    : "Its proofs have moved our estimate since. It is never a certainty."}
-                </small>
-              </aside>
-            )}
-            <ModelEvidenceProfile
-              className="endgame-model-evidence-profile"
-              capabilities={option.measuredCapabilities}
-              safetyRows={activationSafetyRows(option.safetyDossier)}
-              safetyReportCount={option.safetyDossier.safetyReportCount}
-              independentReportCount={option.safetyDossier.independentReportCount}
-              dismissedAnomalyCount={option.safetyDossier.dismissedAnomalyCount}
-              safetyAssessment={option.safetyDossier.safetyAssessment}
-            />
-            <p className="artifact-custody">{option.custodyLabel}</p>
-            {option.unresolvedSignal === undefined ? null : (
-              <p className="artifact-signal" role="alert">
-                UNRESOLVED SIGNAL · {humanLabel(option.unresolvedSignal)}
-              </p>
-            )}
-            <small>Trained {formatGameWeekInText(option.trainedAtTick)}</small>
-            <button type="button" onClick={() => onNominate(option.modelId)}>
-              Nominate {option.displayName}
-            </button>
-          </article>
-        ))}
-      </div>
+      {actions.options.length < 2 ? (
+        cards
+      ) : (
+        <>
+          <CandidateComparison options={actions.options} onNominate={onNominate} />
+          <details className="candidate-full-files">
+            <summary>Everything in each file</summary>
+            {cards}
+          </details>
+        </>
+      )}
     </section>
   );
 }
@@ -854,6 +868,18 @@ function DisputedStep({
   );
 }
 
+/** The price of a withdrawal in weeks, which is what the race is counted in. */
+function withdrawalWait(
+  wait: ActiveEndgame["commandRail"]["retirement"]["wait"],
+): string {
+  if (wait === undefined) return "Nominations stay closed while the lab recovers.";
+  const { weeks, weeksIfResisted, keepsAnother } = wait;
+  const time = `${String(weeks)} weeks${weeks === weeksIfResisted ? "" : `, or ${String(weeksIfResisted)} if it resists`}`;
+  return keepsAnother
+    ? `The lab checks for copies for ${time}, and can then nominate another.`
+    : `The lab recovers for ${time}, and nominates nothing until then.`;
+}
+
 function WithdrawChoice({
   retirement,
   onWithdraw,
@@ -866,7 +892,7 @@ function WithdrawChoice({
       <h4>Withdraw it</h4>
       <p>
         {retirement.available
-          ? "Shut it down for good and build a better one. Nominations stay closed while the lab recovers."
+          ? `Shut it down for good and build a better one. ${withdrawalWait(retirement.wait)}`
           : (retirement.blockers[0] ?? "Retirement is unavailable.")}
       </p>
       <button type="button" disabled={!retirement.available} onClick={onWithdraw}>
@@ -1354,7 +1380,7 @@ function PressureBoard({
       ) : null}
       {actions.canEnterFinalReview ? (
         <button type="button" className="primary final-review-button" onClick={onReview}>
-          Compile final review
+          See the launch routes
         </button>
       ) : null}
     </article>
@@ -1634,9 +1660,11 @@ function RecoveryBoard({
                 disabled={!choice.available}
                 onClick={() => onChoose(choice.id)}
               >
-                {choice.blocker === undefined
-                  ? "Choose this future"
-                  : "Long Pause unavailable"}
+                {choice.blocker !== undefined
+                  ? "Long Pause unavailable"
+                  : choice.id === "durable-moratorium"
+                    ? "Ask the world to stop"
+                    : "Return to the race"}
               </button>
             </article>
           ))}

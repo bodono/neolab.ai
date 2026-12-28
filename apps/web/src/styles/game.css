@@ -326,6 +326,37 @@
 .moratorium-forecast > header strong {
   font-size: 20px;
 }
+.moratorium-forecast .moratorium-stakes {
+  gap: 0;
+  border: 1px solid var(--moratorium-line);
+}
+.moratorium-forecast .moratorium-stakes > div {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 9px 12px;
+}
+.moratorium-forecast .moratorium-stakes > div:first-child {
+  border-top: 0;
+}
+.moratorium-forecast .moratorium-stakes > .urgent {
+  background: rgb(211 156 55 / 14%);
+}
+.moratorium-forecast .moratorium-stakes dd {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.moratorium-forecast details {
+  display: grid;
+  gap: 10px;
+}
+.moratorium-forecast summary {
+  padding: 6px 0;
+  font: 700 12px/1.4 var(--font-sans);
+  cursor: pointer;
+}
 .moratorium-forecast-columns > section {
   padding: 11px;
   border: 1px solid var(--moratorium-line);
@@ -3173,6 +3204,75 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 }
 
 /* Artifact activation */
+.candidate-comparison {
+  overflow-x: auto;
+  border: 1px solid #50665f;
+  border-top: 5px solid var(--eg-orange);
+  background: var(--eg-panel-raised);
+}
+.candidate-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--eg-white);
+  font: 500 14px/1.4 var(--font-sans);
+}
+.candidate-comparison th,
+.candidate-comparison td {
+  min-width: 128px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #344d47;
+  text-align: left;
+  vertical-align: top;
+}
+.candidate-comparison thead th {
+  font: 800 17px/1.2 var(--font-mono);
+}
+.candidate-comparison tbody th {
+  min-width: 104px;
+  color: var(--eg-muted);
+  font-weight: 600;
+}
+.candidate-comparison tbody tr:first-child td {
+  font-size: 18px;
+  font-weight: 800;
+}
+.candidate-comparison tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.candidate-comparison td[data-tone="good"] {
+  color: #9fe0b8;
+}
+.candidate-comparison td[data-tone="bad"] {
+  color: #ffb194;
+}
+.candidate-comparison td[data-tone="unknown"] {
+  color: #e8cf8b;
+}
+.candidate-comparison button {
+  width: 100%;
+  color: #10231e;
+  background: var(--eg-orange);
+}
+@media (max-width: 760px) {
+  .candidate-comparison th,
+  .candidate-comparison td {
+    min-width: 88px;
+    padding: 8px 7px;
+    overflow-wrap: anywhere;
+  }
+  .candidate-comparison tbody th {
+    min-width: 78px;
+  }
+  .candidate-comparison thead th {
+    font-size: 14px;
+  }
+}
+.candidate-full-files > summary {
+  padding: 10px 0;
+  color: var(--eg-white);
+  font: 700 14px/1.4 var(--font-sans);
+  cursor: pointer;
+}
 .candidate-artifact-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -24985,6 +25085,29 @@ html[data-theme="dark"] .event-education p {
   color: #b8c8c2;
   font-size: 15px;
   line-height: 1.45;
+}
+.containment-response-grid .containment-response-outlook {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid #d9e3df;
+}
+.containment-response-outlook strong {
+  color: #f0f6f3;
+  font-size: 18px;
+}
+.containment-response-outlook.standing-strong {
+  border-left-color: #9fe0b8;
+}
+.containment-response-outlook.standing-weak {
+  border-left-color: #ffab98;
+}
+.containment-response-outlook.standing-unknown {
+  border-left-color: #e8cf8b;
 }
 .containment-response-note {
   max-width: 950px;

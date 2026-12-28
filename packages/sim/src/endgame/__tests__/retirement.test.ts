@@ -546,6 +546,28 @@ describe("shutting down a spare while another candidate is held", () => {
     expect(done.endgameHistory.spareShutdownCheckUntil).toBe(state.run.tick + 8);
   });
 
+  it("makes a model that fought harder to hold, unless it is proven to be off", () => {
+    const { state, spareId } = twoOnTheList();
+    const load = (from: Readonly<GameState>) =>
+      from.models[spareId]?.candidateArtifact?.containmentLoad ?? NaN;
+    const fights = (proven: boolean) =>
+      shutDown(
+        state,
+        spareId,
+        oracleWithDraw((key) =>
+          key.segments.includes("cooperation") ||
+          (!proven && key.segments.includes("persistence-verification"))
+            ? 0.999
+            : 0,
+        ),
+        "filtered-technical-note",
+      );
+    const unproven = load(fights(false));
+    const proven = load(fights(true));
+    expect(proven).toBeLessThanOrEqual(load(state));
+    expect(unproven - proven).toBeGreaterThanOrEqual(10);
+  });
+
   it("counts as a spare while the four works are still being built", () => {
     const { state, spareId } = twoOnTheList();
     const lab = state.labs[state.run.playerLabId];

@@ -937,13 +937,15 @@ export function deploymentRouteBlockers(
         ? !supportsDomainClaim(proof)
         : !proofMatchesProsperityProgramme(proof, prosperityProgrammeId, model)
     ) {
-      blockers.push(
-        "Requires confirmed capability evidence matching the selected mission",
-      );
+      blockers.push(MISSION_EVIDENCE_BLOCKER);
     }
   }
   return blockers;
 }
+
+/** The route cards name the programme, so they leave this one out. */
+export const MISSION_EVIDENCE_BLOCKER =
+  "Requires confirmed capability evidence matching the selected mission";
 
 export function quoteDeploymentMode(
   state: Readonly<GameState>,

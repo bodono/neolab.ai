@@ -1689,6 +1689,37 @@ function candidatesLeftInTheVault(
   });
 }
 
+/** The emergency order with the best chance, when one that failed had a worse one. */
+function betterEmergencyOrder(
+  state: Readonly<GameState>,
+  label: "WHAT IF",
+): PostRunAuditView["counterfactuals"] {
+  if (state.endgame.stage !== "resolved") return [];
+  const given = state.endgame.gateResolutions.find(
+    (gate) => gate.gate === "emergency-containment",
+  );
+  const best = (given?.otherOrders ?? []).toSorted(
+    (left, right) => right.probability - left.probability,
+  )[0];
+  if (
+    given?.probability === undefined ||
+    given.resultId !== "emergency-failed" ||
+    best === undefined ||
+    best.probability - given.probability < 0.05
+  ) {
+    return [];
+  }
+  const percent = (value: number): string => `${String(Math.round(value * 100))}%`;
+  return [
+    {
+      label,
+      title: "A different emergency order",
+      changedAssumption: `Suppose the last order had been "${best.label}".`,
+      modelledEffect: `It had a ${percent(best.probability)} chance of stopping the model. The order you gave had ${percent(given.probability)}. Neither was ever certain.`,
+    },
+  ];
+}
+
 function projectCounterfactuals(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1699,6 +1730,7 @@ function projectCounterfactuals(
   const endgame = state.endgame;
   // A lost race was lost on time. Advice about a safer launch would be beside the point.
   if (rivalWonRace(state)) return raceCounterfactuals(state, content);
+  results.push(...betterEmergencyOrder(state, label));
   const gaps = missingForFullVictory(state, content);
   for (const gap of gaps) {
     const { title, changedAssumption, price } = VICTORY_GAP_COPY[gap];

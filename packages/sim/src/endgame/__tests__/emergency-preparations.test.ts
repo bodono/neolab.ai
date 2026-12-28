@@ -22,6 +22,7 @@ import { rating, tick } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
 import {
+  emergencyResponseOutlooks,
   enterContainmentFailure,
   resolveContainmentFailureAction,
 } from "../containment-failure.ts";
@@ -307,6 +308,60 @@ describe("what an emergency order leans on", () => {
     expect(finding(warned, "request-candidate-halt", label)).toBe("Your tests say no");
   });
 
+  it("lets tests of the model say whether asking it to stop is worth a try", () => {
+    const outlook = (state: GameState, order: EmergencyResponseId) =>
+      emergencyResponseOutlooks(state, content)[order];
+    const untested = emergency();
+    candidate(untested).evaluations = [];
+    expect(outlook(untested, "request-candidate-halt").standing).toBe("unknown");
+
+    // The truth is never on the screen, whichever way it lies.
+    const willing = structuredClone(untested);
+    candidate(willing).hiddenSafety.corrigibility = rating(95);
+    candidate(willing).hiddenSafety.trueAlignment = rating(95);
+    expect(outlook(willing, "request-candidate-halt")).toEqual(
+      outlook(untested, "request-candidate-halt"),
+    );
+
+    const warned = structuredClone(willing);
+    addTest(warned, 12);
+    expect(outlook(warned, "request-candidate-halt")).toEqual({
+      label: "Very unlikely",
+      standing: "weak",
+    });
+  });
+
+  it("rates the counted orders by what the lab has built", () => {
+    const bare = emergency();
+    const ready = structuredClone(bare);
+    playerLab(ready).safety.practicalControlStrength = rating(95);
+    playerLab(ready).safety.securityPosture = rating(95);
+    build(ready, "base:facility.secure-bunker-1");
+    const breakers = (state: GameState) =>
+      emergencyResponseOutlooks(state, content)["trip-physical-breakers"];
+    expect(breakers(bare)).toEqual({ label: "Very unlikely", standing: "weak" });
+    expect(breakers(ready).standing).toBe("strong");
+  });
+
+  it("records what the other orders were worth, for the end of the game", () => {
+    const state = emergency();
+    let played: GameState = state;
+    for (const action of ["continue", "sever-credentials-and-network"] as const) {
+      const tx = createTransaction(played);
+      resolveContainmentFailureAction(tx, content, action);
+      played = tx.commit({ description: action }).state;
+    }
+    if (!("gateResolutions" in played.endgame)) throw new Error("No resolutions");
+    const order = played.endgame.gateResolutions.find(
+      (gate) => gate.gate === "emergency-containment",
+    );
+    expect(order?.otherOrders?.map(({ id }) => id)).toEqual([
+      "trip-physical-breakers",
+      "invoke-government-protocol",
+      "request-candidate-halt",
+    ]);
+  });
+
   it("reaches the screen beside each order, with a word about open problems", () => {
     const state = emergency();
     const actions = () => {
@@ -321,8 +376,9 @@ describe("what an emergency order leans on", () => {
       return view;
     };
     expect(actions().openProblemsHurt).toBe(false);
-    for (const { leansOn } of actions().responseOptions) {
+    for (const { leansOn, outlook } of actions().responseOptions) {
       expect(leansOn.length).toBeGreaterThan(1);
+      expect(outlook.label).toMatch(/likely|even/i);
     }
     crisis(state).evidence.unresolvedAnomalyPressure = 6;
     expect(actions().openProblemsHurt).toBe(true);

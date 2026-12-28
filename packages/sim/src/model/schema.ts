@@ -2551,6 +2551,22 @@ const gateResolutionSchema = z
     visibleFactors: z.array(gateFactorSchema),
     hiddenFactors: z.array(gateFactorSchema),
     effects: z.array(effectSchema),
+    otherOrders: z
+      .array(
+        z
+          .object({
+            id: z.enum([
+              "trip-physical-breakers",
+              "sever-credentials-and-network",
+              "invoke-government-protocol",
+              "request-candidate-halt",
+            ]),
+            label: nonEmpty,
+            probability: fractionSchema,
+          })
+          .strict(),
+      )
+      .optional(),
   })
   .strict();
 

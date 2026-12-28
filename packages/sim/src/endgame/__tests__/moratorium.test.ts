@@ -19,6 +19,7 @@ import { seed128 } from "../../random/seed.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { projectMoratoriumForecastView } from "../../selectors/endgame-view.ts";
 import {
+  MORATORIUM_NEGOTIATION_WEEKS,
   durableMoratoriumForecast,
   resolveDurableMoratoriumGate,
   sharedStandardsMoratoriumBonus,
@@ -197,5 +198,24 @@ describe("durable moratorium groundwork", () => {
       [rivalId]: 50,
     });
     expect(after).toEqual(before);
+  });
+
+  it("says what the pause is worth, what failing costs, and who could launch first", () => {
+    const state = structuredClone(stateWithAppeals(0));
+    const points = content.scoreRules.endingBasePoints;
+    const { stakes, durationWeeks } = projectMoratoriumForecastView(
+      state,
+      content,
+      70,
+      {},
+    );
+    expect(durationWeeks).toBe(MORATORIUM_NEGOTIATION_WEEKS);
+    expect(stakes).toEqual({
+      pausePoints: points["base:ending.the-long-pause"],
+      bestEndingPoints: points["base:ending.the-stewardship-compact"],
+      failureTrust: 8,
+      failureAttention: 10,
+    });
+    expect(stakes.pausePoints).toBeLessThan(stakes.bestEndingPoints);
   });
 });

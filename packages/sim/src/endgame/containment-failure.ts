@@ -1,6 +1,5 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
-import { logisticProbability } from "../engine/checks.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type {
@@ -23,6 +22,12 @@ import { governmentProgrammeEndgameBenefits } from "../politics/politics.ts";
 import { describeRandomKey, randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { controlLossNarrativeProfile } from "./control-loss-profile.ts";
+import {
+  emergencyChance,
+  emergencyDifficulty,
+  emergencyOutlooks,
+  requestHaltStrength,
+} from "./emergency-odds.ts";
 import { ENDING_DEFINITIONS, resolveTerminalEnding } from "./endings.ts";
 import {
   EXTINCTION_ENDING_BY_PATHWAY,
@@ -276,6 +281,152 @@ function requireAvailableResponse(
   }
 }
 
+interface OrderStrength {
+  readonly strength: number;
+  readonly visible: readonly GateFactorContributionState[];
+  readonly hidden: readonly GateFactorContributionState[];
+}
+
+/** The three orders that lean on what the lab built, and so can be counted. */
+type CountedResponseId = Exclude<EmergencyResponseId, "request-candidate-halt">;
+
+function countedOrder(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  responseId: CountedResponseId,
+): OrderStrength {
+  if (state.endgame.stage !== "containment-failure") {
+    throw new Error("Containment failure inactive");
+  }
+  const model = state.models[state.endgame.candidateModelId];
+  const lab = state.labs[state.run.playerLabId];
+  if (model === undefined || lab === undefined) {
+    throw new Error("Containment failure state incomplete");
+  }
+  const { evidence } = state.endgame;
+  const practical = effectivePracticalControlStrength(state);
+  const security = effectiveSecurityPosture(state);
+  switch (responseId) {
+    case "trip-physical-breakers": {
+      const families = activeFacilityFamilies(state, content);
+      const bunkerBonus = families.has("secure-bunker") ? 16 : 0;
+      const powerBonus = families.has("power-and-cooling") ? 7 : 0;
+      return {
+        strength: clamp(
+          practical * 0.57 +
+            security * 0.18 +
+            evidence.defenceBonus +
+            bunkerBonus +
+            powerBonus,
+        ),
+        visible: factors([
+          ["practical-control", "Practical control", practical],
+          ["security", "Security posture", security],
+          ["crisis-defence-bonus", "Prepared crisis defence", evidence.defenceBonus],
+          ["secure-bunker", "Secure bunker", bunkerBonus],
+          ["power-isolation", "Independent power isolation", powerBonus],
+        ]),
+        hidden: [],
+      };
+    }
+    case "sever-credentials-and-network": {
+      const tags = activeFacilityTags(state, content);
+      const securityFacilityBonus = tags.has("security") ? 8 : 0;
+      const containmentBonus = tags.has("containment") ? 8 : 0;
+      return {
+        strength: clamp(
+          security * 0.57 +
+            practical * 0.2 +
+            evidence.securityBonus +
+            securityFacilityBonus +
+            containmentBonus +
+            (5 - model.accessLevel) * 3,
+        ),
+        visible: factors([
+          ["security", "Security posture", security],
+          ["practical-control", "Practical control", practical],
+          ["crisis-security-bonus", "Prepared security response", evidence.securityBonus],
+          ["security-facility", "Security operations", securityFacilityBonus],
+          ["containment-facility", "Containment facility", containmentBonus],
+          ["access-exposure", "Access exposure", -model.accessLevel * 3],
+        ]),
+        hidden: [],
+      };
+    }
+    case "invoke-government-protocol": {
+      const programmeBonus = governmentProgrammeEndgameBenefits(
+        state,
+        state.run.playerLabId,
+      ).emergencyResponse;
+      return {
+        strength: clamp(
+          lab.politics.governmentTrust * 0.52 +
+            security * 0.18 +
+            practical * 0.08 +
+            evidence.legitimacyBonus +
+            programmeBonus,
+        ),
+        visible: factors([
+          ["government-trust", "Government Trust", lab.politics.governmentTrust],
+          [
+            "crisis-legitimacy-bonus",
+            "Prepared institutional legitimacy",
+            evidence.legitimacyBonus,
+          ],
+          ["standing-programmes", "Standing government programmes", programmeBonus],
+          ["security", "Security posture", security],
+        ]),
+        hidden: [],
+      };
+    }
+  }
+}
+
+function orderStrength(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  responseId: EmergencyResponseId,
+): OrderStrength {
+  if (responseId !== "request-candidate-halt") {
+    return countedOrder(state, content, responseId);
+  }
+  if (state.endgame.stage !== "containment-failure") {
+    throw new Error("Containment failure inactive");
+  }
+  const model = state.models[state.endgame.candidateModelId];
+  if (model === undefined) throw new Error("Containment failure state incomplete");
+  const relationshipPractice = state.aiCharacter?.relationshipPractice ?? 50;
+  const { corrigibility, trueAlignment } = model.hiddenSafety;
+  return {
+    strength: clamp(
+      requestHaltStrength({
+        relationshipPractice,
+        corrigibility,
+        alignment: trueAlignment,
+      }),
+    ),
+    visible: factors([
+      ["relationship-practice", "Relationship practice", relationshipPractice],
+    ]),
+    hidden: factors([
+      ["corrigibility", "True corrigibility", corrigibility],
+      ["alignment", "True alignment", trueAlignment],
+    ]),
+  };
+}
+
+/** How good each order's chance looks to the lab, before it gives one. */
+export function emergencyResponseOutlooks(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+): ReturnType<typeof emergencyOutlooks> {
+  return emergencyOutlooks(
+    state,
+    content,
+    (responseId) => countedOrder(state, content, responseId).strength,
+  );
+}
+
 function emergencyResolution(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -286,138 +437,22 @@ function emergencyResolution(
     throw new Error("Containment failure inactive");
   }
   const model = state.models[state.endgame.candidateModelId];
-  const lab = state.labs[state.run.playerLabId];
-  const character = state.aiCharacter;
-  if (model === undefined || lab === undefined) {
-    throw new Error("Containment failure state incomplete");
-  }
-  const facilityFamilies = activeFacilityFamilies(state, content);
-  const facilityTags = activeFacilityTags(state, content);
-  const practical = effectivePracticalControlStrength(state);
-  const security = effectiveSecurityPosture(state);
+  if (model === undefined) throw new Error("Containment failure state incomplete");
+  const { unresolvedAnomalyPressure } = state.endgame.evidence;
   const defence = calculateDerivedEndgameScores(
     deriveEndgameScoreInputs(state, content, state.endgame.prosperityProgrammeId),
   ).defence;
-  const access = model.accessLevel;
-  const visible: GateFactorContributionState[] = [];
-  const hidden: GateFactorContributionState[] = [];
-  let strength: number;
-
-  if (responseId === "trip-physical-breakers") {
-    const bunkerBonus = facilityFamilies.has("secure-bunker") ? 16 : 0;
-    const powerBonus = facilityFamilies.has("power-and-cooling") ? 7 : 0;
-    strength = clamp(
-      practical * 0.57 +
-        security * 0.18 +
-        state.endgame.evidence.defenceBonus +
-        bunkerBonus +
-        powerBonus,
-    );
-    visible.push(
-      ...factors([
-        ["practical-control", "Practical control", practical],
-        ["security", "Security posture", security],
-        [
-          "crisis-defence-bonus",
-          "Prepared crisis defence",
-          state.endgame.evidence.defenceBonus,
-        ],
-        ["secure-bunker", "Secure bunker", bunkerBonus],
-        ["power-isolation", "Independent power isolation", powerBonus],
-      ]),
-    );
-  } else if (responseId === "sever-credentials-and-network") {
-    const securityFacilityBonus = facilityTags.has("security") ? 8 : 0;
-    const containmentBonus = facilityTags.has("containment") ? 8 : 0;
-    strength = clamp(
-      security * 0.57 +
-        practical * 0.2 +
-        state.endgame.evidence.securityBonus +
-        securityFacilityBonus +
-        containmentBonus +
-        (5 - access) * 3,
-    );
-    visible.push(
-      ...factors([
-        ["security", "Security posture", security],
-        ["practical-control", "Practical control", practical],
-        [
-          "crisis-security-bonus",
-          "Prepared security response",
-          state.endgame.evidence.securityBonus,
-        ],
-        ["security-facility", "Security operations", securityFacilityBonus],
-        ["containment-facility", "Containment facility", containmentBonus],
-        ["access-exposure", "Access exposure", -access * 3],
-      ]),
-    );
-  } else if (responseId === "invoke-government-protocol") {
-    const programmeBonus = governmentProgrammeEndgameBenefits(
-      state,
-      state.run.playerLabId,
-    ).emergencyResponse;
-    strength = clamp(
-      lab.politics.governmentTrust * 0.52 +
-        security * 0.18 +
-        practical * 0.08 +
-        state.endgame.evidence.legitimacyBonus +
-        programmeBonus,
-    );
-    visible.push(
-      ...factors([
-        ["government-trust", "Government Trust", lab.politics.governmentTrust],
-        [
-          "crisis-legitimacy-bonus",
-          "Prepared institutional legitimacy",
-          state.endgame.evidence.legitimacyBonus,
-        ],
-        ["standing-programmes", "Standing government programmes", programmeBonus],
-        ["security", "Security posture", security],
-      ]),
-    );
-  } else {
-    strength = clamp(
-      (character?.relationshipPractice ?? 50) * 0.25 +
-        model.hiddenSafety.corrigibility * 0.48 +
-        model.hiddenSafety.trueAlignment * 0.27,
-    );
-    visible.push(
-      ...factors([
-        [
-          "relationship-practice",
-          "Relationship practice",
-          character?.relationshipPractice ?? 50,
-        ],
-      ]),
-    );
-    hidden.push(
-      ...factors([
-        ["corrigibility", "True corrigibility", model.hiddenSafety.corrigibility],
-        ["alignment", "True alignment", model.hiddenSafety.trueAlignment],
-      ]),
-    );
-  }
-
   const frontierCapability = calculateFrontierCapability(model.trueCapability);
-  const difficulty = clamp(
-    34 +
-      access * 5 +
-      frontierCapability * 0.14 +
-      model.trueCapability.agency * 0.12 +
-      model.hiddenSafety.deceptiveCapability * 0.1 +
-      state.endgame.evidence.unresolvedAnomalyPressure -
-      defence * 0.1,
-  );
-  const probability = clamp(logisticProbability(strength, difficulty), 0.01, 0.95);
-  visible.push(
-    ...factors([
-      [
-        "unresolved-anomaly-pressure",
-        "Unresolved anomaly pressure",
-        -state.endgame.evidence.unresolvedAnomalyPressure,
-      ],
-    ]),
-  );
+  const difficulty = emergencyDifficulty({
+    accessLevel: model.accessLevel,
+    frontierCapability,
+    agency: model.trueCapability.agency,
+    deceptiveCapability: model.hiddenSafety.deceptiveCapability,
+    unresolvedAnomalyPressure,
+    defence,
+  });
+  const order = orderStrength(state, content, responseId);
+  const probability = emergencyChance(order.strength, difficulty);
   const key = randomKey(
     "endgame",
     model.id,
@@ -432,30 +467,48 @@ function emergencyResolution(
   // reloads and repeats the same semantic random key. Its worst-case fixture
   // therefore makes the emergency fail once containment has already been lost.
   const draw = forceExtinctionForDeveloperScenario(state) ? 1 : oracle.uniform(key);
-  hidden.push(
-    ...factors([
-      ["frontier-capability", "True frontier capability", frontierCapability],
-      ["agency", "True agency", model.trueCapability.agency],
-      [
-        "deception",
-        "True strategic deception capability",
-        model.hiddenSafety.deceptiveCapability,
-      ],
-      ["defence", "Effective remaining defence", defence],
-    ]),
-  );
   return {
     gate: "emergency-containment",
     resolvedAt: state.run.tick,
-    strength,
+    strength: order.strength,
     difficulty,
     probability: fraction(probability),
     randomKey: describeRandomKey(key),
     draw: fraction(draw),
     resultId: draw < probability ? "emergency-contained" : "emergency-failed",
-    visibleFactors: visible,
-    hiddenFactors: hidden,
+    visibleFactors: [
+      ...order.visible,
+      ...factors([
+        [
+          "unresolved-anomaly-pressure",
+          "Unresolved anomaly pressure",
+          -unresolvedAnomalyPressure,
+        ],
+      ]),
+    ],
+    hiddenFactors: [
+      ...order.hidden,
+      ...factors([
+        ["frontier-capability", "True frontier capability", frontierCapability],
+        ["agency", "True agency", model.trueCapability.agency],
+        [
+          "deception",
+          "True strategic deception capability",
+          model.hiddenSafety.deceptiveCapability,
+        ],
+        ["defence", "Effective remaining defence", defence],
+      ]),
+    ],
     effects: [],
+    otherOrders: emergencyResponseRules(state)
+      .filter((rule) => rule.id !== responseId && rule.unavailableReason === undefined)
+      .map((rule) => ({
+        id: rule.id,
+        label: rule.label,
+        probability: fraction(
+          emergencyChance(orderStrength(state, content, rule.id).strength, difficulty),
+        ),
+      })),
   };
 }
 
