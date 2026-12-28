@@ -236,11 +236,12 @@ messages:
   event.endgame.candidate.arrival.title: >-
     We have entered the singularity.
   event.endgame.candidate.arrival.body: >-
-    The candidacy gate is crossed, but the model remains unproven. Rivals and world clocks
-    keep moving.
+    It may be a superintelligence. Nobody can be sure yet, and no rival is going to wait
+    while you find out.
   event.endgame.candidate.objective.title: How to win
   event.endgame.candidate.objective.body: >-
-    Prove {MODEL_NAME}'s capability, build a safety case, and deploy before a rival.
+    Prove what {MODEL_NAME} can do, make it safe to launch, and launch before a rival does.
+    Or shut it down, and ask every other lab to stop too.
   event.endgame.candidate.body: >-
     {MODEL_NAME} meets the threshold for an AGI candidate, a bar nobody outside the lab
     has agreed to. Choose the opening posture for the Deployment Crisis.
@@ -250,11 +251,11 @@ messages:
     would verify any such claim.
   event.endgame.candidate.next.title: What happens next
   event.endgame.candidate.next.confirm: >-
-    Confirm the claim: independently test whether the threshold is real.
+    Prove the claim: have somebody test whether it is what it seems.
   event.endgame.candidate.next.contain: >-
-    Contain and investigate: set access while evidence and pressure accumulate.
+    Get to know it: test it, and decide how much it may touch while you do.
   event.endgame.candidate.next.decide: >-
-    Decide the artifact's fate: deploy, hold, or attempt a controlled retirement.
+    Decide what happens to it: launch it, wait, or shut it down.
   event.endgame.candidate.evidence.evalquality: Evaluation quality
   event.endgame.candidate.evidence.culture: Safety culture
   event.endgame.candidate.evidence.trust: Current government trust

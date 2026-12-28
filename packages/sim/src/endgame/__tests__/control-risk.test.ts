@@ -9,7 +9,11 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import type { EvaluationId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
-import { controlRiskEstimator, type ControlRiskLevel } from "../control-risk.ts";
+import {
+  controlRiskEstimator,
+  launchHopesEstimator,
+  type ControlRiskLevel,
+} from "../control-risk.ts";
 import { DEPLOYMENT_MODE_RULES } from "../resolution.ts";
 
 const content = validateCompiledContent(rawBundle);
@@ -167,5 +171,60 @@ describe("can we stop it?", () => {
         expect(LEVELS).toContain(estimate.lowest);
       }
     }
+  });
+});
+
+function hopes(
+  state: GameState,
+  programme = { readiness: 70, demonstrationDifficulty: 55 },
+) {
+  const estimate = launchHopesEstimator(state, content)?.(
+    { id: "restricted-scientific-pilot", fitScore: 50 },
+    programme,
+  );
+  if (estimate === undefined) throw new Error("No estimate");
+  return estimate;
+}
+
+describe("will it work with us, and will it do good?", () => {
+  it("cannot say how a model nobody has tested will behave", () => {
+    expect(hopes(crisis()).cooperation).toBe("Too little is known");
+  });
+
+  it("follows what was measured about the model", () => {
+    const safe = crisis();
+    measure(safe, { safe: true, radius: 3 });
+    expect(hopes(safe).cooperation).toBe("Likely");
+    const dangerous = crisis();
+    measure(dangerous, { safe: false, radius: 3 });
+    expect(hopes(dangerous).cooperation).toBe("Unlikely");
+  });
+
+  it("does not leak how the model really feels", () => {
+    const state = crisis();
+    measure(state, { safe: true, radius: 3 });
+    const before = hopes(state);
+    const model = candidate(state);
+    model.hiddenSafety.trueAlignment = rating(0);
+    model.hiddenSafety.corrigibility = rating(0);
+    model.hiddenSafety.deceptiveIntent = rating(100);
+    expect(hopes(state)).toEqual(before);
+  });
+
+  it("rests the benefit on the model's quality and the programme's readiness", () => {
+    const state = crisis();
+    const model = candidate(state);
+    model.reliability = rating(95);
+    model.productQuality = rating(95);
+    const ready = hopes(state, { readiness: 95, demonstrationDifficulty: 45 });
+    expect(ready.benefit).toBe("Likely");
+    expect(ready.benefitRestsOn).toEqual(
+      expect.arrayContaining(["Readiness 95", "Reliability 95", "Product quality 95"]),
+    );
+    model.reliability = rating(5);
+    model.productQuality = rating(5);
+    expect(hopes(state, { readiness: 5, demonstrationDifficulty: 90 }).benefit).toBe(
+      "Unlikely",
+    );
   });
 });

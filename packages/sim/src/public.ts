@@ -40,6 +40,7 @@ export {
   SAFEST_ENDING_MAX_DECEPTIVE_INTENT,
   type ControlRiskEstimate,
   type ControlRiskLevel,
+  type LaunchHopes,
   type EndgameClockStopReason,
   type EndgameTrigger,
   type EndingConsequence,

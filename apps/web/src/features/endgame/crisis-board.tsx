@@ -1152,7 +1152,15 @@ function FinalReview({
           launch takes. Every extra week is one more in which a rival could go first.
         </p>
       </header>
-      {legendRisk === undefined ? null : <ControlRiskLegend risk={legendRisk} />}
+      {legendRisk === undefined ? null : (
+        <ControlRiskLegend risk={legendRisk}>
+          <p>
+            Then it has to work with you, and it has to do good. If either fails, it goes
+            back to ordinary work, and you wait a year before you can nominate another.
+          </p>
+          <p>Likely means 7 in 10 or better. Unlikely means worse than 4 in 10.</p>
+        </ControlRiskLegend>
+      )}
       <div className="final-review-redesign-layout">
         <aside>
           <Dossier dossier={actions.dossier} />
@@ -1252,6 +1260,32 @@ function FinalReview({
                 </header>
                 <h3>{route.displayName}</h3>
                 <p>{route.description}</p>
+                <dl className="route-hopes">
+                  <div>
+                    <dt>Will it work with us?</dt>
+                    <dd>{route.hopes.cooperation}</dd>
+                  </div>
+                  <div>
+                    <dt>Will it do good?</dt>
+                    <dd>
+                      {route.hopes.benefit}
+                      <small>{route.hopes.benefitRestsOn.join(" · ")}</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>The best it can end</dt>
+                    <dd>
+                      {route.bestEnding.name}
+                      <small>
+                        {route.bestEnding.full
+                          ? "A full victory"
+                          : route.bestEnding.missing === undefined
+                            ? "Good, but not a full victory"
+                            : `Not a full victory without ${route.bestEnding.missing}`}
+                      </small>
+                    </dd>
+                  </div>
+                </dl>
                 <p className="route-preparation">{route.preparation}</p>
                 <dl>
                   {route.programme === undefined ? null : (
