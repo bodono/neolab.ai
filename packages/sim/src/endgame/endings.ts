@@ -76,6 +76,10 @@ function ending(
 }
 
 /** Canonical GDD §44.16 catalogue. Authored variants may extend copy, never IDs. */
+/** How The Long Pause opens when the lab kept nothing that could be sealed. */
+export const PAUSE_WITH_NOTHING_KEPT_EPILOGUE =
+  "The candidate is gone, however well it talked about human values. Inspectors confirm that there isn't a copy left to talk. Governments lean on the rival laboratories until the race stops, and for a few weeks people go on checking the news out of habit. There was a small, hopeful precedent: in the 1970s biologists paused some gene-splicing experiments until they had agreed how to do them safely.";
+
 export const ENDING_DEFINITIONS = {
   "the-broadly-shared-future": ending(
     "the-broadly-shared-future",
@@ -138,7 +142,7 @@ export const ENDING_DEFINITIONS = {
     "The Long Pause",
     "survival",
     "The candidate is sealed, and stays sealed, however well it talks about human values. Inspectors confirm that it cannot act outside its box. Governments lean on the rival laboratories until the race stops, and for a few weeks people go on checking the news out of habit. There was a small, hopeful precedent: in the 1970s biologists paused some gene-splicing experiments until they had agreed how to do them safely.",
-    "The lab permanently archived its candidate and spent political capital securing a verified international moratorium.",
+    "The lab shut its candidate down for good, and spent its political capital on a pause that inspectors can check.",
   ),
   "rival-ascendance": ending(
     "rival-ascendance",

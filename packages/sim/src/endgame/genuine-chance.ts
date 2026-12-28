@@ -107,10 +107,15 @@ function readingShift(lineage: Readonly<LineageSIRecord>): number {
 function teamReadingText(
   state: Readonly<GameState>,
   lineage: Readonly<LineageSIRecord>,
+  proofCount: number,
 ): string | undefined {
   const { teamReading } = lineage;
   if (teamReading !== undefined) {
     const view = teamReading.saysGenuine ? "it is real" : "it isn't real";
+    if (proofCount > 0) {
+      // The proofs weigh more than the team, and may well have said the opposite.
+      return `Before any proof, your team thought ${teamReading.saysGenuine ? "it was real" : "it wasn't real"}. A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.`;
+    }
     return `${
       teamReading.changedMind === true
         ? `Your team looked again and changed its mind: it now thinks ${view}.`
@@ -174,7 +179,7 @@ export function genuineChanceEstimate(
     minimum = centre - NARROWEST_HALF_RANGE;
     maximum = centre + NARROWEST_HALF_RANGE;
   }
-  const teamReading = teamReadingText(state, lineage);
+  const teamReading = teamReadingText(state, lineage, proofCount);
   const minimumPercent = Math.round(100 * Math.max(LOWEST_CHANCE, minimum));
   const maximumPercent = Math.round(100 * Math.min(HIGHEST_CHANCE, maximum));
   return {

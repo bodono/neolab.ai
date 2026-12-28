@@ -38,6 +38,7 @@ import { quoteDeploymentTransmission } from "../deployment-command.ts";
 import { extinctionPathwayWeights } from "../extinction-pathways.ts";
 import { enterFinalReview } from "../resolution.ts";
 import {
+  recordProsperityResolutionBeat,
   rolloutDecisionContext,
   rolloutDecisionOptions,
   rolloutStressWeights,
@@ -1219,5 +1220,23 @@ describe("deployment rollout", () => {
     expect(state.endgame.stage).toBe("final-review");
     expect(state.models[model.id]?.accessLevel).toBe(0);
     expect(state.aiCharacter).toMatchObject({ modelId: model.id, currentAccess: 0 });
+  });
+});
+
+describe("the public demonstration in the report", () => {
+  it("is called a failure only when it took place", () => {
+    const reported = (resultId: string) => {
+      const tx = createTransaction(createState());
+      recordProsperityResolutionBeat(tx, "medicine-biological-discovery", {
+        gate: "benefit",
+        resultId,
+      } as unknown as Parameters<typeof recordProsperityResolutionBeat>[2]);
+      return tx.commit({ description: "report" }).state.decisionLog.at(-1)?.summary;
+    };
+    expect(reported("benefit-demonstrated")).toMatch(/^MEDICINE DEMONSTRATION:/);
+    expect(reported("benefit-missed")).toMatch(/^MEDICINE DEMONSTRATION MISSED:/);
+    expect(reported("not-reached")).toMatch(
+      /^The public demonstration never took place\./,
+    );
   });
 });

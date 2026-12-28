@@ -1,0 +1,23 @@
+/** What a model at each new tier means for the lab, in words a player would use. */
+export const CAPABILITY_TIER_NEWS: Readonly<Record<string, string>> = {
+  "benchmark-experiments": "Benchmark experiments",
+  "narrow-products": "Products that do one job",
+  "specialist-contracts": "Specialist contracts",
+  "broad-serving": "One model, many products",
+  "chat-demos": "Chat demos",
+  "product-platform": "A product platform",
+  "professional-products": "Products for professionals",
+  "enterprise-demand": "Interest from big companies",
+  "tool-suggestions": "Suggests which tool to use",
+  "bounded-tools": "Uses tools inside a fence",
+  "access-requests": "Asks for more access",
+  "autonomy-incidents": "Can get up to things on its own",
+  "model-assisted-research": "Helps with the research",
+  "root-access-events": "Asks for the keys to everything",
+  "advanced-containment": "Needs better locks",
+  "near-agi": "One tier short of a candidate",
+  "race-emergency": "Rivals will notice",
+  "deployment-crisis": "May be nominated once the four works stand",
+  "confirmation-project": "Can be asked to prove itself",
+  "transformative-capability": "Could change everything, if it is the real thing",
+};

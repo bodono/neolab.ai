@@ -248,6 +248,7 @@ import {
 import { routeAccessAfterReview } from "../endgame/rollout.ts";
 import { modelIsShelved } from "../models/shelved.ts";
 import {
+  modelWeightsExist,
   bestMeasuredCapability,
   canBeUsed,
   onlyPublicCopiesRemain,
@@ -362,6 +363,7 @@ import {
   modifierTone,
   weeklyProgressVariationScope,
 } from "../presentation/modifier-copy.ts";
+import { CAPABILITY_TIER_NEWS } from "../presentation/capability-tier-news.ts";
 import { gambleRecord } from "../events/gamble-results.ts";
 import { readableEventDecision } from "../presentation/event-decision-copy.ts";
 import {
@@ -5555,7 +5557,9 @@ function projectModels(
                 currentFrontierCapability:
                   Math.round(model.measuredCapability.frontierCapability * 10) / 10,
               }),
-          containmentLoad: Math.round(artifact.containmentLoad * 10) / 10,
+          containmentLoad: modelWeightsExist(model)
+            ? Math.round(artifact.containmentLoad * 10) / 10
+            : 0,
           isolated,
           maximumAccessEver: artifact.maximumAccessEver,
           currentAccess: model.accessLevel,
@@ -6862,11 +6866,10 @@ export function projectGameView(
           (model?.ownerLabId === context.viewerLabId ? "Your lab" : "Rival lab"),
         ownerAiName: ownerDefinition?.aiFamily ?? "Undisclosed AI",
         isPlayerModel: model?.ownerLabId === context.viewerLabId,
-        unlockLabels: (definition?.unlockTags ?? []).map((tag) =>
-          tag
-            .replaceAll("-", " ")
-            .replace(/\b\w/g, (character) => character.toUpperCase()),
-        ),
+        unlockLabels: (definition?.unlockTags ?? []).flatMap((tag) => {
+          const label = CAPABILITY_TIER_NEWS[tag];
+          return label === undefined ? [] : [label];
+        }),
         ...(previousModel === undefined ||
         previousTier === undefined ||
         tierDelta === undefined ||

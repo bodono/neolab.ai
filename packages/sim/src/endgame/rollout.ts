@@ -1106,10 +1106,16 @@ export function recordProsperityResolutionBeat(
   result: Readonly<GateResolutionState>,
 ): void {
   const copy = PROSPERITY_RESOLUTION_BEATS[programmeId];
+  const summary =
+    result.resultId === "benefit-demonstrated"
+      ? copy.success
+      : result.resultId === "not-reached"
+        ? "The public demonstration never took place. The launch had already stopped at the question before it: whether the model would work with people."
+        : copy.failure;
   tx.update((draft) => {
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: result.resultId === "benefit-demonstrated" ? copy.success : copy.failure,
+      summary,
       category: "narrative",
       source: { kind: "system", id: `endgame.prosperity.${programmeId}` },
       relatedIds:

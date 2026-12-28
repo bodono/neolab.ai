@@ -303,7 +303,11 @@ export function EndingScreen({
                 <CauseList
                   title="What went wrong"
                   items={audit.mechanicalCauses.weakestGates}
-                  empty="No step of a deployment had failed before this ending."
+                  empty={
+                    audit.earlierAttempts.length === 0
+                      ? "Nothing in a launch had failed before this ending."
+                      : "Nothing failed this last time. The earlier attempts are under What Actually Happened."
+                  }
                 />
                 <CauseList
                   title="Evidence available beforehand"
@@ -316,7 +320,7 @@ export function EndingScreen({
                   empty="No step of a deployment was left to chance in this ending."
                 />
                 <CauseList
-                  title="Alternatives still available"
+                  title="What else you could have done"
                   items={audit.mechanicalCauses.strategicAlternatives}
                   empty="No clear alternative stands out for this ending."
                 />

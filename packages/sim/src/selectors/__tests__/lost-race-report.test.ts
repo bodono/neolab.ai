@@ -268,3 +268,38 @@ describe("the report on a race lost to a rival", () => {
     ]);
   });
 });
+
+describe("the report on a Long Pause", () => {
+  it("says what the candidates still in the building were", () => {
+    const paused = (truth: "genuine" | "not-genuine") => {
+      const state = lostRace("endgame-multi-latent", (draft) => {
+        setOwnTruth(draft, truth);
+      });
+      state.run.status = "won";
+      state.run.endingId = contentId("base:ending.the-long-pause");
+      const shutDown = Object.values(state.models).find(
+        (model) =>
+          model.ownerLabId === state.run.playerLabId &&
+          model.candidateArtifact !== undefined,
+      );
+      if (shutDown === undefined) throw new Error("Candidate missing");
+      state.endgameHistory.candidateRetirementHistory.push({
+        modelId: shutDown.id,
+        lineageId: shutDown.lineageId,
+        attemptNumber: 1,
+        procedureId: "staged-isolated-shutdown",
+        archiveDisposition: "full-archive",
+        transmittedAt: state.run.tick,
+        contested: false,
+        status: "verified",
+        gateResolutions: [],
+      });
+      return report(state).counterfactuals;
+    };
+    const real = paused("genuine");
+    expect(real.length).toBeGreaterThan(0);
+    for (const { title } of real) expect(title).toMatch(/^Launching .+ instead$/);
+    expect(real[0]?.modelledEffect).toMatch(/^It was real\./);
+    expect(paused("not-genuine")[0]?.modelledEffect).toMatch(/^It was not real\./);
+  });
+});

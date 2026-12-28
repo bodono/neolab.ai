@@ -310,6 +310,16 @@ const CONTROL_LOSS_FIRST_BEATS = {
   >
 >;
 
+/** The Long Pause when nothing is left in the vault: the lab destroyed every copy. */
+const PAUSE_WITH_NOTHING_KEPT = timeline(
+  "The machines go quiet",
+  "Every copy of the candidate is gone. It had goals, made plans, and said all the right things, and the lab destroyed it rather than find out which of them it meant. That turns out to be the most persuasive thing anybody has said in years. Rival laboratories accept monitoring after a sequence of negotiations in which every party claims it was already planning the same thing. For the first time in years, the frontier does not move the following week.",
+  "A generation spent on prerequisites",
+  "Safety science and international verification grow into proper fields, with their own conferences and their own feuds. The pause has real costs: cures that come late or not at all, slower growth, and families who can name exactly what they are waiting for. It also gives institutions time to catch up with the thing that they may one day have to govern.",
+  "The choice remains open",
+  "Humanity reaches the outer Solar System without superintelligence. There is no archive to open, only the lab's notes and a very clean server room that schools are taken to see. Nobody had promised that the pause would last for ever. A later civilisation may build another one, richer in evidence and poorer in excuses. The achievement is not a golden age. It is preserving an author for the next chapter.",
+);
+
 const FALLBACK_AFTERMATH = timeline(
   "The run ends",
   "Normal operations stop and the lab's immediate future is settled by the terminal condition recorded in the audit.",
@@ -322,7 +332,9 @@ const FALLBACK_AFTERMATH = timeline(
 export function endingAftermathForSlug(
   slug: string,
   safety?: Readonly<EndingAftermathSafetyProfile>,
+  candidateDestroyed = false,
 ): EndingAftermathTimeline {
+  if (slug === "the-long-pause" && candidateDestroyed) return PAUSE_WITH_NOTHING_KEPT;
   const base =
     ENDING_AFTERMATHS[slug as keyof typeof ENDING_AFTERMATHS] ?? FALLBACK_AFTERMATH;
   if (
