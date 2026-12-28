@@ -1311,9 +1311,9 @@ describe("runBalanceBatch", () => {
   it(
     "lets a lab that focuses its research win papers before the endgame",
     async () => {
-      // Seeds 1 to 4 measured 6, 9, 9 and 11 world firsts by week 860 with
-      // Multimodality focused. Keeping both pacts costs about two of them (4, 9, 8
-      // and 6), which is the pact's price and not this test's subject.
+      // Seeds 1 to 8 measured 5, 7, 6, 12, 8, 9, 8 and 10 world firsts by week 860
+      // with Multimodality focused. Keeping both pacts costs about two of them,
+      // which is the pact's price and not this test's subject.
       const report = await runBalanceBatch({
         ...request(),
         policies: [

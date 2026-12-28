@@ -395,20 +395,24 @@ function estimateCampaignCashRange(
     definition,
     fundingScore,
   );
-  const maximumConditionCount = definition.conditionTier === 1 ? 1 : 2;
   return [
     Math.max(
       definition.baseCashMillions,
       roundMoney(baseOffer * content.fundraising.cashVariance.minimum),
     ),
-    // The top of the range is a conditioned offer at this campaign's maximum
-    // condition count, priced at the same premium the generator actually pays
-    // (CONDITION_CASH_PREMIUM per condition). This used to use a stale 8%,
-    // so the quote understated what strings-attached offers really pay.
+    // The top of the range is the offer with the heaviest terms, at the premium
+    // the generator really pays.
     roundMoney(
-      baseOffer *
-        content.fundraising.cashVariance.maximum *
-        (1 + maximumConditionCount * CONDITION_CASH_PREMIUM),
+      Math.max(
+        definition.baseCashMillions,
+        baseOffer * content.fundraising.cashVariance.maximum,
+      ) *
+        (1 +
+          Math.max(
+            ...offerShapes(definition).map(({ conditions }) =>
+              conditionsCashPremium(conditions),
+            ),
+          )),
     ),
   ];
 }
@@ -711,37 +715,65 @@ interface OfferShape {
   readonly conditions: readonly FundingOfferConditionState[];
 }
 
-function selectOfferShape(shapes: readonly OfferShape[], variant: number): OfferShape {
-  const shape = shapes[variant % shapes.length];
-  if (shape === undefined) throw new Error("Funding offer shape catalogue is empty");
-  return shape;
+/**
+ * What each string adds to the cheque, as a share of it.
+ *
+ * It follows what the string costs the lab, not how many strings there are.
+ * While every string paid the same 10%, losing 5% of research and 5% of revenue
+ * for two years bought no more than dearer electricity for one, so one offer in
+ * most late rounds was simply the best. Now the biggest cheque always has the
+ * heaviest terms. The averages match the old flat rate, so rounds are as big as
+ * they were.
+ */
+const CONDITION_CASH_PREMIUM: Readonly<Record<string, number>> = {
+  "commercialisation-push": 0.15,
+  "revenue-share": 0.13,
+  "investor-reporting": 0.11,
+  "publication-restraint": 0.1,
+  "exclusivity-terms": 0.1,
+  "reserved-inference": 0.09,
+  "preferred-hardware-vendor": 0.07,
+  "safety-assurance-regime": 0.07,
+  "procurement-through-partner": 0.07,
+  "aggressive-scaling": 0.05,
+};
+
+/** How much bigger these terms make the cheque: 0.28 for 28%. */
+export function conditionsCashPremium(
+  conditions: readonly Pick<FundingOfferConditionState, "id">[],
+): number {
+  return conditions.reduce((sum, { id }) => sum + (CONDITION_CASH_PREMIUM[id] ?? 0), 0);
 }
 
 /**
- * Extra cash per condition attached.
- *
- * Was 6% while the conditions were almost entirely cosmetic, which made the
- * offer with the most strings strictly the best one and reduced the choice
- * between term sheets to a comparison of one random draw. Now that every
- * condition costs something real, the premium has to be large enough that
- * taking one is a genuine decision rather than an obvious refusal.
- *
- * Offers carry 0, 1 or 2 conditions. Three was too many to weigh at once and
- * made the clean no-strings offer look absurd by comparison.
- *
- * Cut 22% -> 10% on 2026-09-29. A Competitive round is at least ~19 cycles of
- * revenue, so 22% paid about 4x a cycle's revenue per condition against
- * costs of roughly 0.65-1.3x, and the most conditioned offer almost always
- * won. At 10% a condition pays about 1.9x: still ahead, but close enough
- * that the particular strings matter.
+ * What a term comes to together with the investor terms the lab already lives
+ * under: 0.857 for research down 14%. Undefined when it is the first of its kind.
+ * Terms multiply, so a few rounds in two years can cost far more than one label says.
  */
-export const CONDITION_CASH_PREMIUM = 0.1;
+export function termWithThoseCarried(
+  state: Readonly<GameState>,
+  labId: LabId,
+  term: FundingOfferConditionState,
+): number | undefined {
+  if (term.kind !== "modifier" || term.operation !== "multiply") return undefined;
+  const carried = Object.values(state.modifiers).filter(
+    (modifier) =>
+      modifier.labId === labId &&
+      modifier.tags.includes("funding-condition") &&
+      modifier.target === term.target &&
+      modifier.operation === "multiply" &&
+      (modifier.endsAt === undefined || modifier.endsAt > state.run.tick),
+  );
+  return carried.length === 0
+    ? undefined
+    : carried.reduce((product, { value }) => product * value, term.value);
+}
 
 /**
  * How much of an offer's luck is its own; the rest belongs to the whole roadshow.
- * Small enough that one more condition always pays more than luck does.
+ * Small enough that heavier terms always pay more, whatever the luck.
  */
-export const OFFER_CASH_OWN_SHARE = 0.2;
+const OFFER_CASH_OWN_SHARE = 0.05;
 
 /** Two years: long enough to shape a strategy, short enough to plan around. */
 const LONG_WINDOW = 104;
@@ -751,7 +783,7 @@ const SHORT_WINDOW = 52;
 /**
  * Investors want something specific, and it costs the lab something specific
  * for a bounded time. Penalties are deliberately small -- 5 or 10 per cent --
- * but they are real, so the premium they buy (§`CONDITION_CASH_PREMIUM`) is
+ * but they are real, so the premium they buy (`CONDITION_CASH_PREMIUM`) is
  * worth weighing rather than accepting reflexively. Every term is a round
  * percentage (see `isRoundEffectValue`), because the player reads it as one.
  */
@@ -879,18 +911,26 @@ function offerShape(
   definition: FundraisingCampaignDefinition,
   variant: number,
 ): OfferShape {
+  const shapes = offerShapes(definition);
+  const shape = shapes[variant % shapes.length];
+  if (shape === undefined) throw new Error("Funding offer shape catalogue is empty");
+  return shape;
+}
+
+function offerShapes(definition: FundraisingCampaignDefinition): readonly OfferShape[] {
   if (definition.conditionTier === 1) {
-    return variant % 2 === 0
-      ? {
-          investorStyle: "existing-backers",
-          dilutionFlavor: "light-touch-note",
-          conditions: [],
-        }
-      : {
-          investorStyle: "mission-aligned",
-          dilutionFlavor: "standard-preferred",
-          conditions: [PUBLICATION_RESTRAINT()],
-        };
+    return [
+      {
+        investorStyle: "existing-backers",
+        dilutionFlavor: "light-touch-note",
+        conditions: [],
+      },
+      {
+        investorStyle: "mission-aligned",
+        dilutionFlavor: "standard-preferred",
+        conditions: [PUBLICATION_RESTRAINT()],
+      },
+    ];
   }
   const competitiveShapes: readonly OfferShape[] = [
     {
@@ -914,10 +954,8 @@ function offerShape(
       conditions: [EXCLUSIVITY_TERMS()],
     },
   ];
-  if (definition.conditionTier === 2) {
-    return selectOfferShape(competitiveShapes, variant);
-  }
-  const megaShapes: readonly OfferShape[] = [
+  if (definition.conditionTier === 2) return competitiveShapes;
+  return [
     {
       investorStyle: "commercial-growth",
       dilutionFlavor: "strategic-control",
@@ -939,7 +977,6 @@ function offerShape(
       conditions: [SAFETY_ASSURANCE_REGIME(), EXCLUSIVITY_TERMS()],
     },
   ];
-  return selectOfferShape(megaShapes, variant);
 }
 
 export function generateFundingOffers(
@@ -1008,11 +1045,12 @@ export function generateFundingOffers(
       draw *
         (content.fundraising.cashVariance.maximum -
           content.fundraising.cashVariance.minimum);
-    const conditionPremium = 1 + shape.conditions.length * CONDITION_CASH_PREMIUM;
+    const conditionPremium = 1 + conditionsCashPremium(shape.conditions);
+    // The premium comes on top of the smallest cheque too. A young lab's first
+    // offers are all that small, and would otherwise differ only in their terms.
     const cash = cashMillions(
-      Math.max(
-        definition.baseCashMillions,
-        roundMoney(baseCash * cashVariance * conditionPremium),
+      roundMoney(
+        Math.max(definition.baseCashMillions, baseCash * cashVariance) * conditionPremium,
       ),
     );
     const preMoneyMark = Math.max(currentMark(tx.read(), content, project.ownerLabId), 0);
