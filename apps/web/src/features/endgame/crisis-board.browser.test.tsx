@@ -1015,7 +1015,25 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
   });
 
   it("puts two candidates side by side, with the long files folded away", () => {
-    act(() => root.render(<CrisisBoard view={activationView()} runtime={runtime} />));
+    const view = structuredClone(activationView()) as unknown as {
+      endgame: {
+        stageActions: {
+          options: {
+            safetyDossier: {
+              findings: { id: string; minimum: number; maximum: number }[];
+            };
+          }[];
+        };
+      };
+    };
+    const sure = view.endgame.stageActions.options[1]?.safetyDossier.findings.find(
+      ({ id }) => id === "true-alignment",
+    );
+    if (sure === undefined) throw new Error("No alignment finding");
+    [sure.minimum, sure.maximum] = [29.6, 30.2];
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
     const table = document.querySelector(".candidate-comparison table");
     const row = (label: string) =>
       [...(table?.querySelectorAll("tbody tr") ?? [])]
@@ -1029,11 +1047,11 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         .map(({ textContent }) => textContent),
     ).toEqual(["Aquarius-8", "Aquarius-9"]);
     expect(cells("Is it real?")).toEqual(["16%", "20%"]);
-    expect(cells("Capability")).toEqual(["91.0", "94.0"]);
+    expect(cells("Capability")).toEqual(["91", "94"]);
     expect(cells("Safety tests")).toEqual(["0, 0 independent", "3, 1 independent"]);
     expect(cells("Warnings")).toEqual(["None", "1 open"]);
     expect(cells("Alignment")[0]).toBe("Never tested");
-    expect(cells("Alignment")[1]).toContain("Looks good");
+    expect(cells("Alignment")[1]).toBe("Looks good · 30");
     const files = document.querySelector<HTMLDetailsElement>(".candidate-full-files");
     expect(files?.open).toBe(false);
 

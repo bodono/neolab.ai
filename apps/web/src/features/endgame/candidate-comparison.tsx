@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import type { GameView } from "@neolab/sim/public";
 
+import { formatCapabilityScore } from "../models/capability-format.ts";
 import { lineageFindingTitle } from "./candidate-nomination-confirmation.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
@@ -32,7 +33,13 @@ const READINGS = {
 function score(value: number | undefined): Cell {
   return value === undefined
     ? { text: "Not measured", tone: "unknown" }
-    : { text: value.toFixed(1) };
+    : { text: formatCapabilityScore(value) };
+}
+
+/** "31–38", or just "30" when both ends are the same number on the page. */
+function readingRange(minimum: number, maximum: number): string {
+  const [low, high] = [String(Math.round(minimum)), String(Math.round(maximum))];
+  return low === high ? low : `${low}–${high}`;
 }
 
 function real(option: Option): Cell {
@@ -51,7 +58,7 @@ function trait(option: Option, id: string): Cell {
   const range =
     finding?.minimum === undefined || finding.maximum === undefined
       ? ""
-      : ` · ${String(Math.round(finding.minimum))}–${String(Math.round(finding.maximum))}`;
+      : ` · ${readingRange(finding.minimum, finding.maximum)}`;
   return { text: `${READINGS[assessment]}${range}`, tone: TONES[assessment] };
 }
 

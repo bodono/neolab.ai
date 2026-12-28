@@ -9,10 +9,6 @@ import type { GameView } from "../../runtime/index.ts";
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
 export type CandidatePrior = GameView["models"]["candidateCustody"]["artifacts"][number];
 
-function capabilityLabel(value: number): string {
-  return value.toFixed(1).replace(/\.0$/, "");
-}
-
 export type LineageFinding = NonNullable<CandidatePrior["lineageFinding"]>;
 
 export function lineageFindingTitle(finding: LineageFinding): string {
@@ -66,13 +62,13 @@ export function CandidatePriorNotice({
           ? ""
           : `${artifact.genuineChance.teamReading} `}
         Set when this lineage first qualified, at frontier capability{" "}
-        {capabilityLabel(artifact.firstCrossingFrontierCapability)}.{" "}
+        {formatCapabilityScore(artifact.firstCrossingFrontierCapability)}.{" "}
         {(artifact.genuineChance?.proofCount ?? 0) === 0
           ? "It is a starting chance, not a finding. Every proof moves it, and a better evaluation team narrows it."
           : "Its proofs have moved it since. It is still a range, never a certainty."}{" "}
         {artifact.currentFrontierCapability === undefined
           ? "Later variants and higher capability do not change it."
-          : `The model's present capability of ${capabilityLabel(artifact.currentFrontierCapability)} does not change it.`}
+          : `The model's present capability of ${formatCapabilityScore(artifact.currentFrontierCapability)} does not change it.`}
       </small>
     </aside>
   );

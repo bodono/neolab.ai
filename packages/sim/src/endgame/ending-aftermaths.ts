@@ -320,6 +320,19 @@ const PAUSE_WITH_NOTHING_KEPT = timeline(
   "Humanity reaches the outer Solar System without superintelligence. There is no archive to open, only the lab's notes and a very clean server room that schools are taken to see. Nobody had promised that the pause would last for ever. A later civilisation may build another one, richer in evidence and poorer in excuses. The achievement is not a golden age. It is preserving an author for the next chapter.",
 );
 
+/** What the lab had left when the world stopped. */
+export type PauseLeftovers = "sealed-candidate" | "nothing" | "other-candidates";
+
+/** The nominated candidate was destroyed, but others like it were still in the building. */
+const PAUSE_WITH_OTHERS_SEALED: EndingAftermathTimeline = [
+  PAUSE_WITH_NOTHING_KEPT[0],
+  PAUSE_WITH_NOTHING_KEPT[1],
+  {
+    ...PAUSE_WITH_NOTHING_KEPT[2],
+    text: "Humanity reaches the outer Solar System without superintelligence. The candidates that nobody launched sit behind a door that schools are taken to see. Whether one of them was real is a favourite question, and the guides are trained not to guess. Nobody had promised that the pause would last for ever. A later civilisation may open the door, richer in evidence and poorer in excuses. The achievement is not a golden age. It is preserving an author for the next chapter.",
+  },
+];
+
 const FALLBACK_AFTERMATH = timeline(
   "The run ends",
   "Normal operations stop and the lab's immediate future is settled by the terminal condition recorded in the audit.",
@@ -332,9 +345,11 @@ const FALLBACK_AFTERMATH = timeline(
 export function endingAftermathForSlug(
   slug: string,
   safety?: Readonly<EndingAftermathSafetyProfile>,
-  candidateDestroyed = false,
+  leftovers: PauseLeftovers = "sealed-candidate",
 ): EndingAftermathTimeline {
-  if (slug === "the-long-pause" && candidateDestroyed) return PAUSE_WITH_NOTHING_KEPT;
+  if (slug === "the-long-pause" && leftovers !== "sealed-candidate") {
+    return leftovers === "nothing" ? PAUSE_WITH_NOTHING_KEPT : PAUSE_WITH_OTHERS_SEALED;
+  }
   const base =
     ENDING_AFTERMATHS[slug as keyof typeof ENDING_AFTERMATHS] ?? FALLBACK_AFTERMATH;
   if (

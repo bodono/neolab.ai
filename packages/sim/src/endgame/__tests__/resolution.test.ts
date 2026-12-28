@@ -421,7 +421,7 @@ describe("Deployment Crisis final review and resolution", () => {
         true,
       ),
     ).toBe(
-      "Practical Control rose from 88 to 93. Security rose from 95 to 100. Defence +3 for this launch.",
+      "Practical Control rose from 88 to 93. Security rose from 95 to 100. Defence +3. All of this counts for this launch. The lab's own values stay as they were.",
     );
   });
 

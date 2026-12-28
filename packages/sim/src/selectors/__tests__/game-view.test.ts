@@ -824,6 +824,34 @@ describe("projectGameView", () => {
     ).toBe(false);
   });
 
+  it("never shows a run's inner names when a late consequence arrives", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const source = { kind: "event", id: "run:event:world:0062" } as const;
+    state.decisionLog.push(
+      {
+        tick: state.run.tick,
+        summary: "Delayed consequence run:scheduled:world:0000 scheduled for week 26.",
+        category: "delayed-effect-scheduled",
+        source,
+      },
+      {
+        tick: state.run.tick,
+        summary: "Delayed consequence run:scheduled:world:0000 fired from event.",
+        category: "delayed-effect-fired",
+        source,
+      },
+    );
+    const { decisionLog } = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    expect(decisionLog.at(-1)?.summary).toBe(
+      "An earlier choice has caught up with the lab.",
+    );
+    expect(decisionLog.some(({ summary }) => summary.includes("run:"))).toBe(false);
+  });
+
   it("projects training reservations separately from player-schedulable GPUs", () => {
     const initial = newState();
     const lab = initial.labs[initial.run.playerLabId];
