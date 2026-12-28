@@ -3,6 +3,8 @@ import { formatGameWeek, formatGameWeekInText } from "@neolab/sim/public";
 
 import type { MoratoriumResultPresentationQueueItemView } from "@neolab/sim/public";
 
+import { pauseRefusedText } from "./pause-refused.ts";
+
 function archiveConsequence(item: MoratoriumResultPresentationQueueItemView): string {
   switch (item.archiveDisposition) {
     case "destroy-all-weights":
@@ -48,7 +50,7 @@ export function MoratoriumResultDialog({
 
         <h2 id={titleId}>The Long Pause was rejected.</h2>
         <p className="endgame-return-deck" id={descriptionId}>
-          Negotiations failed. Other programmes remain in the race.
+          {pauseRefusedText(item.pauseWasClose)} The other programmes remain in the race.
         </p>
 
         <div className="endgame-return-verdict failed" role="status">

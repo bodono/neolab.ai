@@ -46,6 +46,7 @@ import {
 } from "../politics/politics.ts";
 import { eventWording } from "../events/event-wording.ts";
 import { formatEventMessage } from "../events/message-format.ts";
+import { pauseVerdict } from "../endgame/moratorium.ts";
 import {
   AGI_COMPONENT_RULES,
   AGI_COMPONENT_TYPES,
@@ -2367,6 +2368,8 @@ export interface EndgameReturnPresentationQueueItemView {
   /** What sealing the model costs the lab, shown before the player chooses. */
   readonly durableMoratoriumWarnings: readonly string[];
   readonly moratoriumForecast: MoratoriumForecastView;
+  /** Once a pause was refused: whether it was close. */
+  readonly pauseWasClose?: boolean;
 }
 
 export interface CapabilityProofResultPresentationQueueItemView {
@@ -2409,6 +2412,7 @@ export interface MoratoriumResultPresentationQueueItemView {
   readonly recoveryWeeksRemaining: number;
   readonly governmentTrustLost: number;
   readonly governmentAttentionAdded: number;
+  readonly pauseWasClose?: boolean;
 }
 
 export interface CaretakerReturnPresentationQueueItemView {
@@ -6757,6 +6761,7 @@ export function projectGameView(
             context.intelligenceRatings,
           ),
           ...(durableMoratoriumBlocker === undefined ? {} : { durableMoratoriumBlocker }),
+          ...pauseVerdict(pending?.moratoriumResolution),
         };
       }
       if (item.kind === "capability-proof-result") {
@@ -6779,6 +6784,9 @@ export function projectGameView(
           recoveryWeeksRemaining: Math.max(0, item.recoveryEndsAt - state.run.tick),
           governmentTrustLost: item.governmentTrustLost,
           governmentAttentionAdded: item.governmentAttentionAdded,
+          ...(state.endgame.stage === "recovery"
+            ? pauseVerdict(state.endgame.moratoriumResolution)
+            : {}),
         };
       }
       if (item.kind === "caretaker-return") {

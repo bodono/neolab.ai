@@ -39,6 +39,18 @@ describe("post-retirement moratorium result", () => {
     expect(markup).toContain("Acknowledge and continue");
   });
 
+  it("says whether it was close, once the three answers were given", () => {
+    const told = (pauseWasClose: boolean): string =>
+      renderToStaticMarkup(
+        createElement(MoratoriumResultDialog, {
+          item: { ...result, pauseWasClose },
+          onAcknowledge: vi.fn(),
+        }),
+      );
+    expect(told(true)).toContain("It was close.");
+    expect(told(false)).toContain("It wasn&#x27;t close.");
+  });
+
   it("explains that the race resumes immediately when recovery is already complete", () => {
     const markup = renderToStaticMarkup(
       createElement(MoratoriumResultDialog, {

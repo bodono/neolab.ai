@@ -238,6 +238,22 @@ export function durableMoratoriumForecast(
   };
 }
 
+/** Missed by less than this, a pause was close. */
+const CLOSE_CALL = 0.15;
+
+/**
+ * Whether talks that failed only just failed. The odds themselves count what rivals
+ * keep to themselves, so the player hears this and not the number.
+ */
+export function pauseVerdict(
+  resolution: Readonly<Partial<Pick<GateResolutionState, "draw" | "probability">>> = {},
+): { readonly pauseWasClose?: boolean } {
+  const { draw, probability } = resolution;
+  return draw === undefined || probability === undefined
+    ? {}
+    : { pauseWasClose: draw - probability < CLOSE_CALL };
+}
+
 /**
  * Shared, stage-independent international-moratorium gate. Retirement and a
  * public False Dawn use the same institutional test; only the semantic random

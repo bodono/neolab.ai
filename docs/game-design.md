@@ -3826,7 +3826,7 @@ Most of these answers slow every rival's research and launch by 15% to 30% for 1
 | One lab wants a small exception | Allow it, with an end date: rivals 10% faster for 26 weeks | No exceptions: better safety culture | Ask for one too: more research, worse culture |
 | Who switches off first? | You do: research down 25% for 26 weeks | Everybody at noon: more attention | Sign last: more research |
 
-The answers count against the resistance to the pause, not with the support for it, because support stops at 100 and a lab that has all of it must still have something to win at the table. The most generous three answers together are worth 18 points, which takes an even chance to about 86%. They are forgotten once the talks are over.
+The answers count against the resistance to the pause, not with the support for it, because support stops at 100 and a lab that has all of it must still have something to win at the table. The most generous three answers together are worth 18 points, which takes an even chance to about 86%. They are forgotten once the talks are over. If the pause is refused, the window says whether it was close. It does not give the odds, because those count what rivals keep to themselves.
 
 ### 44.6 Stage Two — Containment posture and first request
 

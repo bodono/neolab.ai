@@ -10,6 +10,7 @@ import rawBundle from "../../../../content/generated/content.bundle.json";
 import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
 import {
   durableMoratoriumForecast,
+  pauseVerdict,
   MORATORIUM_NEGOTIATION_WEEKS,
 } from "../../endgame/moratorium.ts";
 import { PAUSE_TALKS_TARGET, pauseTalksSupport } from "../../endgame/pause-talks.ts";
@@ -17,7 +18,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
-import { rating, tick } from "../../model/units.ts";
+import { fraction, rating, tick } from "../../model/units.ts";
 import { projectEventQueueView } from "../../selectors/event-view.ts";
 import {
   collectMandatoryTriggers,
@@ -33,6 +34,12 @@ const INSPECTORS = contentId("base:event.politics.pause-talks-inspectors");
 const EXCEPTION = contentId("base:event.politics.pause-talks-exception");
 const FIRST = contentId("base:event.politics.pause-talks-first-to-stop");
 const INDEPENDENCE = 60;
+
+/** The value, or a failed test: nothing here may be missing. */
+function must<Value>(value: Value | undefined): Value {
+  if (value === undefined) throw new Error("Something this test needs is missing");
+  return value;
+}
 
 /** Week `week` of the talks about a Long Pause, after a withdrawal. */
 function talking(week: number): GameState {
@@ -78,9 +85,11 @@ function asked(state: GameState, eventId: typeof FIRST) {
 
 /** What the open window says about the odds, answer by answer. */
 const notes = (state: GameState): readonly string[] =>
-  projectEventQueueView(state, content)
-    .items.find((item) => item.definitionId === FIRST)!
-    .options.map((option) => option.notes[0]!);
+  must(
+    projectEventQueueView(state, content).items.find(
+      (item) => item.definitionId === FIRST,
+    ),
+  ).options.map((option) => must(option.notes[0]));
 
 const chance = (state: GameState): number =>
   durableMoratoriumForecast(state, content, INDEPENDENCE).probability;
@@ -129,8 +138,8 @@ describe("the eight weeks of talks about a Long Pause", () => {
       if (open === undefined) continue;
       seen.push(open.definitionId);
       const tx = createTransaction(state);
-      const [option] = content.events.definitions[open.definitionId]!.options;
-      resolveEventOption(tx, content, open.id, option!.id);
+      const option = must(content.events.definitions[open.definitionId]?.options[0]);
+      resolveEventOption(tx, content, open.id, option.id);
       state = tx.commit({ description: "answer" }).state;
     }
     expect(seen).toEqual([INSPECTORS, EXCEPTION, FIRST]);
@@ -165,19 +174,28 @@ describe("the eight weeks of talks about a Long Pause", () => {
 
   it("moves the odds by exactly what the window said, even with full support", () => {
     const strong = structuredClone(talking(6)) as DeepMutable<GameState>;
-    strong.labs[strong.run.playerLabId]!.politics.governmentTrust = rating(100);
+    must(strong.labs[strong.run.playerLabId]).politics.governmentTrust = rating(100);
     for (const state of [talking(6), strong as GameState]) {
       const { open, answer } = asked(state, FIRST);
       const shown = notes(open);
       for (const [index, optionId] of ["go-first", "same-minute", "go-last"].entries()) {
         const now = /(\d+)% now/.exec(
-          notes(asked(answer(optionId), FIRST).open)[0]!,
+          must(notes(asked(answer(optionId), FIRST).open)[0]),
         )?.[1];
         expect(shown[index]).toContain(`${now ?? "?"}% after this`);
       }
       expect(chance(answer("go-first"))).toBeGreaterThan(chance(open));
       expect(chance(answer("go-last"))).toBeLessThan(chance(open));
     }
+  });
+
+  it("says that a refused pause was close only when it was", () => {
+    const refused = (draw: number, probability: number): boolean | undefined =>
+      pauseVerdict({ draw: fraction(draw), probability: fraction(probability) })
+        .pauseWasClose;
+    expect(refused(0.66, 0.59)).toBe(true);
+    expect(refused(0.9, 0.59)).toBe(false);
+    expect(pauseVerdict()).toEqual({});
   });
 
   it("is forgotten when the talks are over", () => {
