@@ -16,7 +16,7 @@ import { isBuiltRoundTheClock } from "./round-the-clock.ts";
  * What the player may do to their own project list: change the order of the
  * queue, take work off it, and stop work that is already running.
  */
-export type ProjectQueueDirection = "earlier" | "later";
+export type ProjectQueueDirection = "first" | "earlier" | "later";
 
 export interface ProjectCancellationQuote {
   /** `refund` while no week of work has been done; `stop` once some has. */
@@ -29,7 +29,8 @@ export interface ProjectCancellationQuote {
 }
 
 export interface ProjectMoveQuote {
-  readonly swapWithProjectId?: ProjectId;
+  /** The project whose place it takes. */
+  readonly takesPlaceOf?: ProjectId;
   readonly blockers: readonly string[];
 }
 
@@ -268,14 +269,12 @@ export function quoteProjectMove(
     (candidate) => candidate.kind !== "crisis",
   );
   const index = order.findIndex((candidate) => candidate.id === projectId);
-  const neighbour = order[direction === "earlier" ? index - 1 : index + 1];
-  return neighbour === undefined
+  const target = order[{ first: 0, earlier: index - 1, later: index + 1 }[direction]];
+  return target === undefined || target.id === projectId
     ? {
-        blockers: [
-          direction === "earlier" ? "Already first in the queue" : "Already last",
-        ],
+        blockers: [direction === "later" ? "Already last" : "Already first in the queue"],
       }
-    : { swapWithProjectId: neighbour.id, blockers: [] };
+    : { takesPlaceOf: target.id, blockers: [] };
 }
 
 export function moveQueuedProject(
@@ -284,20 +283,20 @@ export function moveQueuedProject(
   projectId: ProjectId,
   direction: ProjectQueueDirection,
 ): void {
-  const { blockers, swapWithProjectId } = quoteProjectMove(
+  const { blockers, takesPlaceOf } = quoteProjectMove(
     tx.read(),
     labId,
     projectId,
     direction,
   );
-  if (swapWithProjectId === undefined) throw new Error(blockers.join("; "));
+  if (takesPlaceOf === undefined) throw new Error(blockers.join("; "));
   tx.update((draft) => {
     const lab = draft.labs[labId];
     if (lab === undefined) throw new Error(`Unknown lab ${labId}`);
     const ids = lab.projects.projectIds;
-    const from = ids.indexOf(projectId);
-    const to = ids.indexOf(swapWithProjectId);
-    ids[from] = swapWithProjectId;
-    ids[to] = projectId;
+    const to = ids.indexOf(takesPlaceOf);
+    // Everything between the two places keeps its order.
+    ids.splice(ids.indexOf(projectId), 1);
+    ids.splice(to, 0, projectId);
   });
 }

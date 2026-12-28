@@ -314,7 +314,7 @@ export interface CancelProjectCommand {
   readonly projectId: ProjectId;
 }
 
-/** Swaps a waiting project with its neighbour in the queue. */
+/** Moves a waiting project one place in the queue, or to its front. */
 export interface MoveQueuedProjectCommand {
   readonly kind: "move-queued-project";
   readonly meta: CommandMeta;

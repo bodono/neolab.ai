@@ -435,16 +435,19 @@ export function MajorProjectsPanel({
                 <div className="major-project-queue-actions">
                   {project.queue === undefined
                     ? null
-                    : (["earlier", "later"] as const).map((direction) => (
+                    : (project.queue.canMoveFirst
+                        ? (["first", "earlier", "later"] as const)
+                        : (["earlier", "later"] as const)
+                      ).map((direction) => (
                         <button
                           className="major-project-action"
                           type="button"
                           key={direction}
                           aria-label={`Move ${project.displayName} ${direction}`}
                           disabled={
-                            direction === "earlier"
-                              ? project.queue?.canMoveEarlier !== true
-                              : project.queue?.canMoveLater !== true
+                            direction === "later"
+                              ? project.queue?.canMoveLater !== true
+                              : project.queue?.canMoveEarlier !== true
                           }
                           onClick={() => {
                             runtime.dispatch(
@@ -456,7 +459,7 @@ export function MajorProjectsPanel({
                             );
                           }}
                         >
-                          {direction === "earlier" ? "Up" : "Down"}
+                          {{ first: "First", earlier: "Up", later: "Down" }[direction]}
                         </button>
                       ))}
                   <CallOffControl project={project} runtime={runtime} view={view} />

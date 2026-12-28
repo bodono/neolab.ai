@@ -11,6 +11,7 @@ import { applyCommand } from "../../commands/apply.ts";
 import { validateCommand } from "../../commands/validate.ts";
 import { quoteGpuPurchase } from "../../compute/gpu-market.ts";
 import { calculateAllocationTeraflops } from "../../compute/gpu-portfolio.ts";
+import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
@@ -36,6 +37,7 @@ import {
   rating,
   tick,
 } from "../../model/units.ts";
+import { forecastQueue } from "../../projects/project-framework.ts";
 import { seed128 } from "../../random/seed.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import {
@@ -299,7 +301,9 @@ describe("projectGameView", () => {
     expect(waitingRungs).toHaveLength(ladder.length - 1);
     // Each names the test it needs, so the player knows what to run first.
     for (const label of waitingRungs) {
-      expect(label).toMatch(/^Queued · waiting for .+ to report$/);
+      expect(label).toMatch(
+        /^Queued · waiting for .+ to report; starts in about \d+ weeks?$/,
+      );
     }
     expect(waitingRungs.join()).not.toContain("an earlier test");
 
@@ -319,8 +323,25 @@ describe("projectGameView", () => {
       }).state;
     }
     expect(labels(state, "construction")).toEqual([
-      "Queued · waiting for a free project slot",
+      expect.stringMatching(
+        /^Queued · waiting for a free project slot; starts in about \d+ weeks?$/,
+      ),
     ]);
+
+    // Each later test is ready when the one before it reports, and it is ahead of
+    // the building in the queue. The forecast knows, so its dates come true.
+    const promised = new Map(forecastQueue(state, content, lab.id).startsInWeeks);
+    expect(promised.size).toBe(ladder.length);
+    const began = new Map<string, number>();
+    for (let week = 1; week <= Math.max(...promised.values()); week += 1) {
+      state = advanceOneTick(state, content).state;
+      for (const id of promised.keys()) {
+        if (state.projects[id]?.status !== "queued" && !began.has(id)) {
+          began.set(id, week);
+        }
+      }
+    }
+    expect([...began]).toEqual([...promised]);
   });
 
   it("gives the operational defences a ledger, built only from visible state", () => {

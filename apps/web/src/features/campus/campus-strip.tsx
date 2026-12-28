@@ -241,6 +241,9 @@ export function CampusStrip({
   readonly onInspectResearcher?: (researcherId: string) => void;
 }): ReactElement {
   const buildings = campus.facilities.slice(0, CAMPUS_RENDER_LIMITS.facilities);
+  const waitingToBuild = campus.construction.filter(
+    ({ stage }) => stage === "queued",
+  ).length;
   const projects = campus.construction.slice(
     0,
     CAMPUS_RENDER_LIMITS.constructionProjects,
@@ -361,8 +364,10 @@ export function CampusStrip({
               </div>
               <strong>{plot.project.displayName}</strong>
               <small>
-                {plot.project.stageLabel} ·{" "}
-                {String(Math.round(plot.project.progressBasisPoints / 100))}%
+                {plot.project.stageLabel}
+                {plot.project.stage === "queued"
+                  ? null
+                  : ` · ${String(Math.round(plot.project.progressBasisPoints / 100))}%`}
               </small>
             </article>
           </div>
@@ -398,7 +403,10 @@ export function CampusStrip({
           </article>
           <article>
             <span>Building now</span>
-            <strong>{campus.construction.length}</strong>
+            <strong>
+              {campus.construction.length - waitingToBuild}
+              {waitingToBuild === 0 ? null : ` + ${String(waitingToBuild)} waiting`}
+            </strong>
           </article>
           <article>
             <span>Star researchers</span>

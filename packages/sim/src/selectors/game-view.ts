@@ -267,6 +267,7 @@ import {
 } from "../productisation/productisation.ts";
 import {
   calculateProjectCapacity,
+  forecastQueue,
   planQueuedProjectStarts,
   slotsLeftByQueue,
 } from "../projects/project-framework.ts";
@@ -914,6 +915,8 @@ export interface ProjectView {
   readonly subjectLabel?: string;
   /** Ordinary waiting work the player can move among the rest. */
   readonly queue?: {
+    /** Two or more others are ahead, so one press can save several. */
+    readonly canMoveFirst: boolean;
     readonly canMoveEarlier: boolean;
     readonly canMoveLater: boolean;
   };
@@ -984,6 +987,8 @@ export interface FacilitiesView {
     readonly availableMajorProjectSlots: number;
     /** Free slots left once the queue has taken or claimed its share. */
     readonly slotsForNewWork: number;
+    /** Weeks before work ordered now would start, by the slots it needs, if known. */
+    readonly newWorkStartsInWeeks: Readonly<Partial<Record<1 | 2, number>>>;
     /** The project at the front of the queue that is keeping free slots for itself. */
     readonly slotsHeldFor?: {
       readonly displayName: string;
@@ -3863,6 +3868,7 @@ function projectFacilities(
       start,
     ]),
   );
+  const forecast = forecastQueue(state, content, labId);
   const completedDefinitionIds = new Set(
     lab.facilities.instances.map((instance) => instance.definitionId),
   );
@@ -3949,6 +3955,7 @@ function projectFacilities(
         [...queuedStarts.values()],
         projectCapacity.availableMajorProjectSlots,
       ),
+      newWorkStartsInWeeks: forecast.newWorkStartsInWeeks,
       ...(slotHolder === undefined || projectCapacity.availableMajorProjectSlots === 0
         ? {}
         : {
@@ -4118,10 +4125,15 @@ function projectFacilities(
           const start = queuedStarts.get(project.id);
           const slots = project.reservations.majorProjectSlots;
           const free = projectCapacity.availableMajorProjectSlots;
+          const weeks = forecast.startsInWeeks.get(project.id);
+          const when =
+            weeks === undefined
+              ? ""
+              : `; starts in about ${String(weeks)} week${weeks === 1 ? "" : "s"}`;
           if (start?.wait === "project-slot") {
             return slots > 1
-              ? `Queued · needs ${String(slots)} free slots, ${String(free)} free now`
-              : "Queued · waiting for a free project slot";
+              ? `Queued · needs ${String(slots)} free slots, ${String(free)} free now${when}`
+              : `Queued · waiting for a free project slot${when}`;
           }
           if (start?.wait === "earlier-project") {
             const ahead =
@@ -4130,7 +4142,7 @@ function projectFacilities(
                 : state.projects[start.waitingForProjectId];
             const aheadName =
               ahead === undefined ? "the project ahead" : ownProjectTitle(content, ahead);
-            return `Queued · waiting for ${aheadName} to start first`;
+            return `Queued · waiting for ${aheadName} to start first${when}`;
           }
           if (start?.wait === "prerequisite") {
             const required =
@@ -4142,7 +4154,7 @@ function projectFacilities(
               required === undefined
                 ? undefined
                 : content.evaluations.definitions[required]?.displayName;
-            return `Queued · waiting for ${requiredName ?? "an earlier test"} to report`;
+            return `Queued · waiting for ${requiredName ?? "an earlier test"} to report${when}`;
           }
           return "Queued to begin next week";
         }
@@ -4174,6 +4186,9 @@ function projectFacilities(
         ...(project.status === "queued" && project.kind !== "crisis"
           ? {
               queue: {
+                canMoveFirst:
+                  quoteProjectMove(state, labId, project.id, "first").takesPlaceOf !==
+                  quoteProjectMove(state, labId, project.id, "earlier").takesPlaceOf,
                 canMoveEarlier:
                   quoteProjectMove(state, labId, project.id, "earlier").blockers
                     .length === 0,

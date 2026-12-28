@@ -44,6 +44,7 @@ import {
 } from "../../app/command-builders.ts";
 import {
   majorProjectActionLabel,
+  majorProjectWait,
   majorProjectWillQueue,
 } from "../../app/major-projects.ts";
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
@@ -1290,7 +1291,7 @@ export function EvaluationProgrammeOptions({
                     : majorProjectActionLabel(
                         view,
                         `Run ${definition.displayName.toLowerCase()} →`,
-                        `Add ${definition.displayName.toLowerCase()} to queue →`,
+                        `Add ${definition.displayName.toLowerCase()} to queue`,
                       )}
                 </button>
               </article>
@@ -2397,6 +2398,7 @@ function TrainingDialog({
         project.status === "paused"),
   );
   const willQueue = majorProjectWillQueue(view);
+  const queueWait = majorProjectWait(view);
   return (
     <ModalFocusBoundary onOpen={() => runtime.pause("window")} onEscape={onClose}>
       <div className="modal-backdrop">
@@ -3099,7 +3101,11 @@ function TrainingDialog({
             <dl>
               <div>
                 <dt>Project slot</dt>
-                <dd>{willQueue ? "Joins the queue" : "Starts immediately"}</dd>
+                <dd>
+                  {willQueue
+                    ? `Joins the queue${queueWait === undefined ? "" : `, ${queueWait}`}`
+                    : "Starts immediately"}
+                </dd>
                 <small>
                   {view.facilities.capacity.occupiedMajorProjectSlots}/
                   {view.facilities.capacity.majorProjectSlots} slots currently in use

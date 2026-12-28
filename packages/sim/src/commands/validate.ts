@@ -2287,7 +2287,9 @@ export function validateCommand(
         return returned === undefined ? "Called off" : `Called off; ${returned} returned`;
       }
       case "move-queued-project":
-        return `Moved ${command.direction} in the queue`;
+        return command.direction === "first"
+          ? "Moved to the front of the queue"
+          : `Moved ${command.direction} in the queue`;
       case "build-round-the-clock": {
         const quote = quoteRoundTheClock(state, command.labId, command.projectId);
         return quote === undefined

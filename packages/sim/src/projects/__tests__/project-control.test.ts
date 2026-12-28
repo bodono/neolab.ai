@@ -26,7 +26,7 @@ import type {
 import type { GameState, LabState, ProjectState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { planQueuedProjectStarts } from "../project-framework.ts";
+import { forecastQueue, planQueuedProjectStarts } from "../project-framework.ts";
 import { quoteProjectCancellation } from "../project-control.ts";
 import { quoteRoundTheClock } from "../round-the-clock.ts";
 
@@ -157,6 +157,72 @@ describe("the project queue", () => {
     });
     expect(moved.projects[audit]?.status).toBe("active");
     expect(moved.projects[fusion]?.status).toBe("queued");
+  });
+
+  it("moves work to the front in one press and keeps the rest in order", () => {
+    const state = newState();
+    addProject(state, "running", 2, "active");
+    const ids = ["one", "two", "three", "four"].map((name) => addProject(state, name, 1));
+    const third = ids[2];
+    if (third === undefined) throw new Error("project missing");
+    const moved = run(state, {
+      kind: "move-queued-project",
+      projectId: third,
+      direction: "first",
+    });
+    expect(Object.keys(waits(moved))).toEqual(["three", "one", "two", "four"]);
+    expect(
+      validateCommand(
+        moved,
+        content,
+        order(moved, {
+          kind: "move-queued-project",
+          projectId: third,
+          direction: "first",
+        }),
+      ).ok,
+    ).toBe(false);
+  });
+
+  it("says when each waiting project will start, and then it does", () => {
+    const state = newState();
+    const labId = state.run.playerLabId;
+    const names = ["fusion", "audit", "launch", "commons"];
+    // Eleven and seventeen of twenty weeks are left on the work under way.
+    for (const [name, progress] of [
+      ["running-a", 9 / 20],
+      ["running-b", 3 / 20],
+    ] as const) {
+      const project = state.projects[addProject(state, name, 1, "active")];
+      if (project === undefined) throw new Error("project missing");
+      project.progress = progress;
+    }
+    const ids = names.map((name, index) => addProject(state, name, index === 0 ? 2 : 1));
+    const forecast = forecastQueue(state, content, labId);
+    const expected = ids.map((id) => forecast.startsInWeeks.get(id));
+    expect(expected).toEqual([17, 37, 37, 57]);
+    expect(forecast.newWorkStartsInWeeks).toEqual({ 1: 57, 2: 77 });
+
+    let current: Readonly<GameState> = state;
+    const began = new Map<ProjectId, number>();
+    for (let week = 1; week <= 60; week += 1) {
+      current = advanceOneTick(current, content).state;
+      for (const id of ids) {
+        if (current.projects[id]?.status !== "queued" && !began.has(id)) {
+          began.set(id, week);
+        }
+      }
+    }
+    expect(ids.map((id) => began.get(id))).toEqual(expected);
+  });
+
+  it("does not guess when work waits for a paused project", () => {
+    const state = newState();
+    addProject(state, "running", 2, "paused");
+    const waiting = addProject(state, "audit", 1);
+    const forecast = forecastQueue(state, content, state.run.playerLabId);
+    expect(forecast.startsInWeeks.has(waiting)).toBe(false);
+    expect(forecast.newWorkStartsInWeeks).toEqual({});
   });
 
   it("refuses moves past either end and moves of work that has started", () => {

@@ -1,5 +1,5 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
-import { advanceWeeklyProgress } from "./progress.ts";
+import { advanceWeeklyProgress, weeksOfWorkLeft } from "./progress.ts";
 
 import {
   completeFacilityConstruction,
@@ -22,7 +22,7 @@ import { COALITION_PROJECT_HANDLER } from "../coalition/coalition.ts";
 import { CRISIS_PROJECT_HANDLER } from "../endgame/crisis-stages.ts";
 import { AGI_COMPONENT_PROJECT_HANDLER } from "../endgame/candidate-programme.ts";
 import { calculateProjectCapacity } from "./capacity.ts";
-import { CRISIS_SLOT_FLOOR } from "./slot-policy.ts";
+import { CRISIS_SLOT_FLOOR, totalMajorProjectSlots } from "./slot-policy.ts";
 import type { ProjectHandler } from "./project-handler.ts";
 
 export { calculateProjectCapacity, type ProjectCapacityView } from "./capacity.ts";
@@ -195,22 +195,43 @@ export function planQueuedProjectStarts(
   labId: LabId,
 ): readonly QueuedProjectStart[] {
   const capacity = calculateProjectCapacity(state, content, labId);
-  const largestPossibleReservation =
-    capacity.majorProjectSlots - capacity.recoveryMajorProjectSlots;
-  let majorAvailable = capacity.availableMajorProjectSlots;
-  let crisisFloorRemaining = Math.max(
-    0,
-    CRISIS_SLOT_FLOOR - capacity.occupiedCrisisSlots,
+  return serveQueue(
+    queuedProjectsInOrder(state, labId),
+    {
+      free: capacity.availableMajorProjectSlots,
+      largest: capacity.majorProjectSlots - capacity.recoveryMajorProjectSlots,
+      crisis: capacity.occupiedCrisisSlots,
+    },
+    (project) =>
+      requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind).canActivate?.(
+        state,
+        content,
+        project,
+      ) !== false,
   );
+}
+
+interface QueueRoom {
+  readonly free: number;
+  /** The most slots any one ordinary project could ever have. */
+  readonly largest: number;
+  /** Slots crisis work already uses. */
+  readonly crisis: number;
+}
+
+function serveQueue(
+  queue: readonly ProjectState[],
+  room: QueueRoom,
+  ready: (project: ProjectState) => boolean,
+): readonly QueuedProjectStart[] {
+  let majorAvailable = room.free;
+  let crisisFloorRemaining = Math.max(0, CRISIS_SLOT_FLOOR - room.crisis);
   let heldForProjectId: ProjectId | undefined;
   // Crisis projects start first: freed slots always go to the crisis
   // before construction, and the floor guarantees the crisis is never
   // starved by a fully committed campus.
-  return queuedProjectsInOrder(state, labId).map((project): QueuedProjectStart => {
-    const handler = requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind);
-    if (handler.canActivate?.(state, content, project) === false) {
-      return { project, wait: "prerequisite" };
-    }
+  return queue.map((project): QueuedProjectStart => {
+    if (!ready(project)) return { project, wait: "prerequisite" };
     const slots = project.reservations.majorProjectSlots;
     if (project.kind === "crisis") {
       if (slots > Math.max(majorAvailable, crisisFloorRemaining)) {
@@ -230,13 +251,128 @@ export function planQueuedProjectStarts(
     if (slots > majorAvailable) {
       // Work too large for the lab as it stands holds nothing: no slot that
       // opens could ever start it.
-      if (slots > largestPossibleReservation) return { project, wait: "project-slot" };
+      if (slots > room.largest) return { project, wait: "project-slot" };
       heldForProjectId = project.id;
       return { project, wait: "project-slot", holdsFreeSlots: true };
     }
     majorAvailable -= slots;
     return { project };
   });
+}
+
+export interface QueueForecast {
+  /** Weeks until each waiting project starts. Absent when nobody can say. */
+  readonly startsInWeeks: ReadonlyMap<ProjectId, number>;
+  /** The same for work ordered now, by how many slots it needs. */
+  readonly newWorkStartsInWeeks: Readonly<Partial<Record<1 | 2, number>>>;
+}
+
+function earlierTestUnderWay(
+  content: CompiledContent,
+  { payload }: ProjectState,
+  others: readonly ProjectState[],
+): ProjectId | undefined {
+  if (payload.kind !== "evaluation") return undefined;
+  const required =
+    content.evaluations.definitions[payload.evaluationDefinitionId]?.requiresEvaluationId;
+  return others.find(
+    (other) =>
+      other.payload.kind === "evaluation" &&
+      other.payload.modelId === payload.modelId &&
+      other.payload.evaluationDefinitionId === required,
+  )?.id;
+}
+
+/**
+ * When the waiting work will start if nothing changes: no setbacks, no new
+ * orders, no crisis. It plays the queue forward by the rule that serves it, so
+ * a launch can say "about 17 weeks" before the player sends it to the back.
+ */
+export function forecastQueue(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+): QueueForecast {
+  const capacity = calculateProjectCapacity(state, content, labId);
+  const running = requireLab(state, labId)
+    .projects.projectIds.map((projectId) => state.projects[projectId])
+    .filter(
+      (project): project is ProjectState =>
+        project?.status === "active" || project?.status === "paused",
+    )
+    .map((project) => ({
+      project,
+      // Nobody knows when paused work goes on.
+      endsIn: project.status === "paused" ? Infinity : weeksOfWorkLeft(project),
+    }));
+  const bonusSlots = (project: ProjectState): number =>
+    project.payload.kind === "construction"
+      ? (content.facilities[project.payload.facilityDefinitionId]
+          ?.bonusMajorProjectSlots ?? 0)
+      : 0;
+  const usedSlots = (crisisOnly = false): number =>
+    running
+      .filter(({ project }) => !crisisOnly || project.kind === "crisis")
+      .reduce((sum, { project }) => sum + project.reservations.majorProjectSlots, 0);
+  let waiting = queuedProjectsInOrder(state, labId);
+  // A test that needs an earlier one is ready the week that one reports.
+  const needs = new Map(
+    planQueuedProjectStarts(state, content, labId).flatMap(({ project, wait }) =>
+      wait === "prerequisite"
+        ? [
+            [
+              project.id,
+              earlierTestUnderWay(
+                content,
+                project,
+                running.map((entry) => entry.project).concat(waiting),
+              ),
+            ] as const,
+          ]
+        : [],
+    ),
+  );
+  const reported = new Set<ProjectId>();
+  let facilityBonus = capacity.facilityBonusMajorProjectSlots;
+  let week = 0;
+  const startsInWeeks = new Map<ProjectId, number>();
+  const newWorkStartsInWeeks: Partial<Record<1 | 2, number>> = {};
+  for (;;) {
+    const largest =
+      totalMajorProjectSlots(facilityBonus) - capacity.recoveryMajorProjectSlots;
+    const room = {
+      free: Math.max(0, largest - usedSlots()),
+      largest,
+      crisis: usedSlots(true),
+    };
+    const starts = serveQueue(waiting, room, ({ id }) => {
+      if (!needs.has(id)) return true;
+      const earlier = needs.get(id);
+      return earlier !== undefined && reported.has(earlier);
+    });
+    const left = slotsLeftByQueue(starts, room.free);
+    if (left >= 1) newWorkStartsInWeeks[1] ??= week;
+    if (left >= 2) newWorkStartsInWeeks[2] ??= week;
+    for (const { project, wait } of starts) {
+      if (wait !== undefined) continue;
+      startsInWeeks.set(project.id, week);
+      running.push({ project, endsIn: week + project.expectedDurationWeeks });
+    }
+    waiting = waiting.filter(({ id }) => !startsInWeeks.has(id));
+    const next = Math.min(...running.map(({ endsIn }) => endsIn));
+    const everythingKnown = waiting.length === 0 && newWorkStartsInWeeks[2] !== undefined;
+    if (everythingKnown || !Number.isFinite(next)) {
+      return { startsInWeeks, newWorkStartsInWeeks };
+    }
+    week = Math.max(week, next);
+    for (let index = running.length - 1; index >= 0; index -= 1) {
+      const done = running[index];
+      if (done === undefined || done.endsIn > week) continue;
+      facilityBonus += bonusSlots(done.project);
+      reported.add(done.project.id);
+      running.splice(index, 1);
+    }
+  }
 }
 
 /** Free slots that work ordered now would find once the queue ahead of it is served. */

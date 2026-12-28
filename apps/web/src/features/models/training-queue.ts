@@ -26,16 +26,8 @@ export function trainingCouldStartNow(view: GameView, run: ProjectView): boolean
   );
 }
 
-/** Moves a run up the queue, one place at a time, until it starts or leads. */
+/** Puts a run at the front of the queue, where the free slot starts it. */
 export function letTrainingGoFirst(runtime: BrowserGameRuntime, projectId: string): void {
-  for (;;) {
-    const view = runtime.getSnapshot().gameView;
-    const run = view.facilities.projects.find(
-      (project) => project.projectId === projectId,
-    );
-    if (run === undefined || !trainingCouldStartNow(view, run)) return;
-    const move = moveQueuedProjectCommand(view, projectId, "earlier");
-    if (!runtime.validate(move).ok) return;
-    runtime.dispatch(move);
-  }
+  const view = runtime.getSnapshot().gameView;
+  runtime.dispatch(moveQueuedProjectCommand(view, projectId, "first"));
 }

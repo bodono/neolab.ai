@@ -146,7 +146,7 @@ describe("a training run stuck behind a big building", () => {
     show();
     const card = mount.querySelector(".model-command-card.training");
     expect(card?.textContent).toContain("is queued, waiting for");
-    expect(card?.textContent).toContain("to start first.");
+    expect(card?.textContent).toMatch(/to start first; starts in about \d+ weeks?\./);
     const first = card?.querySelector("button");
     expect(first?.textContent).toBe("Let it go first");
     act(() => first?.click());
