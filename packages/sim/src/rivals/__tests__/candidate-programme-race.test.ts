@@ -249,15 +249,26 @@ describe("the rival Candidate Programme race", () => {
     );
   });
 
-  it("applies the difficulty pace to rival Candidate Programme works", () => {
+  it("lets every lab build at its own pace, with the first one about on time", () => {
     const state = finalEraState();
-    // Standard's rivals work at 0.9 pace: 20, 26, 16 and 20 authored weeks.
-    expect(
-      rivalAgiComponentDurationWeeks(state, aRival(state), "project-panopticon"),
-    ).toBe(22);
-    expect(rivalAgiComponentDurationWeeks(state, aRival(state), "world-engine")).toBe(29);
-    expect(rivalAgiComponentDurationWeeks(state, aRival(state), "oracle-grid")).toBe(18);
-    expect(rivalAgiComponentDurationWeeks(state, aRival(state), "mirror-test")).toBe(22);
+    // Standard's rivals work at 0.9 pace, so the authored 26 weeks take 29.
+    const planned = AGI_COMPONENT_RULES["world-engine"].durationWeeks / 0.9;
+    const firsts: number[] = [];
+    const gaps: number[] = [];
+    for (let index = 0; index < 200; index += 1) {
+      state.run.seed = seed128(index.toString(16).padStart(32, "0"));
+      const weeks = rivalIds(state).map((labId) =>
+        rivalAgiComponentDurationWeeks(state, labId, "world-engine"),
+      );
+      expect(Math.min(...weeks)).toBeGreaterThanOrEqual(Math.floor(planned * 0.85));
+      expect(Math.max(...weeks)).toBeLessThanOrEqual(Math.ceil(planned * 1.4));
+      firsts.push(Math.min(...weeks));
+      gaps.push(Math.max(...weeks) - Math.min(...weeks));
+    }
+    const average = (values: readonly number[]): number =>
+      values.reduce((sum, value) => sum + value, 0) / values.length;
+    expect(Math.abs(average(firsts) - planned)).toBeLessThan(1);
+    expect(average(gaps)).toBeGreaterThan(5);
   });
 
   it("slows a Fellowship rival's works but not its research", () => {
@@ -279,10 +290,10 @@ describe("the rival Candidate Programme race", () => {
     expect(calculateRivalResearchStrength(fellowship, content, labId)).toEqual(
       calculateRivalResearchStrength(standard, content, labId),
     );
-    // The race itself is slower: 26 authored weeks at 0.7 pace.
-    expect(
-      rivalAgiComponentDurationWeeks(fellowship, aRival(fellowship), "world-engine"),
-    ).toBe(37);
+    // The race itself is slower: 0.7 pace instead of 0.9.
+    const weeks = (state: Readonly<GameState>): number =>
+      rivalAgiComponentDurationWeeks(state, aRival(state), "world-engine");
+    expect(weeks(fellowship) / weeks(standard)).toBeCloseTo(0.9 / 0.7, 1);
     expect(
       rivalFacilityDurationWeeks(
         fellowship,
@@ -314,10 +325,10 @@ describe("the rival Candidate Programme race", () => {
       aRival(state),
       contentId("base:facility.time-sphere-1"),
     );
-    const worldEngineWeeks = rivalAgiComponentDurationWeeks(
-      state,
-      aRival(state),
-      "world-engine",
+    const worldEngineWeeks = Math.min(
+      ...rivalIds(state).map((labId) =>
+        rivalAgiComponentDurationWeeks(state, labId, "world-engine"),
+      ),
     );
 
     expect(colliderWeeks + timeSphereWeeks + worldEngineWeeks).toBeLessThanOrEqual(60);
@@ -382,6 +393,12 @@ describe("the rival Candidate Programme race", () => {
         agiComponentProgress(advanced, labId),
       );
       expect(totals.some((progress) => progress.completed > 0)).toBe(true);
+      for (const { summary } of advanced.decisionLog) {
+        if (!summary.includes("has completed")) continue;
+        expect(summary).toMatch(
+          /^Rival watch: \S+ has completed [^.,]+(\.|, some weeks after the party to open it\.| ahead of plan\. Nobody is more surprised than the builders\.)$/,
+        );
+      }
       // Nobody builds more than two works at once.
       expect(totals.every((progress) => progress.building <= 2)).toBe(true);
     },
