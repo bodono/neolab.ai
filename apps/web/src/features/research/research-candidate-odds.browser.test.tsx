@@ -82,7 +82,7 @@ describe("superintelligence odds on the research page", () => {
           onInspectProgrammeLead={() => undefined}
           onOpenPeople={() => undefined}
           onOpenCompute={() => undefined}
-          onOpenDirection={() => undefined}
+          onOpenDirections={() => undefined}
         />,
       ),
     );

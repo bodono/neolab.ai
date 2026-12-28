@@ -61,7 +61,7 @@ import {
   PaperDossierDialog,
   PaperDiscoveryDialog,
   PapersThisWeekDialog,
-  ResearchDirectionDialog,
+  ResearchReviewDialog,
   ResearchWorkspace,
   researchDirectionKey,
 } from "../features/research/research-workspace.tsx";
@@ -263,7 +263,10 @@ export function GameShell({
   >(new Set());
   const crisisSelectionState = useState<CrisisSelection>();
   const [activeAnomalyId, setActiveAnomalyId] = useState<string>();
-  const [openedResearchDirection, setOpenedResearchDirection] = useState<string>();
+  // The branches that waited when the player opened the review by hand.
+  const [openedResearchDirections, setOpenedResearchDirections] = useState<
+    readonly string[]
+  >([]);
   const [modelWorkspaceTab, setModelWorkspaceTab] = useState<ModelWorkspaceTab>("train");
   const [requestedModelId, setRequestedModelId] = useState<string>();
   const [launchRequested, setLaunchRequested] = useState(false);
@@ -455,12 +458,10 @@ export function GameShell({
     (item) => item.severity === "critical",
   );
   const labBusinessHeld = view.meta.labBusinessHeld;
-  const blockingResearchDirection =
-    view.research.pendingGenericAdvances.length > 0 && !labBusinessHeld;
-  const heldResearchDecisions = labBusinessHeld
-    ? view.research.pendingGenericAdvances.length +
-      view.research.pendingPublicationPaperIds.length
-    : 0;
+  const blockingResearchDirection = view.research.directionReview?.due === true;
+  const heldResearchDecisions =
+    view.research.pendingGenericAdvances.length +
+    (labBusinessHeld ? view.research.pendingPublicationPaperIds.length : 0);
   const blockingEndgameClock = projectedClockStopped;
   const containmentFailureActive =
     view.endgame.active && view.endgame.stage === "containment-failure";
@@ -1231,23 +1232,18 @@ export function GameShell({
         ),
       };
     }
-    const pendingResearchDirection = safeView.meta.labBusinessHeld
-      ? safeView.research.pendingGenericAdvances.find(
-          (advance) => researchDirectionKey(advance) === openedResearchDirection,
-        )
-      : safeView.research.pendingGenericAdvances[0];
-    if (pendingResearchDirection !== undefined) {
+    const reviewIsDue = safeView.research.directionReview?.due === true;
+    const reviewIsOpened = safeView.research.pendingGenericAdvances.some((advance) =>
+      openedResearchDirections.includes(researchDirectionKey(advance)),
+    );
+    if (reviewIsDue || reviewIsOpened) {
       return {
-        key: `research-direction:${researchDirectionKey(pendingResearchDirection)}`,
+        key: `research-review:${reviewIsOpened ? openedResearchDirections.join("|") : String(safeView.meta.tick)}`,
         node: (
-          <ResearchDirectionDialog
-            advance={pendingResearchDirection}
-            pendingCount={safeView.research.pendingGenericAdvances.length}
+          <ResearchReviewDialog
             runtime={runtime}
             view={safeView}
-            {...(safeView.meta.labBusinessHeld
-              ? { onLater: () => setOpenedResearchDirection(undefined) }
-              : {})}
+            {...(reviewIsDue ? {} : { onLater: () => setOpenedResearchDirections([]) })}
           />
         ),
       };
@@ -1720,10 +1716,8 @@ export function GameShell({
             ) : null}
             {blockingResearchDirection ? (
               <small>
-                {view.research.pendingGenericAdvances[0]?.programName ??
-                  "A research programme"}{" "}
-                reached a permanent branching point. Choose a direction in the decision
-                window before time can advance.
+                The research review is due. Choose a path for each waiting programme
+                before time can advance.
               </small>
             ) : null}
           </div>
@@ -2190,8 +2184,10 @@ export function GameShell({
                     onInspectProgrammeLead={setSelectedResearcherId}
                     onOpenPeople={() => navigateSection("people")}
                     onOpenCompute={() => navigateSection("compute")}
-                    onOpenDirection={(advance) =>
-                      setOpenedResearchDirection(researchDirectionKey(advance))
+                    onOpenDirections={() =>
+                      setOpenedResearchDirections(
+                        view.research.pendingGenericAdvances.map(researchDirectionKey),
+                      )
                     }
                   />
                 ) : null}

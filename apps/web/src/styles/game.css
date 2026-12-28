@@ -12066,7 +12066,7 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   max-width: 820px;
   margin: 5px 0 0;
   font-family: var(--font-mono);
-  font-size: clamp(28px, 4vw, 48px);
+  font-size: clamp(24px, 3vw, 34px);
   line-height: 1.06;
 }
 .research-direction-dialog > header > span {
@@ -12094,12 +12094,31 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
 }
+.research-direction-choice + .research-direction-choice {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.research-direction-choice > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.research-direction-choice > h3 > span {
+  color: var(--muted);
+  font:
+    700 11px "SFMono-Regular",
+    Consolas,
+    var(--font-mono);
+}
 .research-direction-options article {
   display: flex;
   min-width: 0;
-  min-height: 340px;
   flex-direction: column;
-  padding: clamp(16px, 2.5vw, 24px);
+  padding: 16px 18px;
   border: 2px solid var(--line);
   background: var(--panel);
 }
@@ -12109,9 +12128,15 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
 .research-direction-options article:last-child {
   border-top: 7px solid var(--purple);
 }
-.research-direction-options h3 {
-  margin: 5px 0 12px;
-  font-size: clamp(22px, 2.6vw, 32px);
+.research-direction-options article.closed {
+  opacity: 0.55;
+}
+.research-direction-options article.chosen {
+  border-color: var(--green);
+}
+.research-direction-options h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
 }
 .research-direction-options article > p:not(.eyebrow, .validation-error) {
   margin: 0;
@@ -12120,8 +12145,8 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   line-height: 1.55;
 }
 .research-direction-benefit {
-  margin: 18px 0;
-  padding: 13px;
+  margin: 14px 0;
+  padding: 11px 13px;
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--green) 9%, var(--paper));
 }
@@ -12150,7 +12175,7 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-top: 12px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   cursor: pointer;

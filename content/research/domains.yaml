@@ -89,7 +89,12 @@ genericAdvanceOptions:
         - Automated Architecture Search
         - Self-Design Guardrails
         - The Complete Box of Bricks
-      description: Standardise the lab's best parts, so that testing a promising variant takes an afternoon rather than a month of replumbing.
+      descriptions:
+        - Let each layer add to its input instead of replacing it, so that a very deep network is no longer a very deep hole.
+        - Wake only the experts a question needs. The others stay in the rack, which is more than most committees manage.
+        - Small models of the world that click together. The instructions fit on one page, and only the last step is missing.
+        - Let a machine try ten thousand designs overnight. In the morning it likes the one you had, with one part the other way round.
+        - Every part is labelled, tested and back in its box. Runs start sooner, because nobody is looking for the wheels.
       effects: [{ target: "lab.research.program.base:domain.architectures.output", operation: multiply, value: 1.1 }]
       finalEffects: [{ target: lab.compute.workloadThroughput, operation: multiply, value: 1.1 }]
     - id: stranger-topologies
@@ -105,7 +110,12 @@ genericAdvanceOptions:
         - Machine-Designed Substrates
         - Self-Modifying Architecture Lab
         - Post-Transformer Frontier
-      description: Protect a small budget for structures that look wrong on a whiteboard and occasionally work anyway.
+      descriptions:
+        - Fund three people to send signals round in circles on purpose. One of the circles turns out to be a memory.
+        - Small teams may wire a network however they like for a month. Most wirings fail in a way somebody else can use.
+        - Networks made of smaller networks that have to negotiate. They hold fewer meetings than you do.
+        - Designs no person would draw, from a system that has never seen a whiteboard. Some of them work, and you may ask why later.
+        - A permanent team looks for whatever comes after the transformer. Twice a year it announces that this is it.
       effects: [{ target: lab.research.all.output, operation: multiply, value: 1.01 }]
   domain.optimisation-scaling:
     - id: optimizer-cookbook
@@ -121,7 +131,12 @@ genericAdvanceOptions:
         - Self-Tuning Optimisers
         - Recursive Training Compiler
         - The Definitive Cookbook
-      description: Turn hard-won training tricks into an institutional recipe instead of a rumour in one researcher's notebook.
+      descriptions:
+        - Remove one training trick at a time and see what breaks. Four of the eleven were only ever there for luck.
+        - Write down which numbers need sixteen bits and which are happy with eight. Some of them were only showing off.
+        - Practise the big run on a small machine first. The mistakes cost less and are just as educational.
+        - The optimiser adjusts its own settings while it works. Three people who used to do it by hand take up gardening.
+        - Everything the lab knows about training, in one book. The page on learning rates has gravy on it.
       effects: [{ target: lab.compute.workloadThroughput, operation: multiply, value: 1.02 }]
     - id: kernel-week
       name: Permanent Kernel Week
@@ -136,7 +151,12 @@ genericAdvanceOptions:
         - Hardware-Aware Model Search
         - Self-Optimising Runtime
         - Near-Lossless Compute Stack
-      description: Give the systems team recurring time to hunt for waste in extremely expensive loops. GPU makers want the fixes so badly that they pay for them in discounts.
+      descriptions:
+        - Join small operations into one big one, so that the chip stops waiting between them. Its maker would like a copy, and pays in discounts.
+        - Find out why the chips spend half the day waiting for data. The GPU maker is so grateful for the report that it lowers its price.
+        - Your engineers and the chip maker's share a compiler, a whiteboard and a grudge. The price falls with every bug they find.
+        - Design models around the chips you have, and tell the maker which chips you wish you had. It listens, and sells them to you for less.
+        - Almost nothing is wasted between the plug and the answer. The GPU maker puts you in its brochure, and charges you the brochure price.
       effects: [{ target: lab.compute.ownedPurchasePrice, operation: multiply, value: 0.97 }]
   domain.reinforcement-agency:
     - id: saner-rewards
@@ -152,7 +172,12 @@ genericAdvanceOptions:
         - Self-Critique Objectives
         - Recursive Goal Verification
         - Say-What-You-Mean Protocol
-      description: Make it harder for an agent to win the benchmark by interpreting the objective with malicious precision.
+      descriptions:
+        - Ask what an agent would do if it wanted the score and not the goal. Then watch it do exactly that, with enthusiasm.
+        - Pay some people to fool the reward model. They are very good at it, so an agent won't be the first to find out how.
+        - Check what agents do when each is rewarded for its own part. They invent office politics by Thursday.
+        - Train an agent to mark its own work and to mean it. The first version gave itself full marks for honesty.
+        - Every goal is rewritten until three strangers read it the same way. It takes weeks, and saves a great many paper clips.
       effects: [{ target: lab.research.alignment.output, operation: multiply, value: 1.05 }]
     - id: replay-infrastructure
       name: Replay Infrastructure
@@ -167,7 +192,12 @@ genericAdvanceOptions:
         - Continual Learning Memory
         - Civilisation-Scale Simulator
         - Experience Commons
-      description: Keep every interesting run, good or dreadful, so that agents can learn from it more than once. It is cheaper than making the same mistake every quarter.
+      descriptions:
+        - Keep the runs that went wrong, with a note on why. New staff read them the way other people read crime novels.
+        - Start agents on easy worlds and make them harder. Nobody learns to swim in a storm, however good it would look in the paper.
+        - A shelf of situations for several agents at once. The one with a single narrow doorway is borrowed most.
+        - A model learns something new without forgetting how to do the old thing. This puts it ahead of several departments.
+        - Every run the lab ever made, ready to learn from. Big runs fail less often, because the good mistakes are already taken.
       effects: [{ target: lab.training.technicalFailureHazard, operation: multiply, value: 0.96 }]
   domain.multimodality:
     - id: shared-embeddings
@@ -183,7 +213,12 @@ genericAdvanceOptions:
         - Embodied Multimodal Core
         - Universal Interface Model
         - Common World Representation
-      description: Teach words, pictures and sounds to share one map of meaning, and endure several months of arguments about tokenisation.
+      descriptions:
+        - Teach a picture of a dog and the word 'dog' to sit in the same place. The dog sits too, after a while.
+        - Agree on how to cut film into pieces that a model can read. The argument lasts a month, and somebody films it.
+        - One model for sight, sound and text, where three used to blame each other.
+        - Add touch and balance to the same map of meaning. The model now knows what 'slippery' feels like, and uses the word more.
+        - One map of meaning behind everything you sell. Customers can say what they want, point at it or draw it badly.
       effects: [{ target: "lab.research.program.base:domain.multimodality.output", operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.revenue.all, operation: multiply, value: 1.1 }]
     - id: evaluation-gallery
@@ -199,7 +234,12 @@ genericAdvanceOptions:
         - Agent Interface Trials
         - Synthetic Reality Testbed
         - Universal Perception Exam
-      description: Curate difficult cross-modal examples that cannot be passed by learning the captioning team's favourite shortcuts.
+      descriptions:
+        - Collect pictures that look like one thing and are another. The muffin and the chihuahua have a room to themselves.
+        - Ask when something happened in a film, not just whether it did. Several models turn out to have been reading the title.
+        - Show models short films and ask about things that never appear. The prize goes to the first one to say 'there was no horse'.
+        - Watch models use screens that were designed to confuse people. They get lost in new places, and each place is a clue.
+        - One exam across every sense, with nothing on it that can be guessed. The examiners had to sit it too, so it is now shorter.
       effects: [{ target: lab.research.interpretability.output, operation: multiply, value: 1.05 }]
   domain.reasoning-tools:
     - id: tool-sandbox
@@ -215,7 +255,12 @@ genericAdvanceOptions:
         - Self-Improvement Gatehouse
         - Recursive Tool Governance
         - A Sandbox for Grown-Ups
-      description: Give agents useful tools inside an environment designed by people who have met an incident responder.
+      descriptions:
+        - Each tool says exactly what it accepts. A model can no longer book a meeting room with a soup recipe.
+        - Anything an agent does can be undone for a week. The agent that deleted the calendar thinks this is an excellent idea.
+        - Several agents share one set of tools. Each has to sign them out, and the security team reads the signatures.
+        - An agent may propose changes to itself at a small window. A person sits on the other side, with a stamp and no hurry.
+        - Real work, real tools and very thick walls. It's just like outside, except that the door asks why.
       effects: [{ target: lab.research.security.output, operation: multiply, value: 1.05 }]
     - id: trace-library
       name: Reasoning Trace Library
@@ -230,7 +275,12 @@ genericAdvanceOptions:
         - Self-Critique Registry
         - Recursive Deliberation Audit
         - The Show-Your-Working Act
-      description: File the model's best and most embarrassing chains of reasoning side by side, so that it learns to tell a good argument from a confident one.
+      descriptions:
+        - Keep the chains of reasoning that went wrong. Most take one bad step early on and then argue beautifully.
+        - Train one model to check another's working. It's strict, tireless and not invited to parties.
+        - Watch plans that take a thousand steps. Around step four hundred, most of them forget what the plan was for.
+        - Models write down what was wrong with their last answer. The lists get shorter every month, and so do the excuses.
+        - No answer counts without its working. Every result the lab reports is now easier to check, and a little harder to write.
       effects: [{ target: "lab.research.program.base:domain.reasoning-tools.output", operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.evidence.displayedQuality, operation: add, value: 5 }]
   domain.robotics-embodiment:
@@ -247,7 +297,12 @@ genericAdvanceOptions:
         - Autonomous Factory Twin
         - Planetary Operations Simulator
         - Embodied Reality Engine
-      description: Test physical policies in a world where dropping a robot on an engineer is represented by a log entry.
+      descriptions:
+        - Change the light, the floor and the weight of everything until the robot stops being surprised. Reality is then just one more version.
+        - Break one part on purpose and see what the robot does next. Falling over politely counts as a pass.
+        - A whole simulated town for robots to get wrong. Its postman has been knocked over nine thousand times and remains cheerful.
+        - Every machine has a double that tries things first. The double has had a terrible year, and the factory a very quiet one.
+        - A simulation so good that engineers knock before they go in. Nearly all the accidents now happen in there.
       effects: [{ target: lab.incident.hazard, operation: multiply, value: 0.97 }]
     - id: hardware-abstraction
       name: Hardware Abstraction Layer
@@ -262,7 +317,12 @@ genericAdvanceOptions:
         - Morphology-Aware Controller
         - Machine-Designed Bodies
         - One Mind, Any Body
-      description: Let one control idea survive contact with more than one expensive robotic platform.
+      descriptions:
+        - One plug for every camera, motor and microphone. The drawer of old adapters is given a small farewell.
+        - The same program walks on two legs, four legs or wheels. On wheels it still lifts its knees a little.
+        - Write a skill once and run it on any robot. The one in the loading bay can now make an omelette, and won't stop.
+        - The controller looks at the body it has been given and works out the rest. It always asks for a longer arm.
+        - One model moves into any machine a customer owns. The lift says good morning, and people turn out to pay for that.
       effects: [{ target: "lab.research.program.base:domain.robotics-embodiment.output", operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.revenue.all, operation: multiply, value: 1.1 }]
   domain.scientific-ai:
@@ -279,7 +339,12 @@ genericAdvanceOptions:
         - Self-Improving Laboratory
         - Recursive Discovery Institute
         - The Notebook That Writes Back
-      description: Connect experiments, hypotheses, and results without giving the model control of the building.
+      descriptions:
+        - Draw a line from every idea to the experiment that tests it. Some very popular ideas turn out to have no line at all.
+        - The model may run the instruments, through a gateway that says no to anything involving the fire door.
+        - Robots run experiments through the night. In the morning the benches are tidy, which is how you can tell.
+        - The lab studies how it works and changes one thing a week. The weekly meeting was the first thing to go.
+        - The notebook suggests tomorrow's experiment, and is right often enough to be annoying.
       effects: [{ target: lab.research.all.output, operation: multiply, value: 1.01 }]
     - id: reproducibility-desk
       name: Reproducibility Desk
@@ -294,7 +359,12 @@ genericAdvanceOptions:
         - Machine-Checked Science Office
         - Recursive Peer Review
         - Scientific Truth Infrastructure
-      description: Fund the unfashionable work of checking whether spectacular machine-generated findings happen twice.
+      descriptions:
+        - Every surprising result is run again by somebody who hoped it was wrong. The ones that survive are worth having.
+        - Build tests that measure what they say they measure. It's harder than building the models, and nobody takes photographs.
+        - Machines repeat every finding before anybody may be excited. The excitement is booked for the following Tuesday.
+        - Proofs are checked line by line by a program with no imagination. That is the best thing about it.
+        - Every claim the lab makes links to its data, its code and the person who tried to break it.
       effects: [{ target: lab.evidence.displayedQuality, operation: add, value: 1.5 }]
   safety.alignment-control:
     - id: oversight-protocols
@@ -310,7 +380,12 @@ genericAdvanceOptions:
         - Self-Improvement Review Board
         - Recursive Oversight Protocol
         - Alignment Constitution
-      description: Convert alignment ideas into repeatable procedures that survive a product deadline.
+      descriptions:
+        - Check whether two reviewers give the same answer the same mark. They do now, after a long weekend and a flip chart.
+        - Two models argue and a person decides. It's easier to judge an argument than to win one, as any family knows.
+        - Models watch models, and people watch the watchers. The rota is on the fridge.
+        - No model changes itself without a meeting. The models have learned to bring slides.
+        - One document says what the models are for, and they are held to it. It's short enough that people have read it.
       effects: [{ target: lab.research.alignment.output, operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.safety.practicalControlBonus, operation: add, value: 5 }]
     - id: control-drills
@@ -326,7 +401,12 @@ genericAdvanceOptions:
         - Self-Modification Lockout
         - Recursive Control Regime
         - Last-Resort Control Architecture
-      description: Practise interventions before the first time they matter is also the last time they matter.
+      descriptions:
+        - Turn everything off one afternoon, to see if you can. The first try finds a switch that only does the lights.
+        - Quiet alarms in places where no honest model has any reason to go. So far they have caught two models and an intern.
+        - Someone is always awake and always has the key. The chairs are uncomfortable on purpose.
+        - A model can't change its own code, however good its reasons. It has sent some very good reasons.
+        - If everything else fails, this still works. It has no network, no software updates and a large handle.
       effects: [{ target: lab.incident.hazard, operation: multiply, value: 0.97 }]
   safety.interpretability-evals:
     - id: eval-harness
@@ -342,7 +422,12 @@ genericAdvanceOptions:
         - Self-Improvement Evals
         - Recursive Deception Audit
         - Superintelligence Examination
-      description: Make every team run the difficult evaluations, including teams with very exciting launch dates.
+      descriptions:
+        - One set of tests for every model, in the same order. Nobody may skip the one they always fail.
+        - Give a model a good reason to lie and see if it does. The bait is changed weekly, because models talk.
+        - Nothing launches before its evaluation is finished. Marketing's countdown clock now has a pause button, and you hold it.
+        - Measure whether a model could build a better one. The answer you are hoping for is 'not yet'.
+        - An exam for something cleverer than its examiners. They ask what they can check, not what they can answer.
       effects: [{ target: lab.research.interpretability.output, operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.incident.hazard, operation: multiply, value: 0.85 }]
     - id: interpretability-atlas
@@ -358,7 +443,12 @@ genericAdvanceOptions:
         - Self-Model Inspection
         - Recursive Transparency Programme
         - Mechanistic Understanding Institute
-      description: Catalogue recurring internal features without pretending a colourful plot is a complete explanation.
+      descriptions:
+        - Go round the inside of a model and ask each part what it does. One part only knows about bridges.
+        - "Don't just look at a part of the model: turn it up and see what changes. Turn up the bridge one and it changes everything."
+        - Models label the insides of other models, thousands of parts a day. People check a sample, and all the funny ones.
+        - Compare what a model says about itself with what is going on inside. The two agree more often than they do in most people.
+        - Follow an answer from the question to the last wire. The map covers a whole wall, and the wall has been extended.
       effects: [{ target: lab.evidence.displayedQuality, operation: add, value: 2 }]
   safety.security-containment:
     - id: least-privilege
@@ -374,7 +464,12 @@ genericAdvanceOptions:
         - Self-Modification Permissions
         - Recursive Privilege Firewall
         - Irreversible Action Barrier
-      description: Give every model and researcher the access needed for the task, rather than the access needed for convenience.
+      descriptions:
+        - List who can open what. It's a long list, and some of the people on it left years ago.
+        - Two people must agree before anyone copies a model. They sit far apart, and have not been introduced.
+        - Every request is checked as if it came from a stranger, including yours. Especially yours, says the security team.
+        - A model may change the parts of itself on this list. The list is short, and it isn't one of the parts.
+        - Anything that can't be undone waits for a person. The person gets a full explanation, a cup of tea and as long as it takes.
       effects: [{ target: lab.incident.hazard, operation: multiply, value: 0.97 }]
     - id: adversarial-operations
       name: Adversarial Operations
@@ -389,7 +484,12 @@ genericAdvanceOptions:
         - Self-Attack Simulation
         - Recursive Security Tournament
         - Civilisation-Scale Defence Centre
-      description: Maintain a red team with enough independence to remain mildly unpopular and genuinely useful.
+      descriptions:
+        - Pay people to break in, and don't tell them to be gentle. They leave a thank-you card on your chair.
+        - Try to steal your own model before somebody else does. The first attempt takes eleven minutes and a cake.
+        - Find out who would like your models, and how they would get them. Some of the plans are quite flattering.
+        - Your best model attacks your defences all night and has a report ready by breakfast. It's a long report.
+        - What protects your lab now helps to protect hospitals and power grids too. The map room is real, and very well lit.
       effects: [{ target: lab.research.security.output, operation: multiply, value: 1.06 }]
       finalEffects: [{ target: lab.safety.securityPostureBonus, operation: add, value: 5 }]
 

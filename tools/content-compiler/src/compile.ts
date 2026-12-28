@@ -160,19 +160,6 @@ function canonicaliseEffects(
   return effects;
 }
 
-const GENERIC_ADVANCE_STAGE_SCOPES = [
-  "This begins as a contained pilot with one research group.",
-  "The practice is shared across the programme and backed by dedicated staff.",
-  "It becomes a lab-wide standard with measured adoption.",
-  "It is hardened for production-scale research and model training.",
-  "It becomes a frontier programme with its own budget and review cadence.",
-  "It is integrated across the institution rather than left to one team.",
-  "It is automated for large-scale operation and continuous measurement.",
-  "It is adapted for model-assisted research while retaining human controls.",
-  "It is hardened for recursive-improvement conditions and adversarial pressure.",
-  "It becomes a permanent doctrine for the lab's approach to advanced AI.",
-] as const;
-
 const GENERIC_ADVANCE_STAGE_SCALES = [
   1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25,
 ] as const;
@@ -735,9 +722,9 @@ export function compileContent(repoRoot: string): CompileResult {
             `${authored.id}.${template.id}`,
             researchPath,
           );
-          const stageScope = genericAdvanceStageValue(
-            GENERIC_ADVANCE_STAGE_SCOPES,
-            secondStageIndex,
+          const description = genericAdvanceStageValue(
+            template.descriptions,
+            thresholds.indexOf(threshold),
             `${authored.id}.${template.id}`,
             researchPath,
           );
@@ -747,7 +734,7 @@ export function compileContent(repoRoot: string): CompileResult {
             pathId: template.id,
             threshold,
             name: stageName,
-            description: `${template.description} ${stageScope}`,
+            description,
             effects: canonicaliseEffects(
               threshold === 100 && template.finalEffects !== undefined
                 ? // Stage one leaves the authored value alone and checks its target.

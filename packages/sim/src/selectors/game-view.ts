@@ -340,6 +340,8 @@ import type {
 import {
   calculateResearchOutputModifier,
   researchPointsForNextLevel,
+  nextResearchReviewAt,
+  researchReviewIsDue,
 } from "../research/research.ts";
 import {
   calculatePaperPublicationAura,
@@ -1360,6 +1362,13 @@ export interface ResearchView {
       readonly realWorldResearcherCredits: readonly ResearcherPaperCredit[];
       readonly worldFirstLabName?: string;
     }[];
+  };
+  /** The next time the waiting branches must be settled. Absent when none waits. */
+  readonly directionReview?: {
+    readonly due: boolean;
+    readonly weeksAway: number;
+    /** The lab has never chosen a branch, so the window explains itself. */
+    readonly first: boolean;
   };
   readonly pendingGenericAdvances: readonly {
     readonly programId: string;
@@ -4608,6 +4617,7 @@ function projectResearch(
         ];
     }
   };
+  const directionReviewAt = nextResearchReviewAt(lab.research);
   const techTreeProgrammes: ResearchView["techTree"]["programmes"] = programmes.map(
     (programme) => {
       const definition =
@@ -4802,6 +4812,15 @@ function projectResearch(
       programmes: techTreeProgrammes,
       papers: techTreePapers,
     },
+    ...(directionReviewAt === undefined
+      ? {}
+      : {
+          directionReview: {
+            due: researchReviewIsDue(state),
+            weeksAway: Math.max(0, directionReviewAt - state.run.tick),
+            first: Object.values(lab.research.genericAdvances).flat().length === 0,
+          },
+        }),
     pendingGenericAdvances: lab.research.pendingGenericAdvances.map((pending) => {
       const program =
         content.research.capabilityDomains[pending.programId] ??

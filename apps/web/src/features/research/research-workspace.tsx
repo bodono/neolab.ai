@@ -1013,21 +1013,29 @@ export function researchDirectionKey(advance: ResearchDirection): string {
   return `${advance.programId}:${String(advance.threshold)}`;
 }
 
-/** What the lab has put aside for the crisis. Each can still be settled early. */
+/**
+ * What waits on this page: branches gathering for the next review, and whatever
+ * the lab has put aside for the crisis. Each can still be settled early.
+ */
 function HeldResearchDecisions({
   runtime,
   view,
-  onOpenDirection,
+  onOpenDirections,
 }: {
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
-  readonly onOpenDirection: (advance: ResearchDirection) => void;
+  readonly onOpenDirections: () => void;
 }): ReactElement | null {
+  const held = view.meta.labBusinessHeld;
   const directions = view.research.pendingGenericAdvances;
-  const papers = view.research.papers.filter((paper) =>
-    view.research.pendingPublicationPaperIds.includes(paper.paperId),
-  );
-  if (!view.meta.labBusinessHeld || directions.length + papers.length === 0) return null;
+  // Outside a crisis, a new paper opens a window of its own.
+  const papers = held
+    ? view.research.papers.filter((paper) =>
+        view.research.pendingPublicationPaperIds.includes(paper.paperId),
+      )
+    : [];
+  if (directions.length + papers.length === 0) return null;
+  const weeksAway = view.research.directionReview?.weeksAway ?? 0;
   return (
     <section
       className="console-panel held-research"
@@ -1035,28 +1043,34 @@ function HeldResearchDecisions({
     >
       <header className="panel-heading">
         <div>
-          <p className="eyebrow">WAITING UNTIL THE CRISIS IS OVER</p>
-          <h2 id="held-research-title">Research decisions on hold</h2>
+          <p className="eyebrow">
+            {held ? "WAITING UNTIL THE CRISIS IS OVER" : "WAITING FOR THE NEXT REVIEW"}
+          </p>
+          <h2 id="held-research-title">
+            {held ? "Research decisions on hold" : "Research paths to choose"}
+          </h2>
         </div>
+        {directions.length === 0 ? null : (
+          <button className="secondary" type="button" onClick={onOpenDirections}>
+            Choose now
+          </button>
+        )}
       </header>
       <p>
-        These neither stop the clock nor expire. Settle one now if it helps, or leave them
-        all for later.
+        {held
+          ? "These neither stop the clock nor expire. Settle one now if it helps, or leave them all for later."
+          : `The next research review collects these ${weeksAway <= 1 ? "next week" : `in ${String(weeksAway)} weeks`}. A path pays from the week you choose it, so you may also settle them now.`}
       </p>
       <ul>
         {directions.map((advance) => (
           <li key={researchDirectionKey(advance)}>
             <div>
-              <strong>{advance.programName}: choose a direction</strong>
-              <small>Level {advance.threshold} · permanent specialisation</small>
+              <strong>{advance.programName}: choose a path</strong>
+              <small>
+                Level {advance.threshold} ·{" "}
+                {advance.options.map((option) => option.name).join(" or ")}
+              </small>
             </div>
-            <button
-              className="secondary"
-              type="button"
-              onClick={() => onOpenDirection(advance)}
-            >
-              Choose now
-            </button>
           </li>
         ))}
         {papers.map((paper) => (
@@ -1075,122 +1089,180 @@ function HeldResearchDecisions({
   );
 }
 
-export function ResearchDirectionDialog({
+/** One programme's branch. It keeps its place once settled, so nothing jumps. */
+function ResearchDirectionChoice({
   advance,
-  pendingCount,
+  chosen,
+  autoFocus,
+  runtime,
+  view,
+  onChoose,
+}: {
+  readonly advance: ResearchDirection;
+  readonly chosen: string | undefined;
+  readonly autoFocus: boolean;
+  readonly runtime: BrowserGameRuntime;
+  readonly view: GameView;
+  readonly onChoose: (
+    optionId: string,
+    command: ReturnType<typeof genericAdvanceCommand>,
+  ) => void;
+}): ReactElement {
+  const [keepToPath, setKeepToPath] = useState(false);
+  const goesOn = advance.options.some((option) => option.laterLabel !== undefined);
+  const titleId = `research-direction-${advance.programId}-${String(advance.threshold)}`;
+  return (
+    <section className="research-direction-choice" aria-labelledby={titleId}>
+      <h3 id={titleId}>
+        {advance.programName} <span>LEVEL {advance.threshold}</span>
+      </h3>
+      <div className="research-direction-options">
+        {advance.options.map((option, index) => {
+          const command = genericAdvanceCommand(
+            view,
+            advance.programId,
+            advance.threshold,
+            option.optionId,
+            goesOn && keepToPath,
+          );
+          const validation =
+            chosen === undefined ? runtime.validate(command) : ({ ok: true } as const);
+          return (
+            <article
+              key={option.optionId}
+              className={
+                chosen === undefined
+                  ? undefined
+                  : chosen === option.optionId
+                    ? "chosen"
+                    : "closed"
+              }
+            >
+              <h4>{option.name}</h4>
+              <p>{option.description}</p>
+              <div className="research-direction-benefit">
+                {option.effectLabels.length === 0 ? (
+                  <strong>Opens a new research specialisation</strong>
+                ) : (
+                  <ul>
+                    {option.effectLabels.map((effect) => (
+                      <li key={effect}>{effect}</li>
+                    ))}
+                  </ul>
+                )}
+                {option.laterLabel === undefined ? null : (
+                  <small>Later on this path: {option.laterLabel}</small>
+                )}
+              </div>
+              {!validation.ok ? (
+                <p className="validation-error">
+                  {validation.errors.map((item) => item.message).join(" · ")}
+                </p>
+              ) : null}
+              <button
+                className="primary"
+                type="button"
+                autoFocus={autoFocus && index === 0}
+                disabled={chosen !== undefined || !validation.ok}
+                onClick={() => onChoose(option.optionId, command)}
+              >
+                {chosen === undefined
+                  ? `Choose ${option.name}`
+                  : chosen === option.optionId
+                    ? "Chosen"
+                    : "Not taken"}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+      {goesOn ? (
+        <label className="research-direction-standing">
+          <input
+            type="checkbox"
+            checked={keepToPath}
+            disabled={chosen !== undefined}
+            onChange={(event) => setKeepToPath(event.target.checked)}
+          />
+          <span>
+            Keep {advance.programName} on the same path at every later level, without
+            asking me
+          </span>
+        </label>
+      ) : null}
+    </section>
+  );
+}
+
+/** Every waiting branch in one window, each settled with one press. */
+export function ResearchReviewDialog({
   runtime,
   view,
   onLater,
 }: {
-  readonly advance: ResearchDirection;
-  readonly pendingCount: number;
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
-  /** Present when the choice may wait, so the window can be closed. */
+  /** Present when the choices may wait, so the window can be closed. */
   readonly onLater?: () => void;
 }): ReactElement {
   const [error, setError] = useState<string>();
-  const [keepToPath, setKeepToPath] = useState(false);
-  const goesOn = advance.options.some((option) => option.laterLabel !== undefined);
-  const titleId = `research-direction-${advance.programId}-${String(advance.threshold)}`;
-
+  const [chosen, setChosen] = useState<Readonly<Record<string, string>>>({});
+  // Settled branches leave the view, but keep their place in this window.
+  const [directions] = useState(view.research.pendingGenericAdvances);
+  const [first] = useState(view.research.directionReview?.first === true);
+  const left = view.research.pendingGenericAdvances.length;
   return (
     <div className="modal-backdrop research-direction-backdrop">
       <section
         className="research-direction-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby="research-review-title"
       >
         <header>
           <div>
-            <p className="eyebrow">
-              RESEARCH BRANCH // PERMANENT LAB SPECIALISATION // TIME PAUSED
-            </p>
-            <h2 id={titleId}>{advance.programName} reached a branching point</h2>
+            <p className="eyebrow">RESEARCH REVIEW // PERMANENT CHOICES</p>
+            <h2 id="research-review-title">
+              {directions.length === 1
+                ? "A research path to choose"
+                : `${String(directions.length)} research paths to choose`}
+            </h2>
           </div>
-          <span>
-            LEVEL {advance.threshold} · DECISION 1 OF {pendingCount}
-          </span>
+          <span>{left} LEFT TO CHOOSE</span>
         </header>
 
         <p className="research-direction-intro">
-          {onLater === undefined
-            ? "Choose one permanent specialisation before time advances."
-            : "Choose one permanent specialisation. It can wait until the crisis is over."}
+          {first
+            ? "Every 20 levels a programme splits, and you choose one permanent path. Later choices gather on the Research page for a review, at most twice a year."
+            : onLater === undefined
+              ? "Choose one permanent path for each programme before time goes on."
+              : view.meta.labBusinessHeld
+                ? "Choose one permanent path for each programme. They can also wait until the crisis is over."
+                : "Choose one permanent path for each programme. They can also wait for the next research review."}
         </p>
 
-        {goesOn ? (
-          <label className="research-direction-standing">
-            <input
-              type="checkbox"
-              checked={keepToPath}
-              onChange={(event) => setKeepToPath(event.target.checked)}
+        {directions.map((advance, index) => {
+          const key = researchDirectionKey(advance);
+          return (
+            <ResearchDirectionChoice
+              key={key}
+              advance={advance}
+              chosen={chosen[key]}
+              autoFocus={index === 0}
+              runtime={runtime}
+              view={view}
+              onChoose={(optionId, command) => {
+                try {
+                  runtime.dispatch(command);
+                  setChosen((current) => ({ ...current, [key]: optionId }));
+                  setError(undefined);
+                } catch (cause) {
+                  setError(cause instanceof Error ? cause.message : String(cause));
+                }
+              }}
             />
-            <span>
-              <strong>Take the same path at every later level, without asking me</strong>
-              <small>
-                Only for {advance.programName}. You can change it on the Research page.
-              </small>
-            </span>
-          </label>
-        ) : null}
-
-        <div className="research-direction-options">
-          {advance.options.map((option, index) => {
-            const command = genericAdvanceCommand(
-              view,
-              advance.programId,
-              advance.threshold,
-              option.optionId,
-              goesOn && keepToPath,
-            );
-            const validation = runtime.validate(command);
-            return (
-              <article key={option.optionId}>
-                <p className="eyebrow">PATH {String.fromCharCode(65 + index)}</p>
-                <h3>{option.name}</h3>
-                <p>{option.description}</p>
-                <div className="research-direction-benefit">
-                  <span>PERMANENT EFFECT</span>
-                  {option.effectLabels.length === 0 ? (
-                    <strong>Opens a new research specialisation</strong>
-                  ) : (
-                    <ul>
-                      {option.effectLabels.map((effect) => (
-                        <li key={effect}>{effect}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {option.laterLabel === undefined ? null : (
-                    <small>Later on this path: {option.laterLabel}</small>
-                  )}
-                </div>
-                {!validation.ok ? (
-                  <p className="validation-error">
-                    {validation.errors.map((item) => item.message).join(" · ")}
-                  </p>
-                ) : null}
-                <button
-                  className="primary"
-                  type="button"
-                  autoFocus={index === 0}
-                  disabled={!validation.ok}
-                  onClick={() => {
-                    try {
-                      runtime.dispatch(command);
-                      setError(undefined);
-                    } catch (cause) {
-                      setError(cause instanceof Error ? cause.message : String(cause));
-                    }
-                  }}
-                >
-                  Choose {option.name}
-                </button>
-              </article>
-            );
-          })}
-        </div>
+          );
+        })}
 
         {error === undefined ? null : (
           <p className="form-error" role="alert">
@@ -1198,26 +1270,21 @@ export function ResearchDirectionDialog({
           </p>
         )}
         <footer>
+          {directions.some((advance) =>
+            advance.options.some((option) => option.laterLabel !== undefined),
+          ) ? (
+            <span>You can take a kept path back on the Research page.</span>
+          ) : null}
           {onLater !== undefined ? (
             <button className="secondary" type="button" onClick={onLater}>
               Decide later
             </button>
           ) : (
-            <>
-              {pendingCount > 1 ? (
-                <strong>
-                  {pendingCount - 1} more research decision
-                  {pendingCount - 1 === 1 ? "" : "s"} will follow.
-                </strong>
-              ) : (
-                <strong>
-                  {view.race === undefined
-                    ? "After choosing, use Resume time when you are ready."
-                    : "Time starts again once you have chosen."}
-                </strong>
-              )}
-              <span>This decision cannot be deferred while the simulation runs.</span>
-            </>
+            <strong>
+              {view.race === undefined
+                ? "After the last choice, use Resume time when you are ready."
+                : "Time starts again after the last choice."}
+            </strong>
           )}
         </footer>
       </section>
@@ -1909,14 +1976,14 @@ function ResearchTechTree({
                   <div>
                     <span>
                       {branchMilestone.status === "decision"
-                        ? "DECISION REQUIRED"
+                        ? "READY TO CHOOSE"
                         : "UPCOMING CHOICE"}
                     </span>
                     <h4>Level {branchMilestone.threshold} specialisation</h4>
                   </div>
                   <small>
                     {branchMilestone.status === "decision"
-                      ? "Time remains paused until this is resolved."
+                      ? "Choose a path at the top of this page, or at the next review."
                       : `${String(Math.max(0, branchMilestone.threshold - selectedProgramme.level))} programme levels away`}
                   </small>
                 </header>
@@ -2140,7 +2207,7 @@ export function ResearchWorkspace({
   onInspectProgrammeLead,
   onOpenPeople,
   onOpenCompute,
-  onOpenDirection,
+  onOpenDirections,
 }: {
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
@@ -2148,14 +2215,14 @@ export function ResearchWorkspace({
   readonly onInspectProgrammeLead: (researcherId: string) => void;
   readonly onOpenPeople: () => void;
   readonly onOpenCompute: () => void;
-  readonly onOpenDirection: (advance: ResearchDirection) => void;
+  readonly onOpenDirections: () => void;
 }): ReactElement {
   return (
     <>
       <HeldResearchDecisions
         runtime={runtime}
         view={view}
-        onOpenDirection={onOpenDirection}
+        onOpenDirections={onOpenDirections}
       />
       <ResearchTechTree
         runtime={runtime}
