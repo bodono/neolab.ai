@@ -123,13 +123,13 @@ describe("describeEventEffect", () => {
         {
           kind: "set-flag",
           subject: { type: "player-lab" },
-          flag: "fridays:done",
+          flag: "office:just-kept",
           value: true,
         },
       ],
     } as unknown as Parameters<typeof describeEventEffect>[0];
     expect(describeEventEffect(later)).toMatch(/^In 26 weeks: .*10%.* for 52 weeks$/);
-    expect(describeEventEffect(later)).not.toContain("fridays");
+    expect(describeEventEffect(later)).not.toContain("just-kept");
   });
 
   it("says that an option adds nothing once the lab's evaluation record is full", () => {
