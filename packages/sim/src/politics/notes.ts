@@ -3,7 +3,7 @@ import type { SimulationTransaction } from "../engine/transaction.ts";
 /** A line in the lab feed that nobody has to answer. */
 export function writeNote(
   tx: SimulationTransaction,
-  about: "office" | "pact" | "whistleblowing",
+  about: "ai" | "office" | "pact" | "whistleblowing",
   summary: string,
 ): void {
   tx.update((draft) => {

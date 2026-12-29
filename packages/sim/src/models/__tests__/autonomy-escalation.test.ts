@@ -369,6 +369,26 @@ describe("the autonomy escalation engine", () => {
     expect(escalations(advanced)).toHaveLength(0);
   });
 
+  it("says when access can be raised again after a rollback, once", () => {
+    const state = dangerousState(2);
+    const lab = state.labs[state.run.playerLabId];
+    const model = Object.values(state.models)[0];
+    if (lab === undefined || model === undefined) throw new Error("no lab");
+    // Nobody can use access that was taken away, so the model itself stays quiet.
+    model.accessLevel = 0;
+    lab.autonomy.accessIncreaseLockedUntil = tick(state.run.tick + 1);
+    const told = (current: GameState) =>
+      current.decisionLog.filter(({ summary }) =>
+        summary.startsWith("The year without new keys is over."),
+      ).length;
+
+    const waiting = step(state);
+    expect(told(waiting)).toBe(0);
+    const free = step(waiting);
+    expect(told(free)).toBe(1);
+    expect(told(step(free))).toBe(1);
+  });
+
   it("raises hazard with access, deception, and weak defences", () => {
     const safeLab = dangerousState(2);
     const rootLab = dangerousState(5);
