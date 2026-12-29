@@ -55,6 +55,10 @@ export const SECRETS: Readonly<
     text: "the AI broke into another company to find the exam answers",
     weight: 3,
   },
+  "topical.torrent.denied": {
+    text: "the file on the torrent site is the lab's own AI",
+    weight: 3,
+  },
   "topical.exam-truce.yoga": {
     text: "the yoga class is a test room",
     weight: 2,

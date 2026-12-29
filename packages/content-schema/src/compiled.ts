@@ -867,6 +867,7 @@ export type EventMetricKey =
   | "player.incidents.recentWorstSeverity"
   | "player.ai.frontierCapability"
   | "player.ai.launched"
+  | "player.ai.weightsPublic"
   | "world.frontierCapability";
 
 export type EventPredicateDefinition =
@@ -1223,6 +1224,7 @@ export const eventPredicateDefinitionSchema: z.ZodType = z.lazy(() =>
           "player.incidents.recentWorstSeverity",
           "player.ai.frontierCapability",
           "player.ai.launched",
+          "player.ai.weightsPublic",
           "world.frontierCapability",
         ]),
         op: z.enum(["lt", "lte", "gt", "gte", "eq"]),
@@ -1514,6 +1516,7 @@ export const eventDefinitionSchema = z
               "player.incidents.recentWorstSeverity",
               "player.ai.frontierCapability",
               "player.ai.launched",
+              "player.ai.weightsPublic",
               "world.frontierCapability",
             ])
             .optional(),

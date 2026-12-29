@@ -152,6 +152,15 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
     playerVisible: true,
     read: (state) => (playerLab(state).models.commercialModelId === undefined ? 0 : 1),
   },
+  // 1 once anybody may download the lab's current model.
+  "player.ai.weightsPublic": {
+    playerVisible: true,
+    read: (state) => {
+      const modelId = playerLab(state).models.currentModelId;
+      const model = modelId === undefined ? undefined : state.models[modelId];
+      return model?.deployment.policy === "weights-release" ? 1 : 0;
+    },
+  },
   "world.frontierCapability": {
     // The true world maximum, which also paces hardware eras; never shown.
     playerVisible: false,

@@ -706,6 +706,18 @@ messages:
   event.security.exam-answers.wait-and-see.outcome.traced: >-
     The phone rang. They were very calm. They read out the answers that it took.
 
+  event.security.torrent.testing-environment.outcome.lost-in-cheese: >-
+    There are forty files called {AI} on the site now, and thirty-nine only talk about
+    cheese. Nobody can tell which is yours.
+  event.security.torrent.testing-environment.outcome.compared: >-
+    A student has put the file beside {AI} and asked both the same thousand questions.
+    They agreed on all of them, including the wrong ones.
+  event.security.support-ticket.offer-a-job.outcome.new-locks: >-
+    Every lock in the building is new. They handed out the keys in person, each with a
+    short talk that nobody will forget.
+  event.security.support-ticket.offer-a-job.outcome.second-edition: >-
+    They lasted four days. {AI} is on the torrent site again, now with a proper manual.
+
   event.security.pacing-sealed-box.turn-down.outcome.slept-well: >-
     The nights are quiet, and the floor is clean. The vacuum cleaner has its own
     socket now.

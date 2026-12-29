@@ -362,6 +362,12 @@ function applyMetric(
         delete lab.models.commercialModelId;
       }
       return;
+    case "player.ai.weightsPublic": {
+      const modelId = lab.models.currentModelId;
+      const model = modelId === undefined ? undefined : draft.models[modelId];
+      if (model !== undefined && value < 1) model.deployment.policy = "internal-only";
+      return;
+    }
     case "world.frontierCapability": {
       // Frontier capability is a weighted mean whose weights sum to one, so a
       // flat vector of v measures exactly v.
@@ -685,6 +691,7 @@ function findWitness(
     needsIncidents ||
     metricInputs.has("player.ai.frontierCapability") ||
     metricInputs.has("player.ai.launched") ||
+    metricInputs.has("player.ai.weightsPublic") ||
     metricInputs.has("world.frontierCapability");
   let base = baseState(content, {
     withModel: needsModel,
