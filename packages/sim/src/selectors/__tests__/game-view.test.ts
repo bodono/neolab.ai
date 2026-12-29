@@ -1582,6 +1582,53 @@ describe("projectGameView", () => {
     expect(odds(35, "voluntary")).toBeUndefined();
   });
 
+  it("counts who had left for the same reason, and who had been approached before", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const [first, second] = Object.values(state.researchers);
+    if (first === undefined || second === undefined) throw new Error("fixture missing");
+    first.flags["departureCause"] = "incident";
+    second.flags["departureCause"] = "incident";
+    state.run.tick = tick(40);
+    const contact = (week: number) => ({
+      id: `memory:${String(week)}`,
+      kind: "poaching-contact" as const,
+      occurredAt: tick(week),
+      summary: "Poaching contact from xMind",
+      effect: { morale: 0, loyalty: 0, burnout: 0, departurePressure: 0 },
+      flagrant: false,
+    });
+    first.memories.push(contact(10), contact(40));
+    second.memories.push(contact(20));
+    state.presentationQueue = [
+      {
+        key: "researcher-departure:test",
+        kind: "researcher-departure",
+        attention: "modal",
+        researcherId: second.id,
+        definitionId: second.definitionId,
+        reason: "voluntary",
+        cause: "incident",
+        createdAt: state.run.tick,
+      },
+      {
+        key: "researcher-poaching:test",
+        kind: "researcher-poaching",
+        attention: "modal",
+        researcherId: first.id,
+        poachingId: "poaching:test",
+        rivalLabId: "run:lab:rival",
+        createdAt: state.run.tick,
+      },
+    ];
+    const [departure, approach] = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    }).presentationQueue;
+    expect(departure).toMatchObject({ cause: { kind: "incident", before: 1 } });
+    expect(approach).toMatchObject({ earlierApproaches: 2 });
+  });
+
   it("projects presentation queue items as player-safe display records", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const lab = state.labs[state.run.playerLabId];

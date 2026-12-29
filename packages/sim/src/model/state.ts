@@ -992,6 +992,16 @@ export interface ResearcherMemoryState {
   readonly flagrant: boolean;
 }
 
+/** Why a researcher chose to go: what the lab did, or what weighed on them most. */
+export type ResearcherDepartureCause =
+  | "incident"
+  | "wished-well"
+  | "broken-word"
+  | "housing"
+  | "burnout"
+  | "loyalty"
+  | "morale";
+
 export interface ResearcherDepartureCheckState {
   readonly checkedAt: Tick;
   readonly reason: "quarterly" | "promise-breach" | "provocation";
@@ -2645,6 +2655,8 @@ export type PresentationItemState =
       readonly researcherId: ResearcherId;
       readonly definitionId: ContentId;
       readonly reason: "voluntary" | "poached" | "dismissed" | "ultimatum-expired";
+      /** Why they chose to go, when they did. */
+      readonly cause?: ResearcherDepartureCause;
       readonly rivalLabId?: string;
       readonly createdAt: Tick;
     }

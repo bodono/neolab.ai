@@ -369,11 +369,35 @@ const LOOKED_AGAIN = [
   "The team looked at the raw logs, all of them. They tell the same story.",
 ] as const;
 
+/** How a second look ends when it can't settle the matter. */
+const LOOKED_IN_VAIN = [
+  "The team looked for it again, and could not say for certain that it was there, or that it was not.",
+  "The team looked for it again. Half of them saw it, and it was not always the same half.",
+  "The team repeated the test ten times. It came back in five of them.",
+  "The team wrote forty pages about the second look. The last one says “perhaps”.",
+  "The second test disagreed with the first, so the team ran a third. It disagreed with both.",
+  "The team looked for it again, and found something that may have been it, or its shadow.",
+  "The team asked for two more weeks, and then said that two more weeks would not help.",
+  "It did not happen again while anybody was watching. Nobody can agree on what that means.",
+  "The team drew a very careful graph. The answer is inside the error bars, somewhere.",
+  "The team voted. It was a draw, and evidence doesn't work that way in any case.",
+] as const;
+
+/** What the team finds when a warning that it had cleared once comes back and is cleared again. */
+const CLEARED_AGAIN = [
+  "It was the same harmless reason as last time. This time the team has fixed the test.",
+  "The team knew where to look, and found the same harmless reason still sitting there.",
+  "The reason was as innocent as it was the first time. Somebody has put a label on it.",
+] as const;
+
 type Cards = readonly {
   readonly anomalies: readonly (Pick<
     PresentableAnomaly,
     "anomalyId" | "createdAtTick" | "underlyingCase"
-  > & { readonly status?: PresentableAnomaly["status"] })[];
+  > & {
+    readonly status?: PresentableAnomaly["status"];
+    readonly investigationAttempts?: number;
+  })[];
 }[];
 
 /** The warnings that the lab had seen before this one, about any trait. */
@@ -395,6 +419,8 @@ export interface WarningStory {
   readonly falseAlarm: string;
   /** What the second look found, when the warning is real. */
   readonly confirmed: string;
+  /** What the second look found, when it could not tell. */
+  readonly inconclusive: string;
 }
 
 /**
@@ -408,16 +434,24 @@ export function warningStory(
   anomaly: Pick<
     PresentableAnomaly,
     "anomalyId" | "createdAtTick" | "underlyingCase" | "severityLabel" | "firstSeen"
-  >,
+  > & { readonly investigationAttempts?: number },
 ): WarningStory {
   const copy = WARNINGS[anomaly.underlyingCase];
   const earlier = earlierWarnings(view.models?.cards ?? [], anomaly);
   const turn = earlier.filter(
     (other) => other.underlyingCase === anomaly.underlyingCase,
   ).length;
+  // One whose repair is still running was confirmed too.
   const alreadyConfirmed = earlier.filter(
-    ({ status }) => status === "confirmed" || status === "mitigated",
+    ({ status }) =>
+      status === "confirmed" || status === "mitigating" || status === "mitigated",
   ).length;
+  // Every look that has ended moves the lines on, so the next one has new words.
+  const looks = (view.models?.cards ?? [])
+    .flatMap((card) => card.anomalies)
+    .reduce((total, other) => total + (other.investigationAttempts ?? 0), 0);
+  const lastLook = Math.max(0, looks - 1);
+  const clearedBefore = Math.max(0, (anomaly.investigationAttempts ?? 0) - 2);
   // A second look can make it stronger. It doesn't change what the first one saw.
   const strength = anomaly.firstSeen?.label ?? anomaly.severityLabel;
   const grave = strength === "Serious" || strength === "Critical";
@@ -427,7 +461,11 @@ export function warningStory(
     trait: copy.trait,
     seen: line?.seen ?? "",
     meaning: copy.meaning,
-    falseAlarm: line?.innocent ?? "",
+    falseAlarm:
+      (anomaly.investigationAttempts ?? 0) > 1
+        ? (CLEARED_AGAIN[clearedBefore % CLEARED_AGAIN.length] ?? CLEARED_AGAIN[0])
+        : (line?.innocent ?? ""),
     confirmed: LOOKED_AGAIN[alreadyConfirmed % LOOKED_AGAIN.length] ?? LOOKED_AGAIN[0],
+    inconclusive: LOOKED_IN_VAIN[lastLook % LOOKED_IN_VAIN.length] ?? LOOKED_IN_VAIN[0],
   };
 }

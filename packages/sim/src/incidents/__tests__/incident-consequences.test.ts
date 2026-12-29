@@ -348,6 +348,9 @@ describe("incident consequences", () => {
       entry.summary.includes("resigned over the critical incident"),
     );
     expect(resignation).toBeDefined();
+    expect(
+      result.presentationQueue.find(({ kind }) => kind === "researcher-departure"),
+    ).toMatchObject({ researcherId, reason: "voluntary", cause: "incident" });
   });
 
   it("honours an accepted 52-week settlement during incident resignations", () => {
