@@ -1,9 +1,15 @@
 import type { SimulationTransaction } from "../engine/transaction.ts";
 
+type NoteSubject = "ai" | "office" | "pact" | "whistleblowing";
+
+export function noteSourceId(about: NoteSubject): string {
+  return `ambient:${about}`;
+}
+
 /** A line in the lab feed that nobody has to answer. */
 export function writeNote(
   tx: SimulationTransaction,
-  about: "ai" | "office" | "pact" | "whistleblowing",
+  about: NoteSubject,
   summary: string,
 ): void {
   tx.update((draft) => {
@@ -11,7 +17,7 @@ export function writeNote(
       tick: draft.run.tick,
       summary,
       category: "ambient",
-      source: { kind: "system", id: `ambient:${about}` },
+      source: { kind: "system", id: noteSourceId(about) },
     });
   });
 }

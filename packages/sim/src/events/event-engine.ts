@@ -16,7 +16,7 @@ import {
   eventWording,
 } from "./event-wording.ts";
 import { gambleSettles, isGamble, type EventGambleResult } from "./gamble-results.ts";
-import { shownEventEffect } from "./shown-effect.ts";
+import { isShownEffect, shownEventEffect } from "./shown-effect.ts";
 import { effectAsItLands } from "./finished-research.ts";
 import { eventHasSpentOption } from "./spent-gains.ts";
 
@@ -1205,7 +1205,7 @@ export function previewEventOption(
               .flatMap(({ effects }) =>
                 scaleEventCash(effects, cashMultiplier)
                   .map((effect) => effectAsItLands(state, content, effect))
-                  .filter(({ kind }) => kind !== "set-flag"),
+                  .filter(isShownEffect),
               )
           : [];
       return {
@@ -1455,7 +1455,7 @@ export function resolveEventOption(
         textKey: eventOutcomeTextKey(wording.labelKey, outcome.id),
         effects: settled
           ? effects
-              .filter((effect) => effect.kind !== "set-flag")
+              .filter(isShownEffect)
               .map((effect) => shownEventEffect(before, effect))
           : [],
         settled,

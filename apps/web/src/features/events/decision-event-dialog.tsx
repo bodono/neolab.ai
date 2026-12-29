@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import {
+  isShownEffect,
   type EventQueueItemView,
   type EventQueueOptionView,
   type GameCommand,
@@ -254,12 +255,10 @@ export function DecisionEventDialog({
           {item.options.map((option) => {
             const label = copy(option.labelKey, item.tokens, "label");
             const confirming = pendingConfirmation === option.optionId;
-            // Flags are internal chain markers; the preview copy carries any
-            // consequence the player should know about.
             const guaranteedEffects = [
               ...option.knownCosts,
               ...option.immediateEffects,
-            ].filter((effect) => effect.kind !== "set-flag");
+            ].filter(isShownEffect);
             const unlistedEffects = isCandidateDeclaration
               ? [
                   ...candidatePostureEffects(option.optionId, reviewPlanned),

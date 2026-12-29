@@ -299,6 +299,7 @@ export {
   type WeightedEventCandidate,
   type EventMessageTokens,
 } from "./events/index.ts";
+export { isShownEffect, shownFlagLine } from "./events/shown-effect.ts";
 export {
   calculateFundingScore,
   hasInsolvencyRescuePath,
@@ -374,6 +375,7 @@ export {
   type LabIdentityView,
   type MarketView,
   type GovernmentOfficeView,
+  type PactNewsView,
   type PactView,
   type SecretsView,
   type PoliticsView,

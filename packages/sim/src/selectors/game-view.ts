@@ -346,7 +346,9 @@ import {
 } from "../politics/office-promises.ts";
 import {
   projectPact,
+  projectPactNews,
   projectSecrets,
+  type PactNewsView,
   type PactView,
   type SecretsView,
 } from "./pact-view.ts";
@@ -2868,6 +2870,8 @@ export interface GameView {
   readonly politics: PoliticsView;
   /** The labs' agreement to slow down, while one is running. */
   readonly pact?: PactView;
+  /** How the last pact ended, for the weeks in which that is news. */
+  readonly pactNews?: PactNewsView;
   /** What the lab is hiding, and who might say so. */
   readonly secrets: SecretsView;
   readonly world: WorldView;
@@ -6846,6 +6850,7 @@ export function projectGameView(
   const endgame = projectEndgameView(state, content, context);
   const race = projectRaceView(state, content, endgame, worldView.rivals);
   const pact = projectPact(state, content);
+  const pactNews = projectPactNews(state);
   return {
     meta,
     identity,
@@ -6887,6 +6892,7 @@ export function projectGameView(
     fundraising,
     politics: projectPolitics(state, content, context.viewerLabId),
     ...(pact === undefined ? {} : { pact }),
+    ...(pactNews === undefined ? {} : { pactNews }),
     secrets: projectSecrets(state),
     world: worldView,
     endgame,

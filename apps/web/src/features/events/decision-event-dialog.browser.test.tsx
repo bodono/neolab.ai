@@ -182,6 +182,16 @@ describe("DecisionEventDialog", () => {
     const shown = mount.querySelector(".event-stakes")?.textContent;
     expect(shown).toContain("If it goes well+5 Government trust");
     expect(shown).toContain("If it doesn'tNothing else changes");
+    // A hidden note says nothing, unless it changes something the player would notice.
+    const note = { kind: "set-flag", subject: { type: "player-lab" } } as const;
+    const rivals = { ...note, flag: "pact:answer", value: "rivals-behave" } as const;
+    render({
+      ...item,
+      options: [{ ...gamble, stakes: [{ ...stakes, well: [rivals] }] }],
+    });
+    expect(mount.querySelector(".event-stakes")?.textContent).toContain(
+      "If it goes wellEvery rival slows down until the pact ends",
+    );
     // An empty list of certain effects beside the stakes would read like a promise.
     expect(mount.textContent).not.toContain("No immediate stat change");
 
