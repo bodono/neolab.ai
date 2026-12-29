@@ -65,6 +65,7 @@ function addProject(
   slots: number,
   status: ProjectState["status"] = "queued",
   facility = "base:facility.staff-commons-1",
+  weeks = 20,
 ): ProjectId {
   const id = `run:project:${name}` as ProjectId;
   state.projects[id] = {
@@ -75,7 +76,7 @@ function addProject(
     status,
     createdAt: tick(0),
     ...(status === "active" ? { startedAt: tick(0) } : {}),
-    expectedDurationWeeks: 20,
+    expectedDurationWeeks: weeks,
     progress: 0,
     reservations: { majorProjectSlots: slots },
     assignedResearcherIds: [],
@@ -123,11 +124,11 @@ function waits(state: Readonly<GameState>): Record<string, string> {
 }
 
 describe("the project queue", () => {
-  it("does not let one-slot work overtake a two-slot building", () => {
+  it("does not let one-slot work hold up a two-slot building", () => {
     const state = newState();
     addProject(state, "running", 1, "active");
     addProject(state, "fusion", 2);
-    addProject(state, "audit", 1);
+    addProject(state, "audit", 1, "queued", undefined, 21);
     expect(waits(state)).toEqual({ fusion: "project-slot", audit: "earlier-project" });
 
     // The free slot goes to the building once the other one opens.
@@ -136,6 +137,57 @@ describe("the project queue", () => {
     running.status = "completed";
     running.progress = 1;
     expect(waits(state)).toEqual({ fusion: "starts", audit: "project-slot" });
+  });
+
+  it("lends the waiting slot to work that ends before the building could start", () => {
+    let state: Readonly<GameState> = newState();
+    const mutable = state as Mutable;
+    const running = addProject(mutable, "running", 1, "active");
+    const fusion = addProject(mutable, "fusion", 2);
+    addProject(mutable, "long", 1, "queued", undefined, 21);
+    const short = addProject(mutable, "short", 1, "queued", undefined, 20);
+    addProject(mutable, "late", 1, "queued", undefined, 4);
+    // One slot is spare for the 20 weeks that the running work has left.
+    expect(waits(state)).toEqual({
+      fusion: "project-slot",
+      long: "earlier-project",
+      short: "starts",
+      late: "earlier-project",
+    });
+    const forecast = forecastQueue(state, content, state.run.playerLabId);
+    expect(forecast.startsInWeeks.get(short)).toBe(0);
+    expect(forecast.startsInWeeks.get(fusion)).toBe(20);
+
+    let began: number | undefined;
+    for (let week = 1; week <= 22 && began === undefined; week += 1) {
+      state = advanceOneTick(state, content).state;
+      if (state.projects[fusion]?.status === "active") began = week;
+    }
+    expect(began).toBe(20);
+    expect(state.projects[running]?.status).toBe("completed");
+    expect(state.projects[short]?.status).toBe("completed");
+  });
+
+  it("says how long a slot is spare, and for nothing once it is lent", () => {
+    const state = newState();
+    const labId = state.run.playerLabId;
+    addProject(state, "running", 1, "active");
+    addProject(state, "fusion", 2);
+    expect(forecastQueue(state, content, labId).spareSlots).toEqual([
+      { startsInWeeks: 0, forWeeks: 20 },
+    ]);
+    addProject(state, "short", 1, "queued", undefined, 6);
+    expect(forecastQueue(state, content, labId).spareSlots).toEqual([
+      { startsInWeeks: 6, forWeeks: 14 },
+    ]);
+  });
+
+  it("lends nothing when nobody knows how long the wait is", () => {
+    const state = newState();
+    addProject(state, "running", 1, "paused");
+    addProject(state, "fusion", 2);
+    addProject(state, "short", 1, "queued", undefined, 1);
+    expect(waits(state)).toEqual({ fusion: "project-slot", short: "earlier-project" });
   });
 
   it("holds no slot for work the lab is too small to start at all", () => {

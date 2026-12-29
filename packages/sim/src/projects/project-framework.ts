@@ -161,6 +161,14 @@ export interface QueuedProjectStart {
   readonly waitingForProjectId?: ProjectId;
   /** This one is at the front and keeps the free slots for itself. */
   readonly holdsFreeSlots?: true;
+  /** Slots it is not using yet, for work that ends before it could start anyway. */
+  readonly spareUntilItStarts?: SpareSlots;
+}
+
+/** A free slot that is promised to a bigger project, and for how long it is spare. */
+export interface SpareSlots {
+  readonly slots: number;
+  readonly weeks: number;
 }
 
 /** Queued projects in the lab's own order, with crisis work ahead of the rest. */
@@ -187,7 +195,9 @@ export function queuedProjectsInOrder(
  * Ordinary work starts strictly in queue order. A two-slot building at the
  * front holds the first free slot until a second one opens; otherwise every
  * one-slot test queued after it would overtake it and it might never start.
- * The player can move work up, or take it off, when that wait is not worth it.
+ * Work that ends before that second slot opens costs the building nothing, so it
+ * may use the first one meanwhile. For anything longer the player has to choose,
+ * and can move it up.
  */
 export function planQueuedProjectStarts(
   state: Readonly<GameState>,
@@ -201,6 +211,7 @@ export function planQueuedProjectStarts(
       free: capacity.availableMajorProjectSlots,
       largest: capacity.majorProjectSlots - capacity.recoveryMajorProjectSlots,
       crisis: capacity.occupiedCrisisSlots,
+      opensIn: slotOpenings(content, runningProjects(state, labId)),
     },
     (project) =>
       requireHandler(DEFAULT_PROJECT_HANDLERS, project.kind).canActivate?.(
@@ -217,6 +228,63 @@ interface QueueRoom {
   readonly largest: number;
   /** Slots crisis work already uses. */
   readonly crisis: number;
+  /** Weeks until this many more slots are free, unless nobody can say. */
+  readonly opensIn: (
+    slots: number,
+    startingNow: readonly ProjectState[],
+  ) => number | undefined;
+}
+
+interface RunningProject {
+  readonly project: ProjectState;
+  /** Weeks from now. Nobody knows when paused work goes on. */
+  readonly endsIn: number;
+}
+
+function runningProjects(
+  state: Readonly<GameState>,
+  labId: LabId,
+): readonly RunningProject[] {
+  return requireLab(state, labId).projects.projectIds.flatMap((projectId) => {
+    const project = state.projects[projectId];
+    if (project?.status !== "active" && project?.status !== "paused") return [];
+    return [
+      {
+        project,
+        endsIn: project.status === "paused" ? Infinity : weeksOfWorkLeft(project),
+      },
+    ];
+  });
+}
+
+/** Slots that a building adds to the lab once it stands. */
+function bonusSlots(content: CompiledContent, { payload }: ProjectState): number {
+  return payload.kind === "construction"
+    ? (content.facilities[payload.facilityDefinitionId]?.bonusMajorProjectSlots ?? 0)
+    : 0;
+}
+
+function slotOpenings(
+  content: CompiledContent,
+  running: readonly RunningProject[],
+  now = 0,
+): QueueRoom["opensIn"] {
+  return (slots, startingNow) => {
+    const inOrder = [
+      ...running,
+      ...startingNow.map((project) => ({
+        project,
+        endsIn: now + project.expectedDurationWeeks,
+      })),
+    ].sort((left, right) => left.endsIn - right.endsIn);
+    let opened = 0;
+    for (const { project, endsIn } of inOrder) {
+      if (!Number.isFinite(endsIn)) return undefined;
+      opened += project.reservations.majorProjectSlots + bonusSlots(content, project);
+      if (opened >= slots) return Math.max(0, endsIn - now);
+    }
+    return undefined;
+  };
 }
 
 function serveQueue(
@@ -226,11 +294,12 @@ function serveQueue(
 ): readonly QueuedProjectStart[] {
   let majorAvailable = room.free;
   let crisisFloorRemaining = Math.max(0, CRISIS_SLOT_FLOOR - room.crisis);
-  let heldForProjectId: ProjectId | undefined;
+  let held: { readonly id: ProjectId; readonly startsIn: number | undefined } | undefined;
   // Crisis projects start first: freed slots always go to the crisis
   // before construction, and the floor guarantees the crisis is never
   // starved by a fully committed campus.
-  return queue.map((project): QueuedProjectStart => {
+  const startingNow: ProjectState[] = [];
+  const starts = queue.map((project): QueuedProjectStart => {
     if (!ready(project)) return { project, wait: "prerequisite" };
     const slots = project.reservations.majorProjectSlots;
     if (project.kind === "crisis") {
@@ -239,25 +308,41 @@ function serveQueue(
       }
       crisisFloorRemaining = Math.max(0, crisisFloorRemaining - slots);
       majorAvailable = Math.max(0, majorAvailable - slots);
+      startingNow.push(project);
       return { project };
     }
-    if (heldForProjectId !== undefined && slots > 0) {
-      return {
-        project,
-        wait: "earlier-project",
-        waitingForProjectId: heldForProjectId,
-      };
+    if (held !== undefined && slots > 0) {
+      if (
+        held.startsIn !== undefined &&
+        slots <= majorAvailable &&
+        project.expectedDurationWeeks <= held.startsIn
+      ) {
+        majorAvailable -= slots;
+        return { project };
+      }
+      return { project, wait: "earlier-project", waitingForProjectId: held.id };
     }
     if (slots > majorAvailable) {
       // Work too large for the lab as it stands holds nothing: no slot that
       // opens could ever start it.
       if (slots > room.largest) return { project, wait: "project-slot" };
-      heldForProjectId = project.id;
+      held = {
+        id: project.id,
+        startsIn: room.opensIn(slots - majorAvailable, startingNow),
+      };
       return { project, wait: "project-slot", holdsFreeSlots: true };
     }
     majorAvailable -= slots;
+    startingNow.push(project);
     return { project };
   });
+  const weeks = held?.startsIn;
+  if (weeks === undefined || weeks === 0 || majorAvailable === 0) return starts;
+  return starts.map((start) =>
+    start.holdsFreeSlots === true
+      ? { ...start, spareUntilItStarts: { slots: majorAvailable, weeks } }
+      : start,
+  );
 }
 
 export interface QueueForecast {
@@ -265,6 +350,14 @@ export interface QueueForecast {
   readonly startsInWeeks: ReadonlyMap<ProjectId, number>;
   /** The same for work ordered now, by how many slots it needs. */
   readonly newWorkStartsInWeeks: Readonly<Partial<Record<1 | 2, number>>>;
+  /** When a slot stands spare behind a bigger project, soonest first, and for how long. */
+  readonly spareSlots: readonly SpareSlotForecast[];
+}
+
+/** One-slot work that takes no longer than this many weeks may start in that week. */
+export interface SpareSlotForecast {
+  readonly startsInWeeks: number;
+  readonly forWeeks: number;
 }
 
 function earlierTestUnderWay(
@@ -294,22 +387,7 @@ export function forecastQueue(
   labId: LabId,
 ): QueueForecast {
   const capacity = calculateProjectCapacity(state, content, labId);
-  const running = requireLab(state, labId)
-    .projects.projectIds.map((projectId) => state.projects[projectId])
-    .filter(
-      (project): project is ProjectState =>
-        project?.status === "active" || project?.status === "paused",
-    )
-    .map((project) => ({
-      project,
-      // Nobody knows when paused work goes on.
-      endsIn: project.status === "paused" ? Infinity : weeksOfWorkLeft(project),
-    }));
-  const bonusSlots = (project: ProjectState): number =>
-    project.payload.kind === "construction"
-      ? (content.facilities[project.payload.facilityDefinitionId]
-          ?.bonusMajorProjectSlots ?? 0)
-      : 0;
+  const running = [...runningProjects(state, labId)];
   const usedSlots = (crisisOnly = false): number =>
     running
       .filter(({ project }) => !crisisOnly || project.kind === "crisis")
@@ -337,6 +415,7 @@ export function forecastQueue(
   let week = 0;
   const startsInWeeks = new Map<ProjectId, number>();
   const newWorkStartsInWeeks: Partial<Record<1 | 2, number>> = {};
+  const spareSlots: SpareSlotForecast[] = [];
   for (;;) {
     const largest =
       totalMajorProjectSlots(facilityBonus) - capacity.recoveryMajorProjectSlots;
@@ -344,6 +423,7 @@ export function forecastQueue(
       free: Math.max(0, largest - usedSlots()),
       largest,
       crisis: usedSlots(true),
+      opensIn: slotOpenings(content, running, week),
     };
     const starts = serveQueue(waiting, room, ({ id }) => {
       if (!needs.has(id)) return true;
@@ -353,6 +433,13 @@ export function forecastQueue(
     const left = slotsLeftByQueue(starts, room.free);
     if (left >= 1) newWorkStartsInWeeks[1] ??= week;
     if (left >= 2) newWorkStartsInWeeks[2] ??= week;
+    const spare = starts.find((start) => start.spareUntilItStarts !== undefined);
+    if (
+      spare?.spareUntilItStarts !== undefined &&
+      newWorkStartsInWeeks[1] === undefined
+    ) {
+      spareSlots.push({ startsInWeeks: week, forWeeks: spare.spareUntilItStarts.weeks });
+    }
     for (const { project, wait } of starts) {
       if (wait !== undefined) continue;
       startsInWeeks.set(project.id, week);
@@ -362,13 +449,13 @@ export function forecastQueue(
     const next = Math.min(...running.map(({ endsIn }) => endsIn));
     const everythingKnown = waiting.length === 0 && newWorkStartsInWeeks[2] !== undefined;
     if (everythingKnown || !Number.isFinite(next)) {
-      return { startsInWeeks, newWorkStartsInWeeks };
+      return { startsInWeeks, newWorkStartsInWeeks, spareSlots };
     }
     week = Math.max(week, next);
     for (let index = running.length - 1; index >= 0; index -= 1) {
       const done = running[index];
       if (done === undefined || done.endsIn > week) continue;
-      facilityBonus += bonusSlots(done.project);
+      facilityBonus += bonusSlots(content, done.project);
       reported.add(done.project.id);
       running.splice(index, 1);
     }

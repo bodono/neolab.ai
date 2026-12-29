@@ -240,6 +240,9 @@ export function MajorProjectsPanel({
     .slice(0, capacity.majorProjectSlots + surgeSlots)
     .map((assignment, slotIndex) => ({ assignment, slotIndex }));
   const freeSlots = Math.max(0, capacity.majorProjectSlots - occupiedSlots.length);
+  const spareWeeks = capacity.spareSlots.find(
+    ({ startsInWeeks }) => startsInWeeks === 0,
+  )?.forWeeks;
   const slotMarkers = Array.from(
     { length: capacity.majorProjectSlots + surgeSlots },
     (_, slotIndex) => {
@@ -307,9 +310,9 @@ export function MajorProjectsPanel({
             </span>
           </div>
           <MechanicHelp label="Major-project slots">
-            Training, evaluations, construction, fundraising and crisis work each use a
-            slot. Queued work starts in order; a two-slot project keeps the first free
-            slot until a second opens.
+            Every project uses a slot, and queued work starts in order. A two-slot project
+            holds its first free slot until a second one opens. Work that ends before then
+            may use it.
           </MechanicHelp>
         </div>
       </header>
@@ -334,8 +337,10 @@ export function MajorProjectsPanel({
                 {freeSlots} slot{freeSlots === 1 ? "" : "s"} free, held for{" "}
                 {capacity.slotsHeldFor.displayName},
               </strong>{" "}
-              which needs {capacity.slotsHeldFor.slotsNeeded}. Move other work ahead of it
-              to use the slot now.
+              which needs {capacity.slotsHeldFor.slotsNeeded}.{" "}
+              {spareWeeks === undefined
+                ? "Move other work ahead of it to use the slot now."
+                : `Work of up to ${String(spareWeeks)} week${spareWeeks === 1 ? "" : "s"} can use the slot meanwhile. To start anything longer, move it ahead.`}
             </>
           ) : (
             <>

@@ -319,6 +319,7 @@ export function FundraisingDialog({
                       view,
                       `Start ${view.fundraising.nextRoundLabel} · ${campaign.displayName}`,
                       `Queue ${view.fundraising.nextRoundLabel} · ${campaign.displayName}`,
+                      { weeks: campaign.durationWeeks },
                     )}
                   </button>
                 </article>

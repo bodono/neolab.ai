@@ -583,6 +583,7 @@ export function WorldWorkspace({
                         view,
                         "Commission",
                         "Add to project queue",
+                        { weeks: option.durationWeeks },
                       )}
                     </button>
                   </article>

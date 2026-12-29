@@ -31,8 +31,12 @@ function FacilityCatalogueCard({
     blocker.toLowerCase().includes("insufficient cash"),
   );
   const unlockRequirement = facility.unmetPrerequisiteDisplayNames.join(" + ");
-  const willQueue = majorProjectWillQueue(view, facility.majorProjectSlotsRequired);
-  const queueWait = majorProjectWait(view, facility.majorProjectSlotsRequired);
+  const work = {
+    slots: facility.majorProjectSlotsRequired,
+    weeks: facility.durationWeeks,
+  };
+  const willQueue = majorProjectWillQueue(view, work);
+  const queueWait = majorProjectWait(view, work);
   const buttonLabel = facility.upcoming
     ? "Upcoming"
     : facility.completed
