@@ -1807,7 +1807,8 @@ export function AnomalyInvestigationDialog({
                     runtime.dispatch(
                       anomalyCommand(view, anomaly.anomalyId, "investigate"),
                     );
-                    onDecided();
+                    // Not "decided": if the job is called off, the warning asks again.
+                    onLeave();
                   }}
                 >
                   {majorProjectActionLabel(

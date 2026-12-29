@@ -4,6 +4,7 @@ import { labFeatureUnlocked } from "../campaign/lab-maturity.ts";
 import { AGI_COMPONENT_RULES } from "../endgame/candidate-programme.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
+import { weeksUntilWarningAsksAgain } from "../evaluations/evaluations.ts";
 import { formatValuation } from "../finance/valuation.ts";
 import { EMERGENCY_BRIDGE_INTERVAL_WEEKS } from "../fundraising/fundraising.ts";
 import type { LabId, ProjectId } from "../model/ids.ts";
@@ -162,6 +163,17 @@ export function quoteProjectCancellation(
   }
   if (payload.kind === "training" && !untouched) {
     notes.push("The model is abandoned. Its GPUs are free again at once.");
+  }
+  if (payload.kind === "anomaly-investigation" && payload.mode !== "mitigation") {
+    const warning = state.anomalies[payload.anomalyId];
+    if (warning !== undefined && (warning.investigationAttempts ?? 0) === 0) {
+      const weeks = weeksUntilWarningAsksAgain(warning);
+      notes.push(
+        weeks === 1
+          ? "The warning asks for an answer again next week."
+          : `The warning stays open and asks again in ${String(weeks)} weeks.`,
+      );
+    }
   }
   if (payload.kind === "lobbying" && payload.approach === "aggressive-access") {
     notes.push("The rise in Capture Concern stays: people saw the lab ask.");
