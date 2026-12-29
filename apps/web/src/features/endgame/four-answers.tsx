@@ -74,7 +74,10 @@ function safetyText({ measured, untested, caught }: Candidate["safety"]): string
   const groups = (["reassuring", "concerning", "uncertain"] as const).map(
     (reading) =>
       [
-        SAFETY_READING_TEXT[reading],
+        // Next to what it was caught at, "looks good" would sound like the last word.
+        reading === "reassuring" && caught.length > 0
+          ? "Good in tests"
+          : SAFETY_READING_TEXT[reading],
         measured.filter((trait) => trait.reading === reading).map(({ label }) => label),
       ] as const,
   );

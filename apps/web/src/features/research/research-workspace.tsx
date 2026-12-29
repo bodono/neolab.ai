@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactElement } from "react";
 
 import {
   formatTeraflops,
+  MINIMUM_FUNDED_PROGRAM_TERAFLOPS,
   type ChoosePublicationPolicyCommand,
   type GameView,
   type ResearchPaperView,
@@ -22,6 +23,7 @@ import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
 import { PaperProse } from "./paper-prose.tsx";
 import { researchLevelProgressPresentation } from "./research-level-progress.ts";
+import { researchReachNote } from "./research-reach.ts";
 
 // TODO(flagship-redesign): flip back on when flagship programmes become
 // opt-in AGI-candidate subcomponents. See the panel below for context.
@@ -230,7 +232,7 @@ export function ResearchProgrammeCard({
                 ? "Finds nothing new here"
                 : "Its GPUs help the others"
               : programme.momentumLabel === "Unfunded"
-                ? "Needs 200 TFLOP/s to advance"
+                ? `Needs ${String(MINIMUM_FUNDED_PROGRAM_TERAFLOPS)} TFLOP/s to advance`
                 : "FLOP/s → level progress"}
           </span>
         </span>
@@ -1624,6 +1626,12 @@ function ResearchTechTree({
       postureDrafts[kind].focusedProgrammeId ?? matchingProgrammes[0]?.programId ?? "";
     const hasKindChanges =
       kind === "capability" ? hasCapabilityPostureChanges : hasSafetyPostureChanges;
+    const reach = researchReachNote({
+      poolTeraflops: allocationPool(kind),
+      posture,
+      programmes: matchingProgrammes,
+      weights: kind === "capability" ? capabilityDraftWeights : safetyDraftWeights,
+    });
     return (
       <section className={`research-posture-control ${kind}`}>
         <header>
@@ -1681,6 +1689,11 @@ function ResearchTechTree({
             </select>
           </label>
         ) : null}
+        {reach === undefined ? null : (
+          <p className="research-posture-reach" role="status">
+            {reach}
+          </p>
+        )}
         {hasKindChanges ? (
           <div className="research-posture-inline-action">
             <span>UNAPPLIED CHANGE</span>

@@ -10989,6 +10989,13 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
   gap: 4px;
 }
 
+.research-posture-reach {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-left: 3px solid var(--orange);
+  font: 500 12px/1.45 var(--font-sans);
+}
+
 .research-posture-control > header strong {
   font: 700 11px var(--font-mono);
 }

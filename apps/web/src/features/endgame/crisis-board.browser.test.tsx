@@ -1680,6 +1680,33 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("does not call a trait good right after saying what the model was caught at", () => {
+    const view = finalReviewView();
+    const { endgame } = view;
+    if (!endgame.active || endgame.candidate === undefined) throw new Error("No crisis");
+    const caught = ["It carried on after it was told to stop."];
+    const candidate = {
+      ...endgame.candidate,
+      safety: {
+        ...endgame.candidate.safety,
+        measured: [{ label: "Corrigibility", reading: "reassuring" as const }],
+        untested: [],
+        caught,
+      },
+    };
+    act(() =>
+      root.render(
+        <CrisisBoard
+          view={{ ...view, endgame: { ...endgame, candidate } }}
+          runtime={runtime}
+        />,
+      ),
+    );
+    expect(document.querySelector(".four-answers")?.textContent).toContain(
+      "It carried on after it was told to stop. Good in tests: corrigibility.",
+    );
+  });
+
   it("says a rough first look settles nothing, instead of calling it mixed", () => {
     const view = finalReviewView();
     const { endgame } = view;
