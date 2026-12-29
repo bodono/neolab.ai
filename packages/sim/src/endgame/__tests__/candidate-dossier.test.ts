@@ -88,7 +88,7 @@ describe("candidate safety dossier", () => {
   it("lets no good test talk away what the lab has seen the model do", () => {
     const reassuring = { caught: [], grave: false } as const;
     expect(safetyHeadlineAfterConduct("Reassuring", reassuring)).toBe("Reassuring");
-    const state = playerState() as DeepMutable<GameState>;
+    const state = playerState();
     const modelId = currentModelId(state);
     const model = state.models[modelId];
     if (model === undefined) throw new Error("Model missing");
