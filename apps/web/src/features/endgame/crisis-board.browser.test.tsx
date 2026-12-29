@@ -678,6 +678,7 @@ function finalReviewView(): GameView {
               exposureBand: "lower",
               controlRisk: CONTROL_RISK,
               hopes: {
+                permission: "Very likely",
                 cooperation: "Maybe or likely",
                 benefit: "Likely",
                 benefitRestsOn: ["Science 91", "Readiness 78"],
@@ -919,14 +920,17 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
   let mount: HTMLDivElement;
   let dispatch: ReturnType<typeof vi.fn>;
   let runtime: BrowserGameRuntime;
+  let getView: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     document.body.innerHTML = "<div id='mount'></div>";
     mount = document.querySelector<HTMLDivElement>("#mount")!;
     root = createRoot(mount);
     dispatch = vi.fn();
+    getView = vi.fn();
     runtime = {
       dispatch,
+      getView,
       pause: vi.fn(),
       validate: vi.fn(() => ({ ok: true, preview: { summary: "accepted" } })),
     } as unknown as BrowserGameRuntime;
@@ -1803,8 +1807,26 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     },
   );
 
-  it("clears an open alarm from the crisis board in one step", () => {
-    act(() => root.render(<CrisisBoard view={alarmView({})} runtime={runtime} />));
+  it("clears an open alarm from the crisis board in one step, and says what it was", () => {
+    const view = alarmView({});
+    act(() => root.render(<CrisisBoard view={view} runtime={runtime} />));
+    const [artifact] = view.models.candidateCustody.artifacts;
+    const reviewed = (outcome: string): GameView =>
+      ({
+        ...view,
+        models: {
+          ...view.models,
+          candidateCustody: {
+            artifacts: [
+              {
+                ...artifact,
+                lastReviewedSignal: { outcome, resolvedAtTick: view.meta.tick },
+              },
+            ],
+          },
+        },
+      }) as unknown as GameView;
+    getView.mockReturnValue(reviewed("confirmed-safety-signal"));
     const panel = document.querySelector<HTMLElement>(".crisis-alarm-panel");
     expect(panel?.textContent).toContain("Aquarius-9 cannot launch with an alarm open.");
     expect(panel?.textContent).toContain(
@@ -1818,6 +1840,14 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(
       dispatch.mock.calls.map(([command]) => (command as { kind: string }).kind),
     ).toEqual(["isolate-candidate-artifact", "resolve-candidate-incident"]);
+    const verdict = () => document.querySelector(".crisis-notice")?.textContent;
+    expect(verdict()).toContain("The alarm was real.");
+    getView.mockReturnValue(reviewed("benign-operational-cause"));
+    act(() => clear?.click());
+    expect(verdict()).toContain("It was a false alarm.");
+    getView.mockReturnValue(view);
+    act(() => clear?.click());
+    expect(verdict()).toContain("The alarm is closed");
   });
 
   it("says what blocks the review and still offers retirement", () => {

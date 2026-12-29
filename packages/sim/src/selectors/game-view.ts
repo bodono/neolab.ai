@@ -2538,6 +2538,8 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly deployed: boolean;
   /** Other models the lab can still nominate, which this alarm does not touch. */
   readonly otherCandidates: number;
+  /** The nominated model, when the alarm is about a different one. */
+  readonly nominatedModelName?: string;
   /** The step that closes the alarm. */
   readonly closedBy: CandidateAlarmRemedy;
 }
@@ -6941,6 +6943,17 @@ export function projectGameView(
           state.endgame.stage !== "inactive" &&
           state.endgame.stage !== "candidate-activation" &&
           state.endgame.candidateModelId === item.modelId;
+        // The model on its way to a launch, which a withdrawn or launched one is not.
+        const nominatedModel =
+          state.endgame.stage === "confirmation" ||
+          state.endgame.stage === "evidence-sprint" ||
+          state.endgame.stage === "pressure-collision" ||
+          state.endgame.stage === "final-review" ||
+          state.endgame.stage === "rollout"
+            ? nominated
+              ? undefined
+              : state.models[state.endgame.candidateModelId]
+            : undefined;
         const sales = isolationHandover(state, item.modelId)?.text;
         const onSale =
           sales === undefined ||
@@ -6978,6 +6991,9 @@ export function projectGameView(
           otherCandidates: nominated
             ? 0
             : otherHeldCandidateIds(state, item.modelId).length,
+          ...(nominatedModel === undefined
+            ? {}
+            : { nominatedModelName: nominatedModel.displayName }),
           closedBy:
             incidentModel === undefined
               ? "review"

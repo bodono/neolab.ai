@@ -39,6 +39,7 @@ import { ModelSafetyAtAGlance } from "../models/model-safety-at-a-glance.tsx";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
+import { alarmVerdict } from "./alarm-verdict.ts";
 import { CandidateAlarmPanel } from "./candidate-alarm-panel.tsx";
 import {
   CandidateNominationConfirmationContent,
@@ -1262,6 +1263,15 @@ function FinalReview({
                 <p>{route.description}</p>
                 <dl className="route-hopes">
                   <div>
+                    <dt>Will it be allowed?</dt>
+                    <dd>
+                      {route.hopes.permission}
+                      {route.id === "government-licensed-deployment" ? null : (
+                        <small>The government can refuse once you commit</small>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
                     <dt>Will it work with us?</dt>
                     <dd>{route.hopes.cooperation}</dd>
                   </div>
@@ -1984,7 +1994,9 @@ export function CrisisBoard({
     ) {
       return;
     }
-    execute(resolveCandidateIncidentCommand(view, artifact.modelId));
+    if (execute(resolveCandidateIncidentCommand(view, artifact.modelId))) {
+      setNotice(alarmVerdict(runtime.getView(), artifact.modelId));
+    }
   }
 
   function respond(id: string): void {

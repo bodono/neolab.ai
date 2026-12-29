@@ -169,13 +169,16 @@ export function CandidateContainmentIncidentAlertDialog({
               ? "THE ARCHIVE STAYS SEALED"
               : item.deployed
                 ? "ALARM ON A DEPLOYED MODEL"
-                : item.otherCandidates > 0
+                : item.otherCandidates > 0 || item.nominatedModelName !== undefined
                   ? "THIS MODEL CAN'T BE NOMINATED"
                   : "CANDIDACY HALTED"}
           </strong>
           <p>{item.consequence}</p>
           <ul>
-            {item.sealed || item.deployed ? null : item.otherCandidates > 0 ? (
+            {item.sealed || item.deployed ? null : item.nominatedModelName !==
+              undefined ? (
+              <li>The launch of {item.nominatedModelName} is not affected</li>
+            ) : item.otherCandidates > 0 ? (
               <li>
                 {item.otherCandidates === 1
                   ? "Your other candidate is not affected"

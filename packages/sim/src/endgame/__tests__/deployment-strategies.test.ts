@@ -96,6 +96,20 @@ describe("endgame deployment strategy fit", () => {
     ).toBeDefined();
   });
 
+  it("licenses nobody the government does not trust, and says how far off that is", () => {
+    const { state, modelId } = stateAndModel();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    const blockers = (trust: number) => {
+      lab.politics.governmentTrust = rating(trust);
+      return deploymentStrategies(state, content, modelId as never).find(
+        ({ id }) => id === "government-licensed-deployment",
+      )?.blockers;
+    };
+    expect(blockers(39)).toEqual(["Government trust is 39, and a licence needs 40"]);
+    expect(blockers(40)).toEqual([]);
+  });
+
   it("turns standing government programmes into visible licensed-route fit", () => {
     const { state, modelId } = stateAndModel();
     const before = deploymentStrategies(state, content, modelId as never).find(

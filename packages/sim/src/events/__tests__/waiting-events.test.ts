@@ -13,6 +13,7 @@ import {
   FIRST_WAIT_DECISION_WEEK,
   LAST_WAIT_DECISION_WEEKS_LEFT,
   nominationWait,
+  RIVAL_NEARLY_READY_WEEKS,
 } from "../../endgame/nomination-wait.ts";
 import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
@@ -209,10 +210,16 @@ describe("decisions while the lab may not nominate", () => {
     expect(collectMandatoryTriggers(state, onlyTiredTeam)).toEqual([]);
     const rival = Object.values(state.world.rivals)[0];
     if (rival === undefined) throw new Error("No rival");
-    rival.candidateCountdown = { status: "active" } as unknown as NonNullable<
-      typeof rival.candidateCountdown
-    >;
-    expect(collectMandatoryTriggers(state, onlyTiredTeam)).toHaveLength(1);
+    const launchIn = (weeks: number) => {
+      rival.candidateCountdown = {
+        status: "active",
+        completesAt: state.run.tick + weeks,
+      } as unknown as NonNullable<typeof rival.candidateCountdown>;
+      return collectMandatoryTriggers(state, onlyTiredTeam);
+    };
+    // The team says that the launch is close, so it may not come a year early.
+    expect(launchIn(RIVAL_NEARLY_READY_WEEKS + 1)).toEqual([]);
+    expect(launchIn(RIVAL_NEARLY_READY_WEEKS)).toHaveLength(1);
   });
 });
 
