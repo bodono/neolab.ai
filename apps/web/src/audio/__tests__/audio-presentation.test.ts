@@ -391,6 +391,13 @@ describe("player-safe audio presentation", () => {
         },
       },
     ]);
+    const windowed = {
+      ...view,
+      presentationQueue: [
+        { kind: "capability-tier", attention: "modal", modelId: model.modelId },
+      ],
+    } as unknown as typeof view;
+    expect(cuesForDomainEvent(completed, windowed, 5, 0)[0]?.hasOwnWindow).toBe(true);
     expect(
       cuesForDomainEvent(
         { ...completed, labId: "run:lab:rival:test" as never },

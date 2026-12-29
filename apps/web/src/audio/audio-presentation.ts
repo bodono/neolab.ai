@@ -931,6 +931,7 @@ function eventHasOwnWindow(event: DomainEvent, view: GameView): boolean {
     case "funding-offer-accepted":
       return event.openingRecapitalisation === undefined;
     case "capability-tier-reached":
+    case "training-completed":
       return view.presentationQueue.some(
         (item) =>
           (item.kind === "capability-tier" || item.kind === "candidate-arrival") &&

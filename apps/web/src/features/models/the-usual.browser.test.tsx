@@ -37,6 +37,8 @@ interface Past {
   readonly share?: number;
   readonly weeks?: number;
   readonly promise?: Promised;
+  /** A later model that went without tests. */
+  readonly skipped?: string;
 }
 
 type Promised = NonNullable<GameView["politics"]["office"]["promise"]>;
@@ -119,7 +121,14 @@ describe("the usual, for a new model", () => {
   function withPast(
     view: GameView,
     change: (card: Card) => Card = (card) => card,
-    { tested = true, posture = "normal", share = 0.2, weeks = 16, promise }: Past = {},
+    {
+      tested = true,
+      posture = "normal",
+      share = 0.2,
+      weeks = 16,
+      promise,
+      skipped,
+    }: Past = {},
   ): GameView {
     const current = view.models.cards.find(
       (card) => card.modelId === view.models.currentModelId,
@@ -144,6 +153,7 @@ describe("the usual, for a new model", () => {
         kind: "training",
         training: {
           choice: { posture, durationWeeks: weeks, shareOfFreeCompute: share },
+          committedTeraflops: view.compute.trainableTeraflops * share,
         },
       },
       {
@@ -173,6 +183,17 @@ describe("the usual, for a new model", () => {
             card.modelId === current.modelId ? change(card) : card,
           ),
           earlier,
+          ...(skipped === undefined
+            ? []
+            : [
+                {
+                  ...earlier,
+                  modelId: "model:skipped",
+                  displayName: skipped,
+                  trainedAtTick: -0.5,
+                  evaluations: [],
+                },
+              ]),
         ],
       },
     };
@@ -273,6 +294,13 @@ describe("the usual, for a new model", () => {
     act(() => boxes()[2]!.click());
     act(() => go().click());
     expect(started()).toEqual([...before, "evaluation"].toSorted());
+  });
+
+  it("still offers the usual tests after a weak model that had none", () => {
+    render(true, undefined, { skipped: "Weak-2" });
+    expect(text()).toContain("Test it like Earlier-1");
+    expect(text()).toContain("Weak-2 went without.");
+    expect(boxes().map(({ checked }) => checked)).toEqual([false, true, true]);
   });
 
   it("leaves a run unticked when the lab promised not to start one", () => {

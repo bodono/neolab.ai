@@ -64,7 +64,12 @@ import {
   type CandidateRetirementProcedureId,
 } from "../endgame/candidate-retirement-dialog.tsx";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
-import { lastLaunchChoice, lastTrainingChoice } from "./last-choices.ts";
+import {
+  EVEN_CHANCE,
+  lastLaunchChoice,
+  lastTrainingChoice,
+  runLikeLastTime,
+} from "./last-choices.ts";
 import {
   letTrainingGoFirst,
   trainingCouldStartNow,
@@ -2360,9 +2365,33 @@ function TrainingDialog({
   const floorTeraflops = TRAINING_MIN_ERA_GPUS * eraGpuTeraflops;
   const maxTeraflops = Math.max(0, view.compute.trainableTeraflops);
   const sliderMinTeraflops = Math.min(floorTeraflops, maxTeraflops);
+  const commandFor = (
+    teraflops: number,
+    chosen: Pick<StartTrainingRunCommand, "posture"> & { readonly durationWeeks: number },
+  ) =>
+    trainingCommand(view, {
+      ...(parentModelId === ""
+        ? {}
+        : {
+            parentModelId: parentModelId as NonNullable<
+              Parameters<typeof trainingCommand>[1]["parentModelId"]
+            >,
+          }),
+      posture: chosen.posture,
+      durationWeeks: chosen.durationWeeks,
+      ...(teraflops <= 0 ? {} : { committedTeraflops: teraflops }),
+    });
+  const [likeLastTime] = useState(() =>
+    lastChoice === undefined
+      ? undefined
+      : runLikeLastTime(view, (teraflops) => {
+          const tried = runtime.validate(commandFor(teraflops, lastChoice));
+          return tried.ok ? tried.preview.trainingQuote?.reliability.cleanRun : undefined;
+        }),
+  );
   const defaultTeraflops =
-    lastChoice?.shareOfFreeCompute !== undefined
-      ? lastChoice.shareOfFreeCompute * maxTeraflops
+    likeLastTime !== undefined
+      ? likeLastTime.teraflops
       : view.meta.labMaturity?.stage === "foundation"
         ? maxTeraflops
         : Math.min(
@@ -2378,23 +2407,13 @@ function TrainingDialog({
     trainingEraGpuWeeks(committedTeraflops, durationWeeks, eraGpuTeraflops),
   );
   const scaleDefinition = content.training.scales[derivedBand];
-  const command = trainingCommand(view, {
-    ...(parentModelId === ""
-      ? {}
-      : {
-          parentModelId: parentModelId as NonNullable<
-            Parameters<typeof trainingCommand>[1]["parentModelId"]
-          >,
-        }),
-    posture,
-    durationWeeks,
-    ...(committedTeraflops <= 0 ? {} : { committedTeraflops }),
-  });
+  const command = commandFor(committedTeraflops, { posture, durationWeeks });
   const promiseWarning = view.politics.office.promise?.warnings.training;
   const validation = runtime.validate(command);
   const quote = validation.ok ? validation.preview.trainingQuote : undefined;
   const leaves =
     quote === undefined ? undefined : whatARunLeaves(view, quote.reservedPhysicalGpus);
+  const isRisky = quote !== undefined && quote.reliability.cleanRun < EVEN_CHANCE;
   const successorContinuity = view.models.successorTrainingContinuity;
   const candidateFrontierForecast =
     quote === undefined
@@ -2616,7 +2635,9 @@ function TrainingDialog({
               <p className="training-run-builder-intro">
                 {lastChoice === undefined
                   ? "More time and compute increase capability. Extreme runs fail more often."
-                  : "Set up like your last run. Change anything you like."}
+                  : likeLastTime?.calmer === true
+                    ? "Set up like your last run, but on a smaller share of the fleet. The fleet has grown so much that the same share would probably go wrong. Change anything you like."
+                    : "Set up like your last run. Change anything you like."}
               </p>
               <div className="training-run-primary-choices">
                 <fieldset className="training-choice training-duration-choice">
@@ -3233,7 +3254,11 @@ function TrainingDialog({
           </section>
           <footer
             className={`training-dialog-actions ${
-              failureCooldownError === undefined ? "" : "training-cooldown-active"
+              failureCooldownError !== undefined
+                ? "training-cooldown-active"
+                : isRisky
+                  ? "training-risky"
+                  : ""
             }`}
           >
             <div>
@@ -3242,10 +3267,21 @@ function TrainingDialog({
                   ? "TRAINING LOCKED"
                   : !validation.ok
                     ? "CHECK REQUIRED"
-                    : willQueue
-                      ? "QUEUED AUTHORISATION"
-                      : "READY TO AUTHORISE"}
+                    : isRisky
+                      ? "MORE LIKELY TO GO WRONG THAN NOT"
+                      : willQueue
+                        ? "QUEUED AUTHORISATION"
+                        : "READY TO AUTHORISE"}
               </span>
+              {quote === undefined ? null : (
+                <p className="training-odds-line">
+                  Likely FC{" "}
+                  {formatCapabilityEstimate(quote.estimatedFrontierCapabilityRange[0])}–
+                  {formatCapabilityEstimate(quote.estimatedFrontierCapabilityRange[1])} ·{" "}
+                  {reliabilityPercent(quote.reliability.cleanRun)} chance of a clean run ·{" "}
+                  {reliabilityPercent(quote.reliability.totalLoss)} chance of losing it
+                </p>
+              )}
               {failureCooldownError !== undefined ? (
                 <p className="training-cooldown-message" role="alert">
                   <strong>Post-failure investigation in progress</strong>
@@ -3991,6 +4027,13 @@ export function ModelsWorkspace({
         : hasCompletedProductisation
           ? "Release engineering is complete. Choose a managed access policy below to launch to customers, or keep the model internal."
           : `Next: choose who gets access and how carefully to prepare ${selected.displayName}, then authorise one release programme.`;
+  // Launching a weaker model than the one on sale is allowed, and seldom wise.
+  const betterOnSale = view.models.cards.find(
+    (card) =>
+      card.modelId === view.models.commercialModelId &&
+      card.modelId !== selected.modelId &&
+      card.frontierCapabilityEstimate > selected.frontierCapabilityEstimate,
+  );
   const releaseCommandStatus = selected.deployment.irreversible
     ? "WEIGHTS RELEASED"
     : launchIsLive
@@ -4001,7 +4044,9 @@ export function ModelsWorkspace({
           ? "PREPARING"
           : hasCompletedProductisation
             ? "READY"
-            : "ACTION REQUIRED";
+            : betterOnSale === undefined
+              ? "ACTION REQUIRED"
+              : "OPTIONAL";
   const releaseCommandDetail = selected.deployment.irreversible
     ? "This model's weights are permanently public."
     : launchIsLive
@@ -4012,7 +4057,9 @@ export function ModelsWorkspace({
           ? "Release preparation is in progress."
           : hasCompletedProductisation
             ? "Release preparation is complete."
-            : `${selected.displayName} remains internal with no launch plan.`;
+            : betterOnSale === undefined
+              ? `${selected.displayName} remains internal with no launch plan.`
+              : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
   const releaseCommandActionLabel = canOpenProductisation
     ? productisationLifecycle === "unconfigured"
       ? "Configure launch"

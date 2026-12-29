@@ -50,7 +50,10 @@ import { BonusesPanel } from "../features/progress/bonuses-panel.tsx";
 import { MajorProjectsPanel } from "../features/progress/major-projects-panel.tsx";
 import { HowToPlayDialog } from "../features/help/how-to-play-dialog.tsx";
 import { MechanicHelp } from "../features/help/mechanic-help.tsx";
-import { LabMaturityPanel } from "../features/progress/lab-maturity-panel.tsx";
+import {
+  LabMaturityPanel,
+  NextObjectiveStrip,
+} from "../features/progress/lab-maturity-panel.tsx";
 import {
   PeopleWorkspace,
   RecruitResearcherDialog,
@@ -382,7 +385,11 @@ export function GameShell({
     clock.autoPauseReasons,
     view.fundraising.activeCampaign?.status,
   ).filter(
-    (reason) => reason !== "bankruptcy-warning" || view.finance.insolvencyClock.active,
+    (reason) =>
+      // A new chapter and a new model have a window of their own, which has said why.
+      reason !== "manual" &&
+      (reason !== "training-complete" || view.race !== undefined) &&
+      (reason !== "bankruptcy-warning" || view.finance.insolvencyClock.active),
   );
   const runEnded = view.meta.status !== "active";
   const terminalIncidentResult = view.presentationQueue.find(
@@ -2107,9 +2114,10 @@ export function GameShell({
         </nav>
 
         <div id="game-workspace-top" className="game-console-main">
+          <NextObjectiveStrip view={view} section={section} onGo={navigateSection} />
           {section === "overview" ? (
             <div className="overview-workspace">
-              <LabMaturityPanel view={view} />
+              <LabMaturityPanel view={view} onGo={navigateSection} />
 
               {unlockedFeatures.has("models") ? (
                 <MajorProjectsPanel runtime={runtime} view={view} />

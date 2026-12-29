@@ -378,18 +378,20 @@ export function buildAdvisoryRecommendations(
     servingDemandFleetShareBasisPoints > 0 &&
     view.compute.allocation.serving.basisPoints < servingDemandFleetShareBasisPoints
   ) {
+    // A lab that already earns more than it spends has a choice, not an emergency.
+    const pressing = view.market.unmetTeraflops > 0 && !view.finance.runway.isInfinite;
     recommendations.push({
       id: "serve-demand",
-      score: view.market.unmetTeraflops > 0 ? 100 : 86,
+      score: pressing ? 100 : 86,
       adviser: "CFO",
       title:
         view.market.unmetTeraflops > 0
           ? "Customers are asking for more compute"
           : "The deployed model can support serving revenue",
-      reason: `Customers currently request ${formatTeraflops(view.market.requestedTeraflops)} of inference compute. Serving earns cash but diverts the same effective compute from research.`,
+      reason: `Customers currently request ${formatTeraflops(view.market.requestedTeraflops)} of inference compute. Serving earns cash but diverts the same effective compute from research.${view.finance.runway.isInfinite ? " The lab already earns more than it spends." : ""}`,
       actionLabel: "Review GPU allocation",
       destination: "compute",
-      urgency: view.market.unmetTeraflops > 0 ? "now" : "next",
+      urgency: pressing ? "now" : "next",
     });
   }
 

@@ -87,7 +87,7 @@ describe("forms that open on the last answers", () => {
   });
 
   /** The real view, plus the record of an earlier run and an earlier launch. */
-  function render(): GameView {
+  function render(earlierIsBetterAndOnSale = false): GameView {
     const view = runtime.getSnapshot().gameView;
     const current = view.models.cards.find(
       (card) => card.modelId === view.models.currentModelId,
@@ -108,6 +108,7 @@ describe("forms that open on the last answers", () => {
         kind: "training",
         training: {
           choice: { posture: "yolo", durationWeeks: 16, shareOfFreeCompute: 0.5 },
+          committedTeraflops: view.compute.trainableTeraflops * 0.5,
         },
       },
       {
@@ -120,7 +121,19 @@ describe("forms that open on the last answers", () => {
     const shown: GameView = {
       ...view,
       facilities: { ...view.facilities, projects },
-      models: { ...view.models, cards: [...view.models.cards, earlier] },
+      models: {
+        ...view.models,
+        cards: [
+          ...view.models.cards,
+          earlierIsBetterAndOnSale
+            ? {
+                ...earlier,
+                frontierCapabilityEstimate: current.frontierCapabilityEstimate + 5,
+              }
+            : earlier,
+        ],
+        ...(earlierIsBetterAndOnSale ? { commercialModelId: "model:earlier" } : {}),
+      },
     };
     act(() =>
       root.render(
@@ -153,6 +166,24 @@ describe("forms that open on the last answers", () => {
     ).toBe("yolo");
     const slider = document.querySelector<HTMLInputElement>("input[type=range]");
     expect(Number(slider?.value) / view.compute.trainableTeraflops).toBeCloseTo(0.5, 2);
+  });
+
+  it("says beside the button how the run is likely to go", () => {
+    render();
+    act(() => button("Configure training").click());
+    const line = document.querySelector(".training-odds-line")?.textContent ?? "";
+    expect(line).toMatch(/^Likely FC \S+–\S+ · /);
+    expect(line).toMatch(/\d+% chance of a clean run · .+% chance of losing it$/);
+  });
+
+  it("doesn't press the player to launch a model that is worse than the one on sale", () => {
+    render();
+    expect(document.body.textContent).toContain("ACTION REQUIRED");
+    render(true);
+    expect(document.body.textContent).not.toContain("ACTION REQUIRED");
+    expect(document.body.textContent).toContain(
+      "scores below Earlier-1, which is on sale. You can leave it internal.",
+    );
   });
 
   it("says what a run leaves for research", () => {

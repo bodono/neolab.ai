@@ -32,6 +32,34 @@ export function computeLikeLastTime(view: GameView, share: number): number {
   return Math.min(most, Math.max(least, share * most));
 }
 
+/** Below this, a run is more likely to go wrong than not. */
+export const EVEN_CHANCE = 0.5;
+
+/**
+ * The same share of the fleet as last time, unless the fleet has grown so much since
+ * that the same share is a far bigger run, and would probably go wrong. Then it is the
+ * biggest step up from the last run that has an even chance or better.
+ */
+export function runLikeLastTime(
+  view: GameView,
+  cleanChanceAt: (teraflops: number) => number | undefined,
+): { readonly teraflops: number; readonly calmer: boolean } | undefined {
+  const last = latest(view, (project) => project.training !== undefined)?.training;
+  if (last?.choice.shareOfFreeCompute === undefined) return undefined;
+  const teraflops = computeLikeLastTime(view, last.choice.shareOfFreeCompute);
+  const same = { teraflops, calmer: false };
+  const growth = teraflops - last.committedTeraflops;
+  const chance = cleanChanceAt(teraflops);
+  if (growth < last.committedTeraflops / 2 || (chance ?? 1) >= EVEN_CHANCE) return same;
+  const least = computeLikeLastTime(view, 0);
+  const smaller = [0.8, 0.6, 0.45, 0.3, 0.2, 0.1, 0]
+    .map((share) => Math.max(least, last.committedTeraflops + growth * share))
+    .find((size) => (cleanChanceAt(size) ?? 0) >= EVEN_CHANCE);
+  return smaller === undefined || smaller >= teraflops
+    ? same
+    : { teraflops: smaller, calmer: true };
+}
+
 /**
  * How the lab launched its last model. A permanent release of the weights is never
  * offered as the usual thing to do, and nor is keeping a model to yourself.
