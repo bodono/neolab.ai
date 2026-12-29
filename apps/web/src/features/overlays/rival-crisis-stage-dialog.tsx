@@ -12,19 +12,47 @@ function headline({ kind, labName }: RivalCrisisStageAnnouncement): string {
     : `${labName} has completed rollout`;
 }
 
-function summary({ kind, labName, modelName }: RivalCrisisStageAnnouncement): string {
-  return kind === "entered"
-    ? `${labName} thinks ${modelName} might be the one. It might also be a very good imitation, and ${labName} doesn't know which either.`
-    : `${modelName} has left the last stage of its rollout. Whatever it is, it is out there now.`;
+type Line = (labName: string, modelName: string) => string;
+
+/** One for each time a rival gets this far. Nobody outside knows if the model is real. */
+const ENTERED: readonly [Line, ...Line[]] = [
+  (lab, model) =>
+    `${lab} thinks ${model} might be the one. It might also be a very good imitation, and ${lab} doesn't know which either.`,
+  (lab, model) =>
+    `${lab} has stopped answering questions about ${model}, which is an answer. What ${model} really is, ${lab} can't tell yet.`,
+  (lab, model) =>
+    `${lab} is showing ${model} to its board this week, with the blinds down. Nobody in the room can say for certain what they are looking at.`,
+  (lab, model) =>
+    `${model} meets every requirement that ${lab} could think of. ${lab} would love to know whether it is the real thing. So would you.`,
+  (lab, model) =>
+    `${lab} has given ${model} a room of its own, with a guard. It is either history or a very expensive room.`,
+];
+
+const COMPLETED: readonly [Line, ...Line[]] = [
+  (_lab, model) =>
+    `${model} has left the last stage of its rollout. Whatever it is, it is out there now.`,
+  (lab, model) =>
+    `${model} is out in the world, and ${lab} is holding its breath like everybody else.`,
+];
+
+function summary(
+  { kind, labName, modelName }: RivalCrisisStageAnnouncement,
+  earlier: number,
+): string {
+  const lines = kind === "entered" ? ENTERED : COMPLETED;
+  return (lines[earlier % lines.length] ?? lines[0])(labName, modelName);
 }
 
 export function RivalCrisisStageDialog({
   announcement,
+  earlier = 0,
   estimateLabel,
   onOpenRivalWatch,
   onContinue,
 }: {
   readonly announcement: RivalCrisisStageAnnouncement;
+  /** How often news like this has come before. */
+  readonly earlier?: number;
   /** Our own guess at the weeks left. */
   readonly estimateLabel: string | undefined;
   readonly onOpenRivalWatch: () => void;
@@ -46,7 +74,7 @@ export function RivalCrisisStageDialog({
             <strong>{estimateLabel}</strong>
           </div>
         ) : null}
-        <p>{summary(announcement)}</p>
+        <p>{summary(announcement, earlier)}</p>
         {announcement.kind === "entered" ? (
           <p>
             If it is real and it works, the race is over. If it is not, they lose months,

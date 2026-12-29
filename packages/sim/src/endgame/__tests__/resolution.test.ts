@@ -32,6 +32,7 @@ import {
   completeCrisisProject,
   quoteCapabilityProofProject,
   resolvePressureCollision,
+  PRESSURE_COLLISIONS,
   selectPressureCollision,
 } from "../crisis-stages.ts";
 import { PLAYER_SELECTABLE_DEPLOYMENT_MODE_IDS } from "../deployment-strategies.ts";
@@ -48,6 +49,7 @@ import {
   effectivePracticalControlStrength,
   effectiveSecurityPosture,
   operationalControlBreakdown,
+  authorisationChance,
   quoteDeploymentMode,
   resolveGate,
 } from "../resolution.ts";
@@ -458,6 +460,22 @@ describe("Deployment Crisis final review and resolution", () => {
     expect(scoreAfter(4)).toBe(100);
     expect(scoreAfter(2)).toBeGreaterThanOrEqual(13 * 6);
     expect(scoreAfter(0)).toBeLessThan(13 * 6);
+  });
+
+  it("interrupts each launch with a different event for as long as there is one", () => {
+    let state: Readonly<GameState> = reachSafetyPlanning().state;
+    const seen: string[] = [];
+    for (const _event of PRESSURE_COLLISIONS) {
+      const tx = createTransaction(state);
+      seen.push(selectPressureCollision(tx, content).id);
+      const { decisionLog } = tx.read();
+      state = { ...state, decisionLog };
+    }
+    expect(new Set(seen).size).toBe(PRESSURE_COLLISIONS.length);
+    // When all of them have happened, one of them has to come back.
+    expect(() =>
+      selectPressureCollision(createTransaction(state), content),
+    ).not.toThrow();
   });
 
   it("does not invent physical anomaly pressure when the lab proceeds blind", () => {
@@ -1056,6 +1074,14 @@ describe("Deployment Crisis final review and resolution", () => {
       kind: "choose-deployment-mode",
       modeId: "government-licensed-deployment",
     });
+    // The licence is the permission, so nobody can refuse it afterwards.
+    if (rollout.endgame.stage !== "rollout") throw new Error("No trial");
+    expect(rollout.endgame.gateResolutions[0]).toMatchObject({
+      gate: "authorisation",
+      probability: 1,
+      resultId: "authorised",
+    });
+    expect(authorisationChance(prepared, "adaptive-monitored-rollout", 100)).toBe(0.95);
     const deployedLab = rollout.labs[rollout.run.playerLabId];
     expect(deployedLab?.aura.spendable).toBe(6);
     expect(deployedLab?.aura.ledger.at(-1)).toMatchObject({

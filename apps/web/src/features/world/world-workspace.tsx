@@ -59,7 +59,8 @@ function rivalCandidateProgrammeLabel(rival: RivalWorldView): string {
   if (completed === 0 && building === 0) {
     return "0/4 works · no programme detected";
   }
-  if (completed === 4) return "4/4 works complete · needs a strong enough model";
+  // Its strong models may all be sitting under alarms, which nobody outside can see.
+  if (completed === 4) return "4/4 works complete · no model it dares to launch yet";
   return `${String(completed)}/4 complete${
     building === 0 ? "" : ` · ${String(building)} building`
   }`;

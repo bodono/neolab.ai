@@ -144,16 +144,18 @@ export interface EmergencyResponseRule {
   readonly id: EmergencyResponseId;
   readonly label: string;
   readonly summary: string;
+  /** What is left afterwards when the order works. */
+  readonly ifItWorks: string;
   readonly unavailableReason?: string;
 }
 
 const EMERGENCY_RESPONSE_COPY: Readonly<
-  Record<EmergencyResponseId, Omit<EmergencyResponseRule, "id">>
+  Record<EmergencyResponseId, Omit<EmergencyResponseRule, "id" | "ifItWorks">>
 > = {
   "trip-physical-breakers": {
     label: "Trip the physical breakers",
     summary:
-      "Cut power at the campus boundary and test whether the physical shutdown architecture still answers to people. If successful, this destroys the candidate programme and ends the run; there is no recovery path.",
+      "Cut power at the campus boundary and test whether the physical shutdown architecture still answers to people. It asks nobody, least of all the model, so it is the hardest order to dodge.",
   },
   "sever-credentials-and-network": {
     label: "Revoke credentials and sever external links",
@@ -245,6 +247,25 @@ function activeFacilityTags(
   );
 }
 
+/** After the final order, or once the programme is destroyed, nothing can be saved. */
+function endsTheRun(
+  state: Readonly<GameState>,
+  responseId: EmergencyResponseId,
+): boolean {
+  return (
+    responseId === "trip-physical-breakers" ||
+    (state.endgame.stage === "containment-failure" &&
+      (state.endgame.programmeDestroyed === true ||
+        state.endgame.deploymentTransmittedAtWeek !== undefined))
+  );
+}
+
+function whatIsLeft(state: Readonly<GameState>, responseId: EmergencyResponseId): string {
+  return endsTheRun(state, responseId)
+    ? "People are back in control. Every copy is destroyed, and your run ends here."
+    : "The model goes back under guard, and this launch is over. Your lab carries on, and so does the race.";
+}
+
 export function emergencyResponseRules(
   state: Readonly<GameState>,
 ): readonly EmergencyResponseRule[] {
@@ -262,6 +283,7 @@ export function emergencyResponseRules(
   ).map((id) => ({
     id,
     ...EMERGENCY_RESPONSE_COPY[id],
+    ifItWorks: whatIsLeft(state, id),
     ...(id === "invoke-government-protocol" && !governmentAvailable
       ? {
           unavailableReason:
@@ -286,6 +308,9 @@ interface OrderStrength {
   readonly visible: readonly GateFactorContributionState[];
   readonly hidden: readonly GateFactorContributionState[];
 }
+
+/** Cutting the power costs the lab everything, so it has to be the surest order. */
+const BREAKER_BONUS = 10;
 
 /** The three orders that lean on what the lab built, and so can be counted. */
 type CountedResponseId = Exclude<EmergencyResponseId, "request-candidate-halt">;
@@ -317,7 +342,8 @@ function countedOrder(
             security * 0.18 +
             evidence.defenceBonus +
             bunkerBonus +
-            powerBonus,
+            powerBonus +
+            BREAKER_BONUS,
         ),
         visible: factors([
           ["practical-control", "Practical control", practical],
@@ -325,6 +351,7 @@ function countedOrder(
           ["crisis-defence-bonus", "Prepared crisis defence", evidence.defenceBonus],
           ["secure-bunker", "Secure bunker", bunkerBonus],
           ["power-isolation", "Independent power isolation", powerBonus],
+          ["no-permission-needed", "Asks nobody's permission", BREAKER_BONUS],
         ]),
         hidden: [],
       };
@@ -687,8 +714,7 @@ function resolveOutcome(
     const programmeDestroyed =
       state.endgame.programmeDestroyed === true ||
       responseId === "trip-physical-breakers";
-    const terminal =
-      state.endgame.deploymentTransmittedAtWeek !== undefined || programmeDestroyed;
+    const terminal = endsTheRun(state, responseId);
     return {
       gates: [
         emergency,

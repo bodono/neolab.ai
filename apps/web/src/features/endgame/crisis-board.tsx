@@ -39,6 +39,7 @@ import { ModelSafetyAtAGlance } from "../models/model-safety-at-a-glance.tsx";
 import { formatCapabilityScore } from "../models/capability-format.ts";
 import { ModalFocusBoundary } from "../overlays/modal-focus-boundary.tsx";
 import { TypedOrder, typedOrderMatches } from "../overlays/typed-order.tsx";
+import { alarmVerdict } from "./alarm-verdict.ts";
 import { CandidateAlarmPanel } from "./candidate-alarm-panel.tsx";
 import {
   CandidateNominationConfirmationContent,
@@ -55,6 +56,7 @@ import {
 } from "./candidate-retirement-dialog.tsx";
 import { ControlRiskLegend, controlRiskText } from "./control-risk.tsx";
 import { isDisputedClaim } from "./disputed-claim.ts";
+import { AnswerEffects } from "./answer-effects.tsx";
 import { FourAnswers } from "./four-answers.tsx";
 import { LaunchStakes } from "./launch-stakes.tsx";
 import { CandidateComparison } from "./candidate-comparison.tsx";
@@ -275,6 +277,11 @@ function Dossier({ dossier }: { readonly dossier: CandidateDossier }): ReactElem
           </div>
         </dl>
       </header>
+      {dossier.caught.length === 0 ? null : (
+        <p className="dossier-conduct">
+          <strong>What you have seen it do:</strong> {dossier.caught.join(" ")}
+        </p>
+      )}
       <ModelSafetyAtAGlance
         assessment={dossier.safetyAssessment}
         safetyRows={activationSafetyRows(dossier)}
@@ -948,11 +955,13 @@ function SafetyPlan({
                   <dl>
                     <div>
                       <dt>Frontier capability</dt>
-                      <dd>{artifact.measuredFrontierCapability}</dd>
+                      <dd>
+                        {formatCapabilityScore(artifact.measuredFrontierCapability)}
+                      </dd>
                     </div>
                     <div>
                       <dt>Weakest capability</dt>
-                      <dd>{artifact.measuredCapabilityFloor}</dd>
+                      <dd>{formatCapabilityScore(artifact.measuredCapabilityFloor)}</dd>
                     </div>
                     <div>
                       <dt>Reliability</dt>
@@ -1262,6 +1271,15 @@ function FinalReview({
                 <p>{route.description}</p>
                 <dl className="route-hopes">
                   <div>
+                    <dt>Will it be allowed?</dt>
+                    <dd>
+                      {route.hopes.permission}
+                      {route.id === "government-licensed-deployment" ? null : (
+                        <small>The government can refuse once you commit</small>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
                     <dt>Will it work with us?</dt>
                     <dd>{route.hopes.cooperation}</dd>
                   </div>
@@ -1380,6 +1398,7 @@ function PressureBoard({
             <strong>{option.label}</strong>
             <small>{option.consequence}</small>
             <b className="choice-weeks">{pressureWeeksText(option)}</b>
+            <AnswerEffects effects={option.effects} />
             <span className="pressure-choice-status">
               {actions.selectedOptionId === option.id
                 ? "Response recorded"
@@ -1984,7 +2003,9 @@ export function CrisisBoard({
     ) {
       return;
     }
-    execute(resolveCandidateIncidentCommand(view, artifact.modelId));
+    if (execute(resolveCandidateIncidentCommand(view, artifact.modelId))) {
+      setNotice(alarmVerdict(runtime.getView(), artifact.modelId));
+    }
   }
 
   function respond(id: string): void {

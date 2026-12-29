@@ -17,6 +17,8 @@ export interface NominationWait {
 export const FIRST_WAIT_DECISION_WEEK = 3;
 /** A decision needs this long to count for anything before the wait is over. */
 export const LAST_WAIT_DECISION_WEEKS_LEFT = 4;
+/** These decisions say that a rival is about to launch, so one has to be. */
+export const RIVAL_NEARLY_READY_WEEKS = 26;
 
 export function nominationWait(state: Readonly<GameState>): NominationWait | undefined {
   const { endgame, endgameHistory } = state;
@@ -87,7 +89,9 @@ export function waitDecisionKey(
         ? wait.cause === "withdrawal"
         : detector === "nomination-wait-rival-launching"
           ? Object.values(state.world.rivals).some(
-              (rival) => rival.candidateCountdown?.status === "active",
+              ({ candidateCountdown: countdown }) =>
+                countdown?.status === "active" &&
+                countdown.completesAt - now <= RIVAL_NEARLY_READY_WEEKS,
             )
           : true;
   return fits ? `nomination-wait:${String(now)}` : undefined;

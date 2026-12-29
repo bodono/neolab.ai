@@ -84,7 +84,7 @@ describe("the race view", () => {
     expect(shown.rivals).toHaveLength(1);
     expect(shown.launch.kind).toBe("no-candidate");
     expect(shown.position).toBe("behind");
-    expect(shown.headline).toContain("You have no candidate in the race.");
+    expect(shown.headline).toContain("You have not nominated a model.");
     expect(shown.rivalsWithoutCandidate).toHaveLength(
       Object.keys(started.world.rivals).length - 1,
     );
@@ -122,7 +122,7 @@ describe("the race view", () => {
       shown.launch.detail,
     );
     expect(shown.launch.weeks).toBe(Number(parts?.[1]) + Number(parts?.[2]));
-    expect(shown.headline).toBe("No rival has a candidate yet. You are in front.");
+    expect(shown.headline).toBe("No rival is preparing a launch yet. You are in front.");
     expect(shown.position).toBeUndefined();
   });
 

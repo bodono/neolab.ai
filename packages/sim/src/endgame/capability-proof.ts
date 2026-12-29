@@ -524,6 +524,47 @@ export function proofChanceShift(
  * Resolve noisy evidence against fixed lineage truth. Re-running a test never
  * changes the ontic draw; it only appends another observation with its own key.
  */
+/** A proof can end in any of these. The fifth, a fabricated one, is found out later. */
+type ResolvedProofId = Exclude<CapabilityProofResultId, "fabricated-or-unverifiable">;
+
+/** What each result looked like from the back of the room. The lines take turns. */
+const PROOF_SUMMARIES: Readonly<Record<ResolvedProofId, readonly [string, ...string[]]>> =
+  {
+    "broadly-confirmed": [
+      "It handled problems nobody had seen before, in every field it was given.",
+      "It did well in every field, including one that the examiners had made up that morning.",
+      "It answered everything. Then it asked the examiners a question, and they are still working on it.",
+    ],
+    "domain-confirmed": [
+      "It is very powerful in the field it was tested in. That says little about the others.",
+      "In this one field, nobody in the room could keep up with it. The other fields were not in the room.",
+      "It was the best the examiners had ever seen at this. They only looked at this.",
+    ],
+    ambiguous: [
+      "It was impressive, but nobody can tell whether it is good at everything or only at this.",
+      "Half the room stood up to clap. The other half asked to see it again.",
+      "The result was remarkable. So were the three other ways to explain it.",
+    ],
+    disputed: [
+      "It did not do well enough to convince anybody outside the lab.",
+      "The lab was impressed. The lab was also the only one that was.",
+      "The examiners thanked everybody for coming, and did not say anything else.",
+    ],
+  };
+
+/** How often the lab has had this result, in this crisis and in the ones before. */
+function earlierProofs(
+  state: Readonly<GameState>,
+  resultId: CapabilityProofResultId,
+): number {
+  const now =
+    "capabilityProofHistory" in state.endgame ? state.endgame.capabilityProofHistory : [];
+  const before = (state.endgameHistory.closedCrises ?? []).flatMap(
+    (crisis) => crisis.capabilityProofHistory,
+  );
+  return [...before, ...now].filter((proof) => proof.resultId === resultId).length;
+}
+
 export function resolveCapabilityProof(
   state: Readonly<GameState>,
   modelId: ModelId,
@@ -581,7 +622,7 @@ export function resolveCapabilityProof(
     ),
   );
 
-  let resultId: CapabilityProofResultId;
+  let resultId: ResolvedProofId;
   if (evidenceStrength >= PROOF_CONFIRMED_AT) {
     resultId =
       challenge.claimScope === "broad-superintelligence"
@@ -596,14 +637,8 @@ export function resolveCapabilityProof(
     resultId === "disputed"
       ? disputedConsequence(state, modelId, attemptIndex, oracle)
       : undefined;
-  const summary =
-    resultId === "broadly-confirmed"
-      ? "It handled problems nobody had seen before, in every field it was given."
-      : resultId === "domain-confirmed"
-        ? "It is very powerful in the field it was tested in. That says little about the others."
-        : resultId === "ambiguous"
-          ? "It was impressive, but nobody can tell whether it is good at everything or only at this."
-          : "It did not do well enough to convince anybody outside the lab.";
+  const lines = PROOF_SUMMARIES[resultId];
+  const summary = lines[earlierProofs(state, resultId) % lines.length] ?? lines[0];
   return {
     modelId,
     challengeId,

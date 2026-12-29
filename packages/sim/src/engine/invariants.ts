@@ -286,15 +286,16 @@ export function collectInvariantViolations(
         }
       }
       if (state.endgame.stage === "pressure-collision") {
-        const hasDelay = state.endgame.delayEndsAt !== undefined;
+        const { delayEndsAt, selectedOptionId } = state.endgame;
+        // A delay always waits. A deal can wait too, but no unanswered event does.
         if (
-          hasDelay !== (state.endgame.selectedOptionId === "delay") ||
-          (state.endgame.delayEndsAt !== undefined &&
-            state.endgame.delayEndsAt < state.endgame.enteredAt)
+          delayEndsAt === undefined
+            ? selectedOptionId === "delay"
+            : selectedOptionId === undefined || delayEndsAt < state.endgame.enteredAt
         ) {
           push(
             "endgame-pressure-delay",
-            "only a selected delay may create a valid pressure-response deadline",
+            "only an answer may create a valid pressure-response deadline",
           );
         }
       }

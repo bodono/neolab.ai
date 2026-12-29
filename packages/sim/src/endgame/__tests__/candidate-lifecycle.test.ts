@@ -593,8 +593,12 @@ describe("candidate artifact lifecycle", () => {
       auraCost: 12,
     });
     expect(unprepared.preparedness).toBeLessThan(70);
-    expect(unprepared.blockers).toContain(
-      `Requires containment-review preparedness 70; current ${unprepared.preparedness.toFixed(1)}`,
+    expect(unprepared.blockers).toContainEqual(
+      expect.stringMatching(
+        new RegExp(
+          `^This review needs a readiness of 70, and yours is ${unprepared.preparedness.toFixed(1)}\\. (You need more of|The quickest way there is \\d+ more points of) `,
+        ),
+      ),
     );
 
     incidentTx.update((draft) => {

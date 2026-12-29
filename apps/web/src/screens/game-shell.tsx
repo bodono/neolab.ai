@@ -663,6 +663,18 @@ export function GameShell({
     revealPanel(rivalId === undefined ? "rivals-title" : rivalCardId(rivalId));
   }
 
+  /** Go to the page where this candidate's alarm can be answered. */
+  function openCandidateAlarm(modelId: string | undefined): void {
+    // The crisis page can isolate and review its own model with one button.
+    if (view?.endgame.active === true && view.endgame.candidate?.modelId === modelId) {
+      navigateSection("crisis");
+      return;
+    }
+    setRequestedModelId(modelId);
+    setModelWorkspaceTab("train");
+    revealAttentionPanel("models", "candidate-custody-title");
+  }
+
   function openCrisisDecision(): void {
     if (
       view !== undefined &&
@@ -740,6 +752,14 @@ export function GameShell({
         revealAttentionPanel("compute", "compute-title");
         return;
       case "models":
+        if (autoPauseAction.reason === "candidate-hazard") {
+          openCandidateAlarm(
+            view?.models.candidateCustody.artifacts.find(
+              ({ activeSignal }) => activeSignal !== undefined,
+            )?.modelId,
+          );
+          return;
+        }
         revealAttentionPanel(
           "models",
           latestTrainingOutcome === undefined ? "models-title" : "training-outcome-title",
@@ -1053,6 +1073,12 @@ export function GameShell({
         node: (
           <RivalCrisisStageDialog
             announcement={rivalCrisisStageNews}
+            earlier={
+              safeView.world.crisisStageAnnouncements.filter(
+                ({ kind, tick }) =>
+                  kind === rivalCrisisStageNews.kind && tick < rivalCrisisStageNews.tick,
+              ).length
+            }
             estimateLabel={
               safeView.world.rivals.find(
                 ({ labId }) => labId === rivalCrisisStageNews.labId,
@@ -2615,9 +2641,7 @@ export function GameShell({
             });
             navigateSection("evaluations", { preserveEvaluationTarget: true });
           } else if (presentation?.kind === "candidate-containment-incident") {
-            setRequestedModelId(presentation.modelId);
-            setModelWorkspaceTab("train");
-            navigateSection("models");
+            openCandidateAlarm(presentation.modelId);
           } else if (presentation?.kind === "agi-work-complete") {
             navigateSection("agi");
           } else if (presentation?.kind === "researcher-poaching") {

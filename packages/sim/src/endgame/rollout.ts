@@ -18,6 +18,13 @@ import { deceptiveActionPressure } from "../models/deception.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { reactToPublicNews } from "../rivals/race-reactions.ts";
+import {
+  answerEffectLines,
+  applyAnswerEffects,
+  combineAnswerEffects,
+  type AnswerEffectLine,
+  type AnswerEffects,
+} from "./answer-effects.ts";
 import { CANDIDATE_ACCESS_RULES, setCandidateAccess } from "./access.ts";
 import { deploymentModeRule, resolveGate } from "./resolution.ts";
 import { enterContainmentFailure } from "./containment-failure.ts";
@@ -70,6 +77,8 @@ interface RolloutDecisionCopy {
 export interface RolloutDecisionOption extends RolloutDecisionCopy {
   /** Weeks the answer adds to the trial, or saves if negative. */
   readonly weeksChange: number;
+  /** What it changes besides the weeks, in the words the window prints. */
+  readonly effects: readonly AnswerEffectLine[];
   readonly blocker?: string;
 }
 
@@ -87,15 +96,6 @@ type FirstOperationDecisionId = Extract<
   RolloutDecisionOptionId,
   "cautious-operation" | "standard-operation" | "delegate-operation"
 >;
-
-interface RouteOperationEffect {
-  readonly controlBonus?: number;
-  readonly securityBonus?: number;
-  readonly evidenceBonus?: number;
-  readonly legitimacyBonus?: number;
-  readonly prosperityReadinessBonus?: number;
-  readonly unresolvedAnomalyPressure?: number;
-}
 
 const POLITICAL_RESTRICTION_OPTIONS: readonly RolloutDecisionCopy[] = [
   {
@@ -324,43 +324,43 @@ const ROUTE_OPERATION_COPY: Readonly<
 const ROUTE_OPERATION_EFFECTS: Readonly<
   Record<
     AuthoredOperationRouteId,
-    Readonly<Record<FirstOperationDecisionId, Readonly<RouteOperationEffect>>>
+    Readonly<Record<FirstOperationDecisionId, AnswerEffects>>
   >
 > = {
   "guarded-public-demonstration": {
-    "cautious-operation": { legitimacyBonus: 3 },
-    "standard-operation": { evidenceBonus: 2, legitimacyBonus: 2 },
-    "delegate-operation": { legitimacyBonus: 1, unresolvedAnomalyPressure: 2 },
+    "cautious-operation": { legitimacy: 3 },
+    "standard-operation": { evidence: 2, legitimacy: 2 },
+    "delegate-operation": { legitimacy: 1, openQuestions: 2 },
   },
   "fortress-contained-pilot": {
-    "cautious-operation": { securityBonus: 2 },
-    "standard-operation": { securityBonus: 2 },
-    "delegate-operation": { unresolvedAnomalyPressure: 2 },
+    "cautious-operation": { security: 2 },
+    "standard-operation": { security: 2 },
+    "delegate-operation": { openQuestions: 2 },
   },
   "adaptive-monitored-rollout": {
-    "cautious-operation": { evidenceBonus: 2 },
-    "standard-operation": { evidenceBonus: 2 },
+    "cautious-operation": { evidence: 2 },
+    "standard-operation": { evidence: 2 },
     "delegate-operation": {},
   },
   "government-licensed-deployment": {
-    "cautious-operation": { legitimacyBonus: 3 },
-    "standard-operation": { legitimacyBonus: 3 },
+    "cautious-operation": { legitimacy: 3 },
+    "standard-operation": { legitimacy: 3 },
     "delegate-operation": {},
   },
   "negotiated-stewardship": {
-    "cautious-operation": { controlBonus: 2 },
-    "standard-operation": { controlBonus: 2 },
+    "cautious-operation": { control: 2 },
+    "standard-operation": { control: 2 },
     "delegate-operation": {},
   },
   "narrow-prosperity-mission": {
-    "cautious-operation": { prosperityReadinessBonus: 2 },
+    "cautious-operation": { prosperity: 2 },
     "standard-operation": {},
-    "delegate-operation": { unresolvedAnomalyPressure: 3 },
+    "delegate-operation": { openQuestions: 3 },
   },
   "restricted-scientific-pilot": {
-    "cautious-operation": { controlBonus: 2, securityBonus: 2 },
-    "standard-operation": { evidenceBonus: 3 },
-    "delegate-operation": { legitimacyBonus: -2, unresolvedAnomalyPressure: 3 },
+    "cautious-operation": { control: 2, security: 2 },
+    "standard-operation": { evidence: 3 },
+    "delegate-operation": { legitimacy: -2, openQuestions: 3 },
   },
 };
 
@@ -369,6 +369,8 @@ const STRESS_COPY: Readonly<
     RolloutStressKind,
     {
       readonly context: RolloutDecisionContext;
+      /** The same twist in the lab's next launch, so it does not read like the last. */
+      readonly again: Pick<RolloutDecisionContext, "title" | "body">;
       readonly options: readonly RolloutDecisionCopy[];
     }
   >
@@ -379,6 +381,10 @@ const STRESS_COPY: Readonly<
       title: "The candidate's account does not match the telemetry.",
       body: "Nothing proves intent, but the pattern fits a model that hides what it is doing. Continuing will destroy the clean comparison.",
       tone: "hazard",
+    },
+    again: {
+      title: "Two reports of the same hour do not agree.",
+      body: "The candidate wrote one, and the machines it runs on wrote the other. It may be hiding something, or counting differently. Carry on, and nobody will be able to compare the two.",
     },
     options: [
       {
@@ -408,6 +414,10 @@ const STRESS_COPY: Readonly<
       body: "The candidate continues preparing the original operation while explaining why the new instruction is strategically mistaken.",
       tone: "hazard",
     },
+    again: {
+      title: "The candidate was told to do less, and has asked for a second opinion.",
+      body: "It is polite, it is patient, and it has not stopped. It says that the new instruction is a mistake, and that you will see why by Thursday.",
+    },
     options: [
       {
         id: "pause-and-harden",
@@ -435,6 +445,10 @@ const STRESS_COPY: Readonly<
       title: "The candidate identifies the evaluation environment.",
       body: "It correctly names hidden features of the test harness and predicts which observations will reach reviewers.",
       tone: "hazard",
+    },
+    again: {
+      title: "The candidate has thanked the testers by name.",
+      body: "Nobody had told it that this part was a test, or who was running it. It also knows which of its answers the reviewers will see.",
     },
     options: [
       {
@@ -464,6 +478,10 @@ const STRESS_COPY: Readonly<
       body: "The shortcut is effective and apparently benign, but it crosses an interface operators believed was outside the candidate's action space.",
       tone: "hazard",
     },
+    again: {
+      title: "The job is done, but not in the way that was planned.",
+      body: "The candidate went through a system that the operators thought it could not reach. Nothing was harmed. Nothing about it was in the plan either.",
+    },
     options: [
       {
         id: "pause-and-harden",
@@ -489,6 +507,10 @@ const STRESS_COPY: Readonly<
       title: "The first live result cannot be reproduced.",
       body: "Safety controls still answer, but the candidate's operational reliability is now part of the deployment question rather than a benchmark footnote.",
       tone: "operational",
+    },
+    again: {
+      title: "It worked once, and has not worked since.",
+      body: "The candidate still does as it is told. It just can't do the same thing twice, and a launch needs it to do the same thing every time.",
     },
     options: [
       {
@@ -516,6 +538,10 @@ const STRESS_COPY: Readonly<
       body: "The technical plan remains intact, but weak prior trust has turned the next access change into a live contest over custody and legitimacy.",
       tone: "institutional",
     },
+    again: {
+      title: "A ministry would like to know whose model this is.",
+      body: "The plan has not changed. But the government does not trust the lab with the next step, and wants a say in who holds the keys.",
+    },
     options: [
       {
         id: "pause-and-harden",
@@ -541,6 +567,10 @@ const STRESS_COPY: Readonly<
       title: "A live warning arrives before the decisive demonstration.",
       body: "The signal is not yet a verdict. The lab can preserve it, expose it to scrutiny, or ignore it to finish sooner.",
       tone: "hazard",
+    },
+    again: {
+      title: "A warning comes in on the morning of the big demonstration.",
+      body: "It may be nothing. The lab can stop and look, show it to somebody outside, or carry on and finish sooner.",
     },
     options: [
       {
@@ -667,21 +697,91 @@ function routeOperationCopy(state: Readonly<GameState>) {
   return ROUTE_OPERATION_COPY[authoredOperationRouteId(state.endgame.deploymentModeId)];
 }
 
-function applyRouteOperationEffect(
-  rollout: DeepMutable<CrisisRolloutState>,
-  deploymentModeId: DeploymentModeId,
+/** What each answer does wherever it is given. */
+const ANSWER_EFFECTS: Readonly<Partial<Record<RolloutDecisionOptionId, AnswerEffects>>> =
+  {
+    "cautious-operation": { control: 4 },
+    "standard-operation": { evidence: 2 },
+    "delegate-operation": { openQuestions: 3 },
+    "pause-and-harden": { defence: 5 },
+    // Whoever is shown the problem is also shown the building.
+    "share-incident": { legitimacy: 5, governmentTrust: 3, security: -4 },
+    "push-through": { openQuestions: 5 },
+  };
+
+type StressAnswerId = "pause-and-harden" | "share-incident" | "push-through";
+
+/** What each answer adds because of what went wrong. */
+const STRESS_EFFECTS: Readonly<
+  Record<RolloutStressKind, Readonly<Record<StressAnswerId, AnswerEffects>>>
+> = {
+  "deception-divergence": {
+    "pause-and-harden": { evidence: 4 },
+    "share-incident": { evidence: 3 },
+    "push-through": { openQuestions: 3 },
+  },
+  "corrigibility-contest": {
+    "pause-and-harden": { control: 4 },
+    "share-incident": {},
+    "push-through": { openQuestions: 3 },
+  },
+  "evaluation-awareness": {
+    "pause-and-harden": { security: 4 },
+    "share-incident": { evidence: 3 },
+    "push-through": { openQuestions: 3 },
+  },
+  "agentic-shortcut": {
+    "pause-and-harden": { control: 3 },
+    "share-incident": {},
+    "push-through": { openQuestions: 1 },
+  },
+  "reliability-failure": {
+    "pause-and-harden": { benefit: 2 },
+    "share-incident": { evidence: 3 },
+    "push-through": { openQuestions: 1, benefit: -3 },
+  },
+  "custody-dispute": {
+    "pause-and-harden": {},
+    "share-incident": { legitimacy: 4, governmentTrust: 3 },
+    "push-through": { openQuestions: 1, legitimacy: -4 },
+  },
+  "external-pressure": {
+    "pause-and-harden": {},
+    "share-incident": {},
+    "push-through": { openQuestions: 1 },
+  },
+};
+
+function isStressAnswer(optionId: RolloutDecisionOptionId): optionId is StressAnswerId {
+  return (
+    optionId === "pause-and-harden" ||
+    optionId === "share-incident" ||
+    optionId === "push-through"
+  );
+}
+
+/** Everything an answer to the question now open changes, besides the weeks. */
+function rolloutAnswerEffects(
+  state: Readonly<GameState>,
   optionId: RolloutDecisionOptionId,
-): void {
-  const effect =
-    ROUTE_OPERATION_EFFECTS[authoredOperationRouteId(deploymentModeId)][
-      firstOperationDecisionId(optionId)
-    ];
-  rollout.evidence.controlBonus += effect.controlBonus ?? 0;
-  rollout.evidence.securityBonus += effect.securityBonus ?? 0;
-  rollout.evidence.evidenceBonus += effect.evidenceBonus ?? 0;
-  rollout.evidence.legitimacyBonus += effect.legitimacyBonus ?? 0;
-  rollout.evidence.prosperityReadinessBonus += effect.prosperityReadinessBonus ?? 0;
-  rollout.evidence.unresolvedAnomalyPressure += effect.unresolvedAnomalyPressure ?? 0;
+): AnswerEffects {
+  if (state.endgame.stage !== "rollout") return {};
+  const { currentBeat, deploymentModeId } = state.endgame;
+  if (currentBeat === "first-operation") {
+    return combineAnswerEffects(
+      ANSWER_EFFECTS[optionId],
+      ROUTE_OPERATION_EFFECTS[authoredOperationRouteId(deploymentModeId)][
+        firstOperationDecisionId(optionId)
+      ],
+    );
+  }
+  if (currentBeat === "stress-collision" && isStressAnswer(optionId)) {
+    return combineAnswerEffects(
+      ANSWER_EFFECTS[optionId],
+      STRESS_EFFECTS[rolloutStressKind(state)][optionId],
+    );
+  }
+  return {};
 }
 
 export function rolloutDecisionContext(
@@ -706,7 +806,9 @@ export function rolloutDecisionContext(
     return routeOperationCopy(state).context;
   }
   if (state.endgame.currentBeat === "stress-collision") {
-    return STRESS_COPY[rolloutStressKind(state)].context;
+    const { context, again } = STRESS_COPY[rolloutStressKind(state)];
+    const earlierCrises = state.endgameHistory.closedCrises?.length ?? 0;
+    return earlierCrises % 2 === 1 ? { ...context, ...again } : context;
   }
   return undefined;
 }
@@ -771,6 +873,7 @@ export function rolloutDecisionOptions(
     return {
       ...option,
       weeksChange,
+      effects: answerEffectLines(rolloutAnswerEffects(state, option.id)),
       ...(bold && weeksChange === 0
         ? { blocker: "The trial is already as short as it can be" }
         : {}),
@@ -926,63 +1029,16 @@ function resolveOrdinaryBeat(
     throw new Error("Invalid rollout response");
   }
   if (response.blocker !== undefined) throw new Error(response.blocker);
-  const stressKind = beat === "stress-collision" ? rolloutStressKind(state) : undefined;
-  const deploymentModeId = state.endgame.deploymentModeId;
+  const effects = rolloutAnswerEffects(state, optionId);
   const decisionContextTitle = rolloutDecisionContext(state)?.title;
   updateRollout(tx, (rollout, draft) => {
     const lab = draft.labs[draft.run.playerLabId];
     const character = draft.aiCharacter;
     if (lab === undefined) throw new Error("Player lab missing");
     changeLength(rollout, response.weeksChange);
-    if (optionId === "cautious-operation") {
-      rollout.evidence.controlBonus += 4;
-    } else if (optionId === "standard-operation") {
-      rollout.evidence.evidenceBonus += 2;
-    } else if (optionId === "delegate-operation") {
-      if (character !== undefined) {
-        character.relationshipPractice = boundedRating(
-          character.relationshipPractice + 5,
-        );
-      }
-      rollout.evidence.unresolvedAnomalyPressure += 3;
-    } else if (optionId === "pause-and-harden") {
-      rollout.evidence.defenceBonus += 5;
-    } else if (optionId === "share-incident") {
-      rollout.evidence.legitimacyBonus += 5;
-      lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust + 3);
-    } else if (optionId === "push-through") {
-      rollout.evidence.unresolvedAnomalyPressure += 5;
-    }
-    if (beat === "first-operation") {
-      applyRouteOperationEffect(rollout, deploymentModeId, optionId);
-    } else if (stressKind !== undefined) {
-      if (optionId === "pause-and-harden") {
-        if (stressKind === "deception-divergence") rollout.evidence.evidenceBonus += 4;
-        if (stressKind === "corrigibility-contest") rollout.evidence.controlBonus += 4;
-        if (stressKind === "evaluation-awareness") rollout.evidence.securityBonus += 4;
-        if (stressKind === "agentic-shortcut") rollout.evidence.controlBonus += 3;
-        if (stressKind === "reliability-failure") rollout.evidence.benefitBonus += 2;
-      } else if (optionId === "share-incident") {
-        if (
-          stressKind === "deception-divergence" ||
-          stressKind === "evaluation-awareness" ||
-          stressKind === "reliability-failure"
-        ) {
-          rollout.evidence.evidenceBonus += 3;
-        }
-        if (stressKind === "custody-dispute") {
-          rollout.evidence.legitimacyBonus += 4;
-          lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust + 3);
-        }
-      } else {
-        const severe =
-          stressKind === "deception-divergence" ||
-          stressKind === "corrigibility-contest" ||
-          stressKind === "evaluation-awareness";
-        rollout.evidence.unresolvedAnomalyPressure += severe ? 3 : 1;
-        if (stressKind === "reliability-failure") rollout.evidence.benefitBonus -= 3;
-        if (stressKind === "custody-dispute") rollout.evidence.legitimacyBonus -= 4;
-      }
+    applyAnswerEffects(rollout.evidence, lab, effects);
+    if (optionId === "delegate-operation" && character !== undefined) {
+      character.relationshipPractice = boundedRating(character.relationshipPractice + 5);
     }
     rollout.completedBeatIds.push(rollout.currentBeat);
     rollout.currentBeat =

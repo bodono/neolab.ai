@@ -152,6 +152,24 @@ describe("a model on the shelf", () => {
     expect(modelIsShelved(state, OLD)).toBe(false);
   });
 
+  it("asks nothing about a model that was shut down, however close it came", () => {
+    const state = lab();
+    const candidate = Object.values(state.models).find(
+      (model) => model?.candidateArtifact !== undefined,
+    );
+    if (candidate?.candidateArtifact === undefined) throw new Error("No candidate");
+    const old = oldModel(state);
+    old.candidateArtifact = {
+      ...structuredClone(candidate.candidateArtifact),
+      lifecycle: "verified-destroyed",
+    };
+    expect(modelIsShelved(state, OLD)).toBe(true);
+    // The public still has a copy of this one.
+    old.deployment.irreversible = true;
+    old.deployment.policy = "weights-release";
+    expect(modelIsShelved(state, OLD)).toBe(false);
+  });
+
   it("goes back on the shelf when the work on it ends", () => {
     const state = lab();
     addWork(state, { kind: "training", parentModelId: OLD }, "completed");

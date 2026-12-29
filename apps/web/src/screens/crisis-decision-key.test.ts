@@ -118,6 +118,18 @@ describe("crisisDecisionKey", () => {
     expect(crisisDecisionWait(view)?.actionLabel).toBe("Choose the weights");
   });
 
+  it("asks what comes next once the recovery has stopped the clock", () => {
+    const recovery = (phase: string): GameView =>
+      crisisView({ kind: "recovery", phase } as unknown as StageActions);
+    expect(crisisDecisionKey(recovery("supervised-rebuild"))).toBeUndefined();
+    expect(crisisDecisionKey(recovery("awaiting-path"))).toBe(
+      "model:player:7:88:recovery-path",
+    );
+    expect(crisisDecisionWait(recovery("awaiting-path"))?.actionLabel).toBe(
+      "Choose what comes next",
+    );
+  });
+
   it("names the outside pressure, and opens a window for it until it is answered", () => {
     const pressure = (resolved: boolean): GameView =>
       crisisView({

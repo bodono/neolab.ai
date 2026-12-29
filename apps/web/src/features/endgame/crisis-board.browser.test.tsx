@@ -103,6 +103,7 @@ const candidateKnowledge = {
       { label: "Situational awareness", reading: "uncertain" },
     ],
     untested: ["Corrigibility", "Deceptive intent"],
+    caught: [],
   },
 } as const;
 
@@ -130,6 +131,8 @@ const candidateModels = {
         currentAccess: 1,
         unresolvedAnomalyCount: 0,
         dismissedAnomalyCount: 0,
+        repairedAnomalyCount: 0,
+        caught: [],
         legalActions: ["inspect", "evaluate", "retire", "nominate"],
       },
     ],
@@ -289,6 +292,8 @@ function activationView(): GameView {
               independentReportCount: 0,
               unresolvedAnomalyCount: 0,
               dismissedAnomalyCount: 0,
+              repairedAnomalyCount: 0,
+              caught: [],
               findings: unknownActivationSafetyFindings,
             },
             lifecycle: "qualified-artifact",
@@ -322,6 +327,8 @@ function activationView(): GameView {
               independentReportCount: 1,
               unresolvedAnomalyCount: 1,
               dismissedAnomalyCount: 0,
+              repairedAnomalyCount: 0,
+              caught: [],
               findings: [
                 {
                   id: "true-alignment",
@@ -519,6 +526,8 @@ function remediationView(): GameView {
           independentReportCount: 1,
           unresolvedAnomalyCount: 0,
           dismissedAnomalyCount: 0,
+          repairedAnomalyCount: 0,
+          caught: [],
           findings: [
             {
               id: "corrigibility",
@@ -646,6 +655,8 @@ function finalReviewView(): GameView {
           independentReportCount: 2,
           unresolvedAnomalyCount: 1,
           dismissedAnomalyCount: 2,
+          repairedAnomalyCount: 0,
+          caught: [],
           findings: [],
         },
         report: {
@@ -678,6 +689,7 @@ function finalReviewView(): GameView {
               exposureBand: "lower",
               controlRisk: CONTROL_RISK,
               hopes: {
+                permission: "Very likely",
                 cooperation: "Maybe or likely",
                 benefit: "Likely",
                 benefitRestsOn: ["Science 91", "Readiness 78"],
@@ -763,6 +775,15 @@ function pressureCopyView(kind: "safety-lead" | "candidate-vulnerability"): Game
               : "Improve defence, but add a small amount of unresolved safety pressure.",
             waitsWeeks: safetyLead ? 2 : 0,
             savesWeeks: 0,
+            effects: safetyLead
+              ? [
+                  { text: "+6 control", good: true },
+                  { text: "+6 legitimacy", good: true },
+                ]
+              : [
+                  { text: "+8 emergency defence", good: true },
+                  { text: "+2 open safety questions", good: false },
+                ],
           },
         ],
       },
@@ -919,14 +940,17 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
   let mount: HTMLDivElement;
   let dispatch: ReturnType<typeof vi.fn>;
   let runtime: BrowserGameRuntime;
+  let getView: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     document.body.innerHTML = "<div id='mount'></div>";
     mount = document.querySelector<HTMLDivElement>("#mount")!;
     root = createRoot(mount);
     dispatch = vi.fn();
+    getView = vi.fn();
     runtime = {
       dispatch,
+      getView,
       pause: vi.fn(),
       validate: vi.fn(() => ({ ok: true, preview: { summary: "accepted" } })),
     } as unknown as BrowserGameRuntime;
@@ -1616,7 +1640,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Looks good: alignment. Unclear: situational awareness. Never tested: corrigibility, deceptive intent.",
     );
     expect(board).toContain("Can we stop it?");
-    expect(board).toContain("How close are the rivals?No rival candidate");
+    expect(board).toContain("How close are the rivals?None is preparing one");
 
     const deployNow = document.querySelector<HTMLButtonElement>(".deploy-now-command");
     act(() => deployNow?.click());
@@ -1634,6 +1658,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         headline: "Mixed",
         measured: readings.map((reading) => ({ label: "Alignment", reading })),
         untested: [],
+        caught: [],
       } as const;
       const candidate = { ...endgame.candidate, safety };
       act(() =>
@@ -1803,8 +1828,26 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     },
   );
 
-  it("clears an open alarm from the crisis board in one step", () => {
-    act(() => root.render(<CrisisBoard view={alarmView({})} runtime={runtime} />));
+  it("clears an open alarm from the crisis board in one step, and says what it was", () => {
+    const view = alarmView({});
+    act(() => root.render(<CrisisBoard view={view} runtime={runtime} />));
+    const [artifact] = view.models.candidateCustody.artifacts;
+    const reviewed = (outcome: string): GameView =>
+      ({
+        ...view,
+        models: {
+          ...view.models,
+          candidateCustody: {
+            artifacts: [
+              {
+                ...artifact,
+                lastReviewedSignal: { outcome, resolvedAtTick: view.meta.tick },
+              },
+            ],
+          },
+        },
+      }) as unknown as GameView;
+    getView.mockReturnValue(reviewed("confirmed-safety-signal"));
     const panel = document.querySelector<HTMLElement>(".crisis-alarm-panel");
     expect(panel?.textContent).toContain("Aquarius-9 cannot launch with an alarm open.");
     expect(panel?.textContent).toContain(
@@ -1818,6 +1861,14 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(
       dispatch.mock.calls.map(([command]) => (command as { kind: string }).kind),
     ).toEqual(["isolate-candidate-artifact", "resolve-candidate-incident"]);
+    const verdict = () => document.querySelector(".crisis-notice")?.textContent;
+    expect(verdict()).toContain("The alarm was real.");
+    getView.mockReturnValue(reviewed("benign-operational-cause"));
+    act(() => clear?.click());
+    expect(verdict()).toContain("It was a false alarm.");
+    getView.mockReturnValue(view);
+    act(() => clear?.click());
+    expect(verdict()).toContain("The alarm is closed");
   });
 
   it("says what blocks the review and still offers retirement", () => {

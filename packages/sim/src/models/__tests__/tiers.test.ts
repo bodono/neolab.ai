@@ -14,9 +14,9 @@ import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelsForTest, createBareState } from "../../model/fixture.ts";
 import type { LabId, ModelId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
-import { rating } from "../../model/units.ts";
+import { rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { processCapabilityTierMilestones } from "../tiers.ts";
+import { processCapabilityTierMilestones, tierExplainedBefore } from "../tiers.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -289,6 +289,30 @@ describe("capability tier milestones", () => {
         definitionId: "base:capability-tier.2-foundation-model",
       }),
     );
+  });
+
+  it("says what a tier means once, however many models reach it", () => {
+    const state = stateAtTier(3);
+    const lab = state.labs[state.run.playerLabId];
+    const firstId = lab?.models.currentModelId;
+    const first = firstId === undefined ? undefined : state.models[firstId];
+    if (first === undefined) throw new Error("Fixture lacks a player model");
+    const second = structuredClone(first);
+    second.id = "run:model:player:second" as ModelId;
+    second.trainedAt = tick(first.trainedAt + 30);
+    state.models[second.id] = second;
+    first.flags["capability-tier-highest-announced"] = 3;
+    second.flags["capability-tier-highest-announced"] = 3;
+
+    expect(tierExplainedBefore(state, first, 3)).toBe(false);
+    expect(tierExplainedBefore(state, second, 3)).toBe(true);
+    expect(tierExplainedBefore(state, second, 4)).toBe(false);
+
+    // A rival that reached the tier first was a line in the news, not a window.
+    first.ownerLabId = "lab:rival" as LabId;
+    expect(tierExplainedBefore(state, second, 3)).toBe(false);
+    first.flags["capability-tier-highest-announced"] = 7;
+    expect(tierExplainedBefore(state, second, 7)).toBe(true);
   });
 
   it("does not announce a rival successor unless that lab reaches a new tier", () => {

@@ -339,7 +339,10 @@ describe("what an emergency order leans on", () => {
     build(ready, "base:facility.secure-bunker-1");
     const breakers = (state: GameState) =>
       emergencyResponseOutlooks(state, content)["trip-physical-breakers"];
-    expect(breakers(bare)).toEqual({ label: "Very unlikely", standing: "weak" });
+    expect(breakers(bare)).toEqual({
+      label: "Very unlikely to unlikely",
+      standing: "weak",
+    });
     expect(breakers(ready).standing).toBe("strong");
   });
 

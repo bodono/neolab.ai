@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { GameView } from "../../runtime/index.ts";
+import { AnswerEffects } from "./answer-effects.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
 type PressureAction = Extract<
@@ -70,6 +71,7 @@ export function PressureDecisionDialog({
               <strong>{option.label}</strong>
               <small>{option.consequence}</small>
               <b className="choice-weeks">{pressureWeeksText(option)}</b>
+              <AnswerEffects effects={option.effects} />
               <span className="rollout-option-action">Choose response →</span>
             </button>
           ))}
