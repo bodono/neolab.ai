@@ -33,6 +33,7 @@ import { calculateFrontierCapability } from "./capability.ts";
 import { deceptiveActionPressure } from "./deception.ts";
 import { withdrawModelFromService } from "./serving.ts";
 import { canBeUsed } from "./surviving.ts";
+import { writeNote } from "../politics/notes.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import {
@@ -908,6 +909,19 @@ function recordSubCatastrophicAutonomyFallout(
   );
 }
 
+/** A block that ends without a word is one that players go on obeying. */
+function announceUnlockedAccess(tx: SimulationTransaction, labId: LabId): void {
+  const state = tx.read();
+  const lab = state.labs[labId];
+  if (lab?.autonomy.accessIncreaseLockedUntil !== state.run.tick) return;
+  const model = currentModel(state, labId);
+  writeNote(
+    tx,
+    "ai",
+    `The year without new keys is over. ${model === undefined ? "A model" : model.displayName} can be given more access again, on the AGI page.`,
+  );
+}
+
 /** Weekly escalation step for the player lab. */
 export function advanceAutonomyEscalation(
   tx: SimulationTransaction,
@@ -917,6 +931,7 @@ export function advanceAutonomyEscalation(
   const state = tx.read();
   if (state.run.status !== "active" || state.endgame.stage !== "inactive") return;
   const labId = state.run.playerLabId;
+  announceUnlockedAccess(tx, labId);
   const model = currentModel(state, labId);
   if (model === undefined || model.accessLevel < 2) return;
   // One live incident at a time — it must be resolved before the next fires.

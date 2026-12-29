@@ -4237,13 +4237,19 @@ export function ModelsWorkspace({
           }
           trainingDetail={
             firstModelRun === undefined
-              ? nextParent === undefined
-                ? "No earlier model can be the parent, so this starts a new lineage."
-                : `Train a successor while keeping ${nextParent.displayName}.`
+              ? view.meta.labBusinessHeld
+                ? "A model is nominated, so new training starts when the Deployment Crisis is over."
+                : nextParent === undefined
+                  ? "No earlier model can be the parent, so this starts a new lineage."
+                  : `Train a successor while keeping ${nextParent.displayName}.`
               : trainingRunDetail(firstModelRun)
           }
           trainingStatus={
-            firstModelRun === undefined ? "READY" : firstModelRun.status.toUpperCase()
+            firstModelRun !== undefined
+              ? firstModelRun.status.toUpperCase()
+              : view.meta.labBusinessHeld
+                ? "AFTER THE CRISIS"
+                : "READY"
           }
           trainingTitle="Train next model"
           {...(releaseVisible

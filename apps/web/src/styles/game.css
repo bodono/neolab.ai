@@ -3283,15 +3283,29 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 @media (max-width: 760px) {
   .candidate-comparison th,
   .candidate-comparison td {
-    min-width: 88px;
+    min-width: 80px;
     padding: 8px 7px;
     overflow-wrap: anywhere;
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
   .candidate-comparison tbody th {
-    min-width: 78px;
+    /* "Corrigibility" has to fit on one line. */
+    min-width: 92px;
+    font-size: 12px;
+    overflow-wrap: normal;
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
   .candidate-comparison thead th {
     font-size: 14px;
+  }
+  .candidate-comparison button {
+    padding: 8px 2px;
+    font-size: 12px;
+    overflow-wrap: normal;
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
 }
 .candidate-full-files > summary {

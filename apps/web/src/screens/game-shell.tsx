@@ -1013,6 +1013,52 @@ export function GameShell({
         ),
       };
     }
+    const anomalyRecord = selectAnomalyForPresentation({
+      acknowledgedKeys: acknowledgedAnomalyKeys,
+      activeAnomalyId,
+      anomalyDetectionPending,
+      models: safeView.models.cards,
+    });
+    const warningWindow = ((): UserOverlayRequest | undefined => {
+      if (anomalyRecord === undefined) return undefined;
+      const presentationKey = anomalyPresentationKey(anomalyRecord.anomaly);
+      const acknowledge = (): void => {
+        setAcknowledgedAnomalyKeys((current) => new Set([...current, presentationKey]));
+        setActiveAnomalyId(undefined);
+      };
+      return {
+        key: `anomaly:${presentationKey}`,
+        node: (
+          <AnomalyInvestigationDialog
+            anomaly={anomalyRecord.anomaly}
+            model={anomalyRecord.model}
+            runtime={runtime}
+            view={safeView}
+            onDecided={acknowledge}
+            onLeave={() => setActiveAnomalyId(undefined)}
+            onReviewEvidence={() => {
+              acknowledge();
+              setEvaluationRequest(
+                modelEvidenceReviewRequest(anomalyRecord.model.modelId),
+              );
+              revealAttentionPanel("evaluations", "model-safety-case");
+            }}
+            onResume={() => {
+              acknowledge();
+              runtime.resume();
+            }}
+          />
+        ),
+      };
+    })();
+    // What a warning says about the candidate belongs in the decision, not behind it.
+    if (
+      warningWindow !== undefined &&
+      safeView.endgame.active &&
+      safeView.endgame.candidate?.modelId === anomalyRecord?.model.modelId
+    ) {
+      return warningWindow;
+    }
     if (
       section !== "crisis" &&
       pendingCrisisDecisionKey !== undefined &&
@@ -1208,43 +1254,7 @@ export function GameShell({
         ),
       };
     }
-    const anomalyRecord = selectAnomalyForPresentation({
-      acknowledgedKeys: acknowledgedAnomalyKeys,
-      activeAnomalyId,
-      anomalyDetectionPending,
-      models: safeView.models.cards,
-    });
-    if (anomalyRecord !== undefined) {
-      const presentationKey = anomalyPresentationKey(anomalyRecord.anomaly);
-      const acknowledge = (): void => {
-        setAcknowledgedAnomalyKeys((current) => new Set([...current, presentationKey]));
-        setActiveAnomalyId(undefined);
-      };
-      return {
-        key: `anomaly:${presentationKey}`,
-        node: (
-          <AnomalyInvestigationDialog
-            anomaly={anomalyRecord.anomaly}
-            model={anomalyRecord.model}
-            runtime={runtime}
-            view={safeView}
-            onDecided={acknowledge}
-            onLeave={() => setActiveAnomalyId(undefined)}
-            onReviewEvidence={() => {
-              acknowledge();
-              setEvaluationRequest(
-                modelEvidenceReviewRequest(anomalyRecord.model.modelId),
-              );
-              revealAttentionPanel("evaluations", "model-safety-case");
-            }}
-            onResume={() => {
-              acknowledge();
-              runtime.resume();
-            }}
-          />
-        ),
-      };
-    }
+    if (warningWindow !== undefined) return warningWindow;
     const openedPaper = waitingPapers.find((paper) => paper.paperId === openedPaperId);
     if (waitingPapers.length > 1 && openedPaper === undefined) {
       return {

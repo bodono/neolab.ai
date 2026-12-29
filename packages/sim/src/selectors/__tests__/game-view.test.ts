@@ -305,6 +305,24 @@ describe("projectGameView", () => {
       );
     }
     expect(waitingRungs.join()).not.toContain("an earlier test");
+    // With the first rung called off, nobody is running the test that the second needs.
+    const running = Object.values(state.projects).find(
+      (project) => project.kind === "evaluation" && project.status === "active",
+    );
+    if (running === undefined) throw new Error("The first test never started");
+    const calledOff = labels(
+      {
+        ...state,
+        projects: {
+          ...state.projects,
+          [running.id]: { ...running, status: "cancelled" },
+        },
+      },
+      "evaluation",
+    );
+    expect(calledOff[0]).toMatch(
+      /^Queued · needs .+ first, which nobody is running\. It holds its GPUs until then$/,
+    );
 
     for (const family of [
       "base:facility.power-and-cooling-1",
