@@ -11,7 +11,7 @@ import {
   agiClauseOptionNotes,
   launchInspectorOptionNotes,
 } from "../endgame/opening-posture.ts";
-import { previewEventOption } from "../events/event-engine.ts";
+import { previewEventOption, type EventGambleStakes } from "../events/event-engine.ts";
 import { eventWording } from "../events/event-wording.ts";
 import { shownEventEffect } from "../events/shown-effect.ts";
 import { spentGainNotes } from "../events/spent-gains.ts";
@@ -47,7 +47,7 @@ export interface EventQueueOptionView {
   readonly enabled: boolean;
   readonly blockers: readonly string[];
   readonly knownCosts: readonly EventEffectDefinition[];
-  /** Guaranteed authored effects; random outcome branches remain hidden. */
+  /** Guaranteed authored effects. What a gamble would change is in its stakes. */
   readonly immediateEffects: readonly EventEffectDefinition[];
   /** What the choice does beyond its listed effects: to her memory, the pact or a secret. */
   readonly notes: readonly string[];
@@ -56,6 +56,8 @@ export interface EventQueueOptionView {
     readonly checkId: string;
     readonly label: EventLikelihoodLabel;
   }[];
+  /** What each gamble would change if it goes well, and if it doesn't. */
+  readonly stakes: readonly EventGambleStakes[];
   readonly confirmationRequired: boolean;
   /** Chosen automatically if the event expires unanswered (GDD 43.5). */
   readonly isExpiryDefault: boolean;
@@ -220,6 +222,15 @@ export function projectEventQueueView(
                 ? "Default action due now"
                 : `${String(expiresInWeeks)} week${expiresInWeeks === 1 ? "" : "s"} remaining`,
           options: definition.options.map((option) => {
+            const shown = (effects: readonly EventEffectDefinition[]) =>
+              effects
+                // Its size means nothing on its own, so the note gives the odds instead.
+                .filter(
+                  (effect) =>
+                    effect.kind !== "add-modifier" ||
+                    effect.target !== PAUSE_TALKS_TARGET,
+                )
+                .map((effect) => shownEventEffect(state, effect));
             const preview = previewEventOption(state, content, instance.id, option.id);
             return {
               optionId: option.id,
@@ -228,14 +239,7 @@ export function projectEventQueueView(
               enabled: preview.enabled,
               blockers: [...preview.blockers],
               knownCosts: preview.knownCosts.map((effect) => structuredClone(effect)),
-              // Its size means nothing on its own, so the note gives the odds instead.
-              immediateEffects: preview.immediateEffects
-                .filter(
-                  (effect) =>
-                    effect.kind !== "add-modifier" ||
-                    effect.target !== PAUSE_TALKS_TARGET,
-                )
-                .map((effect) => shownEventEffect(state, effect)),
+              immediateEffects: shown(preview.immediateEffects),
               notes: [
                 ...pauseTalksOptionNotes(state, content, option, intelligenceRatings),
                 ...officeOptionNotes(state, option),
@@ -248,6 +252,11 @@ export function projectEventQueueView(
               uncertainty: preview.uncertainty,
               likelihoodPromises: preview.likelihoodPromises.map((promise) => ({
                 ...promise,
+              })),
+              stakes: preview.stakes.map((stake) => ({
+                ...stake,
+                well: shown(stake.well),
+                badly: shown(stake.badly),
               })),
               confirmationRequired: preview.confirmationRequired,
               isExpiryDefault:

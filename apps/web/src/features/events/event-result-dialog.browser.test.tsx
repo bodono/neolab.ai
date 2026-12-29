@@ -124,6 +124,7 @@ describe("EventResultDialog", () => {
           notes: [],
           uncertainty: "precommitted-checks",
           likelihoodPromises: [],
+          stakes: [],
           confirmationRequired: false,
           isExpiryDefault: false,
         },

@@ -51,6 +51,7 @@ const item = {
       notes: [],
       uncertainty: "none",
       likelihoodPromises: [],
+      stakes: [],
       confirmationRequired: false,
       isExpiryDefault: true,
     },
@@ -123,6 +124,35 @@ describe("DecisionEventDialog", () => {
     render({ ...item, category: "facility", ownLabName: "xMind" });
     expect(mount.textContent).toContain("ONLY AT XMIND // FACILITY");
     expect(mount.querySelector(".event-researcher")).toBe(null);
+  });
+
+  it("says what a gamble would change if it goes well, and if it doesn't", () => {
+    const [option] = item.options;
+    const gamble = {
+      ...option,
+      immediateEffects: [],
+      uncertainty: "precommitted-checks" as const,
+      likelihoodPromises: [{ checkId: "result", label: "uncertain" as const }],
+    };
+    const trust = {
+      kind: "add-rating",
+      subject: { type: "player-lab" },
+      rating: "governmentTrust",
+      amount: 5,
+    } as const;
+    const stakes = { checkId: "result", settled: true, well: [trust], badly: [] };
+    render({ ...item, options: [{ ...gamble, stakes: [stakes] }] });
+    const shown = mount.querySelector(".event-stakes")?.textContent;
+    expect(shown).toContain("If it goes well+5 Government trust");
+    expect(shown).toContain("If it doesn'tNothing else changes");
+    // An empty list of certain effects beside the stakes would read like a promise.
+    expect(mount.textContent).not.toContain("No immediate stat change");
+
+    const later = { checkId: "result", settled: false, well: [], badly: [] };
+    render({ ...item, options: [{ ...gamble, stakes: [later] }] });
+    expect(mount.querySelector(".event-stakes")?.textContent).toBe(
+      "How it wentYou will only find out later",
+    );
   });
 
   it("shows no portrait for an ordinary event", () => {

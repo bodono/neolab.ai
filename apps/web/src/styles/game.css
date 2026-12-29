@@ -22513,6 +22513,33 @@ html[data-theme="dark"] .event-education p {
   background: #dcecf5;
   font-size: 11px;
 }
+.event-stakes {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+  padding: 9px 10px;
+  border-left: 4px solid #b98a2c;
+  background: rgb(224 157 37 / 9%);
+}
+.event-stakes dt {
+  color: #74540f;
+  font: 800 10px var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.event-stakes dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+html[data-theme="dark"] .event-stakes {
+  border-left-color: #e0b455;
+  background: rgb(224 157 37 / 14%);
+}
+html[data-theme="dark"] .event-stakes dt {
+  color: #f0cc7e;
+}
 .guaranteed-effects {
   display: grid;
   gap: 6px;

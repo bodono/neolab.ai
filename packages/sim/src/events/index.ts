@@ -7,6 +7,7 @@ export {
   listEligibleEventDefinitions,
   previewEventOption,
   resolveEventOption,
+  type EventGambleStakes,
   type EventOptionPreview,
   type EventResolution,
   type TriggerCandidate,

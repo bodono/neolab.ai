@@ -18,8 +18,14 @@ import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
-import { instantiateEvent, resolveEventOption } from "../event-engine.ts";
+import {
+  instantiateEvent,
+  previewEventOption,
+  resolveEventOption,
+} from "../event-engine.ts";
 import { gambleSettles, isGamble } from "../gamble-results.ts";
+import { eventResearcherId } from "../researcher-event-lifecycle.ts";
+import { shownEventEffect } from "../shown-effect.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -61,7 +67,7 @@ function game(): GameState {
 function open(eventId: string): CompiledContent {
   const definition = content.events.definitions[contentId(eventId)];
   if (definition === undefined) throw new Error(`Unknown event ${eventId}`);
-  const { exclusions: _exclusions, researcherId: _researcherId, ...rest } = definition;
+  const { exclusions: _exclusions, ...rest } = definition;
   return {
     ...content,
     events: {
@@ -70,6 +76,7 @@ function open(eventId: string): CompiledContent {
         ...content.events.definitions,
         [definition.id]: {
           ...rest,
+          phase: "any",
           prerequisites: { type: "always" },
           options: definition.options.map((option) => ({
             ...option,
@@ -96,7 +103,27 @@ function answer(eventId: string, optionId: string, outcomeId: string, visit = 1)
     });
     return { id, state: opening.commit({ description: "ask" }).state };
   };
-  let before = game();
+  const start = structuredClone(game()) as DeepMutable<GameState>;
+  // A personal event only comes to somebody who works here.
+  const personId = eventResearcherId(
+    content.events.definitions[contentId(eventId)] ?? {},
+  );
+  const person = personId === undefined ? undefined : start.researchers[personId];
+  if (person !== undefined && person.employerLabId !== start.run.playerLabId) {
+    person.status = "employed";
+    person.employerLabId = start.run.playerLabId;
+    person.employedAt = tick(0);
+    person.housing = "housed";
+    for (const lab of Object.values(start.labs)) {
+      lab.roster.researcherIds = lab.roster.researcherIds.filter(
+        (id) => id !== person.id,
+      );
+    }
+    start.labs[start.run.playerLabId]?.roster.researcherIds.push(person.id);
+    start.talentMarket.visibleResearcherIds =
+      start.talentMarket.visibleResearcherIds.filter((id) => id !== person.id);
+  }
+  let before: GameState = start;
   for (let earlier = 1; earlier < visit; earlier += 1) {
     const past = askIn(before, 100 * earlier);
     const closing = createTransaction(past.state);
@@ -108,6 +135,7 @@ function answer(eventId: string, optionId: string, outcomeId: string, visit = 1)
   for (const commitment of asked.eventInstances[instanceId]?.randomRoot.outcomes ?? []) {
     if (commitment.optionId === optionId) commitment.outcomeId = outcomeId;
   }
+  const [stakes] = previewEventOption(asked, rules, instanceId, optionId).stakes;
   const tx = createTransaction(asked);
   resolveEventOption(tx, rules, instanceId, optionId);
   const result = tx.commit({ description: "answer" });
@@ -116,6 +144,15 @@ function answer(eventId: string, optionId: string, outcomeId: string, visit = 1)
       event.kind === "decision-event-resolved",
   );
   return {
+    /** What the window said it would change, for either way it could go. */
+    stakes:
+      stakes === undefined
+        ? undefined
+        : {
+            settled: stakes.settled,
+            well: stakes.well.map((effect) => shownEventEffect(asked, effect)),
+            badly: stakes.badly.map((effect) => shownEventEffect(asked, effect)),
+          },
     results: resolved?.results ?? [],
     record: projectGameView(result.state, rules, {
       viewerLabId: result.state.run.playerLabId,
@@ -177,6 +214,35 @@ describe("how a gamble went", () => {
     expect(answer(match, option.id, "won").record).toContain("It won");
   });
 
+  it("changes what the window said was at stake, whichever way it goes", () => {
+    // A mandatory event needs its own occasion, which this quiet lab can't give it.
+    const settled = gambles.filter(
+      ({ definition, option, labelKey, check }) =>
+        labelKey === option.labelKey &&
+        definition.trigger.kind === "opportunity" &&
+        gambleSettles(check),
+    );
+    expect(settled.length).toBeGreaterThan(100);
+    const surprises = settled.flatMap(({ definition, option, check }) =>
+      check.outcomes.flatMap((outcome) => {
+        const { stakes, results } = answer(definition.id, option.id, outcome.id);
+        const well =
+          check.likelihoodPromise?.successOutcomeIds.includes(outcome.id) === true;
+        const promised = well ? stakes?.well : stakes?.badly;
+        return JSON.stringify(promised) === JSON.stringify(results[0]?.effects)
+          ? []
+          : [
+              {
+                answer: `${definition.id}/${option.id}/${outcome.id}`,
+                promised,
+                changed: results[0]?.effects,
+              },
+            ];
+      }),
+    );
+    expect(surprises).toEqual([]);
+  });
+
   it("uses the words of the visit, in the result and in the record", () => {
     const anomalies = "base:event.safety.anomaly-cluster";
     const second = answer(anomalies, "targeted-patch", "clean", 2);
@@ -191,11 +257,12 @@ describe("how a gamble went", () => {
   it("gives nothing away while the consequences are still to come", () => {
     const later = gambles.find(({ check }) => !gambleSettles(check));
     if (later === undefined) throw new Error("No gamble settles later");
-    const told = later.check.outcomes.map(
-      (outcome) => answer(later.definition.id, later.option.id, outcome.id).results,
+    const told = later.check.outcomes.map((outcome) =>
+      answer(later.definition.id, later.option.id, outcome.id),
     );
-    for (const results of told) {
+    for (const { results, stakes } of told) {
       expect(results[0]).toMatchObject({ settled: false, effects: [] });
+      expect(stakes).toEqual({ settled: false, well: [], badly: [] });
     }
   });
 
