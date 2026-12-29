@@ -378,8 +378,7 @@ export function applyIncidentConsequences(
   }
 
   const fine =
-    overrides?.fineMillions ??
-    incidentFineMillions(incident.category, lab.market.marketShare);
+    overrides?.fineMillions ?? incidentFineMillions(incident.category, lab.market);
   if (fine > 0) {
     applyEffect(
       tx,
@@ -674,7 +673,7 @@ export function advanceIncidentChecks(
       audit,
     };
     const auraLoss = content.aura.incidentAuraLoss[incident.category];
-    const fineMillions = incidentFineMillions(incident.category, lab.market.marketShare);
+    const fineMillions = incidentFineMillions(incident.category, lab.market);
     const researchOutputMultiplier = INCIDENT_COMPLIANCE_DRAG[incident.category];
     const politicalFallout = INCIDENT_GOVERNMENT_FALLOUT[incident.category];
     const governmentTrustLost = Math.min(

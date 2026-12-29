@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { SafetyPracticeLevelPresentationQueueItemView } from "@neolab/sim/public";
+import { lessBy, moreBy } from "../models/signed-benefit.ts";
 
 interface Improvement {
   readonly label: string;
@@ -141,20 +142,22 @@ export function SafetyPracticeLevelDialog({
           </header>
           <div className="safety-practice-benefit-grid">
             <article>
-              <strong>−{item.currentBenefits.auditTimeReductionPercent}%</strong>
+              <strong>{lessBy(item.currentBenefits.auditTimeReductionPercent)}%</strong>
               <span>evaluation FLOPs / audit time</span>
             </article>
             <article>
-              <strong>−{item.currentBenefits.evaluationCashReductionPercent}%</strong>
+              <strong>
+                {lessBy(item.currentBenefits.evaluationCashReductionPercent)}%
+              </strong>
               <span>evaluation cash cost</span>
             </article>
             <article>
-              <strong>−{item.currentBenefits.estimateUncertaintyReduction}</strong>
+              <strong>{lessBy(item.currentBenefits.estimateUncertaintyReduction)}</strong>
               <span>estimate uncertainty</span>
             </article>
             <article>
               <strong>
-                +{item.currentBenefits.anomalyDetectionBonusPercent.toFixed(1)}%
+                {moreBy(item.currentBenefits.anomalyDetectionBonusPercent, 1)}%
               </strong>
               <span>anomaly detection</span>
             </article>

@@ -10,6 +10,12 @@
  */
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
+import {
+  AUTHORED_MILLION_SHARE_OF_REVENUE,
+  lastCycleRevenueMillions,
+  roundCash,
+} from "../events/event-cash.ts";
+import type { LabState } from "../model/state.ts";
 import { deceptiveActionPressure } from "../models/deception.ts";
 
 export type IncidentCategory = "minor" | "serious" | "major" | "critical" | "catastrophe";
@@ -418,17 +424,21 @@ const FINE_BASE_MILLIONS: Readonly<Record<IncidentCategory, number>> = {
 
 /**
  * Regulatory fine in $m. Scales with market share: the bigger the public
- * footprint, the bigger the settlement. Minor incidents embarrass; they do
- * not fine.
+ * footprint, the bigger the settlement. A regulator also looks at turnover, so a lab
+ * that sells for billions pays a share of its sales, as event prices do. Minor
+ * incidents embarrass; they do not fine.
  */
 export function incidentFineMillions(
   category: IncidentCategory,
-  marketShare: number,
+  market: Pick<LabState["market"], "marketShare" | "segments">,
 ): number {
   const base = FINE_BASE_MILLIONS[category];
   if (base === 0) return 0;
-  const scale = 1 + Math.min(1.5, Math.max(0, marketShare) * 5);
-  return Math.round(base * scale * 10) / 10;
+  const scale = 1 + Math.min(1.5, Math.max(0, market.marketShare) * 5);
+  const byShare = Math.round(base * scale * 10) / 10;
+  const byTurnover =
+    base * lastCycleRevenueMillions(market) * AUTHORED_MILLION_SHARE_OF_REVENUE;
+  return Math.max(byShare, roundCash(byTurnover));
 }
 
 /**

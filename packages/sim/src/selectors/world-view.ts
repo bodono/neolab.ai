@@ -24,6 +24,7 @@ import {
   quoteRivalDiplomacy,
   type RivalRelationshipBand,
 } from "../rivals/diplomacy.ts";
+import { announcedCapabilityFloor } from "../models/tiers.ts";
 import { isCurrentCapabilityReport } from "../rivals/signals.ts";
 import type { PlayerKnowledgeContext } from "./game-view.ts";
 import { reportedRivalValuation } from "../finance/valuation.ts";
@@ -227,6 +228,17 @@ function labName(
     : (content.labs[lab.definitionId]?.displayName ?? fallbackName(labId));
 }
 
+/** Lifts a guess to what the lab has announced, and leaves it a little room above. */
+function atLeast(
+  [low, high]: readonly [number, number],
+  floor: number,
+): readonly [number, number] {
+  const lifted = Math.max(low, floor);
+  return [lifted, Math.max(high, Math.min(100, lifted + ROOM_ABOVE_AN_ANNOUNCEMENT))];
+}
+
+const ROOM_ABOVE_AN_ANNOUNCEMENT = 3;
+
 export function projectWorldView(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -276,6 +288,7 @@ export function projectWorldView(
               (signal) =>
                 signal.kind === "candidate" && signal.subjectId === countdown.modelId,
             )) ?? capabilitySignals[0];
+      const announcedFloor = announcedCapabilityFloor(state, content, labId);
       const latestAutonomySignal = signals
         .filter((signal) => signal.labId === labId && signal.kind === "autonomy")
         .sort(
@@ -331,7 +344,10 @@ export function projectWorldView(
               latestCapabilitySignal: {
                 kind: latestCapabilitySignal.kind,
                 summary: latestCapabilitySignal.summary,
-                estimateRange: latestCapabilitySignal.estimateRange,
+                estimateRange: atLeast(
+                  latestCapabilitySignal.estimateRange,
+                  announcedFloor,
+                ),
                 confidence: latestCapabilitySignal.confidence,
                 occurredAtTick: latestCapabilitySignal.occurredAt,
               },

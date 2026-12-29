@@ -181,15 +181,32 @@ describe("incident kinds", () => {
 });
 
 describe("incident fines", () => {
+  const fine = (
+    category: Parameters<typeof incidentFineMillions>[0],
+    marketShare: number,
+    lastCycleRevenueMillions = 0,
+  ): number =>
+    incidentFineMillions(category, {
+      marketShare,
+      segments: { "base:market.test": { lastCycleRevenueMillions } },
+    } as unknown as Parameters<typeof incidentFineMillions>[1]);
+
+  it("takes a share of what a big lab sells, and leaves a small one its old price", () => {
+    expect(fine("serious", 0.3, 20)).toBe(fine("serious", 0.3));
+    expect(fine("serious", 0.3, 1_200)).toBe(180);
+    expect(fine("minor", 0.3, 1_200)).toBe(0);
+    expect(fine("critical", 0.3, 1_200)).toBeGreaterThan(fine("major", 0.3, 1_200));
+  });
+
   it("never fines minor incidents", () => {
-    expect(incidentFineMillions("minor", 0.5)).toBe(0);
+    expect(fine("minor", 0.5)).toBe(0);
   });
 
   it("scales with market share and caps the multiplier", () => {
-    const small = incidentFineMillions("critical", 0);
-    const mid = incidentFineMillions("critical", 0.1);
-    const large = incidentFineMillions("critical", 0.3);
-    const capped = incidentFineMillions("critical", 0.9);
+    const small = fine("critical", 0);
+    const mid = fine("critical", 0.1);
+    const large = fine("critical", 0.3);
+    const capped = fine("critical", 0.9);
     expect(small).toBe(30);
     expect(mid).toBeGreaterThan(small);
     expect(large).toBeGreaterThan(mid);
@@ -198,15 +215,9 @@ describe("incident fines", () => {
   });
 
   it("orders fines by severity", () => {
-    expect(incidentFineMillions("serious", 0.1)).toBeLessThan(
-      incidentFineMillions("major", 0.1),
-    );
-    expect(incidentFineMillions("major", 0.1)).toBeLessThan(
-      incidentFineMillions("critical", 0.1),
-    );
-    expect(incidentFineMillions("critical", 0.1)).toBeLessThan(
-      incidentFineMillions("catastrophe", 0.1),
-    );
+    expect(fine("serious", 0.1)).toBeLessThan(fine("major", 0.1));
+    expect(fine("major", 0.1)).toBeLessThan(fine("critical", 0.1));
+    expect(fine("critical", 0.1)).toBeLessThan(fine("catastrophe", 0.1));
   });
 });
 

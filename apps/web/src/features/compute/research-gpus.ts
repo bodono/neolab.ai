@@ -62,10 +62,11 @@ interface WhatARunLeaves {
   readonly stopsSomething: boolean;
 }
 
-/** What a new training run leaves for customers and research while it lasts. */
+/** What is left for customers and research while a run, or a swap of GPUs, lasts. */
 export function whatARunLeaves(
   view: GameView,
   reservedPhysicalGpus: number,
+  untilThen = "it ends",
 ): WhatARunLeaves | undefined {
   const now = shares(view);
   const left = Math.max(0, view.compute.allocatablePhysicalGpus - reservedPhysicalGpus);
@@ -76,8 +77,8 @@ export function whatARunLeaves(
     return {
       text:
         now.customers === 0
-          ? "This takes every GPU. Research gets none until it ends."
-          : "This takes every GPU. Customers and research get none until it ends.",
+          ? `This takes every GPU. Research gets none until ${untilThen}.`
+          : `This takes every GPU. Customers and research get none until ${untilThen}.`,
       stopsSomething: now.customers > 0 || now.research > 0,
     };
   }
@@ -85,8 +86,8 @@ export function whatARunLeaves(
     return {
       text:
         customersLose > 0
-          ? `Until it ends, research gets no GPUs and customers get ${String(customersLose)}% fewer.`
-          : "Customers keep their GPUs, but research gets none until it ends.",
+          ? `Until ${untilThen}, research gets no GPUs and customers get ${String(customersLose)}% fewer.`
+          : `Customers keep their GPUs, but research gets none until ${untilThen}.`,
       stopsSomething: true,
     };
   }
@@ -94,7 +95,7 @@ export function whatARunLeaves(
   return kept >= 100
     ? undefined
     : {
-        text: `Until it ends, research has ${String(kept)}% of the GPUs that it has now.`,
+        text: `Until ${untilThen}, research has ${String(kept)}% of the GPUs that it has now.`,
         stopsSomething: false,
       };
 }

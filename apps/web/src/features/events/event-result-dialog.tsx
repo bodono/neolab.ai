@@ -71,7 +71,13 @@ export function EventResultDialog({
         <section className="guaranteed-effects">
           <strong>What it changed</strong>
           {effects.length === 0 ? (
-            <p>{settled ? "Nothing else changes." : "Nothing yet."}</p>
+            <p>
+              {!settled
+                ? "Nothing yet."
+                : results.some((entry) => entry.keptSecret === true)
+                  ? "Nothing that shows. It is a secret now, and somebody could tell it one day."
+                  : "Nothing else changes."}
+            </p>
           ) : (
             <ul>
               {effects.map((effect, index) => (

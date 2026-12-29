@@ -88,6 +88,19 @@ describe("EventResultDialog", () => {
     expect(mount.textContent).toContain("Nothing yet.");
   });
 
+  it("doesn't call a secret nothing", () => {
+    show([
+      {
+        textKey: "event.match.book.outcome.lost",
+        settled: true,
+        effects: [],
+        keptSecret: true,
+      },
+    ]);
+    expect(mount.textContent).toContain("somebody could tell it one day");
+    expect(mount.textContent).not.toContain("Nothing else changes.");
+  });
+
   it("follows straight on from the choice, and gives way when it's read", () => {
     const question = {
       ...item,

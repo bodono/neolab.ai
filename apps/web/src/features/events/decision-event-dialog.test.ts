@@ -45,7 +45,7 @@ describe("eventLikelihoodCopy", () => {
         confirmationRequired: false,
         isExpiryDefault: false,
       }),
-    ).toBe("VERY LIKELY");
+    ).toBe("VERY LIKELY TO GO WELL");
   });
 
   it("describes deterministic choices as guaranteed outcomes", () => {
@@ -106,6 +106,30 @@ describe("describeEventEffect", () => {
     expect(describeEventEffect(effect, "Ada Example")).toBe(
       "+10 morale for a year (Ada Example)",
     );
+  });
+
+  it("says what a delayed effect brings, and when", () => {
+    const later = {
+      kind: "schedule-effects",
+      dueInWeeks: 26,
+      effects: [
+        {
+          kind: "add-modifier",
+          target: "lab.research.all.output",
+          operation: "multiply",
+          value: 1.1,
+          durationWeeks: 52,
+        },
+        {
+          kind: "set-flag",
+          subject: { type: "player-lab" },
+          flag: "fridays:done",
+          value: true,
+        },
+      ],
+    } as unknown as Parameters<typeof describeEventEffect>[0];
+    expect(describeEventEffect(later)).toMatch(/^In 26 weeks: .*10%.* for 52 weeks$/);
+    expect(describeEventEffect(later)).not.toContain("fridays");
   });
 
   it("says that an option adds nothing once the lab's evaluation record is full", () => {

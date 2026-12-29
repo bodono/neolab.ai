@@ -116,17 +116,33 @@ export function describeEventEffect(
             effect.durationWeeks === 1 ? "" : "s"
           }`;
     }
-    case "schedule-effects":
-      return `Guaranteed consequence in ${String(effect.dueInWeeks)} week${
-        effect.dueInWeeks === 1 ? "" : "s"
-      }`;
+    case "schedule-effects": {
+      const later = effect.effects
+        .filter(({ kind }) => kind !== "set-flag")
+        .map((part) => describeEventEffect(part, researcherName));
+      const weeks = `${String(effect.dueInWeeks)} week${effect.dueInWeeks === 1 ? "" : "s"}`;
+      return later.length === 0
+        ? `Something follows in ${weeks}`
+        : `In ${weeks}: ${later.join(", ")}`;
+    }
   }
 }
+
+/** The chances an event promises are always the chances that it goes well. */
+const LIKELIHOOD_COPY: Readonly<Record<string, string>> = {
+  "very-likely": "VERY LIKELY TO GO WELL",
+  likely: "LIKELY TO GO WELL",
+  uncertain: "COULD GO EITHER WAY",
+  unlikely: "UNLIKELY TO GO WELL",
+  "very-unlikely": "VERY UNLIKELY TO GO WELL",
+};
 
 export function eventLikelihoodCopy(option: EventQueueOptionView): string {
   if (option.likelihoodPromises.length > 0) {
     return option.likelihoodPromises
-      .map((promise) => humaniseIdentifier(promise.label).toUpperCase())
+      .map(
+        ({ label }) => LIKELIHOOD_COPY[label] ?? humaniseIdentifier(label).toUpperCase(),
+      )
       .join(" · ");
   }
   return option.uncertainty === "precommitted-checks"

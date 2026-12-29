@@ -17,6 +17,8 @@ export interface EventGambleResult {
   readonly effects: readonly EventEffectDefinition[];
   /** False while some of what follows is still to come: then nothing is given away. */
   readonly settled: boolean;
+  /** It stayed hidden, so somebody at the lab could still tell. */
+  readonly keptSecret?: true;
 }
 
 /** A check with one possible result rolled nothing, so there's nothing to tell. */
