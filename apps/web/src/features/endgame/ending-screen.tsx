@@ -793,8 +793,11 @@ function OwnModelsThenRivals<Entry>({
   rivals,
   rivalNote,
   card,
+  settled = [],
 }: {
   readonly own: readonly Entry[];
+  /** The player's own models with nothing left to tell. */
+  readonly settled?: readonly Entry[];
   readonly rivals: readonly Entry[];
   readonly rivalNote: string;
   readonly card: (entry: Entry) => ReactElement;
@@ -802,6 +805,18 @@ function OwnModelsThenRivals<Entry>({
   return (
     <>
       {own.length === 0 ? null : <div>{own.map(card)}</div>}
+      {settled.length === 0 ? null : (
+        <details className="audit-fold">
+          <summary>
+            <span>
+              See {count(settled.length, own.length === 0 ? "model" : "other model")} of
+              yours
+            </span>
+            <small>Shut down and destroyed, as ordered</small>
+          </summary>
+          <div>{settled.map(card)}</div>
+        </details>
+      )}
       {rivals.length === 0 ? null : (
         <details className="audit-fold">
           <summary>
@@ -1030,6 +1045,18 @@ export function PostRunAudit({
       .filter((artifact) => artifact.endedRun)
       .map((artifact) => artifact.lineageId),
   ]);
+  const ownArtifacts = audit.artifactCustody.filter((artifact) =>
+    shownLineages.has(artifact.lineageId),
+  );
+  // A long run destroys a dozen models. One or two are quicker to read than to open.
+  const destroyed = ownArtifacts.filter(
+    (artifact) =>
+      artifact.lifecycle === "verified-destroyed" &&
+      !artifact.publicCopiesOnly &&
+      !artifact.isNominatedArtifact &&
+      !artifact.endedRun,
+  );
+  const settledArtifacts = destroyed.length > 2 ? destroyed : [];
   const rivalLineages = audit.lineageTruth.filter(
     (lineage) => !shownLineages.has(lineage.lineageId),
   );
@@ -1338,9 +1365,8 @@ export function PostRunAudit({
           <p>No model was ever capable enough to need locking up.</p>
         ) : (
           <OwnModelsThenRivals
-            own={audit.artifactCustody.filter((artifact) =>
-              shownLineages.has(artifact.lineageId),
-            )}
+            own={ownArtifacts.filter((artifact) => !settledArtifacts.includes(artifact))}
+            settled={settledArtifacts}
             rivals={audit.artifactCustody.filter(
               (artifact) => !shownLineages.has(artifact.lineageId),
             )}

@@ -280,7 +280,13 @@ export function CandidateCustodyPanel({
 
   // A model that no longer exists needs no space beside the ones that do.
   const kept = custody.artifacts.filter(({ gone }) => !gone);
-  const gone = custody.artifacts.filter((artifact) => artifact.gone);
+  // The one that the player is looking at stays out of the drawer; the rest stay in.
+  const opened = custody.artifacts.filter(
+    ({ gone, modelId }) => gone && modelId === selectedModelId,
+  );
+  const gone = custody.artifacts.filter(
+    ({ gone, modelId }) => gone && modelId !== selectedModelId,
+  );
   const artifactCard = (artifact: CandidateCustodyArtifact): ReactElement => {
     const tone = candidateCustodyTone(artifact);
     const retirementCommandAvailable =
@@ -567,18 +573,17 @@ export function CandidateCustodyPanel({
         </small>
       </div>
 
-      {kept.length === 0 ? null : (
-        <div className="candidate-custody-grid">{kept.map(artifactCard)}</div>
+      {kept.length + opened.length === 0 ? null : (
+        <div className="candidate-custody-grid">
+          {[...kept, ...opened].map(artifactCard)}
+        </div>
       )}
       {gone.length === 0 ? null : (
-        <details
-          className="candidate-custody-gone"
-          open={gone.some(({ modelId }) => modelId === selectedModelId)}
-        >
+        <details className="candidate-custody-gone">
           <summary>
             {gone.length === 1
-              ? "1 candidate is shut down and destroyed"
-              : `${String(gone.length)} candidates are shut down and destroyed`}
+              ? `1 ${opened.length === 0 ? "" : "other "}candidate is shut down and destroyed`
+              : `${String(gone.length)} ${opened.length === 0 ? "" : "other "}candidates are shut down and destroyed`}
           </summary>
           <div className="candidate-custody-grid">{gone.map(artifactCard)}</div>
         </details>
@@ -4090,6 +4095,10 @@ export function ModelsWorkspace({
       card.modelId !== selected.modelId &&
       card.frontierCapabilityEstimate > selected.frontierCapabilityEstimate,
   );
+  // A model that may be superintelligence is for the four works, not for customers.
+  const heldCandidate = view.models.candidateCustody.artifacts.some(
+    ({ modelId, gone }) => modelId === selected.modelId && !gone,
+  );
   const releaseCommandStatus = selected.deployment.irreversible
     ? "WEIGHTS RELEASED"
     : launchIsLive
@@ -4100,9 +4109,11 @@ export function ModelsWorkspace({
           ? "PREPARING"
           : hasCompletedProductisation
             ? "READY"
-            : betterOnSale === undefined
-              ? "ACTION REQUIRED"
-              : "OPTIONAL";
+            : view.models.launchesReopenAtTick !== undefined
+              ? "WAITING"
+              : betterOnSale === undefined && !heldCandidate
+                ? "ACTION REQUIRED"
+                : "OPTIONAL";
   const releaseCommandDetail = selected.deployment.irreversible
     ? "This model's weights are permanently public."
     : launchIsLive
@@ -4113,9 +4124,13 @@ export function ModelsWorkspace({
           ? "Release preparation is in progress."
           : hasCompletedProductisation
             ? "Release preparation is complete."
-            : betterOnSale === undefined
-              ? `${selected.displayName} remains internal with no launch plan.`
-              : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
+            : view.models.launchesReopenAtTick !== undefined
+              ? `The lab is still making sure of its last candidate. Launches open again in ${formatGameWeekInText(view.models.launchesReopenAtTick)}.`
+              : heldCandidate
+                ? `${selected.displayName} may be superintelligence. Every customer makes it harder to keep in, so it can stay internal.`
+                : betterOnSale === undefined
+                  ? `${selected.displayName} remains internal with no launch plan.`
+                  : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
   const releaseCommandActionLabel = canOpenProductisation
     ? productisationLifecycle === "unconfigured"
       ? "Configure launch"

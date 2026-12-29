@@ -42,6 +42,7 @@ const falseDawn: EndgameReturnPresentationQueueItemView = {
       bestEndingPoints: 11500,
       failureTrust: 8,
       failureAttention: 10,
+      trainingWaits: true,
       nextRivalLaunch: {
         labName: "ClopenAI",
         estimateLabel: "5–8 weeks",

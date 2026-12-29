@@ -29,6 +29,7 @@ import { formatValuation } from "../finance/valuation.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import { trainingRecoveryPhase } from "../endgame/archive-recovery.ts";
+import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
 import { deploymentCrisisBlocksOrdinaryTraining } from "../endgame/training-commitment.ts";
 import {
   registerCompletedTrainingArtifact,
@@ -636,6 +637,7 @@ export function quoteTrainingRun(
   const lab = requireLab(state, request.labId);
   const recoveryPhase =
     request.labId === state.run.playerLabId ? trainingRecoveryPhase(state) : undefined;
+  const owed = state.endgameHistory.recoveryObligation;
 
   const blockers: string[] = [];
   if (deploymentCrisisBlocksOrdinaryTraining(state, request.labId)) {
@@ -858,7 +860,7 @@ export function quoteTrainingRun(
     (band === "product" || band === "frontier")
   ) {
     blockers.push(
-      "Candidate containment is in its postmortem phase; runs this size resume during the supervised rebuild",
+      `The lab is still making sure of its last candidate. Runs this size open again in ${formatGameWeekInText(owed?.quarantineEndsAt ?? state.run.tick)}`,
     );
   }
   if (
@@ -867,7 +869,9 @@ export function quoteTrainingRun(
     band === "frontier"
   ) {
     blockers.push(
-      "Candidate recovery is in supervised rebuilding; frontier-scale training resumes when recovery is complete",
+      owed === undefined || state.run.tick >= owed.recoveryEndsAt
+        ? "Runs this size wait until the talks about a pause are over, or the lab has chosen what to do next"
+        : `The lab is still recovering from its last candidate. Runs this size open again in ${formatGameWeekInText(owed.recoveryEndsAt)}`,
     );
   }
   const cashTarget = trainingModifierTarget(band, "cashCost");

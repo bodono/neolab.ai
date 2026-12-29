@@ -1157,7 +1157,10 @@ export function GameShell({
                 earlierWarnings: warning.candidateCountdown.earlierWarnings,
                 ...(safeView.endgame.active &&
                 safeView.endgame.stageActions.kind === "rollout"
-                  ? { ownLaunchWeeks: safeView.endgame.stageActions.remainingWeeks }
+                  ? {
+                      ownLaunchWeeks: safeView.endgame.stageActions.remainingWeeks,
+                      ownLaunchHeld: safeView.race?.launch.kind === "held",
+                    }
                   : {}),
               }}
               onContinue={acknowledgeWarning}

@@ -286,6 +286,7 @@ import {
 } from "../models/surviving.ts";
 import { classifyCapabilityTier, tierExplainedBefore } from "../models/tiers.ts";
 import {
+  launchesReopenAt,
   productisationCashCostMillions,
   quoteDeploymentAura,
 } from "../productisation/productisation.ts";
@@ -1676,6 +1677,8 @@ export interface ModelCardView {
 export interface ModelsView {
   readonly currentModelId?: string;
   readonly commercialModelId?: string;
+  /** Launches wait until this week, while the lab makes sure of its last candidate. */
+  readonly launchesReopenAtTick?: number;
   readonly cards: readonly ModelCardView[];
   /**
    * The difficulty's chance that a first candidate is genuine at the gate
@@ -5314,6 +5317,7 @@ function projectModels(
   const lab = requireLab(state, context.viewerLabId);
   const storedSuccessorEfficiency = lab.flags["endgame:successor-efficiency-rate"];
   const commercialModelId = resolveCommercialModelId(state, context.viewerLabId);
+  const launchesReopen = launchesReopenAt(state);
   const accessibleEvaluations = new Set(context.evidenceAccess.evaluationIds);
   const accessibleAnomalies = new Set(context.evidenceAccess.anomalyIds);
   const evaluationLadder = Object.values(content.evaluations.definitions)
@@ -6071,6 +6075,7 @@ function projectModels(
       ? {}
       : { currentModelId: lab.models.currentModelId }),
     ...(commercialModelId === undefined ? {} : { commercialModelId }),
+    ...(launchesReopen === undefined ? {} : { launchesReopenAtTick: launchesReopen }),
     cards,
     genuineCandidateFloor: genuineCandidateFloor(state, context.viewerLabId),
     candidateCustody,
