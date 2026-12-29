@@ -11,13 +11,14 @@ import {
 type ActiveEndgameView = Extract<GameView["endgame"], { readonly active: true }>;
 type StageActions = ActiveEndgameView["stageActions"];
 
-function crisisView(actions: StageActions): GameView {
+function crisisView(actions: StageActions, containedBreaches = 0): GameView {
   return {
     meta: { tick: 100 },
     endgame: {
       active: true,
       candidate: { modelId: "model:player:7" },
       crisisStartedAtTick: 88,
+      containedBreaches,
       proofHistory: [{}],
       stageActions: actions,
     },
@@ -82,6 +83,24 @@ describe("crisisDecisionKey", () => {
     );
 
     expect(key).toBe("model:player:7:88:pressure-collision");
+  });
+
+  it("asks a second route's questions, although the first route asked the same ones", () => {
+    const rollout = {
+      kind: "rollout",
+      awaitingDecision: true,
+      currentBeat: "limited-release",
+      options: [{ id: "pause-and-harden" }, { id: "push-through" }],
+    } as unknown as StageActions;
+    const review = { kind: "final-review" } as unknown as StageActions;
+    for (const actions of [rollout, review]) {
+      const keys = [0, 1, 2].map((breaches) =>
+        crisisDecisionKey(crisisView(actions, breaches)),
+      );
+      expect(new Set(keys).size).toBe(3);
+      expect(keys).not.toContain(undefined);
+    }
+    expect(crisisDecisionHasOwnWindow(crisisView(rollout, 1))).toBe(true);
   });
 
   it("asks for the next step again after each finished test or response", () => {
