@@ -1486,6 +1486,16 @@ export function warningCanWait(
   );
 }
 
+/**
+ * How long a warning stays quiet once its investigation is called off. That counts as
+ * putting it off, which works once; a warning that has waited before asks next week.
+ */
+export function weeksUntilWarningAsksAgain(
+  anomaly: Pick<AnomalyState, "askAgainAt">,
+): number {
+  return anomaly.askAgainAt === undefined ? WARNING_WAIT_WEEKS : 1;
+}
+
 /** Leaves the warning open, costs nothing, and asks again later. */
 export function deferAnomaly(
   tx: SimulationTransaction,
@@ -2037,6 +2047,9 @@ export const ANOMALY_INVESTIGATION_PROJECT_HANDLER: ProjectHandler<"anomaly-inve
               : "unresolved";
         delete anomaly.investigationDueAt;
         if (payload.mode === "mitigation") anomaly.resolvedAt = draft.run.tick;
+        if (anomaly.status === "unresolved") {
+          anomaly.askAgainAt = tick(draft.run.tick + weeksUntilWarningAsksAgain(anomaly));
+        }
       });
     },
   };
