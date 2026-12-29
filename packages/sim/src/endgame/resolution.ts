@@ -725,6 +725,25 @@ export const DEPLOYMENT_MODE_RULES = {
 
 const STEWARDSHIP_DIFFICULTY = 58;
 
+function authorisationDifficulty(state: Readonly<GameState>): number {
+  const pressure = calculateInterventionPressure(state, state.run.playerLabId).final;
+  return pressure >= 60 ? 50 + (pressure - 60) * 0.5 : 35;
+}
+
+/**
+ * Will the government let this launch go ahead? A licence is that permission, given
+ * before the launch, so on the licensed route there is nothing left to refuse.
+ */
+export function authorisationChance(
+  state: Readonly<GameState>,
+  modeId: DeploymentModeId,
+  legitimacy: number,
+): number {
+  return modeId === "government-licensed-deployment"
+    ? 1
+    : clamp(logisticProbability(legitimacy, authorisationDifficulty(state)), 0.05, 0.95);
+}
+
 /** A trial needs time to run its three checks, however fast the lab wants to go. */
 const MINIMUM_ROLLOUT_WEEKS = 3;
 
@@ -1206,9 +1225,8 @@ export function resolveGate(
   let draw: number | undefined;
   let resultId: string;
   if (gate === "authorisation") {
-    const pressure = calculateInterventionPressure(state, state.run.playerLabId).final;
     strength = scores.legitimacy;
-    difficulty = pressure >= 60 ? 50 + (pressure - 60) * 0.5 : 35;
+    difficulty = authorisationDifficulty(state);
     visible.push(
       ...factors([
         ["government-trust", "Government Trust", lab.politics.governmentTrust],
@@ -1220,7 +1238,7 @@ export function resolveGate(
       ]),
     );
     hidden.push(...factors([["legitimacy", "Derived legitimacy", scores.legitimacy]]));
-    probability = clamp(logisticProbability(strength, difficulty), 0.05, 0.95);
+    probability = authorisationChance(state, modeId, strength);
     draw = oracle.uniform(key);
     resultId = draw < probability ? "authorised" : "forced-restriction";
   } else if (gate === "control") {

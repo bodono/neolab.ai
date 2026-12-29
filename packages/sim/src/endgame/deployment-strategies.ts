@@ -72,6 +72,9 @@ interface StrategyRule {
   readonly scopeCap: string;
 }
 
+/** Nobody licenses a lab they do not trust. */
+const LICENCE_GOVERNMENT_TRUST = 40;
+
 const STRATEGY_RULES: Readonly<Record<DeploymentStrategyId, StrategyRule>> = {
   "deploy-now": {
     id: "deploy-now",
@@ -119,7 +122,7 @@ const STRATEGY_RULES: Readonly<Record<DeploymentStrategyId, StrategyRule>> = {
     principalBenefit:
       "Each step the model passes earns trust, so lasting cooperation is likelier.",
     limitation:
-      "Weaker against a sudden escape, because its access grows with every step.",
+      "Weaker against a sudden escape, because its access grows with every step. Your lab holds every key.",
     durationWeeks: 8,
     requiredAccess: 3,
     scopeCap: "Phased access",
@@ -130,7 +133,7 @@ const STRATEGY_RULES: Readonly<Record<DeploymentStrategyId, StrategyRule>> = {
     description:
       "Place the rollout under a licensed framework with independent review and public vetoes.",
     principalBenefit:
-      "Builds durable authorisation, legitimacy, and institutional checks.",
+      "The government has agreed before you start, so it cannot refuse the launch. Outsiders hold keys of their own.",
     limitation: "Slow, politically constraining, and vulnerable to low government trust.",
     durationWeeks: 11,
     requiredAccess: 3,
@@ -380,8 +383,13 @@ export function deploymentStrategies(
         "This route already produced a contained loss of control; choose a materially different route or retire the candidate",
       );
     }
-    if (id === "government-licensed-deployment" && governmentTrust < 25) {
-      blockers.push("Government trust is too low to secure a licence");
+    if (
+      id === "government-licensed-deployment" &&
+      governmentTrust < LICENCE_GOVERNMENT_TRUST
+    ) {
+      blockers.push(
+        `Government trust is ${String(Math.floor(governmentTrust))}, and a licence needs ${String(LICENCE_GOVERNMENT_TRUST)}`,
+      );
     }
     if (id === "negotiated-stewardship" && safetyEvidence.score < 35) {
       blockers.push("Requires credible alignment and corrigibility evidence");

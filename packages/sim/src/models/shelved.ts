@@ -1,5 +1,6 @@
 import type { ModelId } from "../model/ids.ts";
 import type { GameState, ProjectState } from "../model/state.ts";
+import { retiredAs } from "./surviving.ts";
 
 function isLive(project: Readonly<ProjectState>): boolean {
   return (
@@ -18,6 +19,8 @@ function isLive(project: Readonly<ProjectState>): boolean {
 export function modelIsShelved(state: Readonly<GameState>, modelId: ModelId): boolean {
   const model = state.models[modelId];
   if (model === undefined || model.ownerLabId !== state.run.playerLabId) return false;
+  // A model the lab shut down can do nothing any more, unless the public has a copy.
+  if (retiredAs(model) !== undefined && !model.deployment.irreversible) return true;
   const models = state.labs[model.ownerLabId]?.models;
   if (
     models === undefined ||

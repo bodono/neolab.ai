@@ -49,6 +49,7 @@ import {
 } from "../../app/major-projects.ts";
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
+import { alarmVerdict } from "../endgame/alarm-verdict.ts";
 import {
   CandidateNominationConfirmationContent,
   genuineChanceLabel,
@@ -1470,6 +1471,9 @@ type ModelAnomaly = ModelCard["anomalies"][number];
 const SHELVED_WARNING_NOTE =
   "The lab has moved on from this model and never sold it, so no answer is needed. The warning will ask again if you train from it or sell it.";
 
+const RETIRED_WARNING_NOTE =
+  "The lab has shut this model down, so no answer is needed. Whatever it was up to, it has stopped.";
+
 /** The standing order that saves a player from answering each warning by hand. */
 export function WarningOrder({
   runtime,
@@ -1754,7 +1758,11 @@ export function AnomalyInvestigationDialog({
                 <article className="anomaly-dismiss-choice">
                   <p className="eyebrow">OPTION B // LET IT GATHER DUST</p>
                   <h3>Leave it on the shelf</h3>
-                  <p>{SHELVED_WARNING_NOTE}</p>
+                  <p>
+                    {model.retiredAs === undefined
+                      ? SHELVED_WARNING_NOTE
+                      : RETIRED_WARNING_NOTE}
+                  </p>
                   <dl>
                     <div>
                       <dt>Cash</dt>
@@ -3526,7 +3534,7 @@ export function ModelsWorkspace({
       return;
     }
     runtime.dispatch(command);
-    setCustodyNotice(validation.preview.summary);
+    setCustodyNotice(alarmVerdict(runtime.getView(), modelId));
   }
 
   function openRetirementControls(modelId: string): void {

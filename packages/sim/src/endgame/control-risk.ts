@@ -5,6 +5,7 @@ import { calculateFrontierCapability } from "../models/capability.ts";
 import type { DeploymentModeId, GameState } from "../model/state.ts";
 import { hasOpenAlarm } from "./candidate-lifecycle.ts";
 import {
+  authorisationChance,
   benefitChance,
   calculateDerivedEndgameScores,
   controlContest,
@@ -221,11 +222,15 @@ export interface LaunchHopes {
   readonly benefit: string;
   /** The figures behind the benefit answer. */
   readonly benefitRestsOn: readonly string[];
+  /** Will the government let the launch go ahead? */
+  readonly permission: string;
 }
 
 /** Worse than 4 in 10 is unlikely, and 7 in 10 or better is likely. */
 const EVEN_FROM = 0.4;
 const LIKELY_FROM = 0.7;
+/** Permission is the one hope that can come this close to certain. */
+const VERY_LIKELY_FROM = 0.9;
 
 const HOPE_WORDS: Readonly<Record<LaunchHope, string>> = {
   unlikely: "Unlikely",
@@ -283,7 +288,18 @@ export function launchHopesEstimator(
       }).benefitStrength,
       programme.demonstrationDifficulty + routeBenefitDifficulty(rule, route.fitScore),
     );
+    const allowed = authorisationChance(
+      state,
+      route.id,
+      calculateDerivedEndgameScores(known).legitimacy,
+    );
     return {
+      permission:
+        allowed === 1
+          ? "Yes, the licence settles it"
+          : allowed >= VERY_LIKELY_FROM
+            ? "Very likely"
+            : HOPE_WORDS[hopeFor(allowed)],
       cooperation: hopeRange(cooperation(scenarios.worse), cooperation(scenarios.safer)),
       benefit: HOPE_WORDS[hopeFor(benefit)],
       benefitRestsOn: [

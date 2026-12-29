@@ -356,7 +356,7 @@ test("the race stays on screen and its clock restarts when a window closes", asy
   await clearBlockingModals(page);
   await expect(race).toBeVisible();
   await expect(race).toContainText(/could launch in \d+–\d+ weeks/);
-  await expect(race).toContainText("You have no candidate in the race.");
+  await expect(race).toContainText("You have not nominated a model.");
   await page.evaluate(() => window.scrollTo(0, 1_500));
   await expect(race).toBeInViewport();
 

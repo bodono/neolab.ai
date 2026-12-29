@@ -49,6 +49,7 @@ import {
   effectivePracticalControlStrength,
   effectiveSecurityPosture,
   operationalControlBreakdown,
+  authorisationChance,
   quoteDeploymentMode,
   resolveGate,
 } from "../resolution.ts";
@@ -1073,6 +1074,14 @@ describe("Deployment Crisis final review and resolution", () => {
       kind: "choose-deployment-mode",
       modeId: "government-licensed-deployment",
     });
+    // The licence is the permission, so nobody can refuse it afterwards.
+    if (rollout.endgame.stage !== "rollout") throw new Error("No trial");
+    expect(rollout.endgame.gateResolutions[0]).toMatchObject({
+      gate: "authorisation",
+      probability: 1,
+      resultId: "authorised",
+    });
+    expect(authorisationChance(prepared, "adaptive-monitored-rollout", 100)).toBe(0.95);
     const deployedLab = rollout.labs[rollout.run.playerLabId];
     expect(deployedLab?.aura.spendable).toBe(6);
     expect(deployedLab?.aura.ledger.at(-1)).toMatchObject({

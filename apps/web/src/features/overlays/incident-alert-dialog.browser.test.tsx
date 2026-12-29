@@ -173,6 +173,22 @@ describe("incident alarm dialogs", () => {
     expect(text).not.toContain("CANDIDACY HALTED");
   });
 
+  it("says that another model's launch goes on", () => {
+    act(() =>
+      root.render(
+        <CandidateContainmentIncidentAlertDialog
+          item={{ ...candidate, nominatedModelName: "Aquarius-29" }}
+          onAcknowledge={vi.fn()}
+          onReview={vi.fn()}
+        />,
+      ),
+    );
+    const text = mount.querySelector("[role='alertdialog']")?.textContent ?? "";
+    expect(text).toContain("The launch of Aquarius-29 is not affected");
+    expect(text).not.toContain("CANDIDACY HALTED");
+    expect(text).not.toContain("deployment are blocked");
+  });
+
   it("does not describe a deployed model as a halted candidate", () => {
     act(() =>
       root.render(

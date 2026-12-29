@@ -451,8 +451,9 @@ export function selectRolloutEnding(
     return ENDING_DEFINITIONS["a-cautious-golden-age"];
   }
   if (input.settlementResult === "durable-settlement") {
+    // On these two routes somebody besides the lab holds a key.
     if (
-      input.deploymentModeId === "adaptive-monitored-rollout" ||
+      input.deploymentModeId === "government-licensed-deployment" ||
       input.deploymentModeId === "negotiated-stewardship"
     ) {
       return broadProof

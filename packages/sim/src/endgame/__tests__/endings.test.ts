@@ -360,8 +360,13 @@ describe("canonical ending catalogue", () => {
   it.each([
     ["independent durable success", {}, "The Broadly Shared Future"],
     [
-      "adaptive durable success",
+      "durable success with every key in the lab",
       { deploymentModeId: "adaptive-monitored-rollout" },
+      "The Broadly Shared Future",
+    ],
+    [
+      "durable success under a public licence",
+      { deploymentModeId: "government-licensed-deployment" },
       "The Age of Superintelligence and Abundance",
     ],
     [

@@ -955,6 +955,9 @@ export function PostRunAudit({
 }: {
   readonly audit: BrowserPostRunAudit;
 }): ReactElement {
+  // A winner has no missed moment to regret, so the page reads the same facts another way.
+  const won =
+    audit.ending.endingClass === "full" || audit.ending.endingClass === "qualified";
   const modelsByGeneration = [...audit.modelTruth].sort(
     (left, right) => left.generationIndex - right.generationIndex,
   );
@@ -1073,7 +1076,11 @@ export function PostRunAudit({
           <p>{audit.epilogueAudit.truth}</p>
         </article>
         <article>
-          <p className="eyebrow">THE MOMENT YOU COULD HAVE KNOWN MORE</p>
+          <p className="eyebrow">
+            {won
+              ? "THE EVIDENCE THAT MATTERED MOST"
+              : "THE MOMENT YOU COULD HAVE KNOWN MORE"}
+          </p>
           <h3>
             {audit.epilogueAudit.pivotalMoment?.title ?? "No single warning stood out"}
           </h3>
@@ -1274,8 +1281,12 @@ export function PostRunAudit({
                 <aside className={`audit-window-${proof.decisionWindow}`}>
                   <strong>
                     {proof.decisionWindow === "open"
-                      ? "THERE WAS STILL TIME"
-                      : "IT WAS ALREADY TOO LATE"}
+                      ? won
+                        ? "YOU COULD STILL HAVE STOPPED"
+                        : "THERE WAS STILL TIME"
+                      : won
+                        ? "THE ORDER HAD ALREADY GONE OUT"
+                        : "IT WAS ALREADY TOO LATE"}
                   </strong>
                   <span>{proof.decisionWindowExplanation}</span>
                 </aside>

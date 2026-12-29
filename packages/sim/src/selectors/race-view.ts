@@ -421,7 +421,7 @@ function comparison(
       position: "behind",
       headline:
         launch.kind === "no-candidate"
-          ? `${timing}. You have no candidate in the race.`
+          ? `${timing}. You have not nominated a model.`
           : `${timing}. Your own launch is blocked.`,
     };
   }

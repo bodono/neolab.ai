@@ -757,7 +757,7 @@ function noticeForDomainEvent(
                 ? `${labName}'s launch is delayed`
                 : `${labName} reported an AGI candidate`
               : event.signalKind === "autonomy"
-                ? `${labName} expanded model autonomy`
+                ? `${labName} changed what its models may do`
                 : event.signalKind === "hire"
                   ? `${labName} recruited a star researcher`
                   : event.signalKind === "benchmark"

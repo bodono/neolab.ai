@@ -220,6 +220,21 @@ describe("terminal post-run audit in Chromium", () => {
     expect(window.getComputedStyle(beats!).display).toBe("grid");
   });
 
+  it("does not tell a winner what they should have noticed", () => {
+    const audit = auditFixture();
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{ ...audit, ending: { ...audit.ending, endingClass: "full" } }}
+        />,
+      ),
+    );
+    expect(document.body.textContent).toContain("THE EVIDENCE THAT MATTERED MOST");
+    expect(document.body.textContent).toContain("YOU COULD STILL HAVE STOPPED");
+    expect(document.body.textContent).not.toContain("COULD HAVE KNOWN MORE");
+    expect(document.body.textContent).not.toContain("THERE WAS STILL TIME");
+  });
+
   it("renders artifact retirement history and keeps raw threshold details forensic", () => {
     act(() => root.render(<PostRunAudit audit={auditFixture()} />));
 
