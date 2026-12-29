@@ -109,6 +109,12 @@ function activitySummary(entry: GameView["decisionLog"][number]): string {
   }
 }
 
+/** What the lab did with it. A paper that still waits has no fate yet. */
+const PAPER_FATES: Readonly<Record<string, string>> = {
+  "publish-openly": " · PUBLISHED",
+  "keep-secret": " · KEPT SECRET",
+};
+
 export function PaperFeedEntry({
   paper,
   currentTick,
@@ -123,7 +129,7 @@ export function PaperFeedEntry({
       <div>
         <b>
           {paper.worldFirst
-            ? "YOUR WORLD-FIRST PAPER"
+            ? `YOUR WORLD-FIRST PAPER${PAPER_FATES[paper.publicationPolicy ?? ""] ?? ""}`
             : paper.playerHasDiscovered
               ? "YOUR REDISCOVERY"
               : `${paper.discovererLabName} PAPER`}

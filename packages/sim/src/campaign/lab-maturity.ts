@@ -1039,6 +1039,7 @@ function requiredFeatureForCommand(kind: GameCommand["kind"]): LabFeature | unde
     case "dismiss-anomaly":
     case "defer-anomaly":
     case "investigate-anomaly":
+    case "set-paper-order":
     case "set-warning-order":
     case "choose-generic-advance":
     case "clear-standing-path":

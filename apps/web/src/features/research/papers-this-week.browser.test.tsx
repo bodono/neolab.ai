@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResearchPaperView } from "@neolab/sim/public";
 
 import type { BrowserGameRuntime, GameView } from "../../runtime/index.ts";
+import { PaperOrderSetting } from "./paper-order.tsx";
 import { PaperDossierDialog, PapersThisWeekDialog } from "./research-workspace.tsx";
 
 (
@@ -47,10 +48,10 @@ describe("several papers in one week", () => {
     vi.clearAllMocks();
   });
 
-  function show(allowed: boolean, week = papers): HTMLButtonElement[] {
+  function show(allowed: boolean, week = papers, shown = view): HTMLButtonElement[] {
     const runtime = {
       dispatch,
-      getView: () => view,
+      getView: () => shown,
       validate: () => ({ ok: allowed }),
     } as unknown as BrowserGameRuntime;
     act(() =>
@@ -58,7 +59,7 @@ describe("several papers in one week", () => {
         <PapersThisWeekDialog
           papers={week}
           runtime={runtime}
-          view={view}
+          view={shown}
           onDecided={onDecided}
           onRead={onRead}
         />,
@@ -99,6 +100,65 @@ describe("several papers in one week", () => {
       papers.map((paper) => ({ ...paper, secretIfKept: true })),
     );
     expect(mount.textContent).toContain("a secret that somebody could reveal");
+  });
+
+  it("offers one answer for every later paper, once the lab has met a few", () => {
+    show(true);
+    expect(mount.querySelector("input[type=checkbox]")).toBeNull();
+
+    const settled = papers.map((paper) => ({
+      ...paper,
+      worldFirst: true,
+      playerHasDiscovered: true,
+      publicationPolicy: "publish-openly",
+    }));
+    const experienced = {
+      ...view,
+      research: { ...view.research, papers: settled },
+    } as unknown as GameView;
+    const publish = show(true, papers, experienced).at(-2);
+    const box = mount.querySelector<HTMLInputElement>("input[type=checkbox]");
+    act(() => box?.click());
+    expect(dispatch).not.toHaveBeenCalled();
+    act(() => publish?.click());
+    expect(dispatch).toHaveBeenCalledTimes(papers.length + 1);
+    expect(dispatch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "set-paper-order", order: "publish-openly" }),
+    );
+  });
+
+  it("lets the Research page change that answer, or ask again", () => {
+    const setting = (research: object, warnings = {}): void => {
+      const changed = {
+        ...view,
+        research: { ...view.research, ...research },
+        politics: { office: { promise: { warnings } } },
+      } as unknown as GameView;
+      act(() =>
+        root.render(
+          <PaperOrderSetting
+            runtime={{ dispatch } as unknown as BrowserGameRuntime}
+            view={changed}
+          />,
+        ),
+      );
+    };
+    setting({});
+    expect(mount.textContent).toBe("");
+    setting({ paperOrder: "keep-secret" });
+    const select = mount.querySelector("select");
+    expect(select?.value).toBe("keep-secret");
+    expect(mount.textContent).not.toContain("Hester Tarn");
+    act(() => {
+      if (select === null) return;
+      select.value = "ask";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "set-paper-order", order: "ask" }),
+    );
+    setting({ paperOrder: "keep-secret" }, { secret: "It breaks your promise." });
+    expect(mount.textContent).toContain("so new papers ask you first");
   });
 
   it("opens one paper on its own, where it can be kept secret", () => {

@@ -356,6 +356,7 @@ import type {
   LobbyingApproach,
   LobbyingObjective,
   OfficePromiseKind,
+  PaperOrder,
 } from "../model/state.ts";
 import {
   calculateResearchOutputModifier,
@@ -1424,6 +1425,8 @@ export interface ResearchView {
   }[];
   readonly discoveredPaperIds: readonly string[];
   readonly pendingPublicationPaperIds: readonly string[];
+  /** What happens to every new paper without asking, if the player has said. */
+  readonly paperOrder?: PaperOrder;
   readonly diffusionKnowledge: readonly {
     readonly paperId: string;
     readonly diffusion: number;
@@ -5100,6 +5103,9 @@ function projectResearch(
           discovery.publicationPolicy === undefined,
       )
       .map((discovery) => discovery.paperId),
+    ...(lab.research.paperOrder === undefined
+      ? {}
+      : { paperOrder: lab.research.paperOrder }),
     diffusionKnowledge: Object.entries(lab.research.diffusionKnowledge).map(
       ([paperId, diffusion]) => ({ paperId, diffusion }),
     ),
