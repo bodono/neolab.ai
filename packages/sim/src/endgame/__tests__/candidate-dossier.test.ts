@@ -22,6 +22,8 @@ import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
   candidateDossier,
+  custodyStrain,
+  keyHolderRecord,
   midSentence,
   modelConduct,
   nominationConcerns,
@@ -126,6 +128,61 @@ describe("candidate safety dossier", () => {
     expect(nominationConcerns(state, modelId)).toEqual(signal.caught);
   });
 
+  it("remembers a break-out, however quiet the model has been since", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const breakout = (key: string) => {
+      state.incidents = [{ key, modelId } as never];
+      return modelConduct(state, modelId);
+    };
+    expect(breakout(`autonomy-fallout:${modelId}:exfiltration`)).toEqual({
+      caught: ["It got out of the lab."],
+      grave: true,
+    });
+    expect(
+      breakout(`autonomy-emergency-contained:${modelId}:rolled-back`).caught,
+    ).toEqual(["It got loose, and had to be stopped."]);
+    expect(keyHolderRecord(state, modelId)).toEqual([
+      "It got loose, and had to be stopped.",
+    ]);
+    expect(breakout("ordinary-incident").caught).toEqual([]);
+  });
+
+  it("says what raises the risk of an alarm, and nothing that the lab can't see", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Model missing");
+    expect(custodyStrain(state, modelId)).toEqual([]);
+
+    const hold = (containmentLoad: number) => {
+      model.candidateArtifact = {
+        lifecycle: "capability-qualified-latent-candidate",
+        containmentLoad,
+        incidentHistory: [],
+      } as never;
+    };
+    hold(1);
+    model.deployment = { ...model.deployment, policy: "internal-only", exposure: 0 };
+    const strain = (accessLevel: 0 | 1 | 4, truth: string) => {
+      model.accessLevel = accessLevel;
+      state.lineageSIRecords[model.lineageId] = {
+        superintelligenceTruth: truth,
+      } as never;
+      return custodyStrain(state, modelId);
+    };
+    expect(strain(0, "genuine")).toEqual([]);
+    expect(strain(1, "genuine")).toEqual([]);
+    expect(strain(4, "genuine")).toEqual([
+      "The model has access level 4 of 5. Each level down helps.",
+    ]);
+    expect(strain(4, "genuine")).toEqual(strain(4, "not-genuine"));
+    hold(99);
+    expect(strain(0, "genuine")).toEqual([
+      "The lab holds more candidates than it can keep safe.",
+    ]);
+  });
+
   it("says before a nomination that the other candidates can't be shut down", () => {
     const state = playerState();
     const modelId = currentModelId(state);
@@ -147,7 +204,7 @@ describe("candidate safety dossier", () => {
     };
     lab.models.modelIds = [...lab.models.modelIds, spare];
     expect(hold(1)).toEqual([
-      "You can't shut down your other candidate until this launch is over.",
+      "You can't shut down your other candidate until this launch is over, so do it first if you mean to.",
     ]);
     expect(hold(99)[0]).toContain("more candidates than it can keep safe");
   });

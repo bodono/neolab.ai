@@ -34,6 +34,9 @@ const custody = {
       currentAccess: 3,
       unresolvedAnomalyCount: 2,
       dismissedAnomalyCount: 1,
+      record: ["It tried to make a copy of itself.", "2 warnings about it were real."],
+      strain: ["The model has access level 3 of 5. Each level down helps."],
+      gone: false,
       activeSignal: {
         incidentClass: "credential-access",
         kind: "active-incident",
@@ -84,6 +87,9 @@ const custody = {
       currentAccess: 0,
       unresolvedAnomalyCount: 0,
       dismissedAnomalyCount: 0,
+      record: [],
+      strain: [],
+      gone: false,
       lastReviewedSignal: {
         incidentClass: "storage-controller-drift",
         outcome: "benign-operational-cause",
@@ -196,6 +202,51 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(onRetire).toHaveBeenCalledWith("model:aquarius-9");
     expect(onResolveIncident).toHaveBeenCalledWith("model:aquarius-9");
     expect(onNominate).toHaveBeenCalledWith("model:aquarius-9");
+  });
+
+  it("keeps what a model did beside a later harmless review, and folds away the gone", () => {
+    const [, reviewed] = custody.artifacts;
+    if (reviewed === undefined) throw new Error("Fixture lacks candidate artifacts");
+    const persistent = {
+      ...reviewed,
+      lifecycle: "capability-qualified-latent-candidate",
+      record: ["It carried on after it was told to stop."],
+    };
+    const destroyed = {
+      ...reviewed,
+      modelId: "model:aquarius-7",
+      displayName: "Aquarius-7",
+      lifecycle: "verified-destroyed",
+      gone: true,
+    };
+    act(() =>
+      root.render(
+        <CandidateCustodyPanel
+          custody={{
+            ...custody,
+            artifacts: [persistent, destroyed],
+          }}
+          formalProgrammeReady={true}
+          onEvaluate={() => undefined}
+          onIsolate={() => undefined}
+          onInspect={() => undefined}
+          onNominate={() => undefined}
+          onResolveIncident={() => undefined}
+          onRetire={() => undefined}
+        />,
+      ),
+    );
+    const card = document.querySelector(".candidate-custody-card");
+    expect(card?.classList.contains("tone-warning")).toBe(true);
+    expect(card?.textContent).toContain("What the lab has seen it do");
+    expect(card?.textContent).toContain("It carried on after it was told to stop.");
+    expect(card?.textContent).not.toContain("What raises the risk");
+    const fold = document.querySelector<HTMLDetailsElement>(".candidate-custody-gone");
+    expect(fold?.open).toBe(false);
+    expect(fold?.querySelector("summary")?.textContent).toBe(
+      "1 candidate is shut down and destroyed",
+    );
+    expect(fold?.textContent).toContain("Aquarius-7");
   });
 
   it("does not reserve empty space before any artifact qualifies", () => {
