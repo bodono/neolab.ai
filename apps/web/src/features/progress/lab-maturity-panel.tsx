@@ -53,7 +53,7 @@ export function NextObjectiveStrip({
         )}
       </span>
       {page === undefined || page === section ? null : (
-        <button type="button" onClick={() => onGo(page)}>
+        <button className="secondary" type="button" onClick={() => onGo(page)}>
           Go to {PAGE_NAMES[page]}
         </button>
       )}
@@ -101,6 +101,7 @@ export function LabMaturityPanel({
               {item.label}
               {item.complete || item.where === undefined || onGo === undefined ? null : (
                 <button
+                  className="secondary"
                   type="button"
                   aria-label={`Go to ${PAGE_NAMES[item.where]}: ${item.label}`}
                   onClick={() => onGo(item.where!)}
