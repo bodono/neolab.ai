@@ -173,6 +173,8 @@ import {
   facilityTierLimit,
   facilityTierOpener,
   hardwareOpener,
+  constructionUnderWay,
+  missingPrerequisites,
   quoteFacilityConstruction,
 } from "../facilities/facilities.ts";
 import {
@@ -290,6 +292,7 @@ import {
   planQueuedProjectStarts,
   slotsLeftByQueue,
 } from "../projects/project-framework.ts";
+import { queueAdvice, type QueueAdvice } from "../projects/queue-advice.ts";
 import {
   ownProjectTitle,
   projectRefundLabel,
@@ -1084,6 +1087,8 @@ export interface FacilitiesView {
     readonly supportedOwnedGpuCount: number;
     readonly prerequisiteDisplayNames: readonly string[];
     readonly unmetPrerequisiteDisplayNames: readonly string[];
+    /** The unmet ones that are already ordered: this one can queue behind them. */
+    readonly waitsForDisplayNames: readonly string[];
     readonly benefits: readonly {
       readonly label: string;
       readonly tone: "positive" | "tradeoff";
@@ -1103,6 +1108,8 @@ export interface FacilitiesView {
     readonly upcoming: boolean;
     readonly blockers: readonly string[];
   }[];
+  /** Work ordered just now that waits, though going first would start it much sooner. */
+  readonly queueAdvice?: QueueAdvice;
   /** The next size of building, and what the world has to do before it can be drawn. */
   readonly nextPlans?: {
     /** Capability that any lab's model has to reach. */
@@ -4116,6 +4123,7 @@ function projectFacilities(
     ]),
   );
   const forecast = forecastQueue(state, content, labId);
+  const advice = queueAdvice(state, content, labId);
   const completedDefinitionIds = new Set(
     lab.facilities.instances.map((instance) => instance.definitionId),
   );
@@ -4152,10 +4160,10 @@ function projectFacilities(
     completedDefinitionIds.has(definition.id) ||
     buildingDefinitionIds.has(definition.id) ||
     (facilityIsOpen(state, content, definition) &&
-      definition.prerequisiteFacilityIds.every((prerequisiteId) =>
-        lab.facilities.instances.some(
-          (instance) => instance.definitionId === prerequisiteId,
-        ),
+      definition.prerequisiteFacilityIds.every(
+        (prerequisiteId) =>
+          completedDefinitionIds.has(prerequisiteId) ||
+          buildingDefinitionIds.has(prerequisiteId),
       ));
   const currentlyRevealedDefinitionIds = new Set(
     Object.values(content.facilities)
@@ -4189,6 +4197,7 @@ function projectFacilities(
     : projectNextPlans(state, content, constructionCatalogueDefinition);
   return {
     ...(nextPlans === undefined ? {} : { nextPlans }),
+    ...(advice === undefined ? {} : { queueAdvice: advice }),
     capacity: {
       baseMajorProjectSlots: projectCapacity.baseMajorProjectSlots,
       facilityBonusMajorProjectSlots: projectCapacity.facilityBonusMajorProjectSlots,
@@ -4298,6 +4307,10 @@ function projectFacilities(
             (prerequisiteId) =>
               content.facilities[prerequisiteId]?.displayName ?? "Unknown prerequisite",
           ),
+          waitsForDisplayNames: quote.waitsForFacilityIds.map(
+            (prerequisiteId) =>
+              content.facilities[prerequisiteId]?.displayName ?? "Unknown prerequisite",
+          ),
           benefits,
           completed,
           building,
@@ -4390,6 +4403,22 @@ function projectFacilities(
             const aheadName =
               ahead === undefined ? "the project ahead" : ownProjectTitle(content, ahead);
             return `Queued · waiting for ${aheadName} to start first${when}`;
+          }
+          if (start?.wait === "prerequisite" && project.payload.kind === "construction") {
+            const missing = missingPrerequisites(
+              state,
+              content,
+              labId,
+              project.payload.facilityDefinitionId,
+            );
+            const nameOf = (id: ContentId) =>
+              content.facilities[id]?.displayName ?? "another building";
+            const unordered = missing.filter(
+              (id) => constructionUnderWay(state, labId, id) === undefined,
+            );
+            return unordered.length > 0
+              ? `Queued · needs ${unordered.map(nameOf).join(" and ")}, which nobody is building`
+              : `Queued · waiting for ${missing.map(nameOf).join(" and ")}${when}`;
           }
           if (start?.wait === "prerequisite") {
             const required =

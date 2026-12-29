@@ -17,6 +17,10 @@ function sideBatchTitle(items: readonly CapabilityPresentationItem[]): string {
     : `${item.modelDisplayName} reportedly reached Tier ${String(item.tierLevel)}`;
 }
 
+function weeks(count: number): string {
+  return `${String(count)} week${count === 1 ? "" : "s"}`;
+}
+
 /** How far the rival is along the same road the player is on. */
 function rivalWorksLine(completed: number | undefined): string {
   if (completed === 4) {
@@ -34,6 +38,7 @@ export function ActivityNoticeLane({
   onInspectAccess,
   onInspectRival,
   onInspectResearcher,
+  onPutFirst,
 }: {
   readonly view: GameView;
   readonly suppressed: boolean;
@@ -41,6 +46,7 @@ export function ActivityNoticeLane({
   readonly onInspectAccess: () => void;
   readonly onInspectRival: (labId: string) => void;
   readonly onInspectResearcher: (researcherId: string) => void;
+  readonly onPutFirst: (projectId: string) => void;
 }): ReactElement | null {
   const [dismissedAccessKey, setDismissedAccessKey] = useState<string>();
   const [dismissedPromiseKeys, setDismissedPromiseKeys] = useState(
@@ -124,6 +130,15 @@ export function ActivityNoticeLane({
     return () => window.clearTimeout(timer);
   }, [accessKey, suppressed]);
 
+  const advice = view.facilities.queueAdvice;
+  const [dismissedOrderId, setDismissedOrderId] = useState<string>();
+  const orderId = advice?.projectId === dismissedOrderId ? undefined : advice?.projectId;
+  useEffect(() => {
+    if (suppressed || orderId === undefined) return undefined;
+    const timer = window.setTimeout(() => setDismissedOrderId(orderId), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [orderId, suppressed]);
+
   if (suppressed) return null;
   // The player has just done this, so it goes ahead of older news.
   if (accessChange !== undefined && accessKey !== undefined) {
@@ -145,6 +160,42 @@ export function ActivityNoticeLane({
           }}
         >
           See or change its access
+        </button>
+      </aside>
+    );
+  }
+  if (advice !== undefined && orderId !== undefined) {
+    return (
+      <aside className="activity-notice-lane queue-advice" aria-live="polite">
+        <header>
+          <span>IN THE QUEUE</span>
+          <button type="button" onClick={() => setDismissedOrderId(orderId)}>
+            Dismiss
+          </button>
+        </header>
+        <strong>
+          {advice.displayName}{" "}
+          {advice.startsInWeeks === undefined
+            ? "has to wait"
+            : `starts in about ${weeks(advice.startsInWeeks)}`}
+        </strong>
+        <p>
+          {advice.firstStartsInWeeks === 0
+            ? "Put first, it starts now."
+            : `Put first, it starts in about ${weeks(advice.firstStartsInWeeks)}.`}
+          {advice.delayed === undefined
+            ? ""
+            : ` ${advice.delayed.displayName} then starts ${weeks(advice.delayed.weeks)} later.`}
+        </p>
+        <button
+          className="notice-action"
+          type="button"
+          onClick={() => {
+            setDismissedOrderId(orderId);
+            onPutFirst(orderId);
+          }}
+        >
+          Put it first
         </button>
       </aside>
     );

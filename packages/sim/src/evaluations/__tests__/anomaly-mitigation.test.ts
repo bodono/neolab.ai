@@ -438,7 +438,9 @@ describe("confirmed anomaly mitigation", () => {
   it("waits in the queue without a due date when both major-project slots are busy", () => {
     const { state, anomalyId } = confirmedAnomalyState();
     const labId = state.run.playerLabId;
-    const facilityId = Object.keys(content.facilities)[0];
+    const facilityId = Object.values(content.facilities).find(
+      (facility) => facility.prerequisiteFacilityIds.length === 0,
+    )?.id;
     if (facilityId === undefined) throw new Error("facility fixture missing");
     const tx = createTransaction(state);
     startConstructionProject(tx, content, labId, contentId(facilityId));

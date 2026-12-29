@@ -9,7 +9,12 @@ import {
 } from "../engine/world-progression.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { FacilityId, LabId, ModifierId, ProjectId } from "../model/ids.ts";
-import type { FacilityInstanceState, GameState, ModifierState } from "../model/state.ts";
+import type {
+  FacilityInstanceState,
+  GameState,
+  ModifierState,
+  ProjectState,
+} from "../model/state.ts";
 import { cashMillions, tick, type CashMillions, type Tick } from "../model/units.ts";
 import { reconcileResearcherHousing } from "../researchers/talent-market.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
@@ -144,6 +149,8 @@ export interface ConstructionQuote {
   readonly durationWeeks: number;
   readonly majorProjectSlotsRequired: number;
   readonly prerequisiteFacilityIds: readonly ContentId[];
+  /** Prerequisites still on their way. The building queues behind them. */
+  readonly waitsForFacilityIds: readonly ContentId[];
   readonly blockers: readonly string[];
 }
 
@@ -255,6 +262,38 @@ export function facilityScoreMilestoneKey(definitionId: ContentId): string {
   return `facility/completion/${definitionId}`;
 }
 
+/** The buildings this one needs that don't stand yet. */
+export function missingPrerequisites(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  definitionId: ContentId,
+): readonly ContentId[] {
+  const { instances } = requireLab(state, labId).facilities;
+  return requireDefinition(content, definitionId).prerequisiteFacilityIds.filter(
+    (prerequisiteId) =>
+      !instances.some((instance) => instance.definitionId === prerequisiteId),
+  );
+}
+
+/** The lab's order for this building, whether it is being built or still waits. */
+export function constructionUnderWay(
+  state: Readonly<GameState>,
+  labId: LabId,
+  definitionId: ContentId,
+): ProjectState | undefined {
+  return requireLab(state, labId)
+    .projects.projectIds.map((projectId) => state.projects[projectId])
+    .find(
+      (project) =>
+        project !== undefined &&
+        project.status !== "cancelled" &&
+        project.status !== "failed" &&
+        project.payload.kind === "construction" &&
+        project.payload.facilityDefinitionId === definitionId,
+    );
+}
+
 export function quoteFacilityConstruction(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -285,22 +324,19 @@ export function quoteFacilityConstruction(
   ) {
     blockers.push("Facility already completed");
   }
-  const alreadyQueued = lab.projects.projectIds.some((projectId) => {
-    const project = state.projects[projectId];
-    return (
-      project !== undefined &&
-      project.status !== "cancelled" &&
-      project.status !== "failed" &&
-      project.payload.kind === "construction" &&
-      project.payload.facilityDefinitionId === definitionId
-    );
-  });
-  if (alreadyQueued) blockers.push("Facility already under construction");
-  for (const prerequisiteId of definition.prerequisiteFacilityIds) {
-    const satisfied = lab.facilities.instances.some(
-      (instance) => instance.definitionId === prerequisiteId,
-    );
-    if (!satisfied) {
+  if (constructionUnderWay(state, labId, definitionId) !== undefined) {
+    blockers.push("Facility already under construction");
+  }
+  const waitsForFacilityIds: ContentId[] = [];
+  for (const prerequisiteId of missingPrerequisites(
+    state,
+    content,
+    labId,
+    definitionId,
+  )) {
+    if (constructionUnderWay(state, labId, prerequisiteId) !== undefined) {
+      waitsForFacilityIds.push(prerequisiteId);
+    } else {
       blockers.push(`Requires ${requireDefinition(content, prerequisiteId).displayName}`);
     }
   }
@@ -312,6 +348,7 @@ export function quoteFacilityConstruction(
     durationWeeks: definition.durationWeeks,
     majorProjectSlotsRequired: facilityConstructionMajorProjectSlots(definition),
     prerequisiteFacilityIds: definition.prerequisiteFacilityIds,
+    waitsForFacilityIds,
     blockers,
   };
 }
