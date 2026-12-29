@@ -835,6 +835,9 @@ export interface PendingGenericAdvanceState {
   readonly reviewAt?: Tick;
 }
 
+/** The answers a player may give once for every new paper. */
+export type PaperOrder = Extract<PublicationPolicy, "publish-openly" | "keep-secret">;
+
 export interface ResearchState {
   readonly domains: Readonly<Record<string, DomainState>>;
   readonly safetyPrograms: Readonly<Record<string, DomainState>>;
@@ -842,6 +845,8 @@ export interface ResearchState {
   readonly genericAdvances: Readonly<Record<string, readonly ContentId[]>>;
   /** Programmes told to keep to one path at every later branch, by path id. */
   readonly standingPaths?: Readonly<Record<string, string>>;
+  /** What happens to every new paper without asking. Without it, each one asks. */
+  readonly paperOrder?: PaperOrder;
   /** HIDDEN exact landmark progress. Thresholds are always derived lazily. */
   readonly paperProgress: Readonly<Record<string, number>>;
   readonly discoveredPaperIds: readonly ContentId[];
@@ -991,6 +996,16 @@ export interface ResearcherMemoryState {
   readonly effect: ResearcherMemoryEffectState;
   readonly flagrant: boolean;
 }
+
+/** Why a researcher chose to go: what the lab did, or what weighed on them most. */
+export type ResearcherDepartureCause =
+  | "incident"
+  | "wished-well"
+  | "broken-word"
+  | "housing"
+  | "burnout"
+  | "loyalty"
+  | "morale";
 
 export interface ResearcherDepartureCheckState {
   readonly checkedAt: Tick;
@@ -2645,6 +2660,8 @@ export type PresentationItemState =
       readonly researcherId: ResearcherId;
       readonly definitionId: ContentId;
       readonly reason: "voluntary" | "poached" | "dismissed" | "ultimatum-expired";
+      /** Why they chose to go, when they did. */
+      readonly cause?: ResearcherDepartureCause;
       readonly rivalLabId?: string;
       readonly createdAt: Tick;
     }

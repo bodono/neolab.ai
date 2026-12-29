@@ -251,6 +251,7 @@ export function CandidateCustodyPanel({
   onResolveIncident,
   onRetire,
   selectedModelId,
+  nominatedName,
 }: {
   readonly className?: string;
   readonly custody: CandidateCustody;
@@ -263,6 +264,8 @@ export function CandidateCustodyPanel({
   readonly onResolveIncident: (modelId: string) => void;
   readonly onRetire: (modelId: string) => void;
   readonly selectedModelId?: string;
+  /** The model in the crisis now, while there is one. */
+  readonly nominatedName?: string;
 }): ReactElement | null {
   if (custody.artifacts.length === 0) return null;
   const capacityRatio =
@@ -277,7 +280,13 @@ export function CandidateCustodyPanel({
 
   // A model that no longer exists needs no space beside the ones that do.
   const kept = custody.artifacts.filter(({ gone }) => !gone);
-  const gone = custody.artifacts.filter((artifact) => artifact.gone);
+  // The one that the player is looking at stays out of the drawer; the rest stay in.
+  const opened = custody.artifacts.filter(
+    ({ gone, modelId }) => gone && modelId === selectedModelId,
+  );
+  const gone = custody.artifacts.filter(
+    ({ gone, modelId }) => gone && modelId !== selectedModelId,
+  );
   const artifactCard = (artifact: CandidateCustodyArtifact): ReactElement => {
     const tone = candidateCustodyTone(artifact);
     const retirementCommandAvailable =
@@ -418,11 +427,11 @@ export function CandidateCustodyPanel({
               <dd>{artifact.maximumAccessEver} / 5</dd>
             </div>
             <div className={artifact.unresolvedAnomalyCount > 0 ? "warning" : ""}>
-              <dt>Open anomalies</dt>
+              <dt>Open warnings</dt>
               <dd>{artifact.unresolvedAnomalyCount}</dd>
             </div>
             <div className={artifact.dismissedAnomalyCount > 0 ? "warning" : ""}>
-              <dt>Dismissed signals</dt>
+              <dt>Dismissed warnings</dt>
               <dd>{artifact.dismissedAnomalyCount}</dd>
             </div>
           </dl>
@@ -552,24 +561,29 @@ export function CandidateCustodyPanel({
         <small>
           {declarationCooldown === undefined
             ? formalProgrammeReady
-              ? "Nomination available."
+              ? nominatedName !== undefined
+                ? `${nominatedName} is nominated. The others wait until it is settled.`
+                : custody.artifacts.some(({ legalActions }) =>
+                      legalActions.includes("nominate"),
+                    )
+                  ? "Nomination available."
+                  : "No model can be nominated now."
               : "Complete all four works to nominate."
             : `Nominations reopen in ${formatGameWeekInText(declarationCooldown.untilTick)}. ${provenCopyText(declarationCooldown) ?? ""}`.trimEnd()}
         </small>
       </div>
 
-      {kept.length === 0 ? null : (
-        <div className="candidate-custody-grid">{kept.map(artifactCard)}</div>
+      {kept.length + opened.length === 0 ? null : (
+        <div className="candidate-custody-grid">
+          {[...kept, ...opened].map(artifactCard)}
+        </div>
       )}
       {gone.length === 0 ? null : (
-        <details
-          className="candidate-custody-gone"
-          open={gone.some(({ modelId }) => modelId === selectedModelId)}
-        >
+        <details className="candidate-custody-gone">
           <summary>
             {gone.length === 1
-              ? "1 candidate is shut down and destroyed"
-              : `${String(gone.length)} candidates are shut down and destroyed`}
+              ? `1 ${opened.length === 0 ? "" : "other "}candidate is shut down and destroyed`
+              : `${String(gone.length)} ${opened.length === 0 ? "" : "other "}candidates are shut down and destroyed`}
           </summary>
           <div className="candidate-custody-grid">{gone.map(artifactCard)}</div>
         </details>
@@ -1644,7 +1658,7 @@ export function AnomalyInvestigationDialog({
                   title: "Evidence remains inconclusive",
                   badge: "Inconclusive",
                   outcome: "No reliable conclusion",
-                  body: `${story.seen} The team looked for it again, and could not say for certain that it was there, or that it was not.`,
+                  body: `${story.seen} ${story.inconclusive}`,
                 }
               : anomaly.status === "confirmed"
                 ? {
@@ -1798,7 +1812,8 @@ export function AnomalyInvestigationDialog({
                     runtime.dispatch(
                       anomalyCommand(view, anomaly.anomalyId, "investigate"),
                     );
-                    onDecided();
+                    // Not "decided": if the job is called off, the warning asks again.
+                    onLeave();
                   }}
                 >
                   {majorProjectActionLabel(
@@ -3260,7 +3275,11 @@ function TrainingDialog({
                         .join(", ") ||
                         `${quote.reservedPhysicalGpus.toLocaleString("en-US")} GPUs`}
                     </dd>
-                    <small>Unavailable to research and serving during training</small>
+                    <small>
+                      {leaves?.stopsSomething === true
+                        ? leaves.text
+                        : "Unavailable to research and serving during training"}
+                    </small>
                   </div>
                   <div>
                     <dt>Fleet impact</dt>
@@ -3492,6 +3511,8 @@ export function ModelsWorkspace({
   const retirementArtifact = view.models.candidateCustody.artifacts.find(
     (artifact) => artifact.modelId === retirementModelId,
   );
+  const nominatedId = view.meta.raceEscalation.playerCandidate?.modelId;
+  const nominatedCard = view.models.cards.find(({ modelId }) => modelId === nominatedId);
   const nominationArtifact = view.models.candidateCustody.artifacts.find(
     (artifact) => artifact.modelId === nominationModelId,
   );
@@ -4074,6 +4095,10 @@ export function ModelsWorkspace({
       card.modelId !== selected.modelId &&
       card.frontierCapabilityEstimate > selected.frontierCapabilityEstimate,
   );
+  // A model that may be superintelligence is for the four works, not for customers.
+  const heldCandidate = view.models.candidateCustody.artifacts.some(
+    ({ modelId, gone }) => modelId === selected.modelId && !gone,
+  );
   const releaseCommandStatus = selected.deployment.irreversible
     ? "WEIGHTS RELEASED"
     : launchIsLive
@@ -4084,9 +4109,11 @@ export function ModelsWorkspace({
           ? "PREPARING"
           : hasCompletedProductisation
             ? "READY"
-            : betterOnSale === undefined
-              ? "ACTION REQUIRED"
-              : "OPTIONAL";
+            : view.models.launchesReopenAtTick !== undefined
+              ? "WAITING"
+              : betterOnSale === undefined && !heldCandidate
+                ? "ACTION REQUIRED"
+                : "OPTIONAL";
   const releaseCommandDetail = selected.deployment.irreversible
     ? "This model's weights are permanently public."
     : launchIsLive
@@ -4097,9 +4124,13 @@ export function ModelsWorkspace({
           ? "Release preparation is in progress."
           : hasCompletedProductisation
             ? "Release preparation is complete."
-            : betterOnSale === undefined
-              ? `${selected.displayName} remains internal with no launch plan.`
-              : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
+            : view.models.launchesReopenAtTick !== undefined
+              ? `The lab is still making sure of its last candidate. Launches open again in ${formatGameWeekInText(view.models.launchesReopenAtTick)}.`
+              : heldCandidate
+                ? `${selected.displayName} may be superintelligence. Every customer makes it harder to keep in, so it can stay internal.`
+                : betterOnSale === undefined
+                  ? `${selected.displayName} remains internal with no launch plan.`
+                  : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
   const releaseCommandActionLabel = canOpenProductisation
     ? productisationLifecycle === "unconfigured"
       ? "Configure launch"
@@ -4206,13 +4237,19 @@ export function ModelsWorkspace({
           }
           trainingDetail={
             firstModelRun === undefined
-              ? nextParent === undefined
-                ? "No earlier model can be the parent, so this starts a new lineage."
-                : `Train a successor while keeping ${nextParent.displayName}.`
+              ? view.meta.labBusinessHeld
+                ? "A model is nominated, so new training starts when the Deployment Crisis is over."
+                : nextParent === undefined
+                  ? "No earlier model can be the parent, so this starts a new lineage."
+                  : `Train a successor while keeping ${nextParent.displayName}.`
               : trainingRunDetail(firstModelRun)
           }
           trainingStatus={
-            firstModelRun === undefined ? "READY" : firstModelRun.status.toUpperCase()
+            firstModelRun !== undefined
+              ? firstModelRun.status.toUpperCase()
+              : view.meta.labBusinessHeld
+                ? "AFTER THE CRISIS"
+                : "READY"
           }
           trainingTitle="Train next model"
           {...(releaseVisible
@@ -4259,6 +4296,9 @@ export function ModelsWorkspace({
         onResolveIncident={resolveCustodyIncident}
         onRetire={openRetirementControls}
         selectedModelId={selected.modelId}
+        {...(nominatedCard === undefined
+          ? {}
+          : { nominatedName: nominatedCard.displayName })}
       />
       {nominationArtifact === undefined || nominationModel === undefined ? null : (
         <ModalFocusBoundary

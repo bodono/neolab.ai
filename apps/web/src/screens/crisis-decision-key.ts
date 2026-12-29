@@ -8,11 +8,16 @@ import type { GameView } from "../runtime/index.ts";
  * attempt returns to the same stage, but is a new decision and must not inherit
  * a previous "decide later" dismissal. Once a proof has been committed, its
  * progress belongs in the crisis command room rather than a blocking overlay.
+ *
+ * A contained breach sends the candidate back to the choice of a route, and the next
+ * route asks the same questions with the same answers. They are new decisions too.
  */
 export function crisisDecisionKey(view: GameView): string | undefined {
   if (!view.endgame.active) return undefined;
   const actions = view.endgame.stageActions;
-  const prefix = `${view.endgame.candidate?.modelId ?? "candidate-activation"}:${String(view.endgame.crisisStartedAtTick)}`;
+  const crisis = `${view.endgame.candidate?.modelId ?? "candidate-activation"}:${String(view.endgame.crisisStartedAtTick)}`;
+  const breaches = view.endgame.containedBreaches;
+  const prefix = breaches === 0 ? crisis : `${crisis}:breach-${String(breaches)}`;
   if (actions.kind === "confirmation") {
     if (actions.committed) return undefined;
     return `${prefix}:confirmation:${String(actions.history.length)}`;

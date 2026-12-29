@@ -59,6 +59,7 @@ import {
   resolveCandidatePressureCrossing,
   lineageFinding,
 } from "../candidate-lifecycle.ts";
+import { caretakerCause } from "../caretaker-cause.ts";
 import {
   advanceWorldWaiting,
   quoteDeploymentTransmission,
@@ -409,6 +410,16 @@ describe("typed final deployment and world-waiting reveal", () => {
         underAlarm: !needsRetirement,
       });
       if (needsRetirement) return;
+      // What the lab strengthens for this launch counts for the review of this model.
+      const fixed = structuredClone(state);
+      if (fixed.endgame.stage !== "confirmation") throw new Error("Candidate inactive");
+      fixed.endgame.evidence.controlBonus += 5;
+      fixed.endgame.evidence.securityBonus += 7;
+      const before = quoteCandidateIncidentReview(state, model.id);
+      const after = quoteCandidateIncidentReview(fixed, model.id);
+      expect(after.practicalControl).toBeCloseTo(before.practicalControl + 5);
+      expect(after.securityPosture).toBeCloseTo(before.securityPosture + 7);
+      expect(after.preparedness).toBeGreaterThan(before.preparedness);
       expect(shown(state).controlRisk?.label).toBe("Severe");
       expect(quoteDeploymentTransmission(state).warnings.join(" ")).toContain(
         "A safety alarm about this model is still open.",
@@ -690,6 +701,8 @@ describe("typed final deployment and world-waiting reveal", () => {
         cooldownUntil: state.run.tick + 52,
       }),
     );
+    // Its window names the hope that it did not meet.
+    expect(caretakerCause(state, model.id)).toBeDefined();
     expect(resolved.domainEvents).not.toContainEqual(
       expect.objectContaining({ kind: "endgame-ending-resolved" }),
     );

@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -742,6 +743,7 @@ type SafetyNextStep = "fix" | "test";
 
 /** Launching as it is: the one answer that fixes nothing. */
 const LAUNCH_AS_IT_IS = "proceed-blind";
+const EMERGENCY_DIAGNOSIS = "emergency-diagnosis";
 
 /** The question every test result ends with: fix it, launch it, or withdraw it? */
 function NextStep({
@@ -782,6 +784,9 @@ function NextStep({
             {fixes.length === 0
               ? "Nothing is open to this lab now."
               : `${String(fixes.length)} ${fixes.length === 1 ? "option" : "options"}, from ${String(quickest)} ${quickest === 1 ? "week" : "weeks"}.`}
+            {actions.repeatProof === undefined || fixes.length === 0
+              ? ""
+              : " After a fix comes the launch, so test it again first if you mean to."}
           </p>
           <button
             type="button"
@@ -1001,9 +1006,14 @@ function SafetyPlan({
               <h3>{actions.committed ? "The work is under way." : "Choose one fix."}</h3>
             </div>
             <p>
-              There is time for only one, so pick the one that answers what you found. A
-              diagnosis does not use up the choice. No fix makes an unsafe mind safe by
-              decree.
+              There is time for only one, so pick the one that answers what you found.{" "}
+              {actions.responses.some(({ id }) => id === EMERGENCY_DIAGNOSIS)
+                ? "A diagnosis does not use up the choice. "
+                : ""}
+              {actions.repeatProof === undefined
+                ? ""
+                : "Then comes the launch, with no more tests. "}
+              No fix makes an unsafe mind safe by decree.
             </p>
           </header>
           <div className="safety-response-grid">
@@ -1655,7 +1665,9 @@ function RecoveryBoard({
                 ? "The model resisted its shutdown. Custody, oversight, and the people who were in the room all need longer to recover."
                 : "The model went without a fight. People, institutions, and custody systems still need time to recover."}
         </p>
+        {/* It tells of a quarantine to come, which is old news once the recovery ends. */}
         {actions.shutdownReport === undefined ||
+        actions.phase === "awaiting-path" ||
         actions.phase === "moratorium-negotiation" ? null : (
           <p className="shutdown-report">{actions.shutdownReport}</p>
         )}
@@ -1665,10 +1677,18 @@ function RecoveryBoard({
           <span>Quarantine</span>
           <strong>{weeksLeft(actions.quarantineWeeksRemaining)}</strong>
         </article>
-        <article>
-          <span>Supervised recovery</span>
-          <strong>{weeksLeft(actions.recoveryWeeksRemaining)}</strong>
-        </article>
+        {/* The talks hold training back as the recovery did, so it isn't "Done" yet. */}
+        {actions.phase === "moratorium-negotiation" ? (
+          <article>
+            <span>Largest training runs</span>
+            <strong>{actions.trainingOpen ? "Open" : "Wait for the talks"}</strong>
+          </article>
+        ) : (
+          <article>
+            <span>Supervised recovery</span>
+            <strong>{weeksLeft(actions.recoveryWeeksRemaining)}</strong>
+          </article>
+        )}
         <article>
           <span>
             {actions.phase === "moratorium-negotiation"
@@ -1888,6 +1908,9 @@ export function CrisisBoard({
     },
     [moment],
   );
+  const [review, setReview] = useState<{ readonly text: string; readonly at: string }>();
+  const reviewVerdict = review?.at === moment ? review.text : undefined;
+  const boardRef = useRef<HTMLElement>(null);
   const ownSelectionState = useState<CrisisSelection>();
   const [heldSelection, setHeldSelection] = selectionState ?? ownSelectionState;
   const candidateKey = view.endgame.active
@@ -1986,6 +2009,20 @@ export function CrisisBoard({
     setConfirmationText("");
   }
 
+  /** What a next step opens is under the other answers, so bring it into view. */
+  function openNextStep(nextStep: SafetyNextStep): void {
+    setHeldSelection({ ...selection, nextStep });
+    window.requestAnimationFrame(() => {
+      boardRef.current
+        ?.querySelector(
+          nextStep === "fix"
+            ? ".targeted-safety-responses"
+            : ".capability-proof-composer",
+        )
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  }
+
   function openRetirement(): void {
     setConfirmationText("");
     setCommandModal({ kind: "retire", step: "configure" });
@@ -2004,7 +2041,10 @@ export function CrisisBoard({
       return;
     }
     if (execute(resolveCandidateIncidentCommand(view, artifact.modelId))) {
-      setNotice(alarmVerdict(runtime.getView(), artifact.modelId));
+      setReview({
+        text: alarmVerdict(runtime.getView(), artifact.modelId),
+        at: moment,
+      });
     }
   }
 
@@ -2115,6 +2155,7 @@ export function CrisisBoard({
 
   return (
     <section
+      ref={boardRef}
       className={`crisis-board crisis-board-redesign stage-${actions.kind}`}
       aria-labelledby="crisis-board-title"
     >
@@ -2136,6 +2177,12 @@ export function CrisisBoard({
           onClear={() => clearCandidateAlarm(nominatedArtifact)}
           onRetire={openRetirement}
         />
+      )}
+      {/* In the place of the alarm it closed, where the player is looking. */}
+      {reviewVerdict === undefined ? null : (
+        <p className="crisis-notice" role="status">
+          {reviewVerdict}
+        </p>
       )}
 
       {/* A model that was shut down leaves nothing to launch, so nothing to ask. */}
@@ -2183,7 +2230,7 @@ export function CrisisBoard({
         <DisputedStep
           rail={endgame.commandRail}
           testing={selection.nextStep === "test"}
-          onTest={() => setHeldSelection({ ...selection, nextStep: "test" })}
+          onTest={() => openNextStep("test")}
           onDeploy={openDeployNow}
           onWithdraw={openRetirement}
         />
@@ -2203,7 +2250,7 @@ export function CrisisBoard({
               actions={actions}
               retirement={endgame.commandRail.retirement}
               chosen={selection.nextStep}
-              onChoose={(nextStep) => setHeldSelection({ ...selection, nextStep })}
+              onChoose={openNextStep}
               onLaunch={() => setCommandModal({ kind: "launch" })}
               onWithdraw={openRetirement}
             />

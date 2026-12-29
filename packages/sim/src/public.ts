@@ -57,6 +57,7 @@ export {
   generationTeraflopsPerGpu,
   totalFlopInvested,
 } from "./compute/flops.ts";
+export { MINIMUM_FUNDED_PROGRAM_TERAFLOPS } from "./compute/gpu-portfolio.ts";
 export type { TransitionAudit, TransitionResult } from "./engine/transaction.ts";
 export type { DomainEvent } from "./engine/domain-events.ts";
 export type { AutoPauseReason } from "./model/state.ts";
@@ -76,6 +77,7 @@ export {
   type DismissAnomalyCommand,
   type DeferAnomalyCommand,
   type InvestigateAnomalyCommand,
+  type SetPaperOrderCommand,
   type SetWarningOrderCommand,
   type CancelProjectCommand,
   type MoveQueuedProjectCommand,

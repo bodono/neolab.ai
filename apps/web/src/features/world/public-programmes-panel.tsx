@@ -69,6 +69,12 @@ function Programme({
                 Pay {formatValuation(current.costMillions)} · +{current.readiness}{" "}
                 readiness
               </button>
+              {current.readinessWasted === undefined || blocker !== undefined ? null : (
+                <small>
+                  It would add {current.readiness + current.readinessWasted}, but no
+                  programme goes above 100.
+                </small>
+              )}
               {blocker === undefined ? null : <small>{blocker}.</small>}
             </>
           )}

@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactElement } from "react";
 
 import {
   formatTeraflops,
+  MINIMUM_FUNDED_PROGRAM_TERAFLOPS,
   type ChoosePublicationPolicyCommand,
   type GameView,
   type ResearchPaperView,
@@ -11,6 +12,7 @@ import {
   allocationCommand,
   clearStandingPathCommand,
   genericAdvanceCommand,
+  paperOrderCommand,
   publicationPolicyCommand,
 } from "../../app/command-builders.ts";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
@@ -20,8 +22,10 @@ import {
 } from "../compute/research-allocation-control.tsx";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
+import { knowsPapers, PaperOrderSetting, SameForEveryPaper } from "./paper-order.tsx";
 import { PaperProse } from "./paper-prose.tsx";
 import { researchLevelProgressPresentation } from "./research-level-progress.ts";
+import { researchReachNote } from "./research-reach.ts";
 
 // TODO(flagship-redesign): flip back on when flagship programmes become
 // opt-in AGI-candidate subcomponents. See the panel below for context.
@@ -230,7 +234,7 @@ export function ResearchProgrammeCard({
                 ? "Finds nothing new here"
                 : "Its GPUs help the others"
               : programme.momentumLabel === "Unfunded"
-                ? "Needs 200 TFLOP/s to advance"
+                ? `Needs ${String(MINIMUM_FUNDED_PROGRAM_TERAFLOPS)} TFLOP/s to advance`
                 : "FLOP/s → level progress"}
           </span>
         </span>
@@ -469,15 +473,26 @@ export function RealWorldResearcherCredits({
   );
 }
 
+function orderEveryPaper(
+  runtime: BrowserGameRuntime,
+  policy: ChoosePublicationPolicyCommand["policy"],
+): void {
+  if (policy !== "publish-openly" && policy !== "keep-secret") return;
+  runtime.dispatch(paperOrderCommand(runtime.getView(), policy));
+}
+
 function PublicationActions({
   paper,
   runtime,
   view,
+  everyPaper = false,
   onPublicationChosen,
 }: {
   readonly paper: ResearchPaperView;
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
+  /** The answer also stands for every later paper. */
+  readonly everyPaper?: boolean;
   readonly onPublicationChosen?: (() => void) | undefined;
 }): ReactElement {
   const promiseWarning = view.politics.office.promise?.warnings.secret;
@@ -524,6 +539,7 @@ function PublicationActions({
                   runtime.dispatch(
                     publicationPolicyCommand(view, paper.paperId, policy.value),
                   );
+                  if (everyPaper) orderEveryPaper(runtime, policy.value);
                   onPublicationChosen?.();
                 }}
               >
@@ -778,13 +794,13 @@ export function PapersThisWeekDialog({
   papers,
   runtime,
   view,
-  onPublished,
+  onDecided,
   onRead,
 }: {
   readonly papers: readonly ResearchPaperView[];
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
-  readonly onPublished: (paperIds: readonly string[]) => void;
+  readonly onDecided: (paperIds: readonly string[]) => void;
   readonly onRead: (paperId: string) => void;
 }): ReactElement {
   const aura = papers.reduce((sum, paper) => sum + (paper.publicationAuraAward ?? 0), 0);
@@ -792,11 +808,24 @@ export function PapersThisWeekDialog({
     (sum, paper) => sum + (paper.publicationScoreAward ?? 0),
     0,
   );
-  const publishable = papers.every(
-    (paper) =>
-      runtime.validate(publicationPolicyCommand(view, paper.paperId, "publish-openly"))
-        .ok,
-  );
+  type Policy = ChoosePublicationPolicyCommand["policy"];
+  const allowed = (policy: Policy): boolean =>
+    papers.every(
+      (paper) =>
+        runtime.validate(publicationPolicyCommand(view, paper.paperId, policy)).ok,
+    );
+  const decideAll = (policy: Policy): void => {
+    for (const paper of papers) {
+      runtime.dispatch(
+        publicationPolicyCommand(runtime.getView(), paper.paperId, policy),
+      );
+    }
+    if (everyPaper) orderEveryPaper(runtime, policy);
+    onDecided(papers.map(({ paperId }) => paperId));
+  };
+  const [everyPaper, setEveryPaper] = useState(false);
+  const promiseWarning = view.politics.office.promise?.warnings.secret;
+  const couldComeOut = papers.some((paper) => paper.secretIfKept === true);
   return (
     <div className="modal-backdrop discovery-backdrop">
       <section
@@ -812,8 +841,8 @@ export function PapersThisWeekDialog({
         </h2>
         <p className="milestone-summary">
           {BUSY_WEEKS[earlierBusyWeeks(view, papers) % BUSY_WEEKS.length]} Publishing
-          shares the science with every lab, and earns the applause. To keep one secret,
-          open it first.
+          shares the science with every lab, and earns the applause. A secret earns none,
+          and rivals must find it for themselves. To decide one at a time, open it.
         </p>
         <ul>
           {papers.map((paper) => (
@@ -839,23 +868,31 @@ export function PapersThisWeekDialog({
           <button
             className="primary"
             type="button"
-            disabled={!publishable}
-            onClick={() => {
-              for (const paper of papers) {
-                runtime.dispatch(
-                  publicationPolicyCommand(
-                    runtime.getView(),
-                    paper.paperId,
-                    "publish-openly",
-                  ),
-                );
-              }
-              onPublished(papers.map(({ paperId }) => paperId));
-            }}
+            disabled={!allowed("publish-openly")}
+            onClick={() => decideAll("publish-openly")}
           >
             Publish all · +{String(aura)} Aura · +{score.toLocaleString("en-US")} score
           </button>
+          <button
+            className="secondary"
+            type="button"
+            disabled={!allowed("keep-secret")}
+            onClick={() => decideAll("keep-secret")}
+          >
+            Keep all secret
+          </button>
         </div>
+        {knowsPapers(view) ? (
+          <SameForEveryPaper checked={everyPaper} onChange={setEveryPaper} />
+        ) : null}
+        {couldComeOut ? (
+          <p className="papers-kept-note">
+            What you keep becomes a secret that somebody could reveal.
+          </p>
+        ) : null}
+        {promiseWarning === undefined ? null : (
+          <p className="office-promise-warning">{promiseWarning}</p>
+        )}
       </section>
     </div>
   );
@@ -879,6 +916,7 @@ export function PaperDiscoveryDialog({
   const pendingPublication = view.research.pendingPublicationPaperIds.includes(
     paper.paperId,
   );
+  const [everyPaper, setEveryPaper] = useState(false);
   const scoreAward = paper.discoveryScoreAward ?? 0;
   const baseAuraAward = paper.baseAuraAward ?? 0;
   return (
@@ -1014,8 +1052,12 @@ export function PaperDiscoveryDialog({
               paper={paper}
               runtime={runtime}
               view={view}
+              everyPaper={everyPaper}
               onPublicationChosen={onPublicationChosen}
             />
+            {knowsPapers(view) ? (
+              <SameForEveryPaper checked={everyPaper} onChange={setEveryPaper} />
+            ) : null}
           </section>
         ) : (
           <p className="paper-rediscovery-note">
@@ -1624,6 +1666,12 @@ function ResearchTechTree({
       postureDrafts[kind].focusedProgrammeId ?? matchingProgrammes[0]?.programId ?? "";
     const hasKindChanges =
       kind === "capability" ? hasCapabilityPostureChanges : hasSafetyPostureChanges;
+    const reach = researchReachNote({
+      poolTeraflops: allocationPool(kind),
+      posture,
+      programmes: matchingProgrammes,
+      weights: kind === "capability" ? capabilityDraftWeights : safetyDraftWeights,
+    });
     return (
       <section className={`research-posture-control ${kind}`}>
         <header>
@@ -1681,6 +1729,11 @@ function ResearchTechTree({
             </select>
           </label>
         ) : null}
+        {reach === undefined ? null : (
+          <p className="research-posture-reach" role="status">
+            {reach}
+          </p>
+        )}
         {hasKindChanges ? (
           <div className="research-posture-inline-action">
             <span>UNAPPLIED CHANGE</span>
@@ -2082,7 +2135,9 @@ function ResearchTechTree({
             <header className="research-paper-tree-heading">
               <div className="research-paper-tree-title">
                 <p className="eyebrow">LANDMARK PAPERS</p>
-                <h4>{selectedProgramme.name}</h4>
+                <h4 id="papers-title" tabIndex={-1}>
+                  {selectedProgramme.name}
+                </h4>
               </div>
               <div className="research-paper-statuses">
                 <span className="tree-status discovered">
@@ -2107,6 +2162,7 @@ function ResearchTechTree({
                 ) : null}
               </div>
             </header>
+            <PaperOrderSetting runtime={runtime} view={view} />
             {selectedPaper === undefined ? (
               <p className="empty-state">No landmark papers on this programme.</p>
             ) : (

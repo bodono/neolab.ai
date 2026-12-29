@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 
 import type { GameView } from "@neolab/sim/public";
 
@@ -11,12 +11,15 @@ type RaceView = NonNullable<GameView["race"]>;
 export function RaceBar({
   labName,
   race,
+  ref,
 }: {
   readonly labName: string;
   readonly race: RaceView;
+  readonly ref?: Ref<HTMLElement>;
 }): ReactElement {
   return (
     <section
+      ref={ref}
       className={`race-bar race-${race.position ?? "open"}`}
       aria-label="The race to launch"
     >

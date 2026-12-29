@@ -231,6 +231,70 @@ describe("rewards that are used up", () => {
   });
 });
 
+describe("what investors think of a lab that lives on its sales", () => {
+  const OFFERS = "lab.fundraising.offerCash";
+  const mood = (value: number) => moreResearch(OFFERS, value);
+
+  function richLab(): DeepMutable<GameState> {
+    const state = lateGame();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("no lab");
+    state.run.tick = 400 as typeof state.run.tick;
+    lab.finance.settlements = [
+      {
+        id: "month",
+        settledAt: 400 as typeof state.run.tick,
+        openingCashMillions: 5_000 as typeof lab.finance.cash,
+        closingCashMillions: 5_400 as typeof lab.finance.cash,
+      },
+    ];
+    return state;
+  }
+
+  it.each([
+    [1.1, 1.05],
+    [1.05, 1.03],
+    [0.95, 0.97],
+    [0.9, 0.95],
+  ])("turns offers ×%s into sales ×%s, and says so", (value, landed) => {
+    expect(effectAsItLands(richLab(), content, mood(value))).toMatchObject({
+      target: "lab.revenue.all",
+      value: landed,
+      durationWeeks: 26,
+    });
+    expect(spentGainNotes(richLab(), content, option(mood(value)))).toEqual([
+      expect.stringContaining("reaches your customers instead"),
+    ]);
+  });
+
+  it("leaves offers alone while the lab may still need a round", () => {
+    const losing = richLab();
+    const month = losing.labs[losing.run.playerLabId]?.finance.settlements[0];
+    if (month === undefined) throw new Error("no month");
+    month.closingCashMillions = 4_900 as typeof month.closingCashMillions;
+
+    const justRaised = richLab();
+    const finance = justRaised.labs[justRaised.run.playerLabId]?.finance;
+    if (finance === undefined) throw new Error("no lab");
+    finance.valuation = {
+      markMillions: 9_000,
+      previousMarkMillions: 9_000,
+      peakMarkMillions: 9_000,
+      announcedMilestones: [],
+      lastRoundTick: 300 as typeof justRaised.run.tick,
+    };
+
+    const newLab = richLab();
+    newLab.run.tick = 60 as typeof newLab.run.tick;
+
+    for (const state of [losing, justRaised, newLab]) {
+      const effect = mood(1.1);
+      expect(effectAsItLands(state, content, effect)).toBe(effect);
+      expect(spentGainNotes(state, content, option(effect))).toEqual([]);
+    }
+  });
+});
+
 describe("research effects once every capability programme is finished", () => {
   const throughput = "lab.compute.workloadThroughput";
 

@@ -369,6 +369,26 @@ describe("the autonomy escalation engine", () => {
     expect(escalations(advanced)).toHaveLength(0);
   });
 
+  it("says when access can be raised again after a rollback, once", () => {
+    const state = dangerousState(2);
+    const lab = state.labs[state.run.playerLabId];
+    const model = Object.values(state.models)[0];
+    if (lab === undefined || model === undefined) throw new Error("no lab");
+    // Nobody can use access that was taken away, so the model itself stays quiet.
+    model.accessLevel = 0;
+    lab.autonomy.accessIncreaseLockedUntil = tick(state.run.tick + 1);
+    const told = (current: GameState) =>
+      current.decisionLog.filter(({ summary }) =>
+        summary.startsWith("The year without new keys is over."),
+      ).length;
+
+    const waiting = step(state);
+    expect(told(waiting)).toBe(0);
+    const free = step(waiting);
+    expect(told(free)).toBe(1);
+    expect(told(step(free))).toBe(1);
+  });
+
   it("raises hazard with access, deception, and weak defences", () => {
     const safeLab = dangerousState(2);
     const rootLab = dangerousState(5);
@@ -891,6 +911,51 @@ describe("the autonomy escalation engine", () => {
             entry.source.id === `autonomy-fallout:${modelId}:infrastructure`,
         ),
       ).toBe(true);
+    }
+  });
+
+  it("reports a second break-out in other words", () => {
+    for (const stage of ["exfiltration", "infrastructure"] as const) {
+      for (const capability of [20, 45, 87]) {
+        const headlines = [0, 1].map((earlier) => {
+          const state = dangerousState(5);
+          const modelId = setFrontierCapability(state, capability);
+          const model = state.models[modelId];
+          if (model === undefined) throw new Error("fixture missing");
+          model.flags["accepted-high-risk-access"] = true;
+          if (earlier > 0) {
+            // An older model of the same lab got out before this one.
+            const olderId = "run:model:older" as ModelId;
+            state.models[olderId] = { ...structuredClone(model), id: olderId };
+            state.incidents.push({
+              key: `autonomy-fallout:${olderId}:${stage}`,
+              modelId: olderId,
+              occurredAt: state.run.tick,
+              observedSeverity: rating(80),
+              category: "critical",
+              contained: false,
+              catastropheLegal: false,
+              audit: [],
+            });
+          }
+          const tx = createTransaction(state);
+          resolveAutonomyEscapeOutcome(
+            tx,
+            content,
+            new RandomOracleV1(state.run.seed),
+            state.run.playerLabId,
+            modelId,
+            stage,
+          );
+          return tx
+            .read()
+            .decisionLog.find(
+              ({ source }) => source?.id === `autonomy-fallout:${modelId}:${stage}`,
+            )?.summary;
+        });
+        expect(headlines).not.toContain(undefined);
+        expect(headlines[1]).not.toBe(headlines[0]);
+      }
     }
   });
 

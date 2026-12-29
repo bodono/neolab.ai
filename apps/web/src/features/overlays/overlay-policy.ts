@@ -37,7 +37,7 @@ function highestPriority(
 
 /**
  * Full-screen terminal sequences are exclusive. Otherwise: critical > Deployment Crisis
- * decision > discovery > urgent > ordinary decision > user.
+ * decision > an open dossier > discovery > urgent > ordinary decision > user.
  */
 export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | undefined {
   if (input.exclusiveSequenceActive === true) return undefined;
@@ -84,6 +84,11 @@ export function chooseOverlay(input: OverlayPolicyInput): OverlaySelection | und
     input.userOverlayKey?.startsWith("crisis-decision:") === true ||
     input.userOverlayKey?.startsWith("rival-crisis-stage:") === true
   ) {
+    return { kind: "user", tier: "user", key: input.userOverlayKey };
+  }
+
+  // "Review rival approach" opens the dossier it names, not the next window in line.
+  if (input.userOverlayKey?.startsWith("researcher:") === true) {
     return { kind: "user", tier: "user", key: input.userOverlayKey };
   }
 

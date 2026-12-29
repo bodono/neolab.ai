@@ -31,6 +31,7 @@ import type {
   AgiComponentType,
   GovernmentProgrammeId,
   GpuAllocationState,
+  PaperOrder,
   LobbyingApproach,
   LobbyingObjective,
   RivalDiplomacyAction,
@@ -242,6 +243,14 @@ export interface ChoosePublicationPolicyCommand {
   readonly labId: LabId;
   readonly paperId: ContentId;
   readonly policy: PublicationPolicy;
+}
+
+/** What to do with every new paper from now on, or to go back to asking. */
+export interface SetPaperOrderCommand {
+  readonly kind: "set-paper-order";
+  readonly meta: CommandMeta;
+  readonly labId: LabId;
+  readonly order: PaperOrder | "ask";
 }
 
 export interface StartTrainingRunCommand {
@@ -574,6 +583,7 @@ export type GameCommand =
   | DeferAnomalyCommand
   | InvestigateAnomalyCommand
   | SetWarningOrderCommand
+  | SetPaperOrderCommand
   | CancelProjectCommand
   | MoveQueuedProjectCommand
   | BuildRoundTheClockCommand

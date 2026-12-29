@@ -1,5 +1,6 @@
 import type { EventMetricKey, EventPredicateDefinition } from "@neolab/content-schema";
 
+import { incidentFineMillions } from "../incidents/incident-kinds.ts";
 import type { GameState } from "../model/state.ts";
 import { lateFindCount } from "../models/autonomy-late-finds.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
@@ -152,6 +153,11 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
   // it has customers, and how far the world frontier has moved. Events about
   // a model's behaviour must not fire before the lab has a model that could
   // plausibly behave that way.
+  // What regulators and repairs would cost after a critical accident, in $m.
+  "player.incidents.criticalFine": {
+    playerVisible: true,
+    read: (state) => incidentFineMillions("critical", playerLab(state).market),
+  },
   "player.ai.frontierCapability": {
     playerVisible: true,
     read: playerBestMeasuredCapability,

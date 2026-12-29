@@ -32,7 +32,7 @@ export const LATE_FIND_WEEKLY_CHANCE = 0.06;
 export const LATE_FIND_GAP_WEEKS = 20;
 
 export const LATE_FIND_TOKEN = "LATE_FIND_ID";
-const EGRESS_EVENT_ID = "base:event.autonomy.egress-postmortem";
+export const EGRESS_EVENT_ID = "base:event.autonomy.egress-postmortem";
 
 /** What the player did about it, as the event's memory tags say it. */
 export const LATE_FIND_ANSWERS = {

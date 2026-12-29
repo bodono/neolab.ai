@@ -47,6 +47,7 @@ const discovery: PresentationQueueItemView = {
 const endgameReturn: PresentationQueueItemView = {
   key: "endgame-return:false-dawn:model:1:140",
   kind: "endgame-return",
+  earlierFalseDawns: 0,
   attention: "modal",
   endingId: "base:ending.false-dawn",
   endingDisplayName: "False Dawn",
@@ -77,6 +78,7 @@ const endgameReturn: PresentationQueueItemView = {
       bestEndingPoints: 11500,
       failureTrust: 8,
       failureAttention: 10,
+      trainingWaits: true,
       nextRivalLaunch: {
         labName: "ClopenAI",
         estimateLabel: "5–8 weeks",
@@ -126,6 +128,7 @@ const proofResult: PresentationQueueItemView = {
 const rivalSetback: PresentationQueueItemView = {
   key: "rival-candidate-setback:lab:rival:model:rival:80",
   kind: "rival-candidate-setback",
+  earlier: { sameKind: 0, inAll: 0 },
   attention: "modal",
   outcome: "false-dawn",
   rivalLabId: "lab:rival",
@@ -172,6 +175,27 @@ describe("overlay priority policy", () => {
       kind: "user",
     });
     expect(chooseOverlay(waiting)).toMatchObject({ item: { key: arrival.key } });
+  });
+
+  it("opens the dossier the player asked for before the next window in line", () => {
+    const waiting = {
+      events: [event("decision", "decision", 1), event("urgent", "urgent", 1)],
+      presentations: [discovery],
+      deferredEventIds: new Set<string>(),
+      exclusiveSequenceActive: false,
+    };
+    expect(
+      chooseOverlay({ ...waiting, userOverlayKey: "researcher:base:researcher.x" }),
+    ).toMatchObject({ kind: "user" });
+    // A crisis still comes first, and so does everything once the dossier is closed.
+    expect(
+      chooseOverlay({
+        ...waiting,
+        events: [event("critical", "critical", 1)],
+        userOverlayKey: "researcher:base:researcher.x",
+      }),
+    ).toMatchObject({ kind: "event", tier: "critical" });
+    expect(chooseOverlay(waiting)).toMatchObject({ item: { key: discovery.key } });
   });
 
   it("reads out a proof before an alarm that rang in the same week", () => {

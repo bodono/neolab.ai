@@ -45,9 +45,7 @@ test("people workspace exposes slots, fixed recruitment terms, and post-hire ass
   await page.getByRole("button", { name: "Discuss departure…" }).click();
   await expect(page.getByText(`Confirm dismissal of ${candidateName}?`)).toBeVisible();
   await page.getByRole("button", { name: "Confirm dismissal" }).click();
-  await expect(page.getByRole("alert")).toContainText(
-    `${candidateName} has already left the lab`,
-  );
+  await expect(page.getByRole("alert")).toContainText(`You let ${candidateName} go.`);
   await expect(page.locator(".people-notice")).toContainText(
     `${candidateName} has departed from the lab`,
   );

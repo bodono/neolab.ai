@@ -232,6 +232,8 @@ export interface MoratoriumForecastView {
     readonly bestEndingPoints: number;
     readonly failureTrust: number;
     readonly failureAttention: number;
+    /** Whether the largest training runs wait until the talks are over. */
+    readonly trainingWaits: boolean;
     /** The rival launch that could come first, as closely as the lab can tell. */
     readonly nextRivalLaunch?: {
       readonly labName: string;
@@ -335,6 +337,7 @@ export function projectMoratoriumForecastView(
       bestEndingPoints: Math.max(...Object.values(endingPoints)),
       failureTrust: FAILED_MORATORIUM_TRUST,
       failureAttention: FAILED_MORATORIUM_ATTENTION,
+      trainingWaits: state.endgameHistory.recoveryObligation?.trainingOpen !== true,
       ...(nextLaunch === undefined
         ? {}
         : {
@@ -800,6 +803,8 @@ export type CrisisStageActionsView =
   | {
       readonly kind: "containment-failure";
       readonly beat: "signal" | "decision" | "response" | "propagation" | "outcome";
+      /** Break-outs that the lab stopped before this one. */
+      readonly earlierFailures: number;
       readonly signalId:
         | "credential-cascade"
         | "laboratory-control-divergence"
@@ -938,6 +943,8 @@ export type EndgameView =
       readonly active: true;
       /** How many candidates this lab has already taken through a crisis. */
       readonly earlierCrises: number;
+      /** How often this candidate broke out of a launch and was caught again. */
+      readonly containedBreaches: number;
       readonly stage:
         | "candidate-activation"
         | "confirmation"
@@ -1973,6 +1980,12 @@ function stageActions(
         kind: "containment-failure",
         beat: failure.beat,
         signalId: failure.signalId,
+        earlierFailures: Math.max(
+          0,
+          state.decisionLog.filter(
+            ({ source }) => source?.id === "endgame.containment-failure",
+          ).length - 1,
+        ),
         terminalOutcome: failure.selectedEndingId !== undefined,
         responseOptions: responseRules.map((response) => ({
           id: response.id,
@@ -2391,6 +2404,9 @@ export function projectEndgameView(
   return {
     active: true,
     earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    containedBreaches: state.endgameHistory.candidateContainmentHistory.filter(
+      (breach) => breach.modelId === modelId && breach.outcome === "contained",
+    ).length,
     stage: state.endgame.stage,
     stageLabel: STAGE_LABELS[state.endgame.stage],
     crisisStartedAtTick: enteredAt,

@@ -9,6 +9,7 @@ import { EndgameReturnDialog } from "./endgame-return-dialog.tsx";
 const falseDawn: EndgameReturnPresentationQueueItemView = {
   key: "endgame-return:false-dawn:model:1:140",
   kind: "endgame-return",
+  earlierFalseDawns: 0,
   attention: "modal",
   endingId: "base:ending.false-dawn",
   endingDisplayName: "False Dawn",
@@ -41,6 +42,7 @@ const falseDawn: EndgameReturnPresentationQueueItemView = {
       bestEndingPoints: 11500,
       failureTrust: 8,
       failureAttention: 10,
+      trainingWaits: true,
       nextRivalLaunch: {
         labName: "ClopenAI",
         estimateLabel: "5–8 weeks",
@@ -68,6 +70,26 @@ describe("False Dawn return dialog", () => {
     expect(markup).toContain("52 weeks remain");
     expect(markup).toContain("qualifying weights wait in custody");
     expect(markup).not.toContain("The clock has stopped");
+  });
+
+  it("has other words for a lab that has been here before", () => {
+    const told = [0, 1, 2].map((earlierFalseDawns) =>
+      renderToStaticMarkup(
+        createElement(EndgameReturnDialog, {
+          item: { ...falseDawn, earlierFalseDawns },
+          onChoose: vi.fn(),
+        }),
+      ),
+    );
+    expect(told[1]).toContain("Aquarius-7 was not the one either");
+    expect(told[2]).toContain("It was nearly Aquarius-7");
+    for (const again of told.slice(1)) {
+      expect(again).toContain("not superintelligence");
+      expect(again).toContain("NOT GAME OVER");
+      expect(again).not.toContain(falseDawn.endingSummary);
+      // What it costs is still said in full.
+      expect(again).toContain("52-week nomination cooldown");
+    }
   });
 
   it("offers exactly the successor and durable-moratorium futures", () => {

@@ -14,7 +14,12 @@ import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { instantiateEvent, resolveEventOption } from "../../events/event-engine.ts";
 import type { CommandId, LabId, ResearcherId } from "../../model/ids.ts";
-import { calendarFromTick, type GameState, type LabState } from "../../model/state.ts";
+import {
+  calendarFromTick,
+  type GameState,
+  type LabState,
+  type ResearcherState,
+} from "../../model/state.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
 import { createSaveEnvelope, loadSaveEnvelope } from "../../persistence/envelope.ts";
 import { randomKey } from "../../random/key.ts";
@@ -634,8 +639,62 @@ describe("departure checks and ultimatums", () => {
         status: "invalidated",
         invalidationReason: "Ultimatum resolved through the People workspace",
       });
+      // The window about it says why they went.
+      const goodbye = resolved.presentationQueue.find(
+        ({ kind }) => kind === "researcher-departure",
+      );
+      if (response === "wish-well") {
+        expect(goodbye).toMatchObject({ reason: "voluntary", cause: "wished-well" });
+      } else {
+        expect(goodbye).toBeUndefined();
+      }
     },
   );
+
+  it("names what weighed most on somebody who left without an ultimatum", () => {
+    const causeWith = (change: (star: DeepMutable<ResearcherState>) => void) => {
+      const draft = mutable(funded(newState()));
+      const researcherId = content.researchers.orderedIds
+        .map((id) => id as unknown as ResearcherId)
+        .find(
+          (id) =>
+            new RandomOracleV1(draft.run.seed).uniform(
+              randomKey("researcher-departure", id, "0", "provocation"),
+            ) < 0.9,
+        );
+      if (researcherId === undefined) throw new Error("departure fixture missing");
+      employ(draft, researcherId);
+      const star = draft.researchers[researcherId];
+      if (star === undefined) throw new Error("researcher missing");
+      Object.assign(star, {
+        departurePressure: rating(100),
+        loyalty: rating(14),
+        morale: rating(50),
+        burnout: rating(0),
+        housing: "housed",
+      });
+      change(star);
+      const tx = createTransaction(draft);
+      expect(
+        checkResearcherDeparture(tx, content, researcherId, "provocation").outcome,
+      ).toBe("departed");
+      const item = tx
+        .commit({ description: "departure check" })
+        .state.presentationQueue.find(({ kind }) => kind === "researcher-departure");
+      return item?.kind === "researcher-departure" ? item.cause : undefined;
+    };
+    expect(causeWith(() => undefined)).toBe("loyalty");
+    expect(
+      causeWith((star) => {
+        star.morale = rating(5);
+      }),
+    ).toBe("morale");
+    expect(
+      causeWith((star) => {
+        star.burnout = rating(100);
+      }),
+    ).toBe("burnout");
+  });
 
   it("rejects a stale event whose exact ultimatum is no longer pending", () => {
     const draft = mutable(funded(newState()));

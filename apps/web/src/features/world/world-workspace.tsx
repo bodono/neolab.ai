@@ -26,6 +26,21 @@ function label(value: string): string {
   return value.replaceAll("-", " ");
 }
 
+/** What stands between a lab with all four works and its next nomination. */
+function nominationLabel(view: GameView): string {
+  const { artifacts, declarationCooldown } = view.models.candidateCustody;
+  if (declarationCooldown !== undefined) {
+    const weeks = declarationCooldown.remainingWeeks;
+    return `nominations paused for ${String(weeks)} ${weeks === 1 ? "week" : "weeks"}`;
+  }
+  const ready = artifacts.filter(({ legalActions }) => legalActions.includes("nominate"));
+  const [only] = ready;
+  if (only === undefined) return "needs a strong enough model";
+  return ready.length === 1
+    ? `${only.displayName} is ready to nominate`
+    : `${String(ready.length)} models are ready to nominate`;
+}
+
 function playerCandidateProgrammeLabel(view: GameView): string {
   const candidate = view.meta.raceEscalation.playerCandidate;
   if (candidate !== undefined) {
@@ -41,7 +56,7 @@ function playerCandidateProgrammeLabel(view: GameView): string {
     (component) => component.status === "in-progress",
   ).length;
   if (complete === components.length) {
-    return `${String(complete)}/${String(components.length)} works complete · needs a strong enough model`;
+    return `${String(complete)}/${String(components.length)} works complete · ${nominationLabel(view)}`;
   }
   if (complete === 0 && building === 0) {
     return `0/${String(components.length)} works · not started`;
@@ -140,6 +155,13 @@ function raceStatusMarker(view: GameView): string {
   return "NO CAPABILITY SIGNAL";
 }
 
+/** A strong model is not a nominated one, and only a nomination starts a countdown. */
+function nobodyNominated(view: GameView): string {
+  return view.meta.raceEscalation.playerCandidate?.nominated === true
+    ? "No other lab has nominated a model yet, as far as we know."
+    : "No lab has nominated a model yet, as far as we know.";
+}
+
 function raceStatusBody(view: GameView): string {
   const leader = view.meta.raceEscalation.leader;
   if (leader === undefined) return "No rival lab is currently in the field.";
@@ -169,9 +191,9 @@ function raceStatusBody(view: GameView): string {
     return `Your best model measures ${formatCapabilityScore(leader.playerCapability)}, and theirs could be better or worse${confidence}. They are wondering about yours, too.`;
   }
   if (leader.capabilityRange === undefined) {
-    return "No rival has shown the world enough to be measured. No lab has a candidate yet, as far as we know.";
+    return `No rival has shown the world enough to be measured. ${nobodyNominated(view)}`;
   }
-  return `${leader.labName} leads current estimates${confidence}. No lab has a candidate yet, as far as we know.`;
+  return `${leader.labName} leads current estimates${confidence}. ${nobodyNominated(view)}`;
 }
 
 function raceStatusProgress(view: GameView): number {
@@ -208,7 +230,11 @@ function CompetitiveIntelligence({
   readonly focusedRivalId?: string;
   readonly view: GameView;
 }): ReactElement {
-  const currentPlayerModel = view.models.cards.find((model) => model.isCurrentModel);
+  // While a candidate is live, that is the model the race is about.
+  const candidateId = view.meta.raceEscalation.playerCandidate?.modelId;
+  const currentPlayerModel =
+    view.models.cards.find((model) => model.modelId === candidateId) ??
+    view.models.cards.find((model) => model.isCurrentModel);
 
   return (
     <section className="console-panel rival-operations" aria-labelledby="rivals-title">
@@ -255,7 +281,11 @@ function CompetitiveIntelligence({
           <p>
             {currentPlayerModel === undefined
               ? "Train and evaluate a model to establish a score"
-              : `${currentPlayerModel.capabilityConfidence} confidence · evaluated model`}
+              : `${currentPlayerModel.capabilityConfidence} confidence · ${
+                  currentPlayerModel.modelId === candidateId
+                    ? "nominated model"
+                    : "evaluated model"
+                }`}
           </p>
           <dl className="rival-score-facts">
             <div>

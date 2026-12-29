@@ -27,6 +27,7 @@ import {
   publicWorksProgress,
   publicWorksSteps,
   quotePublicWorks,
+  readinessThatFits,
 } from "../public-works.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -126,6 +127,18 @@ describe("public programmes", () => {
     const state = richLab();
     expect(quotePublicWorks(state, MEDICINE, 99).blocker).toBeUndefined();
     expect(quotePublicWorks(state, MEDICINE, 100).blocker).toMatch(/as ready as it can/);
+  });
+
+  it("counts room in the whole numbers that the player sees", () => {
+    const [first] = publicWorksSteps(MEDICINE);
+    if (first === undefined) throw new Error("steps missing");
+    expect(readinessThatFits(first, 60)).toBe(4);
+    expect(readinessThatFits(first, 98.2)).toBe(2);
+    expect(readinessThatFits(first, 99.6)).toBe(0);
+    expect(quotePublicWorks(richLab(), MEDICINE, 98.2).blocker).toBeUndefined();
+    expect(quotePublicWorks(richLab(), MEDICINE, 99.6).blocker).toBe(
+      "This programme is as ready as it can be",
+    );
   });
 
   it("scores each finished step once, under its own name", () => {

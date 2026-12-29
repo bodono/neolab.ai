@@ -664,20 +664,36 @@ function quickestWayToReady(
     readonly practicalControl: number;
     readonly securityPosture: number;
   },
+  fixesOpen: boolean,
 ): string {
   if (profile === undefined) return "";
   const ways = [
-    ["Evaluation quality", strengths.evaluationQuality, profile.evaluationWeight],
-    ["Practical Control", strengths.practicalControl, profile.controlWeight],
-    ["Security", strengths.securityPosture, profile.securityWeight],
+    [
+      "Evaluation quality",
+      strengths.evaluationQuality,
+      profile.evaluationWeight,
+      "Evaluation research and more safety tests raise it.",
+    ],
+    [
+      "Practical Control",
+      strengths.practicalControl,
+      profile.controlWeight,
+      `Control research and safety buildings raise it${fixesOpen ? ", and so does a fix for this launch" : ""}.`,
+    ],
+    [
+      "Security",
+      strengths.securityPosture,
+      profile.securityWeight,
+      `Security research and guarded buildings raise it${fixesOpen ? ", and so does a fix for this launch" : ""}.`,
+    ],
   ] as const;
   const quickest = ways
     .filter(([, now, weight]) => weight > 0 && now + gap / weight <= 100)
-    .map(([name, , weight]) => ({ name, points: Math.ceil(gap / weight) }))
+    .map(([name, , weight, how]) => ({ name, how, points: Math.ceil(gap / weight) }))
     .sort((left, right) => left.points - right.points)[0];
   return quickest === undefined
     ? "You need more of Evaluation quality, Practical Control and Security."
-    : `The quickest way there is ${String(quickest.points)} more ${quickest.points === 1 ? "point" : "points"} of ${quickest.name}.`;
+    : `The quickest way there is ${String(quickest.points)} more ${quickest.points === 1 ? "point" : "points"} of ${quickest.name}. ${quickest.how}`;
 }
 
 /**
@@ -693,11 +709,21 @@ export function quoteCandidateIncidentReview(
   const artifact = model?.candidateArtifact;
   const incident = artifact?.activeIncident;
   const evaluationQuality = effectiveEvaluationQuality(state, state.run.playerLabId);
-  const practicalControl = effectivePracticalControlStrength(
-    state,
-    state.run.playerLabId,
+  // What the lab strengthened for this launch guards the same model.
+  const launchWork =
+    "evidence" in state.endgame && state.endgame.candidateModelId === modelId
+      ? state.endgame.evidence
+      : undefined;
+  const practicalControl = Math.min(
+    100,
+    effectivePracticalControlStrength(state, state.run.playerLabId) +
+      (launchWork?.controlBonus ?? 0),
   );
-  const securityPosture = effectiveSecurityPosture(state, state.run.playerLabId);
+  const securityPosture = Math.min(
+    100,
+    effectiveSecurityPosture(state, state.run.playerLabId) +
+      (launchWork?.securityBonus ?? 0),
+  );
   const profile =
     incident === undefined
       ? undefined
@@ -766,7 +792,7 @@ export function quoteCandidateIncidentReview(
     if (isolationRequired) blockers.push(ISOLATE_BEFORE_REVIEW);
     if (preparedness < requiredPreparedness) {
       blockers.push(
-        `This review needs a readiness of ${String(requiredPreparedness)}, and yours is ${preparedness.toFixed(1)}. ${quickestWayToReady(requiredPreparedness - preparedness, profile, { evaluationQuality, practicalControl, securityPosture })}`,
+        `This review needs a readiness of ${String(requiredPreparedness)}, and yours is ${preparedness.toFixed(1)}. ${quickestWayToReady(requiredPreparedness - preparedness, profile, { evaluationQuality, practicalControl, securityPosture }, launchWork !== undefined && state.endgame.stage === "evidence-sprint")}`,
       );
     }
     if (lab === undefined || cannotPay(lab.finance.cash, cashCostMillions)) {
@@ -918,6 +944,26 @@ export function resolveCandidateIncident(
     });
   });
   return quote;
+}
+
+/** Alarms that the lab closed before this model's last one, and that ended the same way. */
+export function earlierAlarmsLikeLast(
+  state: Pick<GameState, "models">,
+  modelId: ModelId,
+): number {
+  const model = state.models[modelId];
+  const last = model?.candidateArtifact?.incidentHistory.at(-1);
+  if (model === undefined || last === undefined) return 0;
+  return Object.values(state.models)
+    .filter((other) => other.ownerLabId === model.ownerLabId)
+    .flatMap((other) => other.candidateArtifact?.incidentHistory ?? [])
+    .filter(
+      (alarm) =>
+        alarm.id !== last.id &&
+        alarm.overtakenByLaunch !== true &&
+        alarm.resolvedAt <= last.resolvedAt &&
+        alarm.reviewOutcome === last.reviewOutcome,
+    ).length;
 }
 
 /**

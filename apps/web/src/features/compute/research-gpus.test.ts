@@ -18,6 +18,7 @@ function lab({
   const free = fleet - projects;
   return {
     meta: {},
+    market: { projectedRevenueMillionsPerCycle: 0 },
     compute: {
       totalPhysicalGpus: fleet,
       reservedPhysicalGpus: projects,
@@ -69,6 +70,13 @@ describe("GPUs for research", () => {
       text: "This takes every GPU. Customers and research get none until it ends.",
       stopsSomething: true,
     });
+    const selling = {
+      ...busy,
+      market: { projectedRevenueMillionsPerCycle: 30_800 },
+    } as unknown as GameView;
+    expect(whatARunLeaves(selling, 1_000)?.text).toBe(
+      "This takes every GPU. Customers and research get none until it ends. Sales of about $30.8B every 4 weeks stop too.",
+    );
     expect(whatARunLeaves(lab({}), 1_000)?.text).toBe(
       "This takes every GPU. Research gets none until it ends.",
     );

@@ -65,7 +65,7 @@ export function formatEventEvidenceValue(
   metric: string | undefined,
   value: number,
 ): string {
-  if (metric === "player.cash") {
+  if (metric === "player.cash" || metric === "player.incidents.criticalFine") {
     const rounded = Math.round(value * 10) / 10;
     return formatValuation(rounded);
   }

@@ -444,7 +444,8 @@
   }
 
   .endgame-return-dialog h2 {
-    font-size: clamp(28px, 10vw, 42px);
+    /* "superintelligence" has to fit on one line of a phone. */
+    font-size: clamp(20px, 7.1vw, 42px);
     letter-spacing: -0.04em;
   }
 
@@ -2021,8 +2022,8 @@ html[data-theme="dark"] .setup-summary-portrait {
   top: auto;
 }
 /* Jumping to a panel must not leave its heading under the bar. */
-html:has(.race-bar) {
-  scroll-padding-top: 160px;
+html:has(.command-status-strip) {
+  scroll-padding-top: var(--top-bar-clearance, 180px);
 }
 .race-headline {
   margin: 0;
@@ -2179,6 +2180,23 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   }
   .command-status-actions button {
     padding-inline: 4px;
+  }
+}
+/* A finger needs more room than the words take, so the press reaches past them. */
+@media (pointer: coarse) {
+  .command-status-actions button,
+  .text-button {
+    position: relative;
+  }
+  .command-status-actions button::after,
+  .text-button::after {
+    position: absolute;
+    inset: -11px -2px;
+    content: "";
+  }
+  .milestone-banner-dismiss {
+    min-width: 44px;
+    min-height: 40px;
   }
 }
 .command-status-actions button:is(:hover, [aria-current="page"]) {
@@ -3262,15 +3280,29 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
 @media (max-width: 760px) {
   .candidate-comparison th,
   .candidate-comparison td {
-    min-width: 88px;
+    min-width: 80px;
     padding: 8px 7px;
     overflow-wrap: anywhere;
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
   .candidate-comparison tbody th {
-    min-width: 78px;
+    /* "Corrigibility" has to fit on one line. */
+    min-width: 92px;
+    font-size: 12px;
+    overflow-wrap: normal;
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
   .candidate-comparison thead th {
     font-size: 14px;
+  }
+  .candidate-comparison button {
+    padding: 8px 2px;
+    font-size: 12px;
+    overflow-wrap: normal;
+    -webkit-hyphens: manual;
+    hyphens: manual;
   }
 }
 .candidate-full-files > summary {
@@ -6907,6 +6939,9 @@ html:not([data-theme="dark"])
   border-top: 1px solid #42636a;
   border-left: 1px solid #42636a;
 }
+.rival-setback-facts.told-again {
+  grid-template-columns: minmax(0, 1fr);
+}
 .rival-setback-facts > div {
   min-width: 0;
   padding: 15px;
@@ -10031,7 +10066,6 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
 .rival-score-card {
   min-width: 0;
   min-height: 260px;
-  scroll-margin-top: 110px;
   padding: 13px;
   display: grid;
   grid-template-rows: auto 1fr auto auto auto;
@@ -10966,6 +11000,13 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
   gap: 4px;
 }
 
+.research-posture-reach {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-left: 3px solid var(--orange);
+  font: 500 12px/1.45 var(--font-sans);
+}
+
 .research-posture-control > header strong {
   font: 700 11px var(--font-mono);
 }
@@ -11880,6 +11921,23 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   color: var(--ink);
   font-weight: 700;
 }
+.paper-order-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 12px;
+  font: 600 13px/1.4 var(--font-sans);
+}
+.paper-order-setting select {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+.paper-order-setting small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-weight: 400;
+}
 .research-paper-browser {
   display: grid;
   grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.15fr);
@@ -12229,6 +12287,10 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   display: block;
   margin-top: 2px;
   color: var(--muted);
+}
+.discovery-dialog .research-direction-standing small {
+  color: #b9c7c2;
+  font: 400 13px/1.4 var(--font-sans);
 }
 .research-standing-path {
   display: flex;
@@ -21958,6 +22020,7 @@ html[data-theme="dark"] :is(.lab-maturity-panel, .lab-maturity-backdrop) {
 
 .lab-maturity-unlock-dialog footer button {
   min-block-size: 3.25rem;
+  margin-inline-start: auto;
   border: 1px solid var(--ink);
   background: var(--accent);
   color: var(--accent-ink, var(--ink));
@@ -23168,6 +23231,11 @@ html[data-theme="dark"] .research-has-no-gpus {
   background: transparent;
   box-shadow: none;
 }
+.discovery-dialog .papers-kept-note {
+  margin: 12px 0 0;
+  color: #a3b8b1;
+  font-size: 13px;
+}
 @media (max-width: 620px) {
   .papers-this-week-dialog li {
     grid-template-columns: minmax(0, 1fr);
@@ -24148,6 +24216,16 @@ html[data-theme="dark"] .research-has-no-gpus {
   .audio-now-playing {
     width: 0;
     flex: 1 1 auto;
+  }
+  /* Beside a window's own title there is room for the button, not for the song. */
+  :is(
+      .ending-audio-control,
+      .containment-failure-audio,
+      .victory-deployment-audio,
+      .world-waiting-audio
+    )
+    .audio-now-playing {
+    display: none;
   }
   .clock-controls .feedback-link,
   .clock-controls .exit-run-button {
@@ -29278,10 +29356,6 @@ html[data-theme="dark"] .research-paper-requirements span.unmet {
   border-color: #a5ead2;
   background: #8ce0bf;
 }
-#candidate-programme,
-#autonomy-programme {
-  scroll-margin-top: 110px;
-}
 
 /* Path to AGI — the Candidate Programme panel */
 .path-to-agi-intro {
@@ -31676,12 +31750,15 @@ html[data-theme="dark"] .training-final-briefing .training-quote div {
     grid-template-columns: minmax(0, 1fr);
   }
   .training-dialog-actions {
-    position: static;
-    bottom: auto;
+    bottom: -14px;
     margin: 0 -14px -14px;
-    padding: 12px 14px;
+    padding: 10px 14px;
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
+  }
+  /* The bar stays in view, so it keeps to the odds; the terms are just above. */
+  .training-dialog-actions .consequence-line {
+    display: none;
   }
   .training-dialog-actions .primary {
     width: 100%;

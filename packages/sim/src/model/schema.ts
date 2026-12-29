@@ -881,6 +881,7 @@ const labSchema = z
         ),
         genericAdvances: z.record(z.string(), z.array(contentIdSchema)),
         standingPaths: z.record(z.string(), z.string()).optional(),
+        paperOrder: z.enum(["publish-openly", "keep-secret"]).optional(),
         paperProgress: z.record(z.string(), finite.nonnegative()),
         discoveredPaperIds: z.array(contentIdSchema),
         diffusionKnowledge: z.record(z.string(), ratingSchema),
@@ -2953,6 +2954,17 @@ export const gameStateSchema = z
               researcherId: nonEmpty,
               definitionId: contentIdSchema,
               reason: z.enum(["voluntary", "poached", "dismissed", "ultimatum-expired"]),
+              cause: z
+                .enum([
+                  "incident",
+                  "wished-well",
+                  "broken-word",
+                  "housing",
+                  "burnout",
+                  "loyalty",
+                  "morale",
+                ])
+                .optional(),
               rivalLabId: nonEmpty.optional(),
               createdAt: tickSchema,
             })

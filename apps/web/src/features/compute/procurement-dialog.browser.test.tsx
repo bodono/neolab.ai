@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
 import {
   createNewGame,
+  generationTeraflopsPerGpu,
   seed128,
   type GameCommand,
   type NewGameConfig,
@@ -253,6 +254,33 @@ describe("GPU procurement quantities in Chromium", () => {
     expect(terms).toContain(`${formatProcurementMoney(0.07)}/cycle · delivery 4w`);
   });
 
+  it("says when the next GPUs go on sale", () => {
+    const view = runtime.getSnapshot().gameView;
+    const show = (compute: object) =>
+      act(() =>
+        root.render(
+          <ProcurementDialog
+            content={content}
+            runtime={runtime}
+            view={{ ...view, compute: { ...view.compute, ...compute } }}
+            onClose={vi.fn()}
+          />,
+        ),
+      );
+    show({
+      nextGeneration: {
+        displayName: "Turing",
+        unlockAtWorldFrontierCapability: 48,
+        worldFrontierCapability: 41,
+      },
+    });
+    expect(mount.querySelector(".procurement-next-generation")?.textContent).toBe(
+      "Next: Turing, once the best model in the world reaches FC 48. It is at 41.",
+    );
+    show({ nextGeneration: undefined });
+    expect(mount.querySelector(".procurement-next-generation")).toBeNull();
+  });
+
   describe("with old GPUs to replace", () => {
     function labWithOldGpus(cashMillions: number, physicalCount = 4_000): void {
       runtime.dispose();
@@ -316,6 +344,19 @@ describe("GPU procurement quantities in Chromium", () => {
       // The old ones leave weeks before the new ones come, and research goes short.
       expect(mount.querySelector(".replace-old-gpus")?.textContent).toContain(
         "Until the new ones arrive, research has 50% of the GPUs that it has now.",
+      );
+      // What the swap is worth is the difference, not all that arrives.
+      const offer = mount.querySelector(".replace-old-gpus p")?.textContent ?? "";
+      const worth =
+        /You run ([\d.]+) \S+ short .* and end up ([\d.]+) \S+ ahead of today/;
+      const [, short, ahead] = offer.match(worth) ?? [];
+      const power = (id: string) => {
+        const generation = content.gpuGenerations[id];
+        return generation === undefined ? 0 : generationTeraflopsPerGpu(generation);
+      };
+      expect(Number(ahead) / Number(short)).toBeCloseTo(
+        power("base:gpu.maxwell") / power("base:gpu.kepler") - 1,
+        1,
       );
       act(() => swap()?.click());
       const after = runtime.getSnapshot().gameView;

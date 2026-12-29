@@ -168,6 +168,31 @@ describe("the AGI race horizon", () => {
     expect(view(state).meta.raceEscalation.leader?.labId).toBe(moreCapable);
   });
 
+  it("puts the better middle of two guesses ahead of the wider guess", () => {
+    const state = newState();
+    const [vague, known] = Object.keys(state.world.rivals).sort() as LabId[];
+    if (vague === undefined || known === undefined) throw new Error("need two rivals");
+    const signal = (labId: LabId, actualValue: number, baseErrorRadius: number) => ({
+      id: `signal:${labId}:guess`,
+      labId,
+      kind: "benchmark" as const,
+      occurredAt: state.run.tick,
+      subjectId: "model:guess",
+      actualValue,
+      noiseUnit: 0,
+      baseErrorRadius,
+      summary: "Somebody saw a chart.",
+    });
+    state.world.rivalSignals = [signal(vague, 84, 30), signal(known, 89, 1)];
+
+    const race = view(state);
+    const range = (labId: LabId) =>
+      race.world.rivals.find((rival) => rival.labId === labId)?.latestCapabilitySignal
+        ?.estimateRange;
+    expect(range(vague)?.[1]).toBeGreaterThan(range(known)?.[1] ?? 100);
+    expect(race.meta.raceEscalation.leader?.labId).toBe(known);
+  });
+
   it("does not expose a fixed calendar backstop", () => {
     const projected = view(newState());
     expect(projected.meta.raceEscalation).not.toHaveProperty("escalationYear");

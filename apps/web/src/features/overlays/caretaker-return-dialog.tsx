@@ -4,6 +4,35 @@ import type { CaretakerReturnPresentationQueueItemView } from "@neolab/sim/publi
 
 import { provenCopyText } from "../models/nomination-pause.ts";
 
+type HeldBackBy = NonNullable<CaretakerReturnPresentationQueueItemView["heldBackBy"]>;
+
+/** The launch page's own question, its answer, and what makes a better one likelier. */
+export function heldBackText(cause: HeldBackBy): {
+  readonly answer: string;
+  readonly helps: string;
+} {
+  switch (cause.kind) {
+    case "would-not-work-with-us":
+      return {
+        answer:
+          "Will it work with you? Not quite. It stays where you put it, and keeps a tidy list of the points on which it disagrees.",
+        helps: "Alignment research and a strong safety culture make a yes likelier.",
+      };
+    case "did-no-good":
+      return {
+        answer: `Will it do good? Not yet. It worked with you happily, but its work on ${cause.programmeName.charAt(0).toLowerCase()}${cause.programmeName.slice(1)} helped nobody that anybody could find.`,
+        helps: "A readier programme and a more reliable model make a yes likelier.",
+      };
+    case "stayed-inside":
+      return {
+        answer:
+          "It worked with you, and it did good, but only inside the fortress. Nobody felt sure enough to open the door.",
+        helps:
+          "A clear proof, stronger control and security, and no open warnings would open it.",
+      };
+  }
+}
+
 export function CaretakerReturnDialog({
   item,
   onAcknowledge,
@@ -11,6 +40,8 @@ export function CaretakerReturnDialog({
   readonly item: CaretakerReturnPresentationQueueItemView;
   readonly onAcknowledge: () => void;
 }): ReactElement {
+  const heldBack =
+    item.heldBackBy === undefined ? undefined : heldBackText(item.heldBackBy);
   const titleId = `caretaker-return-${item.key}`;
   const descriptionId = `caretaker-return-description-${item.key}`;
 
@@ -38,7 +69,11 @@ export function CaretakerReturnDialog({
 
         <div className="endgame-return-verdict" role="status">
           <strong>{item.endingDisplayName.toUpperCase()}</strong>
-          <span>{item.mechanicalCause}</span>
+          <span>
+            {heldBack === undefined
+              ? item.mechanicalCause
+              : `${heldBack.answer} ${heldBack.helps}`}
+          </span>
         </div>
 
         <div className="endgame-return-grid">

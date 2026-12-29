@@ -409,7 +409,10 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       );
     expect(later()).toBeUndefined();
     onLeave.mockClear();
-    const show = (changes: Partial<DialogProps["anomaly"]>): void =>
+    const show = (
+      changes: Partial<DialogProps["anomaly"]>,
+      withRuntime = runtime,
+    ): void =>
       act(() =>
         root.render(
           <AnomalyInvestigationDialog
@@ -419,7 +422,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
             onLeave={onLeave}
             onReviewEvidence={vi.fn()}
             onResume={vi.fn()}
-            runtime={runtime}
+            runtime={withRuntime}
             view={view}
           />,
         ),
@@ -431,6 +434,23 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       expect.objectContaining({ kind: "defer-anomaly" }),
     );
     expect(onLeave).toHaveBeenCalledOnce();
+
+    // Ordering the work closes the window without calling the matter settled, so the
+    // warning can ask again if the work is called off.
+    onLeave.mockClear();
+    show({ canWaitWeeks: 8 }, {
+      ...runtime,
+      validate: () => ({ ok: true, errors: [] }),
+    } as unknown as DialogProps["runtime"]);
+    const commission = [...mount.querySelectorAll<HTMLButtonElement>("button")].find(
+      (button) => button.textContent?.startsWith("Commission investigation"),
+    );
+    act(() => commission?.click());
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "investigate-anomaly" }),
+    );
+    expect(onLeave).toHaveBeenCalledOnce();
+    expect(onDecided).not.toHaveBeenCalled();
 
     show({ canWaitWeeks: 8, hasWaited: true });
     expect(mount.textContent).toContain("can't pay for an investigation yet");

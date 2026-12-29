@@ -44,6 +44,7 @@ import {
 } from "./archive-recovery.ts";
 import {
   agiComponentsComplete,
+  candidateDeclarationPauseFor,
   eligibleProgrammeCandidateModelIds,
   otherHeldCandidateIds,
 } from "./candidate-programme.ts";
@@ -264,10 +265,25 @@ function shutdownBeganBeforeNomination({ endgame }: Readonly<GameState>): boolea
 }
 
 /** When a model the lab keeps can be nominated, once the checks are over. */
-function nominationAfterChecks(state: Readonly<GameState>): string {
+function nominationAfterChecks(
+  state: Readonly<GameState>,
+  keptModelIds: readonly ModelId[],
+  checkWeeks: number,
+): string {
+  // The pause after a launch that fell short can outlast the checks.
+  const paused = Math.min(
+    ...keptModelIds.map((id) => {
+      const model = state.models[id];
+      return model === undefined ? 0 : candidateDeclarationPauseFor(state, model);
+    }),
+  );
+  const when =
+    paused > checkWeeks
+      ? `can be nominated in ${String(paused)} weeks, when the pause after your last launch ends`
+      : "can be nominated after that";
   return agiComponentsComplete(state, state.run.playerLabId)
-    ? "can be nominated after that"
-    : "can be nominated after that, once the four works are finished";
+    ? when
+    : `${when}, once the four works are finished`;
 }
 
 /** Earlier retirements that ended in a recovery, each of which makes the next longer. */
@@ -495,6 +511,8 @@ export interface ShutdownWait {
   readonly weeksIfResisted: number;
   /** The lab keeps another candidate, so only a check follows and not a recovery. */
   readonly keepsAnother: boolean;
+  /** Set when the same order would cost far less once an earlier recovery is over. */
+  readonly laterText?: string;
 }
 
 /** How long a shutdown that works keeps the lab from nominating anything. */
@@ -515,6 +533,9 @@ export function shutdownWait(state: Readonly<GameState>, modelId: ModelId): Shut
     weeks: Math.max(alreadyOwed, recovery),
     weeksIfResisted: Math.max(alreadyOwed, recovery + CONTESTED_RECOVERY_WEEKS),
     keepsAnother: false,
+    ...(alreadyOwed > 0 && otherHeldCandidateIds(state, modelId).length > 0
+      ? { laterText: cheaperLaterText(alreadyOwed) }
+      : {}),
   };
 }
 
@@ -525,22 +546,28 @@ function retirementRecoveryWarning(
   archiveDisposition: CandidateArchiveDisposition,
 ): string {
   const [other, ...more] = candidatesLeftAfterSpare(state, modelId);
-  const { weeks, weeksIfResisted } = shutdownWait(state, modelId);
+  const { weeks, weeksIfResisted, laterText } = shutdownWait(state, modelId);
   if (other !== undefined) {
     const kept =
       more.length === 0
         ? (state.models[other]?.displayName ?? "The other candidate")
         : "Each other candidate";
-    return `If it works, the lab spends ${String(weeks)} weeks making sure every copy is gone, or ${String(weeksIfResisted)} if the model resists. ${kept} ${nominationAfterChecks(state)}.`;
+    return `If it works, the lab spends ${String(weeks)} weeks making sure every copy is gone, or ${String(weeksIfResisted)} if the model resists. ${kept} ${nominationAfterChecks(state, [other, ...more], weeks)}.`;
   }
   const length =
     weeks === weeksIfResisted
       ? `${String(weeks)} weeks`
       : `${String(weeks)} weeks, or ${String(weeksIfResisted)} if the model resists`;
   const opening = `If it works, recovery takes ${length}, and fills one project slot. Until then the lab cannot nominate a candidate`;
-  return destroysEveryCopy(state, modelId, archiveDisposition)
+  const terms = destroysEveryCopy(state, modelId, archiveDisposition)
     ? `${opening}. With every copy gone, training of any size can start straight away.`
     : `${opening} or start a frontier training run, and product runs wait ${String(QUARANTINE_WEEKS)} weeks. Training already under way continues.`;
+  return laterText === undefined ? terms : `${terms} ${laterText}`;
+}
+
+/** A second shutdown during a recovery costs a whole new one; just after it, a check. */
+function cheaperLaterText(weeksLeft: number): string {
+  return `It costs this much because the lab hasn't recovered from the last shutdown. In ${String(weeksLeft)} ${weeksLeft === 1 ? "week" : "weeks"} the same order would cost ${String(SPARE_SHUTDOWN_CHECK_WEEKS)} to ${String(RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS)} weeks, as you keep another candidate.`;
 }
 
 export function quoteCandidateRetirement(
@@ -1220,7 +1247,7 @@ function finishSpareShutdown(
   const weeks = contested
     ? RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS
     : SPARE_SHUTDOWN_CHECK_WEEKS;
-  const nominable = nominationAfterChecks(tx.read());
+  const nominable = nominationAfterChecks(tx.read(), keptModelIds, weeks);
   tx.update((draft) => {
     const model = draft.models[modelId];
     const artifact = model?.candidateArtifact;

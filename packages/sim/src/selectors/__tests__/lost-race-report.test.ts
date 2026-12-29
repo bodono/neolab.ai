@@ -139,9 +139,9 @@ describe("the report on a race lost to a rival", () => {
         "launching it first would not have won the race",
       );
       expect(mechanicalCauses.irreducibleUncertainty).toEqual([
-        "The starting chance that GBT-25 was a real superintelligence was 41%. It was real.",
+        "Before any test of it, the chance that GBT-25 was a real superintelligence was 41%. It was real.",
         expect.stringMatching(
-          /^The starting chance that your own .+ was real was \d+%\. It was not\.$/,
+          /^Before any test of it, the chance that your own .+ was a real superintelligence was \d+%\. It was not\.$/,
         ),
       ]);
     }
@@ -178,13 +178,68 @@ describe("the report on a race lost to a rival", () => {
       ),
     );
     expect(mechanicalCauses.irreducibleUncertainty).toContain(
-      "The starting chance that The real one was real was 20%. It was real.",
+      "Before any test of it, the chance that The real one was a real superintelligence was 20%. It was real.",
     );
     expect(counterfactuals.map(({ title }) => title)).toEqual([
       "Nominating The real one instead",
     ]);
     expect(counterfactuals[0]?.changedAssumption).toContain("12 weeks before the end");
     expect(counterfactuals[0]?.modelledEffect).toContain("could have won the race");
+  });
+
+  it("says that the model the lab switched off was the real one", () => {
+    const state = lostRace("endgame-disputed-proof", (draft) => {
+      setOwnTruth(draft, "genuine");
+      if (draft.endgame.stage === "inactive") throw new Error("fixture");
+      if (draft.endgame.stage === "candidate-activation") throw new Error("fixture");
+      const modelId = draft.endgame.candidateModelId;
+      const model = draft.models[modelId];
+      if (model?.candidateArtifact === undefined) throw new Error("fixture");
+      model.displayName = "The real one";
+      model.candidateArtifact.lifecycle = "verified-destroyed";
+      const at = tick(draft.run.tick - 8);
+      draft.endgameHistory.candidateRetirementHistory = [
+        {
+          modelId,
+          lineageId: model.lineageId,
+          attemptNumber: 1,
+          procedureId: "staged-isolated-shutdown",
+          archiveDisposition: "destroy-all-weights",
+          transmittedAt: at,
+          resolvedAt: at,
+          contested: false,
+          status: "verified",
+          gateResolutions: [],
+        },
+      ];
+      draft.endgame = {
+        ...draft.endgame,
+        stage: "recovery",
+        retiredModelId: modelId,
+        archiveDisposition: "destroy-all-weights",
+        recoveryStartedAt: at,
+        quarantineEndsAt: tick(at + 13),
+        recoveryEndsAt: tick(at + 26),
+        contested: false,
+        retirementGateResolutions: [],
+      };
+    });
+    const { mechanicalCauses, counterfactuals, readableGates } = report(state);
+    expect(mechanicalCauses.weakestGates[1]).toBe(
+      "Your lab was still recovering from the shutdown of The real one, with 18 weeks to go.",
+    );
+    expect(mechanicalCauses.weakestGates[2]).toMatch(
+      /^You switched The real one off in week \d+ of \d+\. It was the real thing/,
+    );
+    expect(mechanicalCauses.irreducibleUncertainty).toContainEqual(
+      expect.stringMatching(/your own The real one .+ It was real too\.$/),
+    );
+    expect(counterfactuals[0]).toMatchObject({
+      title: "Launching The real one after all",
+      changedAssumption: expect.stringContaining("8 weeks before the end") as string,
+    });
+    // There may well have been a review, so the report doesn't deny it.
+    expect(readableGates[0]?.knownBeforehand).toContain("switched off before a launch");
   });
 
   it("blames an alarm that nobody settled, with the weeks lost before it", () => {

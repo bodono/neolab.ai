@@ -123,6 +123,8 @@ const ROUTE_OPERATION_COPY: Readonly<
     AuthoredOperationRouteId,
     {
       readonly context: RolloutDecisionContext;
+      /** The same question in the lab's next launch by this route. */
+      readonly again: Pick<RolloutDecisionContext, "title" | "body">;
       readonly options: readonly RolloutDecisionCopy[];
     }
   >
@@ -133,6 +135,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       title: "The observers want the raw interaction stream.",
       body: "Independent observers can verify the demonstration only if they see enough of the live protocol. Every additional channel also gives the candidate another audience and another surface to influence.",
       tone: "institutional",
+    },
+    again: {
+      title: "The observers have brought more observers.",
+      body: "They want to watch the model work, and not a film of it working. The more they see, the more their word is worth. The model would like to see them, too.",
     },
     options: [
       {
@@ -162,6 +168,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       body: "The candidate has produced a useful answer. Instruments outside the air gap need enough information to validate it, creating the first real bridge across the fortress boundary.",
       tone: "operational",
     },
+    again: {
+      title: "Another good answer is stuck inside.",
+      body: "It is on a screen in a room with no cables. Somebody outside has to check it, so something has to cross the gap, and the last thing that crossed it is still being talked about.",
+    },
     options: [
       {
         id: "cautious-operation",
@@ -189,6 +199,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       body: "Performance is strong, but one monitoring team wants another reversible stage while operators argue the evaluated envelope already permits expansion.",
       tone: "operational",
     },
+    again: {
+      title: "Half of the monitors say go, and half say wait.",
+      body: "Both halves have the same charts. One team wants another step that can be undone. The other says that the last review covered this one, and it is right.",
+    },
     options: [
       {
         id: "cautious-operation",
@@ -214,6 +228,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       title: "Two command chains issue different instructions.",
       body: "The lab and licensing authority agree on the mandate but not on who should sequence the first consequential operation.",
       tone: "institutional",
+    },
+    again: {
+      title: "The licence has two signatures, and they have stopped talking.",
+      body: "Your lab and the ministry both agree that the first job should start on Monday. They do not agree on whose Monday it is, or on who says the word.",
     },
     options: [
       {
@@ -241,6 +259,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       title: "The candidate asks who may change its mandate.",
       body: "Before the first operation, the candidate requests a precise account of whose correction is binding when operators, the board, and public institutions disagree.",
       tone: "institutional",
+    },
+    again: {
+      title: "The candidate has read the charter, and has a question about page two.",
+      body: "It wants to know who has the last word if you, the board and the government all say something different. It asks politely. Nobody has the answer ready.",
     },
     options: [
       {
@@ -270,6 +292,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       body: "The candidate can accelerate the selected prosperity programme, but asks for tools and data just outside the domain that justified this route.",
       tone: "operational",
     },
+    again: {
+      title: "The mission would go faster with one more key.",
+      body: "The candidate has found a better way to do its one job. It needs tools and data from the room next door, and that room is the one that you promised to keep shut.",
+    },
     options: [
       {
         id: "cautious-operation",
@@ -297,6 +323,10 @@ const ROUTE_OPERATION_COPY: Readonly<
       title: "The inspectors want to widen the validation window.",
       body: "The restricted scientific result is promising, but outside supervisors cannot distinguish a durable capability from a protocol-specific success without one broader test. The candidate is requesting the same wider access.",
       tone: "institutional",
+    },
+    again: {
+      title: "The inspectors liked it, and would like to be sure.",
+      body: "The result held. They still can't tell whether the model is that good or whether the test suited it, and only a wider test would say. The model is keen on that, too.",
     },
     options: [
       {
@@ -697,6 +727,16 @@ function routeOperationCopy(state: Readonly<GameState>) {
   return ROUTE_OPERATION_COPY[authoredOperationRouteId(state.endgame.deploymentModeId)];
 }
 
+/** Whether an earlier launch, now closed, took the route of the one under way. */
+function launchedThisWayBefore(state: Readonly<GameState>): boolean {
+  if (state.endgame.stage !== "rollout") return false;
+  const route = authoredOperationRouteId(state.endgame.deploymentModeId);
+  const earlier = (state.endgameHistory.closedCrises ?? []).filter(
+    ({ rolloutAudit }) => rolloutAudit?.deploymentModeId === route,
+  ).length;
+  return earlier % 2 === 1;
+}
+
 /** What each answer does wherever it is given. */
 const ANSWER_EFFECTS: Readonly<Partial<Record<RolloutDecisionOptionId, AnswerEffects>>> =
   {
@@ -803,7 +843,8 @@ export function rolloutDecisionContext(
     };
   }
   if (state.endgame.currentBeat === "first-operation") {
-    return routeOperationCopy(state).context;
+    const { context, again } = routeOperationCopy(state);
+    return launchedThisWayBefore(state) ? { ...context, ...again } : context;
   }
   if (state.endgame.currentBeat === "stress-collision") {
     const { context, again } = STRESS_COPY[rolloutStressKind(state)];

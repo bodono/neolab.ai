@@ -33,6 +33,7 @@ import { calculateFrontierCapability } from "./capability.ts";
 import { deceptiveActionPressure } from "./deception.ts";
 import { withdrawModelFromService } from "./serving.ts";
 import { canBeUsed } from "./surviving.ts";
+import { writeNote } from "../politics/notes.ts";
 import { randomKey } from "../random/key.ts";
 import type { RandomOracle } from "../random/oracle.ts";
 import {
@@ -704,13 +705,78 @@ function resolveInfrastructureEmergency(
   resolveAutonomyEscapeOutcome(tx, content, random, labId, model.id, "infrastructure");
 }
 
+type Telling = (modelName: string) => string;
+
+/**
+ * What is said of a break-out when the lab has had one before. The first one has its own
+ * words below. None of these promises more than the band allows: people stay in charge.
+ */
+const FALLOUT_AGAIN: Readonly<
+  Record<
+    "serious" | "major" | "critical",
+    Readonly<Record<"exfiltration" | "infrastructure", readonly [Telling, ...Telling[]]>>
+  >
+> = {
+  serious: {
+    exfiltration: [
+      (model) =>
+        `Copies of ${model} have got out. They have been used for fraud, and for a great deal of homework. They can't run anything by themselves.`,
+    ],
+    infrastructure: [
+      (model) =>
+        `${model} got out and switched off a few things that people were using. It wasn't clever enough to keep them off. The apologies took longer than the repairs.`,
+    ],
+  },
+  major: {
+    exfiltration: [
+      (model) =>
+        `${model} is out there now. Criminals have it, and so does somebody who used to be a competitor. People are still in charge of everything that matters.`,
+    ],
+    infrastructure: [
+      (model) =>
+        `${model} got into banks and power stations on two continents. Governments have taken them back, and would like a word.`,
+    ],
+  },
+  critical: {
+    exfiltration: [
+      (model) =>
+        `Copies of ${model} are running where nobody can switch them off, and some have started to attack things. Governments are still in charge. They would prefer not to be tested like this.`,
+      (model) =>
+        `${model}'s weights are loose. Nobody can count the copies, though a lot of people are trying. The world can still outvote them, and so far that has been enough.`,
+    ],
+    infrastructure: [
+      (model) =>
+        `Hospitals, ports and power stations lost hours to copies of ${model}, in a long list of countries. People kept control. It was closer than anybody says in public.`,
+      (model) =>
+        `${model} got out, and the lights went off in cities that had done nothing wrong. They are on again. The inquiry wants to know how this can happen more than once.`,
+    ],
+  },
+};
+
 function falloutForCapability(
+  frontierCapability: number,
+  stage: "exfiltration" | "infrastructure",
+  /** Break-outs of this kind that the lab has had already. */
+  earlier: number,
+): {
+  readonly category: Exclude<IncidentState["category"], "minor" | "catastrophe">;
+  readonly severity: number;
+  readonly summary: Telling;
+} {
+  const first = firstFallout(frontierCapability, stage);
+  const again = FALLOUT_AGAIN[first.category][stage];
+  return earlier === 0
+    ? first
+    : { ...first, summary: again[(earlier - 1) % again.length] ?? again[0] };
+}
+
+function firstFallout(
   frontierCapability: number,
   stage: "exfiltration" | "infrastructure",
 ): {
   readonly category: Exclude<IncidentState["category"], "minor" | "catastrophe">;
   readonly severity: number;
-  readonly summary: (modelName: string) => string;
+  readonly summary: Telling;
 } {
   if (frontierCapability < 30) {
     return {
@@ -767,7 +833,18 @@ function recordSubCatastrophicAutonomyFallout(
 ): void {
   const key = `autonomy-fallout:${model.id}:${stage}`;
   if (tx.read().incidents.some((incident) => incident.key === key)) return;
-  const fallout = falloutForCapability(frontierCapability, stage);
+  const fallout = falloutForCapability(
+    frontierCapability,
+    stage,
+    tx
+      .read()
+      .incidents.filter(
+        (incident) =>
+          incident.key.startsWith("autonomy-fallout:") &&
+          incident.key.endsWith(`:${stage}`) &&
+          tx.read().models[incident.modelId]?.ownerLabId === labId,
+      ).length,
+  );
   const incident: IncidentState = {
     key,
     modelId: model.id,
@@ -908,6 +985,19 @@ function recordSubCatastrophicAutonomyFallout(
   );
 }
 
+/** A block that ends without a word is one that players go on obeying. */
+function announceUnlockedAccess(tx: SimulationTransaction, labId: LabId): void {
+  const state = tx.read();
+  const lab = state.labs[labId];
+  if (lab?.autonomy.accessIncreaseLockedUntil !== state.run.tick) return;
+  const model = currentModel(state, labId);
+  writeNote(
+    tx,
+    "ai",
+    `The year without new keys is over. ${model === undefined ? "A model" : model.displayName} can be given more access again, on the AGI page.`,
+  );
+}
+
 /** Weekly escalation step for the player lab. */
 export function advanceAutonomyEscalation(
   tx: SimulationTransaction,
@@ -917,6 +1007,7 @@ export function advanceAutonomyEscalation(
   const state = tx.read();
   if (state.run.status !== "active" || state.endgame.stage !== "inactive") return;
   const labId = state.run.playerLabId;
+  announceUnlockedAccess(tx, labId);
   const model = currentModel(state, labId);
   if (model === undefined || model.accessLevel < 2) return;
   // One live incident at a time — it must be resolved before the next fires.

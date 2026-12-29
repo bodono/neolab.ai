@@ -99,6 +99,15 @@ function campaignBaseOfferMillions(
  * cash on its own, limited only by Aura. Investors price what the lab has
  * built, not the money they or others have just put in.
  */
+/** Who a round's money came from, as the log tells it. */
+const INVESTORS: Readonly<Record<FundingInvestorStyle, string>> = {
+  "existing-backers": "your existing backers",
+  "mission-aligned": "investors who share your mission",
+  "commercial-growth": "investors who want growth",
+  "strategic-compute": "a partner that sells compute",
+  "state-partnership": "a government",
+};
+
 export function raisableMarkMillions(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1237,7 +1246,7 @@ export function acceptFundingOffer(
     // vacuously for new runs.
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${roundLabel} closed: ${formatValuation(accepted.cashMillions)} from the ${accepted.investorStyle.replaceAll("-", " ")} investors${accepted.conditions.length === 0 ? ", no strings attached" : ""}.`,
+      summary: `${roundLabel} closed: ${formatValuation(accepted.cashMillions)} from ${INVESTORS[accepted.investorStyle]}${accepted.conditions.length === 0 ? ", no strings attached" : ""}.`,
     });
     if (openingRecapitalisation !== undefined) {
       draft.decisionLog.push({

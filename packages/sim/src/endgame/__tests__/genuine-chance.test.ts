@@ -258,6 +258,20 @@ describe("is it real?", () => {
     expect(chance(false, 0.7)?.teamReading).toContain("thinks it isn't real");
   });
 
+  it("says why a team that says yes can still leave the chance under half", () => {
+    const { state, lineageId } = candidateState();
+    const lineage = state.lineageSIRecords[lineageId];
+    if (lineage === undefined) throw new Error("Lineage missing");
+    lineage.teamReading = { saysGenuine: true, accuracy: fraction(0.51) };
+    lineage.probabilityAtFirstCrossing = fraction(0.2);
+    const why = "Most models this strong aren't real, so the chance stays under half.";
+    const hopeful = genuineChanceEstimate(state, lineageId);
+    expect(middle(hopeful)).toBeLessThan(50);
+    expect(hopeful?.teamReading).toContain(why);
+    lineage.teamReading = { saysGenuine: false, accuracy: fraction(0.51) };
+    expect(genuineChanceEstimate(state, lineageId)?.teamReading).not.toContain(why);
+  });
+
   it("puts the team's view in the past once a proof has spoken", () => {
     const fixture = candidateState();
     const lineage = fixture.state.lineageSIRecords[fixture.lineageId];

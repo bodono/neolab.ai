@@ -266,6 +266,18 @@ messages:
     Your lab has been here before, and is still here. {MODEL_NAME} may be a
     superintelligence. Nobody can be sure yet, and the rivals did not wait for you to come
     back.
+  event.endgame.candidate.arrival.again-2.kicker: The final stage, a third time
+  event.endgame.candidate.arrival.again-2.title: >-
+    Everybody knows where to stand by now.
+  event.endgame.candidate.arrival.again-2.body: >-
+    Twice is a coincidence, and the lab has stopped counting. {MODEL_NAME} may be the real
+    thing, or another good impression of it. The other labs are not waiting to find out.
+  event.endgame.candidate.arrival.again-3.kicker: The final stage, yet again
+  event.endgame.candidate.arrival.again-3.title: >-
+    One of these has to be the one.
+  event.endgame.candidate.arrival.again-3.body: >-
+    That isn't how chance works, and the statistics team has asked for it to be written
+    down. {MODEL_NAME} may still be a superintelligence, and the race is still on.
   event.endgame.candidate.objective.title: How to win
   event.endgame.candidate.objective.body: >-
     Prove what {MODEL_NAME} can do, make it safe to launch, and launch before a rival does.
@@ -403,6 +415,7 @@ messages:
   event.autonomy.infrastructure.evidence.control: Practical control
   event.autonomy.infrastructure.evidence.security: Security posture
   event.autonomy.infrastructure.evidence.unseen: Earlier moves your evaluations missed
+  event.autonomy.infrastructure.evidence.fine: Fines and repairs, even if you stop it
   event.autonomy.infrastructure.breakers.label: Pull the physical breakers
   event.autonomy.infrastructure.breakers.preview: >-
     Strongest chance of containment. Success forces Access 0 and destroys roughly half the

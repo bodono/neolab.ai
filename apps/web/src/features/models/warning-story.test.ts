@@ -48,11 +48,49 @@ describe("what a warning says the model did", () => {
   it("says in new words each time that a warning turned out to be real", () => {
     const anomalies = Array.from({ length: 12 }, (_, index) => ({
       ...warning(index, CASES[index % CASES.length] ?? "alignment"),
-      status: index % 2 === 0 ? ("confirmed" as const) : ("mitigated" as const),
+      status:
+        (["confirmed", "mitigating", "mitigated"] as const)[index % 3] ?? "confirmed",
     }));
     const view = { models: { cards: [{ anomalies }] } };
     const confirmed = anomalies.map((anomaly) => warningStory(view, anomaly).confirmed);
     expect(new Set(confirmed).size).toBe(12);
+  });
+
+  it("has new words each time that the second look settles nothing", () => {
+    const anomalies: (Warning & { investigationAttempts: number })[] = [];
+    const heard: string[] = [];
+    for (let index = 0; index < 10; index += 1) {
+      const latest = {
+        ...warning(index, CASES[index % CASES.length] ?? "alignment"),
+        investigationAttempts: 1,
+      };
+      anomalies.push(latest);
+      heard.push(
+        warningStory({ models: { cards: [{ anomalies }] } }, latest).inconclusive,
+      );
+    }
+    expect(new Set(heard).size).toBe(10);
+
+    // A third look at one of them is one more look, not an old one told again.
+    const [first] = anomalies;
+    if (first === undefined) throw new Error("Warning missing");
+    const once = [first];
+    const twice = [{ ...first, investigationAttempts: 2 }] as const;
+    expect(
+      warningStory({ models: { cards: [{ anomalies: twice }] } }, twice[0]).inconclusive,
+    ).not.toBe(
+      warningStory({ models: { cards: [{ anomalies: once }] } }, first).inconclusive,
+    );
+  });
+
+  it("does not tell the same innocent story twice about one warning", () => {
+    const first = warning(1, "corrigibility");
+    const cleared = [1, 2, 3, 4].map(
+      (investigationAttempts) =>
+        warningStory({}, { ...first, investigationAttempts }).falseAlarm,
+    );
+    expect(cleared[0]).toBe(warningStory({}, first).falseAlarm);
+    expect(new Set(cleared).size).toBe(4);
   });
 
   it("keeps a warning's story when later warnings arrive on other models", () => {

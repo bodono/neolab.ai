@@ -84,6 +84,7 @@ import { clockStillNeeded, useClockRestart } from "../features/race/clock-restar
 import { RaceBar } from "../features/race/race-bar.tsx";
 import { raceLine } from "../features/race/race-line.ts";
 import {
+  earlierRivalCrisisNews,
   rivalCrisisStageKey,
   rivalDeploymentWarningKey,
   rivalCrisisStagesSeenAtLoad,
@@ -123,6 +124,7 @@ import {
   crisisDecisionKey,
   crisisDecisionWait,
 } from "./crisis-decision-key.ts";
+import { keepClearOfTopBar } from "./top-bar-clearance.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
 /** A lab with two years of cash counts weeks. One with a century of it need not. */
@@ -202,6 +204,16 @@ function revealPanel(preferredTargetId: string): void {
       panel.classList.remove("attention-flash");
       window.requestAnimationFrame(() => panel.classList.add("attention-flash"));
       window.setTimeout(() => panel.classList.remove("attention-flash"), 2000);
+    }
+  });
+}
+
+/** A page opened from half-way down another one starts at its top. */
+function showPageFromTop(): void {
+  window.requestAnimationFrame(() => {
+    const top = document.getElementById("game-workspace-top");
+    if (top !== null && top.getBoundingClientRect().top < 0) {
+      top.scrollIntoView({ block: "start" });
     }
   });
 }
@@ -600,6 +612,7 @@ export function GameShell({
     options: { readonly preserveEvaluationTarget?: boolean } = {},
   ): void {
     markSentElsewhere();
+    showPageFromTop();
     if (nextSection !== "models") setRequestedModelId(undefined);
     if (nextSection === "evaluations" && options.preserveEvaluationTarget !== true) {
       const currentModelId = view?.models.currentModelId;
@@ -675,7 +688,7 @@ export function GameShell({
   function openCandidateAlarm(modelId: string | undefined): void {
     // The crisis page can isolate and review its own model with one button.
     if (view?.endgame.active === true && view.endgame.candidate?.modelId === modelId) {
-      navigateSection("crisis");
+      revealAttentionPanel("crisis", "crisis-alarm-title");
       return;
     }
     setRequestedModelId(modelId);
@@ -1001,6 +1014,52 @@ export function GameShell({
         ),
       };
     }
+    const anomalyRecord = selectAnomalyForPresentation({
+      acknowledgedKeys: acknowledgedAnomalyKeys,
+      activeAnomalyId,
+      anomalyDetectionPending,
+      models: safeView.models.cards,
+    });
+    const warningWindow = ((): UserOverlayRequest | undefined => {
+      if (anomalyRecord === undefined) return undefined;
+      const presentationKey = anomalyPresentationKey(anomalyRecord.anomaly);
+      const acknowledge = (): void => {
+        setAcknowledgedAnomalyKeys((current) => new Set([...current, presentationKey]));
+        setActiveAnomalyId(undefined);
+      };
+      return {
+        key: `anomaly:${presentationKey}`,
+        node: (
+          <AnomalyInvestigationDialog
+            anomaly={anomalyRecord.anomaly}
+            model={anomalyRecord.model}
+            runtime={runtime}
+            view={safeView}
+            onDecided={acknowledge}
+            onLeave={() => setActiveAnomalyId(undefined)}
+            onReviewEvidence={() => {
+              acknowledge();
+              setEvaluationRequest(
+                modelEvidenceReviewRequest(anomalyRecord.model.modelId),
+              );
+              revealAttentionPanel("evaluations", "model-safety-case");
+            }}
+            onResume={() => {
+              acknowledge();
+              runtime.resume();
+            }}
+          />
+        ),
+      };
+    })();
+    // What a warning says about the candidate belongs in the decision, not behind it.
+    if (
+      warningWindow !== undefined &&
+      safeView.endgame.active &&
+      safeView.endgame.candidate?.modelId === anomalyRecord?.model.modelId
+    ) {
+      return warningWindow;
+    }
     if (
       section !== "crisis" &&
       pendingCrisisDecisionKey !== undefined &&
@@ -1081,12 +1140,10 @@ export function GameShell({
         node: (
           <RivalCrisisStageDialog
             announcement={rivalCrisisStageNews}
-            earlier={
-              safeView.world.crisisStageAnnouncements.filter(
-                ({ kind, tick }) =>
-                  kind === rivalCrisisStageNews.kind && tick < rivalCrisisStageNews.tick,
-              ).length
-            }
+            earlier={earlierRivalCrisisNews(
+              safeView.world.crisisStageAnnouncements,
+              rivalCrisisStageNews,
+            )}
             estimateLabel={
               safeView.world.rivals.find(
                 ({ labId }) => labId === rivalCrisisStageNews.labId,
@@ -1147,7 +1204,10 @@ export function GameShell({
                 earlierWarnings: warning.candidateCountdown.earlierWarnings,
                 ...(safeView.endgame.active &&
                 safeView.endgame.stageActions.kind === "rollout"
-                  ? { ownLaunchWeeks: safeView.endgame.stageActions.remainingWeeks }
+                  ? {
+                      ownLaunchWeeks: safeView.endgame.stageActions.remainingWeeks,
+                      ownLaunchHeld: safeView.race?.launch.kind === "held",
+                    }
                   : {}),
               }}
               onContinue={acknowledgeWarning}
@@ -1195,43 +1255,7 @@ export function GameShell({
         ),
       };
     }
-    const anomalyRecord = selectAnomalyForPresentation({
-      acknowledgedKeys: acknowledgedAnomalyKeys,
-      activeAnomalyId,
-      anomalyDetectionPending,
-      models: safeView.models.cards,
-    });
-    if (anomalyRecord !== undefined) {
-      const presentationKey = anomalyPresentationKey(anomalyRecord.anomaly);
-      const acknowledge = (): void => {
-        setAcknowledgedAnomalyKeys((current) => new Set([...current, presentationKey]));
-        setActiveAnomalyId(undefined);
-      };
-      return {
-        key: `anomaly:${presentationKey}`,
-        node: (
-          <AnomalyInvestigationDialog
-            anomaly={anomalyRecord.anomaly}
-            model={anomalyRecord.model}
-            runtime={runtime}
-            view={safeView}
-            onDecided={acknowledge}
-            onLeave={() => setActiveAnomalyId(undefined)}
-            onReviewEvidence={() => {
-              acknowledge();
-              setEvaluationRequest(
-                modelEvidenceReviewRequest(anomalyRecord.model.modelId),
-              );
-              revealAttentionPanel("evaluations", "model-safety-case");
-            }}
-            onResume={() => {
-              acknowledge();
-              runtime.resume();
-            }}
-          />
-        ),
-      };
-    }
+    if (warningWindow !== undefined) return warningWindow;
     const openedPaper = waitingPapers.find((paper) => paper.paperId === openedPaperId);
     if (waitingPapers.length > 1 && openedPaper === undefined) {
       return {
@@ -1241,7 +1265,7 @@ export function GameShell({
             papers={waitingPapers}
             runtime={runtime}
             view={safeView}
-            onPublished={(paperIds) =>
+            onDecided={(paperIds) =>
               setAcknowledgedPaperIds((current) => new Set([...current, ...paperIds]))
             }
             onRead={setOpenedPaperId}
@@ -1732,7 +1756,9 @@ export function GameShell({
             {researcherPauseActive ? (
               <small>
                 {researcherNeedingAttention === undefined
-                  ? `${departedResearcherName ?? "A researcher"} has already left the lab, so there is no ultimatum left to answer. The Lab feed records what happened.`
+                  ? pendingResearcherDeparture?.reason === "dismissed"
+                    ? `You let ${pendingResearcherDeparture.researcherDisplayName} go. Their place on the team is free.`
+                    : `${departedResearcherName ?? "A researcher"} has left the lab, and there is nothing left to answer. The Lab feed says why.`
                   : researcherAttentionWarning === "Ultimatum pending"
                     ? `${researcherNeedingAttention.displayName} has issued an ultimatum with ${String(researcherNeedingAttention.ultimatum?.expiresInWeeks ?? 4)} weeks remaining. Review their dossier before advancing time.`
                     : researcherNeedingAttention.rivalApproach === undefined
@@ -1744,8 +1770,10 @@ export function GameShell({
             view.finance.insolvencyClock.active ? (
               <small>
                 The lab has been below $0 for{" "}
-                {String(view.finance.insolvencyClock.consecutiveWeeks)} consecutive weeks.
-                Bankruptcy is automatic after{" "}
+                {view.finance.insolvencyClock.consecutiveWeeks === 1
+                  ? "a week"
+                  : `${String(view.finance.insolvencyClock.consecutiveWeeks)} weeks in a row`}
+                . Bankruptcy is automatic after{" "}
                 {String(view.finance.insolvencyClock.bankruptcyAtWeeks)} in a row; a
                 possible or active fundraiser does not stop the clock. Restore cash to $0
                 or above to reset it.
@@ -1838,10 +1866,18 @@ export function GameShell({
       ) : null}
 
       {view.race === undefined ? null : (
-        <RaceBar labName={view.identity.labName} race={view.race} />
+        <RaceBar
+          ref={keepClearOfTopBar}
+          labName={view.identity.labName}
+          race={view.race}
+        />
       )}
 
-      <section className="command-status-strip" aria-label="Current lab status">
+      <section
+        ref={view.race === undefined ? keepClearOfTopBar : null}
+        className="command-status-strip"
+        aria-label="Current lab status"
+      >
         <article
           className={
             view.finance.insolvencyClock.active
@@ -2610,8 +2646,9 @@ export function GameShell({
           if (choice === "nominated") {
             // The next decision is on this page, so the clock is not handed over.
             setSection("crisis");
+            revealPanel("crisis-command-room");
           } else if (choice === "compare") {
-            navigateSection("crisis");
+            revealAttentionPanel("crisis", "crisis-board-title");
           } else if (choice === "test") {
             setEvaluationRequest({ modelId, workspace: "run", anchor: "model" });
             navigateSection("evaluations", { preserveEvaluationTarget: true });
@@ -2650,14 +2687,14 @@ export function GameShell({
               workspace: "overview",
               anchor: "safety-case",
             });
-            navigateSection("evaluations", { preserveEvaluationTarget: true });
+            revealAttentionPanel("evaluations", "model-safety-case");
           } else if (presentation?.kind === "model-incident-result") {
             setEvaluationRequest({
               modelId: presentation.modelId,
               workspace: "overview",
               anchor: "safety-case",
             });
-            navigateSection("evaluations", { preserveEvaluationTarget: true });
+            revealAttentionPanel("evaluations", "model-safety-case");
           } else if (presentation?.kind === "candidate-containment-incident") {
             openCandidateAlarm(presentation.modelId);
           } else if (presentation?.kind === "agi-work-complete") {

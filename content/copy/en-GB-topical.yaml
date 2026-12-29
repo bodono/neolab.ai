@@ -87,8 +87,8 @@ messages:
   event.people.neolab-founded.evidence.aura: "Aura"
   event.people.neolab-founded.invest.label: "Invest in it"
   event.people.neolab-founded.invest.preview: >-
-    You ask what it does. They say it's more about what it won't do. You ask where to
-    send the money.
+    You ask what it does. They say it's more about what it won't do. A share of it is
+    now yours, and shares can be sold.
   event.people.neolab-founded.anything-to-stay.label: "Offer them anything to stay"
   event.people.neolab-founded.anything-to-stay.preview: >-
     They stay. By lunch, everybody else has heard what 'anything' came to.
@@ -151,12 +151,12 @@ messages:
   event.endgame.agi-clause-panel.evidence.trust: "Current government trust"
   event.endgame.agi-clause-panel.convene-panel.label: "Convene the panel"
   event.endgame.agi-clause-panel.convene-panel.preview: >-
-    Nine experts, four definitions and one working microphone. They're slow and they're
-    thorough, and people believe them.
+    Nine experts, four definitions and one working microphone. People believe them. Each
+    of them would like an hour with everybody who works for you.
   event.endgame.agi-clause-panel.say-so-yourself.label: "Say so without them"
   event.endgame.agi-clause-panel.say-so-yourself.preview: >-
     You announce it at breakfast. The investor's lawyers announce something by lunch,
-    and theirs has footnotes.
+    and theirs has footnotes. Your own staff heard the truth first, and from you.
   event.endgame.agi-clause-panel.very-good-chatbot.label: "Say it's a very good chatbot"
   event.endgame.agi-clause-panel.very-good-chatbot.preview: >-
     The contract goes on, and so does the money. Everybody in the building knows what it

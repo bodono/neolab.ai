@@ -1044,12 +1044,14 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         stageActions: {
           options: {
             safetyDossier: {
+              caught: string[];
               findings: { id: string; minimum: number; maximum: number }[];
             };
           }[];
         };
       };
     };
+    view.endgame.stageActions.options[1]?.safetyDossier.caught.push("It lied to you.");
     const sure = view.endgame.stageActions.options[1]?.safetyDossier.findings.find(
       ({ id }) => id === "true-alignment",
     );
@@ -1074,6 +1076,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(cells("Capability")).toEqual(["91", "94"]);
     expect(cells("Safety tests")).toEqual(["0, 0 independent", "3, 1 independent"]);
     expect(cells("Warnings")).toEqual(["None", "1 open"]);
+    expect(cells("Seen doing")).toEqual(["Nothing bad so far", "It lied to you."]);
     expect(cells("Alignment")[0]).toBe("Never tested");
     expect(cells("Alignment")[1]).toBe("Looks good · 30");
     const files = document.querySelector<HTMLDetailsElement>(".candidate-full-files");
@@ -1339,7 +1342,8 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     };
     const over = show();
     expect(over).toContain("The recovery is over");
-    expect(over).toContain("It grants +15 trust.");
+    // It was read twice by now, and it speaks of a quarantine still to come.
+    expect(over).not.toContain("It grants +15 trust.");
     expect(over).not.toContain("still need time to recover");
     expect(over).toContain("QuarantineDone");
     expect(document.querySelector(".endgame-live-clocks")?.textContent).toContain(
@@ -1425,6 +1429,23 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("brings what a next step opens into view", async () => {
+    const shown: string[] = [];
+    const spy = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockImplementation(function (this: Element) {
+        shown.push(this.className);
+      });
+    act(() => root.render(<CrisisBoard view={nextStepView()} runtime={runtime} />));
+    act(() =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent === "See the fixes")
+        ?.click(),
+    );
+    await vi.waitFor(() => expect(shown).toEqual(["targeted-safety-responses"]));
+    spy.mockRestore();
+  });
+
   it("keeps challenge and verifier radio groups independent across duplicate board surfaces", () => {
     act(() =>
       root.render(
@@ -1489,6 +1510,10 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       );
     expect(question?.textContent).toContain("Fix it, launch it, or withdraw it?");
     expect(question?.textContent).toContain("1 option, from 3 weeks.");
+    // A fix closes this chapter, so the order of the two matters.
+    expect(question?.textContent).toContain(
+      "After a fix comes the launch, so test it again first if you mean to.",
+    );
     expect(document.querySelector(".targeted-safety-responses")).toBeNull();
     expect(document.querySelector(".proof-composer-columns")).toBeNull();
 
@@ -1496,6 +1521,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     const fixes = document.querySelector(".targeted-safety-responses")?.textContent;
     expect(fixes).toContain("Strengthen the monitoring");
     expect(fixes).not.toContain("Proceed without further safety work");
+    expect(fixes).toContain("Then comes the launch, with no more tests.");
+    // Only said when a diagnosis is on offer.
+    expect(fixes).not.toContain("A diagnosis does not use up the choice.");
 
     act(() => button("Choose the test")?.click());
     expect(document.querySelector(".targeted-safety-responses")).toBeNull();
@@ -1580,6 +1608,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(document.querySelector(".crisis-next-step")?.textContent).not.toContain(
       "Test it again",
     );
+    expect(document.querySelector(".crisis-next-step")?.textContent).not.toContain(
+      "After a fix comes the launch",
+    );
     expect(document.querySelectorAll(".crisis-next-step article")).toHaveLength(3);
   });
 
@@ -1646,6 +1677,33 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     act(() => deployNow?.click());
     expect(document.querySelector("[role=dialog] .four-answers")?.textContent).toBe(
       board,
+    );
+  });
+
+  it("does not call a trait good right after saying what the model was caught at", () => {
+    const view = finalReviewView();
+    const { endgame } = view;
+    if (!endgame.active || endgame.candidate === undefined) throw new Error("No crisis");
+    const caught = ["It carried on after it was told to stop."];
+    const candidate = {
+      ...endgame.candidate,
+      safety: {
+        ...endgame.candidate.safety,
+        measured: [{ label: "Corrigibility", reading: "reassuring" as const }],
+        untested: [],
+        caught,
+      },
+    };
+    act(() =>
+      root.render(
+        <CrisisBoard
+          view={{ ...view, endgame: { ...endgame, candidate } }}
+          runtime={runtime}
+        />,
+      ),
+    );
+    expect(document.querySelector(".four-answers")?.textContent).toContain(
+      "It carried on after it was told to stop. Good in tests: corrigibility.",
     );
   });
 
@@ -1863,6 +1921,8 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     ).toEqual(["isolate-candidate-artifact", "resolve-candidate-incident"]);
     const verdict = () => document.querySelector(".crisis-notice")?.textContent;
     expect(verdict()).toContain("The alarm was real.");
+    // It stands where the alarm did, not at the foot of the page.
+    expect(panel?.nextElementSibling?.className).toBe("crisis-notice");
     getView.mockReturnValue(reviewed("benign-operational-cause"));
     act(() => clear?.click());
     expect(verdict()).toContain("It was a false alarm.");

@@ -35,6 +35,24 @@ const request: AutonomyUnlockPresentationQueueItemView = {
 };
 
 describe("autonomy access request dialog", () => {
+  it("gives the memo a heading of its own at every level", () => {
+    const headings = [1, 2, 3, 4, 5].map((level) => {
+      const markup = renderToStaticMarkup(
+        createElement(AutonomyAccessRequestDialog, {
+          crisisControlled: false,
+          grantAvailable: true,
+          item: { ...request, level },
+          onDecline: vi.fn(),
+          onGrant: vi.fn(),
+          onReview: vi.fn(),
+        }),
+      );
+      return /Aquarius-5 would like [^<]+/.exec(markup)?.[0];
+    });
+    expect(headings).not.toContain(undefined);
+    expect(new Set(headings).size).toBe(5);
+  });
+
   it("pairs the model's comic request with the real benefit and safety warning", () => {
     const markup = renderToStaticMarkup(
       createElement(AutonomyAccessRequestDialog, {
@@ -46,7 +64,7 @@ describe("autonomy access request dialog", () => {
         onReview: vi.fn(),
       }),
     );
-    expect(markup).toContain("Aquarius-5 would like a slightly larger job description");
+    expect(markup).toContain("Aquarius-5 would like to do some of the typing");
     expect(markup).toContain("future-me problem");
     expect(markup).toContain("Research output ×1.06");
     expect(markup).toContain("Safety implication");

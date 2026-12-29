@@ -4,6 +4,7 @@ import type { StarLossView } from "@neolab/sim/public";
 
 import {
   describeResearcherDeparture,
+  type ResearcherDepartureCauseView,
   type ResearcherDepartureReason,
 } from "./researcher-departure-copy.ts";
 import { starLossText } from "./star-loss.ts";
@@ -21,6 +22,7 @@ const GOODBYES = [
 export function ResearcherDepartureDialog({
   researcherName,
   reason,
+  cause,
   rivalLabName,
   leftAgainstOddsPercent,
   earlierRefusals = 0,
@@ -30,6 +32,7 @@ export function ResearcherDepartureDialog({
 }: {
   readonly researcherName: string;
   readonly reason: ResearcherDepartureReason | undefined;
+  readonly cause?: ResearcherDepartureCauseView;
   readonly rivalLabName?: string;
   readonly leftAgainstOddsPercent?: number;
   readonly earlierRefusals?: number;
@@ -51,7 +54,7 @@ export function ResearcherDepartureDialog({
         <p>
           {reason === "poached" && rivalLabName !== undefined
             ? `They accepted an offer from ${rivalLabName}.`
-            : describeResearcherDeparture(reason)}
+            : describeResearcherDeparture(reason, cause)}
           {leftAgainstOddsPercent === undefined
             ? null
             : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. ${GOODBYES[earlierRefusals % GOODBYES.length] ?? GOODBYES[0]}`}

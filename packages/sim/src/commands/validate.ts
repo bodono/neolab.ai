@@ -130,7 +130,11 @@ import {
   findProsperityProgramme,
   programmeReadinessNow,
 } from "../prosperity/prosperity.ts";
-import { PUBLIC_WORKS_WEEKS, quotePublicWorks } from "../prosperity/public-works.ts";
+import {
+  PUBLIC_WORKS_WEEKS,
+  quotePublicWorks,
+  readinessThatFits,
+} from "../prosperity/public-works.ts";
 import {
   quoteDismissal,
   forecastPoachingDeparture,
@@ -141,6 +145,7 @@ import type {
   CommandValidation,
   ChooseGenericAdvanceCommand,
   ChoosePublicationPolicyCommand,
+  SetPaperOrderCommand,
   GameCommand,
   RuleViolation,
   BuyGpusCommand,
@@ -687,6 +692,13 @@ function validateGenericAdvance(
     });
   }
 }
+
+const PAPER_ORDER_PREVIEWS: Readonly<Record<SetPaperOrderCommand["order"], string>> = {
+  "publish-openly":
+    "Every new paper will be published at once, without stopping the clock",
+  "keep-secret": "Every new paper will be kept secret, without stopping the clock",
+  ask: "Each new paper will be put to you first",
+};
 
 function validatePublicationPolicy(
   state: GameState,
@@ -2023,6 +2035,7 @@ export function validateCommand(
       case "investigate-anomaly":
         validateAnomalyAction(state, content, command, errors);
         break;
+      case "set-paper-order":
       case "set-warning-order":
         validatePlayerLab(state, command.labId, errors);
         break;
@@ -2208,10 +2221,11 @@ export function validateCommand(
         return `You told everybody yourself: Aura -${String(quote.auraCost)}, government trust ${quote.trustChange < 0 ? "" : "+"}${String(quote.trustChange)}`;
       }
       case "start-public-works": {
-        const { step } = quotePublicWorks(state, command.programmeId);
+        const readiness = programmeReadinessNow(state, content, command.programmeId);
+        const { step } = quotePublicWorks(state, command.programmeId, readiness);
         return step === undefined
           ? "Nothing left to pay for"
-          : `${step.name}: ${formatValuation(step.costMillions)} paid. Finished in ${String(PUBLIC_WORKS_WEEKS)} weeks, for +${String(step.readiness)} readiness`;
+          : `${step.name}: ${formatValuation(step.costMillions)} paid. Finished in ${String(PUBLIC_WORKS_WEEKS)} weeks, for +${String(readinessThatFits(step, readiness))} readiness`;
       }
       case "leave-government-programme": {
         const exit = quoteGovernmentProgrammeExit(
@@ -2313,6 +2327,8 @@ export function validateCommand(
         return "Anomaly dismissed: Safety Culture −5, Internal Candour −5; the unresolved warning remains in the Safety Case and repeated dismissals increasingly bias internal evaluations toward reassuring answers";
       case "defer-anomaly":
         return `The warning stays open, and asks again in ${String(WARNING_WAIT_WEEKS)} weeks`;
+      case "set-paper-order":
+        return PAPER_ORDER_PREVIEWS[command.order];
       case "set-warning-order":
         return command.alwaysInvestigate
           ? "Every new warning will be investigated at once. The clock stops for the answer, not for the warning"
@@ -2579,6 +2595,7 @@ export function validateCommand(
                                           command.kind === "dismiss-anomaly" ||
                                           command.kind === "defer-anomaly" ||
                                           command.kind === "investigate-anomaly" ||
+                                          command.kind === "set-paper-order" ||
                                           command.kind === "set-warning-order"
                                         ? state.run.tick
                                         : command.kind === "start-productisation"

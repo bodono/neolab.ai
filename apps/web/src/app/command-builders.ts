@@ -20,6 +20,7 @@ import type {
   DismissAnomalyCommand,
   DeferAnomalyCommand,
   InvestigateAnomalyCommand,
+  SetPaperOrderCommand,
   SetWarningOrderCommand,
   CancelProjectCommand,
   MoveQueuedProjectCommand,
@@ -656,6 +657,14 @@ export function publicationPolicyCommand(
     paperId: paperId as ChoosePublicationPolicyCommand["paperId"],
     policy,
   };
+}
+
+/** The same answer for every new paper from now on, or "ask" to be asked again. */
+export function paperOrderCommand(
+  view: GameView,
+  order: SetPaperOrderCommand["order"],
+): SetPaperOrderCommand {
+  return { kind: "set-paper-order", meta: meta(view), labId: labId(view), order };
 }
 
 export function researcherAssignmentCommand(

@@ -34,7 +34,10 @@ const custody = {
       currentAccess: 3,
       unresolvedAnomalyCount: 2,
       dismissedAnomalyCount: 1,
-      record: ["It tried to make a copy of itself.", "2 warnings about it were real."],
+      record: [
+        "It tried to make a copy of itself.",
+        "Warnings about its corrigibility and deceptive intent were real.",
+      ],
       strain: ["The model has access level 3 of 5. Each level down helps."],
       gone: false,
       activeSignal: {
@@ -170,12 +173,12 @@ describe("CandidateCustodyPanel in Chromium", () => {
       "Set when this lineage first qualified, at frontier capability 92",
     );
     expect(panel.textContent).toContain("Later capability does not change it");
-    expect(panel.textContent).toContain("Dismissed signals");
+    expect(panel.textContent).toContain("Dismissed warnings");
     expect(panel.textContent).toContain("CONTAINMENT REVIEW · NO LUCK INVOLVED");
     expect(panel.textContent).toContain("Preparedness 86.2 / 70.0");
     expect(panel.textContent).toContain("$2B · 12 Aura");
     const dismissedSignals = [...panel.querySelectorAll(".candidate-custody-facts div")]
-      .find((fact) => fact.querySelector("dt")?.textContent === "Dismissed signals")
+      .find((fact) => fact.querySelector("dt")?.textContent === "Dismissed warnings")
       ?.querySelector("dd")?.textContent;
     expect(dismissedSignals).toBe("1");
 
@@ -247,6 +250,43 @@ describe("CandidateCustodyPanel in Chromium", () => {
       "1 candidate is shut down and destroyed",
     );
     expect(fold?.textContent).toContain("Aquarius-7");
+  });
+
+  it("shows the destroyed model being looked at, and leaves the others folded", () => {
+    const [, reviewed] = custody.artifacts;
+    if (reviewed === undefined) throw new Error("Fixture lacks candidate artifacts");
+    const destroyed = ["Aquarius-5", "Aquarius-6", "Aquarius-7"].map((name) => ({
+      ...reviewed,
+      modelId: `model:${name}`,
+      displayName: name,
+      lifecycle: "verified-destroyed",
+      gone: true,
+    }));
+    act(() =>
+      root.render(
+        <CandidateCustodyPanel
+          custody={{ ...custody, artifacts: destroyed }}
+          formalProgrammeReady={true}
+          selectedModelId="model:Aquarius-6"
+          onEvaluate={() => undefined}
+          onIsolate={() => undefined}
+          onInspect={() => undefined}
+          onNominate={() => undefined}
+          onResolveIncident={() => undefined}
+          onRetire={() => undefined}
+        />,
+      ),
+    );
+    const fold = document.querySelector<HTMLDetailsElement>(".candidate-custody-gone");
+    expect(fold?.open).toBe(false);
+    expect(fold?.querySelector("summary")?.textContent).toBe(
+      "2 other candidates are shut down and destroyed",
+    );
+    expect(fold?.textContent).not.toContain("Aquarius-6");
+    const shown = [...document.querySelectorAll(".candidate-custody-card")].filter(
+      (card) => card.closest("details") === null,
+    );
+    expect(shown.map((card) => card.textContent?.includes("Aquarius-6"))).toEqual([true]);
   });
 
   it("does not reserve empty space before any artifact qualifies", () => {

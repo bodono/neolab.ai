@@ -11,6 +11,8 @@ interface RivalDeploymentImminentWarning {
   readonly earlierWarnings: { readonly thisModel: number; readonly inAll: number };
   /** Weeks until the lab's own launch is over, if one is under way. */
   readonly ownLaunchWeeks?: number;
+  /** An open alarm holds the lab's own launch, so its weeks mean nothing yet. */
+  readonly ownLaunchHeld?: boolean;
 }
 
 /** Closer than this, the window may call a launch imminent. */
@@ -34,6 +36,15 @@ const POSSIBLE_OUTCOMES = [
     detail:
       "The candidate may fail to demonstrate superintelligence and return them to the race.",
   },
+] as const;
+
+/** For every warning after the first, which explains what can happen. */
+const KNOWN_BY_NOW = [
+  "You know how this can go: they win, it goes badly wrong, it is held back, or it was never the real thing.",
+  "None of these launches has ended the race so far. It only has to happen once.",
+  "People have stopped saying that this one is different. It may be the one that is.",
+  "It could be the end of the race, a very bad day for everybody, or one more false start. Nobody can say which.",
+  "Your staff have a routine for this by now. Somebody opens the window, and somebody else opens the news.",
 ] as const;
 
 export function RivalDeploymentImminentDialog({
@@ -88,11 +99,15 @@ export function RivalDeploymentImminentDialog({
 
         <p className="rival-deployment-imminent-warning">
           {warning.earlierWarnings.inAll > 0
-            ? "You know how this can go: they win, it goes badly wrong, it is held back, or it was never the real thing."
+            ? KNOWN_BY_NOW[(warning.earlierWarnings.inAll - 1) % KNOWN_BY_NOW.length]
             : "Their next result could end the race, or give you more time. None of these outcomes is guaranteed."}
-          {warning.ownLaunchWeeks === undefined
-            ? null
-            : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
+          {warning.ownLaunchHeld === true
+            ? " Your own launch is blocked until you deal with its alarm."
+            : warning.ownLaunchWeeks === undefined
+              ? null
+              : warning.ownLaunchWeeks < 1
+                ? " Your own launch ends this week."
+                : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
         </p>
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onContinue}>

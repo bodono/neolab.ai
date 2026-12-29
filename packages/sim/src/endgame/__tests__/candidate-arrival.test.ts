@@ -159,7 +159,14 @@ function withNewcomer(
 }
 
 describe("an alarm about a candidate", () => {
-  it("words an alarm differently from the ones of its kind that came before", () => {
+  it.each([
+    ["suspicious-signal", 8],
+    ["persistence-attempt", 8],
+    ["credential-access", 6],
+    ["evaluator-manipulation", 6],
+    ["copying-attempt", 6],
+    ["local-containment-breach", 4],
+  ] as const)("words a new %s differently from the %i before it", (kind, lines) => {
     const qualified = qualifyPlayerModel();
     const state = structuredClone(qualified.state) as DeepMutable<GameState>;
     const artifact = state.models[qualified.modelId]?.candidateArtifact;
@@ -168,7 +175,7 @@ describe("an alarm about a candidate", () => {
       const history = Array.from({ length: earlier }, (_, index) => ({
         id: `alarm:${String(index)}`,
         epoch: index,
-        incidentClass: "suspicious-signal" as const,
+        incidentClass: kind,
         kind: "warning" as const,
         triggeredAt: tick(index),
         resolvedAt: tick(index),
@@ -183,7 +190,7 @@ describe("an alarm about a candidate", () => {
           attention: "modal",
           modelId: qualified.modelId,
           incidentId: "alarm:new",
-          incidentClass: "suspicious-signal",
+          incidentClass: kind,
           incidentKind: "warning",
           origin: "weekly-pressure",
           createdAt: tick(500),
@@ -193,11 +200,11 @@ describe("an alarm about a candidate", () => {
       if (item?.kind !== "candidate-containment-incident") throw new Error("no alarm");
       return item.headline;
     };
-    const headlines = [0, 1, 2, 3, 4, 5, 6, 7].map(headlineAfter);
-    expect(headlines[0]).toBe(
-      "The model says it did one thing. The logs say it did another.",
+    const headlines = Array.from({ length: lines }, (_, earlier) =>
+      headlineAfter(earlier),
     );
-    expect(new Set(headlines).size).toBe(8);
+    expect(new Set(headlines).size).toBe(lines);
+    expect(headlineAfter(lines)).toBe(headlines[0]);
   });
 });
 
@@ -233,6 +240,22 @@ describe("the arrival of the player's own candidate", () => {
     expect(() =>
       validateGameState(JSON.parse(JSON.stringify(state)) as unknown),
     ).not.toThrow();
+  });
+
+  it("offers a test that the lab can order today before one that it can't", () => {
+    const { state } = advanceOneTick(qualifyPlayerModel().state, content);
+    const { nextTest } = arrival(state);
+    if (nextTest === undefined) throw new Error("A new candidate has tests left");
+    expect(nextTest.blocker).toBeUndefined();
+    expect(nextTest.quickestWeeks).toBeLessThanOrEqual(nextTest.durationWeeks);
+
+    const broke = structuredClone(state) as DeepMutable<GameState>;
+    const lab = broke.labs[broke.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    lab.finance.cash = -1e9 as typeof lab.finance.cash;
+    lab.aura.spendable = 0;
+    lab.compute.lots = [];
+    expect(arrival(broke).nextTest?.blocker).toMatch(/\S/);
   });
 
   it("says the odds are unknowable and nothing was tested when nothing was", () => {

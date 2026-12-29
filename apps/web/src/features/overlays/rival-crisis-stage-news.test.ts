@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { GameView } from "../../runtime/index.ts";
 import {
+  earlierRivalCrisisNews,
   rivalCrisisStageKey,
   rivalDeploymentWarningKey,
   rivalCrisisStagesSeenAtLoad,
@@ -62,6 +63,22 @@ describe("the warning that a rival launch is close", () => {
     expect(rivalDeploymentWarningKey(rival("lab:one", 90))).toBe(first);
     expect(rivalDeploymentWarningKey(rival("lab:two", 90))).not.toBe(first);
     expect(rivalDeploymentWarningKey(rival("lab:one", 110))).not.toBe(first);
+  });
+});
+
+describe("how often such news has come before", () => {
+  it("tells two labs that reach it in the same week apart", () => {
+    const entered = (labId: string, tick: number): Announcement => ({
+      ...announcement("confirmation", tick),
+      labId,
+      kind: "entered",
+    });
+    const first = entered("lab:one", 90);
+    const second = entered("lab:two", 90);
+    const third = entered("lab:three", 95);
+    const between: Announcement = { ...latest, kind: "advanced" };
+    const all = [first, between, second, third];
+    expect(all.map((news) => earlierRivalCrisisNews(all, news))).toEqual([0, 0, 1, 2]);
   });
 });
 

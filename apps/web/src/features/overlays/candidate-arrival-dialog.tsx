@@ -27,6 +27,7 @@ function shutdownText({
   weeks,
   weeksIfResisted,
   keepsAnother,
+  laterText,
 }: Item["shutdownWait"]): string {
   const wait =
     weeks === weeksIfResisted
@@ -34,7 +35,7 @@ function shutdownText({
       : `${weeksText(weeks)}, or ${String(weeksIfResisted)} if it resists`;
   return keepsAnother
     ? `No danger from this model. The lab checks for copies for ${wait}, and then you can nominate another.`
-    : `No danger from this model, and no launch either. The lab then has to recover for ${wait}.`;
+    : `No danger from this model, and no launch either. The lab then has to recover for ${wait}.${laterText === undefined ? "" : ` ${laterText}`}`;
 }
 
 /** What can be said about any candidate on its first day. One line for each. */
@@ -47,13 +48,22 @@ const MIGHT_BE = [
   "The team has started to say 'it' in a different voice. The numbers can't tell them whether they should.",
 ] as const;
 
+/** For a model that was ready before the lab was allowed to nominate it. */
+const WAITED = [
+  "The wait is over, and this model still qualifies.",
+  "Nominations are open again, and this one has been ready for a while.",
+  "It has sat in the vault all this time, and it still meets every requirement.",
+  "The calendar has stopped you until now. The model never did.",
+] as const;
+
 function openingLine(item: Item): string {
   if (item.lineageFinding?.genuine === true) {
     return "An earlier launch proved this line of models real. Whether this one is safe is a separate question, and it has not been answered.";
   }
   const might = MIGHT_BE[item.earlierArrivals % MIGHT_BE.length] ?? MIGHT_BE[0];
-  if (!item.justTrained)
-    return `The wait is over, and this model still qualifies. ${might}`;
+  if (!item.justTrained) {
+    return `${WAITED[item.earlierArrivals % WAITED.length] ?? WAITED[0]} ${might}`;
+  }
   return item.earlierCrises > 0
     ? `Your lab has stood here before. This one has just finished training. ${might}`
     : `It has just finished training. ${might}`;
@@ -79,6 +89,13 @@ function unknowns({ lineageFinding, safety }: Item): readonly string[] {
 }
 
 function nextTestText(test: NonNullable<Item["nextTest"]>): string {
+  if (test.blocker !== undefined) {
+    return `${test.displayName} can't start this week. ${test.blocker}.`;
+  }
+  const weeks =
+    test.quickestWeeks < test.durationWeeks
+      ? `${String(test.quickestWeeks)} to ${weeksText(test.durationWeeks)}, depending on the compute you give it`
+      : `about ${weeksText(test.durationWeeks)}`;
   const price = [
     ...(test.cashCostMillions > 0 ? [formatValuation(test.cashCostMillions)] : []),
     ...(test.auraCost > 0 ? [`${String(test.auraCost)} Aura`] : []),
@@ -87,7 +104,7 @@ function nextTestText(test: NonNullable<Item["nextTest"]>): string {
     test.testsRunning === 0
       ? ""
       : ` It waits for ${test.testsRunning === 1 ? "the test that is" : "the tests that are"} still running.`;
-  return `${test.displayName}: about ${weeksText(test.durationWeeks)}${price === "" ? "" : ` and ${price}`}.${wait} You learn more, and the rivals keep working.`;
+  return `${test.displayName}: ${weeks}${price === "" ? "" : `, for ${price}`}.${wait} You learn more, and the rivals keep working.`;
 }
 
 /**
@@ -206,6 +223,11 @@ export function CandidateArrivalDialog({
                   </li>
                 ))}
               </ul>
+            )}
+            {safety.caught.length === 0 ? null : (
+              <p>
+                <b>What you have seen it do:</b> {safety.caught.join(" ")}
+              </p>
             )}
           </section>
           <section aria-label="What nobody knows">

@@ -865,6 +865,7 @@ export type EventMetricKey =
   | "player.gpus.total"
   | "player.incidents.recentCount"
   | "player.incidents.recentWorstSeverity"
+  | "player.incidents.criticalFine"
   | "player.ai.frontierCapability"
   | "player.ai.launched"
   | "player.ai.weightsPublic"
@@ -1223,6 +1224,7 @@ export const eventPredicateDefinitionSchema: z.ZodType = z.lazy(() =>
           "player.gpus.total",
           "player.incidents.recentCount",
           "player.incidents.recentWorstSeverity",
+          "player.incidents.criticalFine",
           "player.ai.frontierCapability",
           "player.ai.launched",
           "player.ai.weightsPublic",
@@ -1516,6 +1518,7 @@ export const eventDefinitionSchema = z
               "player.gpus.total",
               "player.incidents.recentCount",
               "player.incidents.recentWorstSeverity",
+              "player.incidents.criticalFine",
               "player.ai.frontierCapability",
               "player.ai.launched",
               "player.ai.weightsPublic",

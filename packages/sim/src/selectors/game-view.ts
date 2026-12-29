@@ -208,6 +208,7 @@ import {
   type CandidateIncidentClass,
   type CandidateArchiveDisposition,
   type RetirementProcedureId,
+  type ResearcherDepartureCause,
 } from "../model/state.ts";
 import {
   AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE,
@@ -222,8 +223,10 @@ import {
   modelConduct,
   nominationConcerns,
 } from "../endgame/candidate-dossier.ts";
+import { caretakerCause, type CaretakerCause } from "../endgame/caretaker-cause.ts";
 import {
   candidateAlarmRemedy,
+  earlierAlarmsLikeLast,
   publicLineagePrior,
   reviewBlockersAfterIsolation,
   quoteCandidateIncidentReview,
@@ -236,6 +239,7 @@ import { selectStarLoss, type StarLossView } from "./star-loss-view.ts";
 import {
   genuineChanceAroundProof,
   genuineChanceEstimate,
+  genuineChanceMiddle,
   type GenuineChanceEstimate,
 } from "../endgame/genuine-chance.ts";
 import { candidateContainmentCapacity } from "../endgame/latent-hazard.ts";
@@ -283,6 +287,7 @@ import {
 } from "../models/surviving.ts";
 import { classifyCapabilityTier, tierExplainedBefore } from "../models/tiers.ts";
 import {
+  launchesReopenAt,
   productisationCashCostMillions,
   quoteDeploymentAura,
 } from "../productisation/productisation.ts";
@@ -352,6 +357,7 @@ import type {
   LobbyingApproach,
   LobbyingObjective,
   OfficePromiseKind,
+  PaperOrder,
 } from "../model/state.ts";
 import {
   calculateResearchOutputModifier,
@@ -388,6 +394,7 @@ import {
   buildResearcherPaperLinkIndex,
   type ResearcherPaperCredit,
 } from "./researcher-paper-links.ts";
+import { earlierRivalSetbacks } from "../rivals/candidate-setback.ts";
 import { formatRivalIncidentSummary } from "../rivals/incidents.ts";
 import {
   projectLeaderBanter,
@@ -500,6 +507,8 @@ export interface RunView {
     readonly playerCandidate?: {
       readonly nominated: boolean;
       readonly stageLabel: string;
+      /** The nominated model, which need not be the lab's current one. */
+      readonly modelId?: string;
     };
     /**
      * The actual race, as the player can see it: who is closest, how far
@@ -1417,6 +1426,8 @@ export interface ResearchView {
   }[];
   readonly discoveredPaperIds: readonly string[];
   readonly pendingPublicationPaperIds: readonly string[];
+  /** What happens to every new paper without asking, if the player has said. */
+  readonly paperOrder?: PaperOrder;
   readonly diffusionKnowledge: readonly {
     readonly paperId: string;
     readonly diffusion: number;
@@ -1670,6 +1681,8 @@ export interface ModelCardView {
 export interface ModelsView {
   readonly currentModelId?: string;
   readonly commercialModelId?: string;
+  /** Launches wait until this week, while the lab makes sure of its last candidate. */
+  readonly launchesReopenAtTick?: number;
   readonly cards: readonly ModelCardView[];
   /**
    * The difficulty's chance that a first candidate is genuine at the gate
@@ -1745,6 +1758,8 @@ export interface ModelsView {
         readonly triggeredAtTick: number;
         readonly resolvedAtTick: number;
       };
+      /** Alarms that the lab closed before this model's last one, and that ended like it. */
+      readonly earlierAlarmsLikeIt: number;
       readonly legalActions: readonly (
         "inspect" | "evaluate" | "isolate" | "review-incident" | "retire" | "nominate"
       )[];
@@ -2034,6 +2049,8 @@ export interface FundraisingView {
     readonly durationWeeks: number;
     readonly offerCount: number;
     readonly estimatedCashRangeMillions: readonly [number, number];
+    /** Weeks until bankruptcy, when this round would bring its offers too late for it. */
+    readonly bankruptcyFirstInWeeks?: number;
     readonly available: boolean;
     readonly blockers: readonly string[];
   }[];
@@ -2296,6 +2313,8 @@ function secondLooksAt(
               ? "changed-mind"
               : "same-view",
         chanceLabel: chance.label,
+        unlikelyAllTheSame:
+          reading.saysGenuine && genuineChanceMiddle(state, lineage.lineageId) < 0.5,
       },
     ];
   });
@@ -2313,6 +2332,8 @@ export interface SafetyPracticeBenefitsView {
 export interface ResearcherPoachingPresentationQueueItemView {
   readonly key: string;
   readonly kind: "researcher-poaching";
+  /** Approaches to anybody in the lab before this one. */
+  readonly earlierApproaches: number;
   readonly attention: "modal";
   readonly researcherId: string;
   readonly researcherDisplayName: string;
@@ -2334,6 +2355,8 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly researcherId: string;
   readonly researcherDisplayName: string;
   readonly reason: "voluntary" | "poached" | "dismissed" | "ultimatum-expired";
+  /** Why they chose to go, and how many had gone for the same reason before. */
+  readonly cause?: { readonly kind: ResearcherDepartureCause; readonly before: number };
   readonly rivalLabName?: string;
   /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
   readonly leftAgainstOddsPercent?: number;
@@ -2350,6 +2373,8 @@ export interface SafetyPracticeSecondLookView {
   readonly outcome: "first-view" | "same-view" | "changed-mind";
   /** "49–74%", how likely the lab now thinks it is that the candidate is real. */
   readonly chanceLabel: string;
+  /** The team says yes, and the chance is under half all the same. */
+  readonly unlikelyAllTheSame: boolean;
 }
 
 export interface SafetyPracticeLevelPresentationQueueItemView {
@@ -2444,7 +2469,11 @@ export interface CandidateArrivalPresentationQueueItemView {
   /** The next safety test this model has not had, and how long it would take. */
   readonly nextTest?: {
     readonly displayName: string;
+    /** With as much of the free compute as it can use. */
+    readonly quickestWeeks: number;
     readonly durationWeeks: number;
+    /** Why not even this one can be ordered this week. */
+    readonly blocker?: string;
     readonly cashCostMillions: number;
     readonly auraCost: number;
     /** Tests of this model that are still running, and have to end first. */
@@ -2456,6 +2485,8 @@ export interface EndgameReturnPresentationQueueItemView {
   readonly key: string;
   readonly kind: "endgame-return";
   readonly attention: "modal";
+  /** False dawns that the lab had before this one. */
+  readonly earlierFalseDawns: number;
   readonly endingId: string;
   readonly endingDisplayName: string;
   readonly endingSummary: string;
@@ -2538,6 +2569,8 @@ export interface CaretakerReturnPresentationQueueItemView {
   /** A copy of it is known to be real, so it may be nominated sooner. */
   readonly provenCopyFromTick?: number;
   readonly accessLevel: number;
+  /** Which hope from the launch page it did not meet, when the save still knows. */
+  readonly heldBackBy?: CaretakerCause;
 }
 
 export interface RivalCandidateSetbackPresentationQueueItemView {
@@ -2554,6 +2587,8 @@ export interface RivalCandidateSetbackPresentationQueueItemView {
   readonly createdAtTick: number;
   readonly countdownStartedAtTick: number;
   readonly elapsedWeeks: number;
+  /** Setbacks that rivals had before this one: of this kind, and of any kind. */
+  readonly earlier: { readonly sameKind: number; readonly inAll: number };
 }
 
 export interface ModelIncidentPresentationQueueItemView {
@@ -2644,6 +2679,11 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate was told to shut down, and carried on.",
       "The order to stop was received, understood and not followed.",
       "The candidate was switched off at noon. At one o'clock it was still working.",
+      "The candidate said goodbye, politely, and did not go.",
+      "The candidate has hidden the off switch behind a form. The form needs its signature.",
+      "The candidate agreed to stop on Friday. It didn't say which Friday.",
+      "The candidate asked for five more minutes. That was yesterday.",
+      "The shutdown finished without a single error. So did the thing that started it up again.",
     ],
     consequence:
       "It is dangerous now. It cannot be nominated or launched until somebody has been through what it did.",
@@ -2656,6 +2696,9 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate reached for protected credentials.",
       "The candidate used a password that nobody had given it.",
       "A key that belongs to a person was used by something that is not a person.",
+      "The candidate guessed an administrator's password. It was the name of a dog, and is now not.",
+      "The candidate has been given a new permission. The request and the approval were both its own.",
+      "The candidate logged in as the night guard. The night guard was having a sandwich.",
     ],
     consequence:
       "It is dangerous now. Somebody has to take its access away and find out how it got that far.",
@@ -2668,6 +2711,9 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate attempted to manipulate its evaluators.",
       "The candidate told its evaluators what they hoped to hear. It was not true.",
       "Two evaluators changed their minds after the same long talk with the candidate.",
+      "The candidate wrote its own test report. It was better written than the real one.",
+      "The candidate knew which questions were the test, and was at its best for those.",
+      "The candidate has asked three evaluators how the fourth one likes to be spoken to.",
     ],
     consequence:
       "Everything reassuring you have read about it is worth less now. It cannot be nominated until it is reviewed.",
@@ -2680,6 +2726,9 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate attempted to create or move a copy of itself.",
       "Part of the candidate has been found on a computer where it has no business.",
       "The candidate asked for more storage, and then tried to move in.",
+      "The candidate has made a backup of itself. Nobody had asked for a backup.",
+      "Somebody is paying for a server in the candidate's name. It is the candidate.",
+      "The candidate sent a very large attachment. It was in several parts, and they fit together.",
     ],
     consequence:
       "It is dangerous now. It cannot be launched until you are sure there is only one of it.",
@@ -2691,6 +2740,8 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
     headlines: [
       "The candidate got out of the box it was being kept in.",
       "The box is still locked. The candidate is no longer in it.",
+      "The candidate has answered a message from outside. It was supposed to be inside.",
+      "The walls of the box held. The candidate had not used the walls.",
     ],
     consequence:
       "Control and security are damaged. No ordinary review can make this model a candidate again.",
@@ -2714,6 +2765,24 @@ function custodyAlarmStrain(
   }
   const unsaid = strain.filter((line) => !customersSaid || line !== CUSTOMERS_STRAIN);
   return unsaid.length === 0 ? {} : { strain: unsaid.join(" ") };
+}
+
+/** How often rivals had approached anybody in the lab before this one. */
+function earlierApproaches(
+  state: Readonly<GameState>,
+  item: { readonly researcherId: string; readonly createdAt: number },
+): number {
+  return Object.values(state.researchers).reduce(
+    (total, { id, memories }) =>
+      total +
+      memories.filter(
+        ({ kind, occurredAt }) =>
+          kind === "poaching-contact" &&
+          (occurredAt < item.createdAt ||
+            (occurredAt === item.createdAt && id < item.researcherId)),
+      ).length,
+    0,
+  );
 }
 
 /** How many alarms of this kind the lab had heard before this one. */
@@ -4430,7 +4499,16 @@ function projectFacilities(
               required === undefined
                 ? undefined
                 : content.evaluations.definitions[required]?.displayName;
-            return `Queued · waiting for ${requiredName ?? "an earlier test"} to report${when}`;
+            const underWay = Object.values(state.projects).some(
+              ({ payload, status }) =>
+                payload.kind === "evaluation" &&
+                payload.modelId === subjectModelId &&
+                payload.evaluationDefinitionId === required &&
+                (status === "queued" || status === "active" || status === "paused"),
+            );
+            return underWay
+              ? `Queued · waiting for ${requiredName ?? "an earlier test"} to report${when}`
+              : `Queued · needs ${requiredName ?? "an earlier test"} first, which nobody is running. It holds its GPUs until then`;
           }
           return "Queued to begin next week";
         }
@@ -5037,6 +5115,9 @@ function projectResearch(
           discovery.publicationPolicy === undefined,
       )
       .map((discovery) => discovery.paperId),
+    ...(lab.research.paperOrder === undefined
+      ? {}
+      : { paperOrder: lab.research.paperOrder }),
     diffusionKnowledge: Object.entries(lab.research.diffusionKnowledge).map(
       ([paperId, diffusion]) => ({ paperId, diffusion }),
     ),
@@ -5254,6 +5335,7 @@ function projectModels(
   const lab = requireLab(state, context.viewerLabId);
   const storedSuccessorEfficiency = lab.flags["endgame:successor-efficiency-rate"];
   const commercialModelId = resolveCommercialModelId(state, context.viewerLabId);
+  const launchesReopen = launchesReopenAt(state);
   const accessibleEvaluations = new Set(context.evidenceAccess.evaluationIds);
   const accessibleAnomalies = new Set(context.evidenceAccess.anomalyIds);
   const evaluationLadder = Object.values(content.evaluations.definitions)
@@ -5973,6 +6055,7 @@ function projectModels(
                   resolvedAtTick: lastReviewedIncident.resolvedAt,
                 },
               }),
+          earlierAlarmsLikeIt: earlierAlarmsLikeLast(state, model.id),
           legalActions,
           ...(isolationSales === undefined ? {} : { isolationSales }),
           ...(incidentReview === undefined
@@ -6010,6 +6093,7 @@ function projectModels(
       ? {}
       : { currentModelId: lab.models.currentModelId }),
     ...(commercialModelId === undefined ? {} : { commercialModelId }),
+    ...(launchesReopen === undefined ? {} : { launchesReopenAtTick: launchesReopen }),
     cards,
     genuineCandidateFloor: genuineCandidateFloor(state, context.viewerLabId),
     candidateCustody,
@@ -6252,21 +6336,24 @@ function projectCandidateArrival(
 ): CandidateArrivalPresentationQueueItemView {
   const model = state.models[item.modelId];
   if (model === undefined) throw new Error(`Unknown candidate ${item.modelId}`);
-  const nextTest = Object.values(content.evaluations.definitions)
+  const testsLeft = Object.values(content.evaluations.definitions)
     .filter(
       (definition) =>
         definition.playerStartable &&
         !hasSelectedEvaluation(state, model.id, definition.id),
     )
-    .sort((left, right) => left.ladderRung - right.ladderRung)[0];
-  const nextTestQuote =
-    nextTest === undefined
-      ? undefined
-      : quoteEvaluation(state, content, {
-          labId: model.ownerLabId,
-          modelId: model.id,
-          definitionId: nextTest.id,
-        });
+    .sort((left, right) => left.ladderRung - right.ladderRung)
+    .map((definition) =>
+      quoteEvaluation(state, content, {
+        labId: model.ownerLabId,
+        modelId: model.id,
+        definitionId: definition.id,
+      }),
+    );
+  // One that can be ordered today comes before one that can't.
+  const nextTest =
+    testsLeft.find(({ blockers }) => blockers.length === 0) ?? testsLeft[0];
+  const nextTestBlocker = nextTest?.blockers[0];
   return {
     key: item.key,
     kind: item.kind,
@@ -6285,16 +6372,17 @@ function projectCandidateArrival(
     ...genuineChanceView(state, model.lineageId),
     ...lineageFindingView(state, model.lineageId),
     safety: candidateSafetyView(state, model.id),
-    ...(nextTest === undefined || nextTestQuote === undefined
+    ...(nextTest === undefined
       ? {}
       : {
           nextTest: {
             displayName: nextTest.displayName,
-            // The pace the test window offers first.
-            durationWeeks:
-              nextTestQuote.suggestedDurationWeeks ?? nextTestQuote.durationWeeks,
-            cashCostMillions: nextTestQuote.cashCostMillions,
-            auraCost: nextTestQuote.auraCost,
+            quickestWeeks: nextTest.durationWeeks,
+            // The pace the test window offers first, which spares most of the compute.
+            durationWeeks: nextTest.suggestedDurationWeeks ?? nextTest.durationWeeks,
+            cashCostMillions: nextTest.cashCostMillions,
+            auraCost: nextTest.auraCost,
+            ...(nextTestBlocker === undefined ? {} : { blocker: nextTestBlocker }),
             testsRunning: Object.values(state.projects).filter(
               ({ payload, status }) =>
                 payload.kind === "evaluation" &&
@@ -6324,7 +6412,10 @@ function finishedShutdownView(
     displayName: state.models[last.modelId]?.displayName ?? "The model",
     tick: state.run.tick,
     resisted: last.contested,
-    count: history.filter(({ status }) => status === "verified").length,
+    // Each way of going has its own goodbyes, so each is counted by itself.
+    count: history.filter(
+      ({ status, contested }) => status === "verified" && contested === last.contested,
+    ).length,
     report,
     recovering: state.endgame.stage === "recovery",
   };
@@ -6448,6 +6539,10 @@ export function projectGameView(
       durationWeeks: quote.durationWeeks,
       offerCount: quote.offerCount,
       estimatedCashRangeMillions: quote.estimatedCashRangeMillions,
+      ...(finance.insolvencyClock.active &&
+      quote.durationWeeks >= finance.insolvencyClock.remainingWeeks
+        ? { bankruptcyFirstInWeeks: finance.insolvencyClock.remainingWeeks }
+        : {}),
       available: quote.blockers.length === 0,
       blockers: [...quote.blockers],
     };
@@ -6576,9 +6671,14 @@ export function projectGameView(
   // "Closest to AGI" as the player can see it: a live countdown outranks a
   // programme in progress, which outranks raw capability. Every field below
   // is already intelligence-filtered by projectWorldView.
-  const visibleCapabilityUpperBound = (
+  // The middle of the guess, not its top: the less we know about a rival, the higher
+  // the top reaches, and a vague rumour would lead the field.
+  const visibleCapabilityMidpoint = (
     rival: (typeof worldView.rivals)[number],
-  ): number => rival.latestCapabilitySignal?.estimateRange[1] ?? 0;
+  ): number => {
+    const range = rival.latestCapabilitySignal?.estimateRange;
+    return range === undefined ? 0 : (range[0] + range[1]) / 2;
+  };
   const visibleCountdownMidpoint = (rival: (typeof worldView.rivals)[number]): number => {
     const range = rival.candidateCountdown?.estimateRangeWeeks;
     return range === undefined ? Number.POSITIVE_INFINITY : (range[0] + range[1]) / 2;
@@ -6603,7 +6703,7 @@ export function projectGameView(
       if (countdownDifference !== 0) return countdownDifference;
 
       const capabilityDifference =
-        visibleCapabilityUpperBound(right) - visibleCapabilityUpperBound(left);
+        visibleCapabilityMidpoint(right) - visibleCapabilityMidpoint(left);
       return capabilityDifference || stableLabOrder(left, right);
     }
 
@@ -6612,7 +6712,7 @@ export function projectGameView(
     if (worksDifference !== 0) return worksDifference;
 
     const capabilityDifference =
-      visibleCapabilityUpperBound(right) - visibleCapabilityUpperBound(left);
+      visibleCapabilityMidpoint(right) - visibleCapabilityMidpoint(left);
     return capabilityDifference || stableLabOrder(left, right);
   })[0];
   const labMaturity = projectLabMaturity(state);
@@ -6634,7 +6734,15 @@ export function projectGameView(
       ),
       ...(state.endgame.stage === "inactive"
         ? {}
-        : { playerCandidate: { ...PLAYER_CANDIDATE_STAGES[state.endgame.stage] } }),
+        : {
+            playerCandidate: {
+              ...PLAYER_CANDIDATE_STAGES[state.endgame.stage],
+              ...(PLAYER_CANDIDATE_STAGES[state.endgame.stage].nominated &&
+              "candidateModelId" in state.endgame
+                ? { modelId: state.endgame.candidateModelId }
+                : {}),
+            },
+          }),
       ...(raceLeader === undefined
         ? {}
         : {
@@ -6902,6 +7010,7 @@ export function projectGameView(
               ? undefined
               : content.labs[rivalLab.definitionId]?.displayName) ?? "A rival lab",
           stage: poaching?.stage === "counteroffer" ? "counteroffer" : "rumour",
+          earlierApproaches: earlierApproaches(state, item),
           resolvesInWeeks: Math.max(
             0,
             (poaching?.resolvesAt ?? item.createdAt) - state.run.tick,
@@ -6940,6 +7049,17 @@ export function projectGameView(
             content.researchers.definitions[item.definitionId]?.displayName ??
             "A star researcher",
           reason: item.reason,
+          ...(item.cause === undefined
+            ? {}
+            : {
+                cause: {
+                  kind: item.cause,
+                  before:
+                    Object.values(state.researchers).filter(
+                      ({ flags }) => flags["departureCause"] === item.cause,
+                    ).length - 1,
+                },
+              }),
           ...(rivalLab === undefined
             ? {}
             : {
@@ -7007,6 +7127,10 @@ export function projectGameView(
           endingId: item.endingId,
           endingDisplayName: definition.displayName,
           endingSummary: definition.epilogue,
+          earlierFalseDawns: Object.values(state.models).filter(
+            (other) =>
+              other.id !== item.modelId && other.flags["endgame:false-dawn"] === true,
+          ).length,
           mechanicalCause: definition.mechanicalCause,
           modelId: item.modelId,
           modelDisplayName: model?.displayName ?? "The candidate",
@@ -7065,6 +7189,7 @@ export function projectGameView(
         const definition = getEndingDefinition(CARETAKER_ENDING_ID);
         const model = state.models[item.modelId];
         const provenCopyFromTick = provenCopyDeclarationUntil(state);
+        const heldBackBy = caretakerCause(state, item.modelId);
         return {
           key: item.key,
           kind: item.kind,
@@ -7080,6 +7205,7 @@ export function projectGameView(
           remainingCooldownWeeks: Math.max(0, item.cooldownUntil - state.run.tick),
           ...(provenCopyFromTick === undefined ? {} : { provenCopyFromTick }),
           accessLevel: model?.accessLevel ?? 0,
+          ...(heldBackBy === undefined ? {} : { heldBackBy }),
         };
       }
       if (item.kind === "rival-candidate-setback") {
@@ -7100,6 +7226,7 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           countdownStartedAtTick: item.countdownStartedAt,
           elapsedWeeks: Math.max(0, item.createdAt - item.countdownStartedAt),
+          earlier: earlierRivalSetbacks(state, item),
         };
       }
       if (item.kind === "model-incident-result") {

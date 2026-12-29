@@ -264,6 +264,7 @@ events:
       afterwards: start-again
       words:
         - event.autonomy.infrastructure.again-1
+        - event.autonomy.infrastructure.again-2
     educationKey: event.autonomy.infrastructure.education
     evidence:
       - textKey: event.autonomy.infrastructure.evidence.control
@@ -272,6 +273,8 @@ events:
         metric: player.safety.securityPosture
       - textKey: event.autonomy.infrastructure.evidence.unseen
         metric: player.safety.unseenMoves
+      - textKey: event.autonomy.infrastructure.evidence.fine
+        metric: player.incidents.criticalFine
     tokenBindings:
       - { token: MODEL_NAME, source: trigger-text }
     options:

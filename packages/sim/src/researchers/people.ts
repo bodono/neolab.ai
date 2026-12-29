@@ -14,6 +14,7 @@ import type { LabId, ResearcherId } from "../model/ids.ts";
 import type {
   GameState,
   LabState,
+  ResearcherDepartureCause,
   ResearcherDepartureCheckState,
   ResearcherState,
 } from "../model/state.ts";
@@ -676,12 +677,27 @@ function snapshotKnowledgeTransfer(
   };
 }
 
+/** What weighed most on a researcher who walked out without an ultimatum. */
+function heaviestGrievance(
+  pressure: DeparturePressureBreakdown,
+): ResearcherDepartureCause {
+  const grievances: readonly (readonly [ResearcherDepartureCause, number])[] = [
+    ["broken-word", pressure.brokenPromises],
+    ["housing", pressure.unhoused],
+    ["burnout", pressure.burnout],
+    ["loyalty", pressure.lowLoyalty],
+    ["morale", pressure.lowMorale],
+  ];
+  return grievances.reduce((worst, next) => (next[1] > worst[1] ? next : worst))[0];
+}
+
 export function departResearcher(
   tx: SimulationTransaction,
   content: CompiledContent,
   researcherId: ResearcherId,
   reason: "voluntary" | "poached" | "dismissed" | "ultimatum-expired",
   rivalLabId = content.papers.rules.rivalStub.labId,
+  cause?: ResearcherDepartureCause,
 ): void {
   const state = tx.read();
   const researcher = requireResearcher(state, researcherId);
@@ -724,6 +740,7 @@ export function departResearcher(
     }
     mutable.knowledgeTransfer = structuredClone(knowledgeTransfer);
     mutable.flags["departureReason"] = reason;
+    if (cause !== undefined) mutable.flags["departureCause"] = cause;
     mutable.flags["nextEmployer"] = rivalLabId;
     lab.roster.researcherIds = lab.roster.researcherIds.filter(
       (candidateId) => candidateId !== researcherId,
@@ -749,6 +766,7 @@ export function departResearcher(
           researcherId,
           definitionId: mutable.definitionId,
           reason,
+          ...(cause === undefined ? {} : { cause }),
           ...(reason === "poached" ? { rivalLabId } : {}),
           createdAt: draft.run.tick,
         });
@@ -883,7 +901,14 @@ export function checkResearcherDeparture(
     mutable.departureChecks.push(structuredClone(check));
   });
   if (outcome === "departed") {
-    departResearcher(tx, content, researcherId, "voluntary");
+    departResearcher(
+      tx,
+      content,
+      researcherId,
+      "voluntary",
+      undefined,
+      heaviestGrievance(calculateDeparturePressure(state, researcherId)),
+    );
   } else if (outcome === "ultimatum") {
     issueUltimatum(tx, content, researcherId, reason);
   }
@@ -1263,7 +1288,7 @@ export function respondToUltimatum(
         "Ultimatum resolved through the People workspace",
       );
     }
-    departResearcher(tx, content, researcherId, "voluntary");
+    departResearcher(tx, content, researcherId, "voluntary", undefined, "wished-well");
     return;
   }
   applyEffects(

@@ -124,10 +124,13 @@ describe("the arrival of the player's own candidate", () => {
           { label: "Deceptive intent", reading: "concerning" },
         ],
         untested: ["Situational awareness"],
-        caught: [],
+        caught: ["It wrote to an address outside the lab."],
       },
     });
     const tests = text("What your tests say");
+    expect(tests).toContain(
+      "What you have seen it do: It wrote to an address outside the lab.",
+    );
     expect(tests).toContain("Alignment Looks good");
     expect(tests).toContain("Corrigibility Unclear");
     expect(tests).toContain("Deceptive intent Looks bad");
@@ -136,6 +139,42 @@ describe("the arrival of the player's own candidate", () => {
     expect(unknown).toContain("One trait was tested and is still unclear.");
     // Good tests never empty this list: some of it stays open until the launch.
     expect(unknown).toContain("Only a launch settles that");
+  });
+
+  it("offers the next test at its real length and price, or says why it can't start", () => {
+    const test = {
+      displayName: "Independent Audit",
+      quickestWeeks: 1,
+      durationWeeks: 8,
+      cashCostMillions: 0,
+      auraCost: 0,
+      testsRunning: 0,
+    };
+    show({ nextTest: test });
+    expect(button("Test it first").textContent).toContain(
+      "Independent Audit: 1 to 8 weeks, depending on the compute you give it.",
+    );
+    show({ nextTest: { ...test, quickestWeeks: 8 } });
+    expect(button("Test it first").textContent).toContain(
+      "Independent Audit: about 8 weeks.",
+    );
+    show({ nextTest: { ...test, blocker: "Insufficient cash" } });
+    const blocked = button("Test it first").textContent;
+    expect(blocked).toContain(
+      "Independent Audit can't start this week. Insufficient cash.",
+    );
+    expect(blocked).not.toContain("8 weeks");
+  });
+
+  it("does not greet every waiting model with the same sentence", () => {
+    const greetings = [0, 1, 2, 3].map((earlierArrivals) => {
+      show({ justTrained: false, earlierArrivals });
+      return mount
+        .querySelector("h2")
+        ?.closest("section")
+        ?.querySelector("p:not(.eyebrow)")?.textContent;
+    });
+    expect(new Set(greetings).size).toBe(4);
   });
 
   it("says how long a shutdown would really take", () => {

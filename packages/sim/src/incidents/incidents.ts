@@ -478,7 +478,7 @@ export function applyIncidentConsequences(
         ),
       );
       if (departureDraw >= chance) continue;
-      departResearcher(tx, content, researcherId, "voluntary");
+      departResearcher(tx, content, researcherId, "voluntary", undefined, "incident");
       tx.update((draft) => {
         draft.decisionLog.push({
           tick: draft.run.tick,

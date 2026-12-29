@@ -486,7 +486,7 @@ events:
           - { kind: add-resource, subject: { type: player-lab }, resource: cash, amount: -15 }
         previewKey: event.people.whistle-inside.fix-it.preview
         immediateEffects:
-          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 5 }
           - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
         checks: []
@@ -516,7 +516,7 @@ events:
         knownCosts: []
         previewKey: event.people.whistle-inside.tell-everybody.preview
         immediateEffects:
-          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -5, auraChangeKind: loss }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 10 }
           - { kind: set-flag, subject: { type: player-lab }, flag: "whistle:answer", value: settled }
@@ -554,6 +554,9 @@ events:
       words:
         - event.people.whistle-outside.again-1
         - event.people.whistle-outside.again-2
+        - event.people.whistle-outside.again-3
+        - event.people.whistle-outside.again-4
+        - event.people.whistle-outside.again-5
     educationKey: event.people.whistle-outside.education
     evidence:
       - textKey: event.people.whistle-outside.evidence.culture

@@ -17,6 +17,10 @@ import { addBaselineModelForTest } from "../../model/fixture.ts";
 import type { AnomalyId, ModelId, ProjectId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
+import {
+  cancelOwnProject,
+  quoteProjectCancellation,
+} from "../../projects/project-control.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
@@ -202,6 +206,47 @@ describe("progressive-opening evaluation anomalies", () => {
     expect(canWait()).toBe(false);
     lab.aura.spendable = 0;
     expect(canWait()).toBe(true);
+  });
+
+  it("asks again about a warning whose investigation was called off", () => {
+    const withBaseline = structuredClone(
+      completeBaseline(stateAt("frontier")),
+    ) as DeepMutable<GameState>;
+    const labId = withBaseline.run.playerLabId;
+    const modelId = withBaseline.labs[labId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : withBaseline.models[modelId];
+    if (modelId === undefined || model === undefined) throw new Error("fixture missing");
+    model.hiddenSafety.deceptiveIntent = rating(90);
+    const warned = completeSafetyRung(
+      withBaseline,
+      modelId,
+      "base:evaluation.alignment-interview",
+    );
+    const warningId = Object.values(warned.anomalies)[0]?.id;
+    if (warningId === undefined) throw new Error("No warning");
+
+    const orderAndCallOff = (state: Readonly<GameState>) => {
+      const tx = createTransaction(state);
+      const projectId = investigateAnomaly(tx, content, warningId);
+      const { notes } = quoteProjectCancellation(tx.read(), labId, projectId);
+      cancelOwnProject(tx, content, labId, projectId);
+      return { notes, state: tx.commit({ description: "call it off" }).state };
+    };
+    const first = orderAndCallOff(warned);
+    expect(first.notes).toEqual(["The warning stays open and asks again in 8 weeks."]);
+    expect(first.state.anomalies[warningId]).toMatchObject({
+      status: "unresolved",
+      askAgainAt: warned.run.tick + 8,
+    });
+    // It has had its wait, so calling the job off again buys no more time.
+    const waited = structuredClone(first.state) as DeepMutable<GameState>;
+    const warning = waited.anomalies[warningId];
+    if (warning === undefined) throw new Error("No warning");
+    warning.askAgainAt = tick(waited.run.tick);
+    expect(warningCanWait(waited, content, warningId)).toBe(false);
+    const second = orderAndCallOff(waited);
+    expect(second.notes).toEqual(["The warning asks for an answer again next week."]);
+    expect(second.state.anomalies[warningId]?.askAgainAt).toBe(waited.run.tick + 1);
   });
 
   it("remembers how strong a warning looked before a later test saw more of it", () => {

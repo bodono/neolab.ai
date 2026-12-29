@@ -115,8 +115,8 @@ function ReplaceOldGpus({
             .join(", ")}{" "}
           sell for {formatProcurementMoney(proceeds)}. You run {formatTeraflops(removed)}{" "}
           short for {String(terms.deliveryWeeks)}{" "}
-          {terms.deliveryWeeks === 1 ? "week" : "weeks"}, then gain{" "}
-          {formatTeraflops(added)}.
+          {terms.deliveryWeeks === 1 ? "week" : "weeks"}, and end up{" "}
+          {formatTeraflops(added - removed)} ahead of today.
         </p>
         {leaves === undefined ? null : (
           <p className={leaves.stopsSomething ? "training-takes-gpus" : ""}>
@@ -215,6 +215,14 @@ export function ProcurementDialog({
             {incoming > 0 ? ` · ${formatCount(incoming)} in transit` : ""} ·{" "}
             {formatTeraflops(view.compute.totalTeraflops)} online
           </span>
+          {view.compute.nextGeneration === undefined ? null : (
+            <span className="procurement-next-generation">
+              Next: {view.compute.nextGeneration.displayName}, once the best model in the
+              world reaches FC{" "}
+              {String(view.compute.nextGeneration.unlockAtWorldFrontierCapability)}. It is
+              at {String(view.compute.nextGeneration.worldFrontierCapability)}.
+            </span>
+          )}
           <div className="procurement-capacity-footer">
             <span className="procurement-sellable-total">
               {formatCount(view.compute.sellablePhysicalGpus)} GPUs sellable now

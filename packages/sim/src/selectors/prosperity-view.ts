@@ -8,6 +8,7 @@ import {
   publicWorksOpen,
   publicWorksProgress,
   quotePublicWorks,
+  readinessThatFits,
   type PublicWorksStepState,
 } from "../prosperity/public-works.ts";
 
@@ -145,7 +146,12 @@ export function projectProsperityView(
               ]),
         ],
         publicWorks: {
-          steps: publicWorksProgress(state, programme.id),
+          steps: publicWorksProgress(state, programme.id).map((step) => {
+            const fits = readinessThatFits(step, programme.readiness);
+            return step.status === "next" && fits > 0 && fits < step.readiness
+              ? { ...step, readiness: fits, readinessWasted: step.readiness - fits }
+              : step;
+          }),
           ...(blocker === undefined ? {} : { blocker }),
         },
       };

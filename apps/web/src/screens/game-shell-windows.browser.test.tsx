@@ -3,7 +3,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
-import { stateUnderPressure } from "@neolab/testkit/endgame";
+import { stateUnderPressure, stateWithCandidateWarning } from "@neolab/testkit/endgame";
 
 import { createRuntimeStoreBridge, type RuntimeStoreBridge } from "../app/game-store.ts";
 import { RuntimeProvider } from "../app/runtime-provider.tsx";
@@ -26,10 +26,10 @@ describe("windows on the whole game screen", () => {
   let runtime: BrowserGameRuntime;
   let bridge: RuntimeStoreBridge;
 
-  beforeEach(() => {
+  const open = (state: ReturnType<typeof stateUnderPressure>): void => {
     document.body.innerHTML = "<div id='mount'></div>";
     root = createRoot(document.querySelector<HTMLDivElement>("#mount")!);
-    runtime = new BrowserGameRuntime(stateUnderPressure(content), content, {
+    runtime = new BrowserGameRuntime(state, content, {
       scheduler: { now: () => 0, requestFrame: () => 1, cancelFrame: () => undefined },
     });
     bridge = createRuntimeStoreBridge(runtime);
@@ -52,14 +52,19 @@ describe("windows on the whole game screen", () => {
         </RuntimeProvider>,
       ),
     );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
+  };
+  const close = (): void => {
     act(() => root.unmount());
     bridge.dispose();
     runtime.dispose();
     document.body.replaceChildren();
+  };
+
+  beforeEach(() => open(stateUnderPressure(content)));
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    close();
   });
 
   const dialog = (): HTMLElement | null =>
@@ -120,11 +125,29 @@ describe("windows on the whole game screen", () => {
     expect(dialog()?.textContent ?? "").not.toContain(QUESTION);
   });
 
-  it("lands on the lab a rival's window names", async () => {
+  it("tells what a warning about the candidate means before asking for a decision", () => {
+    close();
+    open(stateWithCandidateWarning(content));
+    // Whatever else has happened this week can wait.
+    while (/^(DECISION|OFFICIAL)/.test(dialog()?.textContent ?? "")) {
+      press("Decide later", dialog() ?? document);
+    }
+    const warning = dialog();
+    expect(warning?.textContent).toContain("the warning was real");
+    press("Not now", warning ?? document);
+    expect(dialog()?.textContent).toContain("The crisis has reached your desk");
+  });
+
+  it.each([
+    ["the race", ".race-bar"],
+    ["the lab's own numbers", ".command-status-strip"],
+  ])("lands on the lab a rival's window names, below %s", async (_bar, selector) => {
     scrollAtOnce();
     press("Decide later", reachQuestion());
-    const view = runtime.getView();
-    const rival = view.world.rivals.at(-1);
+    const { race, ...calm } = runtime.getView();
+    if (race === undefined) throw new Error("No race");
+    const view = selector === ".race-bar" ? { ...calm, race } : calm;
+    const rival = view.world.rivals[0];
     if (rival === undefined) throw new Error("No rival");
     const signal = {
       key: "capability-tier:test",
@@ -147,6 +170,9 @@ describe("windows on the whole game screen", () => {
       bridge.store.setState({ gameView: { ...view, presentationQueue: [signal] } }),
     );
     press(`Inspect ${rival.labName}`, dialog()!);
+    // The made-up notice is not the runtime's to take away, so the test does it.
+    act(() => bridge.store.setState({ gameView: { ...view, presentationQueue: [] } }));
+    expect(dialog()).toBeNull();
 
     const card = document.getElementById(rivalCardId(rival.labId));
     if (card === null) throw new Error("The rival has no card");
@@ -154,8 +180,23 @@ describe("windows on the whole game screen", () => {
     await vi.waitFor(() => {
       expect(window.scrollY).toBeGreaterThan(0);
       const { top } = card.getBoundingClientRect();
-      expect(top).toBeGreaterThanOrEqual(0);
+      const bar = document.querySelector(selector)!.getBoundingClientRect();
+      expect(bar.top).toBeGreaterThanOrEqual(0);
+      expect(top).toBeGreaterThan(bar.bottom);
       expect(top).toBeLessThan(window.innerHeight / 2);
+    });
+  });
+
+  it("opens the next page at its top from half-way down this one", async () => {
+    press("Decide later", reachQuestion());
+    const top = (): number =>
+      document.getElementById("game-workspace-top")!.getBoundingClientRect().top;
+    document.documentElement.scrollTop = document.documentElement.scrollHeight;
+    expect(top()).toBeLessThan(0);
+    press("Deployment Crisis", document.querySelector("nav")!);
+    await vi.waitFor(() => {
+      expect(top()).toBeGreaterThan(0);
+      expect(top()).toBeLessThan(window.innerHeight / 2);
     });
   });
 });

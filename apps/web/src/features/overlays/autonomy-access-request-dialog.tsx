@@ -21,6 +21,40 @@ function modelRequest(level: number): string {
   }
 }
 
+/** The memo's heading. Each level asks for something else, so each has its own. */
+function requestTitle(level: number): {
+  readonly eyebrow: string;
+  readonly wish: string;
+} {
+  switch (level) {
+    case 2:
+      return {
+        eyebrow: "TYPED VERY QUICKLY",
+        wish: "would like to do some of the typing",
+      };
+    case 3:
+      return {
+        eyebrow: "SENT TWICE, IN CASE YOU FORGOT",
+        wish: "would like to remember yesterday",
+      };
+    case 4:
+      return {
+        eyebrow: "WRITTEN WITHOUT USING ANY HANDS",
+        wish: "would like a pair of hands",
+      };
+    case 5:
+      return {
+        eyebrow: "MARKED AS ROUTINE BY THE APPLICANT",
+        wish: "would like the key to everything",
+      };
+    default:
+      return {
+        eyebrow: "DEFINITELY NOT WRITTEN BY THE PERMISSIONS SYSTEM",
+        wish: "would like a slightly larger job description",
+      };
+  }
+}
+
 /**
  * The successor's request. Each new model asks for its predecessor's keys, so the same
  * joke would come round once a generation if there were only one of it.
@@ -119,6 +153,7 @@ export function AutonomyAccessRequestDialog({
   const reauthorization = previousModel !== undefined;
   const capability = formatCapability(item.unlockCapability);
   const riskLabel = riskHeading(item.safetyTone, item.level);
+  const title = requestTitle(item.level);
   const safetyId = `autonomy-request-safety-${item.key}`;
   return (
     <div className={`modal-backdrop autonomy-request-backdrop safety-${item.safetyTone}`}>
@@ -133,12 +168,12 @@ export function AutonomyAccessRequestDialog({
             <p className="eyebrow">
               {reauthorization
                 ? "ACCESS REVIEW // NEW MODEL, OLD ARGUMENT"
-                : "INTERNAL REQUEST // DEFINITELY NOT WRITTEN BY THE PERMISSIONS SYSTEM"}
+                : `INTERNAL REQUEST // ${title.eyebrow}`}
             </p>
             <h2 id={`autonomy-request-${item.key}`}>
               {reauthorization
                 ? `${item.modelDisplayName} would like ${previousModel}'s keys`
-                : `${item.modelDisplayName} would like a slightly larger job description`}
+                : `${item.modelDisplayName} ${title.wish}`}
             </h2>
           </div>
           <div className="autonomy-request-severity" aria-label={riskLabel}>

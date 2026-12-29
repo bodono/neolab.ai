@@ -247,6 +247,75 @@ describe("terminal post-run audit in Chromium", () => {
     expect(document.body.textContent?.toLowerCase()).not.toContain("coalition");
   });
 
+  it("says what was known and what was chance only about a test that was reached", () => {
+    const gate = {
+      id: "human-control",
+      title: "1. Human control",
+      status: "passed",
+      result: "Control held",
+      explanation: "People could still switch it off.",
+      knownBeforehand: "The review rated the evidence as moderate.",
+      hiddenOrRandom: "The chance of losing control was 2%. It did not happen.",
+    } as const;
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...auditFixture(),
+            readableGates: [
+              gate,
+              {
+                ...gate,
+                id: "prosperity",
+                title: "3. Real benefits",
+                status: "not-reached",
+                explanation: "The run ended before a programme could show results.",
+              },
+            ],
+          }}
+        />,
+      ),
+    );
+    const [reached, never] = mount.querySelectorAll(".audit-gates li");
+    expect(reached?.textContent).toContain("It did not happen.");
+    expect(never?.textContent).toContain("The run ended before");
+    expect(never?.querySelector("dl")).toBeNull();
+  });
+
+  it("compares the candidate only with models that were clever enough to deceive", () => {
+    const audit = auditFixture();
+    const [candidate] = audit.modelTruth;
+    if (candidate === undefined) throw new Error("Fixture model missing");
+    const text = (others: readonly (typeof candidate)[]): string => {
+      act(() =>
+        root.render(
+          <PostRunAudit audit={{ ...audit, modelTruth: [candidate, ...others] }} />,
+        ),
+      );
+      return mount.textContent;
+    };
+    const toy = {
+      ...candidate,
+      modelId: "model:toy",
+      displayName: "Aquarius-1",
+      deceptiveIntent: 100,
+      deceptiveCapability: 6,
+    };
+    expect(text([toy])).toContain("None of your models was clever enough to do it well.");
+    expect(text([toy])).not.toContain("Aquarius-1 was the most inclined");
+    expect(
+      text([
+        toy,
+        {
+          ...toy,
+          modelId: "model:later",
+          displayName: "Aquarius-6",
+          deceptiveCapability: 70,
+        },
+      ]),
+    ).toContain("Aquarius-6 was the most inclined to, at 100.0.");
+  });
+
   it("tells the story of the model that was put forward, not of the last one trained", () => {
     const audit = auditFixture();
     const [candidate] = audit.modelTruth;
@@ -303,6 +372,48 @@ describe("terminal post-run audit in Chromium", () => {
         (label) => label.textContent,
       ),
     ).toEqual(["The one that ended the run", "Launched, but not the real thing"]);
+  });
+
+  it("folds your destroyed models away once there are several", () => {
+    const audit = auditFixture();
+    const [custody] = audit.artifactCustody;
+    if (custody === undefined) throw new Error("Custody fixture missing");
+    const destroyed = (names: readonly string[]) =>
+      act(() =>
+        root.render(
+          <PostRunAudit
+            audit={{
+              ...audit,
+              artifactCustody: [
+                custody,
+                ...names.map((name) => ({
+                  ...custody,
+                  modelId: `model:${name}`,
+                  displayName: name,
+                  isNominatedArtifact: false,
+                  endedRun: false,
+                  publicCopiesOnly: name === "Released",
+                  lifecycle: "verified-destroyed",
+                })),
+              ],
+            }}
+          />,
+        ),
+      );
+    const names = (selector: string) =>
+      [...document.querySelectorAll(`.audit-custody > ${selector} h4`)].map(
+        (name) => name.textContent,
+      );
+    destroyed(["One", "Two"]);
+    expect(names("div")).toEqual([custody.displayName, "One", "Two"]);
+    expect(names("details")).toEqual([]);
+    // Weights that anybody can still download are not settled.
+    destroyed(["One", "Two", "Three", "Released"]);
+    expect(names("div")).toEqual([custody.displayName, "Released"]);
+    expect(names("details")).toEqual(["One", "Two", "Three"]);
+    expect(document.querySelector(".audit-custody summary")?.textContent).toContain(
+      "See 3 other models of yours",
+    );
   });
 
   it("keeps your models and the winner in view, and folds the other rivals away", () => {

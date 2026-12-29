@@ -17,6 +17,7 @@ import type { CommandId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
 import {
   calculateCycleFinanceLines,
@@ -243,6 +244,32 @@ describe("cycle settlement", () => {
     expect(
       restored.labs[restored.run.playerLabId]?.finance.consecutiveNegativeCashWeeks,
     ).toBe(0);
+  });
+
+  it("says when a round would close too late, and is right about it", () => {
+    const bridgeFrom = (weeksBelowZero: number) => {
+      const state = withNegativeCashWeeks(withCash(newState(), -1), weeksBelowZero);
+      const bridge = projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).fundraising.campaigns.find(({ campaign }) => campaign === "quiet-bridge");
+      if (bridge === undefined) throw new Error("No quiet bridge is offered");
+      const started = applyCommand(state, content, {
+        kind: "start-fundraising-campaign",
+        meta: {
+          commandId: `test:bridge:${String(weeksBelowZero)}` as CommandId,
+          expectedTick: state.run.tick,
+          issuedBy: "player",
+        },
+        labId: state.run.playerLabId,
+        campaign: "quiet-bridge",
+      }).state;
+      const after = advance(started, bridge.durationWeeks).state;
+      return { warned: bridge.bankruptcyFirstInWeeks, status: after.run.status };
+    };
+    expect(bridgeFrom(49)).toEqual({ warned: undefined, status: "active" });
+    expect(bridgeFrom(50)).toEqual({ warned: 2, status: "lost" });
   });
 
   it("declares bankruptcy at 52 consecutive negative weeks", () => {

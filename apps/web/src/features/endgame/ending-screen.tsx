@@ -793,8 +793,11 @@ function OwnModelsThenRivals<Entry>({
   rivals,
   rivalNote,
   card,
+  settled = [],
 }: {
   readonly own: readonly Entry[];
+  /** The player's own models with nothing left to tell. */
+  readonly settled?: readonly Entry[];
   readonly rivals: readonly Entry[];
   readonly rivalNote: string;
   readonly card: (entry: Entry) => ReactElement;
@@ -802,6 +805,18 @@ function OwnModelsThenRivals<Entry>({
   return (
     <>
       {own.length === 0 ? null : <div>{own.map(card)}</div>}
+      {settled.length === 0 ? null : (
+        <details className="audit-fold">
+          <summary>
+            <span>
+              See {count(settled.length, own.length === 0 ? "model" : "other model")} of
+              yours
+            </span>
+            <small>Shut down and destroyed, as ordered</small>
+          </summary>
+          <div>{settled.map(card)}</div>
+        </details>
+      )}
       {rivals.length === 0 ? null : (
         <details className="audit-fold">
           <summary>
@@ -969,9 +984,10 @@ export function PostRunAudit({
     (model) => model.modelId === nominatedArtifact?.modelId,
   );
   const finalModel = candidateModel ?? modelsByGeneration.at(-1);
-  const mostDeceptiveModel = [...audit.modelTruth].sort(
-    (left, right) => right.deceptiveIntent - left.deceptiveIntent,
-  )[0];
+  // A model that can't yet tell a lie is not the one to worry about.
+  const mostDeceptiveModel = audit.modelTruth
+    .filter(({ deceptiveCapability }) => deceptiveCapability >= 50)
+    .sort((left, right) => right.deceptiveIntent - left.deceptiveIntent)[0];
   const largestEvaluationMiss = [...audit.evaluationErrors].sort(
     (left, right) => Math.abs(right.signedError) - Math.abs(left.signedError),
   )[0];
@@ -995,12 +1011,14 @@ export function PostRunAudit({
           ? "The AI had some inclination to deceive"
           : "No strong deceptive intent";
   const deceptionBody =
-    finalModel === undefined || mostDeceptiveModel === undefined
+    finalModel === undefined
       ? "The run ended before your lab produced a model."
       : `${finalModel.displayName} was inclined to deceive you at ${finalModel.deceptiveIntent.toFixed(1)} out of 100. Its ability to do it was ${finalModel.deceptiveCapability.toFixed(1)} out of 100.${
-          mostDeceptiveModel.modelId === finalModel.modelId
-            ? " No other model you built was more inclined to."
-            : ` The worst you ever built was ${mostDeceptiveModel.displayName}, at ${mostDeceptiveModel.deceptiveIntent.toFixed(1)}.`
+          mostDeceptiveModel === undefined
+            ? " None of your models was clever enough to do it well."
+            : mostDeceptiveModel.modelId === finalModel.modelId
+              ? " No other model that was clever enough to try was more inclined to."
+              : ` Of the models that were clever enough to try, ${mostDeceptiveModel.displayName} was the most inclined to, at ${mostDeceptiveModel.deceptiveIntent.toFixed(1)}.`
         }`;
   const evaluationHeadline =
     meanAbsoluteEvaluationError === undefined
@@ -1027,6 +1045,18 @@ export function PostRunAudit({
       .filter((artifact) => artifact.endedRun)
       .map((artifact) => artifact.lineageId),
   ]);
+  const ownArtifacts = audit.artifactCustody.filter((artifact) =>
+    shownLineages.has(artifact.lineageId),
+  );
+  // A long run destroys a dozen models. One or two are quicker to read than to open.
+  const destroyed = ownArtifacts.filter(
+    (artifact) =>
+      artifact.lifecycle === "verified-destroyed" &&
+      !artifact.publicCopiesOnly &&
+      !artifact.isNominatedArtifact &&
+      !artifact.endedRun,
+  );
+  const settledArtifacts = destroyed.length > 2 ? destroyed : [];
   const rivalLineages = audit.lineageTruth.filter(
     (lineage) => !shownLineages.has(lineage.lineageId),
   );
@@ -1335,9 +1365,8 @@ export function PostRunAudit({
           <p>No model was ever capable enough to need locking up.</p>
         ) : (
           <OwnModelsThenRivals
-            own={audit.artifactCustody.filter((artifact) =>
-              shownLineages.has(artifact.lineageId),
-            )}
+            own={ownArtifacts.filter((artifact) => !settledArtifacts.includes(artifact))}
+            settled={settledArtifacts}
             rivals={audit.artifactCustody.filter(
               (artifact) => !shownLineages.has(artifact.lineageId),
             )}
@@ -1366,16 +1395,19 @@ export function PostRunAudit({
               </header>
               <strong>{gate.result}</strong>
               <p>{gate.explanation}</p>
-              <dl>
-                <div>
-                  <dt>What you could know</dt>
-                  <dd>{gate.knownBeforehand}</dd>
-                </div>
-                <div>
-                  <dt>What was hidden or random</dt>
-                  <dd>{gate.hiddenOrRandom}</dd>
-                </div>
-              </dl>
+              {/* Nothing was known or left to chance about a test that never came. */}
+              {gate.status === "not-reached" ? null : (
+                <dl>
+                  <div>
+                    <dt>What you could know</dt>
+                    <dd>{gate.knownBeforehand}</dd>
+                  </div>
+                  <div>
+                    <dt>What was hidden or random</dt>
+                    <dd>{gate.hiddenOrRandom}</dd>
+                  </div>
+                </dl>
+              )}
             </li>
           ))}
         </ol>
