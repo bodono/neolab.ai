@@ -75,7 +75,7 @@ export function EventResultDialog({
               {!settled
                 ? "Nothing yet."
                 : results.some((entry) => entry.keptSecret === true)
-                  ? "Nothing that shows. It is a secret now, and somebody could tell it one day."
+                  ? "Nothing else that shows. It is a secret now, and somebody could tell it one day."
                   : "Nothing else changes."}
             </p>
           ) : (

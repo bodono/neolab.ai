@@ -16,6 +16,7 @@ import {
 } from "./decision-event-formatters.ts";
 import { useEventCopy } from "./event-copy.ts";
 import { eventResult, type EventResult } from "./event-result-dialog.tsx";
+import { EventStakes } from "./event-stakes.tsx";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 const AUTONOMY_ESCALATION_EVENT_PREFIX = "base:event.autonomy.";
@@ -252,6 +253,8 @@ export function DecisionEventDialog({
             const unlistedEffects = isCandidateDeclaration
               ? candidatePostureEffects(option.optionId, reviewPlanned)
               : option.notes;
+            const nothingGuaranteed =
+              guaranteedEffects.length === 0 && unlistedEffects.length === 0;
             return (
               <article key={option.optionId} className="event-option-card">
                 <div>
@@ -266,23 +269,32 @@ export function DecisionEventDialog({
                     Happens if you don't choose
                   </span>
                 ) : null}
-                <section className="guaranteed-effects">
-                  <strong>Guaranteed effects</strong>
-                  {guaranteedEffects.length === 0 && unlistedEffects.length === 0 ? (
-                    <p>No immediate stat change.</p>
-                  ) : (
-                    <ul>
-                      {guaranteedEffects.map((effect, index) => (
-                        <li key={`${effect.kind}:${String(index)}`}>
-                          {describeEventEffect(effect, item.researcher?.displayName)}
-                        </li>
-                      ))}
-                      {unlistedEffects.map((effect) => (
-                        <li key={effect}>{effect}</li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
+                {option.stakes.map((stakes) => (
+                  <EventStakes
+                    key={stakes.checkId}
+                    researcherName={item.researcher?.displayName}
+                    stakes={stakes}
+                  />
+                ))}
+                {nothingGuaranteed && option.stakes.length > 0 ? null : (
+                  <section className="guaranteed-effects">
+                    <strong>Guaranteed effects</strong>
+                    {nothingGuaranteed ? (
+                      <p>No immediate stat change.</p>
+                    ) : (
+                      <ul>
+                        {guaranteedEffects.map((effect, index) => (
+                          <li key={`${effect.kind}:${String(index)}`}>
+                            {describeEventEffect(effect, item.researcher?.displayName)}
+                          </li>
+                        ))}
+                        {unlistedEffects.map((effect) => (
+                          <li key={effect}>{effect}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                )}
                 {option.blockers.length === 0 ? null : (
                   <p className="validation-error">
                     {option.blockers

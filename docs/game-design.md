@@ -3704,7 +3704,7 @@ Before a choice, an event shows:
 - What is known
 - What is uncertain
 - Immediate costs
-- Likely categories of upside and downside
+- How likely each gamble is to go well, in words, and what it changes if it does and if it doesn't. A gamble whose consequences come later says only that
 - Which people disagree and why
 
 After resolution it shows immediate effects. Hidden consequences stay hidden until evidence appears. Delayed follow-ups quote the original decision so the player can understand the connection.

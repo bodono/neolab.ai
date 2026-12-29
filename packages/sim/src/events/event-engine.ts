@@ -188,12 +188,22 @@ export interface EventOptionPreview {
   readonly immediateEffects: readonly EventEffectDefinition[];
   readonly uncertainty: "none" | "precommitted-checks";
   readonly checkCount: number;
-  /** Player-safe authored promises only; success branches and probabilities stay hidden. */
+  /** The authored odds in words. The exact chances and the rolled result stay hidden. */
   readonly likelihoodPromises: readonly {
     readonly checkId: string;
     readonly label: EventLikelihoodLabel;
   }[];
+  readonly stakes: readonly EventGambleStakes[];
   readonly confirmationRequired: boolean;
+}
+
+/** What each way a gamble can go would change, so that the player knows what they bet. */
+export interface EventGambleStakes {
+  readonly checkId: string;
+  /** False when the consequences come later, and keep to themselves until then. */
+  readonly settled: boolean;
+  readonly well: readonly EventEffectDefinition[];
+  readonly badly: readonly EventEffectDefinition[];
 }
 
 export interface EventResolution {
@@ -1185,6 +1195,26 @@ export function previewEventOption(
         ? []
         : [{ checkId: check.id, label: check.likelihoodPromise.label }],
     ),
+    stakes: option.checks.filter(isGamble).map((check) => {
+      const settled = gambleSettles(check);
+      const good = check.likelihoodPromise?.successOutcomeIds ?? [];
+      const changes = (well: boolean) =>
+        settled
+          ? check.outcomes
+              .filter(({ id }) => good.includes(id) === well)
+              .flatMap(({ effects }) =>
+                scaleEventCash(effects, cashMultiplier)
+                  .map((effect) => effectAsItLands(state, content, effect))
+                  .filter(({ kind }) => kind !== "set-flag"),
+              )
+          : [];
+      return {
+        checkId: check.id,
+        settled,
+        well: changes(true),
+        badly: changes(false),
+      };
+    }),
     confirmationRequired: option.confirmationRequired,
   };
 }

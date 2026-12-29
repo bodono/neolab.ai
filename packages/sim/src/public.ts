@@ -291,6 +291,7 @@ export {
   listEligibleEventDefinitions,
   formatEventMessage,
   previewEventOption,
+  type EventGambleStakes,
   type EventOptionPreview,
   type TriggerCandidate,
   type WeightedEventCandidate,
