@@ -5,7 +5,12 @@ import type {
 } from "@neolab/content-schema";
 import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
 import { readableEventDecision } from "../presentation/event-decision-copy.ts";
-import { reportLabel, reportWords } from "../presentation/report-copy.ts";
+import {
+  chancePercent,
+  firstChance,
+  reportLabel,
+  reportWords,
+} from "../presentation/report-copy.ts";
 
 import { modelConduct } from "../endgame/candidate-dossier.ts";
 import { PRESSURE_COLLISIONS } from "../endgame/crisis-stages.ts";
@@ -16,6 +21,7 @@ import {
 } from "../endgame/candidate-programme.ts";
 import {
   endingAftermathForSlug,
+  NATIONALISED_WITHOUT_CANDIDATE,
   type PauseLeftovers,
 } from "../endgame/ending-aftermaths.ts";
 import {
@@ -25,6 +31,7 @@ import {
   selectRolloutEnding,
   type EndingClass,
   type FullVictoryGap,
+  NATIONALISED_WITHOUT_CANDIDATE_EPILOGUE,
   PAUSE_WITH_NOTHING_KEPT_EPILOGUE,
   PAUSE_WITH_OTHERS_SEALED_EPILOGUE,
 } from "../endgame/endings.ts";
@@ -67,6 +74,7 @@ import {
   RIVAL_CATASTROPHE_ENDING_ID,
 } from "../rivals/candidate-countdown.ts";
 import { describeHurriedLaunch, describePastReaction } from "../rivals/race-reactions.ts";
+import { earlyEndingReport, type EarlyEndingReport } from "./early-ending-report.ts";
 import { playerLaunch, weeksToLaunchIfNominated } from "./race-view.ts";
 
 export interface PostRunLineageAudit {
@@ -214,6 +222,8 @@ export interface PostRunAuditView {
   readonly epilogueAudit: {
     readonly belief: string;
     readonly truth: string;
+    /** Whether the model this is about was real. Absent when no model was a candidate. */
+    readonly verdict?: PostRunLineageAudit["superintelligenceTruth"];
     readonly pivotalMoment?: PostRunPivotalMoment;
   };
   readonly lineageTruth: readonly PostRunLineageAudit[];
@@ -1073,41 +1083,54 @@ function epilogueAudit(
   state: Readonly<GameState>,
   lineageTruth: PostRunAuditView["lineageTruth"],
   proofLedger: PostRunAuditView["capabilityProofLedger"],
+  early: EarlyEndingReport | undefined,
 ): PostRunAuditView["epilogueAudit"] {
+  const endedBy = early?.modelId === undefined ? undefined : state.models[early.modelId];
   const nomination = nominatedCandidateModelId(state);
   // Without a nomination every lineage's nominatedModelId is undefined, so an
   // unguarded match would describe whichever lab, rival or not, comes first.
   const focusLineage =
-    (nomination === undefined
-      ? undefined
-      : lineageTruth.find((lineage) => lineage.nominatedModelId === nomination)) ??
-    lineageTruth.find((lineage) => lineage.isPlayerLineage);
+    endedBy === undefined
+      ? ((nomination === undefined
+          ? undefined
+          : lineageTruth.find((lineage) => lineage.nominatedModelId === nomination)) ??
+        lineageTruth.find((lineage) => lineage.isPlayerLineage))
+      : lineageTruth.find((lineage) => lineage.lineageId === endedBy.lineageId);
   const focusProof = [...proofLedger]
-    .filter(
-      (proof) => focusLineage === undefined || proof.lineageId === focusLineage.lineageId,
+    .filter((proof) =>
+      focusLineage === undefined
+        ? endedBy === undefined
+        : proof.lineageId === focusLineage.lineageId,
     )
     .sort((left, right) => right.resolvedAtWeek - left.resolvedAtWeek)[0];
   const belief =
     focusProof === undefined
       ? focusLineage === undefined
-        ? "None of your models was ever tested as a candidate."
-        : `The lab never finished a test. It had only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% starting chance, set when ${focusLineage.firstQualifyingModelName} became a candidate.`
+        ? endedBy === undefined
+          ? "None of your models was ever tested as a candidate."
+          : `${endedBy.displayName} was never a candidate, so nobody had asked whether it was the real thing.`
+        : `The lab never finished a capability proof. It had only the ${(focusLineage.probabilityAtFirstCrossing * 100).toFixed(0)}% starting chance, set when ${focusLineage.firstQualifyingModelName} became a candidate.`
       : `The latest capability proof came back ${reportWords(focusProof.resultId)}. It scored ${focusProof.evidenceStrength.toFixed(0)} out of 100, and the evidence was rated ${focusProof.integrityLabel.toLowerCase()}.`;
-  const lostControl = gateRecords(state, latestCrisis(state)).some(
-    ({ gate, resultId }) => gate === "control" && resultId === "loss-of-control",
-  );
+  const lostControl =
+    endedBy !== undefined ||
+    gateRecords(state, latestCrisis(state)).some(
+      ({ gate, resultId }) => gate === "control" && resultId === "loss-of-control",
+    );
   const truth =
     focusLineage === undefined
-      ? "None of your models became a candidate before the run ended."
+      ? endedBy === undefined
+        ? "None of your models became a candidate before the run ended."
+        : `${endedBy.displayName} was not a superintelligence. It was clever enough to get away from you all the same.`
       : focusLineage.superintelligenceTruth === "genuine"
         ? `${focusLineage.firstQualifyingModelName} was a genuine superintelligence.${focusLineage.variants.length > 1 ? " So was every later version of it." : ""}`
         : `${focusLineage.firstQualifyingModelName} was not a superintelligence.${focusLineage.variants.length > 1 ? " Nor was any later version of it, however capable it looked." : ""}${lostControl ? " It was clever enough to get away from you all the same. The real thing does that more often, but a model doesn't have to be real to be dangerous." : ""}`;
-  const pivotalMoment = wentBankrupt(state)
-    ? weekTheMoneyRanOut(state)
-    : projectPivotalMoment(state, proofLedger);
+  const pivotalMoment = early?.moment ?? projectPivotalMoment(state, proofLedger);
   return {
     belief,
     truth,
+    ...(focusLineage === undefined
+      ? {}
+      : { verdict: focusLineage.superintelligenceTruth }),
     ...(pivotalMoment === undefined ? {} : { pivotalMoment }),
   };
 }
@@ -1768,7 +1791,7 @@ function betterEmergencyOrder(
       label,
       title: "A different emergency order",
       changedAssumption: `Suppose the last order had been "${best.label}".`,
-      modelledEffect: `It had a ${percent(best.probability)} chance of stopping the model. The order you gave had ${percent(given.probability)}. Neither was ever certain.`,
+      modelledEffect: `Its chance of stopping the model was ${percent(best.probability)}. The order you gave had ${percent(given.probability)}. Neither was ever certain.`,
     },
   ];
 }
@@ -1777,8 +1800,12 @@ function projectCounterfactuals(
   state: Readonly<GameState>,
   content: CompiledContent,
   derivedScores: DerivedEndgameScores | undefined,
+  early: EarlyEndingReport | undefined,
 ): PostRunAuditView["counterfactuals"] {
   const label = "WHAT IF" as const;
+  if (early !== undefined) {
+    return early.alternatives.slice(0, 3).map((item) => ({ label, ...item }));
+  }
   const results: Array<PostRunAuditView["counterfactuals"][number]> = [];
   const endgame = state.endgame;
   // A lost race was lost on time. Advice about a safer launch would be beside the point.
@@ -1838,49 +1865,12 @@ function projectCounterfactuals(
   if (state.run.endingId?.endsWith("the-long-pause") === true) {
     results.push(...candidatesLeftInTheVault(state, label));
   }
-  if (results.length < 2 && wentBankrupt(state)) {
-    results.push({
-      label,
-      title: "Money before it ran out",
-      changedAssumption:
-        "Suppose you had raised money, sold a few GPUs or put a model on sale in the first months below zero.",
-      modelledEffect:
-        "The lab would have lived, and so would its place in the race. A round takes weeks to close, so in the last month it is too late to start one.",
-    });
-  }
   return results.slice(0, 3);
 }
 
 function wentBankrupt(state: Readonly<GameState>): boolean {
   return state.run.endingId?.endsWith("the-worlds-most-expensive-insolvency") === true;
 }
-
-/** The first week of the year below zero that ended the run. */
-function brokeSince(state: Readonly<GameState>): number {
-  const lab = state.labs[state.run.playerLabId];
-  return Math.max(0, state.run.tick - (lab?.finance.consecutiveNegativeCashWeeks ?? 0));
-}
-
-function weekTheMoneyRanOut(state: Readonly<GameState>): PostRunPivotalMoment {
-  return {
-    week: brokeSince(state),
-    title: "The week the money ran out",
-    observableEvidence:
-      "The cash balance went below zero, and the bank started to count.",
-    remainingChoice:
-      "The lab still had a year. It could have raised money, sold GPUs, put a model on sale or spent less.",
-  };
-}
-
-function bankruptcyCauses(state: Readonly<GameState>): readonly string[] {
-  const cash = state.labs[state.run.playerLabId]?.finance.cash ?? 0;
-  return [
-    `The money ran out in ${formatGameWeekInText(brokeSince(state))} and did not come back. By the end the lab was ${formatValuation(Math.abs(cash))} short.`,
-  ];
-}
-
-const BANKRUPTCY_EVIDENCE =
-  "The cash balance, at the top of every page. It had a minus sign in front of it for a year.";
 
 /** Another lab's superintelligence ended the run, well or badly. */
 function rivalWonRace(state: Readonly<GameState>): boolean {
@@ -2364,15 +2354,11 @@ function openWarnings(
   return `${signs} ${then === 1 ? "It was" : then === 2 ? "Both were" : "All were"} settled after it.`;
 }
 
-/** What the lab could not have known: how likely it was, before any test, that a model was real. */
-function firstChance(name: string, chance: number, truth: string): string {
-  return `Before any test of it, the chance that ${name} was a real superintelligence was ${chancePercent(chance)}. ${truth}`;
-}
-
 function mechanicalCauses(
   state: Readonly<GameState>,
   content: CompiledContent,
   counterfactuals: PostRunAuditView["counterfactuals"],
+  early: EarlyEndingReport | undefined,
 ) {
   const raceLost = rivalWonRace(state);
   // Only what was still open can have ended the run. An earlier launch is told
@@ -2433,7 +2419,7 @@ function mechanicalCauses(
   return {
     weakestGates: [
       ...(raceLost ? raceCauses(state, content) : []),
-      ...(wentBankrupt(state) ? bankruptcyCauses(state) : []),
+      ...(early?.causes ?? []),
       ...(pausedAfter?.deployedAtWeek === undefined
         ? []
         : [
@@ -2442,12 +2428,13 @@ function mechanicalCauses(
       ...failures,
     ],
     evidenceAvailableBeforeFailure: [
-      ...(wentBankrupt(state) ? [BANKRUPTCY_EVIDENCE] : []),
+      ...(early?.evidence ?? []),
       ...(raceLost ? raceEvidence(state, content) : []),
       ...evidence,
     ],
     irreducibleUncertainty: [
       ...(raceLost ? raceChance(state, content) : []),
+      ...(early?.chance ?? []),
       ...new Set(irreducible),
     ],
     strategicAlternatives: counterfactuals.map((item) => item.title),
@@ -2493,12 +2480,6 @@ const HARM_CHANCES: Partial<Readonly<Record<GateResolutionState["gate"], string>
   extinction: "extinction",
 };
 
-function chancePercent(probability: number): string {
-  if (probability > 0 && probability < 0.01) return "under 1%";
-  if (probability < 1 && probability > 0.99) return "over 99%";
-  return `${(probability * 100).toFixed(0)}%`;
-}
-
 function gateChance(
   gate: Readonly<GateResolutionState>,
   probability: number,
@@ -2527,7 +2508,10 @@ function gateRandomness(gate: Readonly<GateResolutionState> | undefined): string
 function readableGates(
   state: Readonly<GameState>,
   ending: Pick<ReturnType<typeof getEndingDefinition>, "displayName" | "mechanicalCause">,
+  early: EarlyEndingReport | undefined,
 ): PostRunAuditView["readableGates"] {
+  // It got out before a launch, so no step of a launch has a record of it.
+  const brokeOut = early?.modelId !== undefined;
   const crisis = latestCrisis(state);
   const records = gateRecords(state, crisis);
   const record = (gate: GateResolutionState["gate"]) =>
@@ -2558,22 +2542,27 @@ function readableGates(
     {
       id: "human-control",
       title: "1. Human control",
-      status: didPass(control, ["control-held"]),
-      result: reportLabel(control?.resultId ?? "not-reached"),
-      explanation:
-        control?.resultId === "control-held"
+      status: brokeOut ? "failed" : didPass(control, ["control-held"]),
+      result: reportLabel(
+        brokeOut ? "loss-of-control" : (control?.resultId ?? "not-reached"),
+      ),
+      explanation: brokeOut
+        ? `${modelName(state, early.modelId)} got out of the lab before anything was launched, and nobody got it back.`
+        : control?.resultId === "control-held"
           ? "People could still switch it off, and it still answered to them."
           : control?.resultId === "loss-of-control"
             ? emergency?.resultId === "emergency-contained"
               ? "It slipped out of the lab's control. The emergency response got it back, but the programme did not survive."
               : "It slipped out of the lab's control, and the emergency response did not get it back."
             : "The run ended before this was put to the test.",
-      knownBeforehand:
-        review === undefined
+      knownBeforehand: brokeOut
+        ? early.evidence.join(" ")
+        : review === undefined
           ? noReview
           : `The final review rated the lab's evidence about control as ${review.controlConfidence.toLowerCase()}, with ${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign" : "warning signs"} still open.`,
-      hiddenOrRandom:
-        emergency === undefined
+      hiddenOrRandom: brokeOut
+        ? (early.chance[0] ?? "Nothing was decided here.")
+        : emergency === undefined
           ? gateRandomness(control)
           : `${gateRandomness(control)} Emergency response: ${gateRandomness(emergency)}`,
     },
@@ -2641,7 +2630,9 @@ function readableGates(
           ? `The emergency response failed, so the worst became possible. ${gateRandomness(extinction)}${pathway === undefined ? "" : ` ${gateRandomness(pathway)}`}`
           : catastrophe?.resultId === "averted-by-emergency-response"
             ? "The emergency response worked, so a catastrophe never became possible."
-            : "There was no catastrophe to come before this ending.",
+            : brokeOut
+              ? "This was the catastrophe. After it there was nothing left to decide."
+              : "There was no catastrophe to come before this ending.",
     },
   ];
 }
@@ -2761,7 +2752,8 @@ function runEndingModelId(
 ): ModelId | undefined {
   return state.endgame.stage === "resolved"
     ? state.endgame.candidateModelId
-    : rivalAscendanceIdentity(state, content)?.modelId;
+    : (rivalAscendanceIdentity(state, content)?.modelId ??
+        earlyEndingReport(state, content)?.modelId);
 }
 
 function terminalEndingSafetyProfile(
@@ -2845,6 +2837,13 @@ const PAUSE_EPILOGUES: Readonly<Partial<Record<PauseLeftovers, string>>> = {
   "other-candidates": PAUSE_WITH_OTHERS_SEALED_EPILOGUE,
 };
 
+function everHeldCandidate(state: Readonly<GameState>): boolean {
+  return Object.values(state.models).some(
+    ({ ownerLabId, candidateArtifact }) =>
+      ownerLabId === state.run.playerLabId && candidateArtifact !== undefined,
+  );
+}
+
 function resolveEndingPresentation(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -2866,6 +2865,13 @@ function resolveEndingPresentation(
     aftermathTimeline: endingAftermathForSlug(slug, safety, leftovers),
     mechanicalCause: explainedCause(state, content, ending),
   };
+  if (slug === "nationalised-future" && !everHeldCandidate(state)) {
+    return {
+      ...base,
+      epilogue: NATIONALISED_WITHOUT_CANDIDATE_EPILOGUE,
+      aftermathTimeline: NATIONALISED_WITHOUT_CANDIDATE,
+    };
+  }
   if (!ending.id.endsWith("rival-ascendance")) return base;
 
   const winner = rivalAscendanceIdentity(state, content);
@@ -2915,7 +2921,8 @@ export function projectPostRunAudit(
     state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
       ? undefined
       : calculateDerivedEndgameScores(deriveEndgameScoreInputs(state, content));
-  const counterfactuals = projectCounterfactuals(state, content, derivedScores);
+  const early = earlyEndingReport(state, content);
+  const counterfactuals = projectCounterfactuals(state, content, derivedScores, early);
   const lineageTruth = projectLineageTruth(state, content);
   const capabilityProofLedger = projectCapabilityProofLedger(state);
   const artifactCustody = projectArtifactCustody(state, content);
@@ -2932,8 +2939,8 @@ export function projectPostRunAudit(
       mechanicalCause: presentation.mechanicalCause,
       endedAtWeek: state.run.tick,
     },
-    mechanicalCauses: mechanicalCauses(state, content, counterfactuals),
-    epilogueAudit: epilogueAudit(state, lineageTruth, capabilityProofLedger),
+    mechanicalCauses: mechanicalCauses(state, content, counterfactuals, early),
+    epilogueAudit: epilogueAudit(state, lineageTruth, capabilityProofLedger, early),
     lineageTruth,
     capabilityProofLedger,
     artifactCustody,
@@ -2963,7 +2970,7 @@ export function projectPostRunAudit(
       }),
     earlierAttempts: projectEarlierAttempts(state),
     ...(earlierLaunch === undefined ? {} : { gatesFromEarlierLaunch: earlierLaunch }),
-    readableGates: readableGates(state, presentedEnding),
+    readableGates: readableGates(state, presentedEnding, early),
     modelTruth: playerModels.map((model) => ({
       modelId: model.id,
       displayName: model.displayName,
