@@ -1582,6 +1582,9 @@ export interface ModelCardView {
     Record<
       string,
       {
+        readonly displayName: string;
+        /** The rung before it on the ladder, which has to be planned first. */
+        readonly requires?: string;
         readonly totalFlopLabel: string;
         readonly durationWeeks: number;
         readonly cashCostMillions: number;
@@ -5654,6 +5657,10 @@ function projectModels(
             return [
               definition.id,
               {
+                displayName: definition.displayName,
+                ...(definition.requiresEvaluationId === undefined
+                  ? {}
+                  : { requires: definition.requiresEvaluationId }),
                 totalFlopLabel:
                   quote.totalFlop > 0 ? formatTotalFlop(quote.totalFlop) : "no compute",
                 durationWeeks: quote.durationWeeks,

@@ -32,6 +32,8 @@ interface UsualStep {
   readonly detail: string;
   /** Why the player may not want it this time. It then starts unticked. */
   readonly caution?: string;
+  /** What is not quite the same this time, though there is no reason to stop for it. */
+  readonly note?: string;
   /** Why it can't be done this time. It is shown, so that nobody looks for it. */
   readonly blocked?: string;
   /** Each is one project, or one setting that goes with it. */
@@ -41,7 +43,22 @@ interface UsualStep {
 
 const WORSE_THAN_THE_BEST = "It scores below your best model.";
 
+type ModelCard = GameView["models"]["cards"][number];
+
 const weeks = (count: number): string => `${String(count)} week${count === 1 ? "" : "s"}`;
+
+/** Every test, each one after the test it builds on. */
+function ladder(card: ModelCard): readonly string[] {
+  const order: string[] = [];
+  const add = (id: string): void => {
+    const test = card.evaluationCommitments[id];
+    if (test === undefined || order.includes(id)) return;
+    if (test.requires !== undefined) add(test.requires);
+    order.push(id);
+  };
+  for (const id of Object.keys(card.evaluationCommitments)) add(id);
+  return order;
+}
 
 /**
  * The tests of the last model that had any, as far as this one can have them. If there
@@ -62,23 +79,39 @@ function testsStep(
     .toSorted((left, right) => right.trainedAtTick - left.trainedAtTick);
   const last = earlier[0];
   if (card === undefined || last === undefined) return undefined;
-  const possible = Object.entries(card.evaluationCommitments).flatMap(
-    ([definitionId, commitment]) => {
-      const command = evaluationCommand(
-        view,
-        modelId,
-        definitionId,
-        commitment.suggestedDurationWeeks,
-      );
-      const validation = runtime.validate(command);
-      const quote = validation.ok ? validation.preview.evaluationQuote : undefined;
-      return quote === undefined ? [] : [{ definitionId, command, quote }];
-    },
-  );
-  const testedLike = (model: (typeof earlier)[number]) =>
-    possible.filter(({ definitionId }) =>
+  const command = (definitionId: string) =>
+    evaluationCommand(
+      view,
+      modelId,
+      definitionId,
+      card.evaluationCommitments[definitionId]?.suggestedDurationWeeks,
+    );
+  const canHave = (definitionId: string) => runtime.validate(command(definitionId)).ok;
+  const testsOf = (
+    definitionIds: readonly string[],
+  ): readonly (ModelCard["evaluationCommitments"][string] & {
+    readonly definitionId: string;
+  })[] =>
+    definitionIds.flatMap((definitionId) => {
+      const test = card.evaluationCommitments[definitionId];
+      return test === undefined ? [] : [{ definitionId, ...test }];
+    });
+  /** A test may follow one that is still to be done, so the ladder is planned whole. */
+  const testedLike = (model: ModelCard) => {
+    const had = ladder(card).filter((definitionId) =>
       model.evaluations.some((evaluation) => evaluation.definitionId === definitionId),
     );
+    const planned: string[] = [];
+    for (const test of testsOf(had)) {
+      if (
+        canHave(test.definitionId) ||
+        (test.requires !== undefined && planned.includes(test.requires))
+      ) {
+        planned.push(test.definitionId);
+      }
+    }
+    return testsOf(planned);
+  };
   // A weak model often goes without. That says nothing about the next good one.
   const before = earlier.find((model) => testedLike(model).length > 0) ?? last;
   const sameAgain = testedLike(before);
@@ -86,27 +119,46 @@ function testsStep(
     sameAgain.length === 0 &&
     view.politics.office.promise?.kind === "evaluate-first" &&
     card.deployment.launchPromiseWarning !== undefined;
-  const tests = promised
-    ? possible
-        .toSorted(
-          (left, right) => left.quote.cashCostMillions - right.quote.cashCostMillions,
-        )
+  const wanted = promised
+    ? testsOf(ladder(card).filter(canHave))
+        .toSorted((left, right) => left.cashCostMillions - right.cashCostMillions)
         .slice(0, 1)
     : sameAgain;
+  // The lab pays for the whole ladder at once, so it climbs as far as it can afford.
+  const tests: (typeof wanted)[number][] = [];
+  let cost = 0;
+  let aura = 0;
+  for (const test of wanted) {
+    cost += test.cashCostMillions;
+    aura += test.auraCost;
+    if (
+      tests.length > 0 &&
+      (cost > view.finance.balanceMillions || aura > view.topBar.aura.spendable)
+    ) {
+      cost -= test.cashCostMillions;
+      break;
+    }
+    tests.push(test);
+  }
   if (tests.length === 0) return undefined;
-  const cost = tests.reduce((sum, { quote }) => sum + quote.cashCostMillions, 0);
+  const missing = wanted.slice(tests.length);
   return {
     id: "tests",
     title: promised
       ? "Test it first, as you promised"
       : `Test it like ${before.displayName}`,
-    detail: `${tests.map(({ quote }) => quote.displayName).join(", ")} · ${formatValuation(cost)}`,
+    detail: `${tests.map(({ displayName }) => displayName).join(", ")} · ${formatValuation(cost)}`,
+    ...(missing.length === 0
+      ? {}
+      : {
+          note: `There isn't enough money or Aura for the ${missing.map(({ displayName }) => displayName).join(" and the ")} as well.`,
+        }),
     ...(!labBest
       ? { caution: WORSE_THAN_THE_BEST }
       : !promised && before !== last
         ? { caution: `${last.displayName} went without.` }
         : {}),
-    commands: tests.map(({ command }) => command),
+    commands: tests.map(({ definitionId }) => command(definitionId)),
     projects: tests.length,
   };
 }
@@ -206,8 +258,20 @@ function trainingStep(
   const { cleanRun, totalLoss } = quote.reliability;
   const leaves = whatARunLeaves(view, quote.reservedPhysicalGpus);
   const promiseWarning = view.politics.office.promise?.warnings.training;
+  const best = Math.max(
+    0,
+    ...view.models.cards.map(({ frontierCapabilityEstimate, retiredAs }) =>
+      retiredAs === undefined ? frontierCapabilityEstimate : 0,
+    ),
+  );
   const cautions = [
     ...(promiseWarning === undefined ? [] : [promiseWarning]),
+    // The same small run again and again falls behind, and nothing else says so.
+    ...((low + high) / 2 <= best
+      ? [
+          `It probably won't beat your best model, at FC ${best.toFixed(0)}. A bigger or longer run might.`,
+        ]
+      : []),
     ...(cleanRun < EVEN_CHANCE
       ? [
           `It will probably run into trouble. The chance of losing it for good is ${String(Math.round(totalLoss * 100))}%.`,
@@ -317,6 +381,7 @@ export function TheUsual({
           <span>
             <strong>{step.title}</strong>
             <small>{step.detail}</small>
+            {step.note === undefined ? null : <small>{step.note}</small>}
             {(step.blocked ?? step.caution) === undefined ? null : (
               <small className="the-usual-caution">{step.blocked ?? step.caution}</small>
             )}
