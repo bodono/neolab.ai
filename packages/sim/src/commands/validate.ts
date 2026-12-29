@@ -145,6 +145,7 @@ import type {
   CommandValidation,
   ChooseGenericAdvanceCommand,
   ChoosePublicationPolicyCommand,
+  SetPaperOrderCommand,
   GameCommand,
   RuleViolation,
   BuyGpusCommand,
@@ -691,6 +692,13 @@ function validateGenericAdvance(
     });
   }
 }
+
+const PAPER_ORDER_PREVIEWS: Readonly<Record<SetPaperOrderCommand["order"], string>> = {
+  "publish-openly":
+    "Every new paper will be published at once, without stopping the clock",
+  "keep-secret": "Every new paper will be kept secret, without stopping the clock",
+  ask: "Each new paper will be put to you first",
+};
 
 function validatePublicationPolicy(
   state: GameState,
@@ -2027,6 +2035,7 @@ export function validateCommand(
       case "investigate-anomaly":
         validateAnomalyAction(state, content, command, errors);
         break;
+      case "set-paper-order":
       case "set-warning-order":
         validatePlayerLab(state, command.labId, errors);
         break;
@@ -2318,6 +2327,8 @@ export function validateCommand(
         return "Anomaly dismissed: Safety Culture −5, Internal Candour −5; the unresolved warning remains in the Safety Case and repeated dismissals increasingly bias internal evaluations toward reassuring answers";
       case "defer-anomaly":
         return `The warning stays open, and asks again in ${String(WARNING_WAIT_WEEKS)} weeks`;
+      case "set-paper-order":
+        return PAPER_ORDER_PREVIEWS[command.order];
       case "set-warning-order":
         return command.alwaysInvestigate
           ? "Every new warning will be investigated at once. The clock stops for the answer, not for the warning"
@@ -2584,6 +2595,7 @@ export function validateCommand(
                                           command.kind === "dismiss-anomaly" ||
                                           command.kind === "defer-anomaly" ||
                                           command.kind === "investigate-anomaly" ||
+                                          command.kind === "set-paper-order" ||
                                           command.kind === "set-warning-order"
                                         ? state.run.tick
                                         : command.kind === "start-productisation"

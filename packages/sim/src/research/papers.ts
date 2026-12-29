@@ -15,7 +15,8 @@ import { awardScore } from "../engine/score.ts";
 import { isFlavourUnlockTarget } from "../engine/consumed-targets.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { LabId } from "../model/ids.ts";
-import type { GamePhase, GameState } from "../model/state.ts";
+import type { GamePhase, GameState, PaperOrder } from "../model/state.ts";
+import { officePromiseWarnings } from "../politics/office-promises.ts";
 import {
   modifierTargetDisplayLabel,
   researchProgrammeLabel,
@@ -794,9 +795,44 @@ function recordDiscovery(
   tx.emit({ kind: "paper-discovered", paperId: paper.id, labId, worldFirst });
   // A world-first discovery still needs the player's publication decision.
   // Rediscoveries are informational and surface through the side-notice lane.
-  if (isPlayer && worldFirst && !crisisHoldsLabBusiness(tx.read())) {
-    tx.requestAutoPause("paper-discovered");
+  if (!isPlayer || !worldFirst) return;
+  if (settlePaperByOrder(tx, content, paper.id)) return;
+  if (!crisisHoldsLabBusiness(tx.read())) tx.requestAutoPause("paper-discovered");
+}
+
+/**
+ * Publishes or keeps a new paper because the player once said "every one". A paper that
+ * would break a promise to a government is put to the player after all.
+ */
+function settlePaperByOrder(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  paperId: ContentId,
+): boolean {
+  const state = tx.read();
+  const order = state.labs[state.run.playerLabId]?.research.paperOrder;
+  if (
+    order === undefined ||
+    (order === "keep-secret" && officePromiseWarnings(state).secret !== undefined)
+  ) {
+    return false;
   }
+  choosePublicationPolicy(tx, content, paperId, order);
+  return true;
+}
+
+/** Settles every new paper in one way from now on, or goes back to asking. */
+export function setPaperOrder(
+  tx: SimulationTransaction,
+  labId: LabId,
+  order: PaperOrder | "ask",
+): void {
+  tx.update((draft) => {
+    const research = draft.labs[labId]?.research;
+    if (research === undefined) throw new Error(`Unknown lab ${labId}`);
+    if (order === "ask") delete research.paperOrder;
+    else research.paperOrder = order;
+  });
 }
 
 /**

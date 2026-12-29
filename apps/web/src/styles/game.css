@@ -11924,6 +11924,23 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   color: var(--ink);
   font-weight: 700;
 }
+.paper-order-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 12px;
+  font: 600 13px/1.4 var(--font-sans);
+}
+.paper-order-setting select {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+.paper-order-setting small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-weight: 400;
+}
 .research-paper-browser {
   display: grid;
   grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.15fr);
@@ -12273,6 +12290,10 @@ html[data-theme="dark"] .research-programme-select .programme-level-input small 
   display: block;
   margin-top: 2px;
   color: var(--muted);
+}
+.discovery-dialog .research-direction-standing small {
+  color: #b9c7c2;
+  font: 400 13px/1.4 var(--font-sans);
 }
 .research-standing-path {
   display: flex;

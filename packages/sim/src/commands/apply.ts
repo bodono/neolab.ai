@@ -21,7 +21,11 @@ import type { GameCommand } from "./types.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
 import { RandomOracleV1 } from "../random/oracle.ts";
 import { validateCommand } from "./validate.ts";
-import { choosePublicationPolicy, releaseKeptDiscovery } from "../research/papers.ts";
+import {
+  choosePublicationPolicy,
+  releaseKeptDiscovery,
+  setPaperOrder,
+} from "../research/papers.ts";
 import { chooseGenericAdvance, clearStandingPath } from "../research/research.ts";
 import { startTrainingRun } from "../training/training.ts";
 import { startAgiComponent } from "../endgame/candidate-programme.ts";
@@ -326,6 +330,10 @@ export function applyCommand(
       const projectId = investigateAnomaly(tx, content, command.anomalyId);
       activateEligibleQueuedProjects(tx, content, [command.labId]);
       synchroniseAnomalyProjectDueDate(tx, projectId);
+      break;
+    }
+    case "set-paper-order": {
+      setPaperOrder(tx, command.labId, command.order);
       break;
     }
     case "set-warning-order": {
