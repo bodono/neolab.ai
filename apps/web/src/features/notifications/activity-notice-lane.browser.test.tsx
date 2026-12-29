@@ -16,6 +16,7 @@ function rivalProjectView(completed = 2): GameView {
     people: { roster: [] },
     presentationQueue: [],
     models: { autonomy: {} },
+    facilities: {},
     world: {
       rivals: [
         { labId: "lab:rival:humanic", candidateWorks: { building: 0, completed } },
@@ -60,6 +61,7 @@ describe("ActivityNoticeLane", () => {
           onInspectAccess={vi.fn()}
           onInspectRival={onInspectRival}
           onInspectResearcher={vi.fn()}
+          onPutFirst={vi.fn()}
         />,
       );
     });
@@ -88,12 +90,50 @@ describe("ActivityNoticeLane", () => {
           onInspectAccess={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
+          onPutFirst={vi.fn()}
         />,
       );
     });
     expect(mount.querySelector(".rival-component-update")?.textContent).toContain(
       "The next strong model it trains could start its clock.",
     );
+  });
+
+  it("offers new work the front of the queue, with what that costs", () => {
+    const onPutFirst = vi.fn();
+    const view = {
+      ...rivalProjectView(),
+      facilities: {
+        queueAdvice: {
+          projectId: "project:launch",
+          displayName: "Standard launch",
+          startsInWeeks: 36,
+          firstStartsInWeeks: 1,
+          delayed: { displayName: "Fusion Reactor Array", weeks: 4 },
+        },
+      },
+    } as unknown as GameView;
+    act(() => {
+      root.render(
+        <ActivityNoticeLane
+          view={view}
+          suppressed={false}
+          onAcknowledgePresentation={vi.fn()}
+          onInspectAccess={vi.fn()}
+          onInspectRival={vi.fn()}
+          onInspectResearcher={vi.fn()}
+          onPutFirst={onPutFirst}
+        />,
+      );
+    });
+    const notice = mount.querySelector<HTMLElement>(".queue-advice");
+    expect(notice?.textContent).toContain("Standard launch starts in about 36 weeks");
+    expect(notice?.textContent).toContain(
+      "Put first, it starts in about 1 week. Fusion Reactor Array then starts 4 weeks later.",
+    );
+    act(() => notice?.querySelector<HTMLButtonElement>(".notice-action")?.click());
+    expect(onPutFirst).toHaveBeenCalledWith("project:launch");
+    expect(mount.querySelector(".queue-advice")).toBeNull();
   });
 
   it("says what a model's access has become, once, and leads back to it", () => {
@@ -120,6 +160,7 @@ describe("ActivityNoticeLane", () => {
             onInspectAccess={onInspectAccess}
             onInspectRival={vi.fn()}
             onInspectResearcher={vi.fn()}
+            onPutFirst={vi.fn()}
           />,
         );
       });

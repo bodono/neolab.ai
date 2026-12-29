@@ -1620,7 +1620,7 @@ Continuous research and model serving do not consume project slots. Training, pr
 - Every lab has two base slots.
 - Headquarters I, Headquarters II, and The Cross-Attention Atrium each add one slot while operational, up to an absolute maximum of five concurrent slots.
 
-The standard lab therefore begins with two slots and expands only by building. The dashboard must always show the total, every occupied slot, the waiting queue, and the source of each capacity increase. A queued project waits without paying recurring cost until a slot is free. Facility construction consumes one major-project slot until completion; there is no separate construction-crew resource. Buying hardware is a purchase/delivery, not a project. Crisis projects draw on the same pool with the floor described in section 44.3.
+The standard lab therefore begins with two slots and expands only by building. The dashboard must always show the total, every occupied slot, the waiting queue, and the source of each capacity increase. A queued project waits without paying recurring cost until a slot is free. A building may queue behind one that it stands on; it holds no slot until that one is finished. New short work that would start at least four weeks sooner at the front of the queue says so once, with the work it would delay. Facility construction consumes one major-project slot until completion; there is no separate construction-crew resource. Buying hardware is a purchase/delivery, not a project. Crisis projects draw on the same pool with the floor described in section 44.3.
 
 ## 32. Compute allocation and capacity
 

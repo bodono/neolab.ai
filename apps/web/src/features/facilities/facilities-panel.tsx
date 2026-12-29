@@ -35,8 +35,10 @@ function FacilityCatalogueCard({
     slots: facility.majorProjectSlotsRequired,
     weeks: facility.durationWeeks,
   };
-  const willQueue = majorProjectWillQueue(view, work);
-  const queueWait = majorProjectWait(view, work);
+  // It has to stand on something that is still being built, so it can only queue.
+  const waitsFor = facility.waitsForDisplayNames.join(" and ");
+  const willQueue = waitsFor !== "" || majorProjectWillQueue(view, work);
+  const queueWait = waitsFor === "" ? majorProjectWait(view, work) : `behind ${waitsFor}`;
   const buttonLabel = facility.upcoming
     ? "Upcoming"
     : facility.completed

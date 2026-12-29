@@ -12,6 +12,7 @@ import { quoteGpuPurchase } from "../../compute/gpu-market.ts";
 import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
+import { collectInvariantViolations } from "../../engine/invariants.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import {
   calculateFacilityCapacity,
@@ -23,6 +24,7 @@ import { cashMillions } from "../../model/units.ts";
 import { governmentTrustFloor } from "../../politics/politics.ts";
 import { seed128 } from "../../random/seed.ts";
 import { calculateResearchOutputModifier } from "../../research/research.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import {
   advanceProjects,
   calculateProjectCapacity,
@@ -49,13 +51,7 @@ function newState(cash = 100): GameState {
   return draft;
 }
 
-function constructionCommand(
-  state: GameState,
-  definitionId:
-    | "base:facility.power-and-cooling-1"
-    | "base:facility.server-hall"
-    | "base:facility.data-centre-1",
-) {
+function constructionCommand(state: GameState, definitionId: string) {
   return {
     kind: "start-facility-construction" as const,
     meta: {
@@ -174,6 +170,71 @@ describe("facility content and quotes", () => {
     });
     expect(dataCentreQuote.blockers).toEqual(
       expect.arrayContaining(["Requires Server Hall", "Requires Power and Cooling I"]),
+    );
+  });
+
+  it("lets a building queue behind the ones it stands on, once they are ordered", () => {
+    const state = newState();
+    const dataCentre = (now: GameState) =>
+      quoteFacilityConstruction(
+        now,
+        content,
+        now.run.playerLabId,
+        contentId("base:facility.data-centre-1"),
+      );
+    const build = (now: GameState, id: string) =>
+      applyCommand(now, content, constructionCommand(now, id)).state;
+    const one = build(state, "base:facility.power-and-cooling-1");
+    expect(dataCentre(one)).toMatchObject({
+      waitsForFacilityIds: ["base:facility.power-and-cooling-1"],
+      blockers: ["Requires Server Hall"],
+    });
+    const both = build(one, "base:facility.server-hall");
+    expect(dataCentre(both).blockers).toEqual([]);
+
+    // It is paid for now, waits for both, and starts the week that they stand,
+    // ahead of what was ordered after it.
+    const waiting = [
+      "base:facility.data-centre-1",
+      "base:facility.headquarters-1",
+      "base:facility.press-office",
+    ].reduce(build, both);
+    const status = (now: GameState, id: string) =>
+      Object.values(now.projects).find(
+        ({ payload }) =>
+          payload.kind === "construction" && payload.facilityDefinitionId === id,
+      )?.status;
+    const label = (now: GameState) =>
+      projectGameView(now, content, {
+        viewerLabId: now.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).facilities.projects.find(({ displayName }) => displayName === "Data Centre I")
+        ?.progressLabel;
+    expect(status(waiting, "base:facility.data-centre-1")).toBe("queued");
+    expect(label(waiting)).toBe(
+      "Queued · waiting for Server Hall and Power and Cooling I; starts in about 9 weeks",
+    );
+    const standing = advance(waiting, 9);
+    expect(status(standing, "base:facility.data-centre-1")).toBe("active");
+    expect(status(standing, "base:facility.headquarters-1")).toBe("active");
+    expect(status(standing, "base:facility.press-office")).toBe("queued");
+    expect(collectInvariantViolations(standing)).toEqual([]);
+
+    // Calling off what it needs leaves it waiting, and says why.
+    const power = Object.values(waiting.projects).find(
+      ({ payload }) =>
+        payload.kind === "construction" &&
+        payload.facilityDefinitionId === "base:facility.power-and-cooling-1",
+    );
+    if (power === undefined) throw new Error("The power station is missing");
+    const stranded = applyCommand(waiting, content, {
+      ...constructionCommand(waiting, "base:facility.power-and-cooling-1"),
+      kind: "cancel-project",
+      projectId: power.id,
+    } as never).state;
+    expect(label(stranded)).toBe(
+      "Queued · needs Power and Cooling I, which nobody is building",
     );
   });
 
@@ -561,20 +622,20 @@ describe("project scheduling and construction", () => {
       },
     );
 
-    // Bypass prerequisite validation to show that construction fills the same
-    // two slots and a third build waits in the ordinary project queue.
+    // Construction fills the same two slots, and a third build waits in the
+    // ordinary project queue.
     const tx = createTransaction(first);
     startConstructionProject(
       tx,
       content,
       state.run.playerLabId,
-      contentId("base:facility.data-centre-1"),
+      contentId("base:facility.headquarters-1"),
     );
     startConstructionProject(
       tx,
       content,
       state.run.playerLabId,
-      contentId("base:facility.power-and-cooling-2"),
+      contentId("base:facility.press-office"),
     );
     const twoQueued = tx.commit({ description: "scheduler fixture" }).state;
     const afterWeek = advance(twoQueued, 1);
@@ -591,7 +652,7 @@ describe("project scheduling and construction", () => {
       "queued",
     ]);
     expect(projects[0]?.progress).toBeCloseTo(1 / 9);
-    expect(projects[1]?.progress).toBeCloseTo(1 / 18);
+    expect(projects[1]?.progress).toBeCloseTo(1 / 12);
     expect(projects[2]?.progress).toBe(0);
     expect(
       calculateProjectCapacity(afterWeek, content, state.run.playerLabId),
@@ -614,7 +675,7 @@ describe("project scheduling and construction", () => {
       "active",
     ]);
     expect(handedOffProjects[0]?.progress).toBe(1);
-    expect(handedOffProjects[1]?.progress).toBeCloseTo(0.5);
+    expect(handedOffProjects[1]?.progress).toBeCloseTo(0.75);
     expect(handedOffProjects[2]?.progress).toBe(0);
     expect(handedOffProjects[2]?.startedAt).toBe(afterFirstCompletion.run.tick);
     expect(

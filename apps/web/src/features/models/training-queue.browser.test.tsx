@@ -22,7 +22,8 @@ import { ModelsWorkspace } from "./models-workspace.tsx";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const content = loadBrowserCompiledContent();
-const BUILDING = "base:facility.staff-commons-1";
+// It needs no other building first, so it can hold its place in the queue.
+const BUILDING = "base:facility.headquarters-1";
 
 function firstId(record: Readonly<Record<string, unknown>>): string {
   const id = Object.keys(record)[0];

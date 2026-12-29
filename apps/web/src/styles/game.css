@@ -2469,6 +2469,12 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   font: 700 10px var(--font-mono);
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .major-project-action {
+    min-width: 44px;
+    min-height: 40px;
+  }
+}
 .major-project-action:hover:not(:disabled),
 .major-project-action:focus-visible {
   border-color: var(--ink);
@@ -5820,6 +5826,13 @@ html:not([data-theme="dark"])
 }
 .activity-notice-lane .notice-action {
   margin-top: 9px;
+}
+@media (pointer: coarse) {
+  .activity-notice-lane header button,
+  .activity-notice-lane .notice-action {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
 }
 .audio-event-notice {
   padding: 12px 14px;

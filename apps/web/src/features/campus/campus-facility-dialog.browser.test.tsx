@@ -48,6 +48,7 @@ const detail: GameView["facilities"]["catalogue"][number] = {
   supportedOwnedGpuCount: 4_000,
   prerequisiteDisplayNames: [],
   unmetPrerequisiteDisplayNames: [],
+  waitsForDisplayNames: [],
   benefits: [
     {
       label: "Knowledge diffusion rate +0.25",

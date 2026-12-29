@@ -12,6 +12,7 @@ import { downloadBlob } from "../app/download-blob.ts";
 import { useGameSession, useGameStore } from "../app/runtime-provider.tsx";
 import {
   chooseFalseDawnPathCommand,
+  moveQueuedProjectCommand,
   reviewRivalRaceCommand,
   pressureCollisionCommand,
   rolloutDecisionCommand,
@@ -1646,6 +1647,9 @@ export function GameShell({
         onInspectAccess={() => revealAttentionPanel("agi", "autonomy-title")}
         onInspectRival={inspectRivalNotice}
         onInspectResearcher={inspectResearcherNotice}
+        onPutFirst={(projectId) =>
+          runtime.dispatch(moveQueuedProjectCommand(view, projectId, "first"))
+        }
       />
 
       {saveProblem === undefined ||

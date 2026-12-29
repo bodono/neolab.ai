@@ -28,6 +28,7 @@ import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { forecastQueue, planQueuedProjectStarts } from "../project-framework.ts";
 import { quoteProjectCancellation } from "../project-control.ts";
+import { queueAdvice } from "../queue-advice.ts";
 import { quoteRoundTheClock } from "../round-the-clock.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -64,7 +65,7 @@ function addProject(
   name: string,
   slots: number,
   status: ProjectState["status"] = "queued",
-  facility = "base:facility.staff-commons-1",
+  facility = "base:facility.power-and-cooling-1",
   weeks = 20,
 ): ProjectId {
   const id = `run:project:${name}` as ProjectId;
@@ -268,6 +269,39 @@ describe("the project queue", () => {
     expect(ids.map((id) => began.get(id))).toEqual(expected);
   });
 
+  it("offers a new order the front of the queue, and says who would wait for it", () => {
+    const state = newState();
+    const labId = state.run.playerLabId;
+    addProject(state, "running", 1, "active", undefined, 6);
+    addProject(state, "also-running", 1, "active", undefined, 40);
+    addProject(state, "first", 1, "queued", undefined, 30);
+    // Buildings are planned on a page of their own.
+    expect(queueAdvice(state, content, labId)).toBeUndefined();
+    const launch = addProject(state, "launch", 1, "queued", undefined, 4);
+    const project = state.projects[launch];
+    if (project === undefined) throw new Error("The launch is missing");
+    project.kind = "productisation";
+    project.payload = {
+      kind: "productisation",
+      mode: "rush",
+      cashCostMillions: cashMillions(1),
+    } as never;
+    expect(queueAdvice(state, content, labId)).toMatchObject({
+      projectId: launch,
+      startsInWeeks: 36,
+      firstStartsInWeeks: 6,
+      delayed: { weeks: 4 },
+    });
+
+    // Nothing to ask once it is first, soon, or old news.
+    const ids = playerLab(state).projects.projectIds;
+    playerLab(state).projects.projectIds = [launch, ...ids.filter((id) => id !== launch)];
+    expect(queueAdvice(state, content, labId)).toBeUndefined();
+    playerLab(state).projects.projectIds = ids;
+    state.run.tick = tick(4);
+    expect(queueAdvice(state, content, labId)).toBeUndefined();
+  });
+
   it("does not guess when work waits for a paused project", () => {
     const state = newState();
     addProject(state, "running", 2, "paused");
@@ -307,7 +341,7 @@ describe("calling work off", () => {
     expect(after.projects[fusion]?.status).toBe("cancelled");
     expect(after.projects[audit]?.status).toBe("active");
     expect(after.decisionLog.at(-1)?.summary).toBe(
-      "Staff Commons called off before it began; $12M returned.",
+      "Power and Cooling I called off before it began; $12M returned.",
     );
   });
 

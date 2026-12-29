@@ -4,6 +4,7 @@ import { advanceWeeklyProgress, weeksOfWorkLeft } from "./progress.ts";
 import {
   completeFacilityConstruction,
   facilityConstructionMajorProjectSlots,
+  missingPrerequisites,
 } from "../facilities/facilities.ts";
 import type { LabId, ProjectId } from "../model/ids.ts";
 import type { GameState, ProjectKind, ProjectState } from "../model/state.ts";
@@ -43,6 +44,13 @@ export function createProjectHandlerRegistry(
 
 const constructionHandler: ProjectHandler<"construction"> = {
   kind: "construction",
+  canActivate(state, content, { ownerLabId, payload }): boolean {
+    return (
+      payload.kind !== "construction" ||
+      missingPrerequisites(state, content, ownerLabId, payload.facilityDefinitionId)
+        .length === 0
+    );
+  },
   advance(tx, _content, project): void {
     tx.update((draft) => {
       const mutable = draft.projects[project.id];
@@ -360,20 +368,46 @@ export interface SpareSlotForecast {
   readonly forWeeks: number;
 }
 
-function earlierTestUnderWay(
+/**
+ * The projects that have to end before this one can start, or undefined when one of
+ * them isn't even ordered: a test that needs an earlier test, or a building that
+ * stands on another.
+ */
+function earlierWorkUnderWay(
+  state: Readonly<GameState>,
   content: CompiledContent,
-  { payload }: ProjectState,
+  { ownerLabId, payload }: ProjectState,
   others: readonly ProjectState[],
-): ProjectId | undefined {
-  if (payload.kind !== "evaluation") return undefined;
-  const required =
-    content.evaluations.definitions[payload.evaluationDefinitionId]?.requiresEvaluationId;
-  return others.find(
-    (other) =>
-      other.payload.kind === "evaluation" &&
-      other.payload.modelId === payload.modelId &&
-      other.payload.evaluationDefinitionId === required,
-  )?.id;
+): readonly ProjectId[] | undefined {
+  const needed =
+    payload.kind === "construction"
+      ? missingPrerequisites(
+          state,
+          content,
+          ownerLabId,
+          payload.facilityDefinitionId,
+        ).map((facilityId) =>
+          others.find(
+            (other) =>
+              other.payload.kind === "construction" &&
+              other.payload.facilityDefinitionId === facilityId,
+          ),
+        )
+      : payload.kind === "evaluation"
+        ? [
+            others.find(
+              (other) =>
+                other.payload.kind === "evaluation" &&
+                other.payload.modelId === payload.modelId &&
+                other.payload.evaluationDefinitionId ===
+                  content.evaluations.definitions[payload.evaluationDefinitionId]
+                    ?.requiresEvaluationId,
+            ),
+          ]
+        : [undefined];
+  return needed.every((project) => project !== undefined)
+    ? needed.map(({ id }) => id)
+    : undefined;
 }
 
 /**
@@ -385,6 +419,7 @@ export function forecastQueue(
   state: Readonly<GameState>,
   content: CompiledContent,
   labId: LabId,
+  order: readonly ProjectState[] = queuedProjectsInOrder(state, labId),
 ): QueueForecast {
   const capacity = calculateProjectCapacity(state, content, labId);
   const running = [...runningProjects(state, labId)];
@@ -392,15 +427,17 @@ export function forecastQueue(
     running
       .filter(({ project }) => !crisisOnly || project.kind === "crisis")
       .reduce((sum, { project }) => sum + project.reservations.majorProjectSlots, 0);
-  let waiting = queuedProjectsInOrder(state, labId);
-  // A test that needs an earlier one is ready the week that one reports.
+  let waiting = order;
+  // A test that needs an earlier one is ready the week that one reports, and a
+  // building the week that the last one it needs is standing.
   const needs = new Map(
     planQueuedProjectStarts(state, content, labId).flatMap(({ project, wait }) =>
       wait === "prerequisite"
         ? [
             [
               project.id,
-              earlierTestUnderWay(
+              earlierWorkUnderWay(
+                state,
                 content,
                 project,
                 running.map((entry) => entry.project).concat(waiting),
@@ -410,7 +447,7 @@ export function forecastQueue(
         : [],
     ),
   );
-  const reported = new Set<ProjectId>();
+  const finished = new Set<ProjectId>();
   let facilityBonus = capacity.facilityBonusMajorProjectSlots;
   let week = 0;
   const startsInWeeks = new Map<ProjectId, number>();
@@ -427,8 +464,7 @@ export function forecastQueue(
     };
     const starts = serveQueue(waiting, room, ({ id }) => {
       if (!needs.has(id)) return true;
-      const earlier = needs.get(id);
-      return earlier !== undefined && reported.has(earlier);
+      return needs.get(id)?.every((earlier) => finished.has(earlier)) === true;
     });
     const left = slotsLeftByQueue(starts, room.free);
     if (left >= 1) newWorkStartsInWeeks[1] ??= week;
@@ -456,7 +492,7 @@ export function forecastQueue(
       const done = running[index];
       if (done === undefined || done.endsIn > week) continue;
       facilityBonus += bonusSlots(content, done.project);
-      reported.add(done.project.id);
+      finished.add(done.project.id);
       running.splice(index, 1);
     }
   }
