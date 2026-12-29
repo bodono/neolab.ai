@@ -1731,7 +1731,9 @@ export function GameShell({
             {researcherPauseActive ? (
               <small>
                 {researcherNeedingAttention === undefined
-                  ? `${departedResearcherName ?? "A researcher"} has already left the lab, so there is no ultimatum left to answer. The Lab feed records what happened.`
+                  ? pendingResearcherDeparture?.reason === "dismissed"
+                    ? `You let ${pendingResearcherDeparture.researcherDisplayName} go. Their place on the team is free.`
+                    : `${departedResearcherName ?? "A researcher"} has left the lab, and there is nothing left to answer. The Lab feed says why.`
                   : researcherAttentionWarning === "Ultimatum pending"
                     ? `${researcherNeedingAttention.displayName} has issued an ultimatum with ${String(researcherNeedingAttention.ultimatum?.expiresInWeeks ?? 4)} weeks remaining. Review their dossier before advancing time.`
                     : researcherNeedingAttention.rivalApproach === undefined
@@ -1743,8 +1745,10 @@ export function GameShell({
             view.finance.insolvencyClock.active ? (
               <small>
                 The lab has been below $0 for{" "}
-                {String(view.finance.insolvencyClock.consecutiveWeeks)} consecutive weeks.
-                Bankruptcy is automatic after{" "}
+                {view.finance.insolvencyClock.consecutiveWeeks === 1
+                  ? "a week"
+                  : `${String(view.finance.insolvencyClock.consecutiveWeeks)} weeks in a row`}
+                . Bankruptcy is automatic after{" "}
                 {String(view.finance.insolvencyClock.bankruptcyAtWeeks)} in a row; a
                 possible or active fundraiser does not stop the clock. Restore cash to $0
                 or above to reset it.

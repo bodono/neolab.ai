@@ -7,6 +7,29 @@ type ResearcherPoachingPresentation = Extract<
   { readonly kind: "researcher-poaching" }
 >;
 
+/** How the lab hears about it. They take turns, so a lab with many stars has new gossip. */
+const RUMOURS = [
+  "A rival has opened a private line to them.",
+  "A recruiter took them out for coffee. It was a two-hour coffee.",
+  "A recruiter has written to them by hand. Nobody has seen handwriting for years.",
+  "A fruit basket has arrived at their desk. The card has a phone number on it.",
+  "They have been asked to give a talk. The audience is one person, with a contract.",
+  "An old colleague would love to catch up. The old colleague works in recruiting now.",
+  "A job advert quotes their last paper. It is hard to think of anyone else who could apply.",
+  "A recruiter has read all their papers, even the appendices.",
+  "A survey asked what they would change about their work. It also asked for a start date.",
+  "Somebody has offered them a desk by the window. Their desk here is by the kettle.",
+  "A hoodie has come in the post, in exactly the right size.",
+  "A rival has named a meeting room after them. They have never been in it.",
+] as const;
+
+const OFFERS = [
+  "A formal offer is now on the table.",
+  "The offer is in writing now, and it has a second page.",
+  "There is a contract now, with a pen on top of it.",
+  "The rival has named a number. It takes a moment to read out.",
+] as const;
+
 export function ResearcherPoachingDialog({
   item,
   ifTheyLeave,
@@ -33,8 +56,8 @@ export function ResearcherPoachingDialog({
         </h2>
         <p>
           {item.stage === "counteroffer"
-            ? "A formal rival offer is now on the table."
-            : "A competitor has opened a private recruitment channel."}{" "}
+            ? (OFFERS[item.earlierApproaches % OFFERS.length] ?? OFFERS[0])
+            : (RUMOURS[item.earlierApproaches % RUMOURS.length] ?? RUMOURS[0])}{" "}
           The approach resolves in {item.resolvesInWeeks} week
           {item.resolvesInWeeks === 1 ? "" : "s"}.
         </p>

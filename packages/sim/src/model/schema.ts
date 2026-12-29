@@ -2953,6 +2953,17 @@ export const gameStateSchema = z
               researcherId: nonEmpty,
               definitionId: contentIdSchema,
               reason: z.enum(["voluntary", "poached", "dismissed", "ultimatum-expired"]),
+              cause: z
+                .enum([
+                  "incident",
+                  "wished-well",
+                  "broken-word",
+                  "housing",
+                  "burnout",
+                  "loyalty",
+                  "morale",
+                ])
+                .optional(),
               rivalLabId: nonEmpty.optional(),
               createdAt: tickSchema,
             })

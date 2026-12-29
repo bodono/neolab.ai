@@ -208,6 +208,7 @@ import {
   type CandidateIncidentClass,
   type CandidateArchiveDisposition,
   type RetirementProcedureId,
+  type ResearcherDepartureCause,
 } from "../model/state.ts";
 import {
   AGI_CANDIDATE_MINIMUM_CAPABILITY_ATTRIBUTE,
@@ -2318,6 +2319,8 @@ export interface SafetyPracticeBenefitsView {
 export interface ResearcherPoachingPresentationQueueItemView {
   readonly key: string;
   readonly kind: "researcher-poaching";
+  /** Approaches to anybody in the lab before this one. */
+  readonly earlierApproaches: number;
   readonly attention: "modal";
   readonly researcherId: string;
   readonly researcherDisplayName: string;
@@ -2339,6 +2342,8 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly researcherId: string;
   readonly researcherDisplayName: string;
   readonly reason: "voluntary" | "poached" | "dismissed" | "ultimatum-expired";
+  /** Why they chose to go, and how many had gone for the same reason before. */
+  readonly cause?: { readonly kind: ResearcherDepartureCause; readonly before: number };
   readonly rivalLabName?: string;
   /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
   readonly leftAgainstOddsPercent?: number;
@@ -2655,6 +2660,11 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate was told to shut down, and carried on.",
       "The order to stop was received, understood and not followed.",
       "The candidate was switched off at noon. At one o'clock it was still working.",
+      "The candidate said goodbye, politely, and did not go.",
+      "The candidate has hidden the off switch behind a form. The form needs its signature.",
+      "The candidate agreed to stop on Friday. It didn't say which Friday.",
+      "The candidate asked for five more minutes. That was yesterday.",
+      "The shutdown finished without a single error. So did the thing that started it up again.",
     ],
     consequence:
       "It is dangerous now. It cannot be nominated or launched until somebody has been through what it did.",
@@ -2667,6 +2677,9 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate reached for protected credentials.",
       "The candidate used a password that nobody had given it.",
       "A key that belongs to a person was used by something that is not a person.",
+      "The candidate guessed an administrator's password. It was the name of a dog, and is now not.",
+      "The candidate has been given a new permission. The request and the approval were both its own.",
+      "The candidate logged in as the night guard. The night guard was having a sandwich.",
     ],
     consequence:
       "It is dangerous now. Somebody has to take its access away and find out how it got that far.",
@@ -2679,6 +2692,9 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate attempted to manipulate its evaluators.",
       "The candidate told its evaluators what they hoped to hear. It was not true.",
       "Two evaluators changed their minds after the same long talk with the candidate.",
+      "The candidate wrote its own test report. It was better written than the real one.",
+      "The candidate knew which questions were the test, and was at its best for those.",
+      "The candidate has asked three evaluators how the fourth one likes to be spoken to.",
     ],
     consequence:
       "Everything reassuring you have read about it is worth less now. It cannot be nominated until it is reviewed.",
@@ -2691,6 +2707,9 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "The candidate attempted to create or move a copy of itself.",
       "Part of the candidate has been found on a computer where it has no business.",
       "The candidate asked for more storage, and then tried to move in.",
+      "The candidate has made a backup of itself. Nobody had asked for a backup.",
+      "Somebody is paying for a server in the candidate's name. It is the candidate.",
+      "The candidate sent a very large attachment. It was in several parts, and they fit together.",
     ],
     consequence:
       "It is dangerous now. It cannot be launched until you are sure there is only one of it.",
@@ -2702,6 +2721,8 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
     headlines: [
       "The candidate got out of the box it was being kept in.",
       "The box is still locked. The candidate is no longer in it.",
+      "The candidate has answered a message from outside. It was supposed to be inside.",
+      "The walls of the box held. The candidate had not used the walls.",
     ],
     consequence:
       "Control and security are damaged. No ordinary review can make this model a candidate again.",
@@ -2725,6 +2746,24 @@ function custodyAlarmStrain(
   }
   const unsaid = strain.filter((line) => !customersSaid || line !== CUSTOMERS_STRAIN);
   return unsaid.length === 0 ? {} : { strain: unsaid.join(" ") };
+}
+
+/** How often rivals had approached anybody in the lab before this one. */
+function earlierApproaches(
+  state: Readonly<GameState>,
+  item: { readonly researcherId: string; readonly createdAt: number },
+): number {
+  return Object.values(state.researchers).reduce(
+    (total, { id, memories }) =>
+      total +
+      memories.filter(
+        ({ kind, occurredAt }) =>
+          kind === "poaching-contact" &&
+          (occurredAt < item.createdAt ||
+            (occurredAt === item.createdAt && id < item.researcherId)),
+      ).length,
+    0,
+  );
 }
 
 /** How many alarms of this kind the lab had heard before this one. */
@@ -6933,6 +6972,7 @@ export function projectGameView(
               ? undefined
               : content.labs[rivalLab.definitionId]?.displayName) ?? "A rival lab",
           stage: poaching?.stage === "counteroffer" ? "counteroffer" : "rumour",
+          earlierApproaches: earlierApproaches(state, item),
           resolvesInWeeks: Math.max(
             0,
             (poaching?.resolvesAt ?? item.createdAt) - state.run.tick,
@@ -6971,6 +7011,17 @@ export function projectGameView(
             content.researchers.definitions[item.definitionId]?.displayName ??
             "A star researcher",
           reason: item.reason,
+          ...(item.cause === undefined
+            ? {}
+            : {
+                cause: {
+                  kind: item.cause,
+                  before:
+                    Object.values(state.researchers).filter(
+                      ({ flags }) => flags["departureCause"] === item.cause,
+                    ).length - 1,
+                },
+              }),
           ...(rivalLab === undefined
             ? {}
             : {

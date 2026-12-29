@@ -1653,7 +1653,7 @@ export function AnomalyInvestigationDialog({
                   title: "Evidence remains inconclusive",
                   badge: "Inconclusive",
                   outcome: "No reliable conclusion",
-                  body: `${story.seen} The team looked for it again, and could not say for certain that it was there, or that it was not.`,
+                  body: `${story.seen} ${story.inconclusive}`,
                 }
               : anomaly.status === "confirmed"
                 ? {

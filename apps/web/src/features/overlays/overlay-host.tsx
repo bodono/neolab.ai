@@ -212,6 +212,9 @@ export function OverlayHost({
           <ResearcherDepartureDialog
             researcherName={selection.item.researcherDisplayName}
             reason={selection.item.reason}
+            {...(selection.item.cause === undefined
+              ? {}
+              : { cause: selection.item.cause })}
             {...(selection.item.rivalLabName === undefined
               ? {}
               : { rivalLabName: selection.item.rivalLabName })}

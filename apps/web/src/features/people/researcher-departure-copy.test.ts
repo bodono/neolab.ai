@@ -36,6 +36,19 @@ describe("researcher departure copy", () => {
     );
   });
 
+  it("says why somebody chose to go, and what would have kept them", () => {
+    const over = (before: number): string =>
+      describeResearcherDeparture("voluntary", { kind: "incident", before });
+    expect(over(0)).toContain("They resigned over the accident.");
+    expect(over(0)).toContain("Safety Culture above 55 makes this rare.");
+    expect(new Set([over(0), over(1), over(2)]).size).toBe(3);
+    expect(over(3)).toBe(over(0));
+    expect(describeResearcherDeparture("voluntary", { kind: "housing", before: 1 })).toBe(
+      describeResearcherDeparture("voluntary", { kind: "housing", before: 0 }),
+    );
+    expect(describeResearcherDeparture("voluntary")).toBe("They chose to leave the lab.");
+  });
+
   it("falls back safely for a legacy departure entry", () => {
     expect(parseResearcherDepartureReason("A researcher departed")).toBeUndefined();
     expect(describeResearcherDeparture(undefined)).toContain("Lab feed");
