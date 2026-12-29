@@ -280,7 +280,13 @@ export function CandidateCustodyPanel({
 
   // A model that no longer exists needs no space beside the ones that do.
   const kept = custody.artifacts.filter(({ gone }) => !gone);
-  const gone = custody.artifacts.filter((artifact) => artifact.gone);
+  // The one that the player is looking at stays out of the drawer; the rest stay in.
+  const opened = custody.artifacts.filter(
+    ({ gone, modelId }) => gone && modelId === selectedModelId,
+  );
+  const gone = custody.artifacts.filter(
+    ({ gone, modelId }) => gone && modelId !== selectedModelId,
+  );
   const artifactCard = (artifact: CandidateCustodyArtifact): ReactElement => {
     const tone = candidateCustodyTone(artifact);
     const retirementCommandAvailable =
@@ -567,18 +573,17 @@ export function CandidateCustodyPanel({
         </small>
       </div>
 
-      {kept.length === 0 ? null : (
-        <div className="candidate-custody-grid">{kept.map(artifactCard)}</div>
+      {kept.length + opened.length === 0 ? null : (
+        <div className="candidate-custody-grid">
+          {[...kept, ...opened].map(artifactCard)}
+        </div>
       )}
       {gone.length === 0 ? null : (
-        <details
-          className="candidate-custody-gone"
-          open={gone.some(({ modelId }) => modelId === selectedModelId)}
-        >
+        <details className="candidate-custody-gone">
           <summary>
             {gone.length === 1
-              ? "1 candidate is shut down and destroyed"
-              : `${String(gone.length)} candidates are shut down and destroyed`}
+              ? `1 ${opened.length === 0 ? "" : "other "}candidate is shut down and destroyed`
+              : `${String(gone.length)} ${opened.length === 0 ? "" : "other "}candidates are shut down and destroyed`}
           </summary>
           <div className="candidate-custody-grid">{gone.map(artifactCard)}</div>
         </details>
