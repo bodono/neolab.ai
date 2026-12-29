@@ -1308,7 +1308,7 @@ events:
         knownCosts: []
         previewKey: event.office.favour-list-3.launch-stamp.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.85, durationWeeks: 52, tags: [favour-list] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 52, tags: [favour-list] }
           - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
         checks: []
         memories:
@@ -1441,7 +1441,7 @@ events:
         previewKey: event.office.your-paragraph.live-by-it.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [your-paragraph] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [your-paragraph] }
           - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 52, tags: [your-paragraph] }
         checks: []
         memories:
@@ -1473,7 +1473,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentAttention, amount: 5 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 52, tags: [your-paragraph] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 26, tags: [your-paragraph] }
         checks: []
         memories:
           - key: office.your-paragraph.show-the-date

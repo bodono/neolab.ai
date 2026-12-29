@@ -428,7 +428,7 @@ events:
         previewKey: event.government.licensing.accept.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 104, tags: [licensing-compliance] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 104, tags: [licensing-compliance] }
         checks: []
         memories:
           - key: government.licensing.accepted
@@ -460,7 +460,7 @@ events:
                 maximumExclusive: 1
                 effects:
                   - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 1 }
-                  - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.15, durationWeeks: 104, tags: [licensing-compliance] }
+                  - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 2, durationWeeks: 104, tags: [licensing-compliance] }
                 memories:
                   - key: government.licensing.unchanged
                     subjects: [{ type: player-lab }]
@@ -489,7 +489,7 @@ events:
         previewKey: event.government.licensing.redraft.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 104, tags: [licensing-compliance] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [licensing-compliance] }
           - { kind: set-flag, subject: { type: player-lab }, flag: "office:favour", value: false }
         checks: []
         memories:
@@ -536,7 +536,7 @@ events:
         previewKey: event.government.restriction.comply.preview
         immediateEffects:
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.5, durationWeeks: 52, tags: [deployment-restriction, complied] }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.25, durationWeeks: 52, tags: [deployment-restriction, complied] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 2, durationWeeks: 52, tags: [deployment-restriction, complied] }
           - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.6, durationWeeks: 52, tags: [deployment-restriction, complied] }
         checks: []
         memories:
@@ -562,7 +562,7 @@ events:
                 maximumExclusive: 0.3
                 effects:
                   - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.8, durationWeeks: 52, tags: [deployment-restriction, carve-out-granted] }
-                  - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.1, durationWeeks: 52, tags: [deployment-restriction, carve-out-granted] }
+                  - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [deployment-restriction, carve-out-granted] }
                   - { kind: add-modifier, target: lab.incident.hazard, operation: multiply, value: 0.85, durationWeeks: 52, tags: [deployment-restriction, carve-out-granted] }
                 memories:
                   - key: government.restriction.carveout.granted
@@ -574,7 +574,7 @@ events:
                 effects:
                   - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
                   - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.5, durationWeeks: 52, tags: [deployment-restriction, carve-out-partial] }
-                  - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.35, durationWeeks: 52, tags: [deployment-restriction, carve-out-partial] }
+                  - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 3, durationWeeks: 52, tags: [deployment-restriction, carve-out-partial] }
                 memories:
                   - key: government.restriction.carveout.partial
                     subjects: [{ type: player-lab }]

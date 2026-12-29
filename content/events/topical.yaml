@@ -582,7 +582,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 104, tags: [inspector] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 104, tags: [inspector] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 104, tags: [inspector] }
           - { kind: set-flag, subject: { type: player-lab }, flag: "inspector:inside", value: true }
         checks: []
         memories:
@@ -732,7 +732,7 @@ events:
         immediateEffects:
           - { kind: add-modifier, target: lab.evidence.displayedQuality, operation: add, value: 20, durationWeeks: 104, tags: [inspector] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [inspector] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [inspector] }
           - { kind: set-flag, subject: { type: player-lab }, flag: "inspector:inside", value: true }
         checks: []
         memories:

@@ -1122,7 +1122,7 @@ describe("government programmes ladder", () => {
       resolveModifierValue(contract, "lab.product.durationWeeks", 10, {
         labId: contract.run.playerLabId,
       }).final,
-    ).toBeCloseTo(contractDurationBefore * 1.1);
+    ).toBe(contractDurationBefore + 1);
 
     expect(GOVERNMENT_PROGRAMMES["defence-applications"].standingModifiers).toEqual(
       expect.arrayContaining([

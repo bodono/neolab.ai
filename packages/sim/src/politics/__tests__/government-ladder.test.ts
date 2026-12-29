@@ -215,9 +215,7 @@ describe("shipped government ladder", () => {
     expect(resolveModifierValue(resolved, "lab.market.acquisitionRate", 1).final).toBe(
       0.5,
     );
-    expect(resolveModifierValue(resolved, "lab.product.durationWeeks", 1).final).toBe(
-      1.25,
-    );
+    expect(resolveModifierValue(resolved, "lab.product.durationWeeks", 4).final).toBe(6);
     expect(resolveModifierValue(resolved, "lab.incident.hazard", 1).final).toBe(0.6);
   });
 
@@ -351,7 +349,8 @@ describe("shipped government ladder", () => {
         expect.objectContaining({
           kind: "add-modifier",
           target: "lab.product.durationWeeks",
-          value: 1.35,
+          operation: "add",
+          value: 3,
         }),
       ]),
     );

@@ -833,7 +833,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.koray-kavukoglu.turn-demo-into.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 52, tags: [koray-kavukoglu] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [koray-kavukoglu] }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []
@@ -949,7 +949,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.niki-parmer.ship-small-version.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 52, tags: [niki-parmer] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [niki-parmer] }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []

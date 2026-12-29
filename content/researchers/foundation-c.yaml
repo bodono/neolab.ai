@@ -232,7 +232,7 @@ researchers:
       id: ability.deployable-theory
       label: Deployable Theory
       effects:
-        - { target: lab.product.durationWeeks, operation: multiply, value: 0.85 }
+        - { target: lab.product.durationWeeks, operation: add, value: -1 }
     paperHooks:
       ids: [paper.support-vector-networks, paper.random-forests]
     eventReactions:

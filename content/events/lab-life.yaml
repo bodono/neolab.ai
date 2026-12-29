@@ -438,7 +438,7 @@ events:
         previewKey: event.people.nobody-has-done-this.choose-your-own.preview
         immediateEffects:
           - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: 4, durationWeeks: 26, tags: [nobody-has-done-this] }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 26, tags: [nobody-has-done-this] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 26, tags: [nobody-has-done-this] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -926,7 +926,7 @@ events:
         knownCosts: []
         previewKey: event.security.level-three.two-and-three-quarters.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [level-three] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [level-three] }
           - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -3 }
         checks: []
         memories: []
@@ -1362,7 +1362,7 @@ events:
         knownCosts: []
         previewKey: event.people.ready-next-week.make-it-true.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [ready-next-week] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [ready-next-week] }
           - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 13, tags: [ready-next-week] }
         checks: []
         memories: []

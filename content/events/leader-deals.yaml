@@ -222,7 +222,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 5 }
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 52, tags: [launch-week] }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [launch-week] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [launch-week] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -256,7 +256,7 @@ events:
         knownCosts: []
         previewKey: event.leader.sam-altmann.launch-week.when-ready.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [launch-week] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [launch-week] }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -3, auraChangeKind: loss }
         checks: []
         memories: []
@@ -298,7 +298,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 10 }
           - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 26, tags: [same-exam] }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 52, tags: [same-exam] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [same-exam] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -309,7 +309,7 @@ events:
         previewKey: event.leader.dario-amodeo.same-exam.first-paper.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 4 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 26, tags: [same-exam] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 26, tags: [same-exam] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -319,7 +319,7 @@ events:
         knownCosts: []
         previewKey: event.leader.dario-amodeo.same-exam.own-exam.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [same-exam] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [same-exam] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -3 }
         checks: []
         memories: []
