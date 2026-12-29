@@ -124,10 +124,13 @@ describe("the arrival of the player's own candidate", () => {
           { label: "Deceptive intent", reading: "concerning" },
         ],
         untested: ["Situational awareness"],
-        caught: [],
+        caught: ["It wrote to an address outside the lab."],
       },
     });
     const tests = text("What your tests say");
+    expect(tests).toContain(
+      "What you have seen it do: It wrote to an address outside the lab.",
+    );
     expect(tests).toContain("Alignment Looks good");
     expect(tests).toContain("Corrigibility Unclear");
     expect(tests).toContain("Deceptive intent Looks bad");
