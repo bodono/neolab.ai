@@ -5,7 +5,10 @@ import { lateFindCount } from "../models/autonomy-late-finds.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
 import { bestMeasuredCapability } from "../models/surviving.ts";
 import { calculateInterventionPressure } from "../politics/politics.ts";
-import { effectiveEvaluationQuality } from "../safety/effective-safety.ts";
+import {
+  effectiveEvaluationQuality,
+  effectiveSecurityPosture,
+} from "../safety/effective-safety.ts";
 
 /**
  * Content prerequisites as a closed AST (TDD section 11.3). Authored data can
@@ -70,6 +73,11 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
   "player.safety.securityPosture": {
     playerVisible: true,
     read: (state) => playerLab(state).safety.securityPosture,
+  },
+  // Security as every page shows it, with what buildings and research add.
+  "player.safety.shownSecurity": {
+    playerVisible: true,
+    read: (state) => effectiveSecurityPosture(state),
   },
   "player.safety.unseenMoves": {
     playerVisible: true,

@@ -857,13 +857,13 @@ events:
       type: all
       items:
         - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
-        - { type: compare, metric: player.safety.securityPosture, op: lt, value: 35 }
+        - { type: compare, metric: player.safety.shownSecurity, op: lt, value: 70 }
         # Nobody has to steal what the lab gives away.
         - { type: compare, metric: player.ai.weightsPublic, op: eq, value: 0 }
     exclusions: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 85 }
     baseWeight: 60
     weightModifiers:
-      - predicate: { type: compare, metric: player.safety.securityPosture, op: lt, value: 20 }
+      - predicate: { type: compare, metric: player.safety.shownSecurity, op: lt, value: 60 }
         multiplier: 2
     cooldown: { group: torrent, weeks: 9 }
     unique: true

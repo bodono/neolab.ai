@@ -278,6 +278,8 @@ function applyMetric(
       lab.safety.practicalControlStrength =
         value as typeof lab.safety.practicalControlStrength;
       return;
+    // The fixture has no buildings or research that would add to its security.
+    case "player.safety.shownSecurity":
     case "player.safety.securityPosture":
       lab.safety.securityPosture = value as typeof lab.safety.securityPosture;
       return;

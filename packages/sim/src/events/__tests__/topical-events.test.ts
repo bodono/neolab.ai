@@ -17,6 +17,7 @@ import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
 import { SECRETS, SECRET_TAG } from "../../politics/whistleblowers.ts";
 import { seed128 } from "../../random/seed.ts";
+import { effectiveSecurityPosture } from "../../safety/effective-safety.ts";
 import {
   collectMandatoryTriggers,
   instantiateEvent,
@@ -266,23 +267,25 @@ describe("a model on a torrent site", () => {
     const draft = stateAt(60);
     const lab = draft.labs[draft.run.playerLabId];
     if (lab === undefined) throw new Error("Player lab missing");
-    lab.safety.securityPosture = rating(level);
+    lab.safety.securityPosture = rating(0);
+    // What the player sees counts what buildings and research add.
+    lab.safety.securityPosture = rating(level - effectiveSecurityPosture(draft));
     return draft;
   };
 
   it("happens only to a lab that doesn't lock its doors", () => {
-    expect(possible(withSecurity(12))).toContain(TORRENT);
-    expect(possible(withSecurity(34))).toContain(TORRENT);
-    expect(possible(withSecurity(35))).not.toContain(TORRENT);
+    expect(possible(withSecurity(40))).toContain(TORRENT);
+    expect(possible(withSecurity(69))).toContain(TORRENT);
+    expect(possible(withSecurity(70))).not.toContain(TORRENT);
     const weight = (level: number): number | undefined =>
       listEligibleEventDefinitions(withSecurity(level), content).find(
         ({ definitionId }) => definitionId === TORRENT,
       )?.weight;
-    expect(weight(12)).toBeGreaterThan(weight(30) ?? Number.NaN);
+    expect(weight(59)).toBeGreaterThan(weight(60) ?? Number.NaN);
   });
 
   it("can't happen to a model that the lab gives away", () => {
-    const draft = withSecurity(12);
+    const draft = withSecurity(40);
     const modelId = draft.labs[draft.run.playerLabId]?.models.currentModelId;
     const model = modelId === undefined ? undefined : draft.models[modelId];
     if (model === undefined) throw new Error("Player model missing");
@@ -292,7 +295,7 @@ describe("a model on a torrent site", () => {
 
   it("brings the thief to the support desk nine weeks later, whatever was said", () => {
     for (const said of ["tell-everybody", "testing-environment", "open-release"]) {
-      const leaked = answer(withSecurity(12), TORRENT, said);
+      const leaked = answer(withSecurity(40), TORRENT, said);
       expect(due(leaked, 8), said).toEqual([]);
       expect(due(leaked, 9), said).toEqual([TICKET]);
     }
