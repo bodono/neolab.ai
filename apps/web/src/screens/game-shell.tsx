@@ -1254,7 +1254,7 @@ export function GameShell({
             papers={waitingPapers}
             runtime={runtime}
             view={safeView}
-            onPublished={(paperIds) =>
+            onDecided={(paperIds) =>
               setAcknowledgedPaperIds((current) => new Set([...current, ...paperIds]))
             }
             onRead={setOpenedPaperId}

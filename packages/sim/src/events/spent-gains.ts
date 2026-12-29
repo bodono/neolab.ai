@@ -17,6 +17,7 @@ import {
   evaluationQualityRecordEffect,
 } from "../safety/effective-safety.ts";
 import { effectAsItLands, touchesOnlyFinishedResearch } from "./finished-research.ts";
+import { REVENUE_TARGET } from "./investor-mood.ts";
 
 type RatingEffect = Extract<EventEffectDefinition, { readonly kind: "add-rating" }>;
 
@@ -24,6 +25,9 @@ const FULL = 100;
 
 const NOW_ON_GPUS =
   "That research is finished, so this changes what your GPUs get done instead.";
+
+const NOW_ON_SALES =
+  "You haven't needed investors for two years, so this reaches your customers instead.";
 
 /** Ratings the player would rather see fall. */
 const UNWELCOME_RATINGS: ReadonlySet<RatingEffect["rating"]> = new Set([
@@ -198,7 +202,9 @@ export function spentGainNotes(
   const lab = state.labs[state.run.playerLabId];
   const notes = option.immediateEffects.flatMap((authored) => {
     const effect = effectAsItLands(state, content, authored);
-    if (effect !== authored && effect.kind === "add-modifier") return [NOW_ON_GPUS];
+    if (effect !== authored && effect.kind === "add-modifier") {
+      return [effect.target === REVENUE_TARGET ? NOW_ON_SALES : NOW_ON_GPUS];
+    }
     if (costsNothing(state, content, effect)) {
       return [
         `${modifierTargetDisplayLabel(effect.target)} has nothing left to find, so this costs nothing.`,

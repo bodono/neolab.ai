@@ -23192,6 +23192,11 @@ html[data-theme="dark"] .research-has-no-gpus {
   background: transparent;
   box-shadow: none;
 }
+.discovery-dialog .papers-kept-note {
+  margin: 12px 0 0;
+  color: #a3b8b1;
+  font-size: 13px;
+}
 @media (max-width: 620px) {
   .papers-this-week-dialog li {
     grid-template-columns: minmax(0, 1fr);
