@@ -527,7 +527,9 @@ export function OverlayHost({
               </div>
             )}
             <p className="milestone-tier-name">{selection.item.title}</p>
-            <p className="milestone-summary">{selection.item.summary}</p>
+            {selection.item.summary === undefined ? null : (
+              <p className="milestone-summary">{selection.item.summary}</p>
+            )}
             {comparisonCopy === undefined ? null : (
               <div className="model-tier-comparison">
                 <strong>{comparisonCopy.label}</strong>

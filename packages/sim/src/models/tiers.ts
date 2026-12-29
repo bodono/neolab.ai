@@ -143,7 +143,7 @@ function scoreForTier(content: CompiledContent, level: number): number {
 
 function milestoneAttention(
   state: Readonly<GameState>,
-  model: ModelState,
+  model: Readonly<ModelState>,
   tierLevel: number,
 ): "modal" | "side" {
   if (model.ownerLabId === state.run.playerLabId) return "modal";
@@ -161,7 +161,7 @@ function milestoneAttention(
 const HIGHEST_ANNOUNCED_CAPABILITY_TIER_FLAG = "capability-tier-highest-announced";
 const CAPABILITY_TIER_REACHED_FLAG_PREFIX = "capability-tier-reached:";
 
-function highestAnnouncedCapabilityTier(model: ModelState): number {
+function highestAnnouncedCapabilityTier(model: Readonly<ModelState>): number {
   const recorded = model.flags[HIGHEST_ANNOUNCED_CAPABILITY_TIER_FLAG];
   const recordedLevel =
     typeof recorded === "number" && Number.isFinite(recorded) ? Math.floor(recorded) : -1;
@@ -173,6 +173,24 @@ function highestAnnouncedCapabilityTier(model: ModelState): number {
     return Number.isInteger(level) && level >= 0 ? Math.max(highest, level) : highest;
   }, -1);
   return Math.max(recordedLevel, legacyLevel);
+}
+
+/** Whether a window about an earlier model has already said what this tier means. */
+export function tierExplainedBefore(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+  tierLevel: number,
+): boolean {
+  return Object.values(state.models).some(
+    (other) =>
+      other.id !== model.id &&
+      highestAnnouncedCapabilityTier(other) === tierLevel &&
+      (other.trainedAt < model.trainedAt ||
+        (other.trainedAt === model.trainedAt && other.id < model.id)) &&
+      // News of a rival's lower tiers never opens a window.
+      (other.ownerLabId === state.run.playerLabId ||
+        milestoneAttention(state, other, tierLevel) === "modal"),
+  );
 }
 
 function highestRelevantAnnouncementTier(

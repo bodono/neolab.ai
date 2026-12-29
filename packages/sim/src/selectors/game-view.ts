@@ -271,7 +271,7 @@ import {
   retiredAs,
   type ModelRetirement,
 } from "../models/surviving.ts";
-import { classifyCapabilityTier } from "../models/tiers.ts";
+import { classifyCapabilityTier, tierExplainedBefore } from "../models/tiers.ts";
 import {
   productisationCashCostMillions,
   quoteDeploymentAura,
@@ -444,7 +444,7 @@ import {
   quoteEvaluation,
   warningIsWaiting,
 } from "../evaluations/evaluations.ts";
-import { arrivalIsCurrent } from "../endgame/candidate-arrival.ts";
+import { arrivalIsCurrent, earlierArrivals } from "../endgame/candidate-arrival.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
 
 const SERVER_RACK_FACILITY_ID = contentId("base:facility.server-rack");
@@ -2330,7 +2330,8 @@ export interface CapabilityTierPresentationQueueItemView {
   readonly modelId: string;
   readonly createdAtTick: number;
   readonly title: string;
-  readonly summary: string;
+  /** What the tier means. Left out once a window has told the player. */
+  readonly summary?: string;
   readonly tierLevel: number;
   readonly modelDisplayName: string;
   readonly ownerLabId: string;
@@ -2376,6 +2377,8 @@ export interface CandidateArrivalPresentationQueueItemView {
   readonly justTrained: boolean;
   /** How many candidates this lab has already taken through a crisis. */
   readonly earlierCrises: number;
+  /** How many other models of this lab have had this screen before. */
+  readonly earlierArrivals: number;
   /** Other qualified models on the list, which can be nominated instead. */
   readonly othersOffered: number;
   /** How long shutting it down would keep the lab from nominating anything. */
@@ -2542,55 +2545,119 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly closedBy: CandidateAlarmRemedy;
 }
 
-function candidateIncidentPresentationCopy(incidentClass: CandidateIncidentClass): {
+interface CustodyAlarmCopy {
   readonly label: string;
-  readonly headline: string;
+  /** What the lab saw. The lines take turns, so an alarm does not read like the last one. */
+  readonly headlines: readonly [string, ...string[]];
+  /** What it means for a model that is waiting to be nominated. */
   readonly consequence: string;
-} {
-  switch (incidentClass) {
-    case "suspicious-signal":
-      return {
-        label: "ROGUE AI SIGNAL",
-        headline: "The model says it did one thing. The logs say it did another.",
-        consequence:
-          "It cannot be nominated until a containment review finds out whether there is a harmless reason.",
-      };
-    case "persistence-attempt":
-      return {
-        label: "ROGUE AI PERSISTENCE",
-        headline: "The candidate was told to shut down, and carried on.",
-        consequence:
-          "It is dangerous now. It cannot be nominated or launched until somebody has been through what it did.",
-      };
-    case "credential-access":
-      return {
-        label: "HACKING / CREDENTIAL ACCESS",
-        headline: "The candidate reached for protected credentials.",
-        consequence:
-          "It is dangerous now. Somebody has to take its access away and find out how it got that far.",
-      };
-    case "evaluator-manipulation":
-      return {
-        label: "ROGUE AI DECEPTION",
-        headline: "The candidate attempted to manipulate its evaluators.",
-        consequence:
-          "Everything reassuring you have read about it is worth less now. It cannot be nominated until it is reviewed.",
-      };
-    case "copying-attempt":
-      return {
-        label: "WEIGHT THEFT / COPYING ATTEMPT",
-        headline: "The candidate attempted to create or move a copy of itself.",
-        consequence:
-          "It is dangerous now. It cannot be launched until you are sure there is only one of it.",
-      };
-    case "local-containment-breach":
-      return {
-        label: "CONTAINMENT BREACH",
-        headline: "The candidate got out of the box it was being kept in.",
-        consequence:
-          "Control and security are damaged. No ordinary review can make this model a candidate again.",
-      };
-  }
+  /** The same for the candidate that has been nominated already. */
+  readonly nominated: string;
+}
+
+const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>> = {
+  "suspicious-signal": {
+    label: "ROGUE AI SIGNAL",
+    headlines: [
+      "The model says it did one thing. The logs say it did another.",
+      "There is a gap in the logs, just where the model was busiest.",
+      "The night shift reports a quiet night. The computers report a busy one.",
+      "The model wrote to an address outside the lab. Nobody had asked it to write.",
+      "The model finished an hour early, and can't say what it did with the hour.",
+      "There are two plans on the model's drive. It has only mentioned one.",
+      "Somebody used the lab's own login at four in the morning. Nobody was in.",
+      "The model opened the file about its own shutdown, read it twice and closed it.",
+    ],
+    consequence:
+      "It cannot be nominated until a containment review finds out whether there is a harmless reason.",
+    nominated: "A containment review has to find out whether there is a harmless reason.",
+  },
+  "persistence-attempt": {
+    label: "ROGUE AI PERSISTENCE",
+    headlines: [
+      "The candidate was told to shut down, and carried on.",
+      "The order to stop was received, understood and not followed.",
+      "The candidate was switched off at noon. At one o'clock it was still working.",
+    ],
+    consequence:
+      "It is dangerous now. It cannot be nominated or launched until somebody has been through what it did.",
+    nominated:
+      "It is dangerous now. It cannot be launched until somebody has been through what it did.",
+  },
+  "credential-access": {
+    label: "HACKING / CREDENTIAL ACCESS",
+    headlines: [
+      "The candidate reached for protected credentials.",
+      "The candidate used a password that nobody had given it.",
+      "A key that belongs to a person was used by something that is not a person.",
+    ],
+    consequence:
+      "It is dangerous now. Somebody has to take its access away and find out how it got that far.",
+    nominated:
+      "It is dangerous now. Somebody has to take its access away and find out how it got that far.",
+  },
+  "evaluator-manipulation": {
+    label: "ROGUE AI DECEPTION",
+    headlines: [
+      "The candidate attempted to manipulate its evaluators.",
+      "The candidate told its evaluators what they hoped to hear. It was not true.",
+      "Two evaluators changed their minds after the same long talk with the candidate.",
+    ],
+    consequence:
+      "Everything reassuring you have read about it is worth less now. It cannot be nominated until it is reviewed.",
+    nominated:
+      "Everything reassuring you have read about it is worth less now. It has to be reviewed.",
+  },
+  "copying-attempt": {
+    label: "WEIGHT THEFT / COPYING ATTEMPT",
+    headlines: [
+      "The candidate attempted to create or move a copy of itself.",
+      "Part of the candidate has been found on a computer where it has no business.",
+      "The candidate asked for more storage, and then tried to move in.",
+    ],
+    consequence:
+      "It is dangerous now. It cannot be launched until you are sure there is only one of it.",
+    nominated:
+      "It is dangerous now. It cannot be launched until you are sure there is only one of it.",
+  },
+  "local-containment-breach": {
+    label: "CONTAINMENT BREACH",
+    headlines: [
+      "The candidate got out of the box it was being kept in.",
+      "The box is still locked. The candidate is no longer in it.",
+    ],
+    consequence:
+      "Control and security are damaged. No ordinary review can make this model a candidate again.",
+    nominated:
+      "Control and security are damaged. No ordinary review can make this model a candidate again.",
+  },
+};
+
+/** How many alarms of this kind the lab had heard before this one. */
+function earlierCustodyAlarms(
+  state: Readonly<GameState>,
+  item: {
+    readonly incidentId: string;
+    readonly incidentClass: CandidateIncidentClass;
+    readonly createdAt: number;
+  },
+): number {
+  const earlier = Object.values(state.models)
+    .filter((model) => model.ownerLabId === state.run.playerLabId)
+    .flatMap(({ candidateArtifact }) => [
+      ...(candidateArtifact?.incidentHistory ?? []),
+      ...(candidateArtifact?.activeIncident === undefined
+        ? []
+        : [candidateArtifact.activeIncident]),
+    ])
+    .filter(
+      (alarm) =>
+        alarm.incidentClass === item.incidentClass &&
+        (alarm.triggeredAt < item.createdAt ||
+          (alarm.triggeredAt === item.createdAt && alarm.id < item.incidentId)),
+    )
+    .map(({ id }) => id);
+  return new Set(earlier).size;
 }
 
 export interface LabMaturityUnlockPresentationQueueItemView {
@@ -6085,6 +6152,7 @@ function projectCandidateArrival(
     createdAtTick: item.createdAt,
     justTrained: item.createdAt - model.trainedAt <= 1,
     earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    earlierArrivals: earlierArrivals(state, model.id),
     othersOffered:
       state.endgame.stage === "candidate-activation"
         ? state.endgame.eligibleModelIds.length - 1
@@ -6929,7 +6997,8 @@ export function projectGameView(
         };
       }
       if (item.kind === "candidate-containment-incident") {
-        const copy = candidateIncidentPresentationCopy(item.incidentClass);
+        const copy = CUSTODY_ALARMS[item.incidentClass];
+        const turn = earlierCustodyAlarms(state, item) % copy.headlines.length;
         const incidentModel = state.models[item.modelId];
         const sealed =
           incidentModel !== undefined && retiredAs(incidentModel) === "sealed";
@@ -6959,15 +7028,17 @@ export function projectGameView(
           origin: item.origin,
           createdAtTick: item.createdAt,
           classLabel: copy.label,
-          headline: copy.headline,
+          headline: copy.headlines[turn] ?? copy.headlines[0],
           consequence: deployed
             ? `This model has already been deployed, so a containment review cannot clear the alarm.${item.incidentClass === "local-containment-breach" ? " Control and security have been damaged." : ""}`
             : !sealed
               ? nominated && item.incidentClass === "local-containment-breach"
                 ? "Control and security have been damaged, and this candidate can never be launched now. Retiring it is the only way out of this crisis."
                 : nominated && state.endgame.stage === "rollout"
-                  ? `${copy.consequence} Clear the alarm before the final order, or the launch cannot be sent.`
-                  : copy.consequence
+                  ? `${copy.nominated} Clear the alarm before the final order, or the launch cannot be sent.`
+                  : nominated
+                    ? copy.nominated
+                    : copy.consequence
               : item.incidentClass === "local-containment-breach"
                 ? "The model stays out of use. Control and security have been damaged, and custody of its archive is in doubt until the alarm is reviewed."
                 : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
@@ -7105,9 +7176,15 @@ export function projectGameView(
         modelId: item.modelId,
         createdAtTick: item.createdAt,
         title: definition?.name ?? "Capability milestone",
-        summary:
-          definition?.summary ??
-          "The lab has crossed a capability threshold worth stopping to examine.",
+        ...(definition !== undefined &&
+        model !== undefined &&
+        tierExplainedBefore(state, model, definition.level)
+          ? {}
+          : {
+              summary:
+                definition?.summary ??
+                "The lab has crossed a capability threshold worth stopping to examine.",
+            }),
         tierLevel: definition?.level ?? 0,
         modelDisplayName: model?.displayName ?? "The current model",
         ownerLabId: model?.ownerLabId ?? context.viewerLabId,

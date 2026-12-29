@@ -259,6 +259,13 @@ messages:
   event.endgame.candidate.arrival.body: >-
     It may be a superintelligence. Nobody can be sure yet, and no rival is going to wait
     while you find out.
+  event.endgame.candidate.arrival.again.kicker: The final stage, once more
+  event.endgame.candidate.arrival.again.title: >-
+    This time it might be real.
+  event.endgame.candidate.arrival.again.body: >-
+    Your lab has been here before, and is still here. {MODEL_NAME} may be a
+    superintelligence. Nobody can be sure yet, and the rivals did not wait for you to come
+    back.
   event.endgame.candidate.objective.title: How to win
   event.endgame.candidate.objective.body: >-
     Prove what {MODEL_NAME} can do, make it safe to launch, and launch before a rival does.

@@ -14,7 +14,7 @@ import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { ModelId, ModelLineageId } from "../../model/ids.ts";
 import { validateGameState } from "../../model/schema.ts";
 import type { GameState, ModelState } from "../../model/state.ts";
-import { rating } from "../../model/units.ts";
+import { rating, tick } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
@@ -158,6 +158,49 @@ function withNewcomer(
   return { state: tx.commit({ description: "a newcomer qualifies" }).state, modelId };
 }
 
+describe("an alarm about a candidate", () => {
+  it("words an alarm differently from the ones of its kind that came before", () => {
+    const qualified = qualifyPlayerModel();
+    const state = structuredClone(qualified.state) as DeepMutable<GameState>;
+    const artifact = state.models[qualified.modelId]?.candidateArtifact;
+    if (artifact === undefined) throw new Error("Candidate missing");
+    const headlineAfter = (earlier: number): string => {
+      const history = Array.from({ length: earlier }, (_, index) => ({
+        id: `alarm:${String(index)}`,
+        epoch: index,
+        incidentClass: "suspicious-signal" as const,
+        kind: "warning" as const,
+        triggeredAt: tick(index),
+        resolvedAt: tick(index),
+        origin: "weekly-pressure" as const,
+        priorLifecycle: artifact.lifecycle,
+      }));
+      artifact.incidentHistory = history;
+      state.presentationQueue = [
+        {
+          key: "candidate-containment-incident:new",
+          kind: "candidate-containment-incident",
+          attention: "modal",
+          modelId: qualified.modelId,
+          incidentId: "alarm:new",
+          incidentClass: "suspicious-signal",
+          incidentKind: "warning",
+          origin: "weekly-pressure",
+          createdAt: tick(500),
+        },
+      ];
+      const [item] = view(state).presentationQueue;
+      if (item?.kind !== "candidate-containment-incident") throw new Error("no alarm");
+      return item.headline;
+    };
+    const headlines = [0, 1, 2, 3, 4, 5, 6, 7].map(headlineAfter);
+    expect(headlines[0]).toBe(
+      "The model says it did one thing. The logs say it did another.",
+    );
+    expect(new Set(headlines).size).toBe(8);
+  });
+});
+
 describe("the arrival of the player's own candidate", () => {
   it("announces it in the week it qualifies, in place of the evaluation pop-up", () => {
     const qualified = qualifyPlayerModel();
@@ -180,6 +223,7 @@ describe("the arrival of the player's own candidate", () => {
       modelId: qualified.modelId,
       createdAtTick: state.run.tick,
       earlierCrises: 0,
+      earlierArrivals: 0,
       othersOffered: 0,
       nextTest: { displayName: "Alignment Interview" },
     });

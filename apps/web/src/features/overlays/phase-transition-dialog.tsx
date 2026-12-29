@@ -51,12 +51,14 @@ const PHASE_COPY = {
     title: "The Scaling era begins",
     threshold: SCALING_PHASE_FRONTIER_CAPABILITY,
     pace: "Compute, capital, and headcount now set the pace.",
+    ownModel: "Every other lab is having a meeting about it.",
     next: `The Frontier era begins when any lab's model reaches Frontier Capability ${String(FRONTIER_PHASE_FRONTIER_CAPABILITY)}.`,
   },
   frontier: {
     title: "The Frontier era begins",
     threshold: FRONTIER_PHASE_FRONTIER_CAPABILITY,
     pace: "The race now turns on capability and safety evidence.",
+    ownModel: "The meetings at the other labs no longer have an end time.",
     next: "AGI candidacy is ahead. Build evidence before you need it.",
   },
 } as const;
@@ -113,7 +115,7 @@ export function PhaseTransitionDialog({
         <p>
           {ownModelName === undefined
             ? `World capability has reached ${String(copy.threshold)}.`
-            : `${ownModelName} has reached ${String(copy.threshold)} before anybody else's model did. Every other lab is having a meeting about it.`}{" "}
+            : `${ownModelName} has reached ${String(copy.threshold)} before anybody else's model did. ${copy.ownModel}`}{" "}
           {copy.pace}
         </p>
         <section className="phase-transition-unlocks" aria-label="New era unlocks">

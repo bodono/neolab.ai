@@ -1053,6 +1053,12 @@ export function GameShell({
         node: (
           <RivalCrisisStageDialog
             announcement={rivalCrisisStageNews}
+            earlier={
+              safeView.world.crisisStageAnnouncements.filter(
+                ({ kind, tick }) =>
+                  kind === rivalCrisisStageNews.kind && tick < rivalCrisisStageNews.tick,
+              ).length
+            }
             estimateLabel={
               safeView.world.rivals.find(
                 ({ labId }) => labId === rivalCrisisStageNews.labId,

@@ -726,6 +726,15 @@ describe("deployment rollout", () => {
     expect(
       rolloutDecisionContext(withStressTwist(clean, "corrigibility-contest"))?.title,
     ).toBe(STRESS_TITLES["corrigibility-contest"]);
+
+    // In the lab's second launch the same twist has a second set of words.
+    const again = mutable(withStressTwist(clean, "corrigibility-contest"));
+    again.endgameHistory.closedCrises = [{}] as unknown as NonNullable<
+      typeof again.endgameHistory.closedCrises
+    >;
+    expect(rolloutDecisionContext(again)?.title).toBe(
+      "The candidate was told to do less, and has asked for a second opinion.",
+    );
   });
 
   it("does not manifest deceptive behaviour from intent without deceptive capability", () => {

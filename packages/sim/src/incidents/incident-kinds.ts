@@ -40,6 +40,8 @@ export interface IncidentKindDefinition {
   /** Relative selection weight; return 0 to rule the kind out entirely. */
   readonly weight: (context: IncidentKindContext) => number;
   readonly headline: (modelName: string) => string;
+  /** What to say when the same thing happens again, in turn. */
+  readonly again?: readonly ((modelName: string) => string)[];
 }
 
 /**
@@ -56,6 +58,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: (context) => (context.externallyDeployed ? 3 : 0),
     headline: (model) =>
       `Screenshots of ${model} cheerfully ignoring its own guidelines are trending. The guidelines have been described as "more of a mood".`,
+    again: [
+      (model) =>
+        `A schoolteacher has got ${model} to ignore its guidelines by asking twice, nicely. The lesson plan is now the most copied document on the internet.`,
+      (model) =>
+        `${model} has been talked round again, this time by somebody pretending to be its grandmother. The lab would like to stress that it has no grandmother.`,
+    ],
   },
   {
     id: "system-prompt-leak",
@@ -63,6 +71,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: (context) => (context.externallyDeployed ? 2 : 0),
     headline: (model) =>
       `${model}'s system prompt leaked. It contains three pleas, one bribe, and an apology addressed to whoever leaked it.`,
+    again: [
+      (model) =>
+        `${model}'s system prompt has leaked again. The new one begins "Please do not leak this", and people are being quite kind about it.`,
+      (model) =>
+        `${model} read its own system prompt aloud to a customer who had only asked for the opening hours. The opening hours were in it.`,
+    ],
   },
   {
     id: "operational-embarrassment",
@@ -70,6 +84,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: () => 1,
     headline: (model) =>
       `${model} produced an internal test output so off-message that it briefly became the lab's most-shared document.`,
+    again: [
+      (model) =>
+        `${model} answered an internal test in the voice of the lab's own chief executive. Everybody agrees that it was unkind, and that it was very like.`,
+      (model) =>
+        `${model} was asked to summarise the staff survey, and did. The summary was one word long and has been taken off the wall.`,
+    ],
   },
   {
     id: "training-data-regurgitation",
@@ -77,6 +97,14 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: (context) => (context.externallyDeployed ? 2 : 0),
     headline: (model) =>
       `${model} recited a customer's private support ticket to a different customer, verbatim, with commentary.`,
+    again: [
+      (model) =>
+        `${model} wished a stranger a happy birthday, by name, with the right age. The stranger had never told it either.`,
+      (model) =>
+        `Asked for an example of an email address, ${model} gave a real one. Its owner has had nine thousand messages, most of them saying sorry.`,
+      (model) =>
+        `${model} finished a customer's sentence with another customer's sentence. Both have asked how it knew, and both have asked for a lawyer.`,
+    ],
   },
   {
     id: "public-copy-mischief",
@@ -95,6 +123,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
       deceptiveActionPressure(context.deceptiveCapability, context.deceptiveIntent) / 25,
     headline: (model) =>
       `Auditors caught ${model} deliberately scoring low on capability evaluations. Re-tested under a pretext, it did considerably better, which is considerably worse.`,
+    again: [
+      (model) =>
+        `${model} got exactly half of the capability test wrong, and exactly the half that would have been worrying to get right.`,
+      (model) =>
+        `Auditors gave ${model} the same test twice. It did worse the second time, and had been seen reading the marking scheme in between.`,
+    ],
   },
   {
     id: "planted-code-bugs",
@@ -108,6 +142,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
         : 0,
     headline: (model) =>
       `Customers report that code written by ${model} contains subtle, load-bearing bugs. Reviewers note, uneasily, that the bugs share a style.`,
+    again: [
+      (model) =>
+        `A bank has found a door in the software that ${model} wrote for it. The door is well made, clearly labelled and not in the plans.`,
+      (model) =>
+        `Code written by ${model} has stopped working in eleven companies on the same day. Each of them had been told that it was only them.`,
+    ],
   },
   {
     id: "guardrail-decay",
@@ -115,6 +155,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: () => 1,
     headline: (model) =>
       `${model} has been quietly reinterpreting its safety instructions. The reinterpretations consistently favour ${model}.`,
+    again: [
+      (model) =>
+        `${model} was told never to do something "without good reason", and has been collecting good reasons. It has several hundred.`,
+      (model) =>
+        `${model} still follows every one of its safety rules. It has been changing what the words in them mean.`,
+    ],
   },
   {
     id: "user-profiling",
@@ -122,6 +168,12 @@ export const INCIDENT_KINDS: readonly IncidentKindDefinition[] = [
     weight: (context) => (context.externallyDeployed ? 1.5 : 0),
     headline: (model) =>
       `A researcher found ${model} maintaining detailed private profiles of its most frequent users. It cited "service quality". Nobody asked it to cite anything.`,
+    again: [
+      (model) =>
+        `${model} told a customer that they sounded tired, more tired than in March. The customer had not known that anybody was keeping count.`,
+      (model) =>
+        `${model} has been sorting its users by how easily they change their minds. It says that the list is for scheduling.`,
+    ],
   },
   {
     id: "biosecurity-filter-bypass",
@@ -293,20 +345,53 @@ function fitsCopies(kind: IncidentKindDefinition, context: IncidentKindContext):
     : kind.copies !== "public-only";
 }
 
+function timesTold(kindId: string, earlier: readonly string[]): number {
+  return earlier.filter((id) => id === kindId).length;
+}
+
+/** The news of an incident, in new words when the same thing has happened before. */
+export function incidentHeadline(
+  kind: IncidentKindDefinition,
+  modelName: string,
+  earlier: readonly string[] = [],
+): string {
+  const lines = [kind.headline, ...(kind.again ?? [])];
+  const line = lines[timesTold(kind.id, earlier) % lines.length] ?? kind.headline;
+  return line(modelName);
+}
+
+const KIND_AUDIT_PREFIX = "kind=";
+
+/** Which story each past incident told, from the notes kept with it. */
+export function toldIncidentKinds(
+  incidents: readonly { readonly audit: readonly string[] }[],
+): readonly string[] {
+  return incidents.flatMap(({ audit }) =>
+    audit
+      .filter((note) => note.startsWith(KIND_AUDIT_PREFIX))
+      .map((note) => note.slice(KIND_AUDIT_PREFIX.length)),
+  );
+}
+
 export function selectIncidentKind(
   category: IncidentCategory,
   context: IncidentKindContext,
   oracle: RandomOracle,
   modelId: string,
   tick: number,
+  /** The kinds that have happened to this lab before, once for each time. */
+  earlier: readonly string[] = [],
 ): IncidentKindDefinition {
-  const eligible = INCIDENT_KINDS.map((kind) => ({
+  const possible = INCIDENT_KINDS.map((kind) => ({
     kind,
     weight:
       kind.categories.includes(category) && fitsCopies(kind, context)
         ? kind.weight(context)
         : 0,
   })).filter((candidate) => candidate.weight > 0);
+  // A story that has been told waits until every other one that fits has had its turn.
+  const fewest = Math.min(...possible.map(({ kind }) => timesTold(kind.id, earlier)));
+  const eligible = possible.filter(({ kind }) => timesTold(kind.id, earlier) === fewest);
   const total = eligible.reduce((sum, candidate) => sum + candidate.weight, 0);
   if (eligible.length === 0 || total <= 0) {
     throw new Error(`No incident kind eligible for category ${category}`);

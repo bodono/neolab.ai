@@ -356,6 +356,7 @@ describe("player-safe audio presentation", () => {
           createdAtTick: 5,
           justTrained: true,
           earlierCrises: 0,
+          earlierArrivals: 0,
           othersOffered: 0,
           shutdownWait: { weeks: 26, weeksIfResisted: 39, keepsAnother: false },
           safety: { headline: "Unknown", measured: [], untested: [] },

@@ -24,23 +24,35 @@ function warning(
 }
 
 describe("what a warning says the model did", () => {
-  it("tells four different stories about a trait before one comes round again", () => {
+  it("tells a dozen stories or more about a trait before one comes round again", () => {
     for (const underlyingCase of CASES) {
       for (const severityLabel of ["Weak", "Critical"] as const) {
-        const anomalies = Array.from({ length: 5 }, (_, index) =>
+        const anomalies = Array.from({ length: 40 }, (_, index) =>
           warning(index, underlyingCase, severityLabel),
         );
         const view = { models: { cards: [{ anomalies }] } };
         const stories = anomalies.map((anomaly) => warningStory(view, anomaly));
         const seen = stories.map((story) => story.seen);
-        expect(new Set(seen.slice(0, 4)).size).toBe(4);
-        expect(seen[4]).toBe(seen[0]);
+        const round = new Set(seen).size;
+        expect(round).toBeGreaterThanOrEqual(12);
+        expect(new Set(seen.slice(0, round)).size).toBe(round);
+        expect(seen[round]).toBe(seen[0]);
         // An innocent explanation explains this story, not another one.
         const innocent = stories.map((story) => story.falseAlarm);
-        expect(new Set(innocent.slice(0, 4)).size).toBe(4);
-        expect(innocent[4]).toBe(innocent[0]);
+        expect(new Set(innocent.slice(0, round)).size).toBe(round);
+        expect(innocent[round]).toBe(innocent[0]);
       }
     }
+  });
+
+  it("says in new words each time that a warning turned out to be real", () => {
+    const anomalies = Array.from({ length: 12 }, (_, index) => ({
+      ...warning(index, CASES[index % CASES.length] ?? "alignment"),
+      status: index % 2 === 0 ? ("confirmed" as const) : ("mitigated" as const),
+    }));
+    const view = { models: { cards: [{ anomalies }] } };
+    const confirmed = anomalies.map((anomaly) => warningStory(view, anomaly).confirmed);
+    expect(new Set(confirmed).size).toBe(12);
   });
 
   it("keeps a warning's story when later warnings arrive on other models", () => {
