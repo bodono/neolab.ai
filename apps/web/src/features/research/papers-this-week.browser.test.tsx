@@ -27,7 +27,7 @@ describe("several papers in one week", () => {
   let root: Root;
   let mount: HTMLDivElement;
   const dispatch = vi.fn();
-  const onPublished = vi.fn();
+  const onDecided = vi.fn();
   const onRead = vi.fn();
   const view = {
     meta: { tick: 900 },
@@ -47,7 +47,7 @@ describe("several papers in one week", () => {
     vi.clearAllMocks();
   });
 
-  function show(allowed: boolean): HTMLButtonElement[] {
+  function show(allowed: boolean, week = papers): HTMLButtonElement[] {
     const runtime = {
       dispatch,
       getView: () => view,
@@ -56,10 +56,10 @@ describe("several papers in one week", () => {
     act(() =>
       root.render(
         <PapersThisWeekDialog
-          papers={papers}
+          papers={week}
           runtime={runtime}
           view={view}
-          onPublished={onPublished}
+          onDecided={onDecided}
           onRead={onRead}
         />,
       ),
@@ -68,7 +68,7 @@ describe("several papers in one week", () => {
   }
 
   it("publishes them all with one press, and says what that brings", () => {
-    const publish = show(true).at(-1);
+    const publish = show(true).at(-2);
     expect(mount.querySelector("h2")?.textContent).toBe("Three papers are waiting");
     expect(publish?.textContent).toBe("Publish all · +6 Aura · +1,800 score");
     act(() => publish?.click());
@@ -78,7 +78,27 @@ describe("several papers in one week", () => {
           expect.objectContaining({ paperId, policy: "publish-openly" }) as unknown,
       ),
     );
-    expect(onPublished).toHaveBeenCalledWith(papers.map(({ paperId }) => paperId));
+    expect(onDecided).toHaveBeenCalledWith(papers.map(({ paperId }) => paperId));
+  });
+
+  it("keeps them all secret with one press, and says what that risks", () => {
+    const keep = show(true).at(-1);
+    expect(keep?.textContent).toBe("Keep all secret");
+    expect(mount.textContent).not.toContain("somebody could reveal");
+    act(() => keep?.click());
+    expect(dispatch.mock.calls.map(([command]) => command as unknown)).toEqual(
+      papers.map(
+        ({ paperId }) =>
+          expect.objectContaining({ paperId, policy: "keep-secret" }) as unknown,
+      ),
+    );
+    expect(onDecided).toHaveBeenCalledWith(papers.map(({ paperId }) => paperId));
+
+    show(
+      true,
+      papers.map((paper) => ({ ...paper, secretIfKept: true })),
+    );
+    expect(mount.textContent).toContain("a secret that somebody could reveal");
   });
 
   it("opens one paper on its own, where it can be kept secret", () => {
@@ -89,7 +109,11 @@ describe("several papers in one week", () => {
   });
 
   it("does not offer what the rules refuse", () => {
-    expect(show(false).at(-1)?.disabled).toBe(true);
+    expect(
+      show(false)
+        .slice(-2)
+        .map(({ disabled }) => disabled),
+    ).toEqual([true, true]);
   });
 
   it("says when keeping a paper to itself would be a secret", () => {
