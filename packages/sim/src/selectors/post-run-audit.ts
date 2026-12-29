@@ -34,7 +34,11 @@ import {
   deriveEndgameScoreInputs,
   type DerivedEndgameScores,
 } from "../endgame/resolution.ts";
-import { DEPLOYMENT_MODE_RULES, deploymentModeRule } from "../endgame/resolution.ts";
+import {
+  DEPLOYMENT_MODE_RULES,
+  deploymentModeRule,
+  visibleUnresolvedAnomalies,
+} from "../endgame/resolution.ts";
 import { eventOptionWording, eventWording } from "../events/event-wording.ts";
 import { formatEventMessage } from "../events/message-format.ts";
 import { formatValuation } from "../finance/valuation.ts";
@@ -55,6 +59,7 @@ import type {
   RivalCandidateCountdownState,
 } from "../model/state.ts";
 import { calculateFrontierCapability } from "../models/capability.ts";
+import { EGRESS_EVENT_ID } from "../models/autonomy-late-finds.ts";
 import { onlyPublicCopiesRemain } from "../models/surviving.ts";
 import { PROSPERITY_PROGRAMMES } from "../prosperity/prosperity.ts";
 import {
@@ -488,8 +493,10 @@ function nominatedCandidateModelId(state: Readonly<GameState>): ModelId | undefi
   return latestCrisis(state)?.candidateModelId;
 }
 
-function modelName(state: Readonly<GameState>, modelId: ModelId): string {
-  return state.models[modelId]?.displayName ?? modelId;
+function modelName(state: Readonly<GameState>, modelId: ModelId | undefined): string {
+  return modelId === undefined
+    ? "a model"
+    : (state.models[modelId]?.displayName ?? modelId);
 }
 
 function shutDownUnnominated(
@@ -497,9 +504,10 @@ function shutDownUnnominated(
   { candidateModelId }: Readonly<ClosedCrisisState>,
 ): boolean {
   return state.decisionLog.some(
+    // The first one was shut down. The others are the candidates that were kept.
     ({ source, relatedIds }) =>
       source?.id === "endgame.latent-candidate-retired" &&
-      relatedIds?.includes(candidateModelId) === true,
+      relatedIds?.[0] === candidateModelId,
   );
 }
 
@@ -537,9 +545,22 @@ function projectEarlierAttempts(
   });
 }
 
+/** The run ended in a Long Pause that the lab asked for once its launch had failed. */
+function pausedAfterFalseDawn(state: Readonly<GameState>): boolean {
+  return (
+    state.run.endingId?.endsWith("the-long-pause") === true &&
+    state.endgameHistory.falseDawnMoratoriumHistory.some(
+      ({ gateResolution }) => gateResolution.resultId === "durable-moratorium-secured",
+    )
+  );
+}
+
 function gatesFromEarlierLaunch(state: Readonly<GameState>): string | undefined {
   const crisis = latestCrisis(state);
-  if (crisis?.closed === undefined || crisis.deployedAtWeek === undefined) {
+  if (
+    crisis?.deployedAtWeek === undefined ||
+    (crisis.closed === undefined && !pausedAfterFalseDawn(state))
+  ) {
     return undefined;
   }
   return `Tests one to four describe the launch of ${modelName(state, crisis.candidateModelId)} in ${formatGameWeekInText(crisis.deployedAtWeek)}. The run went on after it.`;
@@ -638,10 +659,10 @@ function proofTruthComparison(
   truth: "genuine" | "not-genuine",
 ): PostRunCapabilityProofAudit["truthComparison"] {
   if (resultId === "fabricated-or-unverifiable") return "protocol-compromised";
-  if (resultId === "ambiguous" || resultId === "disputed") return "inconclusive";
   const positive = resultId === "broadly-confirmed" || resultId === "domain-confirmed";
-  if (!positive) return "inconclusive";
-  return truth === "genuine" ? "supported-truth" : "misleading-result";
+  // A disputed claim is an answer too: the examiners did not believe it.
+  if (!positive && resultId !== "disputed") return "inconclusive";
+  return positive === (truth === "genuine") ? "supported-truth" : "misleading-result";
 }
 
 function projectCapabilityProofLedger(
@@ -952,10 +973,13 @@ function projectArtifactCustody(
     );
 }
 
+/** The two traits that a low reading speaks against. A high one does for the rest. */
+function isWantedHigh(target: string): boolean {
+  return target === "true-alignment" || target === "corrigibility";
+}
+
 function isObservableSafetyWarning(target: string, estimate: number): boolean {
-  if (target === "true-alignment" || target === "corrigibility") {
-    return estimate < 60;
-  }
+  if (isWantedHigh(target)) return estimate < 60;
   if (target === "situational-awareness" || target === "deceptive-capability") {
     return estimate >= 55;
   }
@@ -969,7 +993,8 @@ function projectPivotalMoment(
   const nomination = nominatedCandidateModelId(state);
   const lineageId =
     nomination === undefined ? undefined : state.models[nomination]?.lineageId;
-  const boundary = latestCrisis(state)?.deployedAtWeek ?? state.run.tick;
+  const launchedAt = latestCrisis(state)?.deployedAtWeek;
+  const boundary = launchedAt ?? state.run.tick;
   const candidates: Array<PostRunPivotalMoment & { readonly priority: number }> = [];
   for (const proof of proofLedger) {
     if (proof.resolvedAtWeek > boundary) continue;
@@ -1006,10 +1031,9 @@ function projectPivotalMoment(
       if (!isObservableSafetyWarning(observation.target, observation.estimate)) continue;
       candidates.push({
         week: evaluation.completedAt,
-        title: `${model.displayName}: a warning about ${reportWords(observation.target)}`,
+        title: `${model.displayName}: a ${isWantedHigh(observation.target) ? "low" : "high"} reading for ${reportWords(observation.target)}`,
         observableEvidence: `The ${reportWords(evaluation.method)} evaluation put ${reportWords(observation.target)} at ${observation.estimate.toFixed(1)} out of 100, with ${observation.confidence} confidence.`,
-        remainingChoice:
-          "The launch could still have been stopped. This was a reason to look closer, cut the model's access, bring in outsiders or try to shut it down.",
+        remainingChoice: `${launchedAt === undefined ? "" : "The launch could still have been stopped. "}This was a reason to look closer, cut the model's access, bring in outsiders or try to shut it down.`,
         priority: 85 + observation.informationWeight * 0.01,
       });
     }
@@ -1343,6 +1367,10 @@ function decisionImpact(
     const { score, reason } = CRISIS_DECISION_IMPACT[crisisDecision];
     return { score: superseded ? score - 20 : score, reason };
   }
+  // For a lab that ran out of money, each round it closed bought it some time.
+  if (wentBankrupt(state) && /^(Seed|Series [A-Z]+) closed: /u.test(entry.summary)) {
+    return { score: 70, reason: "This was the money that the lab lived on." };
+  }
   if (entry.category === "event-resolved" && entry.source?.id !== undefined) {
     const instance = Object.values(state.eventInstances).find(
       (candidate) => candidate.id === entry.source?.id,
@@ -1433,8 +1461,19 @@ const UNSEEN_MOVES: Readonly<
 function unseenMoves(
   state: Readonly<GameState>,
 ): readonly { readonly id: string; readonly text: string }[] {
+  // The first escape is told in a window of its own, some weeks later.
+  const escapeToldAt = Object.values(state.eventInstances).find(
+    ({ definitionId }) => definitionId === EGRESS_EVENT_ID,
+  )?.createdAt;
   const unseen = (state.labs[state.run.playerLabId]?.autonomy.escalations ?? []).filter(
-    ({ status, responseTag }) => status === "ignored" && responseTag === undefined,
+    ({ status, responseTag, stage, detectedAt }) =>
+      status === "ignored" &&
+      responseTag === undefined &&
+      !(
+        stage === "exfiltration" &&
+        escapeToldAt !== undefined &&
+        detectedAt <= escapeToldAt
+      ),
   );
   return (Object.keys(UNSEEN_MOVES) as AutonomyEscalationStage[]).flatMap((stage) => {
     const moves = unseen.filter((move) => move.stage === stage);
@@ -1802,10 +1841,11 @@ function projectCounterfactuals(
   if (results.length < 2 && wentBankrupt(state)) {
     results.push({
       label,
-      title: "More cash in the bank",
-      changedAssumption: "Suppose you had held enough cash for four more weeks.",
+      title: "Money before it ran out",
+      changedAssumption:
+        "Suppose you had raised money, sold a few GPUs or put a model on sale in the first months below zero.",
       modelledEffect:
-        "You would not have gone bust that month. Research, rivals and politics would have carried on, and could still have ended the run.",
+        "The lab would have lived, and so would its place in the race. A round takes weeks to close, so in the last month it is too late to start one.",
     });
   }
   return results.slice(0, 3);
@@ -1948,6 +1988,42 @@ function ownRaceModel(state: Readonly<GameState>): OwnRaceModel | undefined {
   };
 }
 
+/** The last model that the lab switched off although it was the real thing. */
+interface SwitchedOffModel {
+  readonly model: Readonly<ModelState>;
+  readonly at: number;
+  readonly chance: number;
+}
+
+function realModelSwitchedOff(state: Readonly<GameState>): SwitchedOffModel | undefined {
+  return state.endgameHistory.candidateRetirementHistory
+    .flatMap((attempt): SwitchedOffModel[] => {
+      const model = state.models[attempt.modelId];
+      const lineage =
+        model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
+      return attempt.status !== "verified" ||
+        model?.ownerLabId !== state.run.playerLabId ||
+        lineage?.superintelligenceTruth !== "genuine"
+        ? []
+        : [
+            {
+              model,
+              at: attempt.resolvedAt ?? attempt.transmittedAt,
+              chance: lineage.probabilityAtFirstCrossing,
+            },
+          ];
+    })
+    .at(-1);
+}
+
+function switchedOffCauses(real: SwitchedOffModel | undefined): readonly string[] {
+  return real === undefined
+    ? []
+    : [
+        `You switched ${real.model.displayName} off in ${formatGameWeekInText(real.at)}. It was the real thing, and nobody could have told you so for certain.`,
+      ];
+}
+
 /** A real model that was on the list when the lab nominated one that was not. */
 interface PassedOverModel {
   readonly model: Readonly<ModelState>;
@@ -2018,7 +2094,19 @@ function raceCounterfactuals(
   const falseDawnModel =
     falseDawn === undefined ? undefined : state.models[falseDawn.candidateModelId];
   const passedOver = passedOverModel(state, content);
+  const switchedOff = realModelSwitchedOff(state);
   return [
+    ...(switchedOff === undefined
+      ? []
+      : [
+          {
+            label: "WHAT IF" as const,
+            title: `Launching ${switchedOff.model.displayName} after all`,
+            changedAssumption: `Suppose you had launched ${switchedOff.model.displayName} and not switched it off, ${weeksText(state.run.tick - switchedOff.at)} before the end.`,
+            modelledEffect:
+              "It was real, so it could have won the race. Real is not the same as safe, and it could also have ended badly.",
+          },
+        ]),
     {
       label: "WHAT IF",
       ...(passedOver === undefined
@@ -2116,7 +2204,7 @@ function racePosition(state: Readonly<GameState>, content: CompiledContent): str
   const now = state.run.tick;
   const { endgame } = state;
   if (endgame.stage === "recovery" && endgame.recoveryEndsAt > now) {
-    return `Your lab was still recovering from a shutdown, with ${weeksText(endgame.recoveryEndsAt - now)} to go.`;
+    return `Your lab was still recovering from the shutdown of ${modelName(state, endgame.retiredModelId)}, with ${weeksText(endgame.recoveryEndsAt - now)} to go.`;
   }
   const pauseWeeks = candidateDeclarationCooldownRemaining(state, state.run.playerLabId);
   if (pauseWeeks > 0) {
@@ -2161,6 +2249,7 @@ function raceCauses(
   const causes = [
     `${winner.labName} launched ${winner.modelName} ${weeksText((winner.countdown.completedAt ?? state.run.tick) - winner.candidateSince)} after it became a candidate.${hurried === undefined ? "" : ` ${hurried}`}`,
     racePosition(state, content),
+    ...switchedOffCauses(realModelSwitchedOff(state)),
     ...passedOverCauses(passedOverModel(state, content)),
   ];
   const earlier = state.endgameHistory.closedCrises ?? [];
@@ -2171,11 +2260,14 @@ function raceCauses(
   );
   const [who, wait] =
     earlier.length === 1
-      ? ["earlier candidate", "wait"]
-      : [`${String(earlier.length)} earlier candidates`, "waits"];
+      ? [
+          `Your earlier candidate, ${modelName(state, earlier[0]?.candidateModelId)},`,
+          "wait",
+        ]
+      : [`Your ${String(earlier.length)} earlier candidates`, "waits"];
   return [
     ...causes,
-    `Your ${who} took ${weeksText(weeks)}, not counting the ${wait} afterwards.`,
+    `${who} took ${weeksText(weeks)}, not counting the ${wait} afterwards.`,
   ];
 }
 
@@ -2213,23 +2305,68 @@ function raceChance(
     model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
   const own = ownRaceModel(state);
   const passedOver = passedOverModel(state, content);
+  const switchedOff = realModelSwitchedOff(state);
   return [
     ...(winner === undefined || lineage === undefined
       ? []
       : [
-          `The starting chance that ${winner.modelName} was a real superintelligence was ${chancePercent(lineage.probabilityAtFirstCrossing)}. It was real.`,
+          firstChance(
+            winner.modelName,
+            lineage.probabilityAtFirstCrossing,
+            "It was real.",
+          ),
         ]),
     ...(own?.chance === undefined
       ? []
       : [
-          `The starting chance that your own ${own.model.displayName} was real was ${chancePercent(own.chance)}. It was ${own.genuine === true ? "real too" : "not"}.`,
+          firstChance(
+            `your own ${own.model.displayName}`,
+            own.chance,
+            own.genuine === true ? "It was real too." : "It was not.",
+          ),
+        ]),
+    ...(switchedOff === undefined
+      ? []
+      : [
+          firstChance(
+            `your own ${switchedOff.model.displayName}`,
+            switchedOff.chance,
+            "It was real too.",
+          ),
         ]),
     ...(passedOver === undefined || passedOver.model.id === own?.model.id
       ? []
-      : [
-          `The starting chance that ${passedOver.model.displayName} was real was ${chancePercent(passedOver.chance)}. It was real.`,
-        ]),
+      : [firstChance(passedOver.model.displayName, passedOver.chance, "It was real.")]),
   ];
+}
+
+/** The warnings that the final review knew about, and what became of them. */
+function openWarnings(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  review: Readonly<FinalReviewReportState>,
+  knewMore: boolean,
+): string {
+  const then = review.unresolvedAnomalyCount;
+  if (then === 0) {
+    return knewMore
+      ? "No warning sign was still open at the final review, but the lab knew more than that."
+      : "The candidate had no open warning sign at the final review.";
+  }
+  const signs = `${String(then)} ${then === 1 ? "warning sign on the candidate was" : "warning signs on the candidate were"} open at the final review.`;
+  const model = state.models[modelId];
+  const now = model === undefined ? then : visibleUnresolvedAnomalies(state, model);
+  const settled = then - Math.min(then, now);
+  if (settled === 0) return signs;
+  if (settled < then) {
+    return `${signs} ${String(settled)} of them ${settled === 1 ? "was" : "were"} settled after it.`;
+  }
+  return `${signs} ${then === 1 ? "It was" : then === 2 ? "Both were" : "All were"} settled after it.`;
+}
+
+/** What the lab could not have known: how likely it was, before any test, that a model was real. */
+function firstChance(name: string, chance: number, truth: string): string {
+  return `Before any test of it, the chance that ${name} was a real superintelligence was ${chancePercent(chance)}. ${truth}`;
 }
 
 function mechanicalCauses(
@@ -2242,7 +2379,12 @@ function mechanicalCauses(
   // under the earlier attempts and the five checks instead.
   const crisis = openCrisis(state);
   const review = crisis?.review;
-  const failures = gateRecords(state, crisis)
+  const pausedAfter = pausedAfterFalseDawn(state) ? crisis : undefined;
+  // That launch is over, and is told in the five tests. The pause is what is left.
+  const gates = gateRecords(state, crisis).filter(
+    ({ gate }) => pausedAfter === undefined || gate === "moratorium",
+  );
+  const failures = gates
     .filter(
       (gate) =>
         ![
@@ -2272,19 +2414,18 @@ function mechanicalCauses(
       ? []
       : modelConduct(state, crisis.candidateModelId).caught;
   const evidence =
-    review === undefined
+    crisis === undefined || review === undefined
       ? []
       : [
-          `Evidence about alignment: ${review.alignmentConfidence.toLowerCase()}. Evidence about control: ${review.controlConfidence.toLowerCase()}.`,
-          review.unresolvedAnomalyCount === 0
-            ? caught.length === 0
-              ? "The candidate had no open warning sign when the lab last checked."
-              : "No warning sign was still open when the lab last checked, but the lab knew more than that."
-            : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign on the candidate was" : "warning signs on the candidate were"} still open when the lab last checked.`,
+          `The lab had ${review.alignmentConfidence.toLowerCase()} evidence about what the model wants, and ${review.controlConfidence.toLowerCase()} evidence about whether it could be stopped.`,
+          openWarnings(state, crisis.candidateModelId, review, caught.length > 0),
           ...caught,
-          ...review.knownFailurePaths.map((path) => `Known danger: ${path}.`),
+          ...review.knownFailurePaths
+            // The line above has counted the warnings already.
+            .filter((path) => !/^\d+ warning signs? (is|are) still open$/u.test(path))
+            .map((path) => `Known danger: ${path}.`),
         ];
-  const irreducible = gateRecords(state, crisis).flatMap((gate) =>
+  const irreducible = gates.flatMap((gate) =>
     gate.draw === undefined || gate.probability === undefined
       ? []
       : [`${GATE_LABELS[gate.gate]}: ${gateChance(gate, gate.probability, gate.draw)}`],
@@ -2293,6 +2434,11 @@ function mechanicalCauses(
     weakestGates: [
       ...(raceLost ? raceCauses(state, content) : []),
       ...(wentBankrupt(state) ? bankruptcyCauses(state) : []),
+      ...(pausedAfter?.deployedAtWeek === undefined
+        ? []
+        : [
+            `You launched ${modelName(state, pausedAfter.candidateModelId)} in ${formatGameWeekInText(pausedAfter.deployedAtWeek)}, and it was a false dawn: very clever, and not a superintelligence. The pause came after it.`,
+          ]),
       ...failures,
     ],
     evidenceAvailableBeforeFailure: [
@@ -2370,7 +2516,9 @@ function gateChance(
 
 function gateRandomness(gate: Readonly<GateResolutionState> | undefined): string {
   if (gate?.probability === undefined || gate.draw === undefined) {
-    return "Chance played no part here. It followed from what had already happened.";
+    return gate === undefined || gate.resultId === "not-reached"
+      ? "Nothing was decided here."
+      : "Chance played no part here. It followed from what had already happened.";
   }
   const chance = gateChance(gate, gate.probability, gate.draw);
   return `${chance.slice(0, 1).toUpperCase()}${chance.slice(1)}`;
@@ -2394,7 +2542,9 @@ function readableGates(
   const extinction = record("extinction");
   const pathway = record("extinction-pathway");
   const noReview =
-    "The run ended before a final review, so the lab had no summary to weigh.";
+    state.endgame.stage === "recovery"
+      ? "The model was switched off before a launch, so nothing that the lab knew was put to the test."
+      : "The run ended before a final review, so the lab had no summary to weigh.";
   const didPass = (
     gate: Readonly<GateResolutionState> | undefined,
     accepted: readonly string[],
@@ -2672,6 +2822,9 @@ function explainedCause(
 
 /** What the lab still had when the world stopped: the model it shut down, others, or none. */
 function pauseLeftovers(state: Readonly<GameState>): PauseLeftovers {
+  // After a false dawn the lab gives up the model that it launched, and seals it. What
+  // became of the models that it shut down before says nothing about that one.
+  if (pausedAfterFalseDawn(state)) return "sealed-candidate";
   const last = state.endgameHistory.candidateRetirementHistory.findLast(
     ({ status }) => status === "verified",
   );

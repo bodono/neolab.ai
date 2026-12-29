@@ -279,8 +279,19 @@ describe("what the final report says about a lab that ran out of money", () => {
     state.run.endingId = contentId("base:ending.the-worlds-most-expensive-insolvency");
     lab.finance.cash = cashMillions(-78.5);
     lab.finance.consecutiveNegativeCashWeeks = 52;
+    state.decisionLog.push({
+      tick: tick(29),
+      summary: "Series C closed: $13.19M from your existing backers.",
+    });
 
     const audit = projectPostRunAudit(state, content);
+    expect(audit?.causalDecisions[0]).toMatchObject({
+      summary: "Series C closed: $13.19M from your existing backers.",
+      impactReason: "This was the money that the lab lived on.",
+    });
+    expect(audit?.counterfactuals.map(({ title }) => title)).toEqual([
+      "Money before it ran out",
+    ]);
     expect(audit?.mechanicalCauses.weakestGates).toEqual([
       "The money ran out in week 16 of 2013 and did not come back. By the end the lab was $78.5M short.",
     ]);
@@ -341,7 +352,7 @@ describe("post-run candidate reconstruction", () => {
       accessLevelAtProof: 1,
       probabilityPrior: 0.325,
       fixedTruth: "not-genuine",
-      truthComparison: "inconclusive",
+      truthComparison: "supported-truth",
       decisionWindow: "open",
     });
     expect(audit.epilogueAudit.pivotalMoment?.week).toBe(118);
@@ -560,6 +571,131 @@ describe("post-run candidate reconstruction", () => {
         /copied itself out of the lab in .+, and nobody noticed\. The copies were still out there at the end\.$/,
       ),
     ]);
+
+    // The first escape gets a window of its own some weeks later. Then somebody noticed.
+    const told = structuredClone(state);
+    told.eventInstances = {
+      postmortem: {
+        definitionId: contentId("base:event.autonomy.egress-postmortem"),
+        createdAt: tick(116),
+      },
+    } as unknown as typeof told.eventInstances;
+    expect(unseen(told)).toEqual([]);
+  });
+
+  it("knows a candidate that was kept from the one that was shut down beside it", () => {
+    const state = terminalCandidateState();
+    const lab = state.labs[state.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    if (modelId === undefined) throw new Error("Model missing");
+    state.endgameHistory.closedCrises = [
+      {
+        candidateModelId: modelId,
+        crisisStartedAt: tick(100),
+        closedAt: tick(120),
+        outcome: "retired",
+        capabilityProofHistory: [],
+        targetedResponseHistory: [],
+      },
+    ];
+    const nominated = (relatedIds: readonly string[]) => {
+      const told = structuredClone(state);
+      told.decisionLog.push({
+        tick: tick(100),
+        summary: "A candidate is shut down.",
+        category: "narrative",
+        source: { kind: "system", id: "endgame.latent-candidate-retired" },
+        relatedIds: [...relatedIds],
+      });
+      return projectPostRunAudit(told, content).earlierAttempts[0]?.nominated;
+    };
+    expect(nominated([modelId, "destroy-all-weights", "model:other"])).toBe(false);
+    expect(nominated(["model:other", "destroy-all-weights", modelId])).toBe(true);
+  });
+
+  it("tells a Long Pause after a false dawn as the end of that launch", () => {
+    const state = terminalCandidateState();
+    state.run.endingId = contentId("base:ending.the-long-pause");
+    const modelId = state.labs[state.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    if (modelId === undefined || model === undefined) throw new Error("Model missing");
+    model.displayName = "Maude-54";
+    const earlier = structuredClone(model);
+    if (earlier.candidateArtifact === undefined) throw new Error("Candidate missing");
+    earlier.id = "model:earlier" as typeof earlier.id;
+    earlier.candidateArtifact.lifecycle = "verified-destroyed";
+    earlier.candidateArtifact.archiveDisposition = "destroy-all-weights";
+    state.models[earlier.id] = earlier;
+    state.labs[state.run.playerLabId]?.models.modelIds.push(earlier.id);
+    state.endgameHistory.candidateRetirementHistory = [
+      {
+        modelId: earlier.id,
+        lineageId: earlier.lineageId,
+        attemptNumber: 1,
+        procedureId: "staged-isolated-shutdown",
+        archiveDisposition: "destroy-all-weights",
+        transmittedAt: tick(100),
+        resolvedAt: tick(100),
+        contested: false,
+        status: "verified",
+        gateResolutions: [],
+      },
+    ];
+    const gate = (
+      id: GateResolutionState["gate"],
+      resultId: string,
+      probability: number,
+      draw: number,
+    ): GateResolutionState => ({
+      gate: id,
+      resolvedAt: tick(132),
+      resultId,
+      visibleFactors: [],
+      hiddenFactors: [],
+      effects: [],
+      probability: fraction(probability),
+      draw: fraction(draw),
+    });
+    state.endgame = {
+      stage: "resolved",
+      candidateModelId: modelId,
+      crisisStartedAt: tick(110),
+      capabilityProofHistory: [],
+      targetedResponseHistory: [],
+      gateResolutions: [
+        gate("control", "control-held", 0.02, 0.5),
+        gate("benefit", "benefit-failed", 0.88, 0.9),
+      ],
+      deploymentTransmittedAtWeek: tick(130),
+      deploymentModeId: "adaptive-monitored-rollout",
+      completedBeatIds: [],
+      startSnapshot: { candidate: { modelId: "model:another" } },
+      evidence: {
+        fabricatedPass: false,
+        evidenceBonus: 0,
+        methodDiversity: [],
+        reviewerIndependence: 0,
+      },
+    } as unknown as typeof state.endgame;
+    state.endgameHistory.falseDawnMoratoriumHistory = [
+      {
+        modelId,
+        attemptedAt: tick(140),
+        gateResolution: gate("moratorium", "durable-moratorium-secured", 0.94, 0.1),
+      },
+    ] as unknown as typeof state.endgameHistory.falseDawnMoratoriumHistory;
+
+    const audit = projectPostRunAudit(state, content);
+    expect(audit.mechanicalCauses.weakestGates).toEqual([
+      expect.stringMatching(/^You launched Maude-54 in .+, and it was a false dawn/),
+    ]);
+    // An earlier model was destroyed. The one that the lab gave up for the pause was not.
+    expect(audit.ending.epilogue).toContain("The candidate is sealed, and stays sealed");
+    // The luck of that launch did not bring the pause about.
+    expect(audit.mechanicalCauses.irreducibleUncertainty).toEqual([
+      "The Long Pause: the chance of success was 94%. It succeeded.",
+    ]);
+    expect(audit.gatesFromEarlierLaunch).toContain("describe the launch of Maude-54");
   });
 
   it("says that a candidate that was not real could still get away", () => {
@@ -791,7 +927,8 @@ describe("post-run candidate reconstruction", () => {
     expect(shown).toContain("the chance of extinction was under 1%. It did not happen.");
     expect(shown).toContain("the chance of success was 80%. It succeeded.");
     expect(shown).toContain("The chance of success was 70%. It failed.");
-    expect(shown).toContain("Chance played no part here.");
+    // A test that was never reached had no chance to speak of.
+    expect(shown).not.toContain("Chance played no part here.");
     expect(shown).not.toMatch(/Gate [a-z]|keyed random|The draw|threshold/);
 
     // The worst ending does not answer "Extinction:" with "extinction".
@@ -987,10 +1124,10 @@ describe("post-run candidate reconstruction", () => {
       "After a false dawn, you had 19 weeks left before you could put another candidate forward.",
     );
     expect(causes).toContain(
-      "Your earlier candidate took 17 weeks, not counting the wait afterwards.",
+      `Your earlier candidate, ${mine.displayName}, took 17 weeks, not counting the wait afterwards.`,
     );
     expect(audit.mechanicalCauses.irreducibleUncertainty[0]).toBe(
-      "The starting chance that GBT-25 was a real superintelligence was 41%. It was real.",
+      "Before any test of it, the chance that GBT-25 was a real superintelligence was 41%. It was real.",
     );
     expect(audit.counterfactuals.map((item) => item.title)).toEqual([
       "A faster launch",
