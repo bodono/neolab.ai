@@ -181,7 +181,7 @@ describe("milestone-driven lab maturity", () => {
     expect(labMaturityStage(state)).toBe("garage");
     expect(view.meta.labMaturity?.visibleSections).toEqual(["overview", "compute"]);
     expect(view.meta.labMaturity?.checklist).toEqual([
-      { label: "Order the first GPU block", complete: false },
+      { label: "Order the first GPU block", complete: false, where: "compute" },
       { label: "Bring the first cluster online", complete: false },
     ]);
     expect(state.presentationQueue).toContainEqual(
@@ -794,6 +794,7 @@ describe("milestone-driven lab maturity", () => {
     ).toEqual({
       label: "Allocate GPUs to serving and earn product revenue",
       complete: false,
+      where: "compute",
     });
 
     const tx = createTransaction(draft);
@@ -1546,11 +1547,13 @@ describe("milestone-driven lab maturity", () => {
       {
         label: "Build the Press Office for +1 Aura every 4 weeks",
         complete: false,
+        where: "facilities",
       },
       {
         label:
           "Scale the lab as needed, then train a newly authorised successor with Frontier Capability 10+",
         complete: false,
+        where: "models",
       },
     ]);
     const pressOfficeQuote = validateCommand(institutionDraft, content, {
@@ -1612,15 +1615,18 @@ describe("milestone-driven lab maturity", () => {
       {
         label: "Give safety research at least 30% of R&D compute",
         complete: false,
+        where: "research",
       },
       {
         label: "Complete a safety evaluation",
         complete: false,
+        where: "evaluations",
       },
       {
         label:
           "Scale as needed, then train a newly authorised successor with Frontier Capability 20+",
         complete: false,
+        where: "models",
       },
     ]);
 
@@ -1702,6 +1708,7 @@ describe("milestone-driven lab maturity", () => {
         label:
           "In AGI & RSI, grant the successor Access Level 1 · Fixed evaluation sandbox",
         complete: false,
+        where: "agi",
       },
     ]);
 

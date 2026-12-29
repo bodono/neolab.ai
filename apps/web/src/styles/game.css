@@ -21656,6 +21656,38 @@ html[data-theme="dark"] :is(.lab-maturity-panel, .lab-maturity-backdrop) {
   list-style: none;
 }
 
+.lab-maturity-panel-body li > button {
+  margin-left: auto;
+  padding: 0.3rem 0.65rem;
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+}
+
+.next-objective-strip {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 6px solid #63b9ff;
+  background: var(--panel);
+  font-size: 0.95rem;
+}
+.next-objective-strip > strong {
+  color: var(--muted);
+  font: 700 0.76rem/1.35 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.next-objective-strip > span {
+  flex: 1 1 14rem;
+}
+.next-objective-strip small {
+  color: var(--muted);
+}
+
 .lab-maturity-panel-body li {
   display: flex;
   align-items: center;
@@ -31289,6 +31321,16 @@ html[data-theme="dark"] .dossier-assignment-panel {
 /* The shared error colour is a dark red for light panels; this footer is dark green. */
 .training-dialog-actions .validation-error {
   color: #ffad98 !important;
+}
+.training-odds-line {
+  margin: 0 0 3px;
+  color: #ecf7f2;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.training-dialog-actions.training-risky > div > span {
+  color: #ffd783;
 }
 .training-dialog-actions .office-promise-warning {
   color: #ffb796;

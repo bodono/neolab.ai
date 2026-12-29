@@ -17,9 +17,10 @@ import {
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { whatARunLeaves } from "../compute/research-gpus.ts";
 import {
-  computeLikeLastTime,
+  EVEN_CHANCE,
   lastLaunchChoice,
   lastTrainingChoice,
+  runLikeLastTime,
 } from "./last-choices.ts";
 import { trainingParentOptions } from "./training-parent-options.ts";
 
@@ -43,8 +44,8 @@ const WORSE_THAN_THE_BEST = "It scores below your best model.";
 const weeks = (count: number): string => `${String(count)} week${count === 1 ? "" : "s"}`;
 
 /**
- * The tests that the model before this one had, as far as this one can have them. If it
- * had none, but the lab has promised to test every model first, then the cheapest one.
+ * The tests of the last model that had any, as far as this one can have them. If there
+ * is none, but the lab has promised to test every model first, then the cheapest one.
  */
 function testsStep(
   view: GameView,
@@ -53,14 +54,14 @@ function testsStep(
   labBest: boolean,
 ): UsualStep | undefined {
   const card = view.models.cards.find((model) => model.modelId === modelId);
-  const before = view.models.cards
+  const earlier = view.models.cards
     .filter(
       (model) =>
         model.modelId !== modelId && model.trainedAtTick < (card?.trainedAtTick ?? 0),
     )
-    .toSorted((left, right) => right.trainedAtTick - left.trainedAtTick)[0];
-  if (card === undefined || before === undefined) return undefined;
-  const wanted = new Set(before.evaluations.map(({ definitionId }) => definitionId));
+    .toSorted((left, right) => right.trainedAtTick - left.trainedAtTick);
+  const last = earlier[0];
+  if (card === undefined || last === undefined) return undefined;
   const possible = Object.entries(card.evaluationCommitments).flatMap(
     ([definitionId, commitment]) => {
       const command = evaluationCommand(
@@ -74,7 +75,13 @@ function testsStep(
       return quote === undefined ? [] : [{ definitionId, command, quote }];
     },
   );
-  const sameAgain = possible.filter(({ definitionId }) => wanted.has(definitionId));
+  const testedLike = (model: (typeof earlier)[number]) =>
+    possible.filter(({ definitionId }) =>
+      model.evaluations.some((evaluation) => evaluation.definitionId === definitionId),
+    );
+  // A weak model often goes without. That says nothing about the next good one.
+  const before = earlier.find((model) => testedLike(model).length > 0) ?? last;
+  const sameAgain = testedLike(before);
   const promised =
     sameAgain.length === 0 &&
     view.politics.office.promise?.kind === "evaluate-first" &&
@@ -94,7 +101,11 @@ function testsStep(
       ? "Test it first, as you promised"
       : `Test it like ${before.displayName}`,
     detail: `${tests.map(({ quote }) => quote.displayName).join(", ")} · ${formatValuation(cost)}`,
-    ...(labBest ? {} : { caution: WORSE_THAN_THE_BEST }),
+    ...(!labBest
+      ? { caution: WORSE_THAN_THE_BEST }
+      : !promised && before !== last
+        ? { caution: `${last.displayName} went without.` }
+        : {}),
     commands: tests.map(({ command }) => command),
     projects: tests.length,
   };
@@ -152,19 +163,25 @@ function trainingStep(
     view.models.cards,
     view.models.currentModelId,
   );
-  const committedTeraflops = computeLikeLastTime(view, last.shareOfFreeCompute);
-  const command = trainingCommand(view, {
-    ...(initialParentModelId === ""
-      ? {}
-      : {
-          parentModelId: initialParentModelId as NonNullable<
-            Parameters<typeof trainingCommand>[1]["parentModelId"]
-          >,
-        }),
-    posture: last.posture,
-    durationWeeks: last.durationWeeks,
-    ...(committedTeraflops <= 0 ? {} : { committedTeraflops }),
+  const commandFor = (committedTeraflops: number) =>
+    trainingCommand(view, {
+      ...(initialParentModelId === ""
+        ? {}
+        : {
+            parentModelId: initialParentModelId as NonNullable<
+              Parameters<typeof trainingCommand>[1]["parentModelId"]
+            >,
+          }),
+      posture: last.posture,
+      durationWeeks: last.durationWeeks,
+      ...(committedTeraflops <= 0 ? {} : { committedTeraflops }),
+    });
+  const size = runLikeLastTime(view, (teraflops) => {
+    const tried = runtime.validate(commandFor(teraflops));
+    return tried.ok ? tried.preview.trainingQuote?.reliability.cleanRun : undefined;
   });
+  if (size === undefined) return undefined;
+  const command = commandFor(size.teraflops);
   const validation = runtime.validate(command);
   const quote = validation.ok ? validation.preview.trainingQuote : undefined;
   if (quote === undefined) {
@@ -191,7 +208,7 @@ function trainingStep(
   const promiseWarning = view.politics.office.promise?.warnings.training;
   const cautions = [
     ...(promiseWarning === undefined ? [] : [promiseWarning]),
-    ...(cleanRun < 0.5
+    ...(cleanRun < EVEN_CHANCE
       ? [
           `It will probably run into trouble. The chance of losing it for good is ${String(Math.round(totalLoss * 100))}%.`,
         ]
@@ -203,7 +220,9 @@ function trainingStep(
   ];
   return {
     id: "training",
-    title: "Train the next one the same way",
+    title: size.calmer
+      ? "Train the next one the same way, on a smaller share of the bigger fleet"
+      : "Train the next one the same way",
     detail: [
       trainingPostureDefinition(last.posture).displayName,
       weeks(quote.durationWeeks),

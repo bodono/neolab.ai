@@ -1146,6 +1146,8 @@ export function labMaturityCommandBlocker(
 export interface LabMaturityChecklistItem {
   readonly label: string;
   readonly complete: boolean;
+  /** The page where it is done. Absent when there is nothing to do but wait. */
+  readonly where?: LabDashboardSection;
 }
 
 export interface LabMaturityViewData extends LabMaturityStageDefinition {
@@ -1210,6 +1212,7 @@ export function projectLabMaturity(
                 ? "First GPU delivery is in transit"
                 : "Order the first GPU block",
             complete: (lab?.compute.deliveries.length ?? 0) > 0 || hasOnlineGpus(state),
+            where: "compute",
           },
           { label: "Bring the first cluster online", complete: hasOnlineGpus(state) },
         ];
@@ -1218,6 +1221,7 @@ export function projectLabMaturity(
           {
             label: "Complete the first prototype training run (FC below 5)",
             complete: hasModel(state),
+            where: "models",
           },
         ];
       case "model":
@@ -1225,6 +1229,7 @@ export function projectLabMaturity(
           {
             label: "Open World and inspect the rival race",
             complete: institutionWorldReviewed(state),
+            where: "world",
           },
         ];
       case "startup":
@@ -1232,6 +1237,7 @@ export function projectLabMaturity(
           {
             label: "Build the Server Rack",
             complete: hasServerRack(state),
+            where: "facilities",
           },
           {
             label:
@@ -1239,6 +1245,7 @@ export function projectLabMaturity(
                 ? "Expanded GPU fleet is online"
                 : "Fill the Server Rack to 4,000 GPUs and let them arrive",
             complete: hasExpandedOpeningFleet(state),
+            where: "compute",
           },
         ];
       case "foundation":
@@ -1246,22 +1253,26 @@ export function projectLabMaturity(
           {
             label: `On Research, give Broad Capability Research at least ${String(FOUNDATION_MINIMUM_CAPABILITY_BASIS_POINTS / 100)}%`,
             complete: foundationResearchCommitted(state),
+            where: "research",
           },
           {
             label: "Advance one capability research programme by a level",
             complete: foundationResearchAdvanced(state),
+            where: "research",
           },
           {
             label: `Train a newly authorised successor with Frontier Capability ${String(PROGRESSIVE_PRODUCT_CAPABILITY)}+`,
             complete: productMilestoneModel(state) !== undefined,
+            where: "models",
           },
         ];
       case "product":
         return [
-          { label: "Prepare and launch a model", complete: productised },
+          { label: "Prepare and launch a model", complete: productised, where: "models" },
           {
             label: "Allocate GPUs to serving and earn product revenue",
             complete: serving,
+            where: "compute",
           },
         ];
       case "funding":
@@ -1271,23 +1282,30 @@ export function projectLabMaturity(
             complete: Object.values(state.fundraising.offers).some(
               (offer) => offer.labId === state.run.playerLabId,
             ),
+            where: "finances",
           },
-          { label: "Accept an investment offer", complete: hasAcceptedFunding(state) },
+          {
+            label: "Accept an investment offer",
+            complete: hasAcceptedFunding(state),
+            where: "finances",
+          },
         ];
       case "lab":
         return [
-          { label: "Recruit a star researcher", complete: employed },
-          { label: "Appoint a workstream lead", complete: appointed },
+          { label: "Recruit a star researcher", complete: employed, where: "people" },
+          { label: "Appoint a workstream lead", complete: appointed, where: "people" },
         ];
       case "institution":
         return [
           {
             label: "Build the Press Office for +1 Aura every 4 weeks",
             complete: hasPressOffice(state),
+            where: "facilities",
           },
           {
             label: `Scale the lab as needed, then train a newly authorised successor with Frontier Capability ${String(PROGRESSIVE_SAFETY_CAPABILITY)}+`,
             complete: safetyMilestoneModel(state) !== undefined,
+            where: "models",
           },
         ];
       case "safety":
@@ -1295,11 +1313,17 @@ export function projectLabMaturity(
           {
             label: "Give safety research at least 30% of R&D compute",
             complete: hasSafetyResearchShare(state),
+            where: "research",
           },
-          { label: "Complete a safety evaluation", complete: evaluated },
+          {
+            label: "Complete a safety evaluation",
+            complete: evaluated,
+            where: "evaluations",
+          },
           {
             label: `Scale as needed, then train a newly authorised successor with Frontier Capability ${String(PROGRESSIVE_AUTONOMY_CAPABILITY)}+`,
             complete: autonomyMilestoneModel(state) !== undefined,
+            where: "models",
           },
         ];
       case "autonomy": {
@@ -1309,6 +1333,7 @@ export function projectLabMaturity(
             label:
               "In AGI & RSI, grant the successor Access Level 1 · Fixed evaluation sandbox",
             complete: (successor?.accessLevel ?? 0) >= 1,
+            where: "agi",
           },
         ];
       }

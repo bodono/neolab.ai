@@ -129,6 +129,35 @@ describe("advisory board navigation", () => {
     expect(advice(100, 100, 7_000)).toBeUndefined();
   });
 
+  it("hurries only a lab that needs the money to serve more customers", () => {
+    const base = viewWithAnomaly();
+    const fleet = base.compute.totalPhysicalGpus;
+    const advice = (isInfinite: boolean) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: { ...base.models, commercialModelId: base.models.currentModelId! },
+          finance: {
+            ...base.finance,
+            runway: { ...base.finance.runway, isInfinite },
+          },
+          market: {
+            ...base.market,
+            unmetTeraflops: 5,
+            servingDemandCap: {
+              ...base.market.servingDemandCap,
+              maximumPhysicalGpus: fleet,
+              fleetPhysicalGpus: fleet,
+            },
+          },
+        },
+        true,
+      ).find(({ id }) => id === "serve-demand");
+    expect(advice(false)?.urgency).toBe("now");
+    expect(advice(true)?.urgency).toBe("next");
+    expect(advice(true)?.reason).toContain("already earns more than it spends");
+  });
+
   it("says so first when research has no GPUs, and asks for none for customers", () => {
     const base = viewWithAnomaly();
     const fleet = base.compute.totalPhysicalGpus;

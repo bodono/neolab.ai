@@ -74,7 +74,7 @@ export function LabMaturityUnlockDialog({
           <small>
             {complete
               ? "The opening chapters are complete. From here, the simulation will not protect the lab from haste, uncertainty, rivals, or its own decisions."
-              : "Objectives remain visible on Overview."}
+              : "Overview lists the objectives. The other pages show the next one at the top."}
           </small>
           <button type="button" onClick={onContinue}>
             {opening
