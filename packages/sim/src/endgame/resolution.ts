@@ -295,7 +295,7 @@ function confidence(value: number): EvidenceConfidenceLabel {
         : "Strong";
 }
 
-function visibleUnresolvedAnomalies(
+export function visibleUnresolvedAnomalies(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
 ): number {
