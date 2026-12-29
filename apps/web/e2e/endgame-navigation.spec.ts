@@ -169,7 +169,7 @@ test("a manually transmitted False Dawn returns the lab to the race", async ({
   await page.getByRole("button", { name: "Step one week" }).click();
   await expect(
     page.getByRole("dialog", {
-      name: "Aquarius-7 would like a slightly larger job description",
+      name: /^Aquarius-7 would like /,
     }),
   ).toHaveCount(0);
   await clearBlockingModals(page);
