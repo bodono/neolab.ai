@@ -938,6 +938,8 @@ export type EndgameView =
       readonly active: true;
       /** How many candidates this lab has already taken through a crisis. */
       readonly earlierCrises: number;
+      /** How often this candidate broke out of a launch and was caught again. */
+      readonly containedBreaches: number;
       readonly stage:
         | "candidate-activation"
         | "confirmation"
@@ -2391,6 +2393,9 @@ export function projectEndgameView(
   return {
     active: true,
     earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    containedBreaches: state.endgameHistory.candidateContainmentHistory.filter(
+      (breach) => breach.modelId === modelId && breach.outcome === "contained",
+    ).length,
     stage: state.endgame.stage,
     stageLabel: STAGE_LABELS[state.endgame.stage],
     crisisStartedAtTick: enteredAt,

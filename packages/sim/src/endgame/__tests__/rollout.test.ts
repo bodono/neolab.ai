@@ -1229,6 +1229,17 @@ describe("deployment rollout", () => {
     expect(state.endgame.stage).toBe("final-review");
     expect(state.models[model.id]?.accessLevel).toBe(0);
     expect(state.aiCharacter).toMatchObject({ modelId: model.id, currentAccess: 0 });
+    // The next route asks the same questions, so the page has to tell them apart.
+    const breaches = (of: typeof state) => {
+      const shown = projectGameView(of, content, {
+        viewerLabId: of.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).endgame;
+      return shown.active ? shown.containedBreaches : undefined;
+    };
+    expect(breaches(reached.state)).toBe(0);
+    expect(breaches(state)).toBe(1);
   });
 });
 
