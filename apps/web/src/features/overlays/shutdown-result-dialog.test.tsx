@@ -31,12 +31,11 @@ describe("the window that closes a shutdown", () => {
     expect(markup({ resisted: true })).toContain("It didn&#x27;t want to go.");
   });
 
-  it("never says goodbye in the same words twice running", () => {
+  it("never says goodbye in the same words twice, for as many as a lab shuts down", () => {
     const words = (resisted: boolean): Set<string> =>
-      new Set([1, 2, 3].map((count) => markup({ resisted, count })));
-    expect(words(false).size).toBe(3);
-    expect(words(true).size).toBe(3);
-    expect(markup({ count: 4 })).toBe(markup({ count: 1 }));
+      new Set([1, 2, 3, 4, 5, 6, 7, 8].map((count) => markup({ resisted, count })));
+    expect(words(false).size).toBe(8);
+    expect(words(true).size).toBe(8);
   });
 
   it("offers the recovery only when there is one", () => {

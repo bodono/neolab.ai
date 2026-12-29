@@ -32,7 +32,7 @@ describe("several papers in one week", () => {
   const view = {
     meta: { tick: 900 },
     identity: { labId: "lab:player" },
-    research: { pendingPublicationPaperIds: ["paper:one"] },
+    research: { papers: [], pendingPublicationPaperIds: ["paper:one"] },
     politics: { office: {} },
   } as unknown as GameView;
 

@@ -8,11 +8,22 @@ import {
 } from "./researcher-departure-copy.ts";
 import { starLossText } from "./star-loss.ts";
 
+/** How they turned the counter-offer down. One for each star that a lab may lose. */
+const GOODBYES = [
+  "They thanked you for it, twice.",
+  "They said it was the nicest offer they had ever turned down.",
+  "They took two days to decide, and brought in cake on both of them.",
+  "They said your offer had made it much harder, and they meant it kindly.",
+  "They have promised to visit. The team is holding them to it.",
+  "They left their best chair to the newest person in the lab.",
+] as const;
+
 export function ResearcherDepartureDialog({
   researcherName,
   reason,
   rivalLabName,
   leftAgainstOddsPercent,
+  earlierRefusals = 0,
   loss,
   onReviewPeople,
   onResume,
@@ -21,6 +32,7 @@ export function ResearcherDepartureDialog({
   readonly reason: ResearcherDepartureReason | undefined;
   readonly rivalLabName?: string;
   readonly leftAgainstOddsPercent?: number;
+  readonly earlierRefusals?: number;
   readonly loss: StarLossView;
   readonly onReviewPeople: () => void;
   readonly onResume: () => void;
@@ -42,7 +54,7 @@ export function ResearcherDepartureDialog({
             : describeResearcherDeparture(reason)}
           {leftAgainstOddsPercent === undefined
             ? null
-            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. They thanked you for it, twice.`}
+            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. ${GOODBYES[earlierRefusals % GOODBYES.length] ?? GOODBYES[0]}`}
         </p>
         <p className="confirmation-warning">
           Their bonuses no longer apply.{cost === undefined ? null : ` ${cost}`}

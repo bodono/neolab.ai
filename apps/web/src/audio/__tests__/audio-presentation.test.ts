@@ -1073,6 +1073,7 @@ describe("player-safe audio presentation", () => {
       researcherId: "researcher:test",
       researcherDisplayName: "Test Researcher",
       reason: "voluntary",
+      earlierRefusals: 0,
       loss: {},
       createdAtTick: 12,
     } as const;

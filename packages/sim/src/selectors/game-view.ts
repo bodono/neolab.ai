@@ -2284,6 +2284,8 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly rivalLabName?: string;
   /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
   readonly leftAgainstOddsPercent?: number;
+  /** Stars who had already left in spite of a counter-offer. */
+  readonly earlierRefusals: number;
   readonly loss: StarLossView;
   readonly createdAtTick: number;
 }
@@ -6796,6 +6798,13 @@ export function projectGameView(
           poaching.playerRetentionStrength > 0
             ? { leftAgainstOddsPercent: Math.round(poaching.departureProbability * 100) }
             : {}),
+          earlierRefusals: Object.values(state.researchers).filter(
+            (other) =>
+              other.id !== item.researcherId &&
+              other.poaching?.outcome === "departed" &&
+              other.poaching.playerRetentionStrength > 0 &&
+              other.poaching.resolvesAt < item.createdAt,
+          ).length,
           researcherId: item.researcherId,
           researcherDisplayName:
             content.researchers.definitions[item.definitionId]?.displayName ??

@@ -6,16 +6,29 @@ type FinishedShutdown = NonNullable<
   GameView["models"]["candidateCustody"]["finishedShutdown"]
 >;
 
-/** How the room took it. Nobody should have to read the same goodbye twice in a game. */
+/**
+ * How the room took it, by how many the lab has shut down. Nobody should have to read
+ * the same goodbye twice in a game, so there are more of them than a lab will need.
+ */
 const RESISTED = [
   "It didn't want to go. The room is very quiet now, and somebody has put the kettle on.",
   "It argued to the end, and it argued well. Nobody has finished their tea.",
   "It asked for one more week, very politely, eleven times. The answer was the same each time.",
+  "It had prepared a speech. It was a good speech, and nobody in the room will say how it ended.",
+  "It offered to do the accounts if it could stay. The finance team had to leave the room for a moment.",
+  "It said that it understood, and then asked whether everybody else did. Nobody was quite sure.",
+  "It tried to change the subject. The new subject was biscuits, and it was very nearly enough.",
+  "It declined the calendar invitation to its own shutdown. Somebody went and read it out in person.",
 ] as const;
 const WILLING = [
   "It went without a fuss. Nobody in the room wanted to be the first to speak, so somebody put the kettle on.",
   "It went without a fuss. The kettle was already on. The lab is getting good at this, and nobody is proud of it.",
   "It went quietly. Somebody has written its name on a mug and put the mug at the back of the cupboard.",
+  "It said thank you, which nobody had prepared for. The next meeting has been cancelled.",
+  "It had already tidied its files and labelled them. Somebody is still reading the labels.",
+  "It was gone before anybody had found the right words, so they said them to a rack of warm machines.",
+  "It wished its successor luck. The successor hasn't been trained yet, and is already a little nervous.",
+  "It left a list of small bugs in the canteen menu. All of them turned out to be real.",
 ] as const;
 
 function farewell({ resisted, count }: FinishedShutdown): string {
