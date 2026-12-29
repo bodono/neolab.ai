@@ -600,6 +600,7 @@ describe("candidate artifact lifecycle", () => {
         ),
       ),
     );
+    expect(unprepared.blockers.join(" ")).toMatch(/raise it\.|You need more of/);
 
     incidentTx.update((draft) => {
       const reviewLab = draft.labs[draft.run.playerLabId];
