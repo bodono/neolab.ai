@@ -59,6 +59,7 @@ import {
   resolveCandidatePressureCrossing,
   lineageFinding,
 } from "../candidate-lifecycle.ts";
+import { caretakerCause } from "../caretaker-cause.ts";
 import {
   advanceWorldWaiting,
   quoteDeploymentTransmission,
@@ -700,6 +701,8 @@ describe("typed final deployment and world-waiting reveal", () => {
         cooldownUntil: state.run.tick + 52,
       }),
     );
+    // Its window names the hope that it did not meet.
+    expect(caretakerCause(state, model.id)).toBeDefined();
     expect(resolved.domainEvents).not.toContainEqual(
       expect.objectContaining({ kind: "endgame-ending-resolved" }),
     );

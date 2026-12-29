@@ -61,8 +61,8 @@ describe("projectPeopleView", () => {
     expect(
       projectPeopleAbilityView(ian).effects.map((effect) => effect.displayLabel),
     ).toEqual([
-      "Multimodality domain research output +5%",
-      "Security Containment safety programme research output +5%",
+      "Multimodality research output +5%",
+      "Security & Containment research output +5%",
     ]);
     expect(
       projectPeopleAbilityView(ianPassive).effects.map((effect) => effect.displayLabel),

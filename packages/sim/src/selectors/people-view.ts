@@ -6,6 +6,7 @@ import type {
   ResearcherModifierDefinition,
 } from "@neolab/content-schema";
 
+import { researchProgrammeLabel } from "../presentation/modifier-copy.ts";
 import type { LabId, ResearcherId } from "../model/ids.ts";
 import type { AuraMarketPressureQuote } from "../aura/aura.ts";
 import type {
@@ -366,15 +367,15 @@ function effectTargetLabel(target: string): string {
     if (kind !== undefined && id !== undefined && metric !== undefined) {
       const scope = kind === "domain" ? "research output" : "safety research output";
       return metric === "output"
-        ? `${humanize(id)} ${scope}`
-        : `${humanize(id)} weekly variance`;
+        ? `${researchProgrammeLabel(id)} ${scope}`
+        : `${researchProgrammeLabel(id)} weekly variance`;
     }
   }
   const domain = /^(domain|safety)\.([^.]+)\.(.+)$/.exec(target);
   if (domain !== null) {
     const [, kind, id, metric] = domain;
     if (kind !== undefined && id !== undefined && metric !== undefined) {
-      return `${humanize(id)} ${kind === "domain" ? "domain" : "safety programme"} ${humanize(metric).toLowerCase()}`;
+      return `${researchProgrammeLabel(id)} ${humanize(metric).toLowerCase()}`;
     }
   }
   const [prefix, ...rest] = target.split(".");
@@ -471,7 +472,7 @@ export function projectPeopleAbilityView(
           ? mode.assignment === undefined
             ? "Contextual mode"
             : `${title(mode.assignment.kind)}${mode.assignment.id === undefined ? "" : ` · ${title(mode.assignment.id)}`}`
-          : title(mode.domain),
+          : researchProgrammeLabel(mode.domain.replace(/^.*\./, "")),
       effects: mode.effects.map(effectView),
     })),
     rampWeeks: ability.rampWeeks,

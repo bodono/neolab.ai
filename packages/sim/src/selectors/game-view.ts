@@ -223,6 +223,7 @@ import {
   modelConduct,
   nominationConcerns,
 } from "../endgame/candidate-dossier.ts";
+import { caretakerCause, type CaretakerCause } from "../endgame/caretaker-cause.ts";
 import {
   candidateAlarmRemedy,
   earlierAlarmsLikeLast,
@@ -2568,6 +2569,8 @@ export interface CaretakerReturnPresentationQueueItemView {
   /** A copy of it is known to be real, so it may be nominated sooner. */
   readonly provenCopyFromTick?: number;
   readonly accessLevel: number;
+  /** Which hope from the launch page it did not meet, when the save still knows. */
+  readonly heldBackBy?: CaretakerCause;
 }
 
 export interface RivalCandidateSetbackPresentationQueueItemView {
@@ -4496,7 +4499,16 @@ function projectFacilities(
               required === undefined
                 ? undefined
                 : content.evaluations.definitions[required]?.displayName;
-            return `Queued · waiting for ${requiredName ?? "an earlier test"} to report${when}`;
+            const underWay = Object.values(state.projects).some(
+              ({ payload, status }) =>
+                payload.kind === "evaluation" &&
+                payload.modelId === subjectModelId &&
+                payload.evaluationDefinitionId === required &&
+                (status === "queued" || status === "active" || status === "paused"),
+            );
+            return underWay
+              ? `Queued · waiting for ${requiredName ?? "an earlier test"} to report${when}`
+              : `Queued · needs ${requiredName ?? "an earlier test"} first, which nobody is running. It holds its GPUs until then`;
           }
           return "Queued to begin next week";
         }
@@ -7177,6 +7189,7 @@ export function projectGameView(
         const definition = getEndingDefinition(CARETAKER_ENDING_ID);
         const model = state.models[item.modelId];
         const provenCopyFromTick = provenCopyDeclarationUntil(state);
+        const heldBackBy = caretakerCause(state, item.modelId);
         return {
           key: item.key,
           kind: item.kind,
@@ -7192,6 +7205,7 @@ export function projectGameView(
           remainingCooldownWeeks: Math.max(0, item.cooldownUntil - state.run.tick),
           ...(provenCopyFromTick === undefined ? {} : { provenCopyFromTick }),
           accessLevel: model?.accessLevel ?? 0,
+          ...(heldBackBy === undefined ? {} : { heldBackBy }),
         };
       }
       if (item.kind === "rival-candidate-setback") {
