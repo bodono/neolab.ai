@@ -41,7 +41,7 @@ describe("autonomy access request dialog", () => {
         createElement(AutonomyAccessRequestDialog, {
           crisisControlled: false,
           grantAvailable: true,
-          item: { ...request, level: level as typeof request.level },
+          item: { ...request, level },
           onDecline: vi.fn(),
           onGrant: vi.fn(),
           onReview: vi.fn(),
