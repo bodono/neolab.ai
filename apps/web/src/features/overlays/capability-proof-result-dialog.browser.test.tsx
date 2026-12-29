@@ -107,14 +107,16 @@ describe("CapabilityProofResultDialog", () => {
     [[8, 26], "12–34% → 8–26%", "makes it a little less likely"],
     [[3, 13], "12–34% → 3–13%", "makes it less likely"],
     [[12, 34], "12–34%", "tells the lab almost nothing new"],
+    [[87, 97], "87–97%", "as sure as tests can make it"],
+    [[3, 13], "3–13%", "as doubtful as tests can make it"],
   ] as const)("matches its words to a move to %s", ([low, high], shown, words) => {
-    const { before } = base.genuineChance!;
     const after = {
       minimumPercent: low,
       maximumPercent: high,
       label: `${String(low)}–${String(high)}%`,
       proofCount: 1,
     };
+    const before = shown.includes("→") ? base.genuineChance!.before : after;
     act(() =>
       root.render(
         <CapabilityProofResultDialog

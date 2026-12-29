@@ -13,7 +13,6 @@ import {
   formatTeraflops,
   formatTotalFlop,
   formatValuation,
-  safetyPracticeXpForEvaluation,
   superintelligenceProbability,
   TRAINING_DEFAULT_ERA_GPUS,
   TRAINING_DEFAULT_WEEKS,
@@ -1248,11 +1247,8 @@ export function EvaluationProgrammeOptions({
                 other.ladderRung < definition.ladderRung,
             ).length;
             const safetyCaseGain = evaluationCaseGain(definition.programme, earlierRungs);
-            const safetyPracticeGain = safetyPracticeXpForEvaluation(
-              content,
-              definition,
-              selected.tier.level,
-            );
+            const practiceXp =
+              selected.evaluationCommitments?.[definition.id]?.practiceXp ?? 0;
             return (
               <article
                 className={`evaluation-option evaluation-ladder-step-${String(definition.ladderRung)}${
@@ -1272,9 +1268,11 @@ export function EvaluationProgrammeOptions({
                     <dt>Guaranteed evidence</dt>
                     <dd>
                       +{String(safetyCaseGain)} Safety Case
-                      {safetyPracticeGain > 0
-                        ? ` · up to +${String(safetyPracticeGain)} Practice XP`
-                        : ""}
+                      {practiceXp > 0
+                        ? ` · +${String(practiceXp)} Practice XP`
+                        : alreadySelected
+                          ? ""
+                          : " · no Practice XP: the lab has learnt what a model like this can teach it"}
                     </dd>
                   </div>
                   <div>
@@ -1692,6 +1690,12 @@ export function AnomalyInvestigationDialog({
                 <strong>
                   {anomaly.severityLabel} · {String(severity)}/100
                 </strong>
+                {anomaly.firstSeen === undefined ? null : (
+                  <small>
+                    {anomaly.firstSeen.label} · {String(anomaly.firstSeen.severity)}/100
+                    until a later test saw more of it
+                  </small>
+                )}
               </article>
             </div>
             <p className="anomaly-severity-note">
@@ -1979,8 +1983,15 @@ export function AnomalyInvestigationDialog({
               <article>
                 <span>Original signal</span>
                 <strong>
-                  {anomaly.severityLabel} · {String(severity)}/100
+                  {anomaly.firstSeen?.label ?? anomaly.severityLabel} ·{" "}
+                  {String(anomaly.firstSeen?.severity ?? severity)}/100
                 </strong>
+                {anomaly.firstSeen === undefined ? null : (
+                  <small>
+                    A later test saw more of it: {anomaly.severityLabel} ·{" "}
+                    {String(severity)}/100
+                  </small>
+                )}
               </article>
             </div>
             {anomaly.status === "resolved" ? (

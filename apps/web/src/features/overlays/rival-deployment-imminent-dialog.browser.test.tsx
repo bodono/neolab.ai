@@ -34,7 +34,9 @@ describe("RivalDeploymentImminentDialog", () => {
             labName: "Humanic",
             modelName: "Maude-9",
             estimateLabel: "2–4 weeks",
+            latestWeeks: 4,
             confidence: "medium",
+            earlierWarnings: { thisModel: 0, inAll: 0 },
           }}
           onContinue={onContinue}
           onOpenRivalWatch={onOpenRivalWatch}
@@ -57,10 +59,37 @@ describe("RivalDeploymentImminentDialog", () => {
       expect(dialog.textContent).toContain(outcome);
     }
 
+    expect(dialog.textContent).not.toContain("Your own launch");
+
     const buttons = [...dialog.querySelectorAll<HTMLButtonElement>("button")];
     act(() => buttons[0]?.click());
     expect(onContinue).toHaveBeenCalledOnce();
     act(() => buttons[1]?.click());
     expect(onOpenRivalWatch).toHaveBeenCalledOnce();
+  });
+
+  it("does not read the same warning out again when a launch was only put off", () => {
+    act(() =>
+      root.render(
+        <RivalDeploymentImminentDialog
+          warning={{
+            labName: "Humanic",
+            modelName: "Maude-9",
+            estimateLabel: "13–17 weeks",
+            latestWeeks: 17,
+            confidence: "medium",
+            earlierWarnings: { thisModel: 1, inAll: 2 },
+            ownLaunchWeeks: 1,
+          }}
+          onContinue={vi.fn()}
+          onOpenRivalWatch={vi.fn()}
+        />,
+      ),
+    );
+    const text = mount.querySelector("[role='alertdialog']")?.textContent;
+    expect(text).toContain("RIVAL DEPLOYMENT AHEAD");
+    expect(text).toContain("had put off the launch of Maude-9. It is back on.");
+    expect(text).toContain("Your own launch will be over in 1 week.");
+    expect(text).not.toContain("POSSIBLE OUTCOMES");
   });
 });

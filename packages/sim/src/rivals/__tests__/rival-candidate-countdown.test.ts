@@ -1072,6 +1072,29 @@ describe("rival candidate countdown", () => {
     ).toEqual([]);
   });
 
+  it("counts its launch warnings, so that a second one is not told as the first", () => {
+    const close = mutable(startCountdown(makeRivalCandidate(newState())).state);
+    const rivalLabId = firstRival(close);
+    const live = close.world.rivals[rivalLabId]?.candidateCountdown;
+    if (live === undefined) throw new Error("No countdown");
+    live.movedWeeks = close.run.tick + 6 - live.completesAt;
+    live.completesAt = tick(close.run.tick + 6);
+    const warned = (from: Readonly<GameState>) => {
+      const tx = createTransaction(from);
+      advanceRivalCandidateCountdowns(tx, new RandomOracleV1(from.run.seed));
+      return mutable(tx.commit({ description: "a week" }).state);
+    };
+    const earlier = (state: Readonly<GameState>) =>
+      projectRivalCandidateCountdowns(state, {}).find(({ labId }) => labId === rivalLabId)
+        ?.earlierWarnings;
+    const first = warned(close);
+    expect(earlier(first)).toEqual({ thisModel: 0, inAll: 0 });
+    const putOff = first.world.rivals[rivalLabId]?.candidateCountdown;
+    if (putOff === undefined) throw new Error("No countdown");
+    putOff.finalYearWarningIssued = false;
+    expect(earlier(warned(first))).toEqual({ thisModel: 1, inAll: 1 });
+  });
+
   it("can turn an unsafe genuine rival deployment into a global catastrophe", () => {
     const started = startCountdown(makeRivalCandidate(newState())).state;
     const rivalLabId = firstRival(started);

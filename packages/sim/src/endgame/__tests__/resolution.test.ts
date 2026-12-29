@@ -642,6 +642,38 @@ describe("Deployment Crisis final review and resolution", () => {
       "Nobody knows how it behaves when left to act alone",
     );
 
+    // A containment test is a test of exactly that.
+    const tested = structuredClone(state);
+    const model = Object.values(tested.models).find(
+      (candidate) =>
+        "candidateModelId" in tested.endgame &&
+        candidate?.id === tested.endgame.candidateModelId,
+    );
+    const containment = Object.values(content.evaluations.definitions).find(
+      ({ programme }) => programme === "autonomy-containment",
+    );
+    if (model === undefined || containment === undefined) {
+      throw new Error("Nothing to test the candidate with");
+    }
+    const reportId = "evaluation:left-alone" as EvaluationId;
+    tested.evaluations[reportId] = {
+      id: reportId,
+      ownerLabId: model.ownerLabId,
+      modelId: model.id,
+      definitionId: containment.id,
+      startedAt: tested.run.tick,
+      completedAt: tested.run.tick,
+      repeatIndex: 0,
+      method: "fixture",
+      independence: 0.5,
+      observations: [],
+      anomalyIds: [],
+    };
+    model.evaluations.push(reportId);
+    expect(compileFinalReview(tested, content).knownFailurePaths).not.toContain(
+      "Nobody knows how it behaves when left to act alone",
+    );
+
     state.endgame.evidence.agencyEvidence = 65;
     expect(compileFinalReview(state, content).knownFailurePaths).not.toContain(
       "Nobody knows how it behaves when left to act alone",

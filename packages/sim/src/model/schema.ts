@@ -2215,6 +2215,7 @@ const anomalySchema = z
     createdAt: tickSchema,
     trueSeverity: ratingSchema,
     observedSeverity: ratingSchema,
+    firstObservedSeverity: ratingSchema.optional(),
     status: z.enum([
       "unresolved",
       "dismissed",

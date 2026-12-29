@@ -7,6 +7,7 @@ import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
 import { readableEventDecision } from "../presentation/event-decision-copy.ts";
 import { reportLabel, reportWords } from "../presentation/report-copy.ts";
 
+import { modelConduct } from "../endgame/candidate-dossier.ts";
 import { PRESSURE_COLLISIONS } from "../endgame/crisis-stages.ts";
 import {
   candidateDeclarationCooldownRemaining,
@@ -2266,14 +2267,21 @@ function mechanicalCauses(
         ].includes(gate.resultId),
     )
     .map((gate) => gateLine(gate));
+  const caught =
+    crisis === undefined || review === undefined
+      ? []
+      : modelConduct(state, crisis.candidateModelId).caught;
   const evidence =
     review === undefined
       ? []
       : [
           `Evidence about alignment: ${review.alignmentConfidence.toLowerCase()}. Evidence about control: ${review.controlConfidence.toLowerCase()}.`,
           review.unresolvedAnomalyCount === 0
-            ? "The candidate had no open warning sign when the lab last checked."
+            ? caught.length === 0
+              ? "The candidate had no open warning sign when the lab last checked."
+              : "No warning sign was still open when the lab last checked, but the lab knew more than that."
             : `${String(review.unresolvedAnomalyCount)} ${review.unresolvedAnomalyCount === 1 ? "warning sign on the candidate was" : "warning signs on the candidate were"} still open when the lab last checked.`,
+          ...caught,
           ...review.knownFailurePaths.map((path) => `Known danger: ${path}.`),
         ];
   const irreducible = gateRecords(state, crisis).flatMap((gate) =>

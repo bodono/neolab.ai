@@ -407,7 +407,7 @@ export function warningStory(
   view: { readonly models?: { readonly cards: GameView["models"]["cards"] | Cards } },
   anomaly: Pick<
     PresentableAnomaly,
-    "anomalyId" | "createdAtTick" | "underlyingCase" | "severityLabel"
+    "anomalyId" | "createdAtTick" | "underlyingCase" | "severityLabel" | "firstSeen"
   >,
 ): WarningStory {
   const copy = WARNINGS[anomaly.underlyingCase];
@@ -418,8 +418,9 @@ export function warningStory(
   const alreadyConfirmed = earlier.filter(
     ({ status }) => status === "confirmed" || status === "mitigated",
   ).length;
-  const grave =
-    anomaly.severityLabel === "Serious" || anomaly.severityLabel === "Critical";
+  // A second look can make it stronger. It doesn't change what the first one saw.
+  const strength = anomaly.firstSeen?.label ?? anomaly.severityLabel;
+  const grave = strength === "Serious" || strength === "Critical";
   const lines = grave ? [...copy.grave, ...copy.odd] : [...copy.odd, ...copy.grave];
   const line = lines[turn % lines.length];
   return {

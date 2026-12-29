@@ -127,6 +127,7 @@ import { inFlightOrdinaryTrainingProjectIds } from "../endgame/training-commitme
 import {
   PROSPERITY_PROGRAMME_IDS,
   findProsperityProgramme,
+  programmeReadinessNow,
 } from "../prosperity/prosperity.ts";
 import { PUBLIC_WORKS_WEEKS, quotePublicWorks } from "../prosperity/public-works.ts";
 import {
@@ -1926,7 +1927,11 @@ export function validateCommand(
           });
           break;
         }
-        const { blocker } = quotePublicWorks(state, command.programmeId);
+        const { blocker } = quotePublicWorks(
+          state,
+          command.programmeId,
+          programmeReadinessNow(state, content, command.programmeId),
+        );
         if (blocker !== undefined) {
           errors.push({ code: "public-works-blocked", message: blocker });
         }

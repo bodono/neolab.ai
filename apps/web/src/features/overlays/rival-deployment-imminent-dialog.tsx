@@ -4,8 +4,17 @@ interface RivalDeploymentImminentWarning {
   readonly labName: string;
   readonly modelName: string;
   readonly estimateLabel: string;
+  /** The end of that estimate, in weeks. */
+  readonly latestWeeks: number;
   readonly confidence: "low" | "medium" | "high";
+  /** Launch warnings before this one: about this model, and about anybody's. */
+  readonly earlierWarnings: { readonly thisModel: number; readonly inAll: number };
+  /** Weeks until the lab's own launch is over, if one is under way. */
+  readonly ownLaunchWeeks?: number;
 }
+
+/** Closer than this, the window may call a launch imminent. */
+const IMMINENT_WEEKS = 8;
 
 const POSSIBLE_OUTCOMES = [
   {
@@ -45,9 +54,16 @@ export function RivalDeploymentImminentDialog({
         aria-labelledby="rival-deployment-imminent-title"
       >
         <p className="eyebrow">RACE EMERGENCY // FINAL DEPLOYMENT WINDOW</p>
-        <h2 id="rival-deployment-imminent-title">RIVAL DEPLOYMENT IMMINENT</h2>
+        <h2 id="rival-deployment-imminent-title">
+          {warning.latestWeeks <= IMMINENT_WEEKS
+            ? "RIVAL DEPLOYMENT IMMINENT"
+            : "RIVAL DEPLOYMENT AHEAD"}
+        </h2>
         <p className="rival-deployment-imminent-lede">
-          <strong>{warning.labName}</strong> is preparing to deploy {warning.modelName}.
+          <strong>{warning.labName}</strong>{" "}
+          {warning.earlierWarnings.thisModel > 0
+            ? `had put off the launch of ${warning.modelName}. It is back on.`
+            : `is preparing to deploy ${warning.modelName}.`}
         </p>
 
         <div className="rival-deployment-window">
@@ -56,21 +72,27 @@ export function RivalDeploymentImminentDialog({
           <small>{warning.confidence} confidence · the deadline remains uncertain</small>
         </div>
 
-        <div className="rival-deployment-outcomes">
-          <p className="eyebrow">POSSIBLE OUTCOMES</p>
-          <ul>
-            {POSSIBLE_OUTCOMES.map((outcome) => (
-              <li key={outcome.title}>
-                <strong>{outcome.title}</strong>
-                <span>{outcome.detail}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {warning.earlierWarnings.inAll > 0 ? null : (
+          <div className="rival-deployment-outcomes">
+            <p className="eyebrow">POSSIBLE OUTCOMES</p>
+            <ul>
+              {POSSIBLE_OUTCOMES.map((outcome) => (
+                <li key={outcome.title}>
+                  <strong>{outcome.title}</strong>
+                  <span>{outcome.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <p className="rival-deployment-imminent-warning">
-          Their next result could end the race, or give you more time. None of these
-          outcomes is guaranteed.
+          {warning.earlierWarnings.inAll > 0
+            ? "You know how this can go: they win, it goes badly wrong, it is held back, or it was never the real thing."
+            : "Their next result could end the race, or give you more time. None of these outcomes is guaranteed."}
+          {warning.ownLaunchWeeks === undefined
+            ? null
+            : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
         </p>
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onContinue}>

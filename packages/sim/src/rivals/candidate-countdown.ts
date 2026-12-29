@@ -28,6 +28,8 @@ import {
 import { transitionCandidateArtifactLifecycle } from "../endgame/candidate-lifecycle.ts";
 import {
   perceivedCompletesAt,
+  LAUNCH_WARNINGS_FLAG,
+  launchWarnings,
   RIVAL_LAUNCH_WARNING_WEEKS,
   rivalDeploymentCrisisStageAt,
   rivalDeploymentCrisisStageLabel,
@@ -522,6 +524,14 @@ export function advanceRivalCandidateCountdowns(
         if (live === undefined) return;
         live.finalYearWarningIssued = true;
         live.finalYearWarningAt = draft.run.tick;
+        // A launch that was put off is announced again, and not as if it were new.
+        for (const owner of [
+          draft.models[countdown.modelId],
+          draft.labs[draft.run.playerLabId],
+        ]) {
+          if (owner === undefined) continue;
+          owner.flags[LAUNCH_WARNINGS_FLAG] = launchWarnings(owner) + 1;
+        }
       });
       tx.emit({
         kind: "rival-candidate-final-year",

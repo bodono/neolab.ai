@@ -30,6 +30,13 @@ function chanceText(
     range.minimumPercent + range.maximumPercent;
   const change = middle(chance.after) - middle(chance.before);
   if (Math.abs(change) < 4) {
+    // At either end of the scale the news is that tests have nothing left to give.
+    if (chance.after.maximumPercent >= 97) {
+      return "The lab is as sure as tests can make it. The rest only a launch can tell you.";
+    }
+    if (chance.after.minimumPercent <= 3) {
+      return "The lab is as doubtful as tests can make it. It could still be wrong.";
+    }
     return "This result tells the lab almost nothing new.";
   }
   const size = Math.abs(change) < 14 ? "a little " : "";

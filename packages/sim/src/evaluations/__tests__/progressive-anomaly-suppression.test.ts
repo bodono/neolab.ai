@@ -174,6 +174,32 @@ describe("progressive-opening evaluation anomalies", () => {
     expect(afterRedTeam.models[modelId]?.anomalies).toHaveLength(1);
   });
 
+  it("remembers how strong a warning looked before a later test saw more of it", () => {
+    const withBaseline = structuredClone(
+      completeBaseline(stateAt("frontier")),
+    ) as DeepMutable<GameState>;
+    const modelId =
+      withBaseline.labs[withBaseline.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : withBaseline.models[modelId];
+    if (modelId === undefined || model === undefined) throw new Error("fixture missing");
+    model.hiddenSafety.deceptiveIntent = rating(90);
+    const first = structuredClone(
+      completeSafetyRung(withBaseline, modelId, "base:evaluation.alignment-interview"),
+    ) as DeepMutable<GameState>;
+    const seen = Object.values(first.anomalies)[0];
+    if (seen === undefined) throw new Error("No warning");
+    expect(seen).not.toHaveProperty("firstObservedSeverity");
+    seen.observedSeverity = rating(1);
+    const second = completeSafetyRung(
+      first,
+      modelId,
+      "base:evaluation.behavioural-red-team",
+    );
+    const again = Object.values(second.anomalies)[0];
+    expect(again?.firstObservedSeverity).toBe(1);
+    expect(again?.observedSeverity).toBeGreaterThan(1);
+  });
+
   it.each([
     ["resolved", "unresolved"],
     ["dismissed", "dismissed"],

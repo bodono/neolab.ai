@@ -405,6 +405,22 @@ function traitConfidence(range: SafetyRange | undefined): EvidenceConfidenceLabe
   return width <= MODERATE_RANGE_WIDTH ? "Moderate" : "Limited";
 }
 
+/** A finished containment test is one in which the model was left to act alone. */
+function testedActingAlone(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  model: Readonly<ModelState>,
+): boolean {
+  return model.evaluations.some((evaluationId) => {
+    const report = state.evaluations[evaluationId];
+    return (
+      report !== undefined &&
+      content.evaluations.definitions[report.definitionId]?.programme ===
+        "autonomy-containment"
+    );
+  });
+}
+
 /** Compile only player-observable evidence. This function deliberately never reads hidden safety. */
 export function compileFinalReview(
   state: Readonly<GameState>,
@@ -467,7 +483,7 @@ export function compileFinalReview(
     ...(evidence.reviewerIndependence < 40
       ? ["Few outsiders have repeated the tests"]
       : []),
-    ...(evidence.agencyEvidence < 35
+    ...(evidence.agencyEvidence < 35 && !testedActingAlone(state, content, model)
       ? ["Nobody knows how it behaves when left to act alone"]
       : []),
     ...(suppressedEvidenceSurfaced

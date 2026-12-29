@@ -20,7 +20,15 @@ import { eventResult, type EventResult } from "./event-result-dialog.tsx";
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 const AUTONOMY_ESCALATION_EVENT_PREFIX = "base:event.autonomy.";
 
-function candidatePostureEffects(optionId: string): readonly string[] {
+function candidatePostureEffects(
+  optionId: string,
+  reviewPlanned: boolean,
+): readonly string[] {
+  if (optionId === "quiet-review" && reviewPlanned) {
+    return [
+      "First capability proof: an outside review is already planned. Yours runs beside it, takes no longer and removes no more measurement error",
+    ];
+  }
   if (optionId === "quiet-review") {
     return [
       "First capability proof: 2 weeks longer",
@@ -64,6 +72,13 @@ export function DecisionEventDialog({
   const arrivalCopy = beenHereBefore
     ? "event.endgame.candidate.arrival.again"
     : "event.endgame.candidate.arrival";
+  const reviewPlanned =
+    isCandidateDeclaration &&
+    view.endgame.active &&
+    view.endgame.stageActions.kind === "confirmation" &&
+    view.endgame.stageActions.combinations.some(
+      ({ internallyReviewed }) => internallyReviewed,
+    );
   const isAutonomyEscalation = item.definitionId.startsWith(
     AUTONOMY_ESCALATION_EVENT_PREFIX,
   );
@@ -235,7 +250,7 @@ export function DecisionEventDialog({
               ...option.immediateEffects,
             ].filter((effect) => effect.kind !== "set-flag");
             const unlistedEffects = isCandidateDeclaration
-              ? candidatePostureEffects(option.optionId)
+              ? candidatePostureEffects(option.optionId, reviewPlanned)
               : option.notes;
             return (
               <article key={option.optionId} className="event-option-card">

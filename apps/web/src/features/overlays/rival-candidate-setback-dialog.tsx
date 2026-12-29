@@ -26,7 +26,7 @@ function setbackCopy(item: RivalCandidateSetbackPresentationQueueItemView): Setb
         verdict: "RIVAL FALSE DAWN",
         status: "COUNTDOWN WITHDRAWN",
         title: `${possessive(item.rivalLabName)} superintelligence claim has collapsed.`,
-        deck: `${item.modelDisplayName} completed a ${elapsed} candidate process, but the result did not establish general superintelligence. ${item.rivalLabName} has withdrawn this candidate.`,
+        deck: `${item.modelDisplayName} finished its candidate process after ${String(item.elapsedWeeks)} weeks, but the result did not establish general superintelligence. ${item.rivalLabName} has withdrawn this candidate.`,
         resultLabel: "WHAT FAILED",
         result:
           "The deployment review did not demonstrate the general superintelligence they claimed.",

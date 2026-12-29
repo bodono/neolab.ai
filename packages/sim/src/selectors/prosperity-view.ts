@@ -85,7 +85,7 @@ export function projectProsperityView(
   const programmes = deriveProsperityProgrammes(state, content, crisisValidation).map(
     (programme): ProsperityProgrammeView => {
       const status = statusFor(programme.readiness, programme.unlocked);
-      const { blocker } = quotePublicWorks(state, programme.id);
+      const { blocker } = quotePublicWorks(state, programme.id, programme.readiness);
       return {
         id: programme.id,
         displayName: programme.displayName,

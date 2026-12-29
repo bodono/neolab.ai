@@ -445,6 +445,8 @@ import {
   quoteAnomalyAction,
   quoteEvaluation,
   warningIsWaiting,
+  anomalySeverityLabel,
+  practiceXpFromTest,
 } from "../evaluations/evaluations.ts";
 import { arrivalIsCurrent, earlierArrivals } from "../endgame/candidate-arrival.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
@@ -1474,6 +1476,11 @@ export interface AnomalyView {
   readonly createdAtTick: number;
   readonly observedSeverity: number;
   readonly severityLabel: "Weak" | "Moderate" | "Serious" | "Critical";
+  /** How it looked at first, if a later test has seen it more clearly. */
+  readonly firstSeen?: {
+    readonly severity: number;
+    readonly label: "Weak" | "Moderate" | "Serious" | "Critical";
+  };
   readonly status:
     | "unresolved"
     | "dismissed"
@@ -1552,6 +1559,8 @@ export interface ModelCardView {
         readonly durationWeeks: number;
         readonly cashCostMillions: number;
         readonly auraCost: number;
+        /** Safety practice that this test of this model would add. */
+        readonly practiceXp: number;
         /** A pace that leaves most of the free compute for everything else. */
         readonly suggestedDurationWeeks?: number;
         /**
@@ -5385,6 +5394,14 @@ function projectModels(
           createdAtTick: anomaly.createdAt,
           observedSeverity: anomaly.observedSeverity,
           severityLabel: quote.severityLabel,
+          ...(anomaly.firstObservedSeverity === undefined
+            ? {}
+            : {
+                firstSeen: {
+                  severity: anomaly.firstObservedSeverity,
+                  label: anomalySeverityLabel(content, anomaly.firstObservedSeverity),
+                },
+              }),
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
           dismissalAlreadyCounted: anomaly.dismissalConsequencesApplied === true,
@@ -5494,6 +5511,7 @@ function projectModels(
                 durationWeeks: quote.durationWeeks,
                 cashCostMillions: quote.cashCostMillions,
                 auraCost: quote.auraCost,
+                practiceXp: practiceXpFromTest(state, content, model.id, definition),
                 ...(quote.suggestedDurationWeeks === undefined
                   ? {}
                   : { suggestedDurationWeeks: quote.suggestedDurationWeeks }),
