@@ -131,6 +131,8 @@ const candidateModels = {
         currentAccess: 1,
         unresolvedAnomalyCount: 0,
         dismissedAnomalyCount: 0,
+        repairedAnomalyCount: 0,
+        caught: [],
         legalActions: ["inspect", "evaluate", "retire", "nominate"],
       },
     ],
@@ -290,6 +292,8 @@ function activationView(): GameView {
               independentReportCount: 0,
               unresolvedAnomalyCount: 0,
               dismissedAnomalyCount: 0,
+              repairedAnomalyCount: 0,
+              caught: [],
               findings: unknownActivationSafetyFindings,
             },
             lifecycle: "qualified-artifact",
@@ -323,6 +327,8 @@ function activationView(): GameView {
               independentReportCount: 1,
               unresolvedAnomalyCount: 1,
               dismissedAnomalyCount: 0,
+              repairedAnomalyCount: 0,
+              caught: [],
               findings: [
                 {
                   id: "true-alignment",
@@ -520,6 +526,8 @@ function remediationView(): GameView {
           independentReportCount: 1,
           unresolvedAnomalyCount: 0,
           dismissedAnomalyCount: 0,
+          repairedAnomalyCount: 0,
+          caught: [],
           findings: [
             {
               id: "corrigibility",
@@ -647,6 +655,8 @@ function finalReviewView(): GameView {
           independentReportCount: 2,
           unresolvedAnomalyCount: 1,
           dismissedAnomalyCount: 2,
+          repairedAnomalyCount: 0,
+          caught: [],
           findings: [],
         },
         report: {
