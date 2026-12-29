@@ -444,7 +444,8 @@
   }
 
   .endgame-return-dialog h2 {
-    font-size: clamp(28px, 10vw, 42px);
+    /* "superintelligence" has to fit on one line of a phone. */
+    font-size: clamp(20px, 7.1vw, 42px);
     letter-spacing: -0.04em;
   }
 
@@ -2182,6 +2183,23 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   }
   .command-status-actions button {
     padding-inline: 4px;
+  }
+}
+/* A finger needs more room than the words take, so the press reaches past them. */
+@media (pointer: coarse) {
+  .command-status-actions button,
+  .text-button {
+    position: relative;
+  }
+  .command-status-actions button::after,
+  .text-button::after {
+    position: absolute;
+    inset: -11px -2px;
+    content: "";
+  }
+  .milestone-banner-dismiss {
+    min-width: 44px;
+    min-height: 40px;
   }
 }
 .command-status-actions button:is(:hover, [aria-current="page"]) {
@@ -24151,6 +24169,16 @@ html[data-theme="dark"] .research-has-no-gpus {
     width: 0;
     flex: 1 1 auto;
   }
+  /* Beside a window's own title there is room for the button, not for the song. */
+  :is(
+      .ending-audio-control,
+      .containment-failure-audio,
+      .victory-deployment-audio,
+      .world-waiting-audio
+    )
+    .audio-now-playing {
+    display: none;
+  }
   .clock-controls .feedback-link,
   .clock-controls .exit-run-button {
     order: 2;
@@ -31674,12 +31702,15 @@ html[data-theme="dark"] .training-final-briefing .training-quote div {
     grid-template-columns: minmax(0, 1fr);
   }
   .training-dialog-actions {
-    position: static;
-    bottom: auto;
+    bottom: -14px;
     margin: 0 -14px -14px;
-    padding: 12px 14px;
+    padding: 10px 14px;
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
+  }
+  /* The bar stays in view, so it keeps to the odds; the terms are just above. */
+  .training-dialog-actions .consequence-line {
+    display: none;
   }
   .training-dialog-actions .primary {
     width: 100%;

@@ -374,6 +374,48 @@ describe("terminal post-run audit in Chromium", () => {
     ).toEqual(["The one that ended the run", "Launched, but not the real thing"]);
   });
 
+  it("folds your destroyed models away once there are several", () => {
+    const audit = auditFixture();
+    const [custody] = audit.artifactCustody;
+    if (custody === undefined) throw new Error("Custody fixture missing");
+    const destroyed = (names: readonly string[]) =>
+      act(() =>
+        root.render(
+          <PostRunAudit
+            audit={{
+              ...audit,
+              artifactCustody: [
+                custody,
+                ...names.map((name) => ({
+                  ...custody,
+                  modelId: `model:${name}`,
+                  displayName: name,
+                  isNominatedArtifact: false,
+                  endedRun: false,
+                  publicCopiesOnly: name === "Released",
+                  lifecycle: "verified-destroyed",
+                })),
+              ],
+            }}
+          />,
+        ),
+      );
+    const names = (selector: string) =>
+      [...document.querySelectorAll(`.audit-custody > ${selector} h4`)].map(
+        (name) => name.textContent,
+      );
+    destroyed(["One", "Two"]);
+    expect(names("div")).toEqual([custody.displayName, "One", "Two"]);
+    expect(names("details")).toEqual([]);
+    // Weights that anybody can still download are not settled.
+    destroyed(["One", "Two", "Three", "Released"]);
+    expect(names("div")).toEqual([custody.displayName, "Released"]);
+    expect(names("details")).toEqual(["One", "Two", "Three"]);
+    expect(document.querySelector(".audit-custody summary")?.textContent).toContain(
+      "See 3 other models of yours",
+    );
+  });
+
   it("keeps your models and the winner in view, and folds the other rivals away", () => {
     const audit = auditFixture();
     const [lineage] = audit.lineageTruth;

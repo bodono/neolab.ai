@@ -252,6 +252,43 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(fold?.textContent).toContain("Aquarius-7");
   });
 
+  it("shows the destroyed model being looked at, and leaves the others folded", () => {
+    const [, reviewed] = custody.artifacts;
+    if (reviewed === undefined) throw new Error("Fixture lacks candidate artifacts");
+    const destroyed = ["Aquarius-5", "Aquarius-6", "Aquarius-7"].map((name) => ({
+      ...reviewed,
+      modelId: `model:${name}`,
+      displayName: name,
+      lifecycle: "verified-destroyed",
+      gone: true,
+    }));
+    act(() =>
+      root.render(
+        <CandidateCustodyPanel
+          custody={{ ...custody, artifacts: destroyed }}
+          formalProgrammeReady={true}
+          selectedModelId="model:Aquarius-6"
+          onEvaluate={() => undefined}
+          onIsolate={() => undefined}
+          onInspect={() => undefined}
+          onNominate={() => undefined}
+          onResolveIncident={() => undefined}
+          onRetire={() => undefined}
+        />,
+      ),
+    );
+    const fold = document.querySelector<HTMLDetailsElement>(".candidate-custody-gone");
+    expect(fold?.open).toBe(false);
+    expect(fold?.querySelector("summary")?.textContent).toBe(
+      "2 other candidates are shut down and destroyed",
+    );
+    expect(fold?.textContent).not.toContain("Aquarius-6");
+    const shown = [...document.querySelectorAll(".candidate-custody-card")].filter(
+      (card) => card.closest("details") === null,
+    );
+    expect(shown.map((card) => card.textContent?.includes("Aquarius-6"))).toEqual([true]);
+  });
+
   it("does not reserve empty space before any artifact qualifies", () => {
     act(() =>
       root.render(
