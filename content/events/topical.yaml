@@ -506,6 +506,7 @@ events:
         previewKey: event.endgame.agi-clause-panel.convene-panel.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-modifier, target: lab.research.all.output, operation: multiply, value: 0.90, durationWeeks: 26, tags: [agi-clause] }
         checks: []
         memories:
           - key: topical.agi-clause.panel
@@ -520,6 +521,7 @@ events:
         immediateEffects:
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -25, auraChangeKind: loss }
           - { kind: add-modifier, target: lab.revenue.all, operation: multiply, value: 0.90, durationWeeks: 52, tags: [agi-clause] }
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: 10 }
         checks: []
         memories:
           - key: topical.agi-clause.declared-alone

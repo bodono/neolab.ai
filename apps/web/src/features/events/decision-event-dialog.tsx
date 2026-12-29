@@ -19,6 +19,13 @@ import { eventResult, type EventResult } from "./event-result-dialog.tsx";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
 const AUTONOMY_ESCALATION_EVENT_PREFIX = "base:event.autonomy.";
+/** By how many candidates the lab has nominated before this one. */
+const ARRIVAL_COPY = [
+  "event.endgame.candidate.arrival",
+  "event.endgame.candidate.arrival.again",
+  "event.endgame.candidate.arrival.again-2",
+  "event.endgame.candidate.arrival.again-3",
+] as const;
 
 function candidatePostureEffects(
   optionId: string,
@@ -67,11 +74,14 @@ export function DecisionEventDialog({
   const [error, setError] = useState<string>();
   const copy = useEventCopy();
   const isCandidateDeclaration = item.definitionId === CANDIDATE_DECLARATION_EVENT_ID;
-  // The second time is not the first time, and the window says so.
-  const beenHereBefore = view.endgame.active && view.endgame.earlierCrises > 0;
-  const arrivalCopy = beenHereBefore
-    ? "event.endgame.candidate.arrival.again"
-    : "event.endgame.candidate.arrival";
+  // The second time is not the first time, nor the third, and the window says so.
+  const arrivalCopy =
+    ARRIVAL_COPY[
+      Math.min(
+        view.endgame.active ? view.endgame.earlierCrises : 0,
+        ARRIVAL_COPY.length - 1,
+      )
+    ] ?? ARRIVAL_COPY[0];
   const reviewPlanned =
     isCandidateDeclaration &&
     view.endgame.active &&
@@ -250,7 +260,10 @@ export function DecisionEventDialog({
               ...option.immediateEffects,
             ].filter((effect) => effect.kind !== "set-flag");
             const unlistedEffects = isCandidateDeclaration
-              ? candidatePostureEffects(option.optionId, reviewPlanned)
+              ? [
+                  ...candidatePostureEffects(option.optionId, reviewPlanned),
+                  ...option.notes,
+                ]
               : option.notes;
             return (
               <article key={option.optionId} className="event-option-card">

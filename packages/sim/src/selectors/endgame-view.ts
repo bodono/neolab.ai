@@ -800,6 +800,8 @@ export type CrisisStageActionsView =
   | {
       readonly kind: "containment-failure";
       readonly beat: "signal" | "decision" | "response" | "propagation" | "outcome";
+      /** Break-outs that the lab stopped before this one. */
+      readonly earlierFailures: number;
       readonly signalId:
         | "credential-cascade"
         | "laboratory-control-divergence"
@@ -1973,6 +1975,12 @@ function stageActions(
         kind: "containment-failure",
         beat: failure.beat,
         signalId: failure.signalId,
+        earlierFailures: Math.max(
+          0,
+          state.decisionLog.filter(
+            ({ source }) => source?.id === "endgame.containment-failure",
+          ).length - 1,
+        ),
         terminalOutcome: failure.selectedEndingId !== undefined,
         responseOptions: responseRules.map((response) => ({
           id: response.id,

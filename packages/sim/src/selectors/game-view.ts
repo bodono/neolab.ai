@@ -2423,7 +2423,11 @@ export interface CandidateArrivalPresentationQueueItemView {
   /** The next safety test this model has not had, and how long it would take. */
   readonly nextTest?: {
     readonly displayName: string;
+    /** With as much of the free compute as it can use. */
+    readonly quickestWeeks: number;
     readonly durationWeeks: number;
+    /** Why not even this one can be ordered this week. */
+    readonly blocker?: string;
     readonly cashCostMillions: number;
     readonly auraCost: number;
     /** Tests of this model that are still running, and have to end first. */
@@ -6184,21 +6188,24 @@ function projectCandidateArrival(
 ): CandidateArrivalPresentationQueueItemView {
   const model = state.models[item.modelId];
   if (model === undefined) throw new Error(`Unknown candidate ${item.modelId}`);
-  const nextTest = Object.values(content.evaluations.definitions)
+  const testsLeft = Object.values(content.evaluations.definitions)
     .filter(
       (definition) =>
         definition.playerStartable &&
         !hasSelectedEvaluation(state, model.id, definition.id),
     )
-    .sort((left, right) => left.ladderRung - right.ladderRung)[0];
-  const nextTestQuote =
-    nextTest === undefined
-      ? undefined
-      : quoteEvaluation(state, content, {
-          labId: model.ownerLabId,
-          modelId: model.id,
-          definitionId: nextTest.id,
-        });
+    .sort((left, right) => left.ladderRung - right.ladderRung)
+    .map((definition) =>
+      quoteEvaluation(state, content, {
+        labId: model.ownerLabId,
+        modelId: model.id,
+        definitionId: definition.id,
+      }),
+    );
+  // One that can be ordered today comes before one that can't.
+  const nextTest =
+    testsLeft.find(({ blockers }) => blockers.length === 0) ?? testsLeft[0];
+  const nextTestBlocker = nextTest?.blockers[0];
   return {
     key: item.key,
     kind: item.kind,
@@ -6217,16 +6224,17 @@ function projectCandidateArrival(
     ...genuineChanceView(state, model.lineageId),
     ...lineageFindingView(state, model.lineageId),
     safety: candidateSafetyView(state, model.id),
-    ...(nextTest === undefined || nextTestQuote === undefined
+    ...(nextTest === undefined
       ? {}
       : {
           nextTest: {
             displayName: nextTest.displayName,
-            // The pace the test window offers first.
-            durationWeeks:
-              nextTestQuote.suggestedDurationWeeks ?? nextTestQuote.durationWeeks,
-            cashCostMillions: nextTestQuote.cashCostMillions,
-            auraCost: nextTestQuote.auraCost,
+            quickestWeeks: nextTest.durationWeeks,
+            // The pace the test window offers first, which spares most of the compute.
+            durationWeeks: nextTest.suggestedDurationWeeks ?? nextTest.durationWeeks,
+            cashCostMillions: nextTest.cashCostMillions,
+            auraCost: nextTest.auraCost,
+            ...(nextTestBlocker === undefined ? {} : { blocker: nextTestBlocker }),
             testsRunning: Object.values(state.projects).filter(
               ({ payload, status }) =>
                 payload.kind === "evaluation" &&
@@ -6256,7 +6264,10 @@ function finishedShutdownView(
     displayName: state.models[last.modelId]?.displayName ?? "The model",
     tick: state.run.tick,
     resisted: last.contested,
-    count: history.filter(({ status }) => status === "verified").length,
+    // Each way of going has its own goodbyes, so each is counted by itself.
+    count: history.filter(
+      ({ status, contested }) => status === "verified" && contested === last.contested,
+    ).length,
     report,
     recovering: state.endgame.stage === "recovery",
   };

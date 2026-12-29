@@ -13,7 +13,7 @@ vi.mock("../../audio/audio-control.tsx", () => ({ AudioControl: () => null }));
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-function outcomeView(terminalOutcome = true): GameView {
+function outcomeView(terminalOutcome = true, earlierFailures = 0): GameView {
   return {
     meta: { tick: 91 },
     identity: { labId: "lab:player" },
@@ -24,6 +24,7 @@ function outcomeView(terminalOutcome = true): GameView {
         terminalOutcome,
         beat: "outcome",
         signalId: "credential-cascade",
+        earlierFailures,
         emergencyResult: terminalOutcome ? "failed" : "contained",
         responseOptions: [],
       },
@@ -46,6 +47,29 @@ describe("ContainmentFailureExperience in Chromium", () => {
     act(() => root.unmount());
     vi.useRealTimers();
     document.body.replaceChildren();
+  });
+
+  it("tells a second break-out in other words, and never lacks any", () => {
+    const show = (earlierFailures: number, contained: boolean): string => {
+      act(() =>
+        root.render(
+          <ContainmentFailureExperience
+            view={outcomeView(!contained, earlierFailures)}
+            runtime={
+              { dispatch: vi.fn(), pause: vi.fn() } as unknown as BrowserGameRuntime
+            }
+          />,
+        ),
+      );
+      return document.querySelector("h1, h2")?.parentElement?.textContent ?? "";
+    };
+    for (const contained of [true, false]) {
+      const first = show(0, contained);
+      const second = show(1, contained);
+      expect(first).not.toBe("");
+      expect(second).not.toBe(first);
+      expect(second).not.toContain("undefined");
+    }
   });
 
   it("holds the final command while consequences are reconciled", () => {

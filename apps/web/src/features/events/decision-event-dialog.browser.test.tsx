@@ -20,6 +20,10 @@ vi.mock("../../app/runtime-provider.tsx", () => ({
           "event.example.body": "Ada would like a word.",
           "event.example.agree.label": "Agree",
           "event.example.agree.preview": "Ada is pleased.",
+          "event.endgame.candidate.arrival.title": "The first time",
+          "event.endgame.candidate.arrival.again.title": "The second time",
+          "event.endgame.candidate.arrival.again-2.title": "The third time",
+          "event.endgame.candidate.arrival.again-3.title": "Every time after that",
         },
       },
     },
@@ -72,12 +76,15 @@ describe("DecisionEventDialog", () => {
     document.body.replaceChildren();
   });
 
-  function render(shown: EventQueueItemView): void {
+  function render(
+    shown: EventQueueItemView,
+    endgame: Readonly<Record<string, unknown>> = { active: false },
+  ): void {
     act(() =>
       root.render(
         <DecisionEventDialog
           item={shown}
-          view={{ meta: { tick: 40 }, endgame: { active: false } } as unknown as GameView}
+          view={{ meta: { tick: 40 }, endgame } as unknown as GameView}
           runtime={{ dispatch: vi.fn() } as unknown as BrowserGameRuntime}
           closable
           onClose={vi.fn()}
@@ -86,6 +93,36 @@ describe("DecisionEventDialog", () => {
       ),
     );
   }
+
+  it("greets each nomination in its own words, and says when an answer's gain won't all count", () => {
+    const nomination = {
+      ...item,
+      definitionId: "base:event.endgame.candidate-declaration",
+      options: item.options.map((option) => ({
+        ...option,
+        optionId: "notify-regulators",
+        notes: ["Government trust stops at 100, so only +1 of this counts."],
+      })),
+    };
+    const greeting = (earlierCrises: number): string | null | undefined => {
+      render(nomination, {
+        active: true,
+        earlierCrises,
+        stageActions: { kind: "confirmation", combinations: [] },
+      });
+      return mount.querySelector(".candidate-endgame-arrival h3")?.textContent;
+    };
+    expect([0, 1, 2, 3, 4].map(greeting)).toEqual([
+      "The first time",
+      "The second time",
+      "The third time",
+      "Every time after that",
+      "Every time after that",
+    ]);
+    const effects = mount.querySelector(".guaranteed-effects")?.textContent;
+    expect(effects).toContain("so only +1 of this counts");
+    expect(effects).toContain("Candidate access unchanged");
+  });
 
   it("shows whose personal event it is and what it does for them", () => {
     render({

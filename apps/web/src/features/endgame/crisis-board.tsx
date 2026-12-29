@@ -742,6 +742,7 @@ type SafetyNextStep = "fix" | "test";
 
 /** Launching as it is: the one answer that fixes nothing. */
 const LAUNCH_AS_IT_IS = "proceed-blind";
+const EMERGENCY_DIAGNOSIS = "emergency-diagnosis";
 
 /** The question every test result ends with: fix it, launch it, or withdraw it? */
 function NextStep({
@@ -782,6 +783,9 @@ function NextStep({
             {fixes.length === 0
               ? "Nothing is open to this lab now."
               : `${String(fixes.length)} ${fixes.length === 1 ? "option" : "options"}, from ${String(quickest)} ${quickest === 1 ? "week" : "weeks"}.`}
+            {actions.repeatProof === undefined || fixes.length === 0
+              ? ""
+              : " After a fix comes the launch, so test it again first if you mean to."}
           </p>
           <button
             type="button"
@@ -1001,9 +1005,14 @@ function SafetyPlan({
               <h3>{actions.committed ? "The work is under way." : "Choose one fix."}</h3>
             </div>
             <p>
-              There is time for only one, so pick the one that answers what you found. A
-              diagnosis does not use up the choice. No fix makes an unsafe mind safe by
-              decree.
+              There is time for only one, so pick the one that answers what you found.{" "}
+              {actions.responses.some(({ id }) => id === EMERGENCY_DIAGNOSIS)
+                ? "A diagnosis does not use up the choice. "
+                : ""}
+              {actions.repeatProof === undefined
+                ? ""
+                : "Then comes the launch, with no more tests. "}
+              No fix makes an unsafe mind safe by decree.
             </p>
           </header>
           <div className="safety-response-grid">
@@ -1655,7 +1664,9 @@ function RecoveryBoard({
                 ? "The model resisted its shutdown. Custody, oversight, and the people who were in the room all need longer to recover."
                 : "The model went without a fight. People, institutions, and custody systems still need time to recover."}
         </p>
+        {/* It tells of a quarantine to come, which is old news once the recovery ends. */}
         {actions.shutdownReport === undefined ||
+        actions.phase === "awaiting-path" ||
         actions.phase === "moratorium-negotiation" ? null : (
           <p className="shutdown-report">{actions.shutdownReport}</p>
         )}

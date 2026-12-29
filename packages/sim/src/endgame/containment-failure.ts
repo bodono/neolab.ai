@@ -263,7 +263,7 @@ function endsTheRun(
 function whatIsLeft(state: Readonly<GameState>, responseId: EmergencyResponseId): string {
   return endsTheRun(state, responseId)
     ? "People are back in control. Every copy is destroyed, and your run ends here."
-    : "The model goes back under guard, and this launch is over. Your lab carries on, and so does the race.";
+    : "The model goes back under guard, and this route is closed to it. Your lab carries on, and so does the race.";
 }
 
 export function emergencyResponseRules(
