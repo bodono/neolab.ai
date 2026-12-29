@@ -15,7 +15,7 @@ function rivalProjectView(completed = 2): GameView {
     meta: { tick: 12 },
     people: { roster: [] },
     presentationQueue: [],
-    models: { autonomy: {} },
+    models: { autonomy: {}, safetyPractice: {} },
     facilities: {},
     world: {
       rivals: [
@@ -59,6 +59,7 @@ describe("ActivityNoticeLane", () => {
           suppressed={false}
           onAcknowledgePresentation={vi.fn()}
           onInspectAccess={vi.fn()}
+          onInspectWarnings={vi.fn()}
           onInspectRival={onInspectRival}
           onInspectResearcher={vi.fn()}
           onPutFirst={vi.fn()}
@@ -88,6 +89,7 @@ describe("ActivityNoticeLane", () => {
           suppressed={false}
           onAcknowledgePresentation={vi.fn()}
           onInspectAccess={vi.fn()}
+          onInspectWarnings={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
           onPutFirst={vi.fn()}
@@ -120,6 +122,7 @@ describe("ActivityNoticeLane", () => {
           suppressed={false}
           onAcknowledgePresentation={vi.fn()}
           onInspectAccess={vi.fn()}
+          onInspectWarnings={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
           onPutFirst={onPutFirst}
@@ -136,6 +139,38 @@ describe("ActivityNoticeLane", () => {
     expect(mount.querySelector(".queue-advice")).toBeNull();
   });
 
+  it("says what the standing order on warnings costs, and leads to its switch", () => {
+    const onInspectWarnings = vi.fn();
+    const text =
+      "The team is looking into a warning about Maude-32, for $18B and 20 Aura.";
+    const view = {
+      ...rivalProjectView(),
+      models: {
+        autonomy: {},
+        safetyPractice: { warningOrderNews: { key: "warnings:12", text } },
+      },
+    } as unknown as GameView;
+    act(() => {
+      root.render(
+        <ActivityNoticeLane
+          view={view}
+          suppressed={false}
+          onAcknowledgePresentation={vi.fn()}
+          onInspectAccess={vi.fn()}
+          onInspectWarnings={onInspectWarnings}
+          onInspectRival={vi.fn()}
+          onInspectResearcher={vi.fn()}
+          onPutFirst={vi.fn()}
+        />,
+      );
+    });
+    const notice = mount.querySelector(".warning-order-news");
+    expect(notice?.textContent).toContain(text);
+    act(() => notice?.querySelector<HTMLButtonElement>(".notice-action")?.click());
+    expect(onInspectWarnings).toHaveBeenCalledOnce();
+    expect(mount.querySelector(".warning-order-news")).toBeNull();
+  });
+
   it("says what a model's access has become, once, and leads back to it", () => {
     vi.useFakeTimers();
     const onInspectAccess = vi.fn();
@@ -143,6 +178,7 @@ describe("ActivityNoticeLane", () => {
       const view = {
         ...rivalProjectView(),
         models: {
+          safetyPractice: {},
           autonomy: {
             latestChange: {
               key,
@@ -158,6 +194,7 @@ describe("ActivityNoticeLane", () => {
             suppressed={false}
             onAcknowledgePresentation={vi.fn()}
             onInspectAccess={onInspectAccess}
+            onInspectWarnings={vi.fn()}
             onInspectRival={vi.fn()}
             onInspectResearcher={vi.fn()}
             onPutFirst={vi.fn()}

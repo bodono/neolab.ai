@@ -316,6 +316,7 @@ import { forecastPoachingDeparture } from "../researchers/people.ts";
 import { projectPeopleView, type PeopleView } from "./people-view.ts";
 import { projectEventQueueView, type EventQueueView } from "./event-view.ts";
 import { carriedMoves } from "../models/autonomy-late-finds.ts";
+import { recentNote } from "../politics/notes.ts";
 import { safetyRecord } from "../politics/safety-record.ts";
 import { keepingItIsASecret } from "../politics/whistleblowers.ts";
 import {
@@ -1525,6 +1526,8 @@ export interface AnomalyView {
   readonly asksAgainInWeeks?: number;
   /** It has been put off before. */
   readonly hasWaited?: true;
+  /** The standing order looks into it as soon as the lab can pay, so it asks nothing. */
+  readonly waitsForFunds?: true;
   /** How long the warning would wait, while it can still be put off. */
   readonly canWaitWeeks?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
@@ -1940,6 +1943,8 @@ export interface ModelsView {
   readonly safetyPractice: {
     /** The standing order that sends each new warning to be investigated. */
     readonly alwaysInvestigateWarnings: boolean;
+    /** What the order has just done or is waiting for, with the price. */
+    readonly warningOrderNews?: { readonly key: string; readonly text: string };
     readonly score: number;
     readonly level: number;
     readonly label: string;
@@ -5568,6 +5573,10 @@ function projectModels(
             ? { canWaitWeeks: WARNING_WAIT_WEEKS }
             : {}),
           ...(anomaly.askAgainAt === undefined ? {} : { hasWaited: true }),
+          ...(anomaly.status === "unresolved" &&
+          anomaly.standingOrder === "waits-for-funds"
+            ? { waitsForFunds: true }
+            : {}),
           ...(actionProject === undefined ||
           (actionProject.status !== "queued" &&
             actionProject.status !== "active" &&
@@ -6250,12 +6259,14 @@ function projectModels(
     })(),
     safetyPractice: (() => {
       const quality = evaluationQualityBreakdown(state, context.viewerLabId);
+      const warningOrderNews = recentNote(state, "warnings", 1);
       return {
         score: practice.score,
         level: practice.level,
         label: practice.label,
         currentThreshold: practice.currentThreshold,
         alwaysInvestigateWarnings: lab.safety.alwaysInvestigateWarnings === true,
+        ...(warningOrderNews === undefined ? {} : { warningOrderNews }),
         ...(practice.nextThreshold === undefined
           ? {}
           : { nextThreshold: practice.nextThreshold }),

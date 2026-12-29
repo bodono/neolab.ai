@@ -26,6 +26,7 @@ import { advanceResearch } from "../research/research.ts";
 import { advancePaperRace } from "../research/papers.ts";
 import { reconcileFacilityModifierValues } from "../facilities/facilities.ts";
 import { advanceAnomalyInvestigations } from "../evaluations/evaluations.ts";
+import { callOffWarningsNobodyNeeds } from "../evaluations/warning-order.ts";
 import { updateAutonomyWeekly } from "../models/autonomy.ts";
 import {
   advanceAutonomyEscalation,
@@ -436,6 +437,7 @@ function baselineSystems(): readonly TickSystem[] {
       priority: 0,
       run(tx, context): void {
         if (holdAmbientSimulation(tx.read())) return;
+        callOffWarningsNobodyNeeds(tx, context.content);
         advanceAnomalyInvestigations(tx, context.content);
         updateAutonomyWeekly(tx, context.content);
         if (isProgressiveOpeningProtected(tx.read())) return;

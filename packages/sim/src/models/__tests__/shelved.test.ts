@@ -92,8 +92,13 @@ function addWork(
 }
 
 describe("a model on the shelf", () => {
-  it("is one the lab replaced and never sold", () => {
+  it("is one the lab replaced, whether it was ever on sale or not", () => {
     expect(modelIsShelved(lab(), OLD)).toBe(true);
+    // A newer model serves the customers now, so nobody uses this one.
+    const sold = lab();
+    oldModel(sold).deployment.productisationRuns.normal = 1;
+    oldModel(sold).deployment.policy = "guarded-api";
+    expect(modelIsShelved(sold, OLD)).toBe(true);
   });
 
   it.each<[string, (state: DeepMutable<GameState>) => void]>([
@@ -108,10 +113,6 @@ describe("a model on the shelf", () => {
         const { models } = playerLab(state);
         models.modelIds = [...models.modelIds.filter((id) => id !== OLD), OLD];
       },
-    ],
-    [
-      "it was sold once",
-      (state) => (oldModel(state).deployment.productisationRuns.normal = 1),
     ],
     [
       "its weights are public",

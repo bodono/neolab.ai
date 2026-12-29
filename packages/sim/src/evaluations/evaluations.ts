@@ -57,7 +57,12 @@ import {
   planFlopsReservation,
   teraflopsForTotalFlop,
 } from "../compute/flops.ts";
-import { billableValueMillions, currentMark } from "../finance/valuation.ts";
+import {
+  billableValueMillions,
+  currentMark,
+  formatValuation,
+} from "../finance/valuation.ts";
+import { writeNote } from "../politics/notes.ts";
 import {
   effectiveEvaluationQuality,
   evaluationRecordAfter,
@@ -912,6 +917,7 @@ function createAnomaly(
         delete mutable.resolvedAt;
         delete mutable.investigationDueAt;
         delete mutable.askAgainAt;
+        delete mutable.standingOrder;
       }
     });
     if (falseAlarmAfterAll) {
@@ -970,9 +976,18 @@ function askAboutWarning(
   tx.requestAutoPause("anomaly-detected");
 }
 
+function warningPrice(
+  quote: Pick<AnomalyActionQuote, "auraCost" | "cashCostMillions">,
+): string {
+  const cash = formatValuation(quote.cashCostMillions);
+  return quote.auraCost > 0 ? `${cash} and ${String(quote.auraCost)} Aura` : cash;
+}
+
 /**
- * Sends a warning to be investigated because the player once said "always". A lab that
- * can't pay for it is asked in the usual way.
+ * Sends a warning to be investigated because the player once said "always", and says
+ * what that costs. A lab that can't pay yet is not asked again: the order waits, and
+ * goes ahead as soon as it can. A warning whose investigation the player called off is
+ * put to the player.
  */
 function followUpByStandingOrder(
   tx: SimulationTransaction,
@@ -984,11 +999,39 @@ function followUpByStandingOrder(
   if (
     anomaly === undefined ||
     state.labs[anomaly.ownerLabId]?.safety.alwaysInvestigateWarnings !== true ||
-    quoteAnomalyAction(state, content, anomalyId).blockers.length > 0
+    anomaly.standingOrder === "called-off"
   ) {
     return false;
   }
+  const quote = quoteAnomalyAction(state, content, anomalyId);
+  const name = state.models[anomaly.modelId]?.displayName ?? "a model";
+  if (quote.blockers.length > 0) {
+    if (anomaly.status !== "unresolved") return false;
+    if (anomaly.standingOrder !== "waits-for-funds") {
+      tx.update((draft) => {
+        const mutable = draft.anomalies[anomalyId];
+        if (mutable !== undefined) mutable.standingOrder = "waits-for-funds";
+      });
+      writeNote(
+        tx,
+        "warnings",
+        `A warning about ${name} is waiting until the lab has ${warningPrice(quote)} to look into it.`,
+      );
+    }
+    return true;
+  }
   investigateAnomaly(tx, content, anomalyId);
+  tx.update((draft) => {
+    const mutable = draft.anomalies[anomalyId];
+    if (mutable !== undefined) mutable.standingOrder = "sent";
+  });
+  writeNote(
+    tx,
+    "warnings",
+    (anomaly.investigationAttempts ?? 0) > 0
+      ? `The team is looking into the warning about ${name} once more, for ${warningPrice(quote)}.`
+      : `The team is looking into a warning about ${name}, for ${warningPrice(quote)}.`,
+  );
   return true;
 }
 
@@ -1001,8 +1044,19 @@ export function setWarningOrder(
   tx.update((draft) => {
     const lab = draft.labs[labId];
     if (lab === undefined) throw new Error(`Unknown lab ${labId}`);
-    if (alwaysInvestigate) lab.safety.alwaysInvestigateWarnings = true;
-    else delete lab.safety.alwaysInvestigateWarnings;
+    if (alwaysInvestigate) {
+      lab.safety.alwaysInvestigateWarnings = true;
+      return;
+    }
+    delete lab.safety.alwaysInvestigateWarnings;
+    // What the order was still waiting to pay for is the player's to answer again.
+    for (const anomaly of Object.values(draft.anomalies)) {
+      if (anomaly.ownerLabId !== labId || anomaly.standingOrder !== "waits-for-funds") {
+        continue;
+      }
+      delete anomaly.standingOrder;
+      if (anomaly.status === "unresolved") anomaly.askAgainAt = tick(draft.run.tick + 1);
+    }
   });
 }
 
@@ -1724,6 +1778,7 @@ export function investigateAnomaly(
     if (mutable === undefined) throw new Error(`Unknown anomaly ${anomalyId}`);
     if (lab === undefined) throw new Error(`Unknown lab ${anomaly.ownerLabId}`);
     mutable.status = quote.mode === "mitigation" ? "mitigating" : "investigating";
+    delete mutable.standingOrder;
     delete mutable.investigationDueAt;
     delete mutable.resolvedAt;
     draft.projects[projectId] = structuredClone(project) as DeepMutable<ProjectState>;
@@ -1924,7 +1979,8 @@ export function advanceAnomalyInvestigations(
     if (
       model !== undefined &&
       anomaly.status === "unresolved" &&
-      anomaly.askAgainAt === tx.read().run.tick + 1
+      (anomaly.askAgainAt === tx.read().run.tick + 1 ||
+        anomaly.standingOrder === "waits-for-funds")
     ) {
       askAboutWarning(tx, content, model, anomaly.id);
     }
@@ -2049,6 +2105,7 @@ export const ANOMALY_INVESTIGATION_PROJECT_HANDLER: ProjectHandler<"anomaly-inve
         if (payload.mode === "mitigation") anomaly.resolvedAt = draft.run.tick;
         if (anomaly.status === "unresolved") {
           anomaly.askAgainAt = tick(draft.run.tick + weeksUntilWarningAsksAgain(anomaly));
+          anomaly.standingOrder = "called-off";
         }
       });
     },
