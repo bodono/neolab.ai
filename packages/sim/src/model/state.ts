@@ -1655,6 +1655,8 @@ export interface AnomalyState {
   /** HIDDEN truth. Browser selectors must never project this field. */
   readonly trueSeverity: Rating;
   readonly observedSeverity: Rating;
+  /** How strong it looked the first time, once a later test has seen more of it. */
+  readonly firstObservedSeverity?: Rating;
   readonly status: AnomalyStatus;
   /** Dismissal harms the institution once per underlying case, never per sighting. */
   readonly dismissalConsequencesApplied?: boolean;

@@ -242,9 +242,9 @@ export function quoteCapabilityProofProject(
     repeat === 0 && state.labs[labId]?.flags[LAUNCH_INSPECTOR_FLAG] === true
       ? PANEL_REVIEW_WEEKS
       : 0;
-  const outsideWeeks = panelWeeks + inspectorWeeks;
-  const openingAdjustment = postureWeeks + outsideWeeks;
-  const reviewWeeks = Math.max(0, postureWeeks) + outsideWeeks;
+  // They all check the same work, so they do it at the same time.
+  const reviewWeeks = Math.max(0, postureWeeks, panelWeeks, inspectorWeeks);
+  const openingAdjustment = Math.min(0, postureWeeks) + reviewWeeks;
   const cashCostMillions = proof.cashCostMillions + repeat * 1_000;
   const auraCost = proof.auraCost + (repeat === 0 ? 0 : Math.min(6, repeat * 2));
   const blockers = commonBlockers(state, content, labId, cashCostMillions, auraCost);

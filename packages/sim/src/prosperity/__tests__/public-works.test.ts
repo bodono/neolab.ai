@@ -122,6 +122,12 @@ describe("public programmes", () => {
     );
   });
 
+  it("does not take money for readiness that a programme has no room for", () => {
+    const state = richLab();
+    expect(quotePublicWorks(state, MEDICINE, 99).blocker).toBeUndefined();
+    expect(quotePublicWorks(state, MEDICINE, 100).blocker).toMatch(/as ready as it can/);
+  });
+
   it("scores each finished step once, under its own name", () => {
     const state = richLab();
     const paid = later(

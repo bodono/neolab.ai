@@ -44,6 +44,15 @@ export function handoverGap(
   ) {
     return undefined;
   }
+  // A finished field has nothing left to slow down.
+  const lab =
+    researcher.employerLabId === undefined
+      ? undefined
+      : state.labs[researcher.employerLabId];
+  const programme =
+    lab?.research.domains[assignment.targetId] ??
+    lab?.research.safetyPrograms[assignment.targetId];
+  if ((programme?.level ?? 0) >= 100) return undefined;
   const years = Math.floor((state.run.tick - (employedAt ?? state.run.tick)) / 52);
   return {
     programmeId: assignment.targetId as ContentId,

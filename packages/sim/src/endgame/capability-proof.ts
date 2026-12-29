@@ -655,7 +655,7 @@ export function resolveCapabilityProof(
     ...(consequenceId === undefined ? {} : { consequenceId }),
     consequence:
       consequenceId === undefined
-        ? "The evidence enters the dossier without an immediate external shock."
+        ? "The result goes into the file, and the world takes it calmly."
         : CONSEQUENCE_COPY[consequenceId],
     hiddenAudit: {
       genuineSuperintelligence: genuine,

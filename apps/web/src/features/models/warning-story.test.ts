@@ -72,6 +72,16 @@ describe("what a warning says the model did", () => {
     expect(later).toEqual(alone);
   });
 
+  it("keeps a warning's story when a later test sees more of the same thing", () => {
+    const first = warning(1, "deceptive-intent", "Moderate");
+    const stronger = {
+      ...first,
+      severityLabel: "Serious" as const,
+      firstSeen: { severity: 48, label: "Moderate" as const },
+    };
+    expect(warningStory({}, stronger).seen).toBe(warningStory({}, first).seen);
+  });
+
   it("has a meaning and an innocent explanation for every trait", () => {
     for (const underlyingCase of CASES) {
       const story = warningStory({}, warning(1, underlyingCase));

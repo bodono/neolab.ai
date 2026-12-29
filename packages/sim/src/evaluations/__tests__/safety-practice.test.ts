@@ -38,6 +38,7 @@ import {
   completeEvaluationProject,
   quoteEvaluation,
   startEvaluation,
+  practiceXpFromTest,
 } from "../evaluations.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -577,6 +578,13 @@ function runRung(state: GameState, modelId: ModelId, draftId: string): GameState
   return tx.commit({ description: `complete ${draftId}` }).state;
 }
 
+/** The practice that the test's card promises. */
+function promised(state: Readonly<GameState>, modelId: ModelId, id: string): number {
+  const definition = content.evaluations.definitions[contentId(id)];
+  if (definition === undefined) throw new Error(`No test ${id}`);
+  return practiceXpFromTest(state, content, modelId, definition);
+}
+
 describe("bought evidence bonuses", () => {
   it("count a quarter as much as the lab's own evaluation skill", () => {
     const radius = (skill: number, bonus: number) => {
@@ -882,9 +890,27 @@ describe("the evaluation ladder pays XP for novelty, not repetition", () => {
     // As if an equally capable model had already been through the ladder.
     lab.flags[EVALUATED_CAPABILITY_HIGH_WATER_FLAG] = frontier;
 
+    expect(promised(state, modelId, "base:evaluation.alignment-interview")).toBe(0);
     const before = lab.safety.practiceXp ?? 0;
     const climbed = runRung(state, modelId, "base:evaluation.alignment-interview");
     expect(climbed.labs[state.run.playerLabId]?.safety.practiceXp ?? 0).toBe(before);
+  });
+
+  it("promises exactly what a test then pays, at every rung", () => {
+    const { state, modelId } = evaluationFixture();
+    let now: Readonly<GameState> = state;
+    const xp = (at: Readonly<GameState>) =>
+      at.labs[at.run.playerLabId]?.safety.practiceXp ?? 0;
+    for (const rung of [
+      "base:evaluation.alignment-interview",
+      "base:evaluation.behavioural-red-team",
+    ]) {
+      const promise = promised(now, modelId, rung);
+      const after = runRung(now, modelId, rung);
+      expect(promise, rung).toBeGreaterThan(0);
+      expect(xp(after) - xp(now), rung).toBeCloseTo(promise, 5);
+      now = after;
+    }
   });
 
   it("caps each capability tier at two full-dossier-equivalent grants", () => {

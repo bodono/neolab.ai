@@ -175,7 +175,7 @@ const CRISIS_DASHBOARD_SECTION = {
 };
 
 function reasonLabel(reason: string): string {
-  if (reason === "rival-final-year") return "RIVAL DEPLOYMENT IMMINENT";
+  if (reason === "rival-final-year") return "RIVAL DEPLOYMENT AHEAD";
   return reason.replaceAll("-", " ").toUpperCase();
 }
 
@@ -1134,7 +1134,13 @@ export function GameShell({
                 labName: warning.labName,
                 modelName: warning.candidateCountdown.modelName,
                 estimateLabel: warning.candidateCountdown.estimateLabel,
+                latestWeeks: warning.candidateCountdown.estimateRangeWeeks[1],
                 confidence: warning.candidateCountdown.confidence,
+                earlierWarnings: warning.candidateCountdown.earlierWarnings,
+                ...(safeView.endgame.active &&
+                safeView.endgame.stageActions.kind === "rollout"
+                  ? { ownLaunchWeeks: safeView.endgame.stageActions.remainingWeeks }
+                  : {}),
               }}
               onContinue={acknowledgeWarning}
               onOpenRivalWatch={() => {

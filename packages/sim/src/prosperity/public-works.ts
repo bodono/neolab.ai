@@ -161,6 +161,7 @@ export interface PublicWorksQuote {
 export function quotePublicWorks(
   state: Readonly<GameState>,
   programmeId: ProsperityProgrammeId,
+  readiness = 0,
 ): PublicWorksQuote {
   const lab = state.labs[state.run.playerLabId];
   if (lab === undefined) return { blocker: "There is no lab to pay for this" };
@@ -174,6 +175,9 @@ export function quotePublicWorks(
   }
   if (state.endgame.stage === "rollout" || state.endgame.stage === "resolved") {
     return { step, blocker: "Your AGI is already being deployed" };
+  }
+  if (readiness >= 100) {
+    return { step, blocker: "This programme is as ready as it can be" };
   }
   if (lab.finance.cash < step.costMillions) {
     return { step, blocker: "Not enough cash" };

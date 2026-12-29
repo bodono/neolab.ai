@@ -607,11 +607,11 @@ describe("Deployment Crisis candidate lifecycle", () => {
       );
     });
 
-    it("adds the panel to whatever opening the lab chose, in either order", () => {
+    it("runs the panel beside the review that the lab chose, in either order", () => {
       const signed = declared(true);
       const alone = quote(signed).durationWeeks;
       for (const [posture, weeks, reviewWeeks] of [
-        ["quiet-review", 4, 4],
+        ["quiet-review", 2, 2],
         ["rapid-push", 0, 2],
         ["notify-regulators", 2, 2],
       ] as const) {
@@ -641,6 +641,9 @@ describe("Deployment Crisis candidate lifecycle", () => {
           ?.options.find((option) => option.optionId === "convene-panel")?.notes;
       expect(notes(declared(true))).toEqual([
         "The first proof takes 2 weeks longer and has a fifth less measurement error",
+      ]);
+      expect(notes(answer(declared(true), DECLARATION, "quiet-review"))).toEqual([
+        "The first proof is already being reviewed. The panel joins in, which takes no longer and removes no more measurement error",
       ]);
     });
   });

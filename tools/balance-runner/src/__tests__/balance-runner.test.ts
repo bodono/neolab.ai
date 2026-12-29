@@ -854,6 +854,7 @@ describe("runBalanceBatch", () => {
                   confidence: "low" as const,
                   urgency: "urgent" as const,
                   finalDeploymentWarningActive: true,
+                  earlierWarnings: { thisModel: 0, inAll: 0 },
                   stage: "confirmation" as const,
                   stageLabel: "Confirming the candidate",
                 },

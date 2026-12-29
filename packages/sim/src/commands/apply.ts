@@ -319,7 +319,7 @@ export function applyCommand(
       break;
     }
     case "defer-anomaly": {
-      deferAnomaly(tx, command.anomalyId);
+      deferAnomaly(tx, content, command.anomalyId);
       break;
     }
     case "investigate-anomaly": {

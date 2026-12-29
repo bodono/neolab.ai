@@ -1,5 +1,6 @@
 import type { EventOptionDefinition } from "@neolab/content-schema";
 
+import type { ModelId } from "../model/ids.ts";
 import type { EventInstanceState, GameState } from "../model/state.ts";
 
 /** Exact-artifact flag consumed when the first capability proof is committed. */
@@ -12,7 +13,7 @@ export const CANDIDATE_DECLARATION_OPTION_IDS = {
   rapidPush: "rapid-push",
 } as const;
 
-/** Weeks an outside panel adds to the first capability proof, on top of any other opening. */
+/** Weeks an outside panel adds to the first capability proof, beside any other review. */
 export const CANDIDATE_PANEL_REVIEW_FLAG = "endgame:candidate-panel-review-weeks";
 
 export const PANEL_REVIEW_WEEKS = 2;
@@ -67,7 +68,25 @@ export function agiClauseOptionNotes(
     optionId === AGI_CLAUSE_CONVENE_OPTION_ID &&
     firstProofStillToCome(state, instance)
     ? [
-        `The first proof takes ${String(PANEL_REVIEW_WEEKS)} weeks longer and has a fifth less measurement error`,
+        firstProofReviewPlanned(state, instance.tokens["MODEL_ID"])
+          ? "The first proof is already being reviewed. The panel joins in, which takes no longer and removes no more measurement error"
+          : `The first proof takes ${String(PANEL_REVIEW_WEEKS)} weeks longer and has a fifth less measurement error`,
       ]
     : [];
+}
+
+/** Whether somebody is already going to check the lab's work before the first proof. */
+export function firstProofReviewPlanned(
+  state: Readonly<GameState>,
+  modelId: unknown,
+): boolean {
+  const model =
+    typeof modelId === "string" ? state.models[modelId as ModelId] : undefined;
+  if (model === undefined) return false;
+  const opening = model.flags[CANDIDATE_PROOF_OPENING_DURATION_FLAG];
+  return (
+    (typeof opening === "number" && opening > 0) ||
+    typeof model.flags[CANDIDATE_PANEL_REVIEW_FLAG] === "number" ||
+    state.labs[model.ownerLabId]?.flags[LAUNCH_INSPECTOR_FLAG] === true
+  );
 }

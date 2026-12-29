@@ -362,6 +362,22 @@ export function deriveProsperityProgrammes(
   });
 }
 
+/** A programme's readiness today, with what a launch under way has added to it. */
+export function programmeReadinessNow(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  programmeId: ProsperityProgrammeId,
+): number {
+  const bonus =
+    state.endgame.stage === "inactive" || state.endgame.stage === "candidate-activation"
+      ? 0
+      : state.endgame.evidence.prosperityReadinessBonus;
+  return (
+    deriveProsperityProgrammes(state, content, bonus).find(({ id }) => id === programmeId)
+      ?.readiness ?? 0
+  );
+}
+
 /** Readiness counts for this much of a programme's public demonstration. */
 const READINESS_SHARE_OF_DEMONSTRATION = 0.3;
 

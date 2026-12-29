@@ -1,5 +1,6 @@
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
+  FlagValue,
   RivalCandidateCountdownState,
   GameState,
   RivalDeploymentCrisisStage,
@@ -18,6 +19,8 @@ export interface RivalCandidateCountdownView {
   readonly urgency: "monitoring" | "urgent" | "imminent";
   readonly finalDeploymentWarningActive: boolean;
   readonly finalDeploymentWarningAtTick?: number;
+  /** Launch warnings before the latest one: about this model, and about anybody's. */
+  readonly earlierWarnings: { readonly thisModel: number; readonly inAll: number };
   readonly stage: RivalDeploymentCrisisStage;
   readonly stageLabel: string;
   /** How it last answered the player. */
@@ -26,6 +29,16 @@ export interface RivalCandidateCountdownView {
 
 /** The last quarter before a launch, when the player is warned it is close. */
 export const RIVAL_LAUNCH_WARNING_WEEKS = 13;
+
+/** On a rival's model and on the player's lab: how many such warnings there have been. */
+export const LAUNCH_WARNINGS_FLAG = "race:launch-warnings";
+
+export function launchWarnings(owner: {
+  readonly flags: Readonly<Record<string, FlagValue>>;
+}): number {
+  const count = owner.flags[LAUNCH_WARNINGS_FLAG];
+  return typeof count === "number" ? count : 0;
+}
 
 const RIVAL_DEPLOYMENT_CRISIS_STAGES: readonly {
   readonly stage: RivalDeploymentCrisisStage;
@@ -182,6 +195,13 @@ export function projectRivalCandidateCountdowns(
         ...(countdown.finalYearWarningAt === undefined
           ? {}
           : { finalDeploymentWarningAtTick: countdown.finalYearWarningAt }),
+        earlierWarnings: {
+          thisModel: Math.max(0, launchWarnings(model) - 1),
+          inAll: Math.max(
+            0,
+            launchWarnings(state.labs[state.run.playerLabId] ?? { flags: {} }) - 1,
+          ),
+        },
         stage: rivalDeploymentCrisisStageAt(countdown, state.run.tick),
         stageLabel: rivalDeploymentCrisisStageLabel(
           rivalDeploymentCrisisStageAt(countdown, state.run.tick),

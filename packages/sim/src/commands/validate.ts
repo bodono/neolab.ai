@@ -35,6 +35,7 @@ import {
 import { quoteTrainingRun } from "../training/training.ts";
 import {
   WARNING_WAIT_WEEKS,
+  warningCanWait,
   quoteAnomalyAction,
   quoteEvaluation,
 } from "../evaluations/evaluations.ts";
@@ -127,6 +128,7 @@ import { inFlightOrdinaryTrainingProjectIds } from "../endgame/training-commitme
 import {
   PROSPERITY_PROGRAMME_IDS,
   findProsperityProgramme,
+  programmeReadinessNow,
 } from "../prosperity/prosperity.ts";
 import { PUBLIC_WORKS_WEEKS, quotePublicWorks } from "../prosperity/public-works.ts";
 import {
@@ -816,7 +818,11 @@ function validateAnomalyAction(
             : "Only an unresolved anomaly can be dismissed",
     });
   }
-  if (command.kind === "defer-anomaly" && anomaly.askAgainAt !== undefined) {
+  if (
+    command.kind === "defer-anomaly" &&
+    statusAllowed &&
+    !warningCanWait(state, content, command.anomalyId)
+  ) {
     errors.push({
       code: "warning-already-put-off",
       message: "This warning has already been put off once",
@@ -1926,7 +1932,11 @@ export function validateCommand(
           });
           break;
         }
-        const { blocker } = quotePublicWorks(state, command.programmeId);
+        const { blocker } = quotePublicWorks(
+          state,
+          command.programmeId,
+          programmeReadinessNow(state, content, command.programmeId),
+        );
         if (blocker !== undefined) {
           errors.push({ code: "public-works-blocked", message: blocker });
         }

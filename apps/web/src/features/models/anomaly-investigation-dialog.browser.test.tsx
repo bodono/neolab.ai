@@ -416,6 +416,9 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     );
     expect(onLeave).toHaveBeenCalledOnce();
 
+    show({ canWaitWeeks: 8, hasWaited: true });
+    expect(mount.textContent).toContain("can't pay for an investigation yet");
+
     // One tick answers this kind of warning for the rest of the game.
     dispatch.mockClear();
     const order = mount.querySelector<HTMLInputElement>(

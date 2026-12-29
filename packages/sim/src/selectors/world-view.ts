@@ -103,6 +103,8 @@ export interface RivalWorldView {
     readonly finalDeploymentWarningActive: boolean;
     /** The week of that warning, so the newest one is the one that is shown. */
     readonly finalDeploymentWarningAtTick?: number;
+    /** Launch warnings before the latest one: about this model, and about anybody's. */
+    readonly earlierWarnings: { readonly thisModel: number; readonly inAll: number };
     readonly stage: RivalDeploymentCrisisStage;
     readonly stageLabel: string;
     readonly latestReaction?: "hurried" | "slowed";
@@ -363,6 +365,7 @@ export function projectWorldView(
                       finalDeploymentWarningAtTick:
                         countdown.finalDeploymentWarningAtTick,
                     }),
+                earlierWarnings: countdown.earlierWarnings,
                 stage: countdown.stage,
                 stageLabel: countdown.stageLabel,
                 ...(countdown.latestReaction === undefined

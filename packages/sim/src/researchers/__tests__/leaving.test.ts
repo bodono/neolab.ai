@@ -18,7 +18,7 @@ import {
 import { instantiateEvent, resolveEventOption } from "../../events/event-engine.ts";
 import type { LabId, ResearcherId } from "../../model/ids.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
-import { cashMillions, tick } from "../../model/units.ts";
+import { cashMillions, rating, tick } from "../../model/units.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
@@ -109,6 +109,17 @@ const output = (tx: SimulationTransaction): number =>
   resolveModifierValue(tx.read(), programmeModifierTarget(PROGRAMME), 1).final;
 
 describe("the gap a star leaves", () => {
+  it("is nothing in a field that has nothing left to find", () => {
+    const tx = game();
+    const [star] = stars(tx) as [ResearcherId];
+    expect(projectStarLoss(tx.read(), content, star).handover).toBeDefined();
+    tx.update((draft) => {
+      const field = must(draft.labs[draft.run.playerLabId]).research.domains[PROGRAMME];
+      must(field).level = rating(100);
+    });
+    expect(projectStarLoss(tx.read(), content, star).handover).toBeUndefined();
+  });
+
   it("slows the programme they led for nine months, more for every year they stayed", () => {
     for (const [years, slower] of [
       [0, 20],

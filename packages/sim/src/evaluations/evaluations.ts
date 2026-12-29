@@ -30,6 +30,7 @@ import {
   type EvaluationObservationState,
   type EvaluationState,
   type GameState,
+  type LabState,
   type ModelState,
   type ProjectPayload,
   type ProjectState,
@@ -92,6 +93,58 @@ export const EVALUATION_TIER_PRACTICE_USED_FLAG_PREFIX =
   "evaluation:xp-tier-dossier-equivalents:";
 /** Per-model: the novelty fraction locked in at its first player-started rung. */
 export const EVALUATION_NOVELTY_FRACTION_FLAG = "evaluation:novelty-fraction";
+
+/**
+ * How much of a tier's practice a model can still teach the lab: nothing if the lab has
+ * tested one as strong before, or has tested enough of them at this tier.
+ */
+function practiceFraction(
+  lab: Pick<LabState, "flags">,
+  model: Pick<ModelState, "flags" | "measuredCapability">,
+  tier: number,
+): {
+  readonly fraction: number;
+  readonly frontier: number;
+  readonly highWater: number;
+  readonly tierUsageFlag: string;
+  readonly tierUsed: number;
+} {
+  const number = (value: unknown): number => (typeof value === "number" ? value : 0);
+  const highWater = number(lab.flags[EVALUATED_CAPABILITY_HIGH_WATER_FLAG]);
+  const frontier = model.measuredCapability?.frontierCapability ?? 0;
+  const tierUsageFlag = `${EVALUATION_TIER_PRACTICE_USED_FLAG_PREFIX}${String(tier)}`;
+  const tierUsed = number(lab.flags[tierUsageFlag]);
+  const stored = model.flags[EVALUATION_NOVELTY_FRACTION_FLAG];
+  const novelty = Math.min(
+    1,
+    Math.max(0, (frontier - highWater) / EVALUATION_NOVELTY_SPAN),
+  );
+  const fraction =
+    typeof stored === "number"
+      ? stored
+      : Math.min(
+          novelty,
+          Math.max(0, EVALUATION_PRACTICE_DOSSIER_CAP_PER_TIER - tierUsed),
+        );
+  return { fraction, frontier, highWater, tierUsageFlag, tierUsed };
+}
+
+/** The practice that one more test of this model would really add. */
+export function practiceXpFromTest(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  modelId: ModelId,
+  definition: EvaluationDefinition,
+): number {
+  const model = state.models[modelId];
+  const lab = model === undefined ? undefined : state.labs[model.ownerLabId];
+  if (model === undefined || lab === undefined) return 0;
+  const tier = classifyCapabilityTier(state, content, modelId).level;
+  const { fraction } = practiceFraction(lab, model, tier);
+  const xp = safetyPracticeXpForEvaluation(content, definition, tier) * fraction;
+  const room = 100 - (lab.safety.practiceXp ?? 0);
+  return Math.round(Math.max(0, Math.min(xp, room)) * 100) / 100;
+}
 
 /**
  * The systematic-error budget, shared with the safety readout's likely range.
@@ -849,9 +902,11 @@ function createAnomaly(
       if (mutable === undefined) throw new Error(`Unknown anomaly ${existing.id}`);
       mutable.observationCount += 1;
       mutable.trueSeverity = rating(Math.max(mutable.trueSeverity, safetyDanger));
-      mutable.observedSeverity = rating(
-        Math.max(mutable.observedSeverity, clamp(observedDanger)),
-      );
+      const strongest = rating(Math.max(mutable.observedSeverity, clamp(observedDanger)));
+      if (strongest > mutable.observedSeverity) {
+        mutable.firstObservedSeverity ??= mutable.observedSeverity;
+        mutable.observedSeverity = strongest;
+      }
       if (falseAlarmAfterAll) {
         mutable.status = "unresolved";
         delete mutable.resolvedAt;
@@ -1147,34 +1202,14 @@ function resolveEvaluation(
     let granted = 0;
     if (definition.practiceXp > 0) {
       const tier = classifyCapabilityTier(state, content, modelId).level;
-      const storedFraction = mutableModel.flags[EVALUATION_NOVELTY_FRACTION_FLAG];
-      let fraction: number;
-      if (typeof storedFraction === "number") {
-        fraction = storedFraction;
-      } else {
-        const highWater =
-          typeof mutableLab.flags[EVALUATED_CAPABILITY_HIGH_WATER_FLAG] === "number"
-            ? mutableLab.flags[EVALUATED_CAPABILITY_HIGH_WATER_FLAG]
-            : 0;
-        const frontier = model.measuredCapability?.frontierCapability ?? 0;
-        const noveltyFraction = Math.min(
-          1,
-          Math.max(0, (frontier - highWater) / EVALUATION_NOVELTY_SPAN),
-        );
-        const tierUsageFlag = `${EVALUATION_TIER_PRACTICE_USED_FLAG_PREFIX}${String(tier)}`;
-        const tierDossierEquivalentsUsed =
-          typeof mutableLab.flags[tierUsageFlag] === "number"
-            ? mutableLab.flags[tierUsageFlag]
-            : 0;
-        fraction = Math.min(
-          noveltyFraction,
-          Math.max(
-            0,
-            EVALUATION_PRACTICE_DOSSIER_CAP_PER_TIER - tierDossierEquivalentsUsed,
-          ),
-        );
+      const { fraction, frontier, highWater, tierUsageFlag, tierUsed } = practiceFraction(
+        mutableLab,
+        mutableModel,
+        tier,
+      );
+      if (typeof mutableModel.flags[EVALUATION_NOVELTY_FRACTION_FLAG] !== "number") {
         mutableModel.flags[EVALUATION_NOVELTY_FRACTION_FLAG] = fraction;
-        mutableLab.flags[tierUsageFlag] = tierDossierEquivalentsUsed + fraction;
+        mutableLab.flags[tierUsageFlag] = tierUsed + fraction;
         mutableLab.flags[EVALUATED_CAPABILITY_HIGH_WATER_FLAG] = Math.max(
           highWater,
           frontier,
@@ -1433,11 +1468,32 @@ export function dismissAnomaly(tx: SimulationTransaction, anomalyId: AnomalyId):
 /** How long a warning waits for an answer once the player has put it off. */
 export const WARNING_WAIT_WEEKS = 8;
 
-/** Leaves the warning open, costs nothing, and asks again once. */
-export function deferAnomaly(tx: SimulationTransaction, anomalyId: AnomalyId): void {
-  const anomaly = tx.read().anomalies[anomalyId];
-  if (anomaly?.status !== "unresolved" || anomaly.askAgainAt !== undefined) {
-    throw new Error("Only a warning that has not waited yet can wait");
+/**
+ * A warning can wait once. After that it can wait only while the lab has no money or
+ * Aura to look into it: a choice with one open door is not a choice.
+ */
+export function warningCanWait(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  anomalyId: AnomalyId,
+): boolean {
+  const anomaly = state.anomalies[anomalyId];
+  if (anomaly?.status !== "unresolved") return false;
+  if (anomaly.askAgainAt === undefined) return true;
+  return (
+    !warningIsWaiting(anomaly, state.run.tick) &&
+    quoteAnomalyAction(state, content, anomalyId).blockers.length > 0
+  );
+}
+
+/** Leaves the warning open, costs nothing, and asks again later. */
+export function deferAnomaly(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  anomalyId: AnomalyId,
+): void {
+  if (!warningCanWait(tx.read(), content, anomalyId)) {
+    throw new Error("This warning can't wait any longer");
   }
   tx.update((draft) => {
     const mutable = draft.anomalies[anomalyId];
@@ -1477,6 +1533,13 @@ function anomalyInvestigationBand(
     );
   }
   return band;
+}
+
+export function anomalySeverityLabel(
+  content: CompiledContent,
+  observedSeverity: number,
+): AnomalyActionQuote["severityLabel"] {
+  return anomalyInvestigationBand(content, observedSeverity).label;
 }
 
 /**
