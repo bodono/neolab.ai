@@ -2023,10 +2023,7 @@ html[data-theme="dark"] .setup-summary-portrait {
 }
 /* Jumping to a panel must not leave its heading under the bar. */
 html:has(.command-status-strip) {
-  scroll-padding-top: 100px;
-}
-html:has(.race-bar) {
-  scroll-padding-top: 160px;
+  scroll-padding-top: var(--top-bar-clearance, 180px);
 }
 .race-headline {
   margin: 0;
