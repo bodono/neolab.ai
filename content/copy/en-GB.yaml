@@ -415,6 +415,7 @@ messages:
   event.autonomy.infrastructure.evidence.control: Practical control
   event.autonomy.infrastructure.evidence.security: Security posture
   event.autonomy.infrastructure.evidence.unseen: Earlier moves your evaluations missed
+  event.autonomy.infrastructure.evidence.fine: Fines and repairs, even if you stop it
   event.autonomy.infrastructure.breakers.label: Pull the physical breakers
   event.autonomy.infrastructure.breakers.preview: >-
     Strongest chance of containment. Success forces Access 0 and destroys roughly half the

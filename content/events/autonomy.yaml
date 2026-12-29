@@ -273,6 +273,8 @@ events:
         metric: player.safety.securityPosture
       - textKey: event.autonomy.infrastructure.evidence.unseen
         metric: player.safety.unseenMoves
+      - textKey: event.autonomy.infrastructure.evidence.fine
+        metric: player.incidents.criticalFine
     tokenBindings:
       - { token: MODEL_NAME, source: trigger-text }
     options:

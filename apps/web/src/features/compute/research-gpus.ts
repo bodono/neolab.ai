@@ -1,4 +1,4 @@
-import type { GameView } from "@neolab/sim/public";
+import { formatValuation, type GameView } from "@neolab/sim/public";
 
 /** The opening chapters bring research in only once the lab has a use for it. */
 export function progressiveResearchAvailable(view: GameView): boolean {
@@ -56,6 +56,14 @@ export function whoHasTheGpus(view: GameView): string {
   return `${said.charAt(0).toUpperCase()}${said.slice(1)}. Research only gets what is left.`;
 }
 
+/** With no GPUs left for customers, everything that they pay stops too. */
+function lostSales(view: GameView): string {
+  const sales = view.market.projectedRevenueMillionsPerCycle;
+  return sales < 1
+    ? ""
+    : ` Sales of about ${formatValuation(sales)} every 4 weeks stop too.`;
+}
+
 interface WhatARunLeaves {
   readonly text: string;
   /** Research stops, or customers lose out. The player should hear it first. */
@@ -78,7 +86,7 @@ export function whatARunLeaves(
       text:
         now.customers === 0
           ? `This takes every GPU. Research gets none until ${untilThen}.`
-          : `This takes every GPU. Customers and research get none until ${untilThen}.`,
+          : `This takes every GPU. Customers and research get none until ${untilThen}.${lostSales(view)}`,
       stopsSomething: now.customers > 0 || now.research > 0,
     };
   }

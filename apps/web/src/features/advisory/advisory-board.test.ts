@@ -129,6 +129,49 @@ describe("advisory board navigation", () => {
     expect(advice(100, 100, 7_000)).toBeUndefined();
   });
 
+  it("has an answer for a lab below $0 that no investor can help in time", () => {
+    const base = viewWithAnomaly();
+    const [bridge] = base.fundraising.campaigns;
+    if (bridge === undefined) throw new Error("No funding round is available");
+    const advice = (
+      round: Partial<typeof bridge>,
+      sellablePhysicalGpus: number,
+      spendable = 90,
+    ) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          topBar: { ...base.topBar, aura: { ...base.topBar.aura, spendable } },
+          compute: { ...base.compute, sellablePhysicalGpus },
+          fundraising: {
+            ...base.fundraising,
+            campaigns: [{ ...bridge, auraCost: 6, available: false, ...round }],
+          },
+          finance: {
+            ...base.finance,
+            runway: { ...base.finance.runway, band: "critical" },
+            insolvencyClock: {
+              ...base.finance.insolvencyClock,
+              active: true,
+              remainingWeeks: 41,
+            },
+          },
+        },
+        true,
+      ).filter(({ id }) => id === "fundraise" || id === "money-without-investors");
+    expect(advice({ available: true }, 1_000).map(({ id }) => id)).toEqual(["fundraise"]);
+    const [short] = advice({}, 1_000, 3);
+    expect(short?.title).toBe(
+      "Nobody else can pay the bills, and there are 41 weeks left",
+    );
+    expect(short?.reason).toContain("costs 6 Aura and the lab has 3");
+    expect(short?.destination).toBe("buy-compute");
+    // A round that ends after the bankruptcy is no help either.
+    const [late] = advice({ available: true, bankruptcyFirstInWeeks: 2 }, 0);
+    expect(late?.id).toBe("money-without-investors");
+    expect(late?.destination).toBe("models");
+  });
+
   it("hurries only a lab that needs the money to serve more customers", () => {
     const base = viewWithAnomaly();
     const fleet = base.compute.totalPhysicalGpus;

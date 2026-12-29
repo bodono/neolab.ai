@@ -297,6 +297,15 @@ export function FundraisingDialog({
                       </dd>
                     </div>
                   </dl>
+                  {campaign.bankruptcyFirstInWeeks === undefined ? null : (
+                    <p className="validation-error">
+                      Too slow to save the lab: it goes bankrupt in{" "}
+                      {campaign.bankruptcyFirstInWeeks === 1
+                        ? "a week"
+                        : `${String(campaign.bankruptcyFirstInWeeks)} weeks`}
+                      , before the offers come in.
+                    </p>
+                  )}
                   {!validation.ok ? (
                     <p className="validation-error">
                       {validation.errors

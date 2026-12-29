@@ -109,6 +109,8 @@ export interface PublicWorksStepState extends PublicWorksStep {
   readonly status: PublicWorksStepStatus;
   /** Weeks until a running step is finished. */
   readonly weeksLeft?: number;
+  /** Readiness that the next step would add if programmes went above 100. */
+  readonly readinessWasted?: number;
 }
 
 export function publicWorksProgress(
@@ -157,6 +159,11 @@ export interface PublicWorksQuote {
   readonly blocker?: string;
 }
 
+/** How much of a step still fits below 100, in the whole numbers that the player sees. */
+export function readinessThatFits(step: PublicWorksStep, readiness: number): number {
+  return Math.min(step.readiness, Math.max(0, 100 - Math.round(readiness)));
+}
+
 /** The step that money would buy now, and what stands in its way. */
 export function quotePublicWorks(
   state: Readonly<GameState>,
@@ -176,7 +183,7 @@ export function quotePublicWorks(
   if (state.endgame.stage === "rollout" || state.endgame.stage === "resolved") {
     return { step, blocker: "Your AGI is already being deployed" };
   }
-  if (readiness >= 100) {
+  if (readinessThatFits(step, readiness) === 0) {
     return { step, blocker: "This programme is as ready as it can be" };
   }
   if (lab.finance.cash < step.costMillions) {
