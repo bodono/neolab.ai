@@ -59,6 +59,11 @@ export function DecisionEventDialog({
   const [error, setError] = useState<string>();
   const copy = useEventCopy();
   const isCandidateDeclaration = item.definitionId === CANDIDATE_DECLARATION_EVENT_ID;
+  // The second time is not the first time, and the window says so.
+  const beenHereBefore = view.endgame.active && view.endgame.earlierCrises > 0;
+  const arrivalCopy = beenHereBefore
+    ? "event.endgame.candidate.arrival.again"
+    : "event.endgame.candidate.arrival";
   const isAutonomyEscalation = item.definitionId.startsWith(
     AUTONOMY_ESCALATION_EVENT_PREFIX,
   );
@@ -136,10 +141,10 @@ export function DecisionEventDialog({
             aria-label="Entering the singularity"
           >
             <p className="candidate-endgame-kicker">
-              {copy("event.endgame.candidate.arrival.kicker", item.tokens, "title")}
+              {copy(`${arrivalCopy}.kicker`, item.tokens, "title")}
             </p>
-            <h3>{copy("event.endgame.candidate.arrival.title", item.tokens, "title")}</h3>
-            <p>{copy("event.endgame.candidate.arrival.body", item.tokens, "body")}</p>
+            <h3>{copy(`${arrivalCopy}.title`, item.tokens, "title")}</h3>
+            <p>{copy(`${arrivalCopy}.body`, item.tokens, "body")}</p>
             <div className="candidate-victory-objective">
               <strong>
                 {copy("event.endgame.candidate.objective.title", item.tokens, "title")}

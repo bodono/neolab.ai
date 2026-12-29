@@ -222,6 +222,33 @@ describe("endgame capability proof composer", () => {
     ]);
   });
 
+  it("describes the same result in new words, in this crisis and after an earlier one", () => {
+    const { state, model } = candidateState("not-genuine");
+    model.reliability = rating(0);
+    const prove = () =>
+      resolveCapabilityProof(
+        state,
+        model.id,
+        "generalist-gauntlet",
+        "independent-institutional",
+        0,
+      );
+    const first = prove();
+    const earlier = (count: number) =>
+      Array.from({ length: count }, () => ({ resultId: first.resultId }));
+    state.endgameHistory.closedCrises = [
+      { capabilityProofHistory: earlier(1) },
+    ] as unknown as NonNullable<typeof state.endgameHistory.closedCrises>;
+    const second = prove();
+    state.endgameHistory.closedCrises = [
+      { capabilityProofHistory: earlier(1) },
+      { capabilityProofHistory: earlier(1) },
+    ] as unknown as NonNullable<typeof state.endgameHistory.closedCrises>;
+    const third = prove();
+    expect([second.resultId, third.resultId]).toEqual([first.resultId, first.resultId]);
+    expect(new Set([first.summary, second.summary, third.summary]).size).toBe(3);
+  });
+
   it("escalates repeated disputes instead of offering a free loop", () => {
     const { state, model } = candidateState("not-genuine");
     model.reliability = rating(0);

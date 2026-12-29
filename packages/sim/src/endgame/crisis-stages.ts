@@ -1714,13 +1714,19 @@ export function selectPressureCollision(
   }
   const scores = pressureScores(state, content);
   const categories = ["rival", "political", "financial", "institutional"] as const;
-  const category = [...categories].sort(
+  // A second launch is not interrupted by the same event as the first one was.
+  const happened = new Set(state.decisionLog.map(({ source }) => source?.id));
+  const inOrder = [...categories].sort(
     (left, right) => scores[right] - scores[left] || (left < right ? -1 : 1),
-  )[0];
+  );
+  const fresh = PRESSURE_COLLISIONS.filter(({ id }) => !happened.has(id));
+  const category =
+    inOrder.find((entry) => fresh.some((collision) => collision.category === entry)) ??
+    inOrder[0];
   if (category === undefined) throw new Error("No pressure category");
-  const candidates = PRESSURE_COLLISIONS.filter(
-    (collision) => collision.category === category,
-  ).sort((left, right) => (left.id < right.id ? -1 : 1));
+  const candidates = (fresh.length > 0 ? fresh : PRESSURE_COLLISIONS)
+    .filter((collision) => collision.category === category)
+    .sort((left, right) => (left.id < right.id ? -1 : 1));
   const draw = oracle.uniform(
     randomKey("endgame", state.endgame.candidateModelId, "pressure-collision", category),
   );
