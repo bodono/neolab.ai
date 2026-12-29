@@ -6928,6 +6928,9 @@ html:not([data-theme="dark"])
   border-top: 1px solid #42636a;
   border-left: 1px solid #42636a;
 }
+.rival-setback-facts.told-again {
+  grid-template-columns: minmax(0, 1fr);
+}
 .rival-setback-facts > div {
   min-width: 0;
   padding: 15px;
@@ -21978,6 +21981,7 @@ html[data-theme="dark"] :is(.lab-maturity-panel, .lab-maturity-backdrop) {
 
 .lab-maturity-unlock-dialog footer button {
   min-block-size: 3.25rem;
+  margin-inline-start: auto;
   border: 1px solid var(--ink);
   background: var(--accent);
   color: var(--accent-ink, var(--ink));

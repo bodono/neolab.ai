@@ -264,6 +264,7 @@ events:
       afterwards: start-again
       words:
         - event.autonomy.infrastructure.again-1
+        - event.autonomy.infrastructure.again-2
     educationKey: event.autonomy.infrastructure.education
     evidence:
       - textKey: event.autonomy.infrastructure.evidence.control

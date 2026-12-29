@@ -97,6 +97,30 @@ describe("RivalDeploymentImminentDialog", () => {
     expect(text).not.toContain("POSSIBLE OUTCOMES");
   });
 
+  it("says something new at every launch warning", () => {
+    const told = [0, 1, 2, 3, 4, 5].map((inAll) => {
+      act(() =>
+        root.render(
+          <RivalDeploymentImminentDialog
+            warning={{
+              labName: "Humanic",
+              modelName: "Maude-9",
+              estimateLabel: "13–17 weeks",
+              latestWeeks: 17,
+              confidence: "medium",
+              earlierWarnings: { thisModel: 0, inAll },
+            }}
+            onContinue={vi.fn()}
+            onOpenRivalWatch={vi.fn()}
+          />,
+        ),
+      );
+      return mount.querySelector(".rival-deployment-imminent-warning")?.textContent;
+    });
+    expect(told).not.toContain(undefined);
+    expect(new Set(told).size).toBe(6);
+  });
+
   it("does not count down a launch that an alarm holds back", () => {
     act(() =>
       root.render(

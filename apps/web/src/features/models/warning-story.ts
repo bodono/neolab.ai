@@ -367,6 +367,10 @@ const LOOKED_AGAIN = [
   "Two people checked it without telling each other. They agree.",
   "The team changed everything except the model. It made no difference.",
   "The team looked at the raw logs, all of them. They tell the same story.",
+  "The team left the room, and watched from next door. It did it again.",
+  "Somebody bet their lunch that it was nothing. They have had no lunch.",
+  "The test was run by the person who least wanted it to be true. It is true.",
+  "The team asked for a quiet week to check. It was not a quiet week.",
 ] as const;
 
 /** How a second look ends when it can't settle the matter. */
@@ -381,6 +385,10 @@ const LOOKED_IN_VAIN = [
   "It did not happen again while anybody was watching. Nobody can agree on what that means.",
   "The team drew a very careful graph. The answer is inside the error bars, somewhere.",
   "The team voted. It was a draw, and evidence doesn't work that way in any case.",
+  "It may be there. The team has written “may” on the board, and underlined it twice.",
+  "The answer depends on who holds the clipboard. The clipboard has been sent for testing.",
+  "The team checked everything that it could think of, and then admitted that this was not everything.",
+  "The room is split down the middle, and so is the person who was asked to decide.",
 ] as const;
 
 /** What the team finds when a warning that it had cleared once comes back and is cleared again. */

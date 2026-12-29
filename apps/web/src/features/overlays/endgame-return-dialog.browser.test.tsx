@@ -15,6 +15,7 @@ import { EndgameReturnDialog } from "./endgame-return-dialog.tsx";
 const falseDawn: EndgameReturnPresentationQueueItemView = {
   key: "endgame-return:false-dawn:model:1:140",
   kind: "endgame-return",
+  earlierFalseDawns: 0,
   attention: "modal",
   endingId: "base:ending.false-dawn",
   endingDisplayName: "False Dawn",

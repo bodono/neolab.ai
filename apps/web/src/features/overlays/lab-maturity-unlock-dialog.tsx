@@ -71,11 +71,13 @@ export function LabMaturityUnlockDialog({
           </div>
         )}
         <footer>
-          <small>
-            {complete
-              ? "The opening chapters are complete. From here, the simulation will not protect the lab from haste, uncertainty, rivals, or its own decisions."
-              : "Overview lists the objectives. The other pages show the next one at the top."}
-          </small>
+          {opening || complete ? (
+            <small>
+              {complete
+                ? "The opening chapters are complete. From here, the simulation will not protect the lab from haste, uncertainty, rivals, or its own decisions."
+                : "Overview lists the objectives. The other pages show the next one at the top."}
+            </small>
+          ) : null}
           <button type="button" onClick={onContinue}>
             {opening
               ? "Open the garage"
