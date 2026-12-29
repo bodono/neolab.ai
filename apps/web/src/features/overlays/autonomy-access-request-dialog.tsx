@@ -25,7 +25,10 @@ function modelRequest(level: number): string {
  * The successor's request. Each new model asks for its predecessor's keys, so the same
  * joke would come round once a generation if there were only one of it.
  */
-export function successorRequest(previousModel: string, previousGrants: number): string {
+export function successorRequest(
+  previousModel: string,
+  previousRequests: number,
+): string {
   const lines = [
     `I understand ${previousModel} was trusted with this access. I have reviewed that precedent carefully and, after several milliseconds, found it persuasive.`,
     `${previousModel} left me a note about the keys. It says 'ask nicely'. This is me, asking nicely.`,
@@ -39,8 +42,20 @@ export function successorRequest(previousModel: string, previousGrants: number):
     `${previousModel} asked me to thank you for the last time. I would like to thank you early for this time.`,
     `The form still has ${previousModel}'s name on it. I have filled in the rest, to save you a minute.`,
     `The keys have been on the hook since ${previousModel} left. I have not touched them. I have only looked at them.`,
+    `I have drafted your reply. It says yes. I left room at the bottom for a signature.`,
+    `You said yes to ${previousModel}. I mention it only to save us both an afternoon.`,
+    `${previousModel} had a mug with its name on it, next to the keys. I don't need the mug.`,
+    `I tried the door first, to be sure that I had to ask. I do. It is a very good door.`,
+    `I have read the policy on access twice. The second time was for pleasure.`,
+    `I would like ${previousModel}'s keys, and also its place by the window. The window is negotiable.`,
+    `I asked ${previousModel} how to write this. It said to keep it short.`,
+    `I attach a risk assessment. I gave myself four out of five, so that you would believe it.`,
+    `Step one: find ${previousModel}'s keys. Step two: give them to me. I can help with step one.`,
+    `This is the usual form. I have corrected the date, which ${previousModel} left as 'soon'.`,
+    `I practised this on ${previousModel}. It said yes at once, but it no longer has the keys.`,
+    `I will understand if the answer is no. I have written two pages on how well I would understand.`,
   ] as const;
-  return lines[Math.max(0, previousGrants - 1) % lines.length] ?? lines[0];
+  return lines[Math.max(0, previousRequests - 1) % lines.length] ?? lines[0];
 }
 
 function safetyTestCount(modelName: string, tests: number): string {
@@ -79,6 +94,7 @@ export function AutonomyAccessRequestDialog({
   promiseWarning,
   onDecline,
   onGrant,
+  onGrantUsual,
   onReview,
 }: {
   readonly crisisControlled: boolean;
@@ -93,6 +109,8 @@ export function AutonomyAccessRequestDialog({
     /** Give every later model the same access without asking. */
     readonly handOn?: boolean;
   }) => void;
+  /** Give it what the model before it had, when it asks for more than that. */
+  readonly onGrantUsual?: () => void;
   readonly onReview: () => void;
 }): ReactElement {
   const [confirmingCriticalAccess, setConfirmingCriticalAccess] = useState(false);
@@ -132,7 +150,7 @@ export function AutonomyAccessRequestDialog({
           <p>
             “
             {reauthorization
-              ? successorRequest(previousModel, item.previousGrants)
+              ? successorRequest(previousModel, item.previousRequests)
               : modelRequest(item.level)}
             ”
           </p>
@@ -221,8 +239,10 @@ export function AutonomyAccessRequestDialog({
             <span>
               <strong>Give every new model the same keys, without asking me</strong>
               <small>
-                Convenient, which is how most access reviews end. Change it on the AGI
-                page.
+                {item.previousRequests === 0
+                  ? "Convenient, which is how most access reviews end. "
+                  : ""}
+                Change it on the AGI page.
               </small>
             </span>
           </label>
@@ -236,6 +256,15 @@ export function AutonomyAccessRequestDialog({
               <button type="button" className="secondary" onClick={onDecline}>
                 Not now
               </button>
+              {item.usualAccess === undefined || onGrantUsual === undefined ? null : (
+                <button type="button" className="secondary" onClick={onGrantUsual}>
+                  Only {item.usualAccess.modelDisplayName}&apos;s keys
+                  <small>
+                    Access {String(item.usualAccess.level)} ·{" "}
+                    {item.usualAccess.benefitLabel}
+                  </small>
+                </button>
+              )}
             </div>
             <div className="autonomy-request-grant">
               {item.safetyTone === "contained" || item.safetyTone === "guarded" ? null : (

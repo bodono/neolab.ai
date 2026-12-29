@@ -30,7 +30,7 @@ const request: AutonomyUnlockPresentationQueueItemView = {
   safetyTone: "guarded",
   exposedSystems: ["Fixed evaluation sandbox", "Curated test data"],
   previousAuthorisedModelDisplayName: "Aquarius-4",
-  previousGrants: 1,
+  previousRequests: 1,
   canHandOn: true,
   researchNow: "×1",
   safetyTests: 0,

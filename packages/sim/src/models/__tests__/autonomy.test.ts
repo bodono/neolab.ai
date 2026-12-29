@@ -116,6 +116,15 @@ function sandboxState(): DeepMutable<GameState> {
   return state;
 }
 
+/** The same lab with a model of another strength, which its successor copies. */
+function atCapability(state: Readonly<GameState>, capability: number): GameState {
+  const draft = structuredClone(state) as DeepMutable<GameState>;
+  const model = currentModel(draft) as DeepMutable<ModelState> | undefined;
+  if (model?.measuredCapability === undefined) throw new Error("fixture missing");
+  model.measuredCapability.frontierCapability = rating(capability);
+  return draft;
+}
+
 /** What training does when a newer model takes over, up to its first request. */
 function succeed(state: Readonly<GameState>, name: string): GameState {
   const draft = structuredClone(state) as DeepMutable<GameState>;
@@ -335,7 +344,7 @@ describe("the Autonomy Programme", () => {
       expect.objectContaining({
         level: 1,
         canHandOn: true,
-        previousGrants: 1,
+        previousRequests: 0,
         previousAuthorisedModelDisplayName: currentModel(granted)?.displayName,
       }),
     ]);
@@ -404,6 +413,66 @@ describe("the Autonomy Programme", () => {
     expect(
       quoteStandingAutonomy(strong, strong.run.playerLabId, 4, true).blockers,
     ).toEqual(["Only access levels 1 to 3 can be handed on to every new model"]);
+  });
+
+  it("keeps the standing order when a model is too weak for all of the usual keys", () => {
+    const start = capableState(3);
+    const ordered = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 3, undefined, true),
+    ).state;
+    const weaker = succeed(atCapability(ordered, 35), "Weaker");
+    expect(currentAccess(weaker)).toBe(2);
+    expect(weaker.labs[weaker.run.playerLabId]?.autonomy.standingAccessLevel).toBe(3);
+    expect(accessRequests(weaker)).toHaveLength(0);
+
+    const stronger = succeed(atCapability(weaker, 55), "Stronger");
+    expect(currentAccess(stronger)).toBe(3);
+    expect(accessRequests(stronger)).toHaveLength(0);
+  });
+
+  it("asks for the usual keys after a no to the rung above them", () => {
+    const start = capableState(4);
+    const phrase = quoteStandingAutonomy(
+      start,
+      start.run.playerLabId,
+      4,
+    ).confirmationPhrase;
+    const operator = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 4, phrase),
+    ).state;
+    const operatorName = currentModel(operator)?.displayName;
+
+    // The first model that is strong enough for root access asks for it.
+    const root = succeed(atCapability(operator, 80), "Asks for root");
+    expect(accessRequests(root)).toEqual([
+      expect.objectContaining({
+        level: 5,
+        usualAccess: expect.objectContaining({
+          level: 4,
+          modelDisplayName: operatorName,
+        }) as unknown,
+      }),
+    ]);
+
+    // It is told no, and gets the usual keys instead. So does the next one.
+    const usual = applyCommand(root, content, autonomyCommand(root, 4)).state;
+    const second = succeed(usual, "Second");
+    expect(accessRequests(second)).toEqual([
+      expect.objectContaining({
+        level: 4,
+        previousAuthorisedModelDisplayName: "Asks for root",
+      }),
+    ]);
+
+    // Left with no keys at all, it does not take the usual away from the next one...
+    const refusedRoot = succeed(root, "After a plain no");
+    expect(accessRequests(refusedRoot)).toEqual([expect.objectContaining({ level: 4 })]);
+    // ...until the usual keys have been refused too.
+    expect(accessRequests(succeed(refusedRoot, "Refused twice"))).toHaveLength(0);
   });
 
   it("still asks in person when a new model reaches a rung above the standing order", () => {
