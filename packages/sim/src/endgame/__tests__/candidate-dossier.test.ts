@@ -16,7 +16,7 @@ import {
 } from "../../evaluations/evaluations.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { SafetyTarget } from "../../evaluations/safety-readout.ts";
-import type { AnomalyId, EvaluationId } from "../../model/ids.ts";
+import type { AnomalyId, EvaluationId, ModelId } from "../../model/ids.ts";
 import type { EvaluationState, GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -124,6 +124,32 @@ describe("candidate safety dossier", () => {
     expect(safetyHeadlineAfterConduct("Reassuring", signal)).toBe("Mixed");
     expect(safetyHeadlineAfterConduct("Concerning", signal)).toBe("Concerning");
     expect(nominationConcerns(state, modelId)).toEqual(signal.caught);
+  });
+
+  it("says before a nomination that the other candidates can't be shut down", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("Lab missing");
+    expect(nominationConcerns(state, modelId)).toEqual([]);
+    const spare = "run:model:test-spare" as ModelId;
+    const hold = (containmentLoad: number) => {
+      state.models[spare] = {
+        ...structuredClone(model),
+        id: spare,
+        candidateArtifact: {
+          lifecycle: "capability-qualified-latent-candidate",
+          containmentLoad,
+        } as never,
+      };
+      return nominationConcerns(state, modelId);
+    };
+    lab.models.modelIds = [...lab.models.modelIds, spare];
+    expect(hold(1)).toEqual([
+      "You can't shut down your other candidate until this launch is over.",
+    ]);
+    expect(hold(99)[0]).toContain("more candidates than it can keep safe");
   });
 
   it("offers a two-week diagnosis to an excellent evaluation team", () => {

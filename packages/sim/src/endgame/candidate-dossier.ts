@@ -13,6 +13,7 @@ import {
   CAPABILITY_ATTRIBUTES,
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
+import { canBeUsed } from "../models/surviving.ts";
 import type {
   AnomalyState,
   CandidateIncidentClass,
@@ -21,6 +22,8 @@ import type {
   GameState,
 } from "../model/state.ts";
 import { rating } from "../model/units.ts";
+import { isCandidateArtifactFunctional } from "./candidate-lifecycle.ts";
+import { candidateContainmentCapacity } from "./latent-hazard.ts";
 import {
   effectiveEvaluationQuality,
   effectivePracticalControlStrength,
@@ -552,6 +555,32 @@ export function nominationConcerns(
             : `${String(open)} warnings about it are still open.`,
         ]),
     ...modelConduct(state, modelId).caught,
+    ...spareCandidateConcern(state, modelId),
+  ];
+}
+
+/** A launch freezes the other candidates where they are, however crowded that is. */
+function spareCandidateConcern(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly string[] {
+  const labId = state.run.playerLabId;
+  const spares = (state.labs[labId]?.models.modelIds ?? []).filter((id) => {
+    const model = state.models[id];
+    return (
+      id !== modelId &&
+      canBeUsed(model) &&
+      isCandidateArtifactFunctional(model) &&
+      model.candidateArtifact?.lifecycle !== "escaped"
+    );
+  }).length;
+  if (spares === 0) return [];
+  const them =
+    spares === 1 ? "your other candidate" : `your other ${String(spares)} candidates`;
+  return [
+    candidateContainmentCapacity(state, labId).overload > 0
+      ? `The lab holds more candidates than it can keep safe, so alarms come more often. You can't shut down ${them} until this launch is over.`
+      : `You can't shut down ${them} until this launch is over.`,
   ];
 }
 
