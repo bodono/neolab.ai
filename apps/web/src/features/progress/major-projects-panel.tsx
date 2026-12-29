@@ -310,9 +310,9 @@ export function MajorProjectsPanel({
             </span>
           </div>
           <MechanicHelp label="Major-project slots">
-            Training, evaluations, construction, fundraising and crisis work each use a
-            slot. Queued work starts in order. A two-slot project keeps the first free
-            slot until a second opens, but work that ends before then may use it.
+            Every project uses a slot, and queued work starts in order. A two-slot project
+            holds its first free slot until a second one opens. Work that ends before then
+            may use it.
           </MechanicHelp>
         </div>
       </header>
