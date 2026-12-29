@@ -27,6 +27,7 @@ function shutdownText({
   weeks,
   weeksIfResisted,
   keepsAnother,
+  laterText,
 }: Item["shutdownWait"]): string {
   const wait =
     weeks === weeksIfResisted
@@ -34,7 +35,7 @@ function shutdownText({
       : `${weeksText(weeks)}, or ${String(weeksIfResisted)} if it resists`;
   return keepsAnother
     ? `No danger from this model. The lab checks for copies for ${wait}, and then you can nominate another.`
-    : `No danger from this model, and no launch either. The lab then has to recover for ${wait}.`;
+    : `No danger from this model, and no launch either. The lab then has to recover for ${wait}.${laterText === undefined ? "" : ` ${laterText}`}`;
 }
 
 /** What can be said about any candidate on its first day. One line for each. */
@@ -222,6 +223,11 @@ export function CandidateArrivalDialog({
                   </li>
                 ))}
               </ul>
+            )}
+            {safety.caught.length === 0 ? null : (
+              <p>
+                <b>What you have seen it do:</b> {safety.caught.join(" ")}
+              </p>
             )}
           </section>
           <section aria-label="What nobody knows">

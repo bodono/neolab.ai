@@ -96,7 +96,9 @@ export function RivalDeploymentImminentDialog({
             ? " Your own launch is blocked until you deal with its alarm."
             : warning.ownLaunchWeeks === undefined
               ? null
-              : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
+              : warning.ownLaunchWeeks < 1
+                ? " Your own launch ends this week."
+                : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
         </p>
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onContinue}>

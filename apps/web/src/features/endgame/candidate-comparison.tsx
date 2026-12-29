@@ -76,6 +76,13 @@ function warnings({ safetyDossier }: Option): Cell {
   return parts.length === 0 ? { text: "None" } : { text: parts.join(", "), tone: "bad" };
 }
 
+/** What the lab has watched it do, which no test result can talk away. */
+function deeds({ safetyDossier }: Option): Cell {
+  return safetyDossier.caught.length === 0
+    ? { text: "Nothing bad so far" }
+    : { text: safetyDossier.caught.join(" "), tone: "bad" };
+}
+
 /** Two or more candidates on one page, so that choosing does not mean scrolling. */
 export function CandidateComparison({
   options,
@@ -97,6 +104,7 @@ export function CandidateComparison({
       read: (option: Option) => trait(option, id),
     })),
     { label: "Warnings", read: warnings },
+    { label: "Seen doing", read: deeds },
     {
       label: "Safety tests",
       read: ({ safetyDossier }) => ({

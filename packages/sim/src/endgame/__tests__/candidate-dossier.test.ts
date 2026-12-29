@@ -128,6 +128,38 @@ describe("candidate safety dossier", () => {
     expect(nominationConcerns(state, modelId)).toEqual(signal.caught);
   });
 
+  it("names what each real warning was about", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Model missing");
+    const warn = (...cases: readonly (readonly [string, string])[]) => {
+      model.anomalies = cases.map(
+        ([underlyingCase]) => `warning:${underlyingCase}` as never,
+      );
+      for (const [underlyingCase, status] of cases) {
+        state.anomalies[`warning:${underlyingCase}` as never] = {
+          underlyingCase,
+          status,
+        } as never;
+      }
+      return modelConduct(state, modelId).caught;
+    };
+    expect(warn(["deceptive-intent", "resolved"])).toEqual([]);
+    expect(warn(["deceptive-intent", "mitigated"], ["alignment", "unresolved"])).toEqual([
+      "A warning about its deceptive intent was real.",
+    ]);
+    expect(
+      warn(
+        ["alignment", "confirmed"],
+        ["corrigibility", "mitigating"],
+        ["deceptive-intent", "mitigated"],
+      ),
+    ).toEqual([
+      "Warnings about its alignment, corrigibility and deceptive intent were real.",
+    ]);
+  });
+
   it("remembers a break-out, however quiet the model has been since", () => {
     const state = playerState();
     const modelId = currentModelId(state);

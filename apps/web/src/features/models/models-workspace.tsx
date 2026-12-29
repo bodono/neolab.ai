@@ -421,11 +421,11 @@ export function CandidateCustodyPanel({
               <dd>{artifact.maximumAccessEver} / 5</dd>
             </div>
             <div className={artifact.unresolvedAnomalyCount > 0 ? "warning" : ""}>
-              <dt>Open anomalies</dt>
+              <dt>Open warnings</dt>
               <dd>{artifact.unresolvedAnomalyCount}</dd>
             </div>
             <div className={artifact.dismissedAnomalyCount > 0 ? "warning" : ""}>
-              <dt>Dismissed signals</dt>
+              <dt>Dismissed warnings</dt>
               <dd>{artifact.dismissedAnomalyCount}</dd>
             </div>
           </dl>
