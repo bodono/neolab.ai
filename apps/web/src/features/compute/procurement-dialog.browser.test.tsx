@@ -271,11 +271,11 @@ describe("GPU procurement quantities in Chromium", () => {
       nextGeneration: {
         displayName: "Turing",
         unlockAtWorldFrontierCapability: 48,
-        worldFrontierCapability: 41,
+        ownBestCapability: 41,
       },
     });
     expect(mount.querySelector(".procurement-next-generation")?.textContent).toBe(
-      "Next: Turing, once the best model in the world reaches FC 48. It is at 41.",
+      "Next: Turing, once the best model in the world reaches FC 48. Yours is the best, at 41.",
     );
     show({ nextGeneration: undefined });
     expect(mount.querySelector(".procurement-next-generation")).toBeNull();
