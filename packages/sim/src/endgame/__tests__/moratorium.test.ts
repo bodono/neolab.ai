@@ -215,6 +215,8 @@ describe("durable moratorium groundwork", () => {
       bestEndingPoints: points["base:ending.the-stewardship-compact"],
       failureTrust: 8,
       failureAttention: 10,
+      // The lab's own largest runs stop for the talks, so the page has to say it.
+      trainingWaits: true,
     });
     expect(stakes.pausePoints).toBeLessThan(stakes.bestEndingPoints);
   });
