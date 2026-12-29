@@ -237,7 +237,15 @@ describe("VictoryDeploymentExperience in Chromium", () => {
     const open = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.trim() === "Open final deployment command",
     );
+    const orderWindow = document.querySelector<HTMLElement>(
+      ".victory-deployment-experience",
+    );
+    if (orderWindow === null) throw new Error("No order window");
+    orderWindow.style.cssText = "height: 200px; overflow: auto;";
+    orderWindow.scrollTop = 9999;
+    expect(orderWindow.scrollTop).toBeGreaterThan(0);
     act(() => open?.click());
+    expect(orderWindow.scrollTop).toBe(0);
     expect(document.body.textContent).toContain("Deploy Aquarius-9.");
     expect(document.body.textContent).not.toContain("Deploy the superintelligence.");
     expect(document.body.textContent).toContain("FINAL ORDER STATUS");

@@ -1425,6 +1425,23 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("brings what a next step opens into view", async () => {
+    const shown: string[] = [];
+    const spy = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockImplementation(function (this: Element) {
+        shown.push(this.className);
+      });
+    act(() => root.render(<CrisisBoard view={nextStepView()} runtime={runtime} />));
+    act(() =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")]
+        .find((item) => item.textContent === "See the fixes")
+        ?.click(),
+    );
+    await vi.waitFor(() => expect(shown).toEqual(["targeted-safety-responses"]));
+    spy.mockRestore();
+  });
+
   it("keeps challenge and verifier radio groups independent across duplicate board surfaces", () => {
     act(() =>
       root.render(
@@ -1863,6 +1880,8 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     ).toEqual(["isolate-candidate-artifact", "resolve-candidate-incident"]);
     const verdict = () => document.querySelector(".crisis-notice")?.textContent;
     expect(verdict()).toContain("The alarm was real.");
+    // It stands where the alarm did, not at the foot of the page.
+    expect(panel?.nextElementSibling?.className).toBe("crisis-notice");
     getView.mockReturnValue(reviewed("benign-operational-cause"));
     act(() => clear?.click());
     expect(verdict()).toContain("It was a false alarm.");

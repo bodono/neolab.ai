@@ -129,6 +129,11 @@ function PreparedDeployment({
   readonly actions: RolloutActions;
 }): ReactElement {
   const [screen, setScreen] = useState<"briefing" | "command" | "retire">("briefing");
+  const windowRef = useRef<HTMLElement>(null);
+  // The order starts at its first line, not at the box that wants typing in.
+  useEffect(() => {
+    if (windowRef.current !== null) windowRef.current.scrollTop = 0;
+  }, [screen]);
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string>();
   const candidate = endgame.candidate;
@@ -159,6 +164,7 @@ function PreparedDeployment({
   return (
     <ModalFocusBoundary onOpen={() => runtime.pause("window")}>
       <section
+        ref={windowRef}
         className={`victory-deployment-experience screen-${screen}`}
         role="dialog"
         aria-modal="true"

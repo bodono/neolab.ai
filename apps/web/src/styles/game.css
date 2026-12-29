@@ -2021,6 +2021,9 @@ html[data-theme="dark"] .setup-summary-portrait {
   top: auto;
 }
 /* Jumping to a panel must not leave its heading under the bar. */
+html:has(.command-status-strip) {
+  scroll-padding-top: 100px;
+}
 html:has(.race-bar) {
   scroll-padding-top: 160px;
 }
@@ -10018,7 +10021,6 @@ html[data-theme="dark"] .feed-panel .event-feed-entry.severity-critical b {
 .rival-score-card {
   min-width: 0;
   min-height: 260px;
-  scroll-margin-top: 110px;
   padding: 13px;
   display: grid;
   grid-template-rows: auto 1fr auto auto auto;
@@ -29264,10 +29266,6 @@ html[data-theme="dark"] .research-paper-requirements span.unmet {
   color: #11221d;
   border-color: #a5ead2;
   background: #8ce0bf;
-}
-#candidate-programme,
-#autonomy-programme {
-  scroll-margin-top: 110px;
 }
 
 /* Path to AGI — the Candidate Programme panel */

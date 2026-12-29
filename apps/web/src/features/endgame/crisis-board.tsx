@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -1888,6 +1889,9 @@ export function CrisisBoard({
     },
     [moment],
   );
+  const [review, setReview] = useState<{ readonly text: string; readonly at: string }>();
+  const reviewVerdict = review?.at === moment ? review.text : undefined;
+  const boardRef = useRef<HTMLElement>(null);
   const ownSelectionState = useState<CrisisSelection>();
   const [heldSelection, setHeldSelection] = selectionState ?? ownSelectionState;
   const candidateKey = view.endgame.active
@@ -1986,6 +1990,20 @@ export function CrisisBoard({
     setConfirmationText("");
   }
 
+  /** What a next step opens is under the other answers, so bring it into view. */
+  function openNextStep(nextStep: SafetyNextStep): void {
+    setHeldSelection({ ...selection, nextStep });
+    window.requestAnimationFrame(() => {
+      boardRef.current
+        ?.querySelector(
+          nextStep === "fix"
+            ? ".targeted-safety-responses"
+            : ".capability-proof-composer",
+        )
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  }
+
   function openRetirement(): void {
     setConfirmationText("");
     setCommandModal({ kind: "retire", step: "configure" });
@@ -2004,7 +2022,10 @@ export function CrisisBoard({
       return;
     }
     if (execute(resolveCandidateIncidentCommand(view, artifact.modelId))) {
-      setNotice(alarmVerdict(runtime.getView(), artifact.modelId));
+      setReview({
+        text: alarmVerdict(runtime.getView(), artifact.modelId),
+        at: moment,
+      });
     }
   }
 
@@ -2115,6 +2136,7 @@ export function CrisisBoard({
 
   return (
     <section
+      ref={boardRef}
       className={`crisis-board crisis-board-redesign stage-${actions.kind}`}
       aria-labelledby="crisis-board-title"
     >
@@ -2136,6 +2158,12 @@ export function CrisisBoard({
           onClear={() => clearCandidateAlarm(nominatedArtifact)}
           onRetire={openRetirement}
         />
+      )}
+      {/* In the place of the alarm it closed, where the player is looking. */}
+      {reviewVerdict === undefined ? null : (
+        <p className="crisis-notice" role="status">
+          {reviewVerdict}
+        </p>
       )}
 
       {/* A model that was shut down leaves nothing to launch, so nothing to ask. */}
@@ -2183,7 +2211,7 @@ export function CrisisBoard({
         <DisputedStep
           rail={endgame.commandRail}
           testing={selection.nextStep === "test"}
-          onTest={() => setHeldSelection({ ...selection, nextStep: "test" })}
+          onTest={() => openNextStep("test")}
           onDeploy={openDeployNow}
           onWithdraw={openRetirement}
         />
@@ -2203,7 +2231,7 @@ export function CrisisBoard({
               actions={actions}
               retirement={endgame.commandRail.retirement}
               chosen={selection.nextStep}
-              onChoose={(nextStep) => setHeldSelection({ ...selection, nextStep })}
+              onChoose={openNextStep}
               onLaunch={() => setCommandModal({ kind: "launch" })}
               onWithdraw={openRetirement}
             />
