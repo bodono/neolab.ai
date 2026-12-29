@@ -69,23 +69,27 @@ describe("RivalDeploymentImminentDialog", () => {
   });
 
   it("does not read the same warning out again when a launch was only put off", () => {
-    act(() =>
-      root.render(
-        <RivalDeploymentImminentDialog
-          warning={{
-            labName: "Humanic",
-            modelName: "Maude-9",
-            estimateLabel: "13–17 weeks",
-            latestWeeks: 17,
-            confidence: "medium",
-            earlierWarnings: { thisModel: 1, inAll: 2 },
-            ownLaunchWeeks: 1,
-          }}
-          onContinue={vi.fn()}
-          onOpenRivalWatch={vi.fn()}
-        />,
-      ),
-    );
+    const show = (ownLaunchWeeks: number): void =>
+      act(() =>
+        root.render(
+          <RivalDeploymentImminentDialog
+            warning={{
+              labName: "Humanic",
+              modelName: "Maude-9",
+              estimateLabel: "13–17 weeks",
+              latestWeeks: 17,
+              confidence: "medium",
+              earlierWarnings: { thisModel: 1, inAll: 2 },
+              ownLaunchWeeks,
+            }}
+            onContinue={vi.fn()}
+            onOpenRivalWatch={vi.fn()}
+          />,
+        ),
+      );
+    show(0);
+    expect(mount.textContent).toContain("Your own launch ends this week.");
+    show(1);
     const text = mount.querySelector("[role='alertdialog']")?.textContent;
     expect(text).toContain("RIVAL DEPLOYMENT AHEAD");
     expect(text).toContain("had put off the launch of Maude-9. It is back on.");

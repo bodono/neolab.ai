@@ -34,7 +34,10 @@ const custody = {
       currentAccess: 3,
       unresolvedAnomalyCount: 2,
       dismissedAnomalyCount: 1,
-      record: ["It tried to make a copy of itself.", "2 warnings about it were real."],
+      record: [
+        "It tried to make a copy of itself.",
+        "Warnings about its corrigibility and deceptive intent were real.",
+      ],
       strain: ["The model has access level 3 of 5. Each level down helps."],
       gone: false,
       activeSignal: {
@@ -170,12 +173,12 @@ describe("CandidateCustodyPanel in Chromium", () => {
       "Set when this lineage first qualified, at frontier capability 92",
     );
     expect(panel.textContent).toContain("Later capability does not change it");
-    expect(panel.textContent).toContain("Dismissed signals");
+    expect(panel.textContent).toContain("Dismissed warnings");
     expect(panel.textContent).toContain("CONTAINMENT REVIEW · NO LUCK INVOLVED");
     expect(panel.textContent).toContain("Preparedness 86.2 / 70.0");
     expect(panel.textContent).toContain("$2B · 12 Aura");
     const dismissedSignals = [...panel.querySelectorAll(".candidate-custody-facts div")]
-      .find((fact) => fact.querySelector("dt")?.textContent === "Dismissed signals")
+      .find((fact) => fact.querySelector("dt")?.textContent === "Dismissed warnings")
       ?.querySelector("dd")?.textContent;
     expect(dismissedSignals).toBe("1");
 

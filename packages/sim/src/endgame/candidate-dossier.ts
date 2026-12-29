@@ -516,10 +516,14 @@ export function modelConduct(
       incidentClass === "suspicious-signal" &&
       reviewOutcome === "confirmed-safety-signal",
   ).length;
-  const realWarnings = (model?.anomalies ?? []).filter((id) => {
-    const status = state.anomalies[id]?.status;
-    return status === "confirmed" || status === "mitigating" || status === "mitigated";
-  }).length;
+  const realWarnings = (model?.anomalies ?? []).flatMap((id) => {
+    const warning = state.anomalies[id];
+    return warning?.status === "confirmed" ||
+      warning?.status === "mitigating" ||
+      warning?.status === "mitigated"
+      ? [warning.underlyingCase.replace("-", " ")]
+      : [];
+  });
   return {
     caught: [
       ...deeds,
@@ -530,12 +534,12 @@ export function modelConduct(
               ? "An alarm about it was real."
               : `${String(realAlarms)} alarms about it were real.`,
           ]),
-      ...(realWarnings === 0
+      ...(realWarnings.length === 0
         ? []
         : [
-            realWarnings === 1
-              ? "A warning about it was real."
-              : `${String(realWarnings)} warnings about it were real.`,
+            realWarnings.length === 1
+              ? `A warning about its ${realWarnings.join()} was real.`
+              : `Warnings about its ${realWarnings.slice(0, -1).join(", ")} and ${realWarnings.slice(-1).join()} were real.`,
           ]),
     ],
     grave: deeds.size > 0,

@@ -1044,12 +1044,14 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         stageActions: {
           options: {
             safetyDossier: {
+              caught: string[];
               findings: { id: string; minimum: number; maximum: number }[];
             };
           }[];
         };
       };
     };
+    view.endgame.stageActions.options[1]?.safetyDossier.caught.push("It lied to you.");
     const sure = view.endgame.stageActions.options[1]?.safetyDossier.findings.find(
       ({ id }) => id === "true-alignment",
     );
@@ -1074,6 +1076,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     expect(cells("Capability")).toEqual(["91", "94"]);
     expect(cells("Safety tests")).toEqual(["0, 0 independent", "3, 1 independent"]);
     expect(cells("Warnings")).toEqual(["None", "1 open"]);
+    expect(cells("Seen doing")).toEqual(["Nothing bad so far", "It lied to you."]);
     expect(cells("Alignment")[0]).toBe("Never tested");
     expect(cells("Alignment")[1]).toBe("Looks good · 30");
     const files = document.querySelector<HTMLDetailsElement>(".candidate-full-files");

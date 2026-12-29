@@ -589,6 +589,35 @@ describe("shutting down a spare while another candidate is held", () => {
     expect(done.endgameHistory.recoveryObligation).toBeUndefined();
   });
 
+  it("says when the same shutdown gets cheaper, while the lab still recovers", () => {
+    const { state, spareId } = twoOnTheList();
+    const owed = { recoveryEndsAt: tick(state.run.tick + 3) };
+    state.endgameHistory.recoveryObligation = owed as NonNullable<
+      typeof state.endgameHistory.recoveryObligation
+    >;
+    const later =
+      "It costs this much because the lab hasn't recovered from the last shutdown. In 3 weeks the same order would cost 4 to 8 weeks, as you keep another candidate.";
+    expect(shutdownWait(state, spareId)).toMatchObject({
+      weeks: 26,
+      keepsAnother: false,
+      laterText: later,
+    });
+    const { warnings } = quoteCandidateRetirement(
+      state,
+      spareId,
+      "staged-isolated-shutdown",
+      "destroy-all-weights",
+    );
+    expect(warnings.join(" ")).toContain(later);
+    // Three weeks on, the same order needs only the check.
+    delete state.endgameHistory.recoveryObligation;
+    expect(shutdownWait(state, spareId)).toEqual({
+      weeks: 4,
+      weeksIfResisted: 8,
+      keepsAnother: true,
+    });
+  });
+
   it("still counts as a spare when the first order could not be proven", () => {
     const { state, spareId, keptId } = twoOnTheList();
     const unproven = oracleWithDraw((key) =>
