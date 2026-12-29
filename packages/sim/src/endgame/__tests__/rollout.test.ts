@@ -456,8 +456,14 @@ describe("deployment rollout", () => {
     expect(standing(reached.state)).toEqual({
       nominated: true,
       stageLabel: "final review",
+      // The World page shows this model, and not the lab's newest one.
+      modelId: (reached.state.endgame as { readonly candidateModelId?: string })
+        .candidateModelId,
     });
-    expect(standing(state)).toEqual({ nominated: true, stageLabel: "rollout under way" });
+    expect(standing(state)).toMatchObject({
+      nominated: true,
+      stageLabel: "rollout under way",
+    });
     state = advanceUntil(
       state,
       (candidate) =>

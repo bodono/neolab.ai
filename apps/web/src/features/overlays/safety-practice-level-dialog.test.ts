@@ -45,6 +45,7 @@ const item: SafetyPracticeLevelPresentationQueueItemView = {
       saysGenuine: false,
       outcome: "changed-mind",
       chanceLabel: "12–31%",
+      unlikelyAllTheSame: false,
     },
   ],
   nextLevel: 7,
@@ -85,5 +86,30 @@ describe("SafetyPracticeLevelDialog", () => {
     expect(html).toContain("10 more permanent practice XP required");
     expect(html).toContain("Review Safety Practice");
     expect(html).toContain("Celebrate, then continue");
+  });
+
+  it("says once what holds for every candidate it looked at again", () => {
+    const look = (name: string, saysGenuine: boolean) => ({
+      modelId: `model:${name}`,
+      modelDisplayName: name,
+      saysGenuine,
+      outcome: "same-view" as const,
+      chanceLabel: "24–41%",
+      unlikelyAllTheSame: saysGenuine,
+    });
+    const html = renderToStaticMarkup(
+      createElement(SafetyPracticeLevelDialog, {
+        item: {
+          ...item,
+          secondLooks: [look("One", true), look("Two", true), look("Three", false)],
+        },
+        onContinue: vi.fn(),
+        onReview: vi.fn(),
+      }),
+    );
+    expect(html).toContain("chance that One is real. The team still thinks so.");
+    expect(html).toContain("chance that Three is real. The team still thinks not.");
+    expect(html.split("right a little more often")).toHaveLength(2);
+    expect(html.split("under half even when the team says yes")).toHaveLength(2);
   });
 });

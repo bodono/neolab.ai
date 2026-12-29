@@ -24,6 +24,19 @@ export function rivalCrisisStageKey(announcement: Announcement): string {
   return `${announcement.labId}:${announcement.modelId}:${announcement.kind}:${announcement.stage}:${String(announcement.tick)}`;
 }
 
+/** How much news of this kind came before, including from two labs in one week. */
+export function earlierRivalCrisisNews(
+  announcements: readonly Announcement[],
+  news: Announcement,
+): number {
+  const newsKey = rivalCrisisStageKey(news);
+  const alike = announcements.filter(({ kind }) => kind === news.kind);
+  return Math.max(
+    0,
+    alike.findIndex((announcement) => rivalCrisisStageKey(announcement) === newsKey),
+  );
+}
+
 /**
  * Rival news a loaded game has already shown. Closing a window is not saved, so
  * without this the last few weeks of news would open again as if it were new. The

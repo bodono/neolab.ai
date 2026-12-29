@@ -83,6 +83,7 @@ import { clockStillNeeded, useClockRestart } from "../features/race/clock-restar
 import { RaceBar } from "../features/race/race-bar.tsx";
 import { raceLine } from "../features/race/race-line.ts";
 import {
+  earlierRivalCrisisNews,
   rivalCrisisStageKey,
   rivalDeploymentWarningKey,
   rivalCrisisStagesSeenAtLoad,
@@ -1080,12 +1081,10 @@ export function GameShell({
         node: (
           <RivalCrisisStageDialog
             announcement={rivalCrisisStageNews}
-            earlier={
-              safeView.world.crisisStageAnnouncements.filter(
-                ({ kind, tick }) =>
-                  kind === rivalCrisisStageNews.kind && tick < rivalCrisisStageNews.tick,
-              ).length
-            }
+            earlier={earlierRivalCrisisNews(
+              safeView.world.crisisStageAnnouncements,
+              rivalCrisisStageNews,
+            )}
             estimateLabel={
               safeView.world.rivals.find(
                 ({ labId }) => labId === rivalCrisisStageNews.labId,

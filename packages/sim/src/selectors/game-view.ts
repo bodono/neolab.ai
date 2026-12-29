@@ -228,6 +228,7 @@ import { selectStarLoss, type StarLossView } from "./star-loss-view.ts";
 import {
   genuineChanceAroundProof,
   genuineChanceEstimate,
+  genuineChanceMiddle,
   type GenuineChanceEstimate,
 } from "../endgame/genuine-chance.ts";
 import { candidateContainmentCapacity } from "../endgame/latent-hazard.ts";
@@ -491,6 +492,8 @@ export interface RunView {
     readonly playerCandidate?: {
       readonly nominated: boolean;
       readonly stageLabel: string;
+      /** The nominated model, which need not be the lab's current one. */
+      readonly modelId?: string;
     };
     /**
      * The actual race, as the player can see it: who is closest, how far
@@ -2275,6 +2278,8 @@ function secondLooksAt(
               ? "changed-mind"
               : "same-view",
         chanceLabel: chance.label,
+        unlikelyAllTheSame:
+          reading.saysGenuine && genuineChanceMiddle(state, lineage.lineageId) < 0.5,
       },
     ];
   });
@@ -2329,6 +2334,8 @@ export interface SafetyPracticeSecondLookView {
   readonly outcome: "first-view" | "same-view" | "changed-mind";
   /** "49–74%", how likely the lab now thinks it is that the candidate is real. */
   readonly chanceLabel: string;
+  /** The team says yes, and the chance is under half all the same. */
+  readonly unlikelyAllTheSame: boolean;
 }
 
 export interface SafetyPracticeLevelPresentationQueueItemView {
@@ -6508,9 +6515,14 @@ export function projectGameView(
   // "Closest to AGI" as the player can see it: a live countdown outranks a
   // programme in progress, which outranks raw capability. Every field below
   // is already intelligence-filtered by projectWorldView.
-  const visibleCapabilityUpperBound = (
+  // The middle of the guess, not its top: the less we know about a rival, the higher
+  // the top reaches, and a vague rumour would lead the field.
+  const visibleCapabilityMidpoint = (
     rival: (typeof worldView.rivals)[number],
-  ): number => rival.latestCapabilitySignal?.estimateRange[1] ?? 0;
+  ): number => {
+    const range = rival.latestCapabilitySignal?.estimateRange;
+    return range === undefined ? 0 : (range[0] + range[1]) / 2;
+  };
   const visibleCountdownMidpoint = (rival: (typeof worldView.rivals)[number]): number => {
     const range = rival.candidateCountdown?.estimateRangeWeeks;
     return range === undefined ? Number.POSITIVE_INFINITY : (range[0] + range[1]) / 2;
@@ -6535,7 +6547,7 @@ export function projectGameView(
       if (countdownDifference !== 0) return countdownDifference;
 
       const capabilityDifference =
-        visibleCapabilityUpperBound(right) - visibleCapabilityUpperBound(left);
+        visibleCapabilityMidpoint(right) - visibleCapabilityMidpoint(left);
       return capabilityDifference || stableLabOrder(left, right);
     }
 
@@ -6544,7 +6556,7 @@ export function projectGameView(
     if (worksDifference !== 0) return worksDifference;
 
     const capabilityDifference =
-      visibleCapabilityUpperBound(right) - visibleCapabilityUpperBound(left);
+      visibleCapabilityMidpoint(right) - visibleCapabilityMidpoint(left);
     return capabilityDifference || stableLabOrder(left, right);
   })[0];
   const labMaturity = projectLabMaturity(state);
@@ -6566,7 +6578,15 @@ export function projectGameView(
       ),
       ...(state.endgame.stage === "inactive"
         ? {}
-        : { playerCandidate: { ...PLAYER_CANDIDATE_STAGES[state.endgame.stage] } }),
+        : {
+            playerCandidate: {
+              ...PLAYER_CANDIDATE_STAGES[state.endgame.stage],
+              ...(PLAYER_CANDIDATE_STAGES[state.endgame.stage].nominated &&
+              "candidateModelId" in state.endgame
+                ? { modelId: state.endgame.candidateModelId }
+                : {}),
+            },
+          }),
       ...(raceLeader === undefined
         ? {}
         : {

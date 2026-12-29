@@ -247,6 +247,7 @@ export function CandidateCustodyPanel({
   onResolveIncident,
   onRetire,
   selectedModelId,
+  nominatedName,
 }: {
   readonly className?: string;
   readonly custody: CandidateCustody;
@@ -259,6 +260,8 @@ export function CandidateCustodyPanel({
   readonly onResolveIncident: (modelId: string) => void;
   readonly onRetire: (modelId: string) => void;
   readonly selectedModelId?: string;
+  /** The model in the crisis now, while there is one. */
+  readonly nominatedName?: string;
 }): ReactElement | null {
   if (custody.artifacts.length === 0) return null;
   const capacityRatio =
@@ -320,7 +323,13 @@ export function CandidateCustodyPanel({
         <small>
           {declarationCooldown === undefined
             ? formalProgrammeReady
-              ? "Nomination available."
+              ? nominatedName !== undefined
+                ? `${nominatedName} is nominated. The others wait until it is settled.`
+                : custody.artifacts.some(({ legalActions }) =>
+                      legalActions.includes("nominate"),
+                    )
+                  ? "Nomination available."
+                  : "No model can be nominated now."
               : "Complete all four works to nominate."
             : `Nominations reopen in ${formatGameWeekInText(declarationCooldown.untilTick)}. ${provenCopyText(declarationCooldown) ?? ""}`.trimEnd()}
         </small>
@@ -3454,6 +3463,8 @@ export function ModelsWorkspace({
   const retirementArtifact = view.models.candidateCustody.artifacts.find(
     (artifact) => artifact.modelId === retirementModelId,
   );
+  const nominatedId = view.meta.raceEscalation.playerCandidate?.modelId;
+  const nominatedCard = view.models.cards.find(({ modelId }) => modelId === nominatedId);
   const nominationArtifact = view.models.candidateCustody.artifacts.find(
     (artifact) => artifact.modelId === nominationModelId,
   );
@@ -4221,6 +4232,9 @@ export function ModelsWorkspace({
         onResolveIncident={resolveCustodyIncident}
         onRetire={openRetirementControls}
         selectedModelId={selected.modelId}
+        {...(nominatedCard === undefined
+          ? {}
+          : { nominatedName: nominatedCard.displayName })}
       />
       {nominationArtifact === undefined || nominationModel === undefined ? null : (
         <ModalFocusBoundary
