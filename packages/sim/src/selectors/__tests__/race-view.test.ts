@@ -122,7 +122,7 @@ describe("the race view", () => {
       shown.launch.detail,
     );
     expect(shown.launch.weeks).toBe(Number(parts?.[1]) + Number(parts?.[2]));
-    expect(shown.headline).toBe("No rival has a candidate yet. You are in front.");
+    expect(shown.headline).toBe("No rival is preparing a launch yet. You are in front.");
     expect(shown.position).toBeUndefined();
   });
 

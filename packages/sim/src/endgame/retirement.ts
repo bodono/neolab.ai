@@ -1807,6 +1807,16 @@ export function postRetirementMoratoriumBlocker(
   return model === undefined ? undefined : longPauseBlocker(model);
 }
 
+/** What the shut-down model leaves to the next one, in one sentence. */
+export function headStartText(efficiencyRate: number, alreadyUsed: boolean): string {
+  if (alreadyUsed) {
+    return "You have already used the one head start that a shut-down model can give.";
+  }
+  return efficiencyRate <= 0
+    ? "Nothing was kept, so the next model gets no head start."
+    : `What you kept makes your next Product or Frontier training run ${String(Math.round(efficiencyRate * 100))}% quicker and cheaper, once.`;
+}
+
 export function choosePostRetirementPath(
   tx: SimulationTransaction,
   content: CompiledContent,
@@ -1824,11 +1834,7 @@ export function choosePostRetirementPath(
     const efficiencyRate =
       state.endgameHistory.recoveryObligation?.successorEfficiencyRate ??
       successorEfficiencyForArchiveDisposition(state.endgame.archiveDisposition);
-    const continuitySummary = state.endgameHistory.successorEfficiencyGrantConsumed
-      ? "The one-time continuity grant was already consumed; this retirement cannot create or stack another. SI probability is unchanged."
-      : efficiencyRate <= 0
-        ? "Destroying every retained artifact preserved no training acceleration. SI probability is unchanged."
-        : `The retained research grants one capped ${String(Math.round(efficiencyRate * 100))}% efficiency benefit to the next Product or Frontier training run. Prototype runs do not consume it. The benefit cannot stack or alter SI probability.`;
+    const continuitySummary = `${headStartText(efficiencyRate, state.endgameHistory.successorEfficiencyGrantConsumed)} The next model is no likelier to be the real thing.`;
     tx.update((draft) => {
       if (draft.endgame.stage !== "recovery") throw new Error("Recovery changed");
       draft.endgame.postRetirementChoice = path;

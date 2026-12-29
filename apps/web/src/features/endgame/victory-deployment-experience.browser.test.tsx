@@ -30,7 +30,12 @@ function activeBase() {
         label: "22–47%",
         proofCount: 1,
       },
-      safety: { headline: "Incomplete", measured: [], untested: ["Deceptive intent"] },
+      safety: {
+        headline: "Incomplete",
+        measured: [],
+        untested: ["Deceptive intent"],
+        caught: [],
+      },
     },
     capacity: { maximumProjects: 2, activeProjects: 0, availableProjects: 2 },
     clocks: [],

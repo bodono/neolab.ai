@@ -1867,7 +1867,7 @@ export function AnomalyInvestigationDialog({
               {model.displayName}: the warning was real
             </h2>
             <p className="anomaly-dialog-lede">
-              {story.seen} The team looked again, and it did it again.
+              {story.seen} {story.confirmed}
             </p>
             <p className="anomaly-dialog-meaning">
               <strong>What this means:</strong> {story.meaning}

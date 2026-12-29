@@ -16,11 +16,17 @@ import {
 } from "../../evaluations/evaluations.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { SafetyTarget } from "../../evaluations/safety-readout.ts";
-import type { AnomalyId, EvaluationId } from "../../model/ids.ts";
+import type { AnomalyId, EvaluationId, ModelId } from "../../model/ids.ts";
 import type { EvaluationState, GameState } from "../../model/state.ts";
 import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
-import { candidateDossier, midSentence } from "../candidate-dossier.ts";
+import {
+  candidateDossier,
+  midSentence,
+  modelConduct,
+  nominationConcerns,
+  safetyHeadlineAfterConduct,
+} from "../candidate-dossier.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -77,6 +83,73 @@ describe("candidate safety dossier", () => {
       "emergency-diagnosis",
     );
     expect(dossier.responses.at(-1)?.id).toBe("proceed-blind");
+  });
+
+  it("lets no good test talk away what the lab has seen the model do", () => {
+    const reassuring = { caught: [], grave: false } as const;
+    expect(safetyHeadlineAfterConduct("Reassuring", reassuring)).toBe("Reassuring");
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Model missing");
+    expect(modelConduct(state, modelId)).toEqual({ caught: [], grave: false });
+
+    const alarm = (extra: object) =>
+      ({
+        id: "alarm",
+        epoch: 0,
+        incidentClass: "copying-attempt",
+        kind: "warning",
+        triggeredAt: state.run.tick,
+        resolvedAt: state.run.tick,
+        origin: "weekly-pressure",
+        priorLifecycle: "formal-candidate",
+        ...extra,
+      }) as never;
+    const record = (extra: object) => {
+      model.candidateArtifact = { incidentHistory: [alarm(extra)] } as never;
+      return modelConduct(state, modelId);
+    };
+    const copied = record({});
+    expect(copied.caught).toEqual(["It tried to make a copy of itself."]);
+    expect(safetyHeadlineAfterConduct("Reassuring", copied)).toBe("Concerning");
+    // A false alarm proves nothing, and nobody looked at one that a launch overtook.
+    expect(record({ kind: "benign-false-alarm" }).caught).toEqual([]);
+    expect(record({ overtakenByLaunch: true }).caught).toEqual([]);
+    const signal = record({
+      incidentClass: "suspicious-signal",
+      reviewOutcome: "confirmed-safety-signal",
+    });
+    expect(signal.caught).toEqual(["An alarm about it was real."]);
+    expect(safetyHeadlineAfterConduct("Reassuring", signal)).toBe("Mixed");
+    expect(safetyHeadlineAfterConduct("Concerning", signal)).toBe("Concerning");
+    expect(nominationConcerns(state, modelId)).toEqual(signal.caught);
+  });
+
+  it("says before a nomination that the other candidates can't be shut down", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("Lab missing");
+    expect(nominationConcerns(state, modelId)).toEqual([]);
+    const spare = "run:model:test-spare" as ModelId;
+    const hold = (containmentLoad: number) => {
+      state.models[spare] = {
+        ...structuredClone(model),
+        id: spare,
+        candidateArtifact: {
+          lifecycle: "capability-qualified-latent-candidate",
+          containmentLoad,
+        } as never,
+      };
+      return nominationConcerns(state, modelId);
+    };
+    lab.models.modelIds = [...lab.models.modelIds, spare];
+    expect(hold(1)).toEqual([
+      "You can't shut down your other candidate until this launch is over.",
+    ]);
+    expect(hold(99)[0]).toContain("more candidates than it can keep safe");
   });
 
   it("offers a two-week diagnosis to an excellent evaluation team", () => {

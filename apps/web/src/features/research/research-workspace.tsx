@@ -748,6 +748,31 @@ export function PaperDossierDialog({
   );
 }
 
+/** What a week with several results does to a lab. The lines take turns. */
+const BUSY_WEEKS = [
+  "The printer has asked for a holiday.",
+  "Somebody has bought a second stapler.",
+  "The coffee machine would like to be named as an author.",
+  "One of them was an accident, and nobody will say which.",
+  "The whiteboard is full, so the corridor has volunteered.",
+  "The authors have stopped saying good morning, and started saying 'lemma'.",
+  "There is a queue for the printer, and a paper about the queue.",
+  "Nobody remembers sleeping. Everybody remembers the results.",
+  "The printer has its own chair now, and its own cushion.",
+] as const;
+
+/** The weeks before this one in which the lab had several results at once. */
+function earlierBusyWeeks(view: GameView, papers: readonly ResearchPaperView[]): number {
+  const thisWeek = Math.min(...papers.map((paper) => paper.discoveredAtTick));
+  const results = new Map<number, number>();
+  for (const paper of view.research.papers) {
+    if (!paper.worldFirst || !paper.playerHasDiscovered) continue;
+    if (paper.discoveredAtTick >= thisWeek) continue;
+    results.set(paper.discoveredAtTick, (results.get(paper.discoveredAtTick) ?? 0) + 1);
+  }
+  return [...results.values()].filter((count) => count > 1).length;
+}
+
 /** Several results in one week: the jokes, the gains, and one decision for all. */
 export function PapersThisWeekDialog({
   papers,
@@ -786,8 +811,9 @@ export function PapersThisWeekDialog({
           papers are waiting
         </h2>
         <p className="milestone-summary">
-          The printer has asked for a holiday. Publishing shares the science with every
-          lab, and earns the applause. To keep one secret, open it first.
+          {BUSY_WEEKS[earlierBusyWeeks(view, papers) % BUSY_WEEKS.length]} Publishing
+          shares the science with every lab, and earns the applause. To keep one secret,
+          open it first.
         </p>
         <ul>
           {papers.map((paper) => (

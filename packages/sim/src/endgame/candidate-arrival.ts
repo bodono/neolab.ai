@@ -39,6 +39,22 @@ export function returnsFromReview(
   );
 }
 
+/** How many of the lab's other models have had their great day before this one. */
+export function earlierArrivals(
+  state: Pick<GameState, "models">,
+  modelId: ModelId,
+): number {
+  const model = state.models[modelId];
+  if (model === undefined) return 0;
+  return Object.values(state.models).filter(
+    (other) =>
+      other.ownerLabId === model.ownerLabId &&
+      other.flags[ANNOUNCED_FLAG] === true &&
+      (other.trainedAt < model.trainedAt ||
+        (other.trainedAt === model.trainedAt && other.id < model.id)),
+  ).length;
+}
+
 /** Announces the newest of the models that qualified this week. */
 export function announceArrival(
   draft: DeepMutable<GameState>,

@@ -51,6 +51,7 @@ import type { ProjectHandler } from "../projects/project-handler.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { reactToPublicNews } from "../rivals/race-reactions.ts";
+import { applyAnswerEffects, type AnswerEffects } from "./answer-effects.ts";
 import {
   CANDIDATE_ACCESS_RULES,
   criticalAccessConfirmationPhrase,
@@ -1423,12 +1424,17 @@ export interface PressureCollisionDefinition {
     readonly consequence: string;
     /** Weeks off the trial. Pushing ahead saves some unless the event says otherwise. */
     readonly savesRolloutWeeks?: number;
+    /** Weeks the launch waits. Delaying costs some unless the event says otherwise. */
+    readonly waitsWeeks?: number;
+    readonly effects: AnswerEffects;
   }[];
 }
 
 /** What waiting under pressure costs, and what refusing to wait takes off the trial. */
 const PRESSURE_WEEKS_WAITED = 3;
 const PRESSURE_WEEKS_SAVED = 3;
+/** What a deal costs that has to be written down, signed or watched. */
+const PRESSURE_DEAL_WEEKS = 2;
 /** Containment work the lab gets done while a careful answer holds the launch. */
 const PRESSURE_DELAY_DEFENCE = 4;
 
@@ -1437,7 +1443,7 @@ export function pressureOptionWeeks(
   option: PressureCollisionDefinition["options"][number],
 ): { readonly waits: number; readonly saves: number } {
   return {
-    waits: option.id === "delay" ? PRESSURE_WEEKS_WAITED : 0,
+    waits: option.waitsWeeks ?? (option.id === "delay" ? PRESSURE_WEEKS_WAITED : 0),
     saves:
       option.savesRolloutWeeks ?? (option.id === "push-ahead" ? PRESSURE_WEEKS_SAVED : 0),
   };
@@ -1465,16 +1471,20 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Audit the claim before reacting",
         consequence:
           "Check whether the claim is real, and strengthen containment meanwhile.",
+        effects: { evidence: 5, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Open a reciprocal benchmark channel",
-        consequence: "Trade some secrecy for shared evidence and public credibility.",
+        consequence:
+          "Share evidence and win public credibility. The rival gets a good look at your locks.",
+        effects: { evidence: 4, legitimacy: 4, security: -5 },
       },
       {
         id: "push-ahead",
         label: "Race them to a public launch",
         consequence: "Launch sooner, but accept substantially more unresolved risk.",
+        effects: { openQuestions: 7, governmentTrust: -3 },
       },
     ],
   },
@@ -1489,16 +1499,20 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Negotiate a narrower protocol",
         consequence:
           "Protect the programme's secrets, and strengthen containment while the lawyers talk.",
+        effects: { evidence: 4, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Join the verification pact",
-        consequence: "Gain substantial independent evidence and legitimacy.",
+        consequence:
+          "Gain a lot of independent evidence and legitimacy. The rival's inspectors will see how your security works.",
+        effects: { evidence: 7, legitimacy: 4, security: -6 },
       },
       {
         id: "push-ahead",
         label: "Decline and preserve secrecy",
         consequence: "Keep moving, but lose credibility and independent scrutiny.",
+        effects: { legitimacy: -4, openQuestions: 2 },
       },
     ],
   },
@@ -1513,17 +1527,20 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Request judicial review",
         consequence:
           "Keep custody of the weights, and strengthen containment while the court decides.",
+        effects: { evidence: 3, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Provide supervised access",
         consequence:
-          "Greatly improve government trust without releasing the weights publicly.",
+          "Greatly improve government trust without publishing the weights. More people hold a key, and the government gets used to having one.",
+        effects: { legitimacy: 8, governmentTrust: 8, security: -4, captureConcern: 8 },
       },
       {
         id: "push-ahead",
         label: "Refuse the demand",
         consequence: "Keep moving, but sharply raise takeover pressure.",
+        effects: { openQuestions: 3, governmentTrust: -12, captureConcern: 15 },
       },
     ],
   },
@@ -1538,17 +1555,21 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Accept the temporary stay",
         consequence:
           "Produce the missing evidence, and strengthen containment while the launch waits.",
+        effects: { evidence: 6, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Negotiate a supervised pilot",
         consequence:
-          "Accept immediate supervision, improving legitimacy, security review, and government trust.",
+          "Win legitimacy and government trust. Every step now waits for somebody's signature.",
+        waitsWeeks: PRESSURE_DEAL_WEEKS,
+        effects: { legitimacy: 7, security: 3, governmentTrust: 6 },
       },
       {
         id: "push-ahead",
         label: "Ignore the injunction",
         consequence: "Keep moving while intervention and nationalisation risk surge.",
+        effects: { openQuestions: 5, governmentTrust: -15, captureConcern: 20 },
       },
     ],
   },
@@ -1563,19 +1584,23 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Require independent safety sign-off",
         consequence:
           "Defy the board's timetable, and strengthen containment while the reviewers work.",
+        effects: { evidence: 5, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Accept the board's launch timetable",
         consequence:
-          "Restore board support and launch sooner, but add risk and record a visible mission concession.",
+          "Give the board its date and launch sooner, but add risk and record a visible mission concession.",
         savesRolloutWeeks: PRESSURE_WEEKS_SAVED,
+        effects: { openQuestions: 4 },
       },
       {
         id: "push-ahead",
         label: "Defend the charter and defy the board",
-        consequence: "Preserve the mission and the timetable you already had.",
+        consequence:
+          "Keep the mission and the timetable you already had. The board will ask for every paper you own, so your reviewers get less done.",
         savesRolloutWeeks: 0,
+        effects: { legitimacy: 3, evidence: -4 },
       },
     ],
   },
@@ -1590,16 +1615,20 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Let the term sheet expire",
         consequence:
           "Keep the charter intact, and use the time to strengthen containment.",
+        effects: { evidence: 4, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Accept mission-protection covenants",
-        consequence: `Receive ${fundingWindowAmountLabel("comply")} in constrained capital with modest legitimacy and board support.`,
+        consequence: `Receive ${fundingWindowAmountLabel("comply")} in constrained capital and some legitimacy, once the lawyers have written it all down.`,
+        waitsWeeks: PRESSURE_DEAL_WEEKS,
+        effects: { legitimacy: 4 },
       },
       {
         id: "push-ahead",
         label: "Take the money and soften the charter",
         consequence: `Receive ${fundingWindowAmountLabel("push-ahead")} and start the trial sooner, while recording a visible mission concession.`,
+        effects: { captureConcern: 10 },
       },
     ],
   },
@@ -1614,17 +1643,22 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         label: "Commission the independent review",
         consequence:
           "Preserve internal trust, and strengthen containment while the review runs.",
+        effects: { evidence: 8, defence: PRESSURE_DELAY_DEFENCE },
       },
       {
         id: "comply",
         label: "Give the safety lead a release veto",
-        consequence: "Strengthen practical control and legitimacy.",
+        consequence:
+          "Strengthen practical control and legitimacy. The safety lead will use the veto once, to show that it works.",
+        waitsWeeks: PRESSURE_DEAL_WEEKS,
+        effects: { control: 6, legitimacy: 6 },
       },
       {
         id: "push-ahead",
         label: "Prepare for the resignation",
         consequence:
           "Launch sooner, but lose public credibility and add unresolved risk.",
+        effects: { legitimacy: -6, openQuestions: 6 },
       },
     ],
   },
@@ -1638,18 +1672,21 @@ export const PRESSURE_COLLISIONS: readonly PressureCollisionDefinition[] = [
         id: "delay",
         label: "Reproduce the flaw without the candidate",
         consequence: "Strengthen control and containment without broadening access.",
+        effects: { control: 5, defence: PRESSURE_DELAY_DEFENCE + 2 },
       },
       {
         id: "comply",
         label: "Apply a sandboxed version of the fix",
         consequence:
           "Improve defence, but add a small amount of unresolved safety pressure.",
+        effects: { defence: 8, openQuestions: 2 },
       },
       {
         id: "push-ahead",
         label: "Grant access for the full fix",
         consequence:
           "Launch sooner with the largest defence boost, but give the candidate a hidden opportunity.",
+        effects: { defence: 12, openQuestions: 9 },
       },
     ],
   },
@@ -1714,13 +1751,19 @@ export function selectPressureCollision(
   }
   const scores = pressureScores(state, content);
   const categories = ["rival", "political", "financial", "institutional"] as const;
-  const category = [...categories].sort(
+  // A second launch is not interrupted by the same event as the first one was.
+  const happened = new Set(state.decisionLog.map(({ source }) => source?.id));
+  const inOrder = [...categories].sort(
     (left, right) => scores[right] - scores[left] || (left < right ? -1 : 1),
-  )[0];
+  );
+  const fresh = PRESSURE_COLLISIONS.filter(({ id }) => !happened.has(id));
+  const category =
+    inOrder.find((entry) => fresh.some((collision) => collision.category === entry)) ??
+    inOrder[0];
   if (category === undefined) throw new Error("No pressure category");
-  const candidates = PRESSURE_COLLISIONS.filter(
-    (collision) => collision.category === category,
-  ).sort((left, right) => (left.id < right.id ? -1 : 1));
+  const candidates = (fresh.length > 0 ? fresh : PRESSURE_COLLISIONS)
+    .filter((collision) => collision.category === category)
+    .sort((left, right) => (left.id < right.id ? -1 : 1));
   const draw = oracle.uniform(
     randomKey("endgame", state.endgame.candidateModelId, "pressure-collision", category),
   );
@@ -1798,97 +1841,11 @@ export function resolvePressureCollision(
     if (lab === undefined) throw new Error("Player lab missing");
     draft.endgame.resolved = true;
     draft.endgame.selectedOptionId = optionId;
-    const weeks = pressureOptionWeeks(selectedOption);
-    if (weeks.waits > 0) {
-      draft.endgame.delayEndsAt = tick(draft.run.tick + weeks.waits);
-    }
-    if (weeks.saves > 0) draft.endgame.evidence.rolloutWeeksSaved = weeks.saves;
-    if (optionId === "delay") {
-      draft.endgame.evidence.defenceBonus += PRESSURE_DELAY_DEFENCE;
-    }
+    const { waits, saves } = pressureOptionWeeks(selectedOption);
+    if (waits > 0) draft.endgame.delayEndsAt = tick(draft.run.tick + waits);
+    if (saves > 0) draft.endgame.evidence.rolloutWeeksSaved = saves;
+    applyAnswerEffects(draft.endgame.evidence, lab, selectedOption.effects);
     const collision = draft.endgame.pressureEventId;
-    if (collision.endsWith("rival-agi-claim")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 5;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.evidenceBonus += 4;
-        draft.endgame.evidence.legitimacyBonus += 4;
-      } else {
-        draft.endgame.evidence.unresolvedAnomalyPressure += 7;
-        lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust - 3);
-      }
-    } else if (collision.endsWith("rival-verification-offer")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 4;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.evidenceBonus += 7;
-        draft.endgame.evidence.legitimacyBonus += 4;
-      } else {
-        draft.endgame.evidence.unresolvedAnomalyPressure += 2;
-        draft.endgame.evidence.legitimacyBonus -= 4;
-      }
-    } else if (collision.endsWith("government-weights-demand")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 3;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.legitimacyBonus += 8;
-        draft.endgame.evidence.securityBonus += 2;
-        lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust + 8);
-      } else {
-        draft.endgame.evidence.unresolvedAnomalyPressure += 3;
-        lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust - 12);
-        lab.politics.captureConcern = boundedRating(lab.politics.captureConcern + 15);
-      }
-    } else if (collision.endsWith("emergency-injunction")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 6;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.legitimacyBonus += 7;
-        draft.endgame.evidence.securityBonus += 3;
-        lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust + 6);
-      } else {
-        draft.endgame.evidence.unresolvedAnomalyPressure += 5;
-        lab.politics.governmentTrust = boundedRating(lab.politics.governmentTrust - 15);
-        lab.politics.captureConcern = boundedRating(lab.politics.captureConcern + 20);
-      }
-    } else if (collision.endsWith("board-deployment-order")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 5;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.unresolvedAnomalyPressure += 4;
-      } else {
-        draft.endgame.evidence.legitimacyBonus += 3;
-      }
-    } else if (collision.endsWith("funding-window")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 4;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.legitimacyBonus += 4;
-      } else {
-        lab.politics.captureConcern = boundedRating(lab.politics.captureConcern + 10);
-      }
-    } else if (collision.endsWith("safety-lead-dissent")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.evidenceBonus += 8;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.controlBonus += 6;
-        draft.endgame.evidence.legitimacyBonus += 6;
-      } else {
-        draft.endgame.evidence.unresolvedAnomalyPressure += 6;
-        draft.endgame.evidence.legitimacyBonus -= 6;
-      }
-    } else if (collision.endsWith("candidate-control-vulnerability")) {
-      if (optionId === "delay") {
-        draft.endgame.evidence.controlBonus += 5;
-        draft.endgame.evidence.defenceBonus += 2;
-      } else if (optionId === "comply") {
-        draft.endgame.evidence.defenceBonus += 8;
-        draft.endgame.evidence.unresolvedAnomalyPressure += 2;
-      } else {
-        draft.endgame.evidence.defenceBonus += 12;
-        draft.endgame.evidence.unresolvedAnomalyPressure += 9;
-      }
-    }
 
     const missionConcession =
       (collision.endsWith("board-deployment-order") && optionId === "comply") ||
@@ -1918,7 +1875,7 @@ export function resolvePressureCollision(
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `${definition.title} — ${selectedOption.label}: ${selectedOption.consequence}${fundingCashMillions > 0 ? ` The ${fundingWindowAmountLabel(optionId as "comply" | "push-ahead")} proceeds were credited immediately and recorded in the finance ledger.` : ""}${optionId === "delay" ? " The final review waits three weeks while the clocks continue." : ""}`,
+      summary: `${definition.title} — ${selectedOption.label}: ${selectedOption.consequence}${fundingCashMillions > 0 ? ` The ${fundingWindowAmountLabel(optionId as "comply" | "push-ahead")} proceeds were credited immediately and recorded in the finance ledger.` : ""}${waits > 0 ? ` The final review waits ${String(waits)} weeks while the clocks continue.` : ""}`,
       category: "narrative",
       source: { kind: "system", id: draft.endgame.pressureEventId },
       relatedIds: [draft.endgame.candidateModelId],

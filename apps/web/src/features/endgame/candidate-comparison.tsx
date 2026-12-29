@@ -63,11 +63,15 @@ function trait(option: Option, id: string): Cell {
 }
 
 function warnings({ safetyDossier }: Option): Cell {
-  const { unresolvedAnomalyCount: open, dismissedAnomalyCount: dismissed } =
-    safetyDossier;
+  const {
+    unresolvedAnomalyCount: open,
+    dismissedAnomalyCount: dismissed,
+    repairedAnomalyCount: repaired,
+  } = safetyDossier;
   const parts = [
     ...(open === 0 ? [] : [`${String(open)} open`]),
     ...(dismissed === 0 ? [] : [`${String(dismissed)} dismissed`]),
+    ...(repaired === 0 ? [] : [`${String(repaired)} real, now repaired`]),
   ];
   return parts.length === 0 ? { text: "None" } : { text: parts.join(", "), tone: "bad" };
 }

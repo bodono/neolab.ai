@@ -590,7 +590,9 @@ describe("immutable candidate remediation", () => {
         ({ id }) => id === "shutdown-corrigibility-hardening",
       )?.couldCost;
     };
-    expect(cost(95)).toBe("A new version is made, 1 to 3 points weaker at everything.");
+    expect(cost(95)).toBe(
+      "A new version is made, 1 to 3 points weaker at everything. Your proofs do not count for it, so it has to be proved again.",
+    );
     expect(cost(90)).toContain("the new one may be too weak to nominate");
 
     const { before, state } = completeHardening(95);

@@ -181,18 +181,41 @@ export function labHasGrantedAccess(
   });
 }
 
-/** Every yes the lab has given its models, at any level. */
-export function accessGrantCount(models: readonly Readonly<ModelState>[]): number {
+/** How often the lab's models have asked for access, which is how often it was read out. */
+export function accessRequestCount(models: readonly Readonly<ModelState>[]): number {
   return models.reduce(
     (total, model) =>
       total +
-      ([1, 2, 3, 4, 5] as const).filter(
-        (level) =>
-          model.flags[grantedFlag(level)] === true ||
-          model.flags[`endgame:access-granted:${String(level)}`] === true,
-      ).length,
+      ([1, 2, 3, 4, 5] as const).filter((level) => model.flags[askedFlag(level)] === true)
+        .length,
     0,
   );
+}
+
+/**
+ * The most access below `level` that the lab gave the model before this one. A model
+ * that asks for more than its predecessor had can be given the usual instead.
+ */
+export function usualAccessBelow(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  level: number,
+): { readonly level: AutonomyAccessLevel; readonly modelId: ModelId } | undefined {
+  const model = state.models[modelId];
+  const previousId = (
+    model === undefined ? [] : (state.labs[model.ownerLabId]?.models.modelIds ?? [])
+  )
+    .filter((id) => id !== modelId)
+    .at(-1);
+  const previous = previousId === undefined ? undefined : state.models[previousId];
+  if (model === undefined || previous === undefined) return undefined;
+  const usual = ([1, 2, 3, 4] as const).findLast(
+    (candidate) =>
+      candidate < level &&
+      candidate > model.accessLevel &&
+      wasGrantedAccess(previous, candidate),
+  );
+  return usual === undefined ? undefined : { level: usual, modelId: previous.id };
 }
 
 /** True when the lab has ever let this model work at this level, even if it no longer may. */
@@ -303,7 +326,8 @@ export function quoteStandingAutonomy(
  * The player's last answer about a rung counts. A yes lets the next model ask for its
  * predecessor's keys, unless a standing order hands them over. A no stands until the
  * player changes it on the AGI page, so later models do not ask again, whatever an
- * older model was once given.
+ * older model was once given. A no to one rung is not a no to the rung below it: the
+ * next model still asks for the highest keys that its predecessor was given.
  */
 export function processStandingAutonomyUnlocks(
   tx: SimulationTransaction,
@@ -336,46 +360,45 @@ export function processStandingAutonomyUnlocks(
   if (inheritedLevel !== undefined && inheritedLevel > model.accessLevel) {
     inheritStandingAccess(tx, lab.id, modelId, inheritedLevel);
   }
-  const requestedLevel = newlyUnlocked.at(-1);
-  if (requestedLevel === undefined) return;
   const earlierModels = lab.models.modelIds
     .filter((id) => id !== modelId)
     .map((id) => state.models[id])
     .filter((earlier): earlier is ModelState => earlier !== undefined);
-  const lastAsked = earlierModels.findLast(
-    (earlier) =>
-      earlier.flags[askedFlag(requestedLevel)] === true ||
-      wasGrantedAccess(earlier, requestedLevel),
+  const lastAnswer = (level: AutonomyAccessLevel): "yes" | "no" | undefined => {
+    const lastAsked = earlierModels.findLast(
+      (earlier) =>
+        earlier.flags[askedFlag(level)] === true || wasGrantedAccess(earlier, level),
+    );
+    if (lastAsked === undefined) return undefined;
+    return wasGrantedAccess(lastAsked, level) ? "yes" : "no";
+  };
+  const highest = newlyUnlocked.at(-1);
+  const accessNow = Math.max(standingLevel, model.accessLevel);
+  const requestedLevel = newlyUnlocked.findLast(
+    (level) =>
+      level > accessNow &&
+      (level === highest ? lastAnswer(level) !== "no" : lastAnswer(level) === "yes"),
   );
-  const settled =
-    requestedLevel <= standingLevel ||
-    (lastAsked !== undefined && !wasGrantedAccess(lastAsked, requestedLevel));
-  const presentationKey = `autonomy-unlock:${modelId}:${String(requestedLevel)}`;
   tx.update((draft) => {
     const mutableModel = draft.models[modelId];
     if (mutableModel === undefined) throw new Error(`Unknown model ${modelId}`);
     for (const level of newlyUnlocked) {
       mutableModel.flags[`autonomy:capability-unlocked:${String(level)}`] = true;
     }
-    if (requestedLevel > mutableModel.accessLevel) {
-      mutableModel.flags[askedFlag(requestedLevel)] = true;
-    }
-    if (
-      !settled &&
-      requestedLevel > mutableModel.accessLevel &&
-      !draft.presentationQueue.some((item) => item.key === presentationKey)
-    ) {
-      draft.presentationQueue.push({
-        key: presentationKey,
-        kind: "autonomy-unlock",
-        attention: "modal",
-        modelId,
-        level: requestedLevel,
-        createdAt: draft.run.tick,
-      });
-    }
+    if (requestedLevel === undefined) return;
+    mutableModel.flags[askedFlag(requestedLevel)] = true;
+    const key = `autonomy-unlock:${modelId}:${String(requestedLevel)}`;
+    if (draft.presentationQueue.some((item) => item.key === key)) return;
+    draft.presentationQueue.push({
+      key,
+      kind: "autonomy-unlock",
+      attention: "modal",
+      modelId,
+      level: requestedLevel,
+      createdAt: draft.run.tick,
+    });
   });
-  if (!settled && requestedLevel > model.accessLevel) {
+  if (requestedLevel !== undefined) {
     tx.emit({
       kind: "autonomy-level-unlocked",
       modelId,
@@ -392,8 +415,14 @@ function inheritStandingAccess(
   level: AutonomyAccessLevel,
 ): void {
   if (!quoteStandingAutonomy(tx.read(), labId, level).canApply) return;
+  const order = tx.read().labs[labId]?.autonomy.standingAccessLevel;
   setStandingAutonomy(tx, labId, level);
   tx.update((draft) => {
+    // A model too weak for all of the usual keys gets fewer. The order still stands.
+    const lab = draft.labs[labId];
+    if (lab !== undefined && order !== undefined) {
+      lab.autonomy.standingAccessLevel = order;
+    }
     const model = draft.models[modelId];
     if (model === undefined) throw new Error(`Unknown model ${modelId}`);
     draft.decisionLog.push({

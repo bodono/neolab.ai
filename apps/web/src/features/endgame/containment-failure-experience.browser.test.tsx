@@ -126,6 +126,7 @@ describe("ContainmentFailureExperience in Chromium", () => {
               id: "trip-physical-breakers",
               label: "Trip the physical breakers",
               summary: "Cut the power.",
+              ifItWorks: "People are back in control, and your run ends here.",
               available: true,
               outlook: { label: "About even to likely", standing: "strong" },
               leansOn: [

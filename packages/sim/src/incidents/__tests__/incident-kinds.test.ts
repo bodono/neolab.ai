@@ -7,8 +7,10 @@ import {
   INCIDENT_GOVERNMENT_FALLOUT,
   incidentCategoryLabel,
   incidentFineMillions,
+  incidentHeadline,
   incidentThreatLabel,
   selectIncidentKind,
+  toldIncidentKinds,
   type IncidentCategory,
   type IncidentKindContext,
 } from "../incident-kinds.ts";
@@ -104,6 +106,34 @@ describe("incident kinds", () => {
     expect(incidentThreatLabel("public-copy-fine-tune")).toBe(
       "MISUSE OF RELEASED WEIGHTS",
     );
+  });
+
+  it("tells every story that fits before one comes round, and then in new words", () => {
+    const lab = context({ externallyDeployed: true, toolUse: 60, scientificAbility: 60 });
+    for (const [category, stories] of [
+      ["minor", 4],
+      ["serious", 6],
+    ] as const) {
+      const told: string[] = [];
+      const headlines: string[] = [];
+      for (let tick = 0; tick < stories * 2; tick += 1) {
+        const kind = selectIncidentKind(category, lab, oracle, "model:test", tick, told);
+        headlines.push(incidentHeadline(kind, "Test-1", told));
+        told.push(kind.id);
+      }
+      expect(new Set(told.slice(0, stories)).size).toBe(stories);
+      if (category === "minor") expect(new Set(headlines).size).toBe(headlines.length);
+    }
+  });
+
+  it("reads the stories already told from the notes kept with each incident", () => {
+    expect(
+      toldIncidentKinds([
+        { audit: ["draw=0.1", "kind=jailbreak-gallery"] },
+        { audit: ["from an escalation"] },
+        { audit: ["kind=jailbreak-gallery"] },
+      ]),
+    ).toEqual(["jailbreak-gallery", "jailbreak-gallery"]);
   });
 
   it("is deterministic for identical inputs", () => {

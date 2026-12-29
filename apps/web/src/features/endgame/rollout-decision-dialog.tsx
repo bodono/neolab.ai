@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { GameView } from "../../runtime/index.ts";
+import { AnswerEffects } from "./answer-effects.tsx";
 
 type ActiveEndgame = Extract<GameView["endgame"], { readonly active: true }>;
 type RolloutAction = Extract<ActiveEndgame["stageActions"], { readonly kind: "rollout" }>;
@@ -83,6 +84,7 @@ export function RolloutDecisionDialog({
               <b className="choice-weeks">
                 {option.blocker ?? weeksChangeText(option.weeksChange)}
               </b>
+              <AnswerEffects effects={option.effects} />
               <span className="rollout-option-action">
                 {option.blocker === undefined ? "Commit response →" : "Not available"}
               </span>
