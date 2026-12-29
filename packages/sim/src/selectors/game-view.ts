@@ -1033,6 +1033,14 @@ export interface FacilitiesView {
     readonly slotsForNewWork: number;
     /** Weeks before work ordered now would start, by the slots it needs, if known. */
     readonly newWorkStartsInWeeks: Readonly<Partial<Record<1 | 2, number>>>;
+    /**
+     * When a slot stands spare because a bigger project waits for a second one, and
+     * the longest work that may use it meanwhile. Soonest first.
+     */
+    readonly spareSlots: readonly {
+      readonly startsInWeeks: number;
+      readonly forWeeks: number;
+    }[];
     /** The project at the front of the queue that is keeping free slots for itself. */
     readonly slotsHeldFor?: {
       readonly displayName: string;
@@ -1808,6 +1816,7 @@ export interface ModelsView {
       readonly requirementLabel: string;
       readonly benefitLabel: string;
       readonly costLabel: string;
+      readonly durationWeeks: number;
       readonly status: "complete" | "in-progress" | "available" | "locked";
       readonly blockers: readonly string[];
       /** Every building still missing on the way to this work, and the weeks it all takes. */
@@ -4059,6 +4068,7 @@ function projectFacilities(
         projectCapacity.availableMajorProjectSlots,
       ),
       newWorkStartsInWeeks: forecast.newWorkStartsInWeeks,
+      spareSlots: forecast.spareSlots,
       ...(slotHolder === undefined || projectCapacity.availableMajorProjectSlots === 0
         ? {}
         : {
@@ -5881,6 +5891,7 @@ function projectModels(
             .join(" · "),
           benefitLabel: quote.rule.benefitLabel,
           costLabel: `${formatValuation(quote.rule.cashCostMillions)} · ${formatTeraflops(quote.rule.reservedTeraflops)} reserved · ${String(quote.rule.durationWeeks)} weeks`,
+          durationWeeks: quote.rule.durationWeeks,
           status: quote.status,
           blockers: quote.blockers,
         };

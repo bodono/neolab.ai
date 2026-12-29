@@ -221,6 +221,7 @@ export function AgiWorkspace({
                         view,
                         "Begin construction",
                         "Queue construction",
+                        { weeks: component.durationWeeks },
                       )}
                     </button>
                   ) : component.status === "locked" ? (

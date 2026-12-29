@@ -43,6 +43,7 @@ import {
   warningOrderCommand,
 } from "../../app/command-builders.ts";
 import {
+  heldSlotNote,
   majorProjectActionLabel,
   majorProjectWait,
   majorProjectWillQueue,
@@ -1322,6 +1323,12 @@ export function EvaluationProgrammeOptions({
                         view,
                         `Run ${definition.displayName.toLowerCase()}${pace === undefined ? " →" : ""}`,
                         `Add ${definition.displayName.toLowerCase()} to queue`,
+                        {
+                          weeks:
+                            pace?.durationWeeks ??
+                            selected.evaluationCommitments?.[definition.id]
+                              ?.durationWeeks,
+                        },
                       )}
                 </button>
               </article>
@@ -1747,6 +1754,7 @@ export function AnomalyInvestigationDialog({
                     view,
                     "Commission investigation",
                     "Add investigation to queue",
+                    { weeks: investigation.durationWeeks },
                   )}
                 </button>
               </article>
@@ -1923,6 +1931,7 @@ export function AnomalyInvestigationDialog({
                   view,
                   "Commission mitigation",
                   "Add mitigation to queue",
+                  { weeks: investigation.durationWeeks },
                 )}
               </button>
             </footer>
@@ -2430,8 +2439,10 @@ function TrainingDialog({
         project.status === "active" ||
         project.status === "paused"),
   );
-  const willQueue = majorProjectWillQueue(view);
-  const queueWait = majorProjectWait(view);
+  const run = { weeks: quote?.durationWeeks ?? durationWeeks };
+  const willQueue = majorProjectWillQueue(view, run);
+  const queueWait = majorProjectWait(view, run);
+  const heldSlot = heldSlotNote(view, run);
   return (
     <ModalFocusBoundary onOpen={() => runtime.pause("window")} onEscape={onClose}>
       <div className="modal-backdrop">
@@ -3230,8 +3241,8 @@ function TrainingDialog({
                 </p>
               ) : willQueue ? (
                 <p className="consequence-line">
-                  All slots are occupied. This run will join the waiting queue and start
-                  automatically when it reaches the front and a slot is free.
+                  {heldSlot ??
+                    "All slots are occupied. This run will join the waiting queue and start automatically when it reaches the front and a slot is free."}
                   {quote === undefined
                     ? ""
                     : ` ${formatValuation(quote.cashCostMillions)} is charged now, not when it starts.`}
@@ -3257,6 +3268,7 @@ function TrainingDialog({
                 view,
                 "Start training run",
                 "Add training run to queue",
+                run,
               )}
             </button>
           </footer>
@@ -3762,6 +3774,9 @@ export function ModelsWorkspace({
       : runtime.validate(
           productisationCommand(view, selected.modelId, draftProductisationMode),
         );
+  const draftLaunchWeeks = draftProductisationValidation?.ok
+    ? draftProductisationValidation.preview.productisationQuote?.durationWeeks
+    : undefined;
   const draftReleaseValidation =
     draftReleasePolicy === undefined || draftReleasePolicy === releasePolicy
       ? undefined
@@ -5139,11 +5154,13 @@ export function ModelsWorkspace({
                                   view,
                                   "Authorise preparation & permanent release",
                                   "Queue preparation & permanent release",
+                                  { weeks: draftLaunchWeeks },
                                 )
                               : majorProjectActionLabel(
                                   view,
                                   "Authorise this complete launch plan",
                                   "Add complete launch plan to queue",
+                                  { weeks: draftLaunchWeeks },
                                 )}
                         </button>
                       </section>

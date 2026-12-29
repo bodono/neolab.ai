@@ -73,7 +73,8 @@ describe("a training run stuck behind a big building", () => {
         status,
         createdAt: 0,
         ...(status === "active" ? { startedAt: 0 } : {}),
-        expectedDurationWeeks: 20,
+        // Too short a wait to fit the run in before the building can start.
+        expectedDurationWeeks: 6,
         progress: 0,
         reservations: { majorProjectSlots: slots },
         assignedResearcherIds: [],

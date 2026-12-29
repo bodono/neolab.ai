@@ -52,6 +52,7 @@ function buildView(
           0,
           majorProjectSlots - occupied - recoveryMajorProjectSlots,
         ),
+        spareSlots: [],
       },
       projects,
       completed: [],
@@ -362,21 +363,28 @@ describe("the major projects panel under crisis surge", () => {
 
   it("explains a free slot that is being kept for a larger project", () => {
     const view = buildView([project("p1", "training", "Aquarius 4")], 0, 2);
-    const held = {
-      ...view,
-      facilities: {
-        ...view.facilities,
-        capacity: {
-          ...view.facilities.capacity,
-          slotsHeldFor: { displayName: "Fusion Reactor Array", slotsNeeded: 2 },
+    const show = (spareSlots: GameView["facilities"]["capacity"]["spareSlots"]) => {
+      const held = {
+        ...view,
+        facilities: {
+          ...view.facilities,
+          capacity: {
+            ...view.facilities.capacity,
+            slotsHeldFor: { displayName: "Fusion Reactor Array", slotsNeeded: 2 },
+            spareSlots,
+          },
         },
-      },
-    } as GameView;
-    act(() => {
-      root.render(<MajorProjectsPanel runtime={runtime} view={held} />);
-    });
-    expect(container.querySelector(".major-project-free-slots p")?.textContent).toBe(
+      } as GameView;
+      act(() => {
+        root.render(<MajorProjectsPanel runtime={runtime} view={held} />);
+      });
+      return container.querySelector(".major-project-free-slots p")?.textContent;
+    };
+    expect(show([])).toBe(
       "1 slot free, held for Fusion Reactor Array, which needs 2. Move other work ahead of it to use the slot now.",
+    );
+    expect(show([{ startsInWeeks: 0, forWeeks: 17 }])).toBe(
+      "1 slot free, held for Fusion Reactor Array, which needs 2. Work of up to 17 weeks can use the slot meanwhile. To start anything longer, move it ahead.",
     );
   });
 
