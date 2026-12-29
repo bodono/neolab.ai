@@ -58,4 +58,33 @@ describe("AudioControl", () => {
     act(() => next!.click());
     expect(audio.skipTrack).toHaveBeenCalledOnce();
   });
+
+  it("closes the open sound panel on Escape or a press elsewhere", () => {
+    act(() => root.render(<AudioControl />));
+    const panel = () => mount.querySelector(".audio-settings");
+    const open = () =>
+      act(() =>
+        mount
+          .querySelector<HTMLButtonElement>("button[aria-label='Sound settings']")
+          ?.click(),
+      );
+    const press = (target: Element | null) =>
+      act(() => {
+        target?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      });
+
+    open();
+    press(panel());
+    expect(panel()).not.toBeNull();
+    act(() => {
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+    expect(panel()).toBeNull();
+
+    open();
+    press(document.body);
+    expect(panel()).toBeNull();
+  });
 });
