@@ -232,6 +232,8 @@ export interface MoratoriumForecastView {
     readonly bestEndingPoints: number;
     readonly failureTrust: number;
     readonly failureAttention: number;
+    /** Whether the largest training runs wait until the talks are over. */
+    readonly trainingWaits: boolean;
     /** The rival launch that could come first, as closely as the lab can tell. */
     readonly nextRivalLaunch?: {
       readonly labName: string;
@@ -335,6 +337,7 @@ export function projectMoratoriumForecastView(
       bestEndingPoints: Math.max(...Object.values(endingPoints)),
       failureTrust: FAILED_MORATORIUM_TRUST,
       failureAttention: FAILED_MORATORIUM_ATTENTION,
+      trainingWaits: state.endgameHistory.recoveryObligation?.trainingOpen !== true,
       ...(nextLaunch === undefined
         ? {}
         : {

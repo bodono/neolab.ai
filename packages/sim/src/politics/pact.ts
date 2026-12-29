@@ -414,6 +414,12 @@ export function pactOccurrence(state: Readonly<GameState>):
     : { triggerKey: `${OFFER_KEY}${String(answered + 1)}`, tokens: {} };
 }
 
+function weeksLeftInPact(weeks: number): string {
+  return weeks === 1
+    ? "last week of the pact"
+    : `${String(weeks)} weeks left in the pact`;
+}
+
 /** What keeping the pact from now on takes from the player, in words. */
 function yourShare(state: Readonly<GameState>, pace: number): string {
   const lab = state.labs[state.run.playerLabId];
@@ -460,7 +466,7 @@ export function pactOptionNotes(
       return active === undefined
         ? ["The pact is already over, so there is nothing left to keep"]
         : [
-            `You slow down too: ${yourShare(state, active.rivalPace)} for the ${String(active.endsAt - state.run.tick)} weeks left in the pact`,
+            `You slow down too: ${yourShare(state, active.rivalPace)} for the ${weeksLeftInPact(active.endsAt - state.run.tick)}`,
           ];
     default:
       return [];

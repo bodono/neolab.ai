@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
 import {
   createNewGame,
+  formatGameWeekInText,
   seed128,
   type GameView,
   type NewGameConfig,
@@ -87,7 +88,10 @@ describe("forms that open on the last answers", () => {
   });
 
   /** The real view, plus the record of an earlier run and an earlier launch. */
-  function render(earlierIsBetterAndOnSale = false): GameView {
+  function render(
+    earlierIsBetterAndOnSale = false,
+    models: (currentModelId: string) => Partial<GameView["models"]> = () => ({}),
+  ): GameView {
     const view = runtime.getSnapshot().gameView;
     const current = view.models.cards.find(
       (card) => card.modelId === view.models.currentModelId,
@@ -133,6 +137,7 @@ describe("forms that open on the last answers", () => {
             : earlier,
         ],
         ...(earlierIsBetterAndOnSale ? { commercialModelId: "model:earlier" } : {}),
+        ...models(current.modelId),
       },
     };
     act(() =>
@@ -183,6 +188,48 @@ describe("forms that open on the last answers", () => {
     expect(document.body.textContent).not.toContain("ACTION REQUIRED");
     expect(document.body.textContent).toContain(
       "scores below Earlier-1, which is on sale. You can leave it internal.",
+    );
+  });
+
+  it("doesn't press for a launch that has to wait, or for one of a candidate", () => {
+    render(false, () => ({ launchesReopenAtTick: 763 }));
+    expect(document.body.textContent).not.toContain("ACTION REQUIRED");
+    expect(document.body.textContent).toContain(
+      `Launches open again in ${formatGameWeekInText(763)}.`,
+    );
+    const custody = runtime.getSnapshot().gameView.models.candidateCustody;
+    const candidate = (gone: boolean) => (modelId: string) => ({
+      candidateCustody: {
+        ...custody,
+        artifacts: [
+          {
+            modelId,
+            gone,
+            displayName: "GBT-1",
+            lifecycle: "capability-qualified-latent-candidate",
+            lifecycleLabel: "Held under guard",
+            custodyLabel: "Held under guard",
+            lineageLabel: "First of its line",
+            firstCrossingFrontierCapability: 91,
+            firstCrossingPriorPercent: 40,
+            currentFrontierCapability: 91,
+            containmentLoad: 4,
+            isolated: true,
+            maximumAccessEver: 1,
+            currentAccess: 0,
+            unresolvedAnomalyCount: 0,
+            dismissedAnomalyCount: 0,
+            record: [],
+            strain: [],
+            legalActions: [],
+          },
+        ] as unknown as typeof custody.artifacts,
+      },
+    });
+    render(false, candidate(false));
+    expect(document.body.textContent).not.toContain("ACTION REQUIRED");
+    expect(document.body.textContent).toContain(
+      "may be superintelligence. Every customer",
     );
   });
 

@@ -55,6 +55,7 @@ function Stakes({
                   ? "That may be before the talks end."
                   : "The talks should end first."
               }`}
+          {stakes.trainingWaits ? " Your own largest training runs wait too." : ""}
         </dd>
       </div>
     </dl>

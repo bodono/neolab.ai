@@ -48,6 +48,7 @@ import {
 } from "../../models/autonomy.ts";
 import { autonomyHazard } from "../../models/autonomy-escalation.ts";
 import { newestUsableModel } from "../../models/surviving.ts";
+import { formatGameWeekInText } from "../../presentation/calendar-copy.ts";
 import { calculateProjectCapacity } from "../../projects/capacity.ts";
 import { describeRandomKey, randomKey, type RandomKey } from "../../random/key.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
@@ -587,6 +588,25 @@ describe("shutting down a spare while another candidate is held", () => {
     const done = shutDown(state, spareId);
     expect(done.endgame).toEqual({ stage: "inactive" });
     expect(done.endgameHistory.recoveryObligation).toBeUndefined();
+  });
+
+  it("names the longer wait when a failed launch still holds nominations", () => {
+    const { state, spareId } = twoOnTheList();
+    const quoted = (pauseWeeks: number): string => {
+      state.endgameHistory.candidateDeclarationCooldownUntil = tick(
+        state.run.tick + pauseWeeks,
+      );
+      return quoteCandidateRetirement(
+        state,
+        spareId,
+        "staged-isolated-shutdown",
+        "destroy-all-weights",
+      ).warnings.join(" ");
+    };
+    expect(quoted(2)).toContain("GBT-1 can be nominated after that.");
+    expect(quoted(31)).toContain(
+      "GBT-1 can be nominated in 31 weeks, when the pause after your last launch ends.",
+    );
   });
 
   it("still counts as a spare when the first order could not be proven", () => {
@@ -2824,15 +2844,16 @@ describe("canonical candidate retirement", () => {
       durationWeeks: 9,
     });
     expect(productDuringQuarantine.scale).toBe("product");
+    if (quarantine.endgame.stage !== "recovery") {
+      throw new Error("Recovery fixture missing");
+    }
+    const making = "The lab is still making sure of its last candidate.";
     expect(productDuringQuarantine.blockers).toContain(
-      "Candidate containment is in its postmortem phase; runs this size resume during the supervised rebuild",
+      `${making} Runs this size open again in ${formatGameWeekInText(quarantine.endgame.quarantineEndsAt)}`,
     );
     expect(productDuringQuarantine.successorEfficiencyApplied).toBe(false);
     expect(quarantine.endgameHistory.successorEfficiencyGrantConsumed).toBe(false);
 
-    if (quarantine.endgame.stage !== "recovery") {
-      throw new Error("Recovery fixture missing");
-    }
     const supervised = structuredClone(quarantine) as DeepMutable<GameState>;
     supervised.run.tick = tick(quarantine.endgame.quarantineEndsAt);
     supervised.run.calendar = calendarFromTick(supervised.run.tick);
@@ -2841,9 +2862,7 @@ describe("canonical candidate retirement", () => {
       posture: "normal",
       durationWeeks: 9,
     });
-    expect(productDuringSupervision.blockers).not.toContain(
-      "Candidate containment is in its postmortem phase; runs this size resume during the supervised rebuild",
-    );
+    expect(productDuringSupervision.blockers.join(" ")).not.toContain(making);
     const capacityQuote = quoteTrainingRun(supervised, content, {
       labId: supervised.run.playerLabId,
       posture: "normal",
@@ -2857,8 +2876,18 @@ describe("canonical candidate retirement", () => {
     });
     expect(frontierDuringSupervision.scale).toBe("frontier");
     expect(frontierDuringSupervision.blockers).toContain(
-      "Candidate recovery is in supervised rebuilding; frontier-scale training resumes when recovery is complete",
+      `The lab is still recovering from its last candidate. Runs this size open again in ${formatGameWeekInText(quarantine.endgame.recoveryEndsAt)}`,
     );
+    // Once the recovery itself is over, only the talks or the next choice hold it.
+    supervised.run.tick = tick(quarantine.endgame.recoveryEndsAt);
+    expect(
+      quoteTrainingRun(supervised, content, {
+        labId: supervised.run.playerLabId,
+        posture: "normal",
+        durationWeeks: 8,
+        committedTeraflops: capacityQuote.availableTeraflops,
+      }).blockers.join(" "),
+    ).toContain("wait until the talks about a pause are over");
     expect(supervised.endgameHistory.successorEfficiencyGrantConsumed).toBe(false);
   });
 
@@ -2874,7 +2903,9 @@ describe("canonical candidate retirement", () => {
         return quoteTrainingRun(state, content, {
           ...request,
           ...(durationWeeks === 8 ? { committedTeraflops: availableTeraflops } : {}),
-        }).blockers.filter((blocker) => /postmortem|supervised/.test(blocker));
+        }).blockers.filter((blocker) =>
+          /last candidate|talks about a pause/.test(blocker),
+        );
       });
     const destroyed = retirePreparedCandidate("destroy-all-weights");
     expect(destroyed.endgameHistory.recoveryObligation?.trainingOpen).toBe(true);

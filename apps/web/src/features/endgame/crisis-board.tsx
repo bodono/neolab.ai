@@ -1676,10 +1676,18 @@ function RecoveryBoard({
           <span>Quarantine</span>
           <strong>{weeksLeft(actions.quarantineWeeksRemaining)}</strong>
         </article>
-        <article>
-          <span>Supervised recovery</span>
-          <strong>{weeksLeft(actions.recoveryWeeksRemaining)}</strong>
-        </article>
+        {/* The talks hold training back as the recovery did, so it isn't "Done" yet. */}
+        {actions.phase === "moratorium-negotiation" ? (
+          <article>
+            <span>Largest training runs</span>
+            <strong>{actions.trainingOpen ? "Open" : "Wait for the talks"}</strong>
+          </article>
+        ) : (
+          <article>
+            <span>Supervised recovery</span>
+            <strong>{weeksLeft(actions.recoveryWeeksRemaining)}</strong>
+          </article>
+        )}
         <article>
           <span>
             {actions.phase === "moratorium-negotiation"

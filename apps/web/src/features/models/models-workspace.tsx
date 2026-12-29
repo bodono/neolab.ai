@@ -4085,6 +4085,10 @@ export function ModelsWorkspace({
       card.modelId !== selected.modelId &&
       card.frontierCapabilityEstimate > selected.frontierCapabilityEstimate,
   );
+  // A model that may be superintelligence is for the four works, not for customers.
+  const heldCandidate = view.models.candidateCustody.artifacts.some(
+    ({ modelId, gone }) => modelId === selected.modelId && !gone,
+  );
   const releaseCommandStatus = selected.deployment.irreversible
     ? "WEIGHTS RELEASED"
     : launchIsLive
@@ -4095,9 +4099,11 @@ export function ModelsWorkspace({
           ? "PREPARING"
           : hasCompletedProductisation
             ? "READY"
-            : betterOnSale === undefined
-              ? "ACTION REQUIRED"
-              : "OPTIONAL";
+            : view.models.launchesReopenAtTick !== undefined
+              ? "WAITING"
+              : betterOnSale === undefined && !heldCandidate
+                ? "ACTION REQUIRED"
+                : "OPTIONAL";
   const releaseCommandDetail = selected.deployment.irreversible
     ? "This model's weights are permanently public."
     : launchIsLive
@@ -4108,9 +4114,13 @@ export function ModelsWorkspace({
           ? "Release preparation is in progress."
           : hasCompletedProductisation
             ? "Release preparation is complete."
-            : betterOnSale === undefined
-              ? `${selected.displayName} remains internal with no launch plan.`
-              : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
+            : view.models.launchesReopenAtTick !== undefined
+              ? `The lab is still making sure of its last candidate. Launches open again in ${formatGameWeekInText(view.models.launchesReopenAtTick)}.`
+              : heldCandidate
+                ? `${selected.displayName} may be superintelligence. Every customer makes it harder to keep in, so it can stay internal.`
+                : betterOnSale === undefined
+                  ? `${selected.displayName} remains internal with no launch plan.`
+                  : `${selected.displayName} scores below ${betterOnSale.displayName}, which is on sale. You can leave it internal.`;
   const releaseCommandActionLabel = canOpenProductisation
     ? productisationLifecycle === "unconfigured"
       ? "Configure launch"

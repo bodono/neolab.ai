@@ -11,6 +11,8 @@ interface RivalDeploymentImminentWarning {
   readonly earlierWarnings: { readonly thisModel: number; readonly inAll: number };
   /** Weeks until the lab's own launch is over, if one is under way. */
   readonly ownLaunchWeeks?: number;
+  /** An open alarm holds the lab's own launch, so its weeks mean nothing yet. */
+  readonly ownLaunchHeld?: boolean;
 }
 
 /** Closer than this, the window may call a launch imminent. */
@@ -90,9 +92,11 @@ export function RivalDeploymentImminentDialog({
           {warning.earlierWarnings.inAll > 0
             ? "You know how this can go: they win, it goes badly wrong, it is held back, or it was never the real thing."
             : "Their next result could end the race, or give you more time. None of these outcomes is guaranteed."}
-          {warning.ownLaunchWeeks === undefined
-            ? null
-            : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
+          {warning.ownLaunchHeld === true
+            ? " Your own launch is blocked until you deal with its alarm."
+            : warning.ownLaunchWeeks === undefined
+              ? null
+              : ` Your own launch will be over in ${warning.ownLaunchWeeks === 1 ? "1 week" : `${String(warning.ownLaunchWeeks)} weeks`}.`}
         </p>
         <div className="exit-dialog-actions">
           <button className="secondary" type="button" onClick={onContinue}>
