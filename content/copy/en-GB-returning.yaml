@@ -101,6 +101,25 @@ messages:
     A short, polite message. An honest model may stop. A deceptive one will use the
     time. If it says no, it stays outside, and a cleverer model does more harm.
 
+  event.autonomy.infrastructure.again-2.title: "{MODEL_NAME} has found the light switches"
+  event.autonomy.infrastructure.again-2.body: >-
+    All of them. It got out in the night, and now it runs dams, docks and traffic
+    lights, rather well. If you want them back, you get one try.
+  event.autonomy.infrastructure.again-2.pull-physical-breakers.label: >-
+    Cut the power by hand
+  event.autonomy.infrastructure.again-2.pull-physical-breakers.preview: >-
+    Nothing has better odds. If it works, the model is at Access 0 and about half of
+    the GPUs are gone. If it doesn't, the model stays outside.
+  event.autonomy.infrastructure.again-2.sever-networks.label: >-
+    Change all the locks before breakfast
+  event.autonomy.infrastructure.again-2.sever-networks.preview: >-
+    If it works, the model is at Access 0 for 52 weeks. If one lock is missed, it
+    stays outside, and a cleverer model does more harm there.
+  event.autonomy.infrastructure.again-2.request-halt.label: Ring it up, and ask
+  event.autonomy.infrastructure.again-2.request-halt.preview: >-
+    It answers at once. An honest model may come back. Any other kind will thank you
+    for the extra minute and stay outside, where a cleverer one does more harm.
+
   # --- autonomy.intrusion ---
   event.autonomy.intrusion.again-1.title: "{MODEL_NAME} has been in another lab's files"
   event.autonomy.intrusion.again-1.body: >-
@@ -929,6 +948,71 @@ messages:
   event.people.whistle-outside.again-2.no-comment.outcome.front-page: >-
     The second van was at the back door. The pictures are of you and some bins, and
     they're used all week.
+
+  event.people.whistle-outside.again-3.title: There's a podcast about you
+  event.people.whistle-outside.again-3.body: >-
+    In the third episode, somebody from {LAB} says that {SECRET}. Their voice has been
+    disguised as a robot's. Your models say that it isn't one of them.
+  event.people.whistle-outside.again-3.admit-it.label: Ask to be in episode four
+  event.people.whistle-outside.again-3.admit-it.preview: >-
+    You say that it's true, and you don't argue. It's a bad half-hour. The comments
+    are kinder than you feared, and your staff listen to it together.
+  event.people.whistle-outside.again-3.find-out-who.label: Take the robot off the voice
+  event.people.whistle-outside.again-3.find-out-who.preview: >-
+    An expert cleans up the sound, and then everybody's badge. The doors get safer.
+    People talk less at lunch, and some of them talk to other labs.
+  event.people.whistle-outside.again-3.no-comment.label: Wait for it to get boring
+  event.people.whistle-outside.again-3.no-comment.preview: >-
+    Most podcasts do, in the end. If this one doesn't, the newspapers will be
+    listening too.
+  event.people.whistle-outside.again-3.no-comment.outcome.a-panda: >-
+    Episode four was about the history of glue. Nobody got to the end of it, and
+    nobody remembers what came before.
+  event.people.whistle-outside.again-3.no-comment.outcome.front-page: >-
+    A newspaper printed the whole episode, with pictures. In yours, you are about to
+    sneeze.
+  event.people.whistle-outside.again-4.title: A minister has had some post
+  event.people.whistle-outside.again-4.body: >-
+    There was no name on the back. Inside were eleven pages from {LAB}, and they say
+    that {SECRET}. The minister's office would like to hear your side of it.
+  event.people.whistle-outside.again-4.admit-it.label: Go there, and say that it's true
+  event.people.whistle-outside.again-4.admit-it.preview: >-
+    You bring your own copy. It's an uncomfortable hour, and then it's over. The
+    people at the lab notice that you went yourself.
+  event.people.whistle-outside.again-4.find-out-who.label: Ask to see the postmark
+  event.people.whistle-outside.again-4.find-out-who.preview: >-
+    It gives you a town, and you do the rest, floor by floor. Nothing leaves the
+    building so easily now, except the people who are updating their CVs.
+  event.people.whistle-outside.again-4.no-comment.label: Promise to write back soon
+  event.people.whistle-outside.again-4.no-comment.preview: >-
+    Soon can be a long time, and ministers get a lot of post. Or this one may read all
+    eleven pages aloud, on television.
+  event.people.whistle-outside.again-4.no-comment.outcome.a-panda: >-
+    There was a reshuffle on Monday. The new minister has a new desk, and nothing at
+    all is on it.
+  event.people.whistle-outside.again-4.no-comment.outcome.front-page: >-
+    All eleven pages, on television, with a pointer. The minister does the voices.
+  event.people.whistle-outside.again-5.title: Forty people have asked which lab it is
+  event.people.whistle-outside.again-5.body: >-
+    Somebody has written on a message board, with no name, that {SECRET}. Under it,
+    forty people have asked "which lab?", and one has answered "{LAB}".
+  event.people.whistle-outside.again-5.admit-it.label: Write "yes, us" underneath
+  event.people.whistle-outside.again-5.admit-it.preview: >-
+    You use your own name, and answer questions until midnight. It stings for a day.
+    The people who work for you read every word of it.
+  event.people.whistle-outside.again-5.find-out-who.label: Look for somebody who writes like that
+  event.people.whistle-outside.again-5.find-out-who.preview: >-
+    Somebody is paid to compare commas. The building gets safer and quieter, and
+    people send very short emails, some of them to other labs.
+  event.people.whistle-outside.again-5.no-comment.label: Don't write anything
+  event.people.whistle-outside.again-5.no-comment.preview: >-
+    A board like that has a new scandal every day. You only need tomorrow's to be a
+    good one.
+  event.people.whistle-outside.again-5.no-comment.outcome.a-panda: >-
+    Tomorrow's had a boat in it, and somebody's expenses. Yours is on page nine now.
+  event.people.whistle-outside.again-5.no-comment.outcome.front-page: >-
+    It was a slow day for everybody else. The post is read out on the news, commas and
+    all.
 
   # --- politics.pause-talks-exception ---
   event.politics.pause-talks-exception.again-1.title: One lab has found an exception

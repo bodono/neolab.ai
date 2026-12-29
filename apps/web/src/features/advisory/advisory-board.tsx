@@ -95,6 +95,20 @@ function waitingWarnings(
  * A deterministic, state-aware tutorial policy. It only recommends destinations that
  * are presently useful; the player still makes every consequential choice.
  */
+/** The same advice for each new model, in other words. */
+function untestedTitle(modelName: string, models: number): string {
+  const titles = [
+    `Nobody has asked ${modelName} how it feels about us`,
+    `${modelName} has opinions, and nobody has asked for them`,
+    `It would be nice to know what ${modelName} thinks`,
+    `Nobody has had a proper talk with ${modelName} yet`,
+    `${modelName} is new here, and somebody should say hello`,
+    `We know how clever ${modelName} is, and not much else`,
+    `Somebody should sit down with ${modelName} and ask`,
+  ] as const;
+  return titles[Math.max(0, models - 1) % titles.length] ?? titles[0];
+}
+
 export function buildAdvisoryRecommendations(
   view: GameView,
   paused: boolean,
@@ -316,7 +330,7 @@ export function buildAdvisoryRecommendations(
       id: "test-model",
       score: 84,
       adviser: "SAFETY CHAIR",
-      title: `Nobody has asked ${model.displayName} how it feels about us`,
+      title: untestedTitle(model.displayName, view.models.cards.length),
       reason:
         "An alignment interview is quick and cheap. From Tier 1 up, every test also teaches the lab to read its next model.",
       actionLabel: "Open evaluations",

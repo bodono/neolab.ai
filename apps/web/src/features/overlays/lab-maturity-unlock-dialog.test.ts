@@ -53,4 +53,29 @@ describe("LabMaturityUnlockDialog", () => {
     expect(markup).toContain("Enter the full game");
     expect(markup).not.toContain("capability 30");
   });
+
+  it("says where the objectives are once, in the first window", () => {
+    const show = (stage: LabMaturityUnlockPresentationQueueItemView["stage"]) =>
+      renderToStaticMarkup(
+        createElement(LabMaturityUnlockDialog, {
+          item: {
+            key: `lab-maturity:${stage}`,
+            kind: "lab-maturity-unlock",
+            attention: "modal",
+            stage,
+            createdAtTick: 0,
+            chapter: "CHAPTER",
+            title: "Title",
+            narrative: "Story.",
+            mechanic: "How it works.",
+            unlocked: ["Something"],
+            directive: "Do this next.",
+          },
+          onContinue: vi.fn(),
+        }),
+      );
+    expect(show("garage")).toContain("Overview lists the objectives.");
+    expect(show("funding")).not.toContain("Overview lists the objectives.");
+    expect(show("funding")).toContain("Do this next.");
+  });
 });

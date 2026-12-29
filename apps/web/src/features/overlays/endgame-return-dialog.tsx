@@ -6,6 +6,31 @@ import type { EndgameReturnPresentationQueueItemView } from "@neolab/sim/public"
 import { MoratoriumForecast } from "../endgame/moratorium-forecast.tsx";
 import { pauseRefusedText } from "./pause-refused.ts";
 
+interface FalseDawnAgain {
+  readonly title: string;
+  readonly deck: string;
+  readonly summary: string;
+}
+
+/** For a lab that has been here before. The first false dawn explains what one is. */
+const FALSE_DAWN_AGAIN: readonly [
+  (model: string) => FalseDawnAgain,
+  ...((model: string) => FalseDawnAgain)[],
+] = [
+  (model) => ({
+    title: `${model} was not the one either`,
+    deck: `The lab has been here before, and knows where the coats are. ${model} is very powerful, and it is not superintelligence. The race goes on.`,
+    summary:
+      "It can plan, use tools and want things, and it fooled people who had been fooled before. It is still very useful. What the lab does next is up to you.",
+  }),
+  (model) => ({
+    title: `It was nearly ${model}`,
+    deck: `Nobody had ordered a cake this time. ${model} came close, and close is not superintelligence. The lab is still open, and so is the race.`,
+    summary:
+      "Every one of these has been better than the last, and each time it was easier to believe. The next one may be real, or only easier to believe.",
+  }),
+];
+
 export type FalseDawnNextPath = "successor-programme" | "durable-moratorium";
 
 export function EndgameReturnDialog({
@@ -93,6 +118,13 @@ export function EndgameReturnDialog({
     );
   }
 
+  const again =
+    item.earlierFalseDawns === 0
+      ? undefined
+      : (
+          FALSE_DAWN_AGAIN[(item.earlierFalseDawns - 1) % FALSE_DAWN_AGAIN.length] ??
+          FALSE_DAWN_AGAIN[0]
+        )(item.modelDisplayName);
   return (
     <div className="modal-backdrop endgame-return-backdrop">
       <section
@@ -111,15 +143,17 @@ export function EndgameReturnDialog({
           <span className="endgame-return-status">THE RACE CONTINUES</span>
         </header>
 
-        <h2 id={titleId}>{item.modelDisplayName} was not superintelligence</h2>
+        <h2 id={titleId}>
+          {again?.title ?? `${item.modelDisplayName} was not superintelligence`}
+        </h2>
         <p className="endgame-return-deck" id={descriptionId}>
-          This is powerful Near-AGI, not superintelligence. The crisis ends; the run
-          continues.
+          {again?.deck ??
+            "This is powerful Near-AGI, not superintelligence. The crisis ends; the run continues."}
         </p>
 
         <div className="endgame-return-verdict" role="status">
           <strong>FALSE DAWN</strong>
-          <span>{item.endingSummary}</span>
+          <span>{again?.summary ?? item.endingSummary}</span>
         </div>
 
         <div className="endgame-return-grid">

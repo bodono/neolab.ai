@@ -1895,6 +1895,7 @@ describe("projectGameView", () => {
       createdAtTick: 40,
       countdownStartedAtTick: 12,
       elapsedWeeks: 28,
+      earlier: { sameKind: 0, inAll: 0 },
     });
     expect(JSON.stringify(view.presentationQueue.at(-1))).not.toMatch(
       /superintelligenceTruth|probabilityAtFirstCrossing|randomKey|draw|trueCapability/,

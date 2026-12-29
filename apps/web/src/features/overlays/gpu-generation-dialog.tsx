@@ -23,6 +23,21 @@ const PRESENTER = {
   epithet: "The Keynote Eternal",
 } as const;
 
+/** One for each keynote, in order, for the players who go to all of them. */
+const JACKET_NEWS = [
+  "the jacket is load-bearing",
+  "the jacket has its own chair",
+  "the jacket was ready before the chips were",
+  "the jacket would like to thank its family",
+  "the jacket is water-cooled now",
+  "the jacket comes in one size, which is larger",
+  "the jacket has been benchmarked",
+  "the jacket sold out in four minutes",
+  "the jacket is now sold by the rack",
+  "the jacket needs its own power station",
+  "it is still the same jacket",
+] as const;
+
 const FACILITY_TIER_BY_HARDWARE: Readonly<Record<string, number>> = {
   "base:gpu.rubin": 4,
   "base:gpu.markov": 5,
@@ -81,9 +96,11 @@ export function GpuGenerationDialog({
 }): ReactElement | null {
   const generation = content.gpuGenerations[generationId];
   if (generation === undefined) return null;
-  const predecessor = Object.values(content.gpuGenerations)
+  const predecessors = Object.values(content.gpuGenerations)
     .filter((candidate) => candidate.nominalYear < generation.nominalYear)
-    .sort((left, right) => right.nominalYear - left.nominalYear)[0];
+    .sort((left, right) => right.nominalYear - left.nominalYear);
+  const predecessor = predecessors[0];
+  const jacketNews = JACKET_NEWS[predecessors.length % JACKET_NEWS.length];
   const improvement =
     predecessor === undefined
       ? undefined
@@ -114,7 +131,9 @@ export function GpuGenerationDialog({
             <h2 id="gpu-generation-title">
               {PRESENTER.name} announces {generation.displayName}
             </h2>
-            <small>{PRESENTER.epithet} · the jacket is load-bearing</small>
+            <small>
+              {PRESENTER.epithet} · {jacketNews}
+            </small>
           </div>
         </header>
         <blockquote className="gpu-keynote-quote">“{generation.announcement}”</blockquote>

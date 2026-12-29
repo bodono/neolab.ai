@@ -1,12 +1,49 @@
 import type { SimulationTransaction } from "../engine/transaction.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
-import type { PresentationItemState } from "../model/state.ts";
+import type { GameState, PresentationItemState } from "../model/state.ts";
 import type { Tick } from "../model/units.ts";
 
 export type RivalCandidateSetbackOutcome = Extract<
   PresentationItemState,
   { readonly kind: "rival-candidate-setback" }
 >["outcome"];
+
+/** What the decision log calls each of these, before the lab and the model. */
+const LOG_NAME: Readonly<Record<RivalCandidateSetbackOutcome, string>> = {
+  "false-dawn": "rival-false-dawn:",
+  "emergency-containment": "rival-candidate-contained:",
+  "containment-incident": "rival-candidate-incident:",
+  delayed: "rival-candidate-delayed:",
+};
+
+/** The setbacks that rivals had before this one, so that the window can find new words. */
+export function earlierRivalSetbacks(
+  state: Readonly<Pick<GameState, "decisionLog">>,
+  setback: {
+    readonly outcome: RivalCandidateSetbackOutcome;
+    readonly labId: LabId;
+    readonly modelId: ModelId;
+    readonly createdAt: Tick;
+  },
+): { readonly sameKind: number; readonly inAll: number } {
+  const told = state.decisionLog.flatMap(({ source, tick }) => {
+    const id = source?.id ?? "";
+    const outcome = (
+      Object.keys(LOG_NAME) as readonly RivalCandidateSetbackOutcome[]
+    ).find((name) => id.startsWith(LOG_NAME[name]));
+    return outcome === undefined ? [] : [{ id, outcome, tick }];
+  });
+  const own = told.findIndex(
+    ({ id, tick }) =>
+      tick === setback.createdAt &&
+      id.startsWith(`${LOG_NAME[setback.outcome]}${setback.labId}:${setback.modelId}`),
+  );
+  const before = own === -1 ? [] : told.slice(0, own);
+  return {
+    sameKind: before.filter(({ outcome }) => outcome === setback.outcome).length,
+    inAll: before.length,
+  };
+}
 
 export interface QueueRivalCandidateSetbackInput {
   readonly outcome: RivalCandidateSetbackOutcome;
