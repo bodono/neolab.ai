@@ -138,11 +138,16 @@ describe("windows on the whole game screen", () => {
     expect(dialog()?.textContent).toContain("The crisis has reached your desk");
   });
 
-  it("lands on the lab a rival's window names", async () => {
+  it.each([
+    ["the race", ".race-bar"],
+    ["the lab's own numbers", ".command-status-strip"],
+  ])("lands on the lab a rival's window names, below %s", async (_bar, selector) => {
     scrollAtOnce();
     press("Decide later", reachQuestion());
-    const view = runtime.getView();
-    const rival = view.world.rivals.at(-1);
+    const { race, ...calm } = runtime.getView();
+    if (race === undefined) throw new Error("No race");
+    const view = selector === ".race-bar" ? { ...calm, race } : calm;
+    const rival = view.world.rivals[0];
     if (rival === undefined) throw new Error("No rival");
     const signal = {
       key: "capability-tier:test",
@@ -165,6 +170,9 @@ describe("windows on the whole game screen", () => {
       bridge.store.setState({ gameView: { ...view, presentationQueue: [signal] } }),
     );
     press(`Inspect ${rival.labName}`, dialog()!);
+    // The made-up notice is not the runtime's to take away, so the test does it.
+    act(() => bridge.store.setState({ gameView: { ...view, presentationQueue: [] } }));
+    expect(dialog()).toBeNull();
 
     const card = document.getElementById(rivalCardId(rival.labId));
     if (card === null) throw new Error("The rival has no card");
@@ -172,7 +180,9 @@ describe("windows on the whole game screen", () => {
     await vi.waitFor(() => {
       expect(window.scrollY).toBeGreaterThan(0);
       const { top } = card.getBoundingClientRect();
-      expect(top).toBeGreaterThanOrEqual(0);
+      const bar = document.querySelector(selector)!.getBoundingClientRect();
+      expect(bar.top).toBeGreaterThanOrEqual(0);
+      expect(top).toBeGreaterThan(bar.bottom);
       expect(top).toBeLessThan(window.innerHeight / 2);
     });
   });

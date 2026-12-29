@@ -124,6 +124,7 @@ import {
   crisisDecisionKey,
   crisisDecisionWait,
 } from "./crisis-decision-key.ts";
+import { keepClearOfTopBar } from "./top-bar-clearance.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
 /** A lab with two years of cash counts weeks. One with a century of it need not. */
@@ -1865,10 +1866,18 @@ export function GameShell({
       ) : null}
 
       {view.race === undefined ? null : (
-        <RaceBar labName={view.identity.labName} race={view.race} />
+        <RaceBar
+          ref={keepClearOfTopBar}
+          labName={view.identity.labName}
+          race={view.race}
+        />
       )}
 
-      <section className="command-status-strip" aria-label="Current lab status">
+      <section
+        ref={view.race === undefined ? keepClearOfTopBar : null}
+        className="command-status-strip"
+        aria-label="Current lab status"
+      >
         <article
           className={
             view.finance.insolvencyClock.active
