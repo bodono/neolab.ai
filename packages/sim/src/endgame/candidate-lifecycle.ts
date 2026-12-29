@@ -946,6 +946,26 @@ export function resolveCandidateIncident(
   return quote;
 }
 
+/** Alarms that the lab closed before this model's last one, and that ended the same way. */
+export function earlierAlarmsLikeLast(
+  state: Pick<GameState, "models">,
+  modelId: ModelId,
+): number {
+  const model = state.models[modelId];
+  const last = model?.candidateArtifact?.incidentHistory.at(-1);
+  if (model === undefined || last === undefined) return 0;
+  return Object.values(state.models)
+    .filter((other) => other.ownerLabId === model.ownerLabId)
+    .flatMap((other) => other.candidateArtifact?.incidentHistory ?? [])
+    .filter(
+      (alarm) =>
+        alarm.id !== last.id &&
+        alarm.overtakenByLaunch !== true &&
+        alarm.resolvedAt <= last.resolvedAt &&
+        alarm.reviewOutcome === last.reviewOutcome,
+    ).length;
+}
+
 /**
  * Quote the emergency custody operation available before formal candidacy.
  * Isolation changes present access only. The append-only exposure record is

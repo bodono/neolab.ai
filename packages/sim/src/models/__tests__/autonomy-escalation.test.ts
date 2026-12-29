@@ -914,6 +914,51 @@ describe("the autonomy escalation engine", () => {
     }
   });
 
+  it("reports a second break-out in other words", () => {
+    for (const stage of ["exfiltration", "infrastructure"] as const) {
+      for (const capability of [20, 45, 87]) {
+        const headlines = [0, 1].map((earlier) => {
+          const state = dangerousState(5);
+          const modelId = setFrontierCapability(state, capability);
+          const model = state.models[modelId];
+          if (model === undefined) throw new Error("fixture missing");
+          model.flags["accepted-high-risk-access"] = true;
+          if (earlier > 0) {
+            // An older model of the same lab got out before this one.
+            const olderId = "run:model:older" as ModelId;
+            state.models[olderId] = { ...structuredClone(model), id: olderId };
+            state.incidents.push({
+              key: `autonomy-fallout:${olderId}:${stage}`,
+              modelId: olderId,
+              occurredAt: state.run.tick,
+              observedSeverity: rating(80),
+              category: "critical",
+              contained: false,
+              catastropheLegal: false,
+              audit: [],
+            });
+          }
+          const tx = createTransaction(state);
+          resolveAutonomyEscapeOutcome(
+            tx,
+            content,
+            new RandomOracleV1(state.run.seed),
+            state.run.playerLabId,
+            modelId,
+            stage,
+          );
+          return tx
+            .read()
+            .decisionLog.find(
+              ({ source }) => source?.id === `autonomy-fallout:${modelId}:${stage}`,
+            )?.summary;
+        });
+        expect(headlines).not.toContain(undefined);
+        expect(headlines[1]).not.toBe(headlines[0]);
+      }
+    }
+  });
+
   it("keeps a sub-AGI exfiltration nonterminal", () => {
     const state = dangerousState(5);
     const modelId = setFrontierCapability(state, 87);

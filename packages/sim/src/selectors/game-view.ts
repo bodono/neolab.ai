@@ -226,6 +226,7 @@ import {
 import { caretakerCause, type CaretakerCause } from "../endgame/caretaker-cause.ts";
 import {
   candidateAlarmRemedy,
+  earlierAlarmsLikeLast,
   publicLineagePrior,
   reviewBlockersAfterIsolation,
   quoteCandidateIncidentReview,
@@ -392,6 +393,7 @@ import {
   buildResearcherPaperLinkIndex,
   type ResearcherPaperCredit,
 } from "./researcher-paper-links.ts";
+import { earlierRivalSetbacks } from "../rivals/candidate-setback.ts";
 import { formatRivalIncidentSummary } from "../rivals/incidents.ts";
 import {
   projectLeaderBanter,
@@ -1753,6 +1755,8 @@ export interface ModelsView {
         readonly triggeredAtTick: number;
         readonly resolvedAtTick: number;
       };
+      /** Alarms that the lab closed before this model's last one, and that ended like it. */
+      readonly earlierAlarmsLikeIt: number;
       readonly legalActions: readonly (
         "inspect" | "evaluate" | "isolate" | "review-incident" | "retire" | "nominate"
       )[];
@@ -2478,6 +2482,8 @@ export interface EndgameReturnPresentationQueueItemView {
   readonly key: string;
   readonly kind: "endgame-return";
   readonly attention: "modal";
+  /** False dawns that the lab had before this one. */
+  readonly earlierFalseDawns: number;
   readonly endingId: string;
   readonly endingDisplayName: string;
   readonly endingSummary: string;
@@ -2578,6 +2584,8 @@ export interface RivalCandidateSetbackPresentationQueueItemView {
   readonly createdAtTick: number;
   readonly countdownStartedAtTick: number;
   readonly elapsedWeeks: number;
+  /** Setbacks that rivals had before this one: of this kind, and of any kind. */
+  readonly earlier: { readonly sameKind: number; readonly inAll: number };
 }
 
 export interface ModelIncidentPresentationQueueItemView {
@@ -6041,6 +6049,7 @@ function projectModels(
                   resolvedAtTick: lastReviewedIncident.resolvedAt,
                 },
               }),
+          earlierAlarmsLikeIt: earlierAlarmsLikeLast(state, model.id),
           legalActions,
           ...(isolationSales === undefined ? {} : { isolationSales }),
           ...(incidentReview === undefined
@@ -7112,6 +7121,10 @@ export function projectGameView(
           endingId: item.endingId,
           endingDisplayName: definition.displayName,
           endingSummary: definition.epilogue,
+          earlierFalseDawns: Object.values(state.models).filter(
+            (other) =>
+              other.id !== item.modelId && other.flags["endgame:false-dawn"] === true,
+          ).length,
           mechanicalCause: definition.mechanicalCause,
           modelId: item.modelId,
           modelDisplayName: model?.displayName ?? "The candidate",
@@ -7207,6 +7220,7 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           countdownStartedAtTick: item.countdownStartedAt,
           elapsedWeeks: Math.max(0, item.createdAt - item.countdownStartedAt),
+          earlier: earlierRivalSetbacks(state, item),
         };
       }
       if (item.kind === "model-incident-result") {

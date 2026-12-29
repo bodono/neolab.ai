@@ -31,6 +31,7 @@ import {
   CANDIDATE_INCIDENT_THRESHOLD_MAXIMUM,
   registerCompletedTrainingArtifact,
   registerDerivedCandidateArtifact,
+  earlierAlarmsLikeLast,
   isolateCandidateArtifact,
   resolveCandidatePressureCrossing,
   resolveCandidateIncident,
@@ -1053,6 +1054,29 @@ describe("candidate artifact lifecycle", () => {
       ],
     });
     expect(falseAlarm.state.decisionLog.at(-1)?.summary).toMatch(/benign/i);
+
+    // The verdict counts alarms that ended like this one, on any model of the lab.
+    expect(earlierAlarmsLikeLast(falseAlarm.state, modelId)).toBe(0);
+    const olderId = "run:model:older" as ModelId;
+    const withOlder = mutable(falseAlarm.state);
+    const reviewed = withOlder.models[modelId];
+    const closed = reviewed?.candidateArtifact?.incidentHistory[0];
+    if (reviewed?.candidateArtifact === undefined || closed === undefined) {
+      throw new Error("Reviewed candidate missing");
+    }
+    withOlder.models[olderId] = {
+      ...reviewed,
+      id: olderId,
+      candidateArtifact: {
+        ...reviewed.candidateArtifact,
+        incidentHistory: [
+          { ...closed, id: "older:1" },
+          { ...closed, id: "older:2", reviewOutcome: "confirmed-safety-signal" },
+          { ...closed, id: "older:3", overtakenByLaunch: true },
+        ],
+      },
+    };
+    expect(earlierAlarmsLikeLast(withOlder, modelId)).toBe(1);
 
     const second = createTransaction(falseAlarm.state);
     second.update((draft) => {

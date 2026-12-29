@@ -47,6 +47,7 @@ const discovery: PresentationQueueItemView = {
 const endgameReturn: PresentationQueueItemView = {
   key: "endgame-return:false-dawn:model:1:140",
   kind: "endgame-return",
+  earlierFalseDawns: 0,
   attention: "modal",
   endingId: "base:ending.false-dawn",
   endingDisplayName: "False Dawn",
@@ -127,6 +128,7 @@ const proofResult: PresentationQueueItemView = {
 const rivalSetback: PresentationQueueItemView = {
   key: "rival-candidate-setback:lab:rival:model:rival:80",
   kind: "rival-candidate-setback",
+  earlier: { sameKind: 0, inAll: 0 },
   attention: "modal",
   outcome: "false-dawn",
   rivalLabId: "lab:rival",

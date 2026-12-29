@@ -14,6 +14,7 @@ import { RivalCandidateSetbackDialog } from "./rival-candidate-setback-dialog.ts
 const base: RivalCandidateSetbackPresentationQueueItemView = {
   key: "rival-candidate-setback:lab:rival:model:rival:80",
   kind: "rival-candidate-setback",
+  earlier: { sameKind: 0, inAll: 0 },
   attention: "modal",
   outcome: "false-dawn",
   rivalLabId: "lab:rival",
@@ -106,6 +107,43 @@ describe("RivalCandidateSetbackDialog", () => {
       expect(onAcknowledge).toHaveBeenCalledOnce();
     },
   );
+
+  it.each([
+    "false-dawn",
+    "emergency-containment",
+    "containment-incident",
+    "delayed",
+  ] as const)("tells a second and a third %s in other words", (outcome) => {
+    const told = [0, 1, 2].map((before) => {
+      act(() =>
+        root.render(
+          <RivalCandidateSetbackDialog
+            item={{ ...base, outcome, earlier: { sameKind: before, inAll: before } }}
+            onAcknowledge={vi.fn()}
+          />,
+        ),
+      );
+      const text = (selector: string) =>
+        mount.querySelector<HTMLElement>(selector)?.textContent ?? "";
+      const parts = [
+        text("h2"),
+        text(".rival-setback-deck"),
+        text(".rival-setback-facts"),
+        text(".rival-setback-footer p"),
+      ];
+      for (const part of parts) {
+        expect(part).not.toBe("");
+        expect(part).not.toContain("undefined");
+      }
+      // Whatever the words, the player reads who it was.
+      expect(parts.join(" ")).toContain("Kestrel Systems");
+      expect(parts.join(" ")).toContain("DeepSearch-9");
+      return parts;
+    });
+    for (const part of [0, 1, 2, 3]) {
+      expect(new Set(told.map((parts) => parts[part])).size).toBe(3);
+    }
+  });
 
   it("keeps its fixed-dark bulletin treatment legible in dark mode", () => {
     document.documentElement.setAttribute("data-theme", "dark");
