@@ -48,7 +48,6 @@ import {
 } from "../endgame/resolution.ts";
 import { eventOptionWording, eventWording } from "../events/event-wording.ts";
 import { formatEventMessage } from "../events/message-format.ts";
-import { formatValuation } from "../finance/valuation.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
   AnomalyStatus,
