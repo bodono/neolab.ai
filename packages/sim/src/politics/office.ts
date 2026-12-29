@@ -85,6 +85,8 @@ export const OFFICE_CALL_TICK = 12;
 /** Only binds in a classic game: a guided one opens with its institution chapter. */
 export const OFFICE_OPENING_TICK = 40;
 export const OFFICE_VISIT_GAP = { minimum: 36, spread: 16 } as const;
+/** News brings her back early, but never on the heels of her last letter. */
+export const OFFICE_LETTERS_APART_WEEKS = 6;
 
 /** Intervention Pressure added while a dodged question stays open. */
 export const OPEN_QUESTION_PRESSURE = 8;
@@ -319,6 +321,15 @@ export function officeVisitKey(state: Readonly<GameState>): string {
   return `${VISIT_KEY_PREFIX}${String(playerLab(state).politics.office?.visits ?? 0)}`;
 }
 
+/** When her last letter arrived, if she has written one. */
+function lastVisitAt(state: Readonly<GameState>): number | undefined {
+  const visits = playerLab(state).politics.office?.visits ?? 0;
+  const lastKey = `${VISIT_KEY_PREFIX}${String(visits - 1)}`;
+  return Object.values(state.eventInstances).find(
+    ({ triggerKey }) => triggerKey === lastKey,
+  )?.createdAt;
+}
+
 /** The weekly step: she grows, she visits, she checks, she remembers. */
 export function updateOfficeWeekly(
   tx: SimulationTransaction,
@@ -423,7 +434,14 @@ export function updateOfficeWeekly(
 
   closeUnaskedQuestion(tx);
 
+  // She is asking it at this moment, so it is not a reason to come again.
+  const stillAsking =
+    visit?.definitionId.startsWith("base:event.office.old-question") === true &&
+    playerLab(tx.read()).flags["office:question-due"] !== undefined;
   const promisesPossible = safetyWorkOpen(tx.read());
+  const lastVisit = lastVisitAt(tx.read());
+  const soonest =
+    lastVisit === undefined ? now : Math.max(now, lastVisit + OFFICE_LETTERS_APART_WEEKS);
   tx.update((draft) => {
     const mutable = draft.labs[draft.run.playerLabId];
     const office = mutable?.politics.office;
@@ -441,9 +459,9 @@ export function updateOfficeWeekly(
     if (
       mutable.flags["office:just-kept"] !== undefined ||
       mutable.flags["office:just-broken"] !== undefined ||
-      mutable.flags["office:question-due"] !== undefined
+      (mutable.flags["office:question-due"] !== undefined && !stillAsking)
     ) {
-      office.nextVisitAt = tick(Math.min(office.nextVisitAt, now));
+      office.nextVisitAt = tick(Math.min(office.nextVisitAt, soonest));
     }
   });
 }

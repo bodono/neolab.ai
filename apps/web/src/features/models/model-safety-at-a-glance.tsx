@@ -8,6 +8,7 @@ import {
 import type { SafetyProfileReading } from "./model-evidence-profile.tsx";
 import { ModelMetricLabel } from "./model-metric-help.tsx";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
+import { lessBy, moreBy } from "./signed-benefit.ts";
 
 export interface ModelSafetyAssessmentView {
   readonly currentRisk: {
@@ -333,19 +334,19 @@ export function ModelSafetyAtAGlance({
             </p>
             <div className="safety-assurance-benefits">
               <span>
-                <b>−{String(safetyPractice.durationReductionPercent)}%</b>
+                <b>{lessBy(safetyPractice.durationReductionPercent)}%</b>
                 evaluation FLOPs / audit time
               </span>
               <span>
-                <b>−{String(safetyPractice.cashCostReductionPercent)}%</b>
+                <b>{lessBy(safetyPractice.cashCostReductionPercent)}%</b>
                 evaluation cash
               </span>
               <span>
-                <b>−{String(safetyPractice.confidenceRadiusReduction)}</b>
+                <b>{lessBy(safetyPractice.confidenceRadiusReduction)}</b>
                 estimate uncertainty
               </span>
               <span>
-                <b>+{String(safetyPractice.anomalyDetectionBonusPercent)}%</b>
+                <b>{moreBy(safetyPractice.anomalyDetectionBonusPercent)}%</b>
                 anomaly detection
               </span>
               <span>

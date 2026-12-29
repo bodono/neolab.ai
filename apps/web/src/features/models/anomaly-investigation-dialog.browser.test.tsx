@@ -358,6 +358,22 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       ),
     );
     expect(mount.textContent).toContain(secret);
+    act(() =>
+      root.render(
+        <AnomalyInvestigationDialog
+          anomaly={{ ...anomaly, observedSeverity: 50, severityLabel: "Serious" }}
+          model={{ ...model, isCommercialModel: true }}
+          onDecided={onDecided}
+          onLeave={vi.fn()}
+          onReviewEvidence={vi.fn()}
+          onResume={vi.fn()}
+          runtime={runtime}
+          view={view}
+        />,
+      ),
+    );
+    expect(mount.textContent).not.toContain(secret);
+    expect(mount.textContent).toContain("This model is on sale");
 
     // A model nobody uses costs nothing to leave alone, and nothing is recorded.
     dispatch.mockClear();

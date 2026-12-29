@@ -513,6 +513,29 @@ function refusingThePact(policy: SimulationPolicy): SimulationPolicy {
 }
 
 describe("runBalanceBatch", () => {
+  it("puts off an order that an earlier one made impossible, whoever planned it", async () => {
+    // Both runs are legal when the week begins, and together they are not.
+    const twice: SimulationPolicy = {
+      id: "balanced",
+      decide: (_view, available) => {
+        const run = available.find(({ category }) => category === "training")?.command;
+        if (run === undefined) return [];
+        const order = (commandId: string) => ({
+          ...run,
+          meta: { ...run.meta, commandId: commandId as typeof run.meta.commandId },
+        });
+        return [order("own:first"), order("own:second")];
+      },
+    };
+    const report = await runBalanceBatch({
+      ...request(),
+      policies: [twice],
+      maxTicks: 1,
+    });
+    expect(report.runs[0]?.replay?.commands).toHaveLength(1);
+    expect(report.runs[0]?.rejectedPolicyCommands).toBe(0);
+  });
+
   // Runs 20 full simulations; shares worker CPU with the rest of the suite.
   it(
     "runs every required policy through the real simulation deterministically",

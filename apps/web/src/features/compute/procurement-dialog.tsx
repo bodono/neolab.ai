@@ -12,6 +12,7 @@ import type { BrowserContent } from "../../app/runtime-provider.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { planReplacement } from "./replace-old-gpus.ts";
+import { whatARunLeaves } from "./research-gpus.ts";
 
 interface ProcurementDialogProps {
   readonly content: BrowserContent;
@@ -94,6 +95,11 @@ function ReplaceOldGpus({
   const removed = plan.teraflopsRemoved * effect;
   const added = plan.thousandUnits * 1_000 * power(newestId) * effect;
   const count = formatCount(plan.thousandUnits * 1_000);
+  const leaves = whatARunLeaves(
+    view,
+    plan.parts.reduce((sum, part) => sum + part.thousandUnits * 1_000, 0),
+    "the new ones arrive",
+  );
   return (
     <section className="replace-old-gpus" aria-label="Replace old GPUs">
       <div>
@@ -112,6 +118,11 @@ function ReplaceOldGpus({
           {terms.deliveryWeeks === 1 ? "week" : "weeks"}, then gain{" "}
           {formatTeraflops(added)}.
         </p>
+        {leaves === undefined ? null : (
+          <p className={leaves.stopsSomething ? "training-takes-gpus" : ""}>
+            {leaves.text}
+          </p>
+        )}
       </div>
       <button
         className="primary"

@@ -4,7 +4,7 @@ import type {
   EventEffectDefinition,
 } from "@neolab/content-schema";
 
-import type { GameState } from "../model/state.ts";
+import type { GameState, LabState } from "../model/state.ts";
 
 /**
  * Event cash is authored at opening-era prices, when a lab holds tens of
@@ -44,12 +44,21 @@ export function playerCashMultiplier(
   state: Readonly<GameState>,
   content: CompiledContent,
 ): number {
-  const revenue = Object.values(
-    state.labs[state.run.playerLabId]?.market.segments ?? {},
-  ).reduce((sum, segment) => sum + segment.lastCycleRevenueMillions, 0);
+  const market = state.labs[state.run.playerLabId]?.market;
+  const revenue = market === undefined ? 0 : lastCycleRevenueMillions(market);
   return Math.max(
     eraCashMultiplier(state, content),
     revenue * AUTHORED_MILLION_SHARE_OF_REVENUE,
+  );
+}
+
+/** What a lab sold in the last four weeks. */
+export function lastCycleRevenueMillions(
+  market: Pick<LabState["market"], "segments">,
+): number {
+  return Object.values(market.segments).reduce(
+    (sum, segment) => sum + segment.lastCycleRevenueMillions,
+    0,
   );
 }
 

@@ -94,6 +94,9 @@ function raceStatusTitle(view: GameView): string {
   if (playerLeads(leader)) {
     return `You are out in front. ${leader.labName} is closest behind`;
   }
+  if (leader.capabilityRange === undefined) {
+    return "Nobody outside the labs knows who is ahead";
+  }
   return playerIsLevel(leader)
     ? `You and ${leader.labName} are neck and neck`
     : `${leader.labName} leads the field`;
@@ -164,6 +167,9 @@ function raceStatusBody(view: GameView): string {
   }
   if (playerIsLevel(leader) && leader.playerCapability !== undefined) {
     return `Your best model measures ${formatCapabilityScore(leader.playerCapability)}, and theirs could be better or worse${confidence}. They are wondering about yours, too.`;
+  }
+  if (leader.capabilityRange === undefined) {
+    return "No rival has shown the world enough to be measured. No lab has a candidate yet, as far as we know.";
   }
   return `${leader.labName} leads current estimates${confidence}. No lab has a candidate yet, as far as we know.`;
 }

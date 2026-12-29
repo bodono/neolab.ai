@@ -455,7 +455,12 @@ export function* policyDecisions(
       // or project capacity and make a later, originally legal action
       // stale. Defer that action until the next policy tick rather than
       // misreporting it as an illegal policy command.
-      if (plannedCommandIds.has(command.meta.commandId)) continue;
+      if (
+        plannedCommandIds.has(command.meta.commandId) ||
+        validateCommand(start, content, command).ok
+      ) {
+        continue;
+      }
       yield { command, errors: validation.errors };
       continue;
     }

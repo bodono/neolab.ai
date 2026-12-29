@@ -313,6 +313,10 @@ describe("GPU procurement quantities in Chromium", () => {
       expect(mount.querySelector(".replace-old-gpus")?.textContent).toContain(
         "Swap 2,000 of your old GPUs for Maxwell",
       );
+      // The old ones leave weeks before the new ones come, and research goes short.
+      expect(mount.querySelector(".replace-old-gpus")?.textContent).toContain(
+        "Until the new ones arrive, research has 50% of the GPUs that it has now.",
+      );
       act(() => swap()?.click());
       const after = runtime.getSnapshot().gameView;
       expect(after.compute.totalOwnedPhysicalGpus).toBe(2_000);

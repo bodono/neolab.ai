@@ -509,7 +509,7 @@ function recordContainedInfrastructureEmergency(
     ],
   };
   const auraLoss = content.aura.incidentAuraLoss[incident.category];
-  const fineMillions = incidentFineMillions(incident.category, lab.market.marketShare);
+  const fineMillions = incidentFineMillions(incident.category, lab.market);
   const politicalFallout = INCIDENT_GOVERNMENT_FALLOUT[incident.category];
   const researchOutputMultiplier = INCIDENT_COMPLIANCE_DRAG[incident.category];
   tx.update((draft) => {
@@ -813,7 +813,7 @@ function recordSubCatastrophicAutonomyFallout(
     infrastructureFailure?.auraLoss ?? content.aura.incidentAuraLoss[incident.category];
   const fineMillions =
     infrastructureFailure?.fineMillions ??
-    incidentFineMillions(incident.category, labBefore.market.marketShare);
+    incidentFineMillions(incident.category, labBefore.market);
   const governmentTrustLoss =
     infrastructureFailure?.governmentTrustLoss ?? ordinaryPoliticalFallout.trustLoss;
   const governmentAttentionGain =

@@ -7,7 +7,7 @@ import type {
 
 import { awardScore } from "../engine/score.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { ModelId } from "../model/ids.ts";
+import type { LabId, ModelId } from "../model/ids.ts";
 import type { GameState, ModelState } from "../model/state.ts";
 
 export interface CapabilityTierView {
@@ -221,6 +221,34 @@ function rivalMilestoneNewsHidden(
   if (playerLab?.flags["campaign:progressive"] !== true) return false;
   const stage = playerLab.flags["campaign:lab-maturity-stage"];
   return stage === "garage" || stage === "cluster";
+}
+
+/**
+ * The least that a rival's announced tier says about its best surviving model, for
+ * the screens that show a guess at its capability. A lab that has announced a tier
+ * can't be shown as probably below it.
+ */
+export function announcedCapabilityFloor(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+): number {
+  const level = Object.values(state.models)
+    .filter(
+      (model) =>
+        model.ownerLabId === labId &&
+        model.candidateArtifact?.lifecycle !== "verified-destroyed" &&
+        !rivalMilestoneNewsHidden(state, model),
+    )
+    .reduce(
+      (highest, model) => Math.max(highest, highestAnnouncedCapabilityTier(model)),
+      -1,
+    );
+  return (
+    Object.values(content.capabilityTiers.definitions).find(
+      (tier) => tier?.level === level,
+    )?.nominalFrontierCapability.min ?? 0
+  );
 }
 
 export function processCapabilityTierMilestones(

@@ -72,6 +72,7 @@ import {
 } from "../politics/office.ts";
 import { pactOccurrence, settlePact } from "../politics/pact.ts";
 import {
+  SECRET_TAG,
   discoveryBehindSecret,
   settleWhistleblowing,
   whistleblowerOccurrence,
@@ -1428,6 +1429,9 @@ export function resolveEventOption(
               .map((effect) => shownEventEffect(before, effect))
           : [],
         settled,
+        ...(settled && outcome.memories.some(({ tags }) => tags.includes(SECRET_TAG))
+          ? { keptSecret: true as const }
+          : {}),
       });
     }
     applyEffects(tx, eventEffects(definition, effects), {

@@ -19,6 +19,7 @@ import { accrueWeeklyUsage, settleWorldMarketCycle } from "../../market/market.t
 import type { LabId } from "../../model/ids.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
+import { projectWorldView } from "../../selectors/world-view.ts";
 import { cashMillions, fraction, gpuCount, rating, tick } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -434,6 +435,21 @@ describe("canonical rival participation", () => {
       high.estimateRange[1] - high.estimateRange[0],
     );
     expect(high.confidence).toBe("high");
+    // A lab that has announced a tier is never shown as probably below it.
+    const announced = mutable(after);
+    const announcer = announced.labs[signal.labId]?.models.currentModelId;
+    const announcing = announcer === undefined ? undefined : announced.models[announcer];
+    if (announcing === undefined) throw new Error("rival model missing");
+    const shownRange = (state: GameState) =>
+      projectWorldView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).rivals.find(({ labId }) => labId === signal.labId)?.latestCapabilitySignal
+        ?.estimateRange;
+    expect(shownRange(announced)?.[0]).toBeLessThan(95);
+    announcing.flags["capability-tier-highest-announced"] = 8;
+    expect(shownRange(announced)).toEqual([95, 98]);
     expect(low).not.toHaveProperty("actualValue");
     expect(low).not.toHaveProperty("noiseUnit");
 

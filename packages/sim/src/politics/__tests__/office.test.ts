@@ -36,6 +36,7 @@ import { projectGameView } from "../../selectors/game-view.ts";
 import {
   OFFICE_CALL_TICK,
   OFFICE_OPENING_TICK,
+  OFFICE_LETTERS_APART_WEEKS,
   OFFICE_VISIT_GAP,
   OPEN_QUESTION_PRESSURE,
   QUESTION_RETURNS_AFTER_WEEKS,
@@ -770,6 +771,32 @@ describe("questions and favours", () => {
     expect(playerLab(answered).flags).not.toHaveProperty("office:question-due");
     expect(office(answered).questionAsksAt).toBeUndefined();
     expect(pressure(answered)).toBeCloseTo(before, 5);
+  });
+
+  it("never sends two letters in a row", () => {
+    let state = choose(
+      visit(withOffice(classicGame(), 0), "first-letter"),
+      "small-company",
+    );
+    state = officeWeek(state);
+    // Her question comes back early. Answering it does not bring the next letter with it.
+    const asksAt = office(state).questionAsksAt ?? 0;
+    office(state).nextVisitAt = tick(asksAt + 40);
+    state = generateEvents(officeWeek(atWeek(state, asksAt)));
+    expect(openOfficeEvents(state)[0]?.definitionId).toBe(
+      "base:event.office.old-question",
+    );
+    const asked = state.run.tick;
+    const unanswered = officeWeek(state);
+    expect(office(unanswered).nextVisitAt).toBeGreaterThanOrEqual(
+      asked + OFFICE_VISIT_GAP.minimum,
+    );
+    // News still brings her back early, but not in the same month.
+    const answered = choose(unanswered, "answer");
+    playerLab(answered).flags["office:just-kept"] = "to do as it said";
+    expect(office(officeWeek(answered)).nextVisitAt).toBe(
+      asked + OFFICE_LETTERS_APART_WEEKS,
+    );
   });
 
   it("lets no lab dodge twice, and never dodges by default", () => {

@@ -131,6 +131,17 @@ describe("the player's candidate on the World page", () => {
     expect(unsure).not.toContain("out in front");
     const behind = shown(undefined, { ...measured, playerCapability: 12 });
     expect(behind).toContain(`${leader.labName} leads the field`);
+    const unknown = shown(undefined, {
+      labId: leader.labId,
+      labName: leader.labName,
+      phase: "capability",
+      playerCapability: 1.4,
+      worksComplete: 0,
+      worksBuilding: 0,
+      worksTotal: 4,
+    });
+    expect(unknown).toContain("Nobody outside the labs knows who is ahead");
+    expect(unknown).not.toContain("leads the field");
   });
 
   it("says which former stars make a rival faster, and for how much longer", () => {

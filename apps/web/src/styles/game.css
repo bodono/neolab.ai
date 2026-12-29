@@ -13158,6 +13158,7 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
 }
 .candidate-retirement-composer label span {
   display: grid;
+  align-content: start;
   gap: 4px;
 }
 .candidate-retirement-composer label strong {
@@ -22963,11 +22964,13 @@ html[data-theme="dark"] .event-education p {
   color: #c9d7d2;
   font: 700 12px var(--font-mono);
 }
-.training-compact-help .training-takes-gpus {
+.training-compact-help .training-takes-gpus,
+.replace-old-gpus .training-takes-gpus {
   color: #a04a27;
   font-weight: 700;
 }
-html[data-theme="dark"] .training-compact-help .training-takes-gpus {
+html[data-theme="dark"] .training-compact-help .training-takes-gpus,
+html[data-theme="dark"] .replace-old-gpus .training-takes-gpus {
   color: #ffab85;
 }
 .research-has-no-gpus {

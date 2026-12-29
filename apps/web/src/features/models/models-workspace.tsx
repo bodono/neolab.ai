@@ -1808,7 +1808,9 @@ export function AnomalyInvestigationDialog({
                     what you would like to hear.
                     {anomaly.severityLabel === "Serious" ||
                     anomaly.severityLabel === "Critical"
-                      ? " If this model goes on sale, somebody may tell the world."
+                      ? model.isCommercialModel
+                        ? " This model is on sale, so somebody may tell the world."
+                        : " If this model goes on sale, somebody may tell the world."
                       : ""}
                   </p>
                   <dl>

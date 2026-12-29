@@ -101,7 +101,9 @@ export function ModelIncidentAlertDialog({
               <li>No direct cash or Aura loss</li>
             ) : null}
             {item.terminalOutcome ? <li>Reliable human control is lost</li> : null}
-            {!item.terminalOutcome ? <li>Valuation risk record updated</li> : null}
+            {!item.terminalOutcome ? (
+              <li>Investors remember it, and the lab is worth a little less to them</li>
+            ) : null}
           </ul>
         </section>
 
