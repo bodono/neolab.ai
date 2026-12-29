@@ -447,6 +447,13 @@ function comparison(
 }
 
 /** What the player still has to do before there is anything to nominate. */
+function holdsStrongModel(state: Readonly<GameState>): boolean {
+  return Object.values(state.models).some(
+    (model) =>
+      model.ownerLabId === state.run.playerLabId && isCandidateArtifactEligible(model),
+  );
+}
+
 function describeRoadToCandidate(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -460,9 +467,7 @@ function describeRoadToCandidate(
     const road = roadToAgiComponent(state, content, labId, componentType);
     return road === undefined ? [] : [road.weeksAtLeast];
   });
-  const modelReady = Object.values(state.models).some(
-    (model) => model.ownerLabId === labId && isCandidateArtifactEligible(model),
-  );
+  const modelReady = holdsStrongModel(state);
   if (roads.length === 0) {
     return modelReady
       ? "You have a model ready to nominate."
@@ -515,7 +520,8 @@ export function projectRaceView(
     ? projectLaunch(state, content, endgame)
     : {
         kind: "no-candidate",
-        label: "No candidate yet",
+        // "No candidate" above a page of models that could be nominated looks wrong.
+        label: holdsStrongModel(state) ? "Not nominated yet" : "No candidate yet",
         detail: describeRoadToCandidate(state, content),
       };
   const nameOf = (labId: string): string =>

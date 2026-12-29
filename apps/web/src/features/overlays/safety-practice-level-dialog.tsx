@@ -69,10 +69,26 @@ function secondLookText(
   const view = look.saysGenuine ? "it is real" : "it isn't real";
   const verdict = {
     "first-view": `The team now has a view of its own: ${view}.`,
-    "same-view": `The team still thinks ${view}, and is right a little more often.`,
+    "same-view": `The team still thinks ${look.saysGenuine ? "so" : "not"}.`,
     "changed-mind": `The team has changed its mind: it now thinks ${view}.`,
   }[look.outcome];
   return `chance that ${look.modelDisplayName} is real. ${verdict}`;
+}
+
+/** Said once under the list, however many candidates were looked at again. */
+function secondLookNotes(
+  looks: SafetyPracticeLevelPresentationQueueItemView["secondLooks"],
+): readonly string[] {
+  return [
+    ...(looks.some(({ outcome }) => outcome === "same-view")
+      ? ["A better team is right a little more often, so these chances have moved."]
+      : []),
+    ...(looks.some(({ unlikelyAllTheSame }) => unlikelyAllTheSame)
+      ? [
+          "Most models this strong aren't real, so a chance can stay under half even when the team says yes.",
+        ]
+      : []),
+  ];
 }
 
 export function SafetyPracticeLevelDialog({
@@ -191,6 +207,9 @@ export function SafetyPracticeLevelDialog({
                 </li>
               ))}
             </ul>
+            {secondLookNotes(item.secondLooks).map((note) => (
+              <p key={note}>{note}</p>
+            ))}
           </section>
         )}
 

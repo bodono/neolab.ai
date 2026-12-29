@@ -26,6 +26,12 @@ const ENTERED: readonly [Line, ...Line[]] = [
     `${model} meets every requirement that ${lab} could think of. ${lab} would love to know whether it is the real thing. So would you.`,
   (lab, model) =>
     `${lab} has given ${model} a room of its own, with a guard. It is either history or a very expensive room.`,
+  (lab, model) =>
+    `${lab} has asked three professors whether ${model} is the real thing. It got four answers, and one of them was from ${model}.`,
+  (lab, model) =>
+    `The lights at ${lab} have been on since Tuesday. ${model} passed every test that anybody could find, so they are writing harder ones.`,
+  (lab, model) =>
+    `${lab} has ordered a cake with ${model} on it, and has asked the bakery to leave room for a question mark.`,
 ];
 
 const COMPLETED: readonly [Line, ...Line[]] = [
@@ -75,7 +81,7 @@ export function RivalCrisisStageDialog({
           </div>
         ) : null}
         <p>{summary(announcement, earlier)}</p>
-        {announcement.kind === "entered" ? (
+        {announcement.kind === "entered" && earlier === 0 ? (
           <p>
             If it is real and it works, the race is over. If it is not, they lose months,
             and you will hear about it.

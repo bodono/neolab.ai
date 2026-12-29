@@ -102,6 +102,45 @@ describe("the player's candidate on the World page", () => {
     expect(waiting).not.toContain("Your candidate is live");
   });
 
+  it("shows the nominated model, not the newest one", () => {
+    const view = runtime.getSnapshot().gameView;
+    const newest = view.models.cards.find(({ isCurrentModel }) => isCurrentModel);
+    if (newest === undefined) throw new Error("The lab has no model");
+    const nominee = {
+      ...newest,
+      modelId: "model:nominee",
+      displayName: "Nominee-1",
+      isCurrentModel: false,
+    };
+    act(() =>
+      root.render(
+        <WorldWorkspace
+          view={{
+            ...view,
+            models: { ...view.models, cards: [newest, nominee] },
+            meta: {
+              ...view.meta,
+              raceEscalation: {
+                ...view.meta.raceEscalation,
+                playerCandidate: {
+                  nominated: true,
+                  stageLabel: "proving the claim",
+                  modelId: nominee.modelId,
+                },
+              },
+            },
+          }}
+          runtime={runtime}
+          onOpenDecision={() => undefined}
+        />,
+      ),
+    );
+    const card = document.querySelector(".player-score-card")?.textContent;
+    expect(card).toContain("Nominee-1");
+    expect(card).toContain("nominated model");
+    expect(document.body.textContent).not.toContain("No lab has nominated a model yet");
+  });
+
   it("sets the closest rival candidate beside the player's", () => {
     const { leader } = runtime.getSnapshot().gameView.meta.raceEscalation;
     if (leader === undefined) throw new Error("No rival is in the field");

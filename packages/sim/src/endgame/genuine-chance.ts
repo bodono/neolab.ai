@@ -116,11 +116,16 @@ function teamReadingText(
       // The proofs weigh more than the team, and may well have said the opposite.
       return `Before any proof, your team thought ${teamReading.saysGenuine ? "it was real" : "it wasn't real"}. A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.`;
     }
+    // A hopeful team beside a chance of a third reads like a contradiction, and isn't.
+    const hopeful =
+      teamReading.saysGenuine && genuineChanceMiddle(state, lineage.lineageId, []) < 0.5
+        ? " Most models this strong aren't real, so the chance stays under half."
+        : "";
     return `${
       teamReading.changedMind === true
         ? `Your team looked again and changed its mind: it now thinks ${view}.`
         : `Your team thinks ${view}.`
-    } A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.`;
+    } A team with your testing record is right ${String(Math.round(teamReading.accuracy * 100))}% of the time.${hopeful}`;
   }
   const ownerLabId = state.models[lineage.firstQualifyingModelId]?.ownerLabId;
   const practice = safetyPracticeProfile(
