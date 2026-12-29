@@ -2,9 +2,9 @@ draftSchema: 1
 contentType: decision-events
 pack: topical
 
-# Four storylines from the news of 2026 (docs/game-design.md, "Storylines"): the
-# exam answers next door, a neolab, who gets to say it's AGI, and an inspector. An
-# opener comes by chance and sets a flag. Its later parts then come for certain
+# Five storylines from the news of 2026 (docs/game-design.md, "Storylines"): the
+# exam answers next door, a neolab, who gets to say it's AGI, an inspector, and a
+# model on a torrent site. An opener comes by chance and sets a flag. Its later parts then come for certain
 # (`milestone`), as soon as the storyline's cooldown is over.
 # Every person and company here is invented or unnamed.
 events:
@@ -847,3 +847,196 @@ events:
         confirmationRequired: false
     followUps: []
     telemetryTags: [storyline, topical, inspector, people]
+
+  # A model on a torrent site, and the person who took it.
+  - id: event.security.torrent
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: opportunity }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: compare, metric: player.safety.shownSecurity, op: lt, value: 70 }
+        # Nobody has to steal what the lab gives away.
+        - { type: compare, metric: player.ai.weightsPublic, op: eq, value: 0 }
+    exclusions: { type: compare, metric: player.ai.frontierCapability, op: gte, value: 85 }
+    baseWeight: 60
+    weightModifiers:
+      - predicate: { type: compare, metric: player.safety.shownSecurity, op: lt, value: 60 }
+        multiplier: 2
+    cooldown: { group: torrent, weeks: 9 }
+    unique: true
+    expiryWeeks: 4
+    defaultOptionId: testing-environment
+    titleKey: event.security.torrent.title
+    bodyKey: event.security.torrent.body
+    educationKey: event.security.torrent.education
+    evidence:
+      - textKey: event.security.torrent.evidence.posture
+        metric: player.safety.securityPosture
+      - textKey: event.security.torrent.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: LAB, source: player-lab-name }
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: tell-everybody
+        labelKey: event.security.torrent.tell-everybody.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.torrent.tell-everybody.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 5 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 5 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "torrent:leaked", value: true }
+        checks: []
+        memories:
+          - key: topical.torrent.told
+            subjects: [{ type: player-lab }]
+            tags: [security, weights-stolen, transparency]
+        confirmationRequired: false
+      - id: testing-environment
+        labelKey: event.security.torrent.testing-environment.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.torrent.testing-environment.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: internalCandour, amount: -3 }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "torrent:leaked", value: true }
+        checks:
+          - id: opened
+            likelihoodPromise: { label: uncertain, successOutcomeIds: [lost-in-cheese] }
+            outcomes:
+              - id: lost-in-cheese
+                minimumInclusive: 0
+                maximumExclusive: 0.5
+                effects: []
+                memories:
+                  - key: topical.torrent.denied
+                    subjects: [{ type: player-lab }]
+                    tags: [security, weights-stolen, secret]
+              - id: compared
+                minimumInclusive: 0.5
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -30, auraChangeKind: loss }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+                memories:
+                  - key: topical.torrent.caught
+                    subjects: [{ type: player-lab }]
+                    tags: [security, weights-stolen, backlash]
+        memories: []
+        confirmationRequired: false
+      - id: open-release
+        labelKey: event.security.torrent.open-release.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.torrent.open-release.preview
+        immediateEffects:
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 20 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -10 }
+          - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 1.10, durationWeeks: 26, tags: [torrent] }
+          - { kind: set-flag, subject: { type: player-lab }, flag: "torrent:leaked", value: true }
+        checks: []
+        memories:
+          - key: topical.torrent.open
+            subjects: [{ type: player-lab }]
+            tags: [security, open-weights]
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, torrent, security, model-weights, storyline-opener]
+
+  - id: event.security.support-ticket
+    version: 1
+    category: security
+    severity: decision
+    phase: any
+    trigger: { kind: mandatory, detector: milestone, priority: 44 }
+    prerequisites:
+      type: all
+      items:
+        - { type: compare, metric: player.ai.frontierCapability, op: gte, value: 50 }
+        - { type: has-flag, flag: "torrent:leaked" }
+    baseWeight: 0
+    weightModifiers: []
+    cooldown: { group: torrent, weeks: 26 }
+    unique: true
+    expiryWeeks: 10
+    defaultOptionId: call-the-police
+    titleKey: event.security.support-ticket.title
+    bodyKey: event.security.support-ticket.body
+    educationKey: event.security.support-ticket.education
+    evidence:
+      - textKey: event.security.support-ticket.evidence.posture
+        metric: player.safety.securityPosture
+      - textKey: event.security.support-ticket.evidence.trust
+        metric: player.politics.governmentTrust
+    tokenBindings:
+      - { token: AI, source: player-ai-name }
+    options:
+      - id: help-them
+        labelKey: event.security.support-ticket.help-them.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.support-ticket.help-them.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 10 }
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: -5 }
+        checks: []
+        memories:
+          - key: topical.support-ticket.helped
+            subjects: [{ type: player-lab }]
+            tags: [security, kindness]
+        confirmationRequired: false
+      - id: call-the-police
+        labelKey: event.security.support-ticket.call-the-police.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.support-ticket.call-the-police.preview
+        immediateEffects:
+          - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
+          - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -10, auraChangeKind: loss }
+        checks: []
+        memories:
+          - key: topical.support-ticket.reported
+            subjects: [{ type: player-lab }]
+            tags: [security, police]
+        confirmationRequired: false
+      - id: offer-a-job
+        labelKey: event.security.support-ticket.offer-a-job.label
+        requirements: { type: always }
+        knownCosts: []
+        previewKey: event.security.support-ticket.offer-a-job.preview
+        immediateEffects:
+          - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 26, tags: [support-ticket] }
+        checks:
+          - id: first-week
+            likelihoodPromise: { label: likely, successOutcomeIds: [new-locks] }
+            outcomes:
+              - id: new-locks
+                minimumInclusive: 0
+                maximumExclusive: 0.7
+                effects:
+                  - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: 15 }
+                memories:
+                  - key: topical.support-ticket.hired
+                    subjects: [{ type: player-lab }]
+                    tags: [security, hired]
+              - id: second-edition
+                minimumInclusive: 0.7
+                maximumExclusive: 1
+                effects:
+                  - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: -15, auraChangeKind: loss }
+                  - { kind: add-rating, subject: { type: player-lab }, rating: securityPosture, amount: -5 }
+                memories:
+                  - key: topical.support-ticket.second-edition
+                    subjects: [{ type: player-lab }]
+                    tags: [security, weights-stolen]
+        memories: []
+        confirmationRequired: false
+    followUps: []
+    telemetryTags: [storyline, topical, torrent, security]

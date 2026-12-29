@@ -243,3 +243,49 @@ messages:
   event.people.inspector-job.share-him.preview: >-
     Four labs, four desks, one mug. Everybody ships a little later and a little better,
     including you.
+
+  event.security.torrent.title: "{AI} is on a torrent site"
+  event.security.torrent.body: >-
+    Over a bank holiday, somebody borrowed a login that {LAB} forgot to switch off, and
+    left with a copy of {AI}. Two people are sharing the file. One is downloading it.
+  event.security.torrent.education: >-
+    At Christmas 2026, an intruder used a flaw involving one employee's login to copy
+    code from two of a big lab's AI models. Copied weights can't be called back: whoever
+    has them can run the model, and take its safeguards out.
+  event.security.torrent.evidence.posture: "Security posture"
+  event.security.torrent.evidence.trust: "Current government trust"
+  event.security.torrent.tell-everybody.label: "Tell everybody before lunch"
+  event.security.torrent.tell-everybody.preview: >-
+    A bad morning. The site takes the file down, the other labs check their own logins,
+    and one of them goes very quiet.
+  event.security.torrent.testing-environment.label: "Call it 'a testing environment'"
+  event.security.torrent.testing-environment.preview: >-
+    It's true. What you tested there was {AI}, all of it. You leave that for the reader
+    to work out.
+  event.security.torrent.open-release.label: "Say it was always an open release"
+  event.security.torrent.open-release.preview: >-
+    You write a licence in twenty minutes. Strangers send thank-you cards. The government
+    asks to see the meeting where this was decided.
+
+  event.security.support-ticket.title: "The thief has opened a support ticket"
+  event.security.support-ticket.body: >-
+    Their copy of {AI} won't stop apologising, and could somebody take a look? They have
+    attached a screenshot. It shows their full name and most of their kitchen.
+  event.security.support-ticket.education: >-
+    In 2013, the makers of a game about running a game studio put a special copy on
+    torrent sites. In that copy, piracy always ruined the studio. Some players asked
+    online how to stop it.
+  event.security.support-ticket.evidence.posture: "Security posture"
+  event.security.support-ticket.evidence.trust: "Current government trust"
+  event.security.support-ticket.help-them.label: "Fix it, and ask how they got in"
+  event.security.support-ticket.help-them.preview: >-
+    They're mortified, and very thorough. The password was on a sticky note in your own
+    recruitment video. They give your support team five stars.
+  event.security.support-ticket.call-the-police.label: "Send the screenshot to the police"
+  event.security.support-ticket.call-the-police.preview: >-
+    An officer finds the kitchen in a day. {AI} answers the door and apologises. The
+    internet takes the thief's side, as it does.
+  event.security.support-ticket.offer-a-job.label: "Offer them a job in security"
+  event.security.support-ticket.offer-a-job.preview: >-
+    Everybody else here had six interviews and a take-home test. This was more of a
+    take-home test than most.

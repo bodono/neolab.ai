@@ -17,6 +17,7 @@ import { calendarFromTick, type GameState } from "../../model/state.ts";
 import { rating, tick } from "../../model/units.ts";
 import { SECRETS, SECRET_TAG } from "../../politics/whistleblowers.ts";
 import { seed128 } from "../../random/seed.ts";
+import { effectiveSecurityPosture } from "../../safety/effective-safety.ts";
 import {
   collectMandatoryTriggers,
   instantiateEvent,
@@ -41,6 +42,8 @@ const DESK = event("politics.inspector-desk");
 const GRAPH = event("safety.inspector-graph");
 const GIFT_SHOP = event("politics.inspector-gift-shop");
 const JOB = event("people.inspector-job");
+const TORRENT = event("security.torrent");
+const TICKET = event("security.support-ticket");
 
 /** A lab whose launched model has reached a frontier capability, watched by the government. */
 function stateAt(capability: number): DeepMutable<GameState> {
@@ -128,13 +131,13 @@ const definitionOf = (id: ContentId): EventDefinition => {
   return definition;
 };
 
-describe("four storylines from the news", () => {
+describe("five storylines from the news", () => {
   it("opens each by chance, once the player's AI is good enough", () => {
-    expect(topical).toHaveLength(11);
+    expect(topical).toHaveLength(13);
     expect(possible(stateAt(40))).toEqual([]);
     expect(possible(stateAt(46))).toEqual([NEOLAB]);
-    expect(possible(stateAt(52))).toEqual([CLAUSE, NEOLAB].sort());
-    expect(possible(stateAt(70))).toEqual([CLAUSE, DESK, EXAM, NEOLAB].sort());
+    expect(possible(stateAt(52))).toEqual([CLAUSE, NEOLAB, TORRENT].sort());
+    expect(possible(stateAt(70))).toEqual([CLAUSE, DESK, EXAM, NEOLAB, TORRENT].sort());
     expect(possible(stateAt(90))).toEqual([]);
     expect(due(stateAt(70), 0)).toEqual([]);
   });
@@ -177,7 +180,7 @@ describe("four storylines from the news", () => {
       ]),
     );
     const kept = secrets.filter((memory) => memory.tags.includes(SECRET_TAG));
-    expect(kept).toHaveLength(5);
+    expect(kept).toHaveLength(6);
     for (const memory of kept) expect(SECRETS[memory.key], memory.key).toBeDefined();
   });
 });
@@ -256,5 +259,45 @@ describe("who gets to say it's AGI", () => {
   it("says which day matters before anybody signs", () => {
     const { titleKey } = definitionOf(CLAUSE);
     expect(content.copy.messages[titleKey]).toMatch(/on the day .* builds an AGI/);
+  });
+});
+
+describe("a model on a torrent site", () => {
+  const withSecurity = (level: number): DeepMutable<GameState> => {
+    const draft = stateAt(60);
+    const lab = draft.labs[draft.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    lab.safety.securityPosture = rating(0);
+    // What the player sees counts what buildings and research add.
+    lab.safety.securityPosture = rating(level - effectiveSecurityPosture(draft));
+    return draft;
+  };
+
+  it("happens only to a lab that doesn't lock its doors", () => {
+    expect(possible(withSecurity(40))).toContain(TORRENT);
+    expect(possible(withSecurity(69))).toContain(TORRENT);
+    expect(possible(withSecurity(70))).not.toContain(TORRENT);
+    const weight = (level: number): number | undefined =>
+      listEligibleEventDefinitions(withSecurity(level), content).find(
+        ({ definitionId }) => definitionId === TORRENT,
+      )?.weight;
+    expect(weight(59)).toBeGreaterThan(weight(60) ?? Number.NaN);
+  });
+
+  it("can't happen to a model that the lab gives away", () => {
+    const draft = withSecurity(40);
+    const modelId = draft.labs[draft.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : draft.models[modelId];
+    if (model === undefined) throw new Error("Player model missing");
+    model.deployment.policy = "weights-release";
+    expect(possible(draft)).not.toContain(TORRENT);
+  });
+
+  it("brings the thief to the support desk nine weeks later, whatever was said", () => {
+    for (const said of ["tell-everybody", "testing-environment", "open-release"]) {
+      const leaked = answer(withSecurity(40), TORRENT, said);
+      expect(due(leaked, 8), said).toEqual([]);
+      expect(due(leaked, 9), said).toEqual([TICKET]);
+    }
   });
 });
