@@ -46,6 +46,10 @@ export function crisisDecisionKey(view: GameView): string | undefined {
   if (actions.kind === "retirement-attempt") {
     return `${prefix}:retirement:${String(actions.attemptNumber)}`;
   }
+  // The recovery ends at a fork in the road, and time stops there too.
+  if (actions.kind === "recovery" && actions.phase === "awaiting-path") {
+    return `${prefix}:recovery-path`;
+  }
   return undefined;
 }
 
@@ -120,6 +124,12 @@ export function crisisDecisionWait(view: GameView): CrisisDecisionWait | undefin
       return {
         headline: "The shutdown is not proven. Time is stopped until you order it again",
         actionLabel: "Order the shutdown again",
+      };
+    case "recovery":
+      return {
+        headline:
+          "The recovery is over. Time is stopped until you choose what comes next",
+        actionLabel: "Choose what comes next",
       };
     default:
       return undefined;

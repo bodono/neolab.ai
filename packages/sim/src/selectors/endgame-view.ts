@@ -135,6 +135,7 @@ import {
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
   describeRetirementReception,
+  headStartText,
   postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
   shutdownWait,
@@ -1018,7 +1019,7 @@ function projectClocks(
           kind: "rival",
           label: "Rival window",
           estimateRangeWeeks: null,
-          estimateLabel: "No rival has a candidate",
+          estimateLabel: "No rival is preparing a launch",
           urgency: "monitoring",
           confidence: "low",
         }
@@ -1533,9 +1534,9 @@ function stageActions(
           capabilityDelta: pending.capabilityDelta,
           reliabilityDelta: pending.reliabilityDelta,
           safetyChangeRange:
-            "Bounded remediation contract: Alignment +0–4 · Corrigibility +4–8. Exact hidden outcomes remain unevaluated.",
+            "Its alignment should be up by 0 to 4 and its corrigibility by 4 to 8. Nobody has measured either yet.",
           evidenceTransferWarning:
-            "Adopting the variant preserves lab-wide controls and partially transfers safety context. Capability proof does not transfer: the new exact weights must be proved again. The original weights remain a separate custody object.",
+            "What the lab learned stays whichever you keep. Your proofs do not: the new version has to be proved again. The original stays locked up either way.",
         };
       })();
       return {
@@ -1819,11 +1820,10 @@ function stageActions(
       const successorEfficiencyRate =
         state.endgameHistory.recoveryObligation?.successorEfficiencyRate ??
         successorEfficiencyForArchiveDisposition(recovery.archiveDisposition);
-      const successorContinuity = state.endgameHistory.successorEfficiencyGrantConsumed
-        ? "The one-time continuity grant was already consumed; this retirement cannot create or stack another."
-        : successorEfficiencyRate <= 0
-          ? "Destroying every retained artifact preserves no training acceleration."
-          : `Retained research grants one capped ${String(Math.round(successorEfficiencyRate * 100))}% efficiency benefit to the next Product or Frontier training run. Prototype runs do not consume it.`;
+      const successorContinuity = headStartText(
+        successorEfficiencyRate,
+        state.endgameHistory.successorEfficiencyGrantConsumed,
+      );
       const phase =
         recovery.moratoriumNegotiation !== undefined &&
         recovery.moratoriumResolution === undefined
@@ -2083,8 +2083,16 @@ function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined 
       (entry.modelId === crisis.candidateModelId ||
         entry.resultModelId === crisis.candidateModelId),
   );
+  // What broke loose since has moved these numbers, and the note would be wrong.
+  const overtaken =
+    work?.completedAt !== undefined &&
+    [
+      ...(state.models[crisis.candidateModelId]?.candidateArtifact?.incidentHistory ??
+        []),
+      ...state.endgameHistory.candidateContainmentHistory,
+    ].some(({ resolvedAt }) => resolvedAt >= (work.completedAt ?? 0));
   const result =
-    work?.gains === undefined || !FIX_RESULT_STAGES.has(crisis.stage)
+    work?.gains === undefined || overtaken || !FIX_RESULT_STAGES.has(crisis.stage)
       ? undefined
       : `The fix is done. ${responseGainsText(work.gains, true)}`;
   const kept = state.models[crisis.candidateModelId];

@@ -212,6 +212,7 @@ import {
   genuineCandidateFloor,
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
+import { nominationConcerns } from "../endgame/candidate-dossier.ts";
 import {
   candidateAlarmRemedy,
   publicLineagePrior,
@@ -1690,6 +1691,8 @@ export interface ModelsView {
       readonly currentAccess: number;
       readonly unresolvedAnomalyCount: number;
       readonly dismissedAnomalyCount: number;
+      /** Open warnings and past deeds, said once more before a nomination. */
+      readonly concerns: readonly string[];
       readonly activeSignal?: {
         readonly incidentClass: string;
         readonly kind: "warning" | "active-incident" | "benign-false-alarm";
@@ -2384,7 +2387,14 @@ export interface CandidateArrivalPresentationQueueItemView {
   readonly lineageFinding?: LineageFindingView;
   readonly safety: CandidateSafetyView;
   /** The next safety test this model has not had, and how long it would take. */
-  readonly nextTest?: { readonly displayName: string; readonly durationWeeks: number };
+  readonly nextTest?: {
+    readonly displayName: string;
+    readonly durationWeeks: number;
+    readonly cashCostMillions: number;
+    readonly auraCost: number;
+    /** Tests of this model that are still running, and have to end first. */
+    readonly testsRunning: number;
+  };
 }
 
 export interface EndgameReturnPresentationQueueItemView {
@@ -5764,6 +5774,7 @@ function projectModels(
           currentAccess: model.accessLevel,
           unresolvedAnomalyCount,
           dismissedAnomalyCount,
+          concerns: nominationConcerns(state, model.id),
           ...(artifact.activeIncident?.status !== "unresolved"
             ? {}
             : {
@@ -6101,6 +6112,14 @@ function projectCandidateArrival(
             // The pace the test window offers first.
             durationWeeks:
               nextTestQuote.suggestedDurationWeeks ?? nextTestQuote.durationWeeks,
+            cashCostMillions: nextTestQuote.cashCostMillions,
+            auraCost: nextTestQuote.auraCost,
+            testsRunning: Object.values(state.projects).filter(
+              ({ payload, status }) =>
+                payload.kind === "evaluation" &&
+                payload.modelId === model.id &&
+                (status === "queued" || status === "active" || status === "paused"),
+            ).length,
           },
         }),
   };

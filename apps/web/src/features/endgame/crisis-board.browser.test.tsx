@@ -1626,7 +1626,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Looks good: alignment. Unclear: situational awareness. Never tested: corrigibility, deceptive intent.",
     );
     expect(board).toContain("Can we stop it?");
-    expect(board).toContain("How close are the rivals?No rival candidate");
+    expect(board).toContain("How close are the rivals?None is preparing one");
 
     const deployNow = document.querySelector<HTMLButtonElement>(".deploy-now-command");
     act(() => deployNow?.click());

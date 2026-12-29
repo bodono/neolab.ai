@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import {
   formatGameWeek,
+  formatValuation,
   type CandidateArrivalPresentationQueueItemView,
   type GameView,
 } from "@neolab/sim/public";
@@ -66,6 +67,18 @@ function unknowns({ lineageFinding, safety }: Item): readonly string[] {
       : []),
     "What it does when it thinks nobody is looking.",
   ];
+}
+
+function nextTestText(test: NonNullable<Item["nextTest"]>): string {
+  const price = [
+    ...(test.cashCostMillions > 0 ? [formatValuation(test.cashCostMillions)] : []),
+    ...(test.auraCost > 0 ? [`${String(test.auraCost)} Aura`] : []),
+  ].join(" and ");
+  const wait =
+    test.testsRunning === 0
+      ? ""
+      : ` It waits for ${test.testsRunning === 1 ? "the test that is" : "the tests that are"} still running.`;
+  return `${test.displayName}: about ${weeksText(test.durationWeeks)}${price === "" ? "" : ` and ${price}`}.${wait} You learn more, and the rivals keep working.`;
 }
 
 /**
@@ -238,9 +251,7 @@ export function CandidateArrivalDialog({
           {item.nextTest === undefined ? null : (
             <button type="button" className="secondary" onClick={() => onChoose("test")}>
               <strong>Test it first</strong>
-              <small>
-                {`${item.nextTest.displayName}, about ${weeksText(item.nextTest.durationWeeks)}. You learn more, and the rivals keep working.`}
-              </small>
+              <small>{nextTestText(item.nextTest)}</small>
             </button>
           )}
           {artifact?.legalActions.includes("retire") === true ? (

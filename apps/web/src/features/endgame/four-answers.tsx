@@ -133,7 +133,7 @@ export function FourAnswers({
       <div className={rival === undefined ? undefined : `urgency-${rival.urgency}`}>
         <span>How close are the rivals?</span>
         <strong>
-          {rival === undefined ? "No rival candidate" : rival.estimateLabel}
+          {rival === undefined ? "None is preparing one" : rival.estimateLabel}
         </strong>
         <small>
           {rival === undefined

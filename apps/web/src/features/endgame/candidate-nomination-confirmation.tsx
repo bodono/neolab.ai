@@ -64,7 +64,7 @@ export function CandidatePriorNotice({
         Set when this lineage first qualified, at frontier capability{" "}
         {formatCapabilityScore(artifact.firstCrossingFrontierCapability)}.{" "}
         {(artifact.genuineChance?.proofCount ?? 0) === 0
-          ? "It is a starting chance, not a finding. Every proof moves it, and a better evaluation team narrows it."
+          ? "It is a starting chance, not a finding. It climbs slowly just above the line and fast near 100. Every proof moves it, and a better evaluation team narrows it."
           : "Its proofs have moved it since. It is still a range, never a certainty."}{" "}
         {artifact.currentFrontierCapability === undefined
           ? "Later variants and higher capability do not change it."
@@ -159,6 +159,16 @@ export function CandidateNominationConfirmationContent({
         </small>
       </div>
       <CandidatePriorNotice artifact={artifact} />
+      {(artifact.concerns ?? []).length === 0 ? null : (
+        <aside className="manual-command-warnings" aria-label="Before you nominate it">
+          <strong>BEFORE YOU NOMINATE IT</strong>
+          <ul>
+            {artifact.concerns.map((concern) => (
+              <li key={concern}>{concern}</li>
+            ))}
+          </ul>
+        </aside>
+      )}
       {inFlightTraining.length === 0 ? null : (
         <aside
           className="manual-command-warnings candidate-training-commitment"

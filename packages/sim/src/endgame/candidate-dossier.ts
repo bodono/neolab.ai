@@ -14,6 +14,7 @@ import {
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
 import type {
+  AnomalyState,
   CandidateIncidentClass,
   CapabilityVector,
   CrisisResponseGainsState,
@@ -89,7 +90,7 @@ export const SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE = [1, 3] as const;
  */
 function hardeningCost(state: Readonly<GameState>, modelId: ModelId): string {
   const [least, most] = SHUTDOWN_HARDENING_CAPABILITY_TAX_RANGE;
-  const cost = `A new version is made, ${String(least)} to ${String(most)} points weaker at everything.`;
+  const cost = `A new version is made, ${String(least)} to ${String(most)} points weaker at everything. Your proofs do not count for it, so it has to be proved again.`;
   const measured = state.models[modelId]?.measuredCapability?.values;
   if (measured === undefined) return cost;
   const weakened = Object.fromEntries(
@@ -451,6 +452,14 @@ export function midSentence(text: string): string {
   return `${text.slice(0, 1).toLowerCase()}${text.slice(1)}`;
 }
 
+const OPEN_WARNINGS: ReadonlySet<AnomalyState["status"]> = new Set([
+  "unresolved",
+  "investigating",
+  "inconclusive",
+  "confirmed",
+  "mitigating",
+]);
+
 const DEEDS: Readonly<
   Record<Exclude<CandidateIncidentClass, "suspicious-signal">, string>
 > = {
@@ -473,7 +482,13 @@ export function modelConduct(
   readonly grave: boolean;
 } {
   const model = state.models[modelId];
-  const history = model?.candidateArtifact?.incidentHistory ?? [];
+  // A false alarm proves nothing, and nobody knows what an alarm was that a launch overtook.
+  const history = (model?.candidateArtifact?.incidentHistory ?? []).filter(
+    ({ kind, reviewOutcome, overtakenByLaunch }) =>
+      kind !== "benign-false-alarm" &&
+      reviewOutcome !== "benign-operational-cause" &&
+      overtakenByLaunch !== true,
+  );
   const deeds = new Set(
     history.flatMap(({ incidentClass }) =>
       incidentClass === "suspicious-signal" ? [] : [DEEDS[incidentClass]],
@@ -515,6 +530,31 @@ export function modelConduct(
   };
 }
 
+/** What the lab should hear once more before it bets on this model. */
+export function nominationConcerns(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly string[] {
+  const model = state.models[modelId];
+  const open = (model?.anomalies ?? []).flatMap((id) => {
+    const anomaly = state.anomalies[id];
+    return anomaly !== undefined && OPEN_WARNINGS.has(anomaly.status) ? [anomaly] : [];
+  }).length;
+  return [
+    ...(model?.candidateArtifact?.activeIncident?.status === "unresolved"
+      ? ["An alarm about it is still open."]
+      : []),
+    ...(open === 0
+      ? []
+      : [
+          open === 1
+            ? "A warning about it is still open."
+            : `${String(open)} warnings about it are still open.`,
+        ]),
+    ...modelConduct(state, modelId).caught,
+  ];
+}
+
 /** The tests in one word, unless the lab has seen the model do worse. */
 export function safetyHeadlineAfterConduct(
   tests: SafetyHeadline,
@@ -536,13 +576,7 @@ export function candidateDossier(
   const unresolvedAnomalyCount = model.anomalies
     .map((id) => state.anomalies[id])
     .filter(
-      (anomaly) =>
-        anomaly !== undefined &&
-        (anomaly.status === "unresolved" ||
-          anomaly.status === "investigating" ||
-          anomaly.status === "inconclusive" ||
-          anomaly.status === "confirmed" ||
-          anomaly.status === "mitigating"),
+      (anomaly) => anomaly !== undefined && OPEN_WARNINGS.has(anomaly.status),
     ).length;
   const dismissedAnomalyCount = model.anomalies
     .map((id) => state.anomalies[id])

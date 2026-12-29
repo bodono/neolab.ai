@@ -111,7 +111,7 @@ describe("the arrival of the player's own candidate", () => {
     expect(text("What your tests say")).toContain("so you would be guessing");
     expect(text("What nobody knows")).toContain("Only a launch settles that");
     expect(text("What nobody knows")).toContain("Never tested: alignment");
-    expect(text("The race")).toContain("No rival has a candidate yet.");
+    expect(text("The race")).toContain("No rival is preparing a launch yet.");
   });
 
   it("shows a lab that did test what each trait looks like, and what stays open", () => {
