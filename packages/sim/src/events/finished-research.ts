@@ -2,6 +2,11 @@ import type { CompiledContent, EventEffectDefinition } from "@neolab/content-sch
 
 import { THROUGHPUT_TARGET } from "../compute/flops.ts";
 import type { GameState, LabState } from "../model/state.ts";
+import {
+  asCustomersFeelIt,
+  INVESTOR_OFFER_TARGET,
+  livesOnItsSales,
+} from "./investor-mood.ts";
 
 export const FINISHED_RESEARCH_LEVEL = 100;
 
@@ -72,7 +77,8 @@ export function touchesOnlyFinishedResearch(
 /**
  * An event's effect as it lands on the lab of today. Once every capability programme is
  * finished, faster or slower research would change nothing. The GPUs that did it now
- * train and serve, so the effect lands on those instead, and still costs or pays.
+ * train and serve, so the effect lands on those instead, and still costs or pays. In the
+ * same way, what investors think reaches the customers of a lab that lives on its sales.
  */
 export function effectAsItLands(
   state: Readonly<GameState>,
@@ -86,6 +92,13 @@ export function effectAsItLands(
     };
   }
   const lab = state.labs[state.run.playerLabId];
+  if (
+    effect.kind === "add-modifier" &&
+    effect.operation === "multiply" &&
+    effect.target === INVESTOR_OFFER_TARGET
+  ) {
+    return livesOnItsSales(state) ? asCustomersFeelIt(effect) : effect;
+  }
   if (
     lab === undefined ||
     effect.kind !== "add-modifier" ||

@@ -780,13 +780,13 @@ export function PapersThisWeekDialog({
   papers,
   runtime,
   view,
-  onPublished,
+  onDecided,
   onRead,
 }: {
   readonly papers: readonly ResearchPaperView[];
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
-  readonly onPublished: (paperIds: readonly string[]) => void;
+  readonly onDecided: (paperIds: readonly string[]) => void;
   readonly onRead: (paperId: string) => void;
 }): ReactElement {
   const aura = papers.reduce((sum, paper) => sum + (paper.publicationAuraAward ?? 0), 0);
@@ -794,11 +794,22 @@ export function PapersThisWeekDialog({
     (sum, paper) => sum + (paper.publicationScoreAward ?? 0),
     0,
   );
-  const publishable = papers.every(
-    (paper) =>
-      runtime.validate(publicationPolicyCommand(view, paper.paperId, "publish-openly"))
-        .ok,
-  );
+  type Policy = ChoosePublicationPolicyCommand["policy"];
+  const allowed = (policy: Policy): boolean =>
+    papers.every(
+      (paper) =>
+        runtime.validate(publicationPolicyCommand(view, paper.paperId, policy)).ok,
+    );
+  const decideAll = (policy: Policy): void => {
+    for (const paper of papers) {
+      runtime.dispatch(
+        publicationPolicyCommand(runtime.getView(), paper.paperId, policy),
+      );
+    }
+    onDecided(papers.map(({ paperId }) => paperId));
+  };
+  const promiseWarning = view.politics.office.promise?.warnings.secret;
+  const couldComeOut = papers.some((paper) => paper.secretIfKept === true);
   return (
     <div className="modal-backdrop discovery-backdrop">
       <section
@@ -814,8 +825,8 @@ export function PapersThisWeekDialog({
         </h2>
         <p className="milestone-summary">
           {BUSY_WEEKS[earlierBusyWeeks(view, papers) % BUSY_WEEKS.length]} Publishing
-          shares the science with every lab, and earns the applause. To keep one secret,
-          open it first.
+          shares the science with every lab, and earns the applause. A secret earns none,
+          and rivals must find it for themselves. To decide one at a time, open it.
         </p>
         <ul>
           {papers.map((paper) => (
@@ -841,23 +852,28 @@ export function PapersThisWeekDialog({
           <button
             className="primary"
             type="button"
-            disabled={!publishable}
-            onClick={() => {
-              for (const paper of papers) {
-                runtime.dispatch(
-                  publicationPolicyCommand(
-                    runtime.getView(),
-                    paper.paperId,
-                    "publish-openly",
-                  ),
-                );
-              }
-              onPublished(papers.map(({ paperId }) => paperId));
-            }}
+            disabled={!allowed("publish-openly")}
+            onClick={() => decideAll("publish-openly")}
           >
             Publish all · +{String(aura)} Aura · +{score.toLocaleString("en-US")} score
           </button>
+          <button
+            className="secondary"
+            type="button"
+            disabled={!allowed("keep-secret")}
+            onClick={() => decideAll("keep-secret")}
+          >
+            Keep all secret
+          </button>
         </div>
+        {couldComeOut ? (
+          <p className="papers-kept-note">
+            What you keep becomes a secret that somebody could reveal.
+          </p>
+        ) : null}
+        {promiseWarning === undefined ? null : (
+          <p className="office-promise-warning">{promiseWarning}</p>
+        )}
       </section>
     </div>
   );
