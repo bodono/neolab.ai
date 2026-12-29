@@ -13158,6 +13158,7 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
 }
 .candidate-retirement-composer label span {
   display: grid;
+  align-content: start;
   gap: 4px;
 }
 .candidate-retirement-composer label strong {
