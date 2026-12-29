@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 
 import { MUSIC_ASSETS } from "./audio-catalogue.ts";
 import { useAudio } from "./audio-provider.tsx";
@@ -19,6 +19,7 @@ export function AudioControl(): ReactElement {
   } = useAudio();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [titleOverflows, setTitleOverflows] = useState(false);
+  const controlRef = useRef<HTMLDivElement>(null);
   const titleViewportRef = useRef<HTMLSpanElement>(null);
   const titleTextRef = useRef<HTMLSpanElement>(null);
   const unavailable = playbackState === "unavailable";
@@ -60,8 +61,27 @@ export function AudioControl(): ReactElement {
     return () => observer.disconnect();
   }, [trackTitle]);
 
+  // The open panel lies over the page, so it leaves on Escape or a press elsewhere.
+  useEffect(() => {
+    if (!settingsOpen) return undefined;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setSettingsOpen(false);
+    };
+    const onPress = (event: PointerEvent): void => {
+      if (controlRef.current?.contains(event.target as Node) !== true) {
+        setSettingsOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
+  }, [settingsOpen]);
+
   return (
-    <div className="audio-control">
+    <div className="audio-control" ref={controlRef}>
       <span
         className="audio-now-playing"
         aria-live="polite"

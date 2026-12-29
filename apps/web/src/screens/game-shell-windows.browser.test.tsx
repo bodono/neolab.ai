@@ -158,4 +158,17 @@ describe("windows on the whole game screen", () => {
       expect(top).toBeLessThan(window.innerHeight / 2);
     });
   });
+
+  it("opens the next page at its top from half-way down this one", async () => {
+    press("Decide later", reachQuestion());
+    const top = (): number =>
+      document.getElementById("game-workspace-top")!.getBoundingClientRect().top;
+    document.documentElement.scrollTop = document.documentElement.scrollHeight;
+    expect(top()).toBeLessThan(0);
+    press("Deployment Crisis", document.querySelector("nav")!);
+    await vi.waitFor(() => {
+      expect(top()).toBeGreaterThan(0);
+      expect(top()).toBeLessThan(window.innerHeight / 2);
+    });
+  });
 });

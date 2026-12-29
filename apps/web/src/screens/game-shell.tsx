@@ -207,6 +207,16 @@ function revealPanel(preferredTargetId: string): void {
   });
 }
 
+/** A page opened from half-way down another one starts at its top. */
+function showPageFromTop(): void {
+  window.requestAnimationFrame(() => {
+    const top = document.getElementById("game-workspace-top");
+    if (top !== null && top.getBoundingClientRect().top < 0) {
+      top.scrollIntoView({ block: "start" });
+    }
+  });
+}
+
 export function GameShell({
   onRestart,
   onHighScores,
@@ -601,6 +611,7 @@ export function GameShell({
     options: { readonly preserveEvaluationTarget?: boolean } = {},
   ): void {
     markSentElsewhere();
+    showPageFromTop();
     if (nextSection !== "models") setRequestedModelId(undefined);
     if (nextSection === "evaluations" && options.preserveEvaluationTarget !== true) {
       const currentModelId = view?.models.currentModelId;
@@ -676,7 +687,7 @@ export function GameShell({
   function openCandidateAlarm(modelId: string | undefined): void {
     // The crisis page can isolate and review its own model with one button.
     if (view?.endgame.active === true && view.endgame.candidate?.modelId === modelId) {
-      navigateSection("crisis");
+      revealAttentionPanel("crisis", "crisis-alarm-title");
       return;
     }
     setRequestedModelId(modelId);
@@ -2616,8 +2627,9 @@ export function GameShell({
           if (choice === "nominated") {
             // The next decision is on this page, so the clock is not handed over.
             setSection("crisis");
+            revealPanel("crisis-command-room");
           } else if (choice === "compare") {
-            navigateSection("crisis");
+            revealAttentionPanel("crisis", "crisis-board-title");
           } else if (choice === "test") {
             setEvaluationRequest({ modelId, workspace: "run", anchor: "model" });
             navigateSection("evaluations", { preserveEvaluationTarget: true });
@@ -2656,14 +2668,14 @@ export function GameShell({
               workspace: "overview",
               anchor: "safety-case",
             });
-            navigateSection("evaluations", { preserveEvaluationTarget: true });
+            revealAttentionPanel("evaluations", "model-safety-case");
           } else if (presentation?.kind === "model-incident-result") {
             setEvaluationRequest({
               modelId: presentation.modelId,
               workspace: "overview",
               anchor: "safety-case",
             });
-            navigateSection("evaluations", { preserveEvaluationTarget: true });
+            revealAttentionPanel("evaluations", "model-safety-case");
           } else if (presentation?.kind === "candidate-containment-incident") {
             openCandidateAlarm(presentation.modelId);
           } else if (presentation?.kind === "agi-work-complete") {
