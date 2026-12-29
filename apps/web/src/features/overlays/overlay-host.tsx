@@ -421,6 +421,18 @@ export function OverlayHost({
           : validation.errors.map((error) => error.message).join(" · ")
         : "a newer model is now current";
       const promised = view.politics.office.promise?.warnings.access;
+      const { usualAccess } = selection.item;
+      const usualCommand =
+        usualAccess === undefined || !stillCurrent
+          ? undefined
+          : setAutonomyCommand(view, usualAccess.level);
+      const grantUsual =
+        usualCommand === undefined || !runtime.validate(usualCommand).ok
+          ? undefined
+          : (): void => {
+              runtime.dispatch(usualCommand);
+              onAcknowledgePresentation(selection.item.key);
+            };
       return (
         <ModalFocusBoundary
           key={selection.item.key}
@@ -435,6 +447,7 @@ export function OverlayHost({
               ? {}
               : { promiseWarning: promised.text })}
             onDecline={() => onAcknowledgePresentation(selection.item.key)}
+            {...(grantUsual === undefined ? {} : { onGrantUsual: grantUsual })}
             onGrant={({ confirmationText, handOn }) => {
               if (!grantAvailable) return;
               const confirmedCommand = setAutonomyCommand(

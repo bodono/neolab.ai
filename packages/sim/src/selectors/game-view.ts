@@ -84,9 +84,10 @@ import {
   autonomyCostLabel,
   isStandingAccessLevel,
   quoteStandingAutonomy,
-  accessGrantCount,
+  accessRequestCount,
   autonomyResearchLabel,
   labHasGrantedAccess,
+  usualAccessBelow,
   wasGrantedAccess,
 } from "../models/autonomy.ts";
 import { autonomyBelievedDetectionChance } from "../models/autonomy-escalation.ts";
@@ -2191,8 +2192,15 @@ export interface AutonomyUnlockPresentationQueueItemView {
   readonly confirmationPhrase?: string;
   /** The newest earlier model that was given this rung, making this a reauthorization. */
   readonly previousAuthorisedModelDisplayName?: string;
-  /** Every yes the lab has given to earlier models, which picks the next joke. */
-  readonly previousGrants: number;
+  /** How often earlier models have asked for access, which picks the next joke. */
+  readonly previousRequests: number;
+  /** The keys that the model before this one had, when this one asks for more. */
+  readonly usualAccess?: {
+    readonly level: number;
+    readonly levelName: string;
+    readonly modelDisplayName: string;
+    readonly benefitLabel: string;
+  };
   /** True for the rungs that can be handed on to every new model by one order. */
   readonly canHandOn: boolean;
   /** Research speed with the access the model has now, to set beside the offer. */
@@ -7016,6 +7024,7 @@ export function projectGameView(
             right.generationIndex - left.generationIndex ||
             (left.id < right.id ? -1 : left.id > right.id ? 1 : 0),
         )[0];
+        const usual = usualAccessBelow(state, item.modelId, item.level);
         return {
           key: item.key,
           kind: item.kind,
@@ -7024,11 +7033,25 @@ export function projectGameView(
           createdAtTick: item.createdAt,
           level: item.level,
           levelName: rule.displayName,
-          previousGrants: accessGrantCount(
+          previousRequests: accessRequestCount(
             (unlockOwnerLab?.models.modelIds ?? []).flatMap((modelId) =>
               modelId === item.modelId ? [] : (state.models[modelId] ?? []),
             ),
           ),
+          ...(usual === undefined
+            ? {}
+            : {
+                usualAccess: {
+                  level: usual.level,
+                  levelName: CANDIDATE_ACCESS_RULES[usual.level].displayName,
+                  modelDisplayName:
+                    state.models[usual.modelId]?.displayName ?? "The last model",
+                  benefitLabel: autonomyBenefitLabel(
+                    CANDIDATE_ACCESS_RULES[usual.level],
+                    unlockModel?.measuredCapability?.frontierCapability ?? 0,
+                  ),
+                },
+              }),
           researchNow: autonomyResearchLabel(
             unlockModel?.accessLevel ?? 0,
             unlockModel?.measuredCapability?.frontierCapability ?? 0,
