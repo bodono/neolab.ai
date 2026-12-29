@@ -1728,7 +1728,9 @@ export function GameShell({
             {researcherPauseActive ? (
               <small>
                 {researcherNeedingAttention === undefined
-                  ? `${departedResearcherName ?? "A researcher"} has left the lab, and there is nothing left to answer. The Lab feed says why.`
+                  ? pendingResearcherDeparture?.reason === "dismissed"
+                    ? `You let ${pendingResearcherDeparture.researcherDisplayName} go. Their place on the team is free.`
+                    : `${departedResearcherName ?? "A researcher"} has left the lab, and there is nothing left to answer. The Lab feed says why.`
                   : researcherAttentionWarning === "Ultimatum pending"
                     ? `${researcherNeedingAttention.displayName} has issued an ultimatum with ${String(researcherNeedingAttention.ultimatum?.expiresInWeeks ?? 4)} weeks remaining. Review their dossier before advancing time.`
                     : researcherNeedingAttention.rivalApproach === undefined
