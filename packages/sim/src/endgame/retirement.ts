@@ -44,6 +44,7 @@ import {
 } from "./archive-recovery.ts";
 import {
   agiComponentsComplete,
+  candidateDeclarationPauseFor,
   eligibleProgrammeCandidateModelIds,
   otherHeldCandidateIds,
 } from "./candidate-programme.ts";
@@ -264,10 +265,25 @@ function shutdownBeganBeforeNomination({ endgame }: Readonly<GameState>): boolea
 }
 
 /** When a model the lab keeps can be nominated, once the checks are over. */
-function nominationAfterChecks(state: Readonly<GameState>): string {
+function nominationAfterChecks(
+  state: Readonly<GameState>,
+  keptModelIds: readonly ModelId[],
+  checkWeeks: number,
+): string {
+  // The pause after a launch that fell short can outlast the checks.
+  const paused = Math.min(
+    ...keptModelIds.map((id) => {
+      const model = state.models[id];
+      return model === undefined ? 0 : candidateDeclarationPauseFor(state, model);
+    }),
+  );
+  const when =
+    paused > checkWeeks
+      ? `can be nominated in ${String(paused)} weeks, when the pause after your last launch ends`
+      : "can be nominated after that";
   return agiComponentsComplete(state, state.run.playerLabId)
-    ? "can be nominated after that"
-    : "can be nominated after that, once the four works are finished";
+    ? when
+    : `${when}, once the four works are finished`;
 }
 
 /** Earlier retirements that ended in a recovery, each of which makes the next longer. */
@@ -536,7 +552,7 @@ function retirementRecoveryWarning(
       more.length === 0
         ? (state.models[other]?.displayName ?? "The other candidate")
         : "Each other candidate";
-    return `If it works, the lab spends ${String(weeks)} weeks making sure every copy is gone, or ${String(weeksIfResisted)} if the model resists. ${kept} ${nominationAfterChecks(state)}.`;
+    return `If it works, the lab spends ${String(weeks)} weeks making sure every copy is gone, or ${String(weeksIfResisted)} if the model resists. ${kept} ${nominationAfterChecks(state, [other, ...more], weeks)}.`;
   }
   const length =
     weeks === weeksIfResisted
@@ -1231,7 +1247,7 @@ function finishSpareShutdown(
   const weeks = contested
     ? RESISTED_SPARE_SHUTDOWN_CHECK_WEEKS
     : SPARE_SHUTDOWN_CHECK_WEEKS;
-  const nominable = nominationAfterChecks(tx.read());
+  const nominable = nominationAfterChecks(tx.read(), keptModelIds, weeks);
   tx.update((draft) => {
     const model = draft.models[modelId];
     const artifact = model?.candidateArtifact;

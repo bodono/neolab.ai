@@ -24,6 +24,7 @@ import {
   peekRunEntityId,
 } from "../model/state.ts";
 import { cashMillions, rating } from "../model/units.ts";
+import { formatGameWeekInText } from "../presentation/calendar-copy.ts";
 import { canBeUsed, retiredModelRefusal } from "../models/surviving.ts";
 import { processCapabilityTierMilestones } from "../models/tiers.ts";
 import { isProgressiveOpeningCreditAvailable } from "../campaign/progressive-opening.ts";
@@ -366,7 +367,7 @@ export function quoteProductisation(
   const blockers: string[] = [];
   if (launchHeldForContainment(state, request.labId)) {
     blockers.push(
-      "Candidate containment is in its postmortem phase; productisation resumes during the supervised rebuild",
+      `The lab is still making sure of its last candidate. Launches open again in ${formatGameWeekInText(launchesReopenAt(state) ?? state.run.tick)}`,
     );
   }
   if (model === undefined || model.ownerLabId !== request.labId) {
@@ -625,6 +626,13 @@ export function completeProductisation(
 
 /** Marks a finished launch whose external policy waits for containment to end. */
 export const CONTAINMENT_HELD_LAUNCH_FLAG = "deployment:launch-held-for-containment";
+
+/** The week in which the player's launches open again, while containment holds them. */
+export function launchesReopenAt(state: Readonly<GameState>): number | undefined {
+  return launchHeldForContainment(state, state.run.playerLabId)
+    ? state.endgameHistory.recoveryObligation?.quarantineEndsAt
+    : undefined;
+}
 
 /** Containment locks only the player's launches; rivals keep launching through it. */
 export function launchHeldForContainment(

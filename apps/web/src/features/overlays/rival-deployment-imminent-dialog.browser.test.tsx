@@ -96,4 +96,28 @@ describe("RivalDeploymentImminentDialog", () => {
     expect(text).toContain("Your own launch will be over in 1 week.");
     expect(text).not.toContain("POSSIBLE OUTCOMES");
   });
+
+  it("does not count down a launch that an alarm holds back", () => {
+    act(() =>
+      root.render(
+        <RivalDeploymentImminentDialog
+          warning={{
+            labName: "Humanic",
+            modelName: "Maude-9",
+            estimateLabel: "7–9 weeks",
+            latestWeeks: 9,
+            confidence: "medium",
+            earlierWarnings: { thisModel: 0, inAll: 1 },
+            ownLaunchWeeks: 1,
+            ownLaunchHeld: true,
+          }}
+          onContinue={vi.fn()}
+          onOpenRivalWatch={vi.fn()}
+        />,
+      ),
+    );
+    const text = mount.querySelector("[role='alertdialog']")?.textContent;
+    expect(text).toContain("Your own launch is blocked until you deal with its alarm.");
+    expect(text).not.toContain("over in 1 week");
+  });
 });
