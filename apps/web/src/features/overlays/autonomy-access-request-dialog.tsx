@@ -239,8 +239,10 @@ export function AutonomyAccessRequestDialog({
             <span>
               <strong>Give every new model the same keys, without asking me</strong>
               <small>
-                Convenient, which is how most access reviews end. Change it on the AGI
-                page.
+                {item.previousRequests === 0
+                  ? "Convenient, which is how most access reviews end. "
+                  : ""}
+                Change it on the AGI page.
               </small>
             </span>
           </label>
