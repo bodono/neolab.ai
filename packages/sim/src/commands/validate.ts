@@ -35,6 +35,7 @@ import {
 import { quoteTrainingRun } from "../training/training.ts";
 import {
   WARNING_WAIT_WEEKS,
+  warningCanWait,
   quoteAnomalyAction,
   quoteEvaluation,
 } from "../evaluations/evaluations.ts";
@@ -817,7 +818,11 @@ function validateAnomalyAction(
             : "Only an unresolved anomaly can be dismissed",
     });
   }
-  if (command.kind === "defer-anomaly" && anomaly.askAgainAt !== undefined) {
+  if (
+    command.kind === "defer-anomaly" &&
+    statusAllowed &&
+    !warningCanWait(state, content, command.anomalyId)
+  ) {
     errors.push({
       code: "warning-already-put-off",
       message: "This warning has already been put off once",

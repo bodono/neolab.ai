@@ -1855,7 +1855,10 @@ export function AnomalyInvestigationDialog({
               <footer className="anomaly-dialog-actions anomaly-later-choice">
                 <p>
                   Not ready? The warning stays open and asks again in{" "}
-                  {String(anomaly.canWaitWeeks)} weeks. That works once.
+                  {String(anomaly.canWaitWeeks)} weeks.{" "}
+                  {anomaly.hasWaited === true
+                    ? "It has waited before, and may again, because the lab can't pay for an investigation yet."
+                    : "That works once, unless the lab can't pay for an investigation then."}
                 </p>
                 <button
                   className="secondary"

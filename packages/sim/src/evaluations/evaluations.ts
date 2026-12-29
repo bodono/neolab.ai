@@ -1468,11 +1468,32 @@ export function dismissAnomaly(tx: SimulationTransaction, anomalyId: AnomalyId):
 /** How long a warning waits for an answer once the player has put it off. */
 export const WARNING_WAIT_WEEKS = 8;
 
-/** Leaves the warning open, costs nothing, and asks again once. */
-export function deferAnomaly(tx: SimulationTransaction, anomalyId: AnomalyId): void {
-  const anomaly = tx.read().anomalies[anomalyId];
-  if (anomaly?.status !== "unresolved" || anomaly.askAgainAt !== undefined) {
-    throw new Error("Only a warning that has not waited yet can wait");
+/**
+ * A warning can wait once. After that it can wait only while the lab has no money or
+ * Aura to look into it: a choice with one open door is not a choice.
+ */
+export function warningCanWait(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  anomalyId: AnomalyId,
+): boolean {
+  const anomaly = state.anomalies[anomalyId];
+  if (anomaly?.status !== "unresolved") return false;
+  if (anomaly.askAgainAt === undefined) return true;
+  return (
+    !warningIsWaiting(anomaly, state.run.tick) &&
+    quoteAnomalyAction(state, content, anomalyId).blockers.length > 0
+  );
+}
+
+/** Leaves the warning open, costs nothing, and asks again later. */
+export function deferAnomaly(
+  tx: SimulationTransaction,
+  content: CompiledContent,
+  anomalyId: AnomalyId,
+): void {
+  if (!warningCanWait(tx.read(), content, anomalyId)) {
+    throw new Error("This warning can't wait any longer");
   }
   tx.update((draft) => {
     const mutable = draft.anomalies[anomalyId];

@@ -447,6 +447,7 @@ import {
   warningIsWaiting,
   anomalySeverityLabel,
   practiceXpFromTest,
+  warningCanWait,
 } from "../evaluations/evaluations.ts";
 import { arrivalIsCurrent, earlierArrivals } from "../endgame/candidate-arrival.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
@@ -1498,6 +1499,8 @@ export interface AnomalyView {
   readonly investigationDueAtTick?: number;
   /** The player put the warning off, and it asks again after this many weeks. */
   readonly asksAgainInWeeks?: number;
+  /** It has been put off before. */
+  readonly hasWaited?: true;
   /** How long the warning would wait, while it can still be put off. */
   readonly canWaitWeeks?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
@@ -5417,9 +5420,10 @@ function projectModels(
           warningIsWaiting(anomaly, state.run.tick)
             ? { asksAgainInWeeks: anomaly.askAgainAt - state.run.tick }
             : {}),
-          ...(anomaly.status === "unresolved" && anomaly.askAgainAt === undefined
+          ...(warningCanWait(state, content, anomaly.id)
             ? { canWaitWeeks: WARNING_WAIT_WEEKS }
             : {}),
+          ...(anomaly.askAgainAt === undefined ? {} : { hasWaited: true }),
           ...(actionProject === undefined ||
           (actionProject.status !== "queued" &&
             actionProject.status !== "active" &&

@@ -16,7 +16,7 @@ import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
 import type { AnomalyId, ModelId, ProjectId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
-import { cashMillions, gpuCount, rating } from "../../model/units.ts";
+import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import type { RandomOracle } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
 import {
@@ -26,6 +26,7 @@ import {
   investigateAnomaly,
   setWarningOrder,
   startEvaluation,
+  warningCanWait,
 } from "../evaluations.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -172,6 +173,35 @@ describe("progressive-opening evaluation anomalies", () => {
       new Set(safetyEvaluations.flatMap((evaluation) => evaluation.anomalyIds)).size,
     ).toBe(1);
     expect(afterRedTeam.models[modelId]?.anomalies).toHaveLength(1);
+  });
+
+  it("lets a warning wait again only while the lab can't pay for an answer", () => {
+    const withBaseline = structuredClone(
+      completeBaseline(stateAt("frontier")),
+    ) as DeepMutable<GameState>;
+    const modelId =
+      withBaseline.labs[withBaseline.run.playerLabId]?.models.currentModelId;
+    const model = modelId === undefined ? undefined : withBaseline.models[modelId];
+    if (modelId === undefined || model === undefined) throw new Error("fixture missing");
+    model.hiddenSafety.deceptiveIntent = rating(90);
+    const state = structuredClone(
+      completeSafetyRung(withBaseline, modelId, "base:evaluation.alignment-interview"),
+    ) as DeepMutable<GameState>;
+    const warning = Object.values(state.anomalies)[0];
+    const lab = state.labs[state.run.playerLabId];
+    if (warning === undefined || lab === undefined) throw new Error("No warning");
+    lab.aura.spendable = 100;
+    lab.finance.cash = cashMillions(10_000);
+    const canWait = () => warningCanWait(state, content, warning.id);
+    expect(canWait()).toBe(true);
+    // It is waiting already, so there is nothing to put off.
+    warning.askAgainAt = tick(state.run.tick + 8);
+    expect(canWait()).toBe(false);
+    // It asks again, and the lab could look into it: this time it wants an answer.
+    warning.askAgainAt = tick(state.run.tick);
+    expect(canWait()).toBe(false);
+    lab.aura.spendable = 0;
+    expect(canWait()).toBe(true);
   });
 
   it("remembers how strong a warning looked before a later test saw more of it", () => {
