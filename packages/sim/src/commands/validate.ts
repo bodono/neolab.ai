@@ -130,7 +130,11 @@ import {
   findProsperityProgramme,
   programmeReadinessNow,
 } from "../prosperity/prosperity.ts";
-import { PUBLIC_WORKS_WEEKS, quotePublicWorks } from "../prosperity/public-works.ts";
+import {
+  PUBLIC_WORKS_WEEKS,
+  quotePublicWorks,
+  readinessThatFits,
+} from "../prosperity/public-works.ts";
 import {
   quoteDismissal,
   forecastPoachingDeparture,
@@ -2208,10 +2212,11 @@ export function validateCommand(
         return `You told everybody yourself: Aura -${String(quote.auraCost)}, government trust ${quote.trustChange < 0 ? "" : "+"}${String(quote.trustChange)}`;
       }
       case "start-public-works": {
-        const { step } = quotePublicWorks(state, command.programmeId);
+        const readiness = programmeReadinessNow(state, content, command.programmeId);
+        const { step } = quotePublicWorks(state, command.programmeId, readiness);
         return step === undefined
           ? "Nothing left to pay for"
-          : `${step.name}: ${formatValuation(step.costMillions)} paid. Finished in ${String(PUBLIC_WORKS_WEEKS)} weeks, for +${String(step.readiness)} readiness`;
+          : `${step.name}: ${formatValuation(step.costMillions)} paid. Finished in ${String(PUBLIC_WORKS_WEEKS)} weeks, for +${String(readinessThatFits(step, readiness))} readiness`;
       }
       case "leave-government-programme": {
         const exit = quoteGovernmentProgrammeExit(

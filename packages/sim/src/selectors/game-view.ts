@@ -2038,6 +2038,8 @@ export interface FundraisingView {
     readonly durationWeeks: number;
     readonly offerCount: number;
     readonly estimatedCashRangeMillions: readonly [number, number];
+    /** Weeks until bankruptcy, when this round would bring its offers too late for it. */
+    readonly bankruptcyFirstInWeeks?: number;
     readonly available: boolean;
     readonly blockers: readonly string[];
   }[];
@@ -6505,6 +6507,10 @@ export function projectGameView(
       durationWeeks: quote.durationWeeks,
       offerCount: quote.offerCount,
       estimatedCashRangeMillions: quote.estimatedCashRangeMillions,
+      ...(finance.insolvencyClock.active &&
+      quote.durationWeeks >= finance.insolvencyClock.remainingWeeks
+        ? { bankruptcyFirstInWeeks: finance.insolvencyClock.remainingWeeks }
+        : {}),
       available: quote.blockers.length === 0,
       blockers: [...quote.blockers],
     };

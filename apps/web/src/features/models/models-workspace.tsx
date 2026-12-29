@@ -3270,7 +3270,11 @@ function TrainingDialog({
                         .join(", ") ||
                         `${quote.reservedPhysicalGpus.toLocaleString("en-US")} GPUs`}
                     </dd>
-                    <small>Unavailable to research and serving during training</small>
+                    <small>
+                      {leaves?.stopsSomething === true
+                        ? leaves.text
+                        : "Unavailable to research and serving during training"}
+                    </small>
                   </div>
                   <div>
                     <dt>Fleet impact</dt>

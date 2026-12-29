@@ -33,6 +33,30 @@ interface AdvisoryRecommendation {
   readonly urgency: "now" | "next" | "watch";
 }
 
+/** Below $0 with no round to start: what the lab can still do about it by itself. */
+function moneyWithoutInvestors(view: GameView): AdvisoryRecommendation {
+  const { remainingWeeks } = view.finance.insolvencyClock;
+  const [cheapest] = view.fundraising.campaigns;
+  const shortOfAura =
+    cheapest !== undefined && cheapest.auraCost > view.topBar.aura.spendable;
+  const why = shortOfAura
+    ? `A ${cheapest.displayName} costs ${String(cheapest.auraCost)} Aura and the lab has ${String(Math.floor(view.topBar.aura.spendable))}. Published papers earn more.`
+    : "No funding round can start now.";
+  const canSell = view.compute.sellablePhysicalGpus > 0;
+  return {
+    id: "money-without-investors",
+    score: 111,
+    adviser: "CFO",
+    title: `Nobody else can pay the bills, and there ${remainingWeeks === 1 ? "is 1 week" : `are ${String(remainingWeeks)} weeks`} left`,
+    reason: canSell
+      ? `${why} Selling GPUs brings in cash straight away.`
+      : `${why} A model on sale brings in cash, and running fewer things at once saves it.`,
+    actionLabel: canSell ? "Sell some GPUs" : "Open Models",
+    destination: canSell ? "buy-compute" : "models",
+    urgency: "now",
+  };
+}
+
 interface AdvisoryBoardProps {
   readonly view: GameView;
   readonly paused: boolean;
@@ -109,7 +133,7 @@ export function buildAdvisoryRecommendations(
   const constructionRunning = projectIsRunning(view, "construction");
   const hasMajorProjectSlot = view.facilities.capacity.slotsForNewWork > 0;
   const availableCampaign = view.fundraising.campaigns.find(
-    (campaign) => campaign.available,
+    (campaign) => campaign.available && campaign.bankruptcyFirstInWeeks === undefined,
   );
   const availableOffer = view.fundraising.offers
     .filter((offer) => offer.status === "available")
@@ -204,6 +228,8 @@ export function buildAdvisoryRecommendations(
       destination: "fundraising",
       urgency: view.finance.runway.band === "critical" ? "now" : "next",
     });
+  } else if (!fundraisingRunning && view.finance.insolvencyClock.active) {
+    recommendations.push(moneyWithoutInvestors(view));
   }
 
   const heldFor = view.facilities.capacity.slotsHeldFor;
