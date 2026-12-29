@@ -118,6 +118,18 @@ describe("PublicProgrammesPanel in Chromium", () => {
     expect(mount.textContent).toContain("Not enough cash.");
   });
 
+  it("sells only the points that still fit below 100", () => {
+    const [first, ...rest] = steps;
+    if (first === undefined) throw new Error("steps missing");
+    show({ steps: [{ ...first, readiness: 1, readinessWasted: 3 }, ...rest] });
+    expect(mount.querySelector("button.secondary")?.textContent).toBe(
+      "Pay $25B · +1 readiness",
+    );
+    expect(mount.textContent).toContain(
+      "It would add 4, but no programme goes above 100.",
+    );
+  });
+
   it("counts down a running step instead of offering another", () => {
     const [first, second] = steps;
     if (first === undefined || second === undefined) throw new Error("steps missing");
