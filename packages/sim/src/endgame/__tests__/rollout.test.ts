@@ -743,6 +743,37 @@ describe("deployment rollout", () => {
     );
   });
 
+  it("asks the route's own question in new words when the lab launches that way again", () => {
+    const reached = reachFinalReview();
+    let state = dispatch(reached.state, {
+      kind: "choose-deployment-mode",
+      modeId: "adaptive-monitored-rollout",
+    });
+    state = resolvePoliticalRestrictionIfRequired(state);
+    state = advanceUntil(
+      state,
+      (candidate) =>
+        candidate.endgame.stage === "rollout" &&
+        candidate.endgame.currentBeat === "first-operation" &&
+        candidate.endgame.awaitingDecision,
+    );
+    const first = rolloutDecisionContext(state);
+    const after = (deploymentModeId: string) => {
+      const later = mutable(state);
+      later.endgameHistory.closedCrises = [
+        { rolloutAudit: { deploymentModeId } },
+      ] as unknown as NonNullable<typeof later.endgameHistory.closedCrises>;
+      return rolloutDecisionContext(later);
+    };
+    const second = after("adaptive-monitored-rollout");
+    expect(second?.title).not.toBe(first?.title);
+    expect(second?.body).not.toBe(first?.body);
+    // The answers and what they do stay the same.
+    expect({ ...second, title: "", body: "" }).toEqual({ ...first, title: "", body: "" });
+    // Another route asked another question, so this one is still new.
+    expect(after("fortress-contained-pilot")?.title).toBe(first?.title);
+  });
+
   it("does not manifest deceptive behaviour from intent without deceptive capability", () => {
     const reached = reachFinalReview();
     let state = dispatch(reached.state, {

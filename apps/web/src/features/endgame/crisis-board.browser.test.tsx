@@ -1339,7 +1339,8 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     };
     const over = show();
     expect(over).toContain("The recovery is over");
-    expect(over).toContain("It grants +15 trust.");
+    // It was read twice by now, and it speaks of a quarantine still to come.
+    expect(over).not.toContain("It grants +15 trust.");
     expect(over).not.toContain("still need time to recover");
     expect(over).toContain("QuarantineDone");
     expect(document.querySelector(".endgame-live-clocks")?.textContent).toContain(
@@ -1489,6 +1490,10 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       );
     expect(question?.textContent).toContain("Fix it, launch it, or withdraw it?");
     expect(question?.textContent).toContain("1 option, from 3 weeks.");
+    // A fix closes this chapter, so the order of the two matters.
+    expect(question?.textContent).toContain(
+      "After a fix comes the launch, so test it again first if you mean to.",
+    );
     expect(document.querySelector(".targeted-safety-responses")).toBeNull();
     expect(document.querySelector(".proof-composer-columns")).toBeNull();
 
@@ -1496,6 +1501,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     const fixes = document.querySelector(".targeted-safety-responses")?.textContent;
     expect(fixes).toContain("Strengthen the monitoring");
     expect(fixes).not.toContain("Proceed without further safety work");
+    expect(fixes).toContain("Then comes the launch, with no more tests.");
+    // Only said when a diagnosis is on offer.
+    expect(fixes).not.toContain("A diagnosis does not use up the choice.");
 
     act(() => button("Choose the test")?.click());
     expect(document.querySelector(".targeted-safety-responses")).toBeNull();
@@ -1579,6 +1587,9 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(document.querySelector(".crisis-next-step")?.textContent).not.toContain(
       "Test it again",
+    );
+    expect(document.querySelector(".crisis-next-step")?.textContent).not.toContain(
+      "After a fix comes the launch",
     );
     expect(document.querySelectorAll(".crisis-next-step article")).toHaveLength(3);
   });

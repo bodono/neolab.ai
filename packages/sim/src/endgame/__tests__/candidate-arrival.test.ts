@@ -235,6 +235,22 @@ describe("the arrival of the player's own candidate", () => {
     ).not.toThrow();
   });
 
+  it("offers a test that the lab can order today before one that it can't", () => {
+    const { state } = advanceOneTick(qualifyPlayerModel().state, content);
+    const { nextTest } = arrival(state);
+    if (nextTest === undefined) throw new Error("A new candidate has tests left");
+    expect(nextTest.blocker).toBeUndefined();
+    expect(nextTest.quickestWeeks).toBeLessThanOrEqual(nextTest.durationWeeks);
+
+    const broke = structuredClone(state) as DeepMutable<GameState>;
+    const lab = broke.labs[broke.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    lab.finance.cash = -1e9 as typeof lab.finance.cash;
+    lab.aura.spendable = 0;
+    lab.compute.lots = [];
+    expect(arrival(broke).nextTest?.blocker).toMatch(/\S/);
+  });
+
   it("says the odds are unknowable and nothing was tested when nothing was", () => {
     const { state } = advanceOneTick(qualifyPlayerModel().state, content);
     const item = arrival(state);

@@ -249,6 +249,29 @@ describe("endgame capability proof composer", () => {
     expect(new Set([first.summary, second.summary, third.summary]).size).toBe(3);
   });
 
+  it("does not end every calm result on the same sentence", () => {
+    const { state, model } = candidateState("genuine");
+    const consequences = Array.from({ length: 5 }, (_, count) => {
+      state.endgameHistory.closedCrises = [
+        {
+          capabilityProofHistory: Array.from({ length: count }, () => ({
+            resultId: "disputed",
+          })),
+        },
+      ] as unknown as NonNullable<typeof state.endgameHistory.closedCrises>;
+      const proof = resolveCapabilityProof(
+        state,
+        model.id,
+        "generalist-gauntlet",
+        "independent-institutional",
+        0,
+      );
+      expect(proof.resultId).not.toBe("disputed");
+      return proof.consequence;
+    });
+    expect(new Set(consequences).size).toBe(5);
+  });
+
   it("escalates repeated disputes instead of offering a free loop", () => {
     const { state, model } = candidateState("not-genuine");
     model.reliability = rating(0);

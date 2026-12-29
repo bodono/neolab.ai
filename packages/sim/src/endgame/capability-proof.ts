@@ -552,17 +552,28 @@ const PROOF_SUMMARIES: Readonly<Record<ResolvedProofId, readonly [string, ...str
     ],
   };
 
+/** What follows a result that changes nothing outside the lab. */
+const CALM_RESULTS = [
+  "The result goes into the file, and the world takes it calmly.",
+  "It makes page nineteen of one newspaper, beside the crossword.",
+  "The world nods, and goes back to its lunch.",
+  "Nobody outside the building notices. It is raining, and there is football.",
+  "The news is read out once on the radio, after the traffic.",
+] as const;
+
 /** How often the lab has had this result, in this crisis and in the ones before. */
 function earlierProofs(
   state: Readonly<GameState>,
-  resultId: CapabilityProofResultId,
+  resultId?: CapabilityProofResultId,
 ): number {
   const now =
     "capabilityProofHistory" in state.endgame ? state.endgame.capabilityProofHistory : [];
   const before = (state.endgameHistory.closedCrises ?? []).flatMap(
     (crisis) => crisis.capabilityProofHistory,
   );
-  return [...before, ...now].filter((proof) => proof.resultId === resultId).length;
+  return [...before, ...now].filter(
+    (proof) => resultId === undefined || proof.resultId === resultId,
+  ).length;
 }
 
 export function resolveCapabilityProof(
@@ -655,7 +666,7 @@ export function resolveCapabilityProof(
     ...(consequenceId === undefined ? {} : { consequenceId }),
     consequence:
       consequenceId === undefined
-        ? "The result goes into the file, and the world takes it calmly."
+        ? (CALM_RESULTS[earlierProofs(state) % CALM_RESULTS.length] ?? CALM_RESULTS[0])
         : CONSEQUENCE_COPY[consequenceId],
     hiddenAudit: {
       genuineSuperintelligence: genuine,
