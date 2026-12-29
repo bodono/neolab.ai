@@ -37,12 +37,21 @@ function shutdownText({
     : `No danger from this model, and no launch either. The lab then has to recover for ${wait}.`;
 }
 
+/** What can be said about any candidate on its first day. One line for each. */
+const MIGHT_BE = [
+  "It behaves like the thing every lab has been racing to build. So would a very good imitation.",
+  "It may be the most important thing your lab ever makes, or the best impression of it.",
+  "It meets every requirement. The requirements were written by people who had never met one.",
+  "Everybody who has talked to it came out a little quiet. That is not evidence, but it is something.",
+  "On paper this is the one. Paper has been wrong before.",
+  "The team has started to say 'it' in a different voice. The numbers can't tell them whether they should.",
+] as const;
+
 function openingLine(item: Item): string {
   if (item.lineageFinding?.genuine === true) {
     return "An earlier launch proved this line of models real. Whether this one is safe is a separate question, and it has not been answered.";
   }
-  const might =
-    "It behaves like the thing every lab has been racing to build. So would a very good imitation.";
+  const might = MIGHT_BE[item.earlierArrivals % MIGHT_BE.length] ?? MIGHT_BE[0];
   if (!item.justTrained)
     return `The wait is over, and this model still qualifies. ${might}`;
   return item.earlierCrises > 0

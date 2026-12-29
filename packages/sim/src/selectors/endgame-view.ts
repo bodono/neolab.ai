@@ -936,6 +936,8 @@ export type EndgameView =
     }
   | {
       readonly active: true;
+      /** How many candidates this lab has already taken through a crisis. */
+      readonly earlierCrises: number;
       readonly stage:
         | "candidate-activation"
         | "confirmation"
@@ -2388,6 +2390,7 @@ export function projectEndgameView(
   const paused = endgameClockStopReason(state) !== undefined;
   return {
     active: true,
+    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
     stage: state.endgame.stage,
     stageLabel: STAGE_LABELS[state.endgame.stage],
     crisisStartedAtTick: enteredAt,

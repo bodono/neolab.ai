@@ -134,6 +134,7 @@ describe("EventResultDialog", () => {
               {
                 meta: { tick: 1 },
                 eventQueue: { items },
+                endgame: { active: false },
                 presentationQueue: [],
                 world: { rivals: [] },
               } as unknown as GameView

@@ -77,7 +77,7 @@ describe("DecisionEventDialog", () => {
       root.render(
         <DecisionEventDialog
           item={shown}
-          view={{ meta: { tick: 40 } } as unknown as GameView}
+          view={{ meta: { tick: 40 }, endgame: { active: false } } as unknown as GameView}
           runtime={{ dispatch: vi.fn() } as unknown as BrowserGameRuntime}
           closable
           onClose={vi.fn()}

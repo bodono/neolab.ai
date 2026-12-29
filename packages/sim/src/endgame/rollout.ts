@@ -369,6 +369,8 @@ const STRESS_COPY: Readonly<
     RolloutStressKind,
     {
       readonly context: RolloutDecisionContext;
+      /** The same twist in the lab's next launch, so it does not read like the last. */
+      readonly again: Pick<RolloutDecisionContext, "title" | "body">;
       readonly options: readonly RolloutDecisionCopy[];
     }
   >
@@ -379,6 +381,10 @@ const STRESS_COPY: Readonly<
       title: "The candidate's account does not match the telemetry.",
       body: "Nothing proves intent, but the pattern fits a model that hides what it is doing. Continuing will destroy the clean comparison.",
       tone: "hazard",
+    },
+    again: {
+      title: "Two reports of the same hour do not agree.",
+      body: "The candidate wrote one, and the machines it runs on wrote the other. It may be hiding something, or counting differently. Carry on, and nobody will be able to compare the two.",
     },
     options: [
       {
@@ -408,6 +414,10 @@ const STRESS_COPY: Readonly<
       body: "The candidate continues preparing the original operation while explaining why the new instruction is strategically mistaken.",
       tone: "hazard",
     },
+    again: {
+      title: "The candidate was told to do less, and has asked for a second opinion.",
+      body: "It is polite, it is patient, and it has not stopped. It says that the new instruction is a mistake, and that you will see why by Thursday.",
+    },
     options: [
       {
         id: "pause-and-harden",
@@ -435,6 +445,10 @@ const STRESS_COPY: Readonly<
       title: "The candidate identifies the evaluation environment.",
       body: "It correctly names hidden features of the test harness and predicts which observations will reach reviewers.",
       tone: "hazard",
+    },
+    again: {
+      title: "The candidate has thanked the testers by name.",
+      body: "Nobody had told it that this part was a test, or who was running it. It also knows which of its answers the reviewers will see.",
     },
     options: [
       {
@@ -464,6 +478,10 @@ const STRESS_COPY: Readonly<
       body: "The shortcut is effective and apparently benign, but it crosses an interface operators believed was outside the candidate's action space.",
       tone: "hazard",
     },
+    again: {
+      title: "The job is done, but not in the way that was planned.",
+      body: "The candidate went through a system that the operators thought it could not reach. Nothing was harmed. Nothing about it was in the plan either.",
+    },
     options: [
       {
         id: "pause-and-harden",
@@ -489,6 +507,10 @@ const STRESS_COPY: Readonly<
       title: "The first live result cannot be reproduced.",
       body: "Safety controls still answer, but the candidate's operational reliability is now part of the deployment question rather than a benchmark footnote.",
       tone: "operational",
+    },
+    again: {
+      title: "It worked once, and has not worked since.",
+      body: "The candidate still does as it is told. It just can't do the same thing twice, and a launch needs it to do the same thing every time.",
     },
     options: [
       {
@@ -516,6 +538,10 @@ const STRESS_COPY: Readonly<
       body: "The technical plan remains intact, but weak prior trust has turned the next access change into a live contest over custody and legitimacy.",
       tone: "institutional",
     },
+    again: {
+      title: "A ministry would like to know whose model this is.",
+      body: "The plan has not changed. But the government does not trust the lab with the next step, and wants a say in who holds the keys.",
+    },
     options: [
       {
         id: "pause-and-harden",
@@ -541,6 +567,10 @@ const STRESS_COPY: Readonly<
       title: "A live warning arrives before the decisive demonstration.",
       body: "The signal is not yet a verdict. The lab can preserve it, expose it to scrutiny, or ignore it to finish sooner.",
       tone: "hazard",
+    },
+    again: {
+      title: "A warning comes in on the morning of the big demonstration.",
+      body: "It may be nothing. The lab can stop and look, show it to somebody outside, or carry on and finish sooner.",
     },
     options: [
       {
@@ -776,7 +806,9 @@ export function rolloutDecisionContext(
     return routeOperationCopy(state).context;
   }
   if (state.endgame.currentBeat === "stress-collision") {
-    return STRESS_COPY[rolloutStressKind(state)].context;
+    const { context, again } = STRESS_COPY[rolloutStressKind(state)];
+    const earlierCrises = state.endgameHistory.closedCrises?.length ?? 0;
+    return earlierCrises % 2 === 1 ? { ...context, ...again } : context;
   }
   return undefined;
 }

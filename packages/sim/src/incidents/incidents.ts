@@ -33,8 +33,10 @@ import {
   INCIDENT_GOVERNMENT_FALLOUT,
   incidentCategoryLabel,
   incidentFineMillions,
+  incidentHeadline,
   incidentThreatLabel,
   selectIncidentKind,
+  toldIncidentKinds,
   type IncidentKindContext,
 } from "./incident-kinds.ts";
 
@@ -650,13 +652,16 @@ export function advanceIncidentChecks(
       deceptiveIntent: model.hiddenSafety.deceptiveIntent,
       situationalAwareness: model.hiddenSafety.situationalAwareness,
     };
+    const earlierKinds = toldIncidentKinds(tx.read().incidents);
     const kind = selectIncidentKind(
       category,
       kindContext,
       oracle,
       model.id,
       state.run.tick,
+      earlierKinds,
     );
+    const headline = incidentHeadline(kind, model.displayName, earlierKinds);
     audit.push(`kind=${kind.id}`);
     const incident: IncidentState = {
       key: `incident:${model.id}:${String(state.run.tick)}`,
@@ -692,7 +697,7 @@ export function advanceIncidentChecks(
         severity: incident.observedSeverity,
         contained: incident.contained,
         threatLabel: incidentThreatLabel(kind.id),
-        headline: kind.headline(model.displayName),
+        headline,
         auraLoss,
         fineMillions,
         governmentTrustLost,
@@ -705,7 +710,7 @@ export function advanceIncidentChecks(
       });
       draft.decisionLog.push({
         tick: draft.run.tick,
-        summary: `${incidentCategoryLabel(category)}: ${kind.headline(model.displayName)}`,
+        summary: `${incidentCategoryLabel(category)}: ${headline}`,
         category: "narrative",
         source: { kind: "system", id: incident.key },
         relatedIds: [incident.key],

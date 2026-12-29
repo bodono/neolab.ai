@@ -21,7 +21,7 @@ export {
 export {
   AUTONOMY_MODIFIER_TAG,
   STANDING_AUTONOMY_REQUIREMENTS,
-  accessGrantCount,
+  accessRequestCount,
   autonomyBenefitLabel,
   autonomyResearchLabel,
   autonomySafety,
@@ -33,6 +33,7 @@ export {
   reconcileAutonomyModifiers,
   setStandingAutonomy,
   updateAutonomyWeekly,
+  usualAccessBelow,
   wasGrantedAccess,
   type AutonomySafetyTone,
 } from "./autonomy.ts";
