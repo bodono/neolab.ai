@@ -489,7 +489,7 @@ events:
         knownCosts: []
         previewKey: event.safety.sandbagging.report.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.10, durationWeeks: 26, tags: [disclosed-uncertainty] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 26, tags: [disclosed-uncertainty] }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 10 }
         checks: []
         memories:

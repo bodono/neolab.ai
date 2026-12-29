@@ -122,6 +122,14 @@ function addedModifierLogSummary(
     effect.durationWeeks === undefined
       ? ""
       : ` for ${String(effect.durationWeeks)} week${effect.durationWeeks === 1 ? "" : "s"}`;
+  if (
+    effect.target === "lab.product.durationWeeks" &&
+    effect.operation === "add" &&
+    effect.value !== 0
+  ) {
+    const weeks = Math.abs(effect.value);
+    return `${subject} made every launch take ${compactLogNumber(weeks)} ${weeks === 1 ? "week" : "weeks"} ${effect.value > 0 ? "longer" : "less"}${duration}.`;
+  }
   switch (effect.operation) {
     case "add":
       if (effect.value === 0) return `${subject} left ${target} unchanged${duration}.`;

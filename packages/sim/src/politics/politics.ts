@@ -579,19 +579,24 @@ const BAND_MODIFIER_TAG = "politics-pressure-band";
 const BAND_MODIFIERS: Readonly<
   Record<
     GovernmentInterventionBand,
-    readonly { readonly target: string; readonly value: number }[]
+    readonly {
+      readonly target: string;
+      readonly operation: "add" | "multiply";
+      readonly value: number;
+    }[]
   >
 > = {
   monitoring: [],
-  reporting: [{ target: "lab.evaluation.cashCost", value: 1.05 }],
-  licensing: [{ target: "lab.product.durationWeeks", value: 1.1 }],
+  reporting: [{ target: "lab.evaluation.cashCost", operation: "multiply", value: 1.05 }],
+  // A whole week: a launch lasts a few weeks, so a tenth more would round away.
+  licensing: [{ target: "lab.product.durationWeeks", operation: "add", value: 1 }],
   restriction: [
-    { target: "lab.market.acquisitionRate", value: 0.85 },
-    { target: "lab.market.demandCeiling", value: 0.85 },
+    { target: "lab.market.acquisitionRate", operation: "multiply", value: 0.85 },
+    { target: "lab.market.demandCeiling", operation: "multiply", value: 0.85 },
   ],
   crisis: [
-    { target: "lab.market.acquisitionRate", value: 0.85 },
-    { target: "lab.market.demandCeiling", value: 0.85 },
+    { target: "lab.market.acquisitionRate", operation: "multiply", value: 0.85 },
+    { target: "lab.market.demandCeiling", operation: "multiply", value: 0.85 },
   ],
 };
 
@@ -727,7 +732,7 @@ export function updateGovernmentWeekly(
           source: { kind: "system", id: `politics:pressure-band:${labId}` },
           labId,
           target: definition.target,
-          operation: "multiply",
+          operation: definition.operation,
           value: definition.value,
           startsAt: draft.run.tick,
           tags: [BAND_MODIFIER_TAG, `band:${band}`],
@@ -813,7 +818,7 @@ export const GOVERNMENT_PROGRAMMES: Readonly<
     summary: "Serve government departments under a standing procurement agreement.",
     benefitLabel: "Payment tracks current accelerator prices",
     costLabel:
-      "Private revenue \u22128% \u00b7 launches take 10% longer \u00b7 dependence +12 \u00b7 attention +6",
+      "Private revenue \u22128% \u00b7 launches take 1 week longer \u00b7 dependence +12 \u00b7 attention +6",
     endgameLabel:
       "Long Pause strength +2 \u00b7 licensed-route fit +5 \u00b7 emergency-response strength +4",
     unlock: {
@@ -824,8 +829,8 @@ export const GOVERNMENT_PROGRAMMES: Readonly<
     standingModifiers: [
       {
         target: "lab.product.durationWeeks",
-        operation: "multiply",
-        value: 1.1,
+        operation: "add",
+        value: 1,
       },
       { target: "lab.revenue.all", operation: "multiply", value: 0.92 },
     ],

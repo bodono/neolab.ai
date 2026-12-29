@@ -309,3 +309,70 @@ describe("productisation duration modifiers", () => {
     expect(second.durationWeeks).toBe(4);
   });
 });
+
+describe("effects on launch time", () => {
+  /** Every effect in the content that names one of the launch-time targets. */
+  function launchTimeEffects(
+    value: unknown,
+    path = "",
+  ): { readonly path: string; readonly operation: unknown; readonly value: unknown }[] {
+    if (typeof value !== "object" || value === null) return [];
+    const own =
+      "target" in value &&
+      typeof value.target === "string" &&
+      /^lab\.product\.(?:firstProject\.)?durationWeeks$/.test(value.target)
+        ? [
+            {
+              path,
+              operation: "operation" in value ? value.operation : undefined,
+              value: "value" in value ? value.value : undefined,
+            },
+          ]
+        : [];
+    return [
+      ...own,
+      ...Object.entries(value).flatMap(([key, child]) =>
+        launchTimeEffects(child, `${path}/${key}`),
+      ),
+    ];
+  }
+
+  it("counts in whole weeks, because a share of a few weeks rounds away", () => {
+    const effects = launchTimeEffects(rawBundle);
+    expect(effects.length).toBeGreaterThan(20);
+    expect(
+      effects.filter(
+        ({ operation, value }) =>
+          operation !== "add" || !Number.isInteger(value) || value === 0,
+      ),
+    ).toEqual([]);
+  });
+
+  it("makes every kind of launch take the week longer that it promises", () => {
+    const state = newState();
+    const lab = state.labs[state.run.playerLabId];
+    const modelId = lab?.models.currentModelId;
+    if (lab === undefined || modelId === undefined) {
+      throw new Error("launch time fixture missing");
+    }
+    const tx = createTransaction(state);
+    applyEffect(
+      tx,
+      {
+        kind: "add-modifier",
+        target: "lab.product.durationWeeks",
+        operation: "add",
+        value: 1,
+        durationWeeks: 52,
+      },
+      { kind: "event", id: "test:licence" },
+    );
+    const slowed = tx.commit({ description: "a licence" }).state;
+    for (const mode of ["rush", "normal", "hardened"] as const) {
+      const request = { labId: lab.id, modelId, mode };
+      expect(quoteProductisation(slowed, content, request).durationWeeks).toBe(
+        quoteProductisation(state, content, request).durationWeeks + 1,
+      );
+    }
+  });
+});

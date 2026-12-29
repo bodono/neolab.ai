@@ -43,7 +43,7 @@ researchers:
       id: ability.one-model-many-tasks
       label: One Model, Many Tasks
       effects:
-        - { target: lab.product.durationWeeks, operation: multiply, value: 0.85 }
+        - { target: lab.product.durationWeeks, operation: add, value: -1 }
     paperHooks:
       ids: [paper.bert, paper.transformer]
     eventReactions:

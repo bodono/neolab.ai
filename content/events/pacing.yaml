@@ -486,7 +486,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 3 }
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 52, tags: [pacing-if-necessary] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 26, tags: [pacing-if-necessary] }
           - { kind: set-flag, subject: { type: player-lab }, flag: "pacing:line-agreed", value: true }
         checks: []
         memories:

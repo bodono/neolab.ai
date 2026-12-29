@@ -134,7 +134,7 @@ events:
         knownCosts: []
         previewKey: event.people.twitter-one-word.ship-something-soon.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [twitter-one-word] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [twitter-one-word] }
           - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -3, durationWeeks: 13, tags: [twitter-one-word] }
         checks: []
         memories: []
@@ -418,7 +418,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 5 }
           - { kind: add-resource, subject: { type: player-lab }, resource: aura-spendable, amount: 2 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 1.05, durationWeeks: 13, tags: [twitter-crooked-chart] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 13, tags: [twitter-crooked-chart] }
         checks: []
         memories: []
         confirmationRequired: false
@@ -1343,7 +1343,7 @@ events:
         knownCosts: []
         previewKey: event.research.icml-wrong-prize.ship-the-train-paper.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: multiply, value: 0.95, durationWeeks: 26, tags: [icml-wrong-prize] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: -1, durationWeeks: 26, tags: [icml-wrong-prize] }
           - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 1.05, durationWeeks: 26, tags: [icml-wrong-prize] }
           - { kind: add-modifier, target: researcher.moraleTarget, operation: add, value: -4, durationWeeks: 26, tags: [icml-wrong-prize] }
         checks: []

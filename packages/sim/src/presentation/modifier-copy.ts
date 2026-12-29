@@ -139,6 +139,11 @@ export function modifierEffectPreview(
     return `Week-to-week progress in ${variationScope} becomes ${compactNumber(percentage)}% ${value < 1 ? "more consistent" : "less consistent"}`;
   }
 
+  if (target === "lab.product.durationWeeks" && operation === "add" && value !== 0) {
+    const weeks = Math.abs(value);
+    return `Future launches take ${compactNumber(weeks)} ${weeks === 1 ? "week" : "weeks"} ${value > 0 ? "longer" : "less"}`;
+  }
+
   const label = modifierTargetDisplayLabel(target);
   switch (operation) {
     case "add":
