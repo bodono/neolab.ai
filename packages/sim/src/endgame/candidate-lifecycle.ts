@@ -654,6 +654,32 @@ export function openAlarmBlocker(
     : "A containment breach rules this out; it stays open until the candidate is retired";
 }
 
+/** The strength that closes the gap with the fewest points, and how many it takes. */
+function quickestWayToReady(
+  gap: number,
+  profile:
+    (typeof CANDIDATE_INCIDENT_REVIEW_PROFILES)[CandidateIncidentClass] | undefined,
+  strengths: {
+    readonly evaluationQuality: number;
+    readonly practicalControl: number;
+    readonly securityPosture: number;
+  },
+): string {
+  if (profile === undefined) return "";
+  const ways = [
+    ["Evaluation quality", strengths.evaluationQuality, profile.evaluationWeight],
+    ["Practical Control", strengths.practicalControl, profile.controlWeight],
+    ["Security", strengths.securityPosture, profile.securityWeight],
+  ] as const;
+  const quickest = ways
+    .filter(([, now, weight]) => weight > 0 && now + gap / weight <= 100)
+    .map(([name, , weight]) => ({ name, points: Math.ceil(gap / weight) }))
+    .sort((left, right) => left.points - right.points)[0];
+  return quickest === undefined
+    ? "You need more of Evaluation quality, Practical Control and Security."
+    : `The quickest way there is ${String(quickest.points)} more ${quickest.points === 1 ? "point" : "points"} of ${quickest.name}.`;
+}
+
 /**
  * Quote the one-shot containment review for an unresolved candidate incident.
  * The gate is entirely deterministic and uses only player-visible lab strengths;
@@ -740,7 +766,7 @@ export function quoteCandidateIncidentReview(
     if (isolationRequired) blockers.push(ISOLATE_BEFORE_REVIEW);
     if (preparedness < requiredPreparedness) {
       blockers.push(
-        `Requires containment-review preparedness ${String(requiredPreparedness)}; current ${preparedness.toFixed(1)}`,
+        `This review needs a readiness of ${String(requiredPreparedness)}, and yours is ${preparedness.toFixed(1)}. ${quickestWayToReady(requiredPreparedness - preparedness, profile, { evaluationQuality, practicalControl, securityPosture })}`,
       );
     }
     if (lab === undefined || cannotPay(lab.finance.cash, cashCostMillions)) {

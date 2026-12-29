@@ -50,8 +50,10 @@ import {
   CANDIDATE_SAFETY_RESPONSE_NAMES,
   DOSSIER_FINDING_LABELS,
   candidateDossier,
+  modelConduct,
   responseGains,
   responseGainsText,
+  safetyHeadlineAfterConduct,
   type CandidateSafetyResponseId,
 } from "../endgame/candidate-dossier.ts";
 import {
@@ -133,6 +135,7 @@ import {
   RETIREMENT_DISPOSITIONS,
   RETIREMENT_PROCEDURES,
   describeRetirementReception,
+  headStartText,
   postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
   shutdownWait,
@@ -142,6 +145,7 @@ import {
   successorEfficiencyForArchiveDisposition,
   trainingRecoveryPhase,
 } from "../endgame/archive-recovery.ts";
+import { answerEffectLines, type AnswerEffectLine } from "../endgame/answer-effects.ts";
 import { rolloutDecisionContext, rolloutDecisionOptions } from "../endgame/rollout.ts";
 import {
   bestProsperityProgramme,
@@ -351,6 +355,9 @@ interface CandidateDossierView {
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
+  readonly repairedAnomalyCount: number;
+  /** What the lab has seen it do, whatever its tests say. */
+  readonly caught: readonly string[];
   readonly safetyAssessment: PlayerSafetyAssessment;
   readonly findings: readonly {
     readonly id: string;
@@ -616,6 +623,8 @@ export type CrisisStageActionsView =
         readonly waitsWeeks: number;
         /** Weeks it takes off the trial, whichever route follows. */
         readonly savesWeeks: number;
+        /** Everything else that it changes, the gains first. */
+        readonly effects: readonly AnswerEffectLine[];
       }[];
     }
   | {
@@ -767,6 +776,8 @@ export type CrisisStageActionsView =
         readonly consequence: string;
         /** Weeks the answer adds to the trial, or saves if negative. */
         readonly weeksChange: number;
+        /** Everything else that it changes, the gains first. */
+        readonly effects: readonly AnswerEffectLine[];
         readonly blocker?: string;
       }[];
       readonly gateResults: readonly PlayerSafeGateResultView[];
@@ -798,6 +809,8 @@ export type CrisisStageActionsView =
         readonly id: string;
         readonly label: string;
         readonly summary: string;
+        /** What is left of the lab when the order works. */
+        readonly ifItWorks: string;
         readonly available: boolean;
         readonly blocker?: string;
         /** What it leans on, as far as the lab knows. What counts most comes first. */
@@ -883,6 +896,8 @@ interface CandidateView {
       readonly reading: SafetyRangeReading;
     }[];
     readonly untested: readonly string[];
+    /** What the lab has seen it do, whatever its tests say. */
+    readonly caught: readonly string[];
   };
 }
 
@@ -1006,7 +1021,7 @@ function projectClocks(
           kind: "rival",
           label: "Rival window",
           estimateRangeWeeks: null,
-          estimateLabel: "No rival has a candidate",
+          estimateLabel: "No rival is preparing a launch",
           urgency: "monitoring",
           confidence: "low",
         }
@@ -1151,6 +1166,8 @@ function projectDossier(
     independentReportCount: dossier.independentReportCount,
     unresolvedAnomalyCount: dossier.unresolvedAnomalyCount,
     dismissedAnomalyCount: dossier.dismissedAnomalyCount,
+    repairedAnomalyCount: dossier.repairedAnomalyCount,
+    caught: dossier.caught,
     safetyAssessment: derivePlayerSafetyAssessment({
       findings: SAFETY_TARGETS.map((target) => {
         const finding = dossier.findings.find((candidate) => candidate.id === target);
@@ -1519,9 +1536,9 @@ function stageActions(
           capabilityDelta: pending.capabilityDelta,
           reliabilityDelta: pending.reliabilityDelta,
           safetyChangeRange:
-            "Bounded remediation contract: Alignment +0–4 · Corrigibility +4–8. Exact hidden outcomes remain unevaluated.",
+            "Its alignment should be up by 0 to 4 and its corrigibility by 4 to 8. Nobody has measured either yet.",
           evidenceTransferWarning:
-            "Adopting the variant preserves lab-wide controls and partially transfers safety context. Capability proof does not transfer: the new exact weights must be proved again. The original weights remain a separate custody object.",
+            "What the lab learned stays whichever you keep. Your proofs do not: the new version has to be proved again. The original stays locked up either way.",
         };
       })();
       return {
@@ -1631,6 +1648,7 @@ function stageActions(
             consequence: option.consequence,
             waitsWeeks: weeks.waits,
             savesWeeks: weeks.saves,
+            effects: answerEffectLines(option.effects),
           };
         }),
       };
@@ -1804,11 +1822,10 @@ function stageActions(
       const successorEfficiencyRate =
         state.endgameHistory.recoveryObligation?.successorEfficiencyRate ??
         successorEfficiencyForArchiveDisposition(recovery.archiveDisposition);
-      const successorContinuity = state.endgameHistory.successorEfficiencyGrantConsumed
-        ? "The one-time continuity grant was already consumed; this retirement cannot create or stack another."
-        : successorEfficiencyRate <= 0
-          ? "Destroying every retained artifact preserves no training acceleration."
-          : `Retained research grants one capped ${String(Math.round(successorEfficiencyRate * 100))}% efficiency benefit to the next Product or Frontier training run. Prototype runs do not consume it.`;
+      const successorContinuity = headStartText(
+        successorEfficiencyRate,
+        state.endgameHistory.successorEfficiencyGrantConsumed,
+      );
       const phase =
         recovery.moratoriumNegotiation !== undefined &&
         recovery.moratoriumResolution === undefined
@@ -1961,6 +1978,7 @@ function stageActions(
           id: response.id,
           label: response.label,
           summary: response.summary,
+          ifItWorks: response.ifItWorks,
           available: response.unavailableReason === undefined,
           ...(response.unavailableReason === undefined
             ? {}
@@ -2067,8 +2085,16 @@ function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined 
       (entry.modelId === crisis.candidateModelId ||
         entry.resultModelId === crisis.candidateModelId),
   );
+  // What broke loose since has moved these numbers, and the note would be wrong.
+  const overtaken =
+    work?.completedAt !== undefined &&
+    [
+      ...(state.models[crisis.candidateModelId]?.candidateArtifact?.incidentHistory ??
+        []),
+      ...state.endgameHistory.candidateContainmentHistory,
+    ].some(({ resolvedAt }) => resolvedAt >= (work.completedAt ?? 0));
   const result =
-    work?.gains === undefined || !FIX_RESULT_STAGES.has(crisis.stage)
+    work?.gains === undefined || overtaken || !FIX_RESULT_STAGES.has(crisis.stage)
       ? undefined
       : `The fix is done. ${responseGainsText(work.gains, true)}`;
   const kept = state.models[crisis.candidateModelId];
@@ -2301,8 +2327,10 @@ export function candidateSafetyView(
   modelId: ModelId,
 ): CandidateSafetyView {
   const { targets } = modelSafetyReadout(state, modelId);
+  const conduct = modelConduct(state, modelId);
   return {
-    headline: safetyHeadline(targets),
+    headline: safetyHeadlineAfterConduct(safetyHeadline(targets), conduct),
+    caught: conduct.caught,
     measured: SAFETY_TARGETS.flatMap((target) => {
       const range = targets[target];
       return range === undefined

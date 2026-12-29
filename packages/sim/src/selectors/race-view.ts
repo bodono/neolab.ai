@@ -409,10 +409,10 @@ function comparison(
     return {
       headline:
         launch.kind === "no-candidate"
-          ? "No rival has a candidate yet."
+          ? "No rival is preparing a launch yet."
           : launch.kind === "held"
-            ? "No rival has a candidate yet, but your own launch is blocked."
-            : "No rival has a candidate yet. You are in front.",
+            ? "No rival is preparing a launch yet, but your own launch is blocked."
+            : "No rival is preparing a launch yet. You are in front.",
     };
   }
   const timing = `${rival.labName} could launch ${rival.timing}`;

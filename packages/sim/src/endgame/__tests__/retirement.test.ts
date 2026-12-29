@@ -1237,8 +1237,8 @@ describe("canonical candidate retirement", () => {
     expect(
       emergencyResponseRules(state).find(
         (response) => response.id === "trip-physical-breakers",
-      )?.summary,
-    ).toContain("destroys the candidate programme and ends the run");
+      )?.ifItWorks,
+    ).toContain("Every copy is destroyed, and your run ends here.");
 
     for (const actionId of [
       "continue",
@@ -2374,7 +2374,7 @@ describe("canonical candidate retirement", () => {
         };
         strength(0);
         expect(quoteCandidateIncidentReview(ringing, candidate).blockers).toEqual([
-          expect.stringContaining("Requires containment-review preparedness"),
+          expect.stringContaining("This review needs a readiness of"),
         ]);
         strength(100);
         const addedLoad = incidentClass === "local-containment-breach" ? 25 : 0;
@@ -2781,9 +2781,8 @@ describe("canonical candidate retirement", () => {
     const successor = view.endgame.stageActions.choices.find(
       (choice) => choice.id === "successor-programme",
     );
-    expect(successor?.description).toContain("already consumed");
-    expect(successor?.description).toContain("cannot create or stack another");
-    expect(successor?.description).not.toContain("8% efficiency benefit");
+    expect(successor?.description).toContain("already used the one head start");
+    expect(successor?.description).not.toContain("8% quicker");
 
     const completed = completeSuccessorRecovery(recovery);
     const summary = completed.decisionLog.find(
@@ -2791,9 +2790,8 @@ describe("canonical candidate retirement", () => {
         entry.source?.kind === "system" &&
         entry.source.id === "endgame.successor-programme",
     )?.summary;
-    expect(summary).toContain("already consumed");
-    expect(summary).toContain("cannot create or stack another");
-    expect(summary).not.toContain("8% efficiency benefit");
+    expect(summary).toContain("already used the one head start");
+    expect(summary).not.toContain("8% quicker");
     expect(
       completed.labs[completed.run.playerLabId]?.flags[
         "endgame:successor-efficiency-rate"

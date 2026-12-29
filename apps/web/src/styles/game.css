@@ -3979,6 +3979,24 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   color: #ffd98a;
   font: 800 11px/1.35 var(--font-mono);
 }
+.dossier-conduct {
+  margin: 0;
+  color: #ffcfc4;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.choice-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font: 700 11px/1.35 var(--font-mono);
+}
+.choice-effects .gain {
+  color: #9fe0b8;
+}
+.choice-effects .cost {
+  color: #ffab98;
+}
 .prosperity-details > summary {
   min-height: 44px;
   padding: 10px 12px;
@@ -25259,6 +25277,12 @@ html[data-theme="dark"] .research-has-no-gpus {
 }
 .containment-response-outlook.standing-unknown {
   border-left-color: #e8cf8b;
+}
+.containment-response-grid .containment-response-after {
+  margin: 0 0 10px;
+  color: #d9e3df;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .containment-response-note {
   max-width: 950px;

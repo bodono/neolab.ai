@@ -103,6 +103,7 @@ const candidateKnowledge = {
       { label: "Situational awareness", reading: "uncertain" },
     ],
     untested: ["Corrigibility", "Deceptive intent"],
+    caught: [],
   },
 } as const;
 
@@ -130,6 +131,8 @@ const candidateModels = {
         currentAccess: 1,
         unresolvedAnomalyCount: 0,
         dismissedAnomalyCount: 0,
+        repairedAnomalyCount: 0,
+        caught: [],
         legalActions: ["inspect", "evaluate", "retire", "nominate"],
       },
     ],
@@ -289,6 +292,8 @@ function activationView(): GameView {
               independentReportCount: 0,
               unresolvedAnomalyCount: 0,
               dismissedAnomalyCount: 0,
+              repairedAnomalyCount: 0,
+              caught: [],
               findings: unknownActivationSafetyFindings,
             },
             lifecycle: "qualified-artifact",
@@ -322,6 +327,8 @@ function activationView(): GameView {
               independentReportCount: 1,
               unresolvedAnomalyCount: 1,
               dismissedAnomalyCount: 0,
+              repairedAnomalyCount: 0,
+              caught: [],
               findings: [
                 {
                   id: "true-alignment",
@@ -519,6 +526,8 @@ function remediationView(): GameView {
           independentReportCount: 1,
           unresolvedAnomalyCount: 0,
           dismissedAnomalyCount: 0,
+          repairedAnomalyCount: 0,
+          caught: [],
           findings: [
             {
               id: "corrigibility",
@@ -646,6 +655,8 @@ function finalReviewView(): GameView {
           independentReportCount: 2,
           unresolvedAnomalyCount: 1,
           dismissedAnomalyCount: 2,
+          repairedAnomalyCount: 0,
+          caught: [],
           findings: [],
         },
         report: {
@@ -763,6 +774,15 @@ function pressureCopyView(kind: "safety-lead" | "candidate-vulnerability"): Game
               : "Improve defence, but add a small amount of unresolved safety pressure.",
             waitsWeeks: safetyLead ? 2 : 0,
             savesWeeks: 0,
+            effects: safetyLead
+              ? [
+                  { text: "+6 control", good: true },
+                  { text: "+6 legitimacy", good: true },
+                ]
+              : [
+                  { text: "+8 emergency defence", good: true },
+                  { text: "+2 open safety questions", good: false },
+                ],
           },
         ],
       },
@@ -1616,7 +1636,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
       "Looks good: alignment. Unclear: situational awareness. Never tested: corrigibility, deceptive intent.",
     );
     expect(board).toContain("Can we stop it?");
-    expect(board).toContain("How close are the rivals?No rival candidate");
+    expect(board).toContain("How close are the rivals?None is preparing one");
 
     const deployNow = document.querySelector<HTMLButtonElement>(".deploy-now-command");
     act(() => deployNow?.click());
@@ -1634,6 +1654,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         headline: "Mixed",
         measured: readings.map((reading) => ({ label: "Alignment", reading })),
         untested: [],
+        caught: [],
       } as const;
       const candidate = { ...endgame.candidate, safety };
       act(() =>
