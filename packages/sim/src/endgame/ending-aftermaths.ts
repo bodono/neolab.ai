@@ -333,6 +333,19 @@ const PAUSE_WITH_OTHERS_SEALED: EndingAftermathTimeline = [
   },
 ];
 
+/** The state took a lab that never had a candidate, so nothing in it makes plans yet. */
+export const NATIONALISED_WITHOUT_CANDIDATE: EndingAftermathTimeline = [
+  {
+    ...ENDING_AFTERMATHS["nationalised-future"][0],
+    text: "Officials take custody of the models, the buildings and the notebooks, and then ask what all of it does. None of it is a superintelligence, and it takes several meetings to believe this. Safety evidence and access controls become matters of public record rather than internal assurance. The process is bureaucratic, occasionally absurd, and more competent than the lab expected. Engineers become civil servants or contractors; private dashboards become public records; decisions once made in a corridor acquire appeal procedures. The founders lose control of the programme they built, while the programme itself survives.",
+  },
+  {
+    ...ENDING_AFTERMATHS["nationalised-future"][1],
+    text: "The state carries the research on cautiously, and shares what comes of it through institutions built for fairness rather than speed. Progress is slower, access is broader, and every failure becomes a political event. Other countries build public programmes of their own, and cooperate on some things and compete on the rest. The lab's original mission is now national infrastructure, like the sewers: less elegant than a startup, more accountable, and only noticed when it stops.",
+  },
+  ENDING_AFTERMATHS["nationalised-future"][2],
+];
+
 const FALLBACK_AFTERMATH = timeline(
   "The run ends",
   "Normal operations stop and the lab's immediate future is settled by the terminal condition recorded in the audit.",

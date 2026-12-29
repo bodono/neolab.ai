@@ -87,6 +87,10 @@ export const PAUSE_WITH_OTHERS_SEALED_EPILOGUE = PAUSE_WITH_NOTHING_KEPT_EPILOGU
   "Inspectors confirm that there isn't a copy left to talk, and seal the lab's other candidates before anybody can ask them what they think.",
 );
 
+/** How Nationalised Future opens when the lab never had a candidate to hand over. */
+export const NATIONALISED_WITHOUT_CANDIDATE_EPILOGUE =
+  "The lab passes into competent democratic custody, with its models, its buildings and every half-finished experiment. None of the models is a superintelligence. Several officials ask twice, to be sure. The handover is conducted through a portal last redesigned when fax machines were strategic infrastructure; somewhere, a very capable chatbot receives a queue number.";
+
 export const ENDING_DEFINITIONS = {
   "the-broadly-shared-future": ending(
     "the-broadly-shared-future",
