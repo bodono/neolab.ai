@@ -213,7 +213,13 @@ import {
   genuineCandidateFloor,
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
-import { nominationConcerns } from "../endgame/candidate-dossier.ts";
+import {
+  CUSTOMERS_STRAIN,
+  custodyStrain,
+  keyHolderRecord,
+  modelConduct,
+  nominationConcerns,
+} from "../endgame/candidate-dossier.ts";
 import {
   candidateAlarmRemedy,
   publicLineagePrior,
@@ -1714,6 +1720,12 @@ export interface ModelsView {
       readonly dismissedAnomalyCount: number;
       /** Open warnings and past deeds, said once more before a nomination. */
       readonly concerns: readonly string[];
+      /** All that the lab has seen it do. A later review adds to this and never wipes it. */
+      readonly record: readonly string[];
+      /** What makes the next alarm about it more likely, as far as the lab can tell. */
+      readonly strain: readonly string[];
+      /** Every copy is destroyed, so there is nothing left to look after. */
+      readonly gone: boolean;
       readonly activeSignal?: {
         readonly incidentClass: string;
         readonly kind: "warning" | "active-incident" | "benign-false-alarm";
@@ -2232,6 +2244,8 @@ export interface AutonomyUnlockPresentationQueueItemView {
   /** How well the lab knows the model that is asking, and the one before it. */
   readonly safetyTests: number;
   readonly previousSafetyTests?: number;
+  /** What the lab has seen the last holder of these keys do. */
+  readonly previousRecord?: readonly string[];
 }
 
 /** What a practice level tells the lab about its own models before any test is paid for. */
@@ -2576,6 +2590,8 @@ export interface CandidateContainmentIncidentPresentationQueueItemView {
   readonly localBreach: boolean;
   /** Said while customers still use the model: what isolating it does to sales. */
   readonly onSale?: string;
+  /** What makes such alarms more likely, or what to do when the lab has done it all. */
+  readonly strain?: string;
   /** The model is in a sealed archive, so it was already out of use. */
   readonly sealed: boolean;
   /** The model has already been deployed, so its candidacy is over. */
@@ -2675,6 +2691,23 @@ const CUSTODY_ALARMS: Readonly<Record<CandidateIncidentClass, CustodyAlarmCopy>>
       "Control and security are damaged. No ordinary review can make this model a candidate again.",
   },
 };
+
+/** Why this keeps happening, in the terms the lab can do something about. */
+function custodyAlarmStrain(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  customersSaid: boolean,
+): { readonly strain?: string } {
+  const strain = custodyStrain(state, modelId);
+  if (strain.length === 0) {
+    return {
+      strain:
+        "Nothing that you can take away: it has no keys and no customers. More Security and Practical Control make alarms rarer.",
+    };
+  }
+  const unsaid = strain.filter((line) => !customersSaid || line !== CUSTOMERS_STRAIN);
+  return unsaid.length === 0 ? {} : { strain: unsaid.join(" ") };
+}
 
 /** How many alarms of this kind the lab had heard before this one. */
 function earlierCustodyAlarms(
@@ -5886,6 +5919,12 @@ function projectModels(
           unresolvedAnomalyCount,
           dismissedAnomalyCount,
           concerns: nominationConcerns(state, model.id),
+          record: modelConduct(state, model.id).caught,
+          strain:
+            modelWeightsExist(model) && !isPastRetirement(artifact)
+              ? custodyStrain(state, model.id, containmentCapacity)
+              : [],
+          gone: artifact.lifecycle === "verified-destroyed" && !publicCopiesOnly,
           ...(artifact.activeIncident?.status !== "unresolved"
             ? {}
             : {
@@ -7126,6 +7165,9 @@ export function projectGameView(
                 : "The model stays out of use. Custody of its archive is in doubt until the alarm is reviewed.",
           localBreach: item.incidentClass === "local-containment-breach",
           ...(onSale === undefined ? {} : { onSale }),
+          ...(sealed || deployed || incidentModel === undefined
+            ? {}
+            : custodyAlarmStrain(state, incidentModel.id, onSale !== undefined)),
           sealed,
           deployed,
           otherCandidates: nominated
@@ -7227,6 +7269,7 @@ export function projectGameView(
             : {
                 previousAuthorisedModelDisplayName: previousAuthorisedModel.displayName,
                 previousSafetyTests: safetyTests(previousAuthorisedModel),
+                previousRecord: keyHolderRecord(state, previousAuthorisedModel.id),
               }),
         };
       }

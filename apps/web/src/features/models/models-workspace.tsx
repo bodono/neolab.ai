@@ -182,7 +182,11 @@ function candidateCustodyTone(
     return "critical";
   }
   if (artifact.activeSignal?.kind === "benign-false-alarm") return "false-alarm";
-  if (artifact.lastReviewedSignal?.outcome === "confirmed-safety-signal") {
+  // One harmless alarm does not clear a model that has done worse.
+  if (
+    artifact.lastReviewedSignal?.outcome === "confirmed-safety-signal" ||
+    artifact.record.length > 0
+  ) {
     return "warning";
   }
   if (artifact.lastReviewedSignal?.outcome === "benign-operational-cause") {
@@ -271,6 +275,234 @@ export function CandidateCustodyPanel({
       ? "warning"
       : "guarded";
 
+  // A model that no longer exists needs no space beside the ones that do.
+  const kept = custody.artifacts.filter(({ gone }) => !gone);
+  const gone = custody.artifacts.filter((artifact) => artifact.gone);
+  const artifactCard = (artifact: CandidateCustodyArtifact): ReactElement => {
+    const tone = candidateCustodyTone(artifact);
+    const retirementCommandAvailable =
+      artifact.legalActions.includes("retire") &&
+      artifact.retirement !== undefined &&
+      artifact.lifecycle !== "verified-destroyed" &&
+      artifact.lifecycle !== "verified-isolated-archive" &&
+      artifact.lifecycle !== "terminal" &&
+      artifact.lifecycle !== "escaped" &&
+      artifact.lifecycle !== "deployed";
+    const signal =
+      artifact.activeSignal === undefined
+        ? undefined
+        : candidateSignalCopy(artifact.activeSignal);
+    const reviewedSignal =
+      artifact.lastReviewedSignal === undefined
+        ? undefined
+        : reviewedSignalCopy(artifact.lastReviewedSignal);
+    return (
+      <article
+        className={`candidate-custody-card tone-${tone}${
+          artifact.modelId === selectedModelId ? " selected" : ""
+        }`}
+        key={artifact.modelId}
+      >
+        <header>
+          <div>
+            <span>{artifact.lifecycleLabel.toUpperCase()}</span>
+            <h3>{artifact.displayName}</h3>
+            <small>{artifact.lineageLabel}</small>
+          </div>
+          <strong>{artifact.custodyLabel}</strong>
+        </header>
+
+        {signal === undefined ? null : (
+          <div className="candidate-custody-signal" role="alert">
+            <strong>{signal.label}</strong>
+            <span>{signal.detail}</span>
+          </div>
+        )}
+
+        {reviewedSignal === undefined ? null : (
+          <div className="candidate-custody-signal reviewed" role="status">
+            <strong>{reviewedSignal.label}</strong>
+            <span>{reviewedSignal.detail}</span>
+          </div>
+        )}
+
+        {artifact.record.length === 0 && artifact.strain.length === 0 ? null : (
+          <dl className="candidate-custody-record">
+            {artifact.record.length === 0 ? null : (
+              <div>
+                <dt>What the lab has seen it do</dt>
+                <dd>{artifact.record.join(" ")}</dd>
+              </div>
+            )}
+            {artifact.strain.length === 0 ? null : (
+              <div>
+                <dt>What raises the risk</dt>
+                <dd>{artifact.strain.join(" ")}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        {artifact.incidentReview === undefined ? null : (
+          <div className="candidate-custody-incident-review">
+            <header>
+              <div>
+                <span>CONTAINMENT REVIEW · NO LUCK INVOLVED</span>
+                <strong>{`Preparedness ${artifact.incidentReview.preparedness.toFixed(1)} / ${artifact.incidentReview.requiredPreparedness.toFixed(1)}`}</strong>
+              </div>
+              <b>{`${formatValuation(artifact.incidentReview.cashCostMillions)} · ${String(artifact.incidentReview.auraCost)} Aura`}</b>
+            </header>
+            <dl>
+              <div>
+                <dt>Evaluation</dt>
+                <dd>{artifact.incidentReview.evaluationQuality.toFixed(1)}</dd>
+              </div>
+              <div>
+                <dt>Control</dt>
+                <dd>{artifact.incidentReview.practicalControl.toFixed(1)}</dd>
+              </div>
+              <div>
+                <dt>Security</dt>
+                <dd>{artifact.incidentReview.securityPosture.toFixed(1)}</dd>
+              </div>
+            </dl>
+            {artifact.incidentReview.closedBy === "retirement" ? null : (
+              <p>
+                {artifact.incidentReview.containmentLoadRemoved > 0
+                  ? `Closes this signal and removes the ${String(artifact.incidentReview.containmentLoadRemoved)} containment load the breach added. It does not make the model safer.`
+                  : "Closes this signal. It does not make the model safer."}
+              </p>
+            )}
+            {artifact.incidentReview.blockers.length === 0 ? null : (
+              <ul>
+                {artifact.incidentReview.blockers.map((blocker) => (
+                  <li key={blocker}>{blocker}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        <div className="candidate-custody-overview">
+          <div className="candidate-custody-prior">
+            <div className="candidate-custody-prior-heading">
+              <b>
+                {artifact.lineageFinding === undefined
+                  ? "CHANCE THIS IS REAL SUPERINTELLIGENCE"
+                  : "SETTLED BY AN EARLIER LAUNCH"}
+              </b>
+              <MechanicHelp label="Chance of real superintelligence">
+                {artifact.lineageFinding === undefined
+                  ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. Every proof moves it, and better evaluation quality narrows it. It is never a certainty.`
+                  : lineageFindingDetail(artifact.lineageFinding)}
+              </MechanicHelp>
+            </div>
+            <strong>
+              {artifact.lineageFinding === undefined
+                ? genuineChanceLabel(artifact)
+                : lineageFindingTitle(artifact.lineageFinding)}
+            </strong>
+          </div>
+
+          <dl className="candidate-custody-facts">
+            <div>
+              <dt>Containment load</dt>
+              <dd>{artifact.containmentLoad.toFixed(1)}</dd>
+            </div>
+            <div>
+              <dt>Current access</dt>
+              <dd>{artifact.currentAccess} / 5</dd>
+            </div>
+            <div>
+              <dt>Highest access</dt>
+              <dd>{artifact.maximumAccessEver} / 5</dd>
+            </div>
+            <div className={artifact.unresolvedAnomalyCount > 0 ? "warning" : ""}>
+              <dt>Open anomalies</dt>
+              <dd>{artifact.unresolvedAnomalyCount}</dd>
+            </div>
+            <div className={artifact.dismissedAnomalyCount > 0 ? "warning" : ""}>
+              <dt>Dismissed signals</dt>
+              <dd>{artifact.dismissedAnomalyCount}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <footer className="candidate-custody-actions">
+          <div className="candidate-custody-review-actions">
+            {artifact.legalActions.includes("inspect") ? (
+              <button type="button" onClick={() => onInspect(artifact.modelId)}>
+                Look at the model
+              </button>
+            ) : null}
+            {artifact.legalActions.includes("evaluate") ? (
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => onEvaluate(artifact.modelId)}
+              >
+                Review evidence
+              </button>
+            ) : null}
+          </div>
+          <div
+            className="candidate-custody-command-actions"
+            role="group"
+            aria-label={`Custody commands for ${artifact.displayName}`}
+          >
+            {artifact.legalActions.includes("isolate") ? (
+              <button
+                className="candidate-isolate-command"
+                type="button"
+                onClick={() => onIsolate(artifact.modelId)}
+              >
+                {artifact.activeSignal?.kind === "active-incident"
+                  ? "Emergency isolate"
+                  : "Isolate to Access 0"}
+                {artifact.isolationSales === undefined ? null : (
+                  <small>{artifact.isolationSales}</small>
+                )}
+              </button>
+            ) : null}
+            {artifact.incidentReview === undefined ? null : (
+              <button
+                className="candidate-incident-review-command"
+                type="button"
+                disabled={!artifact.legalActions.includes("review-incident")}
+                onClick={() => onResolveIncident(artifact.modelId)}
+              >
+                Resolve containment signal
+              </button>
+            )}
+            {retirementCommandAvailable ? (
+              <button
+                className="candidate-retire-command"
+                type="button"
+                onClick={() => onRetire(artifact.modelId)}
+              >
+                Shut it down…
+              </button>
+            ) : null}
+            {artifact.retirementBlocker === undefined ? null : (
+              <p className="candidate-custody-retire-blocked">
+                <strong>Retirement unavailable</strong>
+                {artifact.retirementBlocker}
+              </p>
+            )}
+            {artifact.legalActions.includes("nominate") ? (
+              <button
+                className="candidate-nominate-command"
+                type="button"
+                onClick={() => onNominate(artifact.modelId)}
+              >
+                Nominate {artifact.displayName}
+              </button>
+            ) : null}
+          </div>
+        </footer>
+      </article>
+    );
+  };
   return (
     <section
       className={`console-panel candidate-custody-panel capacity-${capacityTone}${className === undefined ? "" : ` ${className}`}`}
@@ -315,7 +547,7 @@ export function CandidateCustodyPanel({
             ? formalProgrammeReady
               ? "4 / 4 WORKS COMPLETE"
               : "WORKS INCOMPLETE"
-            : `NOMINATIONS PAUSED · ${String(declarationCooldown.remainingWeeks)} WEEKS`}
+            : `NOMINATIONS PAUSED · ${String(declarationCooldown.remainingWeeks)} ${declarationCooldown.remainingWeeks === 1 ? "WEEK" : "WEEKS"}`}
         </strong>
         <small>
           {declarationCooldown === undefined
@@ -326,216 +558,22 @@ export function CandidateCustodyPanel({
         </small>
       </div>
 
-      <div className="candidate-custody-grid">
-        {custody.artifacts.map((artifact) => {
-          const tone = candidateCustodyTone(artifact);
-          const retirementCommandAvailable =
-            artifact.legalActions.includes("retire") &&
-            artifact.retirement !== undefined &&
-            artifact.lifecycle !== "verified-destroyed" &&
-            artifact.lifecycle !== "verified-isolated-archive" &&
-            artifact.lifecycle !== "terminal" &&
-            artifact.lifecycle !== "escaped" &&
-            artifact.lifecycle !== "deployed";
-          const signal =
-            artifact.activeSignal === undefined
-              ? undefined
-              : candidateSignalCopy(artifact.activeSignal);
-          const reviewedSignal =
-            artifact.lastReviewedSignal === undefined
-              ? undefined
-              : reviewedSignalCopy(artifact.lastReviewedSignal);
-          return (
-            <article
-              className={`candidate-custody-card tone-${tone}${
-                artifact.modelId === selectedModelId ? " selected" : ""
-              }`}
-              key={artifact.modelId}
-            >
-              <header>
-                <div>
-                  <span>{artifact.lifecycleLabel.toUpperCase()}</span>
-                  <h3>{artifact.displayName}</h3>
-                  <small>{artifact.lineageLabel}</small>
-                </div>
-                <strong>{artifact.custodyLabel}</strong>
-              </header>
-
-              {signal === undefined ? null : (
-                <div className="candidate-custody-signal" role="alert">
-                  <strong>{signal.label}</strong>
-                  <span>{signal.detail}</span>
-                </div>
-              )}
-
-              {reviewedSignal === undefined ? null : (
-                <div className="candidate-custody-signal reviewed" role="status">
-                  <strong>{reviewedSignal.label}</strong>
-                  <span>{reviewedSignal.detail}</span>
-                </div>
-              )}
-
-              {artifact.incidentReview === undefined ? null : (
-                <div className="candidate-custody-incident-review">
-                  <header>
-                    <div>
-                      <span>CONTAINMENT REVIEW · NO LUCK INVOLVED</span>
-                      <strong>{`Preparedness ${artifact.incidentReview.preparedness.toFixed(1)} / ${artifact.incidentReview.requiredPreparedness.toFixed(1)}`}</strong>
-                    </div>
-                    <b>{`${formatValuation(artifact.incidentReview.cashCostMillions)} · ${String(artifact.incidentReview.auraCost)} Aura`}</b>
-                  </header>
-                  <dl>
-                    <div>
-                      <dt>Evaluation</dt>
-                      <dd>{artifact.incidentReview.evaluationQuality.toFixed(1)}</dd>
-                    </div>
-                    <div>
-                      <dt>Control</dt>
-                      <dd>{artifact.incidentReview.practicalControl.toFixed(1)}</dd>
-                    </div>
-                    <div>
-                      <dt>Security</dt>
-                      <dd>{artifact.incidentReview.securityPosture.toFixed(1)}</dd>
-                    </div>
-                  </dl>
-                  {artifact.incidentReview.closedBy === "retirement" ? null : (
-                    <p>
-                      {artifact.incidentReview.containmentLoadRemoved > 0
-                        ? `Closes this signal and removes the ${String(artifact.incidentReview.containmentLoadRemoved)} containment load the breach added. It does not make the model safer.`
-                        : "Closes this signal. It does not make the model safer."}
-                    </p>
-                  )}
-                  {artifact.incidentReview.blockers.length === 0 ? null : (
-                    <ul>
-                      {artifact.incidentReview.blockers.map((blocker) => (
-                        <li key={blocker}>{blocker}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-
-              <div className="candidate-custody-overview">
-                <div className="candidate-custody-prior">
-                  <div className="candidate-custody-prior-heading">
-                    <b>
-                      {artifact.lineageFinding === undefined
-                        ? "CHANCE THIS IS REAL SUPERINTELLIGENCE"
-                        : "SETTLED BY AN EARLIER LAUNCH"}
-                    </b>
-                    <MechanicHelp label="Chance of real superintelligence">
-                      {artifact.lineageFinding === undefined
-                        ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. Every proof moves it, and better evaluation quality narrows it. It is never a certainty.`
-                        : lineageFindingDetail(artifact.lineageFinding)}
-                    </MechanicHelp>
-                  </div>
-                  <strong>
-                    {artifact.lineageFinding === undefined
-                      ? genuineChanceLabel(artifact)
-                      : lineageFindingTitle(artifact.lineageFinding)}
-                  </strong>
-                </div>
-
-                <dl className="candidate-custody-facts">
-                  <div>
-                    <dt>Containment load</dt>
-                    <dd>{artifact.containmentLoad.toFixed(1)}</dd>
-                  </div>
-                  <div>
-                    <dt>Current access</dt>
-                    <dd>{artifact.currentAccess} / 5</dd>
-                  </div>
-                  <div>
-                    <dt>Highest access</dt>
-                    <dd>{artifact.maximumAccessEver} / 5</dd>
-                  </div>
-                  <div className={artifact.unresolvedAnomalyCount > 0 ? "warning" : ""}>
-                    <dt>Open anomalies</dt>
-                    <dd>{artifact.unresolvedAnomalyCount}</dd>
-                  </div>
-                  <div className={artifact.dismissedAnomalyCount > 0 ? "warning" : ""}>
-                    <dt>Dismissed signals</dt>
-                    <dd>{artifact.dismissedAnomalyCount}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <footer className="candidate-custody-actions">
-                <div className="candidate-custody-review-actions">
-                  {artifact.legalActions.includes("inspect") ? (
-                    <button type="button" onClick={() => onInspect(artifact.modelId)}>
-                      Look at the model
-                    </button>
-                  ) : null}
-                  {artifact.legalActions.includes("evaluate") ? (
-                    <button
-                      className="secondary"
-                      type="button"
-                      onClick={() => onEvaluate(artifact.modelId)}
-                    >
-                      Review evidence
-                    </button>
-                  ) : null}
-                </div>
-                <div
-                  className="candidate-custody-command-actions"
-                  role="group"
-                  aria-label={`Custody commands for ${artifact.displayName}`}
-                >
-                  {artifact.legalActions.includes("isolate") ? (
-                    <button
-                      className="candidate-isolate-command"
-                      type="button"
-                      onClick={() => onIsolate(artifact.modelId)}
-                    >
-                      {artifact.activeSignal?.kind === "active-incident"
-                        ? "Emergency isolate"
-                        : "Isolate to Access 0"}
-                      {artifact.isolationSales === undefined ? null : (
-                        <small>{artifact.isolationSales}</small>
-                      )}
-                    </button>
-                  ) : null}
-                  {artifact.incidentReview === undefined ? null : (
-                    <button
-                      className="candidate-incident-review-command"
-                      type="button"
-                      disabled={!artifact.legalActions.includes("review-incident")}
-                      onClick={() => onResolveIncident(artifact.modelId)}
-                    >
-                      Resolve containment signal
-                    </button>
-                  )}
-                  {retirementCommandAvailable ? (
-                    <button
-                      className="candidate-retire-command"
-                      type="button"
-                      onClick={() => onRetire(artifact.modelId)}
-                    >
-                      Shut it down…
-                    </button>
-                  ) : null}
-                  {artifact.retirementBlocker === undefined ? null : (
-                    <p className="candidate-custody-retire-blocked">
-                      <strong>Retirement unavailable</strong>
-                      {artifact.retirementBlocker}
-                    </p>
-                  )}
-                  {artifact.legalActions.includes("nominate") ? (
-                    <button
-                      className="candidate-nominate-command"
-                      type="button"
-                      onClick={() => onNominate(artifact.modelId)}
-                    >
-                      Nominate {artifact.displayName}
-                    </button>
-                  ) : null}
-                </div>
-              </footer>
-            </article>
-          );
-        })}
-      </div>
+      {kept.length === 0 ? null : (
+        <div className="candidate-custody-grid">{kept.map(artifactCard)}</div>
+      )}
+      {gone.length === 0 ? null : (
+        <details
+          className="candidate-custody-gone"
+          open={gone.some(({ modelId }) => modelId === selectedModelId)}
+        >
+          <summary>
+            {gone.length === 1
+              ? "1 candidate is shut down and destroyed"
+              : `${String(gone.length)} candidates are shut down and destroyed`}
+          </summary>
+          <div className="candidate-custody-grid">{gone.map(artifactCard)}</div>
+        </details>
+      )}
     </section>
   );
 }

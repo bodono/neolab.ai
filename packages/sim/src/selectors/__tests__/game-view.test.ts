@@ -1755,6 +1755,7 @@ describe("projectGameView", () => {
       classLabel: "WEIGHT THEFT / COPYING ATTEMPT",
       localBreach: false,
       sealed: false,
+      strain: expect.stringContaining("Security and Practical Control") as unknown,
     });
     expect(JSON.stringify(view.presentationQueue)).not.toMatch(
       /trueAlignment|corrigibility|superintelligenceTruth|threshold|draw/,

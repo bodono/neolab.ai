@@ -6686,6 +6686,20 @@ html:not([data-theme="dark"])
   padding-left: 20px;
 }
 
+.incident-alert-consequences p.candidate-incident-strain {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #6b2620;
+}
+
+.candidate-incident-strain > strong {
+  color: #ff8f86;
+}
+
+.candidate-incident-strain > strong::after {
+  content: ":";
+}
+
 .incident-alert-dialog > footer {
   display: flex;
   gap: 20px;
@@ -12891,6 +12905,37 @@ html[data-theme="dark"] .model-workflow-heading-actions > span {
 .candidate-custody-signal span {
   font-size: 11px;
   line-height: 1.4;
+}
+.candidate-custody-record {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.candidate-custody-record dt {
+  color: #6e4711;
+  font: 800 10px/1.3 var(--font-mono);
+  text-transform: uppercase;
+}
+.candidate-custody-record dd {
+  margin: 2px 0 0;
+  color: #263a35;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.candidate-custody-gone > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: #4f6b77;
+  font: 800 12px/1.3 var(--font-mono);
+  cursor: pointer;
+}
+.candidate-custody-gone > summary::before {
+  content: "\25b8";
+  margin-right: 8px;
+}
+.candidate-custody-gone[open] > summary::before {
+  content: "\25be";
 }
 .candidate-custody-incident-review {
   padding: 11px;
@@ -27747,6 +27792,15 @@ html[data-theme="dark"] .tone-critical.candidate-custody-card > header > strong 
 html[data-theme="dark"] .candidate-custody-signal {
   color: #f0cc7e;
   background: rgb(224 157 37 / 13%);
+}
+html[data-theme="dark"] .candidate-custody-record dt {
+  color: #f0cc7e;
+}
+html[data-theme="dark"] .candidate-custody-record dd {
+  color: #e3ecea;
+}
+html[data-theme="dark"] .candidate-custody-gone > summary {
+  color: #a9c3c9;
 }
 html[data-theme="dark"] .candidate-custody-incident-review {
   color: #ffe0da;

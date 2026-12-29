@@ -90,6 +90,12 @@ describe("incident alarm dialogs", () => {
     expect(document.body.textContent).not.toContain("Customers are still using it");
     show({ ...candidate, onSale });
     expect(document.body.textContent).toContain(onSale);
+    expect(document.body.textContent).not.toContain("What raises the risk");
+    const strain = "The model has access level 4 of 5. Each level down helps.";
+    show({ ...candidate, onSale, strain });
+    expect(document.querySelector(".candidate-incident-strain")?.textContent).toBe(
+      `What raises the risk ${strain}`,
+    );
   });
 
   it("renders an ordinary incident as a severity-specific red alarm", () => {

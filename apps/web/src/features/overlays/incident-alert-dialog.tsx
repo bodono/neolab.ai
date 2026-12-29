@@ -197,6 +197,11 @@ export function CandidateContainmentIncidentAlertDialog({
             {item.onSale === undefined ? null : <li>{item.onSale}</li>}
             {item.localBreach ? <li>Control and security systems were damaged</li> : null}
           </ul>
+          {item.strain === undefined ? null : (
+            <p className="candidate-incident-strain">
+              <strong>What raises the risk</strong> {item.strain}
+            </p>
+          )}
         </section>
 
         <footer>

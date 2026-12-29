@@ -23,7 +23,11 @@ import type {
 } from "../model/state.ts";
 import { rating } from "../model/units.ts";
 import { isCandidateArtifactFunctional } from "./candidate-lifecycle.ts";
-import { candidateContainmentCapacity } from "./latent-hazard.ts";
+import {
+  candidateContainmentCapacity,
+  candidateWeeklyPressure,
+  type CandidateContainmentCapacityView,
+} from "./latent-hazard.ts";
 import {
   effectiveEvaluationQuality,
   effectivePracticalControlStrength,
@@ -497,8 +501,13 @@ export function modelConduct(
       incidentClass === "suspicious-signal" ? [] : [DEEDS[incidentClass]],
     ),
   );
+  const breakouts = state.incidents.filter((incident) => incident.modelId === modelId);
+  if (breakouts.some(({ key }) => key.startsWith("autonomy-fallout:"))) {
+    deeds.add("It got out of the lab.");
+  }
   if (
-    state.endgameHistory.candidateContainmentHistory.some((e) => e.modelId === modelId)
+    state.endgameHistory.candidateContainmentHistory.some((e) => e.modelId === modelId) ||
+    breakouts.some(({ key }) => key.startsWith("autonomy-emergency-contained:"))
   ) {
     deeds.add("It got loose, and had to be stopped.");
   }
@@ -533,27 +542,72 @@ export function modelConduct(
   };
 }
 
+function openWarnings(state: Readonly<GameState>, modelId: ModelId): readonly string[] {
+  const open = (state.models[modelId]?.anomalies ?? []).filter((id) => {
+    const anomaly = state.anomalies[id];
+    return anomaly !== undefined && OPEN_WARNINGS.has(anomaly.status);
+  }).length;
+  if (open === 0) return [];
+  return [
+    open === 1
+      ? "A warning about it is still open."
+      : `${String(open)} warnings about it are still open.`,
+  ];
+}
+
+/** What the lab knows about a model that had the keys, for whoever asks for them next. */
+export function keyHolderRecord(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly string[] {
+  return [...modelConduct(state, modelId).caught, ...openWarnings(state, modelId)];
+}
+
+export const CUSTOMERS_STRAIN = "Customers are using it.";
+
+/**
+ * What makes the next alarm about this model more likely, the worst first. It names only
+ * what the lab can see and change. What the model wants, and whether it is real, stay
+ * hidden, however much they matter.
+ */
+export function custodyStrain(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+  capacity?: CandidateContainmentCapacityView,
+): readonly string[] {
+  const model = state.models[modelId];
+  if (model?.candidateArtifact === undefined) return [];
+  const pressure = candidateWeeklyPressure(state, modelId, capacity);
+  const known = pressure.access + pressure.serving + pressure.anomaly;
+  return [
+    {
+      // The first level is a sandbox, and hardly counts.
+      share: model.accessLevel >= 2 ? pressure.access : 0,
+      text: `The model has access level ${String(model.accessLevel)} of 5. Each level down helps.`,
+    },
+    { share: pressure.serving, text: CUSTOMERS_STRAIN },
+    { share: pressure.anomaly, text: openWarnings(state, modelId).join(" ") },
+    {
+      share: (pressure.base + known) * (pressure.overloadMultiplier - 1),
+      text: "The lab holds more candidates than it can keep safe.",
+    },
+  ]
+    .filter(({ share, text }) => share > 0 && text !== "")
+    .sort((left, right) => right.share - left.share)
+    .map(({ text }) => text);
+}
+
 /** What the lab should hear once more before it bets on this model. */
 export function nominationConcerns(
   state: Readonly<GameState>,
   modelId: ModelId,
 ): readonly string[] {
   const model = state.models[modelId];
-  const open = (model?.anomalies ?? []).flatMap((id) => {
-    const anomaly = state.anomalies[id];
-    return anomaly !== undefined && OPEN_WARNINGS.has(anomaly.status) ? [anomaly] : [];
-  }).length;
   return [
     ...(model?.candidateArtifact?.activeIncident?.status === "unresolved"
       ? ["An alarm about it is still open."]
       : []),
-    ...(open === 0
-      ? []
-      : [
-          open === 1
-            ? "A warning about it is still open."
-            : `${String(open)} warnings about it are still open.`,
-        ]),
+    ...openWarnings(state, modelId),
     ...modelConduct(state, modelId).caught,
     ...spareCandidateConcern(state, modelId),
   ];
@@ -579,8 +633,8 @@ function spareCandidateConcern(
     spares === 1 ? "your other candidate" : `your other ${String(spares)} candidates`;
   return [
     candidateContainmentCapacity(state, labId).overload > 0
-      ? `The lab holds more candidates than it can keep safe, so alarms come more often. You can't shut down ${them} until this launch is over.`
-      : `You can't shut down ${them} until this launch is over.`,
+      ? `The lab holds more candidates than it can keep safe, so alarms come more often. You can't shut down ${them} until this launch is over, so do it first if you mean to.`
+      : `You can't shut down ${them} until this launch is over, so do it first if you mean to.`,
   ];
 }
 

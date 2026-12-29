@@ -89,13 +89,16 @@ describe("handing on low-level access", () => {
         benefitLabel: "Research output ×1.9",
         safetyTests: 1,
         previousSafetyTests: 6,
+        previousRecord: ["It got out of the lab.", "A warning about it is still open."],
       },
       onGrant,
     );
     const brief = mount.querySelector(".autonomy-request-brief")?.textContent;
     expect(brief).toContain("Research runs at ×1 with the access it has now.");
     expect(brief).toContain("Aquarius-5 has had 1 safety test.");
-    expect(brief).toContain("Aquarius-4 has had 6 safety tests.");
+    expect(brief).toContain(
+      "Aquarius-4 has had 6 safety tests. It got out of the lab. A warning about it is still open.",
+    );
     act(() => grantButton().click());
     expect(onGrant).toHaveBeenCalledOnce();
   });

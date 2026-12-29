@@ -195,7 +195,12 @@ export function AutonomyAccessRequestDialog({
               {safetyTestCount(item.modelDisplayName, item.safetyTests)}
               {previousModel === undefined ||
               item.previousSafetyTests === undefined ? null : (
-                <small>{safetyTestCount(previousModel, item.previousSafetyTests)}</small>
+                <small>
+                  {[
+                    safetyTestCount(previousModel, item.previousSafetyTests),
+                    ...(item.previousRecord ?? []),
+                  ].join(" ")}
+                </small>
               )}
             </dd>
           </div>
