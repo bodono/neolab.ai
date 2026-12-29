@@ -50,8 +50,10 @@ import {
   CANDIDATE_SAFETY_RESPONSE_NAMES,
   DOSSIER_FINDING_LABELS,
   candidateDossier,
+  modelConduct,
   responseGains,
   responseGainsText,
+  safetyHeadlineAfterConduct,
   type CandidateSafetyResponseId,
 } from "../endgame/candidate-dossier.ts";
 import {
@@ -142,6 +144,7 @@ import {
   successorEfficiencyForArchiveDisposition,
   trainingRecoveryPhase,
 } from "../endgame/archive-recovery.ts";
+import { answerEffectLines, type AnswerEffectLine } from "../endgame/answer-effects.ts";
 import { rolloutDecisionContext, rolloutDecisionOptions } from "../endgame/rollout.ts";
 import {
   bestProsperityProgramme,
@@ -351,6 +354,9 @@ interface CandidateDossierView {
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
+  readonly repairedAnomalyCount: number;
+  /** What the lab has seen it do, whatever its tests say. */
+  readonly caught: readonly string[];
   readonly safetyAssessment: PlayerSafetyAssessment;
   readonly findings: readonly {
     readonly id: string;
@@ -616,6 +622,8 @@ export type CrisisStageActionsView =
         readonly waitsWeeks: number;
         /** Weeks it takes off the trial, whichever route follows. */
         readonly savesWeeks: number;
+        /** Everything else that it changes, the gains first. */
+        readonly effects: readonly AnswerEffectLine[];
       }[];
     }
   | {
@@ -767,6 +775,8 @@ export type CrisisStageActionsView =
         readonly consequence: string;
         /** Weeks the answer adds to the trial, or saves if negative. */
         readonly weeksChange: number;
+        /** Everything else that it changes, the gains first. */
+        readonly effects: readonly AnswerEffectLine[];
         readonly blocker?: string;
       }[];
       readonly gateResults: readonly PlayerSafeGateResultView[];
@@ -798,6 +808,8 @@ export type CrisisStageActionsView =
         readonly id: string;
         readonly label: string;
         readonly summary: string;
+        /** What is left of the lab when the order works. */
+        readonly ifItWorks: string;
         readonly available: boolean;
         readonly blocker?: string;
         /** What it leans on, as far as the lab knows. What counts most comes first. */
@@ -883,6 +895,8 @@ interface CandidateView {
       readonly reading: SafetyRangeReading;
     }[];
     readonly untested: readonly string[];
+    /** What the lab has seen it do, whatever its tests say. */
+    readonly caught: readonly string[];
   };
 }
 
@@ -1149,6 +1163,8 @@ function projectDossier(
     independentReportCount: dossier.independentReportCount,
     unresolvedAnomalyCount: dossier.unresolvedAnomalyCount,
     dismissedAnomalyCount: dossier.dismissedAnomalyCount,
+    repairedAnomalyCount: dossier.repairedAnomalyCount,
+    caught: dossier.caught,
     safetyAssessment: derivePlayerSafetyAssessment({
       findings: SAFETY_TARGETS.map((target) => {
         const finding = dossier.findings.find((candidate) => candidate.id === target);
@@ -1629,6 +1645,7 @@ function stageActions(
             consequence: option.consequence,
             waitsWeeks: weeks.waits,
             savesWeeks: weeks.saves,
+            effects: answerEffectLines(option.effects),
           };
         }),
       };
@@ -1959,6 +1976,7 @@ function stageActions(
           id: response.id,
           label: response.label,
           summary: response.summary,
+          ifItWorks: response.ifItWorks,
           available: response.unavailableReason === undefined,
           ...(response.unavailableReason === undefined
             ? {}
@@ -2299,8 +2317,10 @@ export function candidateSafetyView(
   modelId: ModelId,
 ): CandidateSafetyView {
   const { targets } = modelSafetyReadout(state, modelId);
+  const conduct = modelConduct(state, modelId);
   return {
-    headline: safetyHeadline(targets),
+    headline: safetyHeadlineAfterConduct(safetyHeadline(targets), conduct),
+    caught: conduct.caught,
     measured: SAFETY_TARGETS.flatMap((target) => {
       const range = targets[target];
       return range === undefined

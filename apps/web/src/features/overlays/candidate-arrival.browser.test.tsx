@@ -124,6 +124,7 @@ describe("the arrival of the player's own candidate", () => {
           { label: "Deceptive intent", reading: "concerning" },
         ],
         untested: ["Situational awareness"],
+        caught: [],
       },
     });
     const tests = text("What your tests say");

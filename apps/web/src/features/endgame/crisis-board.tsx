@@ -55,6 +55,7 @@ import {
 } from "./candidate-retirement-dialog.tsx";
 import { ControlRiskLegend, controlRiskText } from "./control-risk.tsx";
 import { isDisputedClaim } from "./disputed-claim.ts";
+import { AnswerEffects } from "./answer-effects.tsx";
 import { FourAnswers } from "./four-answers.tsx";
 import { LaunchStakes } from "./launch-stakes.tsx";
 import { CandidateComparison } from "./candidate-comparison.tsx";
@@ -275,6 +276,11 @@ function Dossier({ dossier }: { readonly dossier: CandidateDossier }): ReactElem
           </div>
         </dl>
       </header>
+      {dossier.caught.length === 0 ? null : (
+        <p className="dossier-conduct">
+          <strong>What you have seen it do:</strong> {dossier.caught.join(" ")}
+        </p>
+      )}
       <ModelSafetyAtAGlance
         assessment={dossier.safetyAssessment}
         safetyRows={activationSafetyRows(dossier)}
@@ -948,11 +954,13 @@ function SafetyPlan({
                   <dl>
                     <div>
                       <dt>Frontier capability</dt>
-                      <dd>{artifact.measuredFrontierCapability}</dd>
+                      <dd>
+                        {formatCapabilityScore(artifact.measuredFrontierCapability)}
+                      </dd>
                     </div>
                     <div>
                       <dt>Weakest capability</dt>
-                      <dd>{artifact.measuredCapabilityFloor}</dd>
+                      <dd>{formatCapabilityScore(artifact.measuredCapabilityFloor)}</dd>
                     </div>
                     <div>
                       <dt>Reliability</dt>
@@ -1380,6 +1388,7 @@ function PressureBoard({
             <strong>{option.label}</strong>
             <small>{option.consequence}</small>
             <b className="choice-weeks">{pressureWeeksText(option)}</b>
+            <AnswerEffects effects={option.effects} />
             <span className="pressure-choice-status">
               {actions.selectedOptionId === option.id
                 ? "Response recorded"

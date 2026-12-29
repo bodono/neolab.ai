@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { validateCompiledContent } from "@neolab/content-schema";
 
+import { answerEffectLines } from "../answer-effects.ts";
 import rawBundle from "../../../../content/generated/content.bundle.json";
 
 import { applyCommand } from "../../commands/apply.ts";
@@ -584,6 +585,49 @@ describe("bold or careful?", () => {
     }
   });
 
+  it("puts a price on every answer to a pressure event, and says it", () => {
+    for (const { id, options } of PRESSURE_COLLISIONS) {
+      for (const option of options) {
+        const { waits } = pressureOptionWeeks(option);
+        const costs = answerEffectLines(option.effects).filter(({ good }) => !good);
+        expect(waits > 0 || costs.length > 0, `${id} ${option.id}`).toBe(true);
+      }
+    }
+  });
+
+  it("changes exactly what the window says an answer changes", () => {
+    expect(
+      answerEffectLines({ security: -5, evidence: 4, openQuestions: 2, control: 0 }),
+    ).toEqual([
+      { text: "+4 evidence", good: true },
+      { text: "−5 security", good: false },
+      { text: "+2 open safety questions", good: false },
+    ]);
+    const state = scenario("endgame-route-twist");
+    if (state.endgame.stage !== "rollout") throw new Error("No trial");
+    const before = state.endgame.evidence;
+    for (const { id, effects } of rolloutDecisionOptions(state)) {
+      const answered = dispatch(state, {
+        kind: "resolve-rollout-decision",
+        optionId: id,
+      });
+      if (answered.endgame.stage !== "rollout") throw new Error("Trial ended");
+      const { evidence } = answered.endgame;
+      expect(effects, id).toEqual(
+        answerEffectLines({
+          evidence: evidence.evidenceBonus - before.evidenceBonus,
+          control: evidence.controlBonus - before.controlBonus,
+          security: evidence.securityBonus - before.securityBonus,
+          defence: evidence.defenceBonus - before.defenceBonus,
+          legitimacy: evidence.legitimacyBonus - before.legitimacyBonus,
+          prosperity: evidence.prosperityReadinessBonus - before.prosperityReadinessBonus,
+          openQuestions:
+            evidence.unresolvedAnomalyPressure - before.unresolvedAnomalyPressure,
+        }),
+      );
+    }
+  });
+
   it("carries a bold answer's weeks into the trial, and a careful one into containment", () => {
     const planning = planningAfter("broadly-confirmed");
     if (planning.endgame.stage !== "evidence-sprint") throw new Error("Not planning");
@@ -623,6 +667,10 @@ describe("bold or careful?", () => {
     const middle = answer("comply");
     expect(middle.crisis.evidence.rolloutWeeksSaved).toBe(undefined);
     expect(middle.crisis.delayEndsAt).toBe(undefined);
+    // Showing a rival the evidence also shows it the locks.
+    expect(middle.crisis.evidence.securityBonus).toBe(
+      pressed.endgame.evidence.securityBonus - 5,
+    );
     expect(() => validateGameState(structuredClone(bold.state))).not.toThrow();
   });
 

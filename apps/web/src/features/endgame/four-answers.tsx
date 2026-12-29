@@ -70,7 +70,7 @@ export function safetyAnswer({ headline, measured }: Candidate["safety"]): strin
 }
 
 /** Every trait by name, so more testing visibly turns "unclear" into an answer. */
-function safetyText({ measured, untested }: Candidate["safety"]): string {
+function safetyText({ measured, untested, caught }: Candidate["safety"]): string {
   const groups = (["reassuring", "concerning", "uncertain"] as const).map(
     (reading) =>
       [
@@ -78,10 +78,11 @@ function safetyText({ measured, untested }: Candidate["safety"]): string {
         measured.filter((trait) => trait.reading === reading).map(({ label }) => label),
       ] as const,
   );
-  return [...groups, ["Never tested", untested] as const]
+  const tests = [...groups, ["Never tested", untested] as const]
     .filter(([, labels]) => labels.length > 0)
-    .map(([title, labels]) => `${title}: ${labels.join(", ").toLowerCase()}.`)
-    .join(" ");
+    .map(([title, labels]) => `${title}: ${labels.join(", ").toLowerCase()}.`);
+  // What it did comes before what the tests make of it.
+  return [...caught, ...tests].join(" ");
 }
 
 /**

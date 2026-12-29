@@ -1237,8 +1237,8 @@ describe("canonical candidate retirement", () => {
     expect(
       emergencyResponseRules(state).find(
         (response) => response.id === "trip-physical-breakers",
-      )?.summary,
-    ).toContain("destroys the candidate programme and ends the run");
+      )?.ifItWorks,
+    ).toContain("Every copy is destroyed, and your run ends here.");
 
     for (const actionId of [
       "continue",

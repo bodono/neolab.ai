@@ -103,6 +103,7 @@ const candidateKnowledge = {
       { label: "Situational awareness", reading: "uncertain" },
     ],
     untested: ["Corrigibility", "Deceptive intent"],
+    caught: [],
   },
 } as const;
 
@@ -763,6 +764,15 @@ function pressureCopyView(kind: "safety-lead" | "candidate-vulnerability"): Game
               : "Improve defence, but add a small amount of unresolved safety pressure.",
             waitsWeeks: safetyLead ? 2 : 0,
             savesWeeks: 0,
+            effects: safetyLead
+              ? [
+                  { text: "+6 control", good: true },
+                  { text: "+6 legitimacy", good: true },
+                ]
+              : [
+                  { text: "+8 emergency defence", good: true },
+                  { text: "+2 open safety questions", good: false },
+                ],
           },
         ],
       },
@@ -1634,6 +1644,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
         headline: "Mixed",
         measured: readings.map((reading) => ({ label: "Alignment", reading })),
         untested: [],
+        caught: [],
       } as const;
       const candidate = { ...endgame.candidate, safety };
       act(() =>

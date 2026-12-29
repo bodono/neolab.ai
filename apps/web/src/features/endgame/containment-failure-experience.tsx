@@ -120,7 +120,9 @@ export function ContainmentFailureExperience({
       return;
     }
     setError(undefined);
-    setPendingFinalCommand(command);
+    // Only an ending waits for the world's answer. A lab that goes on has had it.
+    if (actions.terminalOutcome) setPendingFinalCommand(command);
+    else runtime.dispatch(command);
   }
 
   return (
@@ -227,6 +229,9 @@ export function ContainmentFailureExperience({
                         >
                           <span>Will it work? Your team says</span>
                           <strong>{response.outlook.label}</strong>
+                        </p>
+                        <p className="containment-response-after">
+                          <strong>If it works:</strong> {response.ifItWorks}
                         </p>
                         <dl aria-label={`What this order leans on: ${response.label}`}>
                           {response.leansOn.map((preparation) => (

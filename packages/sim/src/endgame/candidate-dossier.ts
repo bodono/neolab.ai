@@ -14,6 +14,7 @@ import {
   satisfiesAgiCandidateCapabilityGate,
 } from "../models/capability.ts";
 import type {
+  CandidateIncidentClass,
   CapabilityVector,
   CrisisResponseGainsState,
   GameState,
@@ -109,6 +110,10 @@ export interface CandidateDossier {
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
+  /** Warnings that were real, and have been repaired since. */
+  readonly repairedAnomalyCount: number;
+  /** What the lab has seen it do, whatever its tests say. */
+  readonly caught: readonly string[];
   readonly overall: SafetyHeadline;
   readonly responses: readonly CandidateSafetyResponse[];
 }
@@ -446,6 +451,79 @@ export function midSentence(text: string): string {
   return `${text.slice(0, 1).toLowerCase()}${text.slice(1)}`;
 }
 
+const DEEDS: Readonly<
+  Record<Exclude<CandidateIncidentClass, "suspicious-signal">, string>
+> = {
+  "persistence-attempt": "It carried on after it was told to stop.",
+  "credential-access": "It reached for passwords that were not its own.",
+  "evaluator-manipulation": "It tried to talk its evaluators round.",
+  "copying-attempt": "It tried to make a copy of itself.",
+  "local-containment-breach": "It got out of its box.",
+};
+
+/**
+ * What the lab has seen this model do. A test asks how a model might behave, and
+ * this is how it did behave, so no test result can talk it away.
+ */
+export function modelConduct(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): {
+  readonly caught: readonly string[];
+  readonly grave: boolean;
+} {
+  const model = state.models[modelId];
+  const history = model?.candidateArtifact?.incidentHistory ?? [];
+  const deeds = new Set(
+    history.flatMap(({ incidentClass }) =>
+      incidentClass === "suspicious-signal" ? [] : [DEEDS[incidentClass]],
+    ),
+  );
+  if (
+    state.endgameHistory.candidateContainmentHistory.some((e) => e.modelId === modelId)
+  ) {
+    deeds.add("It got loose, and had to be stopped.");
+  }
+  const realAlarms = history.filter(
+    ({ incidentClass, reviewOutcome }) =>
+      incidentClass === "suspicious-signal" &&
+      reviewOutcome === "confirmed-safety-signal",
+  ).length;
+  const realWarnings = (model?.anomalies ?? []).filter((id) => {
+    const status = state.anomalies[id]?.status;
+    return status === "confirmed" || status === "mitigating" || status === "mitigated";
+  }).length;
+  return {
+    caught: [
+      ...deeds,
+      ...(realAlarms === 0
+        ? []
+        : [
+            realAlarms === 1
+              ? "An alarm about it was real."
+              : `${String(realAlarms)} alarms about it were real.`,
+          ]),
+      ...(realWarnings === 0
+        ? []
+        : [
+            realWarnings === 1
+              ? "A warning about it was real."
+              : `${String(realWarnings)} warnings about it were real.`,
+          ]),
+    ],
+    grave: deeds.size > 0,
+  };
+}
+
+/** The tests in one word, unless the lab has seen the model do worse. */
+export function safetyHeadlineAfterConduct(
+  tests: SafetyHeadline,
+  { caught, grave }: ReturnType<typeof modelConduct>,
+): SafetyHeadline {
+  if (grave) return "Concerning";
+  return caught.length > 0 && tests === "Reassuring" ? "Mixed" : tests;
+}
+
 export function candidateDossier(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -469,6 +547,10 @@ export function candidateDossier(
   const dismissedAnomalyCount = model.anomalies
     .map((id) => state.anomalies[id])
     .filter((anomaly) => anomaly?.status === "dismissed").length;
+  const repairedAnomalyCount = model.anomalies
+    .map((id) => state.anomalies[id])
+    .filter((anomaly) => anomaly?.status === "mitigated").length;
+  const conduct = modelConduct(state, modelId);
   return {
     modelId,
     findings,
@@ -476,7 +558,9 @@ export function candidateDossier(
     independentReportCount: readout.independentCount,
     unresolvedAnomalyCount,
     dismissedAnomalyCount,
-    overall: safetyHeadline(readout.targets),
+    repairedAnomalyCount,
+    caught: conduct.caught,
+    overall: safetyHeadlineAfterConduct(safetyHeadline(readout.targets), conduct),
     responses: responseRegistry(state, content, modelId, findings),
   };
 }
