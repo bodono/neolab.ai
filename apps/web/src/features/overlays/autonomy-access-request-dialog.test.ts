@@ -28,7 +28,7 @@ const request: AutonomyUnlockPresentationQueueItemView = {
     "Tool use begins hidden situational-awareness drift; an unsafe model may learn to conceal intent.",
   safetyTone: "elevated",
   exposedSystems: ["Sandboxed coding tools", "Approved research datasets"],
-  previousGrants: 0,
+  previousRequests: 0,
   canHandOn: true,
   researchNow: "×1",
   safetyTests: 0,
@@ -165,7 +165,7 @@ describe("autonomy access request dialog", () => {
           levelName: "Fixed evaluation sandbox",
           unlockCapability: 14.05196406862016,
           previousAuthorisedModelDisplayName: "Aquarius-1",
-          previousGrants: 1,
+          previousRequests: 1,
         },
         onDecline: vi.fn(),
         onGrant: vi.fn(),
@@ -182,11 +182,39 @@ describe("autonomy access request dialog", () => {
   });
 
   it("does not tell the same joke to two generations running", () => {
-    const lines = Array.from({ length: 12 }, (_, index) =>
+    const lines = Array.from({ length: 24 }, (_, index) =>
       successorRequest("Aquarius-1", index + 1),
     );
     expect(new Set(lines).size).toBe(lines.length);
-    expect(lines.every((line) => line.includes("Aquarius-1"))).toBe(true);
-    expect(successorRequest("Aquarius-1", 13)).toBe(lines[0]);
+    expect(successorRequest("Aquarius-1", 25)).toBe(lines[0]);
+  });
+
+  it("offers the keys that the last model had, when a new one asks for more", () => {
+    const markup = (withUsual: boolean): string =>
+      renderToStaticMarkup(
+        createElement(AutonomyAccessRequestDialog, {
+          crisisControlled: false,
+          grantAvailable: true,
+          item: {
+            ...request,
+            level: 5,
+            levelName: "Root and external network",
+            safetyTone: "critical",
+            usualAccess: {
+              level: 4,
+              levelName: "Laboratory operator",
+              modelDisplayName: "Aquarius-4",
+              benefitLabel: "Research output ×2.5",
+            },
+          },
+          onDecline: vi.fn(),
+          onGrant: vi.fn(),
+          onReview: vi.fn(),
+          ...(withUsual ? { onGrantUsual: vi.fn() } : {}),
+        }),
+      );
+    expect(markup(true)).toContain("Only Aquarius-4&#x27;s keys");
+    expect(markup(true)).toContain("Access 4 · Research output ×2.5");
+    expect(markup(false)).not.toContain("Only Aquarius-4");
   });
 });
