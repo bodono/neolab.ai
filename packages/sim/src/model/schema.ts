@@ -2789,6 +2789,7 @@ const endgameSchema = z.discriminatedUnion("stage", [
       incidentOriginModelId: nonEmpty.optional(),
       deploymentTransmittedAtWeek: tickSchema.optional(),
       programmeDestroyed: z.boolean().optional(),
+      beforeNomination: z.literal(true).optional(),
     })
     .strict(),
   z
