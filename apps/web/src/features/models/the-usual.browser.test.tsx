@@ -291,11 +291,42 @@ describe("the usual, for a new model", () => {
     );
   });
 
+  /** What the lab expects of the run in the box: the range, and the likeliest result. */
+  function usualForecast(): readonly [low: number, high: number, expected: number] {
+    const validate = vi.spyOn(runtime, "validate");
+    act(() => root.render(null));
+    render(true);
+    const quote = validate.mock.results
+      .flatMap(({ value }) => {
+        const answer = value as ReturnType<typeof runtime.validate>;
+        return answer.ok && answer.preview.trainingQuote !== undefined
+          ? [answer.preview.trainingQuote]
+          : [];
+      })
+      .at(-1);
+    validate.mockRestore();
+    if (quote === undefined) throw new Error("No training run was priced");
+    return [...quote.estimatedFrontierCapabilityRange, quote.estimatedFrontierCapability];
+  }
+
   it("leaves a run unticked when it would fall behind the best model", () => {
     render(true, (card) => ({ ...card, frontierCapabilityEstimate: 60 }));
     expect(text()).toContain("It probably won't beat your best model, at FC 60.");
     expect(boxes().map(({ checked }) => checked)).toEqual([true, true, false]);
     expect(text()).toContain("Untick anything you'd rather think about.");
+
+    // A forecast is lopsided. What counts is the likeliest result, not the middle.
+    const [low, high, expected] = usualForecast();
+    const middle = (low + high) / 2;
+    expect(Math.abs(expected - middle)).toBeGreaterThan(1);
+    act(() => root.render(null));
+    render(true, (card) => ({
+      ...card,
+      frontierCapabilityEstimate: (expected + middle) / 2,
+    }));
+    expect(text().includes("It probably won't beat your best model")).toBe(
+      expected < middle,
+    );
 
     // With a reason against every one of them, there is nothing to untick.
     act(() => root.render(null));

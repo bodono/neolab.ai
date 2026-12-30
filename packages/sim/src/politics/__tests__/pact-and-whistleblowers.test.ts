@@ -163,7 +163,13 @@ function rivals(tx: Tx): readonly LabId[] {
 }
 
 /** Opens an event as if it were due, whatever its era, and answers it. */
-function answer(tx: Tx, id: EventId, optionId: string, draw = 0): void {
+function answer(
+  tx: Tx,
+  id: EventId,
+  optionId: string,
+  draw = 0,
+  modelName?: string,
+): void {
   const { exclusions: _exclusions, ...rest } = definition(id);
   const open: CompiledContent = {
     ...content,
@@ -182,7 +188,10 @@ function answer(tx: Tx, id: EventId, optionId: string, draw = 0): void {
     {
       source: "mandatory",
       triggerKey: `test:${id}:${String(tx.read().run.tick)}`,
-      tokens: { SECRET: "the canteen has a second menu" },
+      tokens: {
+        SECRET: "the canteen has a second menu",
+        ...(modelName === undefined ? {} : { MODEL_NAME: modelName }),
+      },
     },
     oracle(draw),
   );
@@ -700,11 +709,37 @@ describe("whistleblowers", () => {
     const tx = game();
     hideTheToaster(tx);
     goTo(tx, START + SECRET_GRACE_WEEKS);
-    tx.update((draft) => {
-      draft.endgame = { stage: "candidate-activation" } as typeof draft.endgame;
-    });
+    const [secret] = labSecrets(tx.read());
+    const stage = (name: string): void => {
+      tx.update((draft) => {
+        draft.endgame = { stage: name } as typeof draft.endgame;
+      });
+    };
+    stage("confirmation");
     updateWhistleblowingWeekly(tx, oracle(0));
     expect(player(tx).organisation.whistleblowing).toBeUndefined();
+    expect(quoteOwnUp(tx.read(), secret?.id ?? "").blocker).toContain(
+      "until the Deployment Crisis is over",
+    );
+
+    // A model that waits to be nominated can wait for a year, and it is no crisis.
+    stage("candidate-activation");
+    expect(quoteOwnUp(tx.read(), secret?.id ?? "").blocker).toBeUndefined();
+    updateWhistleblowingWeekly(tx, oracle(0));
+    expect(player(tx).organisation.whistleblowing?.pending).toBeDefined();
+    expect(due(tx)).toHaveLength(1);
+  });
+
+  it("say which model it is about when the same thing is hidden again", () => {
+    const LATE = contentId("base:event.autonomy.late-experiments");
+    const tx = game();
+    answer(tx, LATE, "file-it", 0, "Gronk-27");
+    goTo(tx, START + 70);
+    answer(tx, LATE, "file-it", 0, "Gronk-28");
+    const texts = labSecrets(tx.read()).map(({ text }) => text);
+    expect(texts[0]).toBe(SECRETS["autonomy.late-experiments.filed"]?.text);
+    expect(texts[1]).toContain("Gronk-28");
+    expect(new Set(texts).size).toBe(2);
   });
 });
 
