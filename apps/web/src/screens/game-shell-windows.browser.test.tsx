@@ -261,6 +261,11 @@ describe("windows on the whole game screen", () => {
       expect(dialog()).toBeNull();
     };
 
+    // On a phone the race and the lab's numbers reach down to this bar.
+    const layer = (selector: string): number =>
+      Number(getComputedStyle(document.querySelector(selector)!).zIndex);
+    expect(layer(".stopped-bar")).toBeGreaterThan(layer(".command-status-strip"));
+
     press("Start the clock at 1x", bar()!);
     expect(runtime.getClock().paused).toBe(false);
     expect(bar()).toBeNull();

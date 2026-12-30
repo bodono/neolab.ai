@@ -5877,12 +5877,13 @@ html:not([data-theme="dark"])
   font-size: 10px;
 }
 /* The clock is stopped: one press starts it, wherever the page has been scrolled to.
-   It keeps below the notices, which begin 78px up. */
+   It keeps below the notices, which begin 78px up, and lies over the race bar and
+   the lab's numbers, which reach the bottom of a phone. */
 .game-shell > .stopped-bar {
   width: min(420px, calc(100vw - 24px));
   min-height: 56px;
   position: fixed;
-  z-index: 47;
+  z-index: 50;
   right: max(12px, env(safe-area-inset-right, 0px));
   bottom: max(12px, env(safe-area-inset-bottom, 0px));
   padding: 6px 12px 6px 6px;
