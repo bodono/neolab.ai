@@ -355,7 +355,12 @@ export function processStandingAutonomyUnlocks(
       model.flags[`autonomy:capability-unlocked:${String(level)}`] !== true,
   );
   if (newlyUnlocked.length === 0) return;
-  const standingLevel = lab.autonomy.standingAccessLevel ?? 0;
+  // The order is for a model straight from training. One that has stood in custody has a
+  // record, and somebody may have locked it up, so it has to ask like any other.
+  const standingLevel =
+    model.candidateArtifact === undefined || model.trainedAt === state.run.tick
+      ? (lab.autonomy.standingAccessLevel ?? 0)
+      : 0;
   const inheritedLevel = newlyUnlocked.filter((level) => level <= standingLevel).at(-1);
   if (inheritedLevel !== undefined && inheritedLevel > model.accessLevel) {
     inheritStandingAccess(tx, lab.id, modelId, inheritedLevel);
