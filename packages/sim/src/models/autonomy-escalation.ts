@@ -10,6 +10,7 @@ import {
 import { applyEffect } from "../engine/effect-executor.ts";
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
+import { isolationHandover } from "../endgame/service-handover.ts";
 import {
   applyIncidentConsequences,
   isCatastropheCheckLegal,
@@ -19,6 +20,7 @@ import {
   INCIDENT_COMPLIANCE_DRAG,
   INCIDENT_GOVERNMENT_FALLOUT,
   incidentFineMillions,
+  unstoppedBreakOutFineMillions,
 } from "../incidents/incident-kinds.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
@@ -516,6 +518,8 @@ function recordContainedInfrastructureEmergency(
   const fineMillions = incidentFineMillions(incident.category, lab, incident.occurredAt);
   const politicalFallout = INCIDENT_GOVERNMENT_FALLOUT[incident.category];
   const researchOutputMultiplier = INCIDENT_COMPLIANCE_DRAG[incident.category];
+  // Read before the model leaves service, while the lab still names its product.
+  const handover = isolationHandover(tx.read(), model.id);
   tx.update((draft) => {
     const mutableLab = draft.labs[labId];
     const mutableModel = draft.models[model.id];
@@ -529,6 +533,9 @@ function recordContainedInfrastructureEmergency(
     mutableModel.flags["known-control-breach"] = true;
     if (mutableLab.models.commercialModelId === model.id) {
       delete mutableLab.models.commercialModelId;
+    }
+    if (handover?.product !== undefined) {
+      mutableLab.models.commercialModelId = handover.product.id;
     }
     delete mutableLab.autonomy.escapedWeightsAt;
     delete mutableLab.autonomy.escapeRevealedAt;
@@ -606,6 +613,7 @@ function recordContainedInfrastructureEmergency(
         politicalFallout.attentionGain,
       ),
       ...(hardwareGpusDestroyed <= 0 ? {} : { hardwareGpusDestroyed }),
+      ...(handover === undefined ? {} : { salesText: handover.text }),
       ...(researchOutputMultiplier === undefined ? {} : { researchOutputMultiplier }),
       emergencyOutcome: "succeeded",
       cashLossLabel: "regulatory and recovery costs",
@@ -887,8 +895,13 @@ function recordSubCatastrophicAutonomyFallout(
   const auraLoss =
     infrastructureFailure?.auraLoss ?? content.aura.incidentAuraLoss[incident.category];
   const fineMillions =
-    infrastructureFailure?.fineMillions ??
-    incidentFineMillions(incident.category, labBefore, incident.occurredAt);
+    infrastructureFailure === undefined
+      ? incidentFineMillions(incident.category, labBefore, incident.occurredAt)
+      : unstoppedBreakOutFineMillions(
+          infrastructureFailure.fineMillions,
+          labBefore,
+          incident.occurredAt,
+        );
   const governmentTrustLoss =
     infrastructureFailure?.governmentTrustLoss ?? ordinaryPoliticalFallout.trustLoss;
   const governmentAttentionGain =
@@ -978,6 +991,7 @@ function recordSubCatastrophicAutonomyFallout(
       ? undefined
       : {
           ...infrastructureFailure,
+          fineMillions,
           cashLossLabel: "Emergency containment failure",
         },
   );

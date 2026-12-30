@@ -153,7 +153,11 @@ export function FundraisingDialog({
               </h3>
             </header>
             <p className="funding-offers-explainer">
-              Accept one term sheet to receive its cash. The other offers expire.
+              {liveOffers.some(({ expiresInWeeks }) => expiresInWeeks > 1)
+                ? "Accept one term sheet to receive its cash. The other offers expire."
+                : liveOffers.length === 1
+                  ? "This is the last week. Accept it now, or it is gone."
+                  : "This is the last week. Accept one term sheet now, or all of them are gone."}
             </p>
             <div className="offer-list">
               {liveOffers.map((offer) => {
