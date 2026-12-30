@@ -29,11 +29,14 @@ const ANSWERED_BY_THEIR_WINDOW: ReadonlySet<AutoPauseReason> = new Set([
 export function clockStillNeeded({
   autoPauseReasons,
   crisisDecisionOpen,
+  racing,
   view,
 }: {
   readonly autoPauseReasons: readonly AutoPauseReason[];
   /** A crisis decision the player has neither made nor put off. */
   readonly crisisDecisionOpen: boolean;
+  /** Outside the race a new model has a window of its own, which has been read. */
+  readonly racing: boolean;
   readonly view: Pick<GameView, "endgame" | "eventQueue" | "people">;
 }): boolean {
   const choosingFreely =
@@ -53,26 +56,29 @@ export function clockStillNeeded({
         researcher.warnings.includes("Ultimatum pending"),
       );
     }
+    if (reason === "training-complete" && !racing) return false;
     return !ANSWERED_BY_THEIR_WINDOW.has(reason);
   });
 }
 
 /**
- * While the race is on, the clock starts again by itself once nothing is waiting for
- * the player: a window has closed, a decision has been answered on the page, or a
- * stage passed without a question. It never overrules the player, so a pause by hand
- * stands, and so does a window that sent them to another page.
+ * While the race is on, and always for a player who asked for it, the clock starts
+ * again by itself once nothing is waiting for them: a window has closed, a decision has
+ * been answered on the page, or a stage passed without a question. It never overrules
+ * the player, so a pause by hand stands, and so does a window that sent them to another
+ * page.
  *
  * Returns the function to call when the player is being taken to another page.
  */
 export function useClockRestart({
   clock,
-  racing,
+  restarts,
   runtime,
   stillNeeded,
 }: {
   readonly clock: ClockView | undefined;
-  readonly racing: boolean;
+  /** The race is on, or the player wants the clock to go on after every window. */
+  readonly restarts: boolean;
   readonly runtime: BrowserGameRuntime;
   readonly stillNeeded: boolean;
 }): () => void {
@@ -80,7 +86,7 @@ export function useClockRestart({
   const sentElsewhere = useRef(false);
   const running = clock?.paused === false;
   const stoppedByGame =
-    racing && clock !== undefined && clock.paused && !clock.pausedByHand && !modalOpen;
+    restarts && clock !== undefined && clock.paused && !clock.pausedByHand && !modalOpen;
 
   useEffect(() => {
     if (running) sentElsewhere.current = false;

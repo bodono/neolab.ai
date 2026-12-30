@@ -17,6 +17,12 @@ const GOODBYES = [
   "They said your offer had made it much harder, and they meant it kindly.",
   "They have promised to visit. The team is holding them to it.",
   "They left their best chair to the newest person in the lab.",
+  "They have written down where everything is, including the good biscuits.",
+  "They asked whether they could still come to the summer party. They can.",
+  "They shook everybody's hand, and then went round again for the ones they had missed.",
+  "They asked to keep your offer, because nobody had ever written them a nicer letter.",
+  "They cleaned the whiteboard, all but one line. It's rather a good line.",
+  "They said that it was the work and not the people, and then had lunch with the people.",
 ] as const;
 
 export function ResearcherDepartureDialog({
@@ -25,7 +31,7 @@ export function ResearcherDepartureDialog({
   cause,
   rivalLabName,
   leftAgainstOddsPercent,
-  earlierRefusals = 0,
+  earlierDepartures = 0,
   loss,
   onReviewPeople,
   onResume,
@@ -35,7 +41,7 @@ export function ResearcherDepartureDialog({
   readonly cause?: ResearcherDepartureCauseView;
   readonly rivalLabName?: string;
   readonly leftAgainstOddsPercent?: number;
-  readonly earlierRefusals?: number;
+  readonly earlierDepartures?: number;
   readonly loss: StarLossView;
   readonly onReviewPeople: () => void;
   readonly onResume: () => void;
@@ -57,7 +63,7 @@ export function ResearcherDepartureDialog({
             : describeResearcherDeparture(reason, cause)}
           {leftAgainstOddsPercent === undefined
             ? null
-            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. ${GOODBYES[earlierRefusals % GOODBYES.length] ?? GOODBYES[0]}`}
+            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. ${GOODBYES[earlierDepartures % GOODBYES.length] ?? GOODBYES[0]}`}
         </p>
         <p className="confirmation-warning">
           Their bonuses no longer apply.{cost === undefined ? null : ` ${cost}`}

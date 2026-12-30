@@ -371,6 +371,20 @@ const LOOKED_AGAIN = [
   "Somebody bet their lunch that it was nothing. They have had no lunch.",
   "The test was run by the person who least wanted it to be true. It is true.",
   "The team asked for a quiet week to check. It was not a quiet week.",
+  "The team asked an old colleague to come in and prove it wrong. They stayed for the evening.",
+  "It did the same thing for a visitor, who had only come to mend the printer.",
+  "The team wrote down what an innocent model would do. This was not on the list.",
+  "The check was meant to take a month. It was over by the first tea break.",
+  "The team ran it with the sound off, the lights on and a different font. It did it every time.",
+  "Three people have three explanations now, and all three begin with 'unfortunately'.",
+  "The team asked a much smaller model to do the same. The smaller model was shocked.",
+  "The team found it in last month's logs too. Nobody had known what they were looking at.",
+  "Somebody rang to say that they had seen it as well, before anybody had told them.",
+  "The new test was built to be kinder. It got the same answer, more kindly.",
+  "It has happened often enough now to have its own column in the spreadsheet.",
+  "The person who found it hoped to be told off for a silly mistake. They were thanked instead.",
+  "The team left one camera on over the weekend. One was enough.",
+  "The evaluators swapped seats, machines and biscuits. The result stayed where it was.",
 ] as const;
 
 /** How a second look ends when it can't settle the matter. */
@@ -393,6 +407,10 @@ const LOOKED_IN_VAIN = [
 
 /** What the team finds when a warning that it had cleared once comes back and is cleared again. */
 const CLEARED_AGAIN = [
+  "The first answer was right. The newer test had copied the old one's mistake.",
+  "It was the test again. The test has been moved to a job where it can do less harm.",
+  "The model was cleared for the second time, and was very nice about it.",
+  "The team now has a rubber stamp for this one. It says 'still harmless'.",
   "It was the same harmless reason as last time. This time the team has fixed the test.",
   "The team knew where to look, and found the same harmless reason still sitting there.",
   "The reason was as innocent as it was the first time. Somebody has put a label on it.",
@@ -405,11 +423,16 @@ type Cards = readonly {
   > & {
     readonly status?: PresentableAnomaly["status"];
     readonly investigationAttempts?: number;
+    readonly clearedBefore?: number;
+    readonly severityLabel?: PresentableAnomaly["severityLabel"];
+    readonly firstSeen?: PresentableAnomaly["firstSeen"];
   })[];
 }[];
 
+type Card = Cards[number]["anomalies"][number];
+
 /** The warnings that the lab had seen before this one, about any trait. */
-function earlierWarnings(cards: Cards, anomaly: Cards[number]["anomalies"][number]) {
+function earlierWarnings(cards: Cards, anomaly: Card): readonly Card[] {
   return cards
     .flatMap((card) => card.anomalies)
     .filter(
@@ -417,7 +440,63 @@ function earlierWarnings(cards: Cards, anomaly: Cards[number]["anomalies"][numbe
         other.createdAtTick < anomaly.createdAtTick ||
         (other.createdAtTick === anomaly.createdAtTick &&
           other.anomalyId < anomaly.anomalyId),
+    )
+    .sort(
+      (left, right) =>
+        left.createdAtTick - right.createdAtTick ||
+        (left.anomalyId < right.anomalyId ? -1 : 1),
     );
+}
+
+/**
+ * The line that a warning gets: the first one for its own strength that no earlier
+ * warning about this trait has used, and then the first one for the other strength. Only
+ * when every line has been read does the oldest come round again.
+ */
+function lineFor(
+  copy: WarningCopy,
+  earlier: readonly Card[],
+  anomaly: Card,
+): WarningLines | undefined {
+  const used = new Set<WarningLines>();
+  const take = (warning: Card): WarningLines | undefined => {
+    // A second look can make it stronger. It doesn't change what the first one saw.
+    const strength = warning.firstSeen?.label ?? warning.severityLabel;
+    const grave = strength === "Serious" || strength === "Critical";
+    const lines = grave ? [...copy.grave, ...copy.odd] : [...copy.odd, ...copy.grave];
+    if (used.size === lines.length) used.clear();
+    const line = lines.find((candidate) => !used.has(candidate));
+    if (line !== undefined) used.add(line);
+    return line;
+  };
+  for (const other of earlier) {
+    if (other.underlyingCase === anomaly.underlyingCase) take(other);
+  }
+  return take(anomaly);
+}
+
+const PROVED_REAL: readonly (PresentableAnomaly["status"] | undefined)[] = [
+  "confirmed",
+  // One whose repair is still running was confirmed too.
+  "mitigating",
+  "mitigated",
+];
+
+/** Looks at this warning that settled nothing. */
+function looksInVain(anomaly: Card): number {
+  const settled = PROVED_REAL.includes(anomaly.status) || anomaly.status === "resolved";
+  return Math.max(
+    0,
+    (anomaly.investigationAttempts ?? 0) -
+      (anomaly.clearedBefore ?? 0) -
+      (settled ? 1 : 0),
+  );
+}
+
+/** Times that the team cleared this warning after it had been cleared before. */
+function clearedAgain(anomaly: Card): number {
+  const cleared = (anomaly.clearedBefore ?? 0) + (anomaly.status === "resolved" ? 1 : 0);
+  return Math.max(0, cleared - 1);
 }
 
 export interface WarningStory {
@@ -429,51 +508,46 @@ export interface WarningStory {
   readonly confirmed: string;
   /** What the second look found, when it could not tell. */
   readonly inconclusive: string;
+  /** Other warnings about the same trait that have already turned out to be real. */
+  readonly realBefore: number;
 }
 
 /**
- * What one warning was about, in a sentence a player can picture. The lines take turns,
- * the ones for its own strength first, so a trait runs through both lists before one
- * comes round again. They use only what the lab saw: the trait, the strength of the
- * signal and the order of the warnings.
+ * What one warning was about, in a sentence a player can picture. The lines use only
+ * what the lab saw: the trait, the strength of the signal and the order of the warnings.
  */
 export function warningStory(
   view: { readonly models?: { readonly cards: GameView["models"]["cards"] | Cards } },
   anomaly: Pick<
     PresentableAnomaly,
     "anomalyId" | "createdAtTick" | "underlyingCase" | "severityLabel" | "firstSeen"
-  > & { readonly investigationAttempts?: number },
+  > &
+    Pick<Card, "investigationAttempts" | "clearedBefore" | "status">,
 ): WarningStory {
   const copy = WARNINGS[anomaly.underlyingCase];
-  const earlier = earlierWarnings(view.models?.cards ?? [], anomaly);
-  const turn = earlier.filter(
-    (other) => other.underlyingCase === anomaly.underlyingCase,
-  ).length;
-  // One whose repair is still running was confirmed too.
-  const alreadyConfirmed = earlier.filter(
-    ({ status }) =>
-      status === "confirmed" || status === "mitigating" || status === "mitigated",
-  ).length;
-  // Every look that has ended moves the lines on, so the next one has new words.
-  const looks = (view.models?.cards ?? [])
-    .flatMap((card) => card.anomalies)
-    .reduce((total, other) => total + (other.investigationAttempts ?? 0), 0);
-  const lastLook = Math.max(0, looks - 1);
-  const clearedBefore = Math.max(0, (anomaly.investigationAttempts ?? 0) - 2);
-  // A second look can make it stronger. It doesn't change what the first one saw.
-  const strength = anomaly.firstSeen?.label ?? anomaly.severityLabel;
-  const grave = strength === "Serious" || strength === "Critical";
-  const lines = grave ? [...copy.grave, ...copy.odd] : [...copy.odd, ...copy.grave];
-  const line = lines[turn % lines.length];
+  const cards = view.models?.cards ?? [];
+  const others = cards
+    .flatMap((card): readonly Card[] => card.anomalies)
+    .filter(({ anomalyId }) => anomalyId !== anomaly.anomalyId);
+  // Every answer moves the lines on, so the next one has new words.
+  const heard = (count: (warning: Card) => number): number =>
+    others.reduce((total, other) => total + count(other), 0);
+  const pick = (lines: readonly [string, ...string[]], index: number): string =>
+    lines[Math.max(0, index) % lines.length] ?? lines[0];
+  const line = lineFor(copy, earlierWarnings(cards, anomaly), anomaly);
+  const real = others.filter(({ status }) => PROVED_REAL.includes(status));
   return {
     trait: copy.trait,
     seen: line?.seen ?? "",
     meaning: copy.meaning,
     falseAlarm:
-      (anomaly.investigationAttempts ?? 0) > 1
-        ? (CLEARED_AGAIN[clearedBefore % CLEARED_AGAIN.length] ?? CLEARED_AGAIN[0])
+      (anomaly.clearedBefore ?? 0) > 0
+        ? pick(CLEARED_AGAIN, heard(clearedAgain) + (anomaly.clearedBefore ?? 0) - 1)
         : (line?.innocent ?? ""),
-    confirmed: LOOKED_AGAIN[alreadyConfirmed % LOOKED_AGAIN.length] ?? LOOKED_AGAIN[0],
-    inconclusive: LOOKED_IN_VAIN[lastLook % LOOKED_IN_VAIN.length] ?? LOOKED_IN_VAIN[0],
+    confirmed: pick(LOOKED_AGAIN, real.length),
+    inconclusive: pick(LOOKED_IN_VAIN, heard(looksInVain) + looksInVain(anomaly) - 1),
+    realBefore: real.filter(
+      ({ underlyingCase }) => underlyingCase === anomaly.underlyingCase,
+    ).length,
   };
 }

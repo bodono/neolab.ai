@@ -159,11 +159,11 @@ describe("the race on every page", () => {
 
   function Harness({
     game,
-    racing,
+    restarts,
     stillNeeded,
   }: {
     readonly game: BrowserGameRuntime;
-    readonly racing: boolean;
+    readonly restarts: boolean;
     readonly stillNeeded: boolean;
   }): ReactElement {
     const [clock, setClock] = useState(() => game.getClock());
@@ -171,7 +171,7 @@ describe("the race on every page", () => {
     const [open, setOpen] = useState(false);
     const markSentElsewhere = useClockRestart({
       clock,
-      racing,
+      restarts,
       runtime: game,
       stillNeeded,
     });
@@ -203,7 +203,10 @@ describe("the race on every page", () => {
     );
   }
 
-  function start(options: { readonly racing: boolean; readonly stillNeeded?: boolean }) {
+  function start(options: {
+    readonly restarts: boolean;
+    readonly stillNeeded?: boolean;
+  }) {
     const game = new BrowserGameRuntime(
       withBaselineModels(
         createNewGame(
@@ -227,7 +230,7 @@ describe("the race on every page", () => {
       root.render(
         <Harness
           game={game}
-          racing={options.racing}
+          restarts={options.restarts}
           stillNeeded={options.stillNeeded ?? false}
         />,
       ),
@@ -243,7 +246,7 @@ describe("the race on every page", () => {
   }
 
   it("starts the clock again when the last window closes", async () => {
-    const game = start({ racing: true });
+    const game = start({ restarts: true });
     act(() => void game.resume());
     await press("open");
     expect(game.getClock().paused).toBe(true);
@@ -252,14 +255,14 @@ describe("the race on every page", () => {
   });
 
   it("never restarts a clock the player stopped", async () => {
-    const game = start({ racing: true });
+    const game = start({ restarts: true });
     await press("open");
     await press("close");
     expect(game.getClock().paused).toBe(true);
   });
 
   it("stays stopped while something still waits for an answer", async () => {
-    const game = start({ racing: true, stillNeeded: true });
+    const game = start({ restarts: true, stillNeeded: true });
     act(() => void game.resume());
     await press("open");
     await press("close");
@@ -267,7 +270,7 @@ describe("the race on every page", () => {
   });
 
   it("stays stopped after a window that sends the player to another page", async () => {
-    const game = start({ racing: true });
+    const game = start({ restarts: true });
     act(() => void game.resume());
     await press("open");
     await press("elsewhere");
@@ -275,7 +278,7 @@ describe("the race on every page", () => {
   });
 
   it("leaves the clock to the player outside the race", async () => {
-    const game = start({ racing: false });
+    const game = start({ restarts: false });
     act(() => void game.resume());
     await press("open");
     await press("close");

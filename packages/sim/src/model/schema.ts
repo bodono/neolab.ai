@@ -2217,6 +2217,7 @@ const anomalySchema = z
     trueSeverity: ratingSchema,
     observedSeverity: ratingSchema,
     firstObservedSeverity: ratingSchema.optional(),
+    clearedBefore: finite.int().min(1).optional(),
     status: z.enum([
       "unresolved",
       "dismissed",
@@ -2231,6 +2232,7 @@ const anomalySchema = z
     investigationAttempts: finite.int().min(0).optional(),
     investigationDueAt: tickSchema.optional(),
     askAgainAt: tickSchema.optional(),
+    standingOrder: z.enum(["sent", "waits-for-funds", "called-off"]).optional(),
     resolvedAt: tickSchema.optional(),
   })
   .strict();

@@ -3,14 +3,15 @@ import type { GameView } from "@neolab/sim/public";
 export type PresentableAnomaly = GameView["models"]["cards"][number]["anomalies"][number];
 
 /**
- * Whether a warning waits for the player. One that is being worked on does not, and
- * nor does one about a model on the shelf.
+ * Whether a warning waits for the player. One that is being worked on does not, nor
+ * one that the standing order will look into, nor one about a model on the shelf.
  */
 export function warningNeedsDecision(
-  anomaly: Pick<PresentableAnomaly, "shelved" | "status">,
+  anomaly: Pick<PresentableAnomaly, "shelved" | "status" | "waitsForFunds">,
 ): boolean {
   return (
     !anomaly.shelved &&
+    anomaly.waitsForFunds !== true &&
     (anomaly.status === "unresolved" ||
       anomaly.status === "inconclusive" ||
       anomaly.status === "confirmed")
@@ -55,6 +56,7 @@ export function selectAnomalyForPresentation<
     if (anomaly.heldByCrisis) return false;
     // The player said "decide later", and later has not come.
     if (anomaly.asksAgainInWeeks !== undefined) return false;
+    if (anomaly.waitsForFunds === true) return false;
     if (!anomaly.shelved) {
       if (anomaly.status === "unresolved") return true;
       if (anomalyDetectionPending && anomaly.status === "confirmed") return true;

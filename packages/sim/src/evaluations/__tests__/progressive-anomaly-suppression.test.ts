@@ -456,10 +456,13 @@ describe("progressive-opening evaluation anomalies", () => {
       expect(state.labs[state.run.playerLabId]?.finance.cash).toBeLessThan(1_000_000);
     });
 
-    it("asks as usual when the lab cannot pay", () => {
+    it("waits, and says so, when the lab cannot pay", () => {
       const { state, anomalyId } = warned(0);
-      expect(state.anomalies[anomalyId]?.status).toBe("unresolved");
-      expect(state.run.autoPauseReasons).toContain("anomaly-detected");
+      expect(state.anomalies[anomalyId]).toMatchObject({
+        status: "unresolved",
+        standingOrder: "waits-for-funds",
+      });
+      expect(state.run.autoPauseReasons).not.toContain("anomaly-detected");
     });
   });
 

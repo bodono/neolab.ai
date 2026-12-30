@@ -332,6 +332,58 @@ describe("player-safe audio presentation", () => {
     ).toEqual([]);
   });
 
+  it("names the readings that still worry the team after a clean test", () => {
+    const card = view.models.cards[0]!;
+    const targets = ["alignment", "corrigibility", "deceptive-intent"] as const;
+    const told = (
+      tones: readonly ("good" | "uneasy" | "alarm")[],
+      reports: number,
+    ): string | undefined => {
+      const rows = targets.map((target, index) => ({
+        target,
+        label: ["Alignment", "Corrigibility", "Deceptive intent"][index] ?? "",
+        minimum: 40,
+        maximum: 60,
+        tone: tones[index],
+      }));
+      const evaluations = Array.from({ length: reports }, (_, index) => ({
+        evaluationId: `evaluation-${String(index + 1)}`,
+        displayName: "Honeypot Suite",
+        observations: targets.map((target) => ({ target })),
+      }));
+      const tested = {
+        ...view,
+        models: {
+          ...view.models,
+          cards: [
+            { ...card, evaluations, safetyReadout: { ...card.safetyReadout, rows } },
+          ],
+        },
+      } as unknown as GameView;
+      const event: DomainEvent = {
+        kind: "evaluation-completed",
+        evaluationId: "evaluation-1" as never,
+        modelId: card.modelId as never,
+        definitionId: "base:evaluation.test" as never,
+        automaticBaseline: false,
+        anomalyCount: 0,
+      };
+      return cuesForDomainEvent(event, tested, 5, 0)[0]?.notice?.detail;
+    };
+
+    expect(told(["alarm", "good", "uneasy"], 1)).toContain(
+      "The team is still uneasy about alignment and deceptive intent.",
+    );
+    expect(told(["uneasy", "uneasy", "alarm"], 9)).toContain(
+      "still uneasy about alignment, corrigibility and deceptive intent.",
+    );
+    // The lesson about evidence is for a lab that is new to it.
+    expect(told(["good", "good", "good"], 1)).toContain("not proof");
+    expect(told(["good", "good", "good"], 9)).toBe(
+      "The lab now reads: Alignment 40–60, Corrigibility 40–60, Deceptive intent 40–60.",
+    );
+  });
+
   it("adds no notice for a new tier when the candidate's own screen tells it", () => {
     const model = view.models.cards[0]!;
     const reached: DomainEvent = {
@@ -1116,7 +1168,7 @@ describe("player-safe audio presentation", () => {
       researcherId: "researcher:test",
       researcherDisplayName: "Test Researcher",
       reason: "voluntary",
-      earlierRefusals: 0,
+      earlierDepartures: 0,
       loss: {},
       createdAtTick: 12,
     } as const;

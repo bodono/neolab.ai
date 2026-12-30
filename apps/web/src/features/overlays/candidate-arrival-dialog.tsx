@@ -46,13 +46,19 @@ const MIGHT_BE = [
   "Everybody who has talked to it came out a little quiet. That is not evidence, but it is something.",
   "On paper this is the one. Paper has been wrong before.",
   "The team has started to say 'it' in a different voice. The numbers can't tell them whether they should.",
+  "Somebody has written 'is it?' on the whiteboard. Nobody has rubbed it out, or answered it.",
+  "Half the team wants to ring their parents. The other half wants to run the tests again.",
+  "It is either the end of the search or a very good reason to keep looking.",
+  "The champagne is in the fridge, with a note on it that says 'not yet'.",
+  "The graph goes up and to the right, and so do the eyebrows.",
+  "It answers every question except the one that everybody is asking.",
 ] as const;
 
 /** For a model that was ready before the lab was allowed to nominate it. */
 const WAITED = [
   "The wait is over, and this model still qualifies.",
-  "Nominations are open again, and this one has been ready for a while.",
-  "It has sat in the vault all this time, and it still meets every requirement.",
+  "Nominations are open, and this one has been ready for a while.",
+  "It has sat in the vault all this time, and has not complained once.",
   "The calendar has stopped you until now. The model never did.",
 ] as const;
 
