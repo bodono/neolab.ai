@@ -2570,6 +2570,8 @@ export interface CrisisContainmentFailureState extends CrisisBaseState {
   readonly incidentOriginModelId?: ModelId;
   readonly deploymentTransmittedAtWeek?: Tick;
   readonly programmeDestroyed?: boolean;
+  /** Carried from the shutdown that went wrong: the model was never nominated. */
+  readonly beforeNomination?: true;
 }
 
 export interface CrisisResolvedState extends CrisisBaseState {

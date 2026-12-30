@@ -20,6 +20,7 @@ import {
   INCIDENT_COMPLIANCE_DRAG,
   INCIDENT_GOVERNMENT_FALLOUT,
   incidentFineMillions,
+  unstoppedBreakOutFineMillions,
 } from "../incidents/incident-kinds.ts";
 import type { LabId, ModelId } from "../model/ids.ts";
 import type {
@@ -894,8 +895,13 @@ function recordSubCatastrophicAutonomyFallout(
   const auraLoss =
     infrastructureFailure?.auraLoss ?? content.aura.incidentAuraLoss[incident.category];
   const fineMillions =
-    infrastructureFailure?.fineMillions ??
-    incidentFineMillions(incident.category, labBefore, incident.occurredAt);
+    infrastructureFailure === undefined
+      ? incidentFineMillions(incident.category, labBefore, incident.occurredAt)
+      : unstoppedBreakOutFineMillions(
+          infrastructureFailure.fineMillions,
+          labBefore,
+          incident.occurredAt,
+        );
   const governmentTrustLoss =
     infrastructureFailure?.governmentTrustLoss ?? ordinaryPoliticalFallout.trustLoss;
   const governmentAttentionGain =
@@ -985,6 +991,7 @@ function recordSubCatastrophicAutonomyFallout(
       ? undefined
       : {
           ...infrastructureFailure,
+          fineMillions,
           cashLossLabel: "Emergency containment failure",
         },
   );

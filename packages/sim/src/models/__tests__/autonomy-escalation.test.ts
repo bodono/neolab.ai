@@ -16,6 +16,7 @@ import { collectMandatoryTriggers, instantiateEvent } from "../../events/event-e
 import { projectEventQueueView } from "../../selectors/event-view.ts";
 import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
 import { finaliseEndedRun } from "../../engine/score.ts";
+import { incidentFineMillions } from "../../incidents/incident-kinds.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { CommandId, ModelId } from "../../model/ids.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
@@ -996,6 +997,45 @@ describe("the autonomy escalation engine", () => {
         ),
       ).toBe(true);
     }
+  });
+
+  it("never charges a rich lab less for a break-out that it failed to stop", () => {
+    const state = dangerousState(5);
+    const modelId = setFrontierCapability(state, 87);
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("fixture missing");
+    model.flags["accepted-high-risk-access"] = true;
+    lab.autonomy.escapedWeightsAt = state.run.tick;
+    lab.finance.cash = cashMillions(900_000);
+    for (let weeksAgo = 0; weeksAgo < 52; weeksAgo += 1) {
+      lab.finance.ledger.push({
+        id: `run:ledger:sale-${String(weeksAgo)}`,
+        settledAt: tick(Math.max(0, state.run.tick - weeksAgo)),
+        category: "product-revenue",
+        sourceId: "test:sales",
+        amountMillions: cashMillions(40_000),
+        description: "Sales",
+      });
+    }
+    const ifStopped = incidentFineMillions("critical", lab, state.run.tick);
+    expect(ifStopped).toBeGreaterThan(30_000);
+
+    const tx = createTransaction(state);
+    resolveAutonomyEscapeOutcome(
+      tx,
+      content,
+      new RandomOracleV1(state.run.seed),
+      state.run.playerLabId,
+      modelId,
+      "infrastructure",
+    );
+    const { state: after } = tx.commit({ description: "unstopped break-out" });
+    const paid = 900_000 - (after.labs[state.run.playerLabId]?.finance.cash ?? 0);
+    expect(paid).toBeGreaterThanOrEqual(1.45 * ifStopped);
+    expect(
+      after.presentationQueue.find(({ kind }) => kind === "model-incident-result"),
+    ).toMatchObject({ emergencyOutcome: "failed", fineMillions: paid });
   });
 
   it("reports a second break-out in other words", () => {
