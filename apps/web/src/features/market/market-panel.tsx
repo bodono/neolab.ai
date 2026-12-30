@@ -150,9 +150,16 @@ export function MarketPanel({
                   : "LOCKED"}
                 <small>
                   {segment.unlocked
-                    ? `${segment.satisfaction.toFixed(0)} satisfaction · ×${segment.satisfactionDemandMultiplier.toFixed(2)} demand`
+                    ? `Satisfaction ${segment.satisfaction.toFixed(0)}/100 · demand ×${segment.satisfactionDemandMultiplier.toFixed(2)}`
                     : segment.lockReason}
                 </small>
+                {segment.customersWant === undefined ? null : (
+                  <small>
+                    {segment.customersWant === "capability"
+                      ? "They want a more capable model"
+                      : "They want a more reliable model"}
+                  </small>
+                )}
               </strong>
               {segment.unlocked ? (
                 <small className="segment-delivery">

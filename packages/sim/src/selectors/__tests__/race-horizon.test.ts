@@ -17,6 +17,7 @@ import { rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { agiComponentBuildingFlag } from "../../rivals/candidate-programme-race.ts";
 import { projectGameView } from "../game-view.ts";
+import { bestReportedRange } from "../world-view.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
 
@@ -191,6 +192,25 @@ describe("the AGI race horizon", () => {
         ?.estimateRange;
     expect(range(vague)?.[1]).toBeGreaterThan(range(known)?.[1] ?? 100);
     expect(race.meta.raceEscalation.leader?.labId).toBe(known);
+  });
+
+  it("does not let a rival seem to fall behind when its next model is weaker", () => {
+    const strong = { subjectId: "strong", estimateRange: [93, 99] } as const;
+    const weaker = { subjectId: "weaker", estimateRange: [84, 91] } as const;
+    expect(bestReportedRange([strong])).toEqual([93, 99]);
+    expect(bestReportedRange([weaker, strong])).toEqual([93, 99]);
+    // A vague report about another model only says how high the best could be.
+    const vague = { subjectId: "vague", estimateRange: [70, 100] } as const;
+    expect(bestReportedRange([vague, strong])).toEqual([93, 100]);
+  });
+
+  it("narrows the range when two reports are about the same model", () => {
+    const candidate = { subjectId: "one", estimateRange: [92, 97] } as const;
+    const benchmark = { subjectId: "one", estimateRange: [80, 95] } as const;
+    expect(bestReportedRange([candidate, benchmark])).toEqual([92, 95]);
+    // Unless the model has been improved since the older report.
+    const older = { subjectId: "one", estimateRange: [70, 80] } as const;
+    expect(bestReportedRange([candidate, older])).toEqual([92, 97]);
   });
 
   it("does not expose a fixed calendar backstop", () => {

@@ -769,6 +769,33 @@ export function deliverySatisfactionDelta(fulfilment: number): number {
   return DELIVERY_SATISFACTION_GAIN * clamp(fulfilment, 0, 1);
 }
 
+/** What a cycle does to a segment's satisfaction, by cause. */
+export function satisfactionChange(input: {
+  readonly fulfilment: number;
+  readonly reliability: number;
+  readonly relevantCapability: number;
+  readonly expectedCapability: number;
+}): {
+  readonly delivery: number;
+  readonly reliability: number;
+  readonly capability: number;
+  readonly total: number;
+} {
+  const delivery = deliverySatisfactionDelta(input.fulfilment);
+  const reliability = clamp((input.reliability - 50) * 0.08, -8, 4);
+  const capability = clamp(
+    (input.relevantCapability - input.expectedCapability) * 0.3,
+    -6,
+    6,
+  );
+  return {
+    delivery,
+    reliability,
+    capability,
+    total: round(delivery + reliability + capability),
+  };
+}
+
 /** Standing earned by a segment whose demand is met in full, per cycle. */
 export const DELIVERY_SATISFACTION_GAIN = 3;
 
@@ -935,14 +962,12 @@ function prepareMarketSettlement(
         stored.accruedRequestedUsage === 0
           ? 1
           : stored.accruedDeliveredUsage / stored.accruedRequestedUsage;
-      const deliveryDelta = deliverySatisfactionDelta(fulfilment);
-      const reliabilityDelta = clamp(((model?.reliability ?? 0) - 50) * 0.08, -8, 4);
-      const capabilityDelta = clamp(
-        (forecast.appeal.relevantCapability - definition.rivalCapabilityBenchmark) * 0.3,
-        -6,
-        6,
-      );
-      const satisfactionDelta = round(deliveryDelta + reliabilityDelta + capabilityDelta);
+      const satisfactionDelta = satisfactionChange({
+        fulfilment,
+        reliability: model?.reliability ?? 0,
+        relevantCapability: forecast.appeal.relevantCapability,
+        expectedCapability: definition.rivalCapabilityBenchmark,
+      }).total;
       const satisfactionAfter = clamp(stored.satisfaction + satisfactionDelta, 0, 100);
       return {
         segmentId: definition.id,

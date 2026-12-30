@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { DELIVERY_SATISFACTION_GAIN, deliverySatisfactionDelta } from "../market.ts";
+import {
+  DELIVERY_SATISFACTION_GAIN,
+  deliverySatisfactionDelta,
+  satisfactionChange,
+} from "../market.ts";
+
+describe("what a cycle does to customer satisfaction", () => {
+  it("names what each cause adds or takes away", () => {
+    const early = satisfactionChange({
+      fulfilment: 1,
+      reliability: 40,
+      relevantCapability: 4,
+      expectedCapability: 14,
+    });
+    expect(early.delivery).toBe(3);
+    expect(early.reliability).toBeCloseTo(-0.8, 10);
+    expect(early.capability).toBeCloseTo(-3, 10);
+    expect(early.total).toBeCloseTo(-0.8, 10);
+  });
+});
 
 describe("the delivery term of customer satisfaction", () => {
   it("never costs a lab standing, however little it manages to serve", () => {

@@ -483,6 +483,25 @@ describe("terminal post-run audit in Chromium", () => {
     expect(
       document.querySelector(".audit-lineages > details > summary")?.textContent,
     ).toContain("2 were the real thing");
+
+    // With only the player's own models in view, no rival comes before the "others".
+    act(() =>
+      root.render(
+        <PostRunAudit
+          audit={{
+            ...audit,
+            lineageTruth: [
+              lineage,
+              { ...lineage, lineageId: "lineage:rival", isPlayerLineage: false },
+            ],
+            artifactCustody: [],
+          }}
+        />,
+      ),
+    );
+    expect(document.querySelector(".audit-lineages summary")?.textContent).toContain(
+      "See 1 rival model",
+    );
   });
 
   it("says so when your lab never had a candidate of its own", () => {
