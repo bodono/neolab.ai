@@ -639,6 +639,21 @@ describe("runway episodes and the Deployment Crisis", () => {
     expect(statusAfter(0, 4)).toBe("expired");
   });
 
+  it("waits for a contract that pays before the week is over", () => {
+    const inWeek = (week: number, contract: boolean): number => {
+      const state = structuredClone(newState()) as DeepMutable<GameState>;
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("player lab missing");
+      lab.politics.programmes = contract ? ["public-sector-contract"] : [];
+      return runwayEvents(generate(withCash(state, 0, week))).length;
+    };
+    // The quarter's last week: the money is on its way, and arrives after this check.
+    expect(inWeek(12, true)).toBe(0);
+    expect(inWeek(12, false)).toBe(1);
+    expect(inWeek(11, true)).toBe(1);
+    expect(inWeek(13, true)).toBe(1);
+  });
+
   it("holds random opportunities during the Deployment Crisis", () => {
     // A launched frontier-era model, so ordinary events are eligible at all:
     // they gate on what the player's own AI can do.

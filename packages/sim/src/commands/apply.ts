@@ -11,11 +11,8 @@ import {
   cancelProject,
   startConstructionProject,
 } from "../projects/project-framework.ts";
-import {
-  cancelOwnProject,
-  moveQueuedProject,
-  ownProjectTitle,
-} from "../projects/project-control.ts";
+import { cancelOwnProject, moveQueuedProject } from "../projects/project-control.ts";
+import { ownProjectTitle } from "../projects/project-title.ts";
 import { buildRoundTheClock } from "../projects/round-the-clock.ts";
 import type { GameCommand } from "./types.ts";
 import { advanceResearcherReactions } from "../feed/reactions.ts";
