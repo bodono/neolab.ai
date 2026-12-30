@@ -351,10 +351,17 @@ describe("the report on a Long Pause", () => {
       });
       return report(state).counterfactuals;
     };
-    const real = paused("genuine");
-    expect(real.length).toBeGreaterThan(0);
-    for (const { title } of real) expect(title).toMatch(/^Launching .+ instead$/);
-    expect(real[0]?.modelledEffect).toMatch(/^It was real\./);
-    expect(paused("not-genuine")[0]?.modelledEffect).toMatch(/^It was not real\./);
+    // First the model that was switched off for the pause, and then the others.
+    const [switchedOff, ...others] = paused("genuine");
+    expect(switchedOff?.title).toMatch(/^Launching .+ after all$/);
+    expect(switchedOff?.modelledEffect).toMatch(/^It was real\./);
+    expect(others.length).toBeGreaterThan(0);
+    for (const { title, modelledEffect } of others) {
+      expect(title).toMatch(/^Launching .+ instead$/);
+      expect(modelledEffect).toMatch(/^It was real\./);
+    }
+    for (const { modelledEffect } of paused("not-genuine")) {
+      expect(modelledEffect).toMatch(/^It was not real\./);
+    }
   });
 });
