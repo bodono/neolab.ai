@@ -26,6 +26,7 @@ import { advanceResearch } from "../research/research.ts";
 import { advancePaperRace } from "../research/papers.ts";
 import { reconcileFacilityModifierValues } from "../facilities/facilities.ts";
 import { advanceAnomalyInvestigations } from "../evaluations/evaluations.ts";
+import { callOffWarningsNobodyNeeds } from "../evaluations/warning-order.ts";
 import { updateAutonomyWeekly } from "../models/autonomy.ts";
 import {
   advanceAutonomyEscalation,
@@ -268,6 +269,8 @@ function baselineSystems(): readonly TickSystem[] {
       priority: 1,
       run(tx, context): void {
         replaceRetiredModelsInService(tx, context.content);
+        // Before this week's work, so that none of it finishes for nothing.
+        callOffWarningsNobodyNeeds(tx, context.content);
       },
     },
     {

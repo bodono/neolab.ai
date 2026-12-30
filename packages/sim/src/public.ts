@@ -367,6 +367,7 @@ export {
   type CrisisClockView,
   type EndgameView,
   type MoratoriumForecastView,
+  type PauseAfterShutdownView,
   type RaceLaunchView,
   type RaceRivalView,
   type RaceView,

@@ -45,15 +45,45 @@ describe("what a warning says the model did", () => {
     }
   });
 
-  it("says in new words each time that a warning turned out to be real", () => {
-    const anomalies = Array.from({ length: 12 }, (_, index) => ({
-      ...warning(index, CASES[index % CASES.length] ?? "alignment"),
-      status:
-        (["confirmed", "mitigating", "mitigated"] as const)[index % 3] ?? "confirmed",
-    }));
+  it("repeats no story while there is a new one, however weak and strong ones mix", () => {
+    const labels = ["Weak", "Critical", "Critical", "Moderate", "Serious"] as const;
+    const anomalies = Array.from({ length: 20 }, (_, index) =>
+      warning(index, "deceptive-intent", labels[index % labels.length] ?? "Weak"),
+    );
     const view = { models: { cards: [{ anomalies }] } };
-    const confirmed = anomalies.map((anomaly) => warningStory(view, anomaly).confirmed);
-    expect(new Set(confirmed).size).toBe(12);
+    const seen = anomalies.map((anomaly) => warningStory(view, anomaly).seen);
+    expect(new Set(seen).size).toBe(20);
+  });
+
+  it("says in new words each time that a warning turned out to be real", () => {
+    // The later warning about one model can be answered before the earlier one.
+    const order = Array.from({ length: 28 }, (_, index) =>
+      index % 2 ? index - 1 : index + 1,
+    );
+    const anomalies: (Warning & { status: "confirmed" | "mitigated" })[] = [];
+    const confirmed = order.map((index) => {
+      const latest = {
+        ...warning(index, CASES[index % CASES.length] ?? "alignment"),
+        status: "confirmed" as const,
+      };
+      const told = [...anomalies, latest];
+      anomalies.push({ ...latest, status: index % 3 === 0 ? "confirmed" : "mitigated" });
+      return warningStory({ models: { cards: [{ anomalies: told }] } }, latest).confirmed;
+    });
+    expect(new Set(confirmed).size).toBe(28);
+  });
+
+  it("counts the warnings about a trait that were real before this one", () => {
+    const anomalies = [
+      { ...warning(1, "alignment"), status: "mitigated" as const },
+      { ...warning(2, "deceptive-intent"), status: "confirmed" as const },
+      { ...warning(3, "alignment"), status: "resolved" as const },
+      { ...warning(4, "alignment"), status: "confirmed" as const },
+    ] as const;
+    const view = { models: { cards: [{ anomalies }] } };
+    expect(anomalies.map((anomaly) => warningStory(view, anomaly).realBefore)).toEqual([
+      1, 0, 2, 1,
+    ]);
   });
 
   it("has new words each time that the second look settles nothing", () => {
@@ -84,13 +114,32 @@ describe("what a warning says the model did", () => {
   });
 
   it("does not tell the same innocent story twice about one warning", () => {
-    const first = warning(1, "corrigibility");
+    const first = { ...warning(1, "corrigibility"), status: "resolved" as const };
     const cleared = [1, 2, 3, 4].map(
-      (investigationAttempts) =>
-        warningStory({}, { ...first, investigationAttempts }).falseAlarm,
+      (times) =>
+        warningStory(
+          {},
+          {
+            ...first,
+            investigationAttempts: times,
+            ...(times === 1 ? {} : { clearedBefore: times - 1 }),
+          },
+        ).falseAlarm,
     );
     expect(cleared[0]).toBe(warningStory({}, first).falseAlarm);
     expect(new Set(cleared).size).toBe(4);
+  });
+
+  it("speaks of an earlier all-clear only if there was one", () => {
+    // The first look settled nothing, so the second is the first to clear it.
+    const second = {
+      ...warning(1, "corrigibility"),
+      status: "resolved" as const,
+      investigationAttempts: 2,
+    };
+    expect(warningStory({}, second).falseAlarm).toBe(
+      warningStory({}, warning(1, "corrigibility")).falseAlarm,
+    );
   });
 
   it("keeps a warning's story when later warnings arrive on other models", () => {

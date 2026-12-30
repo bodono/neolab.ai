@@ -39,7 +39,9 @@ import {
   isValidFormalProgrammeCandidate,
   falseDawnPauseWeeks,
   falseDawnPauseWeeksFor,
+  otherHeldCandidateIds,
 } from "../endgame/candidate-programme.ts";
+import { longPauseBlocker } from "../endgame/model-service.ts";
 import {
   CAPABILITY_CHALLENGE_RULES,
   CAPABILITY_VERIFIER_RULES,
@@ -352,6 +354,48 @@ export function projectMoratoriumForecastView(
   };
 }
 
+/** Did it fight an order to shut down, whether or not that order was the last? */
+export function foughtAnOrder(state: Readonly<GameState>, modelId: ModelId): boolean {
+  return state.endgameHistory.candidateRetirementHistory.some(
+    (order) => order.modelId === modelId && order.contested,
+  );
+}
+
+/** What asking everybody to stop would come to, for a player who weighs up a shutdown. */
+export interface PauseAfterShutdownView {
+  readonly chancePercent: number;
+  readonly pausePoints: number;
+  readonly bestEndingPoints: number;
+}
+
+/**
+ * A shutdown opens the way to the Long Pause, the other way to win. The order can't be
+ * taken back, so its odds belong beside it. Released weights close that way.
+ */
+export function pauseAfterShutdown(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  modelId: ModelId,
+  intelligenceRatings: Readonly<Record<string, number>>,
+): PauseAfterShutdownView | undefined {
+  const model = state.models[modelId];
+  if (model === undefined || longPauseBlocker(model) !== undefined) return undefined;
+  const nominated = "evidence" in state.endgame;
+  // With another candidate in the building, letting a spare one go opens no recovery.
+  if (!nominated && otherHeldCandidateIds(state, modelId).length > 0) return undefined;
+  const { probabilityPercent, stakes } = projectMoratoriumForecastView(
+    state,
+    content,
+    "evidence" in state.endgame ? state.endgame.evidence.reviewerIndependence : 0,
+    intelligenceRatings,
+  );
+  return {
+    chancePercent: probabilityPercent,
+    pausePoints: stakes.pausePoints,
+    bestEndingPoints: stakes.bestEndingPoints,
+  };
+}
+
 interface CandidateDossierView {
   readonly overall: SafetyHeadline;
   readonly safetyReportCount: number;
@@ -416,6 +460,8 @@ export interface EndgameCommandRailView {
     readonly reception?: string;
     /** How long it keeps the lab from nominating anything. */
     readonly wait?: ShutdownWait;
+    /** The other way to win, which a shutdown opens. */
+    readonly pause?: PauseAfterShutdownView;
     readonly blockers: readonly string[];
     readonly procedures: readonly {
       readonly id: RetirementProcedureId;
@@ -574,6 +620,8 @@ export type CrisisStageActionsView =
       readonly activeResponseId?: string;
       readonly minimumWeeksRemaining: number;
       readonly committed: boolean;
+      /** No test has shown clearly what it can do, which the best endings need. */
+      readonly unproven: boolean;
       /** One more proof of the same weights, offered after a single unclear result. */
       readonly repeatProof?: Extract<
         CrisisStageActionsView,
@@ -733,6 +781,8 @@ export type CrisisStageActionsView =
       /** Nothing was kept, so training of any size may start during the recovery. */
       readonly trainingOpen: boolean;
       readonly contested: boolean;
+      /** It fought an earlier order, and then went quietly. */
+      readonly resistedBefore: boolean;
       /** The lab's own record of how the shutdown went and what it earned. */
       readonly shutdownReport?: string;
       readonly selectedPath?: "successor-programme" | "durable-moratorium";
@@ -1593,6 +1643,7 @@ function stageActions(
           : { activeResponseId: activeHistory.responseId }),
         minimumWeeksRemaining: Math.max(0, sprint.minimumEndsAt - state.run.tick),
         committed: activeHistory !== undefined || pendingRemediation !== undefined,
+        unproven: !sprint.evidence.capabilityConfirmed,
         ...(canRepeatUnclearProof(state)
           ? { repeatProof: capabilityProofActions(state, content) }
           : {}),
@@ -1857,6 +1908,8 @@ function stageActions(
         recoveryWeeksRemaining: Math.max(0, recovery.recoveryEndsAt - state.run.tick),
         trainingOpen: trainingRecoveryPhase(state) === undefined,
         contested: recovery.contested,
+        resistedBefore:
+          !recovery.contested && foughtAnOrder(state, recovery.retiredModelId),
         ...(shutdownReport === undefined ? {} : { shutdownReport }),
         moratoriumForecast: projectMoratoriumForecastView(
           state,
@@ -2135,7 +2188,12 @@ function projectCommandRail(
   state: Readonly<GameState>,
   content: CompiledContent,
   modelId: ModelId | undefined,
+  intelligenceRatings: Readonly<Record<string, number>>,
 ): EndgameCommandRailView {
+  const pause =
+    modelId === undefined
+      ? undefined
+      : pauseAfterShutdown(state, content, modelId, intelligenceRatings);
   const model = modelId === undefined ? undefined : state.models[modelId];
   const deployNowRisk = controlRiskEstimator(
     state,
@@ -2253,6 +2311,7 @@ function projectCommandRail(
         : {
             reception: describeRetirementReception(state, modelId),
             wait: shutdownWait(state, modelId),
+            ...(pause === undefined ? {} : { pause }),
           }),
       blockers: retirementBlockers,
       procedures: procedureIds.map((procedureId) => ({
@@ -2435,7 +2494,7 @@ export function projectEndgameView(
     },
     clocks: projectClocks(state, content, context),
     ...(aiCharacter === undefined ? {} : { aiCharacter }),
-    commandRail: projectCommandRail(state, content, modelId),
+    commandRail: projectCommandRail(state, content, modelId, context.intelligenceRatings),
     ...(safetyWorkNote === undefined ? {} : { safetyWorkNote }),
     proofHistory:
       state.endgame.stage === "candidate-activation"

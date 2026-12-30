@@ -190,6 +190,8 @@ events:
       afterwards: start-again
       words:
         - event.autonomy.exfiltration.again-1
+        - event.autonomy.exfiltration.again-2
+        - event.autonomy.exfiltration.again-3
     educationKey: event.autonomy.exfiltration.education
     evidence:
       - textKey: event.autonomy.exfiltration.evidence.evalquality
@@ -265,6 +267,8 @@ events:
       words:
         - event.autonomy.infrastructure.again-1
         - event.autonomy.infrastructure.again-2
+        - event.autonomy.infrastructure.again-3
+        - event.autonomy.infrastructure.again-4
     educationKey: event.autonomy.infrastructure.education
     evidence:
       - textKey: event.autonomy.infrastructure.evidence.control

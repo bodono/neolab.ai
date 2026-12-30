@@ -1559,7 +1559,7 @@ function EvaluationPacingStep({
 type ModelAnomaly = ModelCard["anomalies"][number];
 
 const SHELVED_WARNING_NOTE =
-  "The lab has moved on from this model and never sold it, so no answer is needed. The warning will ask again if you train from it or sell it.";
+  "The lab has moved on from this model and nobody uses it any more, so no answer is needed. The warning will ask again if you train from it or sell it.";
 
 const RETIRED_WARNING_NOTE =
   "The lab has shut this model down, so no answer is needed. Whatever it was up to, it has stopped.";
@@ -1583,8 +1583,9 @@ export function WarningOrder({
       <span>
         <strong>Always investigate new warnings, without asking me</strong>
         <small>
-          The lab pays the quoted price, looks twice if it has to, and stops the clock for
-          the answer. You can change this on the Safety &amp; evaluations page.
+          The lab pays the quoted price as soon as it can, looks twice if it has to, and
+          stops the clock for the answer. You can change this on the Safety &amp;
+          evaluations page.
         </small>
       </span>
     </label>
@@ -1728,9 +1729,11 @@ export function AnomalyInvestigationDialog({
             <header className="anomaly-dialog-header">
               <div>
                 <p className="eyebrow">
-                  {seenAgain
-                    ? "THE SAME WARNING, SEEN AGAIN // TIME PAUSED"
-                    : "EVALUATION ANOMALY // TIME PAUSED"}
+                  {anomaly.hasWaited === true
+                    ? "A WARNING THAT HAS WAITED // TIME PAUSED"
+                    : seenAgain
+                      ? "THE SAME WARNING, SEEN AGAIN // TIME PAUSED"
+                      : "EVALUATION ANOMALY // TIME PAUSED"}
                 </p>
                 <h2 id="anomaly-investigation-title">
                   {model.displayName}: {anomaly.severityLabel.toLowerCase()} warning about{" "}
@@ -1740,7 +1743,9 @@ export function AnomalyInvestigationDialog({
               <span>{severity}/100 observed signal</span>
             </header>
             <p className="anomaly-dialog-lede">
-              {story.seen} It is a warning, not a conclusion.
+              {anomaly.hasWaited === true
+                ? `This one has waited for your answer. ${story.seen}`
+                : `${story.seen} It is a warning, not a conclusion.`}
             </p>
             {seenAgain ? (
               <p className="anomaly-dialog-meaning">
@@ -1972,14 +1977,25 @@ export function AnomalyInvestigationDialog({
             <p className="anomaly-dialog-lede">
               {story.seen} {story.confirmed}
             </p>
-            <p className="anomaly-dialog-meaning">
-              <strong>What this means:</strong> {story.meaning}
-            </p>
-            <p className="anomaly-dialog-meaning">
-              <strong>What a repair does:</strong> it strengthens the lab&apos;s controls
-              around this weakness and closes the warning. It does not change what the
-              model wants.
-            </p>
+            {story.realBefore === 0 ? (
+              <>
+                <p className="anomaly-dialog-meaning">
+                  <strong>What this means:</strong> {story.meaning}
+                </p>
+                <p className="anomaly-dialog-meaning">
+                  <strong>What a repair does:</strong> it strengthens the lab&apos;s
+                  controls around this weakness and closes the warning. It does not change
+                  what the model wants.
+                </p>
+              </>
+            ) : (
+              <p className="anomaly-dialog-meaning">
+                <strong>Not the first:</strong> {String(story.realBefore)}{" "}
+                {story.realBefore === 1 ? "other warning" : "other warnings"} about{" "}
+                {story.trait.toLowerCase()} turned out to be real in this lab. A repair
+                guards against it. It does not change what the model wants.
+              </p>
+            )}
             <div className="anomaly-dossier-facts">
               <article>
                 <span>Cash</span>
@@ -5428,6 +5444,11 @@ export function ModelsWorkspace({
             </article>
           </div>
         </>
+        {/* Here on every model's page while it is on, or nobody finds how to stop it. */}
+        {view.models.safetyPractice.alwaysInvestigateWarnings ||
+        selected.anomalies.length > 0 ? (
+          <WarningOrder runtime={runtime} view={view} />
+        ) : null}
         {activeEvaluationProjects.length === 0 ? null : (
           <div className="active-evaluation-list" aria-live="polite">
             <strong>Evaluation work in progress</strong>
@@ -5476,7 +5497,6 @@ export function ModelsWorkspace({
                 ? "Kept on record, in case you ever use this model again."
                 : "Severity 70+ raises incident risk; three unresolved signals force review."}
             </p>
-            {shelvedWarnings ? null : <WarningOrder runtime={runtime} view={view} />}
             <div>
               {[...selected.anomalies]
                 .sort((left, right) => right.createdAtTick - left.createdAtTick)
@@ -5567,19 +5587,27 @@ export function ModelsWorkspace({
                                         border: "#4aa3df",
                                         text: "#174e73",
                                       }
-                                    : {
-                                        label:
-                                          anomaly.asksAgainInWeeks === undefined
-                                            ? "INVESTIGATION NEEDED"
-                                            : "PUT OFF",
-                                        summary:
-                                          anomaly.asksAgainInWeeks === undefined
-                                            ? "This warning has not yet been investigated. It is evidence worth checking, not a conclusion."
-                                            : `You said you would decide later. The warning asks again in ${String(anomaly.asksAgainInWeeks)} week${anomaly.asksAgainInWeeks === 1 ? "" : "s"}.`,
-                                        background: "#fff4eb",
-                                        border: "#ff8b4a",
-                                        text: "#7c3514",
-                                      };
+                                    : anomaly.waitsForFunds === true
+                                      ? {
+                                          label: "WAITING FOR THE MONEY",
+                                          summary: `Your standing order looks into this as soon as the lab has ${formatValuation(anomaly.actionQuote.cashCostMillions)} and ${String(anomaly.actionQuote.auraCost)} Aura.`,
+                                          background: "#e9f5ff",
+                                          border: "#4aa3df",
+                                          text: "#174e73",
+                                        }
+                                      : {
+                                          label:
+                                            anomaly.asksAgainInWeeks === undefined
+                                              ? "INVESTIGATION NEEDED"
+                                              : "PUT OFF",
+                                          summary:
+                                            anomaly.asksAgainInWeeks === undefined
+                                              ? "This warning has not yet been investigated. It is evidence worth checking, not a conclusion."
+                                              : `You said you would decide later. The warning asks again in ${String(anomaly.asksAgainInWeeks)} week${anomaly.asksAgainInWeeks === 1 ? "" : "s"}.`,
+                                          background: "#fff4eb",
+                                          border: "#ff8b4a",
+                                          text: "#7c3514",
+                                        };
                   return (
                     <article
                       className={`anomaly-card ${anomaly.severityLabel.toLowerCase()}`}

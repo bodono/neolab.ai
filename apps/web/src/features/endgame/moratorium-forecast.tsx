@@ -69,6 +69,10 @@ export function MoratoriumForecast({
   readonly forecast: MoratoriumForecastView;
   readonly compact?: boolean;
 }): ReactElement {
+  const support = forecast.positiveFactors.reduce(
+    (sum, factor) => sum + factor.contribution,
+    0,
+  );
   return (
     <section className={`moratorium-forecast${compact ? " compact" : ""}`}>
       <header>
@@ -103,6 +107,12 @@ export function MoratoriumForecast({
                 </div>
               ))}
             </dl>
+            {support < forecast.strength + 0.05 ? null : (
+              <p className="moratorium-forecast-note">
+                Together that is {support.toFixed(1)}, but support counts only up to{" "}
+                {forecast.strength.toFixed(0)}.
+              </p>
+            )}
           </section>
 
           <section>

@@ -8,6 +8,7 @@ import {
   generationTeraflopsPerGpu,
   seed128,
   type GameCommand,
+  type GameView,
   type NewGameConfig,
 } from "@neolab/sim/public";
 
@@ -318,18 +319,31 @@ describe("GPU procurement quantities in Chromium", () => {
         { scheduler: inertScheduler },
       );
     }
-    const show = (): void => {
+    const show = (change = (view: GameView): GameView => view): void => {
       act(() =>
         root.render(
           <ProcurementDialog
             content={content}
             runtime={runtime}
-            view={runtime.getSnapshot().gameView}
+            view={change(runtime.getSnapshot().gameView)}
             onClose={vi.fn()}
           />,
         ),
       );
     };
+    /** Customers use most of the 4,000 GPUs, and pay $400M every 4 weeks for it. */
+    const withCustomers = (view: GameView): GameView => ({
+      ...view,
+      market: { ...view.market, projectedRevenueMillionsPerCycle: 400 },
+      compute: {
+        ...view.compute,
+        allocation: {
+          ...view.compute.allocation,
+          serving: { ...view.compute.allocation.serving, physicalGpusPerWeek: 2_600 },
+          research: { ...view.compute.allocation.research, physicalGpusPerWeek: 1_400 },
+        },
+      },
+    });
     const swap = (): HTMLButtonElement | null =>
       mount.querySelector<HTMLButtonElement>(".replace-old-gpus button");
 
@@ -366,6 +380,41 @@ describe("GPU procurement quantities in Chromium", () => {
       ).toEqual([2_000]);
       const paid = before.finance.balanceMillions - after.finance.balanceMillions;
       expect(swapPrice).toBeCloseTo(paid, 1);
+    });
+
+    it("counts the sales that a swap loses, and offers one that spares the customers", () => {
+      labWithOldGpus(1_000);
+      show(withCustomers);
+      const [gentle, full] = [...mount.querySelectorAll(".replace-old-gpus")];
+      expect(gentle?.textContent).toContain(
+        "Swap 1,000 for Maxwell, and leave the customers theirs",
+      );
+      expect(gentle?.textContent).not.toContain("customers get");
+      // Half the fleet goes. Research had 1,400 of it, and customers lose the rest.
+      expect(full?.textContent).toContain("Swap 2,000 of your old GPUs for Maxwell");
+      expect(full?.textContent).toContain("customers get 23% fewer.");
+      expect(full?.textContent).toContain("That loses sales of about $92M every 4 weeks");
+      const price = Number(
+        full?.querySelector("button")?.textContent.match(/\$([\d.]+)M/)?.[1],
+      );
+      const real = Number(
+        full?.textContent.match(/the swap costs about \$([\d.]+)M/)?.[1],
+      );
+      const weeks =
+        runtime.getSnapshot().gameView.compute.purchaseTerms["base:gpu.maxwell"]
+          ?.deliveryWeeks ?? 0;
+      expect(real).toBeCloseTo(price + (92 * weeks) / 4, 0);
+
+      act(() => gentle?.querySelector("button")?.click());
+      const { compute } = runtime.getSnapshot().gameView;
+      expect(compute.totalOwnedPhysicalGpus).toBe(3_000);
+      expect(compute.pendingDeliveries.map((each) => each.physicalGpus)).toEqual([1_000]);
+    });
+
+    it("offers no swap in an overfull data centre, which would refuse the order", () => {
+      labWithOldGpus(1_000, 10_000);
+      show();
+      expect(swap()).toBeNull();
     });
 
     it("keeps quiet while there is room for new ones beside the old", () => {

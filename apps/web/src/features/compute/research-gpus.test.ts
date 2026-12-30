@@ -57,18 +57,22 @@ describe("GPUs for research", () => {
     expect(whatARunLeaves(busy, 100)).toEqual({
       text: "Until it ends, research has 75% of the GPUs that it has now.",
       stopsSomething: false,
+      lostSalesMillionsPerCycle: 0,
     });
     expect(whatARunLeaves(busy, 400)).toEqual({
       text: "Customers keep their GPUs, but research gets none until it ends.",
       stopsSomething: true,
+      lostSalesMillionsPerCycle: 0,
     });
     expect(whatARunLeaves(busy, 700)).toEqual({
       text: "Until it ends, research gets no GPUs and customers get 50% fewer.",
       stopsSomething: true,
+      lostSalesMillionsPerCycle: 0,
     });
     expect(whatARunLeaves(busy, 1_000)).toEqual({
       text: "This takes every GPU. Customers and research get none until it ends.",
       stopsSomething: true,
+      lostSalesMillionsPerCycle: 0,
     });
     const selling = {
       ...busy,
@@ -77,6 +81,11 @@ describe("GPUs for research", () => {
     expect(whatARunLeaves(selling, 1_000)?.text).toBe(
       "This takes every GPU. Customers and research get none until it ends. Sales of about $30.8B every 4 weeks stop too.",
     );
+    expect(whatARunLeaves(selling, 700)).toEqual({
+      text: "Until it ends, research gets no GPUs and customers get 50% fewer. That loses sales of about $15.4B every 4 weeks.",
+      stopsSomething: true,
+      lostSalesMillionsPerCycle: 15_400,
+    });
     expect(whatARunLeaves(lab({}), 1_000)?.text).toBe(
       "This takes every GPU. Research gets none until it ends.",
     );

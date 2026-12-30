@@ -271,6 +271,7 @@ import {
   RETIREMENT_PROCEDURES,
   describeRetirementReception,
   isPastRetirement,
+  postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
   shutdownWait,
   type ShutdownWait,
@@ -316,6 +317,7 @@ import { forecastPoachingDeparture } from "../researchers/people.ts";
 import { projectPeopleView, type PeopleView } from "./people-view.ts";
 import { projectEventQueueView, type EventQueueView } from "./event-view.ts";
 import { carriedMoves } from "../models/autonomy-late-finds.ts";
+import { recentNote } from "../politics/notes.ts";
 import { safetyRecord } from "../politics/safety-record.ts";
 import { keepingItIsASecret } from "../politics/whistleblowers.ts";
 import {
@@ -381,14 +383,17 @@ import {
   RETIREMENT_REPORT_IDS,
   candidateSafetyView,
   crisisProjectDisplayName,
+  foughtAnOrder,
   projectEndgameView,
   genuineChanceView,
   lineageFindingView,
+  pauseAfterShutdown,
   projectMoratoriumForecastView,
   type CandidateSafetyView,
   type EndgameView,
   type LineageFindingView,
   type MoratoriumForecastView,
+  type PauseAfterShutdownView,
 } from "./endgame-view.ts";
 import { projectProsperityView, type ProsperityView } from "./prosperity-view.ts";
 import { facilityProsperityReadinessContributions } from "../prosperity/prosperity.ts";
@@ -1519,6 +1524,8 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** How often it was called a false alarm, and then seen again. */
+  readonly clearedBefore?: number;
   /** Dismissing it cost safety culture and candour once, and cannot again. */
   readonly dismissalAlreadyCounted: boolean;
   /** Its own follow-up ended in the week just played, whatever it found. */
@@ -1528,6 +1535,8 @@ export interface AnomalyView {
   readonly asksAgainInWeeks?: number;
   /** It has been put off before. */
   readonly hasWaited?: true;
+  /** The standing order looks into it as soon as the lab can pay, so it asks nothing. */
+  readonly waitsForFunds?: true;
   /** How long the warning would wait, while it can still be put off. */
   readonly canWaitWeeks?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
@@ -1585,6 +1594,9 @@ export interface ModelCardView {
     Record<
       string,
       {
+        readonly displayName: string;
+        /** The rung before it on the ladder, which has to be planned first. */
+        readonly requires?: string;
         readonly totalFlopLabel: string;
         readonly durationWeeks: number;
         readonly cashCostMillions: number;
@@ -1713,11 +1725,15 @@ export interface ModelsView {
       readonly displayName: string;
       readonly tick: number;
       readonly resisted: boolean;
-      /** How many models the lab has shut down for good, with this one. */
+      /** It fought an earlier order, and then went quietly. */
+      readonly resistedBefore?: true;
+      /** How many models have left the lab for good in this way, with this one. */
       readonly count: number;
       readonly report: string;
       /** A full recovery follows, which has a page of its own. */
       readonly recovering: boolean;
+      /** The lab may ask everybody else to stop too, from today. */
+      readonly pauseOpen: boolean;
     };
     readonly artifacts: readonly {
       readonly modelId: string;
@@ -1790,6 +1806,8 @@ export interface ModelsView {
         readonly confirmationPhrase: string;
         /** What the world gives the lab for it, by how much the lab can explain. */
         readonly reception?: string;
+        /** The other way to win, which a shutdown opens. */
+        readonly pause?: PauseAfterShutdownView;
         readonly procedures: readonly {
           readonly id: RetirementProcedureId;
           readonly displayName: string;
@@ -1945,6 +1963,8 @@ export interface ModelsView {
   readonly safetyPractice: {
     /** The standing order that sends each new warning to be investigated. */
     readonly alwaysInvestigateWarnings: boolean;
+    /** What the order has just done or is waiting for, with the price. */
+    readonly warningOrderNews?: { readonly key: string; readonly text: string };
     readonly score: number;
     readonly level: number;
     readonly label: string;
@@ -2365,8 +2385,8 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly rivalLabName?: string;
   /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
   readonly leftAgainstOddsPercent?: number;
-  /** Stars who had already left in spite of a counter-offer. */
-  readonly earlierRefusals: number;
+  /** Stars who had already left the lab, for whatever reason. */
+  readonly earlierDepartures: number;
   readonly loss: StarLossView;
   readonly createdAtTick: number;
 }
@@ -2772,6 +2792,34 @@ function custodyAlarmStrain(
   return unsaid.length === 0 ? {} : { strain: unsaid.join(" ") };
 }
 
+/** Whether something about a star happened before this item did, or first in its week. */
+function cameBefore(
+  other: { readonly id: string; readonly at: number },
+  item: { readonly researcherId: string; readonly createdAt: number },
+): boolean {
+  return (
+    other.at < item.createdAt ||
+    (other.at === item.createdAt && other.id < item.researcherId)
+  );
+}
+
+/**
+ * How many stars had left before this one. Their memories keep it, also for those who
+ * came back.
+ */
+function earlierDepartures(
+  state: Readonly<GameState>,
+  item: { readonly researcherId: string; readonly createdAt: number },
+): number {
+  return Object.values(state.researchers)
+    .flatMap(({ id, memories }) =>
+      memories
+        .filter(({ kind }) => kind === "departure")
+        .map(({ occurredAt }) => ({ id, at: occurredAt })),
+    )
+    .filter((departure) => cameBefore(departure, item)).length;
+}
+
 /** How often rivals had approached anybody in the lab before this one. */
 function earlierApproaches(
   state: Readonly<GameState>,
@@ -2782,9 +2830,7 @@ function earlierApproaches(
       total +
       memories.filter(
         ({ kind, occurredAt }) =>
-          kind === "poaching-contact" &&
-          (occurredAt < item.createdAt ||
-            (occurredAt === item.createdAt && id < item.researcherId)),
+          kind === "poaching-contact" && cameBefore({ id, at: occurredAt }, item),
       ).length,
     0,
   );
@@ -5556,6 +5602,9 @@ function projectModels(
               }),
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          ...(anomaly.clearedBefore === undefined
+            ? {}
+            : { clearedBefore: anomaly.clearedBefore }),
           dismissalAlreadyCounted: anomaly.dismissalConsequencesApplied === true,
           followUpJustFinished:
             (anomaly.investigationAttempts ?? 0) > 0 &&
@@ -5573,6 +5622,10 @@ function projectModels(
             ? { canWaitWeeks: WARNING_WAIT_WEEKS }
             : {}),
           ...(anomaly.askAgainAt === undefined ? {} : { hasWaited: true }),
+          ...(anomaly.status === "unresolved" &&
+          anomaly.standingOrder === "waits-for-funds"
+            ? { waitsForFunds: true }
+            : {}),
           ...(actionProject === undefined ||
           (actionProject.status !== "queued" &&
             actionProject.status !== "active" &&
@@ -5659,6 +5712,10 @@ function projectModels(
             return [
               definition.id,
               {
+                displayName: definition.displayName,
+                ...(definition.requiresEvaluationId === undefined
+                  ? {}
+                  : { requires: definition.requiresEvaluationId }),
                 totalFlopLabel:
                   quote.totalFlop > 0 ? formatTotalFlop(quote.totalFlop) : "no compute",
                 durationWeeks: quote.durationWeeks,
@@ -5969,10 +6026,14 @@ function projectModels(
         ) {
           legalActions.push("nominate");
         }
+        const pause = legalActions.includes("retire")
+          ? pauseAfterShutdown(state, content, model.id, context.intelligenceRatings)
+          : undefined;
         const retirement = legalActions.includes("retire")
           ? {
               confirmationPhrase: `RETIRE ${model.displayName}`,
               reception: describeRetirementReception(state, model.id),
+              ...(pause === undefined ? {} : { pause }),
               procedures: Object.values(RETIREMENT_PROCEDURES).map((procedure) => ({
                 id: procedure.id,
                 displayName: procedure.displayName,
@@ -6256,12 +6317,14 @@ function projectModels(
     })(),
     safetyPractice: (() => {
       const quality = evaluationQualityBreakdown(state, context.viewerLabId);
+      const warningOrderNews = recentNote(state, "warnings", 1);
       return {
         score: practice.score,
         level: practice.level,
         label: practice.label,
         currentThreshold: practice.currentThreshold,
         alwaysInvestigateWarnings: lab.safety.alwaysInvestigateWarnings === true,
+        ...(warningOrderNews === undefined ? {} : { warningOrderNews }),
         ...(practice.nextThreshold === undefined
           ? {}
           : { nextThreshold: practice.nextThreshold }),
@@ -6413,17 +6476,26 @@ function finishedShutdownView(
       relatedIds?.includes(last.modelId) === true,
   )?.summary;
   if (report === undefined) return undefined;
+  const howItWent = (order: (typeof history)[number]): string =>
+    order.contested
+      ? "fought"
+      : foughtAnOrder(state, order.modelId)
+        ? "gave-in"
+        : "willing";
+  const recovering = state.endgame.stage === "recovery";
   return {
     modelId: last.modelId,
     displayName: state.models[last.modelId]?.displayName ?? "The model",
     tick: state.run.tick,
     resisted: last.contested,
+    ...(howItWent(last) === "gave-in" ? { resistedBefore: true as const } : {}),
     // Each way of going has its own goodbyes, so each is counted by itself.
     count: history.filter(
-      ({ status, contested }) => status === "verified" && contested === last.contested,
+      (order) => order.status === "verified" && howItWent(order) === howItWent(last),
     ).length,
     report,
-    recovering: state.endgame.stage === "recovery",
+    recovering,
+    pauseOpen: recovering && postRetirementMoratoriumBlocker(state) === undefined,
   };
 }
 
@@ -7045,13 +7117,7 @@ export function projectGameView(
           poaching.playerRetentionStrength > 0
             ? { leftAgainstOddsPercent: Math.round(poaching.departureProbability * 100) }
             : {}),
-          earlierRefusals: Object.values(state.researchers).filter(
-            (other) =>
-              other.id !== item.researcherId &&
-              other.poaching?.outcome === "departed" &&
-              other.poaching.playerRetentionStrength > 0 &&
-              other.poaching.resolvesAt < item.createdAt,
-          ).length,
+          earlierDepartures: earlierDepartures(state, item),
           researcherId: item.researcherId,
           researcherDisplayName:
             content.researchers.definitions[item.definitionId]?.displayName ??
@@ -7062,10 +7128,12 @@ export function projectGameView(
             : {
                 cause: {
                   kind: item.cause,
-                  before:
-                    Object.values(state.researchers).filter(
-                      ({ flags }) => flags["departureCause"] === item.cause,
-                    ).length - 1,
+                  before: Object.values(state.researchers).filter(
+                    ({ id, flags }) =>
+                      id !== item.researcherId &&
+                      flags["departureCause"] === item.cause &&
+                      cameBefore({ id, at: Number(flags["leftAt"] ?? 0) }, item),
+                  ).length,
                 },
               }),
           ...(rivalLab === undefined

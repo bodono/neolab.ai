@@ -1640,9 +1640,25 @@ describe("projectGameView", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const [first, second] = Object.values(state.researchers);
     if (first === undefined || second === undefined) throw new Error("fixture missing");
+    // Both walked out over one accident, and the first of them has come home since.
     first.flags["departureCause"] = "incident";
     second.flags["departureCause"] = "incident";
     state.run.tick = tick(40);
+    const [earlier, later] = [first, second].sort((left, right) =>
+      left.id < right.id ? -1 : 1,
+    );
+    if (earlier === undefined || later === undefined) throw new Error("fixture missing");
+    for (const star of [first, second]) {
+      star.flags["leftAt"] = 40;
+      star.memories.push({
+        id: `memory:left:${star.id}`,
+        kind: "departure",
+        occurredAt: tick(40),
+        summary: "Left",
+        effect: { morale: 0, loyalty: 0, burnout: 0, departurePressure: 0 },
+        flagrant: false,
+      });
+    }
     const contact = (week: number) => ({
       id: `memory:${String(week)}`,
       kind: "poaching-contact" as const,
@@ -1653,17 +1669,19 @@ describe("projectGameView", () => {
     });
     first.memories.push(contact(10), contact(40));
     second.memories.push(contact(20));
+    const leaves = (star: typeof first) => ({
+      key: `researcher-departure:${star.id}`,
+      kind: "researcher-departure" as const,
+      attention: "modal" as const,
+      researcherId: star.id,
+      definitionId: star.definitionId,
+      reason: "voluntary" as const,
+      cause: "incident" as const,
+      createdAt: state.run.tick,
+    });
     state.presentationQueue = [
-      {
-        key: "researcher-departure:test",
-        kind: "researcher-departure",
-        attention: "modal",
-        researcherId: second.id,
-        definitionId: second.definitionId,
-        reason: "voluntary",
-        cause: "incident",
-        createdAt: state.run.tick,
-      },
+      leaves(earlier),
+      leaves(later),
       {
         key: "researcher-poaching:test",
         kind: "researcher-poaching",
@@ -1674,12 +1692,13 @@ describe("projectGameView", () => {
         createdAt: state.run.tick,
       },
     ];
-    const [departure, approach] = projectGameView(state, content, {
+    const [one, two, approach] = projectGameView(state, content, {
       viewerLabId: state.run.playerLabId,
       intelligenceRatings: {},
       evidenceAccess: { evaluationIds: [], anomalyIds: [] },
     }).presentationQueue;
-    expect(departure).toMatchObject({ cause: { kind: "incident", before: 1 } });
+    expect(one).toMatchObject({ cause: { before: 0 }, earlierDepartures: 0 });
+    expect(two).toMatchObject({ cause: { before: 1 }, earlierDepartures: 1 });
     expect(approach).toMatchObject({ earlierApproaches: 2 });
   });
 
