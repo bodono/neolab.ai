@@ -19,7 +19,10 @@ import {
   type ReservationResolution,
 } from "../compute/gpu-portfolio.ts";
 import { lookAgainAtCandidates } from "../endgame/candidate-lifecycle.ts";
-import { isEligibleProgrammeCandidate } from "../endgame/candidate-programme.ts";
+import {
+  agiComponentsComplete,
+  qualifiesForNomination,
+} from "../endgame/candidate-programme.ts";
 import {
   crisisHoldsLabBusiness,
   crisisHoldsModelWarning,
@@ -488,7 +491,11 @@ export function quoteEvaluation(
     request.durationWeeks === undefined
       ? (pacingOptions.find((option) => option.feasible) ?? pacingOptions[0])
       : pacingOptions.find((option) => option.durationWeeks === request.durationWeeks);
-  const urgent = model !== undefined && isEligibleProgrammeCandidate(state, model);
+  // A lab that has to wait before it may nominate has the most use for those weeks.
+  const urgent =
+    model !== undefined &&
+    agiComponentsComplete(state, model.ownerLabId) &&
+    qualifiesForNomination(state, model);
   const suggested = suggestedPacing(
     pacingOptions,
     urgent ? SUGGESTED_PACING_SHARE_FOR_A_CANDIDATE : SUGGESTED_PACING_SHARE,

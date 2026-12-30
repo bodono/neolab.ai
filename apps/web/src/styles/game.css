@@ -22679,6 +22679,12 @@ html[data-theme="dark"] .candidate-declaration-dialog .event-dialog-header h2 {
 .event-researcher .event-body {
   margin: 0;
 }
+.event-why-now {
+  max-width: 780px;
+  margin: -6px 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
 .event-education {
   max-width: 780px;
   margin: -6px 0 18px;

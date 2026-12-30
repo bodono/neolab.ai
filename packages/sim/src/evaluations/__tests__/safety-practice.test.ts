@@ -13,10 +13,16 @@ import { resolveGpuReservations } from "../../compute/gpu-portfolio.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
+import {
+  AGI_COMPONENT_TYPES,
+  agiComponentFlag,
+  qualifiesForNomination,
+} from "../../endgame/candidate-programme.ts";
+import { CAPABILITY_ATTRIBUTES } from "../../models/capability.ts";
 import { classifyCapabilityTier } from "../../models/tiers.ts";
 import type { ModelId, ModelLineageId, ModifierId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
-import { cashMillions, gpuCount, rating } from "../../model/units.ts";
+import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { setEvaluationSkill } from "../../developer/evaluation-skill.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
@@ -239,6 +245,33 @@ describe("evaluation compute pacing", () => {
     const tight = quoteEvaluation(state, content, request);
     const lastFit = tight.pacingOptions.filter((option) => option.feasible).at(-1);
     expect(tight.suggestedDurationWeeks).toBe(lastFit?.durationWeeks);
+  });
+
+  it("suggests a faster pace for a model that could be nominated, also during a wait", () => {
+    const { state, modelId } = pacingFixture();
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("fixture missing");
+    const request = {
+      labId: state.run.playerLabId,
+      modelId,
+      definitionId: contentId("base:evaluation.alignment-interview"),
+    };
+    expect(quoteEvaluation(state, content, request).urgent).toBe(false);
+    for (const componentType of AGI_COMPONENT_TYPES) {
+      lab.flags[agiComponentFlag(componentType)] = true;
+    }
+    for (const attribute of CAPABILITY_ATTRIBUTES) {
+      model.trueCapability[attribute] = rating(97);
+    }
+    model.candidateArtifact = {
+      lifecycle: "capability-qualified-latent-candidate",
+      incidentHistory: [],
+    } as unknown as NonNullable<typeof model.candidateArtifact>;
+    expect(qualifiesForNomination(state, model)).toBe(true);
+    expect(quoteEvaluation(state, content, request).urgent).toBe(true);
+    state.endgameHistory.candidateDeclarationCooldownUntil = tick(state.run.tick + 30);
+    expect(quoteEvaluation(state, content, request).urgent).toBe(true);
   });
 
   it("makes Safety Practice reduce compute-backed audit work", () => {

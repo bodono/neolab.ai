@@ -95,6 +95,38 @@ describe("DecisionEventDialog", () => {
     );
   }
 
+  it("says why the regulator acts now, when it is more than the pressure", () => {
+    const order = { ...item, tokens: { INTERVENTION_ID: "order:1" } };
+    const whyNow = (trigger: string): string | null | undefined => {
+      act(() =>
+        root.render(
+          <DecisionEventDialog
+            item={order}
+            view={
+              {
+                meta: { tick: 40 },
+                endgame: { active: false },
+                identity: { aiName: "Aquarius" },
+                politics: {
+                  pendingInterventions: [{ interventionId: "order:1", trigger }],
+                },
+              } as unknown as GameView
+            }
+            runtime={{ dispatch: vi.fn() } as unknown as BrowserGameRuntime}
+            closable
+            onClose={vi.fn()}
+            onResolved={vi.fn()}
+          />,
+        ),
+      );
+      return document.querySelector(".event-why-now")?.textContent;
+    };
+    expect(whyNow("escaped-weights")).toBe(
+      "Why now: A copy of Aquarius is loose in the world.",
+    );
+    expect(whyNow("quarterly-pressure")).toBeUndefined();
+  });
+
   it("greets each nomination in its own words, and says when an answer's gain won't all count", () => {
     const nomination = {
       ...item,
