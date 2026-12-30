@@ -11,11 +11,13 @@ function needed(
     readonly crisisDecisionOpen?: boolean;
     readonly criticalEvent?: boolean;
     readonly ultimatum?: boolean;
+    readonly racing?: boolean;
   } = {},
 ): boolean {
   return clockStillNeeded({
     autoPauseReasons: reasons,
     crisisDecisionOpen: options.crisisDecisionOpen ?? false,
+    racing: options.racing ?? true,
     view: {
       endgame:
         options.stage === undefined
@@ -54,6 +56,12 @@ describe("does the clock still wait for the player?", () => {
       expect(needed([reason]), reason).toBe(true);
       expect(needed(["anomaly-detected", reason]), reason).toBe(true);
     }
+  });
+
+  it("does not outside the race, once a new model's own window is closed", () => {
+    expect(needed(["training-complete"], { racing: false })).toBe(false);
+    expect(needed(["training-failed"], { racing: false })).toBe(true);
+    expect(needed(["bankruptcy-warning"], { racing: false })).toBe(true);
   });
 
   it("does, while a crisis decision is neither made nor put off", () => {

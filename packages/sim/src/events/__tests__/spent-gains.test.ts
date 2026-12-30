@@ -262,9 +262,13 @@ describe("what investors think of a lab that lives on its sales", () => {
       value: landed,
       durationWeeks: 26,
     });
-    expect(spentGainNotes(richLab(), content, option(mood(value)))).toEqual([
+    const lately = richLab();
+    lately.run.tick = 130 as typeof lately.run.tick;
+    expect(spentGainNotes(lately, content, option(mood(value)))).toEqual([
       expect.stringContaining("reaches your customers instead"),
     ]);
+    // A year on, the player knows, and the effect says for itself what it touches.
+    expect(spentGainNotes(richLab(), content, option(mood(value)))).toEqual([]);
   });
 
   it("leaves offers alone while the lab may still need a round", () => {

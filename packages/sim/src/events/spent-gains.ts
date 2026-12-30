@@ -17,7 +17,7 @@ import {
   evaluationQualityRecordEffect,
 } from "../safety/effective-safety.ts";
 import { effectAsItLands, touchesOnlyFinishedResearch } from "./finished-research.ts";
-import { REVENUE_TARGET } from "./investor-mood.ts";
+import { hasJustLeftInvestors, REVENUE_TARGET } from "./investor-mood.ts";
 
 type RatingEffect = Extract<EventEffectDefinition, { readonly kind: "add-rating" }>;
 
@@ -203,7 +203,8 @@ export function spentGainNotes(
   const notes = option.immediateEffects.flatMap((authored) => {
     const effect = effectAsItLands(state, content, authored);
     if (effect !== authored && effect.kind === "add-modifier") {
-      return [effect.target === REVENUE_TARGET ? NOW_ON_SALES : NOW_ON_GPUS];
+      if (effect.target !== REVENUE_TARGET) return [NOW_ON_GPUS];
+      return hasJustLeftInvestors(state) ? [NOW_ON_SALES] : [];
     }
     if (costsNothing(state, content, effect)) {
       return [

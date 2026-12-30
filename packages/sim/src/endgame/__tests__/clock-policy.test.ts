@@ -57,7 +57,7 @@ const oracle: RandomOracle = {
 };
 const alwaysDetect: RandomOracle = { ...oracle, uniform: () => 0 };
 
-/** An older model the lab keeps but neither serves nor builds on. */
+/** The lab's newest model, which it neither serves nor builds on yet. */
 function otherModel(state: DeepMutable<GameState>): ModelId {
   const { commercialModelId } = playerLab(state).models;
   const source =
@@ -70,6 +70,7 @@ function otherModel(state: DeepMutable<GameState>): ModelId {
     copy.trueCapability[attribute as keyof typeof copy.trueCapability] = rating(60);
   }
   state.models[id] = copy;
+  playerLab(state).models.modelIds.push(id);
   return id;
 }
 

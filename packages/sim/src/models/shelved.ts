@@ -11,10 +11,11 @@ function isLive(project: Readonly<ProjectState>): boolean {
 }
 
 /**
- * One of the player's models that has been replaced, was never prepared for sale,
- * never came close to being an AGI candidate, and has nothing being trained or
- * launched from it. A warning about it asks for no answer. This is worked out
- * afresh every time, so the warning asks again once the model is used again.
+ * One of the player's models that has been replaced, in the lab and on sale, never came
+ * close to being an AGI candidate, and has nothing being trained or launched from it.
+ * Nobody outside uses it any more unless its weights are public, so it can't cause an
+ * accident, and a warning about it asks for no answer. This is worked out afresh every
+ * time, so the warning asks again once the model is used again.
  */
 export function modelIsShelved(state: Readonly<GameState>, modelId: ModelId): boolean {
   const model = state.models[modelId];
@@ -29,9 +30,9 @@ export function modelIsShelved(state: Readonly<GameState>, modelId: ModelId): bo
     // A finished run is tested before it becomes the current model.
     models.modelIds.at(-1) === modelId ||
     model.candidateArtifact !== undefined ||
-    model.deployment.policy !== "internal-only" ||
-    model.deployment.plannedPolicy !== undefined ||
-    Object.values(model.deployment.productisationRuns).some((runs) => runs > 0)
+    model.deployment.irreversible ||
+    model.deployment.policy === "weights-release" ||
+    model.deployment.plannedPolicy !== undefined
   ) {
     return false;
   }

@@ -89,8 +89,33 @@ function workNeedingModel(
   return { testsAndReleases, waitingRuns };
 }
 
+/** The team is looking into a warning about this model, or repairing it. */
+function warningWorkEnds(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): readonly string[] {
+  // Copies that the public has can still do harm, so that work goes on.
+  if (model.deployment.irreversible) return [];
+  const isUnderWay = Object.values(state.projects).some(
+    ({ payload, status }) =>
+      payload.kind === "anomaly-investigation" &&
+      (status === "active" || status === "paused") &&
+      state.anomalies[payload.anomalyId]?.modelId === model.id,
+  );
+  return isUnderWay
+    ? ["The team stops looking into its warnings. The money spent on that is gone."]
+    : [];
+}
+
 /** What retiring this model will do to the lab and its customers. */
 export function outOfServiceWarnings(
+  state: Readonly<GameState>,
+  model: Readonly<ModelState>,
+): readonly string[] {
+  return [...handoverWarnings(state, model), ...warningWorkEnds(state, model)];
+}
+
+function handoverWarnings(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
 ): readonly string[] {
