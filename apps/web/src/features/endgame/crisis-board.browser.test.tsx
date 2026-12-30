@@ -2009,6 +2009,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(panel?.textContent).toContain("It does not make the candidate any safer.");
     expect(panel?.textContent).not.toContain("Retire the candidate");
+    expect(panel?.textContent).not.toContain("next order to shut it down");
     const clear = panel?.querySelector<HTMLButtonElement>(".clear-alarm-command");
     expect(clear?.textContent).toContain("Isolate and review the alarm");
     act(() => clear?.click());
@@ -2025,6 +2026,24 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     getView.mockReturnValue(view);
     act(() => clear?.click());
     expect(verdict()).toContain("The alarm is closed");
+  });
+
+  it("says that a review doesn't help to shut down a model that fought it", () => {
+    act(() =>
+      root.render(
+        <CrisisBoard
+          view={alarmView({
+            isolationRequired: false,
+            blockersAfterIsolation: [],
+            foughtShutdown: true,
+          })}
+          runtime={runtime}
+        />,
+      ),
+    );
+    expect(document.querySelector(".crisis-alarm-panel")?.textContent).toContain(
+      "A review does not make the next order to shut it down any easier.",
+    );
   });
 
   it("says what blocks the review and still offers retirement", () => {

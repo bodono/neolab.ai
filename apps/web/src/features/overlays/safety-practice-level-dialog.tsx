@@ -81,7 +81,9 @@ function secondLookNotes(
 ): readonly string[] {
   return [
     ...(looks.some(({ outcome }) => outcome === "same-view")
-      ? ["A better team is right a little more often, so these chances have moved."]
+      ? [
+          "A better team is right a little more often, so the same view counts for more now.",
+        ]
       : []),
     ...(looks.some(({ unlikelyAllTheSame }) => unlikelyAllTheSame)
       ? [

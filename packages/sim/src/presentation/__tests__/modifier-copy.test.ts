@@ -61,13 +61,13 @@ describe("modifier copy", () => {
 
   it("describes recurring launch delays without exposing modifier paths", () => {
     expect(modifierEffectPreview("lab.product.durationWeeks", "add", 1)).toBe(
-      "Future launches take 1 week longer",
+      "New models reach customers 1 week later",
     );
     expect(modifierEffectPreview("lab.product.durationWeeks", "add", 2)).toBe(
-      "Future launches take 2 weeks longer",
+      "New models reach customers 2 weeks later",
     );
     expect(modifierEffectPreview("lab.product.durationWeeks", "add", -1)).toBe(
-      "Future launches take 1 week less",
+      "New models reach customers 1 week sooner",
     );
   });
 });

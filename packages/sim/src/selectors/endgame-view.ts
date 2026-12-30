@@ -2159,6 +2159,14 @@ function finishedSafetyWorkNote(state: Readonly<GameState>): string | undefined 
         []),
       ...state.endgameHistory.candidateContainmentHistory,
     ].some(({ resolvedAt }) => resolvedAt >= (work.completedAt ?? 0));
+  const found =
+    work?.responseId !== "emergency-diagnosis" || crisis.stage !== "evidence-sprint"
+      ? undefined
+      : state.decisionLog.findLast(
+          ({ source }) =>
+            source?.id === "endgame.safety-response.emergency-diagnosis.complete",
+        )?.summary;
+  if (found !== undefined && !overtaken) return found;
   const result =
     work?.gains === undefined || overtaken || !FIX_RESULT_STAGES.has(crisis.stage)
       ? undefined
