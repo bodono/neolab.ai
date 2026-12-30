@@ -5778,6 +5778,53 @@ html:not([data-theme="dark"])
   box-shadow: none;
   font-size: 10px;
 }
+/* The clock is stopped: one press starts it, wherever the page has been scrolled to.
+   It keeps below the notices, which begin 78px up. */
+.game-shell > .stopped-bar {
+  width: min(420px, calc(100vw - 24px));
+  min-height: 56px;
+  position: fixed;
+  z-index: 47;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding: 6px 12px 6px 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  color: #edf8f4;
+  border: 1px solid #46615b;
+  border-left: 6px solid #e7bb55;
+  background: #112523;
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 24%);
+}
+.game-shell:has(> .stopped-bar) {
+  padding-bottom: 88px;
+}
+.stopped-bar > .primary {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  color: #112523;
+  border-color: #8fe3c4;
+  background: #8fe3c4;
+  box-shadow: none;
+}
+.stopped-bar > label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.stopped-bar > label input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
 .activity-notice-lane {
   width: min(420px, calc(100vw - 24px));
   position: fixed;
