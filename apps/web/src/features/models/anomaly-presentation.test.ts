@@ -141,6 +141,11 @@ describe("anomaly popup selection", () => {
     expect(choose("unresolved", { shelved: false })?.status).toBe("unresolved");
     expect(warningNeedsDecision({ status: "unresolved", shelved: true })).toBe(false);
     expect(warningNeedsDecision({ status: "unresolved", shelved: false })).toBe(true);
+    // The standing order has this one in hand.
+    expect(choose("unresolved", { shelved: false, waitsForFunds: true })).toBeUndefined();
+    expect(
+      warningNeedsDecision({ status: "unresolved", shelved: false, waitsForFunds: true }),
+    ).toBe(false);
   });
 
   it("still presents newly detected unresolved anomalies immediately", () => {

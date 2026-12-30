@@ -11,11 +11,12 @@ import { createNewGame } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { addBaselineModelForTest } from "../../model/fixture.ts";
-import type { AnomalyId, EvaluationId, ProjectId } from "../../model/ids.ts";
+import type { AnomalyId, EvaluationId, ModelId, ProjectId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
-import { cashMillions, rating } from "../../model/units.ts";
+import { cashMillions, rating, tick } from "../../model/units.ts";
 import { RandomOracleV1, type RandomOracle } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
+import { cancelOwnProject } from "../../projects/project-control.ts";
 import {
   activateEligibleQueuedProjects,
   advanceProjects,
@@ -30,12 +31,16 @@ import {
   dismissAnomaly,
   investigateAnomaly,
   quoteAnomalyAction,
+  setWarningOrder,
   synchroniseAnomalyProjectDueDate,
 } from "../evaluations.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
 import { calculateModelSafetyCase } from "../safety-practice.ts";
+import { callOffWarningsNobodyNeeds } from "../warning-order.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
+
+type Tx = ReturnType<typeof createTransaction>;
 
 function oracleWithOutcomeDraw(draw: number): RandomOracle {
   const delegate = new RandomOracleV1(seed128("b123456789abcdefb123456789abcdef"));
@@ -519,6 +524,119 @@ describe("confirmed anomaly mitigation", () => {
     const answered = second.commit({ description: "second look settles nothing" });
     expect(answered.state.anomalies[anomalyId]?.status).toBe("inconclusive");
     expect(answered.autoPauseReasons).toContain("anomaly-investigation-complete");
+  });
+
+  describe("under a standing order", () => {
+    function warned(spendable: number) {
+      const { state, anomalyId } = confirmedAnomalyState();
+      const anomaly = state.anomalies[anomalyId];
+      const lab = state.labs[state.run.playerLabId];
+      if (anomaly === undefined || lab === undefined) throw new Error("fixture missing");
+      anomaly.status = "unresolved";
+      anomaly.askAgainAt = tick(state.run.tick + 1);
+      delete anomaly.resolvedAt;
+      lab.safety.alwaysInvestigateWarnings = true;
+      lab.aura.spendable = spendable;
+      lab.finance.cash = cashMillions(10_000);
+      state.run.autoPauseReasons = [];
+      return { state, anomalyId, labId: lab.id };
+    }
+    const week = (state: Readonly<GameState>, change?: (tx: Tx) => void) => {
+      const tx = createTransaction(state);
+      change?.(tx);
+      callOffWarningsNobodyNeeds(tx, content);
+      advanceAnomalyInvestigations(tx, content);
+      return tx.commit({ description: "a week" });
+    };
+    const notes = (state: Readonly<GameState>) =>
+      state.decisionLog
+        .filter(({ source }) => source?.id === "ambient:warnings")
+        .map(({ summary }) => summary);
+
+    it("waits without a word until the lab can pay, then says what it pays", () => {
+      const { state, anomalyId, labId } = warned(0);
+      const short = week(state);
+      expect(short.autoPauseReasons).not.toContain("anomaly-detected");
+      expect(short.state.anomalies[anomalyId]?.standingOrder).toBe("waits-for-funds");
+      expect(notes(short.state)).toHaveLength(1);
+      expect(notes(short.state)[0]).toMatch(
+        /waiting until the lab has \$.+ and \d+ Aura/,
+      );
+      // It says so once, not every week.
+      const still = week(short.state);
+      expect(notes(still.state)).toHaveLength(1);
+
+      const paid = week(still.state, (tx) => {
+        tx.update((draft) => {
+          const lab = draft.labs[labId];
+          if (lab !== undefined) lab.aura.spendable = 100;
+        });
+      });
+      expect(paid.state.anomalies[anomalyId]).toMatchObject({
+        status: "investigating",
+        standingOrder: "sent",
+      });
+      expect(paid.autoPauseReasons).not.toContain("anomaly-detected");
+      expect(notes(paid.state)[1]).toMatch(/^The team is looking into a warning about/);
+    });
+
+    it("asks the player again if the order is lifted while it waits", () => {
+      const { state, anomalyId, labId } = warned(0);
+      const short = week(state).state;
+      const asked = week(short, (tx) => {
+        setWarningOrder(tx, labId, false);
+      });
+      expect(asked.autoPauseReasons).toContain("anomaly-detected");
+      expect(asked.state.anomalies[anomalyId]?.standingOrder).toBeUndefined();
+    });
+
+    it("leaves a warning to the player once the player has called it off", () => {
+      const { state, anomalyId, labId } = warned(100);
+      const sent = week(state).state;
+      const project = Object.values(sent.projects).find(
+        ({ payload }) => payload.kind === "anomaly-investigation",
+      );
+      if (project === undefined) throw new Error("nothing was ordered");
+      const off = createTransaction(sent);
+      cancelOwnProject(off, content, labId, project.id);
+      off.update((draft) => {
+        const anomaly = draft.anomalies[anomalyId];
+        if (anomaly !== undefined) anomaly.askAgainAt = tick(draft.run.tick + 1);
+      });
+      const asked = week(off.commit({ description: "call it off" }).state);
+      expect(asked.autoPauseReasons).toContain("anomaly-detected");
+      expect(asked.state.anomalies[anomalyId]?.status).toBe("unresolved");
+    });
+
+    it("takes back a queued investigation once nobody uses the model", () => {
+      const { state, anomalyId, labId } = warned(100);
+      const sent = week(state).state;
+      const cash = sent.labs[labId]?.finance.cash ?? 0;
+      const replace = (tx: Tx) => {
+        tx.update((draft) => {
+          const lab = draft.labs[labId];
+          const old = lab?.models.currentModelId;
+          const model = old === undefined ? undefined : draft.models[old];
+          if (lab === undefined || model === undefined)
+            throw new Error("fixture missing");
+          const id = "run:model:newer" as ModelId;
+          draft.models[id] = {
+            ...structuredClone(model),
+            id,
+            anomalies: [],
+            evaluations: [],
+          };
+          lab.models.modelIds.push(id);
+          lab.models.currentModelId = id;
+          delete lab.models.commercialModelId;
+        });
+      };
+      expect(week(sent).state.anomalies[anomalyId]?.status).toBe("investigating");
+      const dropped = week(sent, replace);
+      expect(dropped.state.anomalies[anomalyId]?.status).toBe("unresolved");
+      expect(dropped.state.labs[labId]?.finance.cash).toBeGreaterThan(cash);
+      expect(dropped.autoPauseReasons).not.toContain("anomaly-detected");
+    });
   });
 
   it("keeps an inconclusive follow-up open and eligible for another investigation", () => {
