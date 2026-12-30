@@ -3563,6 +3563,9 @@ export function ModelsWorkspace({
   const nominationModel = view.models.cards.find(
     (model) => model.modelId === nominationModelId,
   );
+  // The opening credit line still pays for runs, and keeps the insolvency clock off.
+  const brokeNow =
+    view.finance.balanceMillions < 0 && view.finance.insolvencyClock.active;
   const shelvedWarnings = selected?.anomalies.some((anomaly) => anomaly.shelved) === true;
   const activeEvaluationProjects = view.facilities.projects.filter(
     (project) =>
@@ -4283,9 +4286,11 @@ export function ModelsWorkspace({
             firstModelRun === undefined
               ? view.meta.labBusinessHeld
                 ? "A model is nominated, so new training starts when the Deployment Crisis is over."
-                : nextParent === undefined
-                  ? "No earlier model can be the parent, so this starts a new lineage."
-                  : `Train a successor while keeping ${nextParent.displayName}.`
+                : brokeNow
+                  ? "A run is paid for when it is ordered, and the lab is below $0. You can still look at what one would cost."
+                  : nextParent === undefined
+                    ? "No earlier model can be the parent, so this starts a new lineage."
+                    : `Train a successor while keeping ${nextParent.displayName}.`
               : trainingRunDetail(firstModelRun)
           }
           trainingStatus={
@@ -4293,7 +4298,9 @@ export function ModelsWorkspace({
               ? firstModelRun.status.toUpperCase()
               : view.meta.labBusinessHeld
                 ? "AFTER THE CRISIS"
-                : "READY"
+                : brokeNow
+                  ? "NEEDS CASH"
+                  : "READY"
           }
           trainingTitle="Train next model"
           {...(releaseVisible

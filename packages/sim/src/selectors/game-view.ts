@@ -34,6 +34,7 @@ import {
   resolveGpuReservations,
 } from "../compute/gpu-portfolio.ts";
 import {
+  GPU_RESALE_FRACTION,
   GPU_TRADE_UNIT,
   gpuPurchaseTerms,
   unlockedGpuGenerationIds,
@@ -842,6 +843,8 @@ export interface GpuFleetView {
   readonly totalOwnedPhysicalGpus: number;
   /** Owned, unreserved GPUs available in whole procurement units. */
   readonly sellablePhysicalGpus: number;
+  /** What selling all of those would bring in. */
+  readonly sellableValueMillions: number;
   readonly onlinePhysicalGpus: number;
   readonly reservedPhysicalGpus: number;
   readonly allocatablePhysicalGpus: number;
@@ -955,6 +958,8 @@ export interface MarketView {
   readonly projectedRevenueMillionsPerCycle: number;
   readonly projectedServingAuraPerCycle: number;
   readonly projectedServingFulfilment: number;
+  /** What the lab would bank on top of that if every customer it can serve got compute. */
+  readonly unservedRevenueMillionsPerCycle: number;
   readonly servingDemandCap: {
     readonly maximumPhysicalGpus: number;
     readonly requestedTeraflops: number;
@@ -3811,6 +3816,15 @@ function projectGpuFleet(
     totalPhysicalGpus,
     totalOwnedPhysicalGpus,
     sellablePhysicalGpus,
+    sellableValueMillions: generationMix.reduce(
+      (sum, { generationId, sellablePhysicalGpus: count }) =>
+        sum +
+        (count / GPU_TRADE_UNIT) *
+          (content.gpuGenerations[contentId(generationId)]?.gameCostMillionsPerThousand ??
+            0) *
+          GPU_RESALE_FRACTION,
+      0,
+    ),
     onlinePhysicalGpus,
     reservedPhysicalGpus: portfolio.reservations.reservedPhysicalGpus,
     allocatablePhysicalGpus: allocation.totalPhysicalGpus,
@@ -3962,6 +3976,20 @@ function projectMarket(
   const grossPerCycle = forecast.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS;
   const bankedPerCycle = bankedRevenue(state, labId, grossPerCycle);
   const bankedShare = grossPerCycle > 0 ? bankedPerCycle / grossPerCycle : 0;
+  const reachableShare =
+    servingDemandCap.requestedTeraflops <= 0
+      ? 0
+      : Math.min(
+          1,
+          servingDemandCap.fullFleetCapacityTeraflops /
+            servingDemandCap.requestedTeraflops,
+        );
+  const reachablePerCycle =
+    reachableShare *
+    forecast.segments.reduce(
+      (sum, segment) => sum + segment.potentialRevenueMillionsPerCycle,
+      0,
+    );
   return {
     marketSharePercentage: marketShare * 100,
     servingCapacityTeraflops: forecast.servingCapacityTeraflops,
@@ -3972,6 +4000,10 @@ function projectMarket(
     // What the lab banks, not gross, or the forecast disagrees with Finances.
     // The segment rows carry the same share, so they add up to this total.
     projectedRevenueMillionsPerCycle: bankedPerCycle,
+    unservedRevenueMillionsPerCycle: Math.max(
+      0,
+      bankedRevenue(state, labId, reachablePerCycle) - bankedPerCycle,
+    ),
     projectedServingAuraPerCycle: servingAura.perCycle,
     projectedServingFulfilment: servingAura.fulfilment,
     servingDemandCap,
