@@ -105,7 +105,7 @@ describe("a finished field", () => {
         }),
       ).replace(/<[^>]+>/g, "");
     expect(card({ displayName: "Ada Exempler" })).toContain(
-      "Ada ExemplerFree to lead another field",
+      "Ada ExemplerFree to lead elsewhere",
     );
     expect(card()).toContain("No lead neededThis field is finished");
     expect(card()).not.toContain("total output");

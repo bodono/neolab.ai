@@ -290,7 +290,7 @@ export function ResearchProgrammeCard({
               lead === undefined ? (
                 "This field is finished"
               ) : (
-                "Free to lead another field"
+                "Free to lead elsewhere"
               )
             ) : (
               <>
