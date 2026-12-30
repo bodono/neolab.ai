@@ -376,6 +376,8 @@ export interface AssignResearcherCommand {
   readonly labId: LabId;
   readonly researcherId: ResearcherId;
   readonly assignment: ResearcherAssignmentInput;
+  /** If the field has a lead already, the two change places. */
+  readonly changePlaces?: boolean;
 }
 
 export interface SubmitRetentionOfferCommand {

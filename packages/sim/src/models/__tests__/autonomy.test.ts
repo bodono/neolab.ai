@@ -424,6 +424,42 @@ describe("the Autonomy Programme", () => {
     ).toEqual(["Only access levels 1 to 3 can be handed on to every new model"]);
   });
 
+  it("does not hand the usual keys to a model that has stood in custody", () => {
+    const start = capableState(3);
+    const ordered = applyCommand(
+      start,
+      content,
+      autonomyCommand(start, 3, undefined, true),
+    ).state;
+    const arrives = (weeksInCustody: number): GameState => {
+      const draft = structuredClone(
+        succeed(atCapability(ordered, 58), "Held"),
+      ) as DeepMutable<GameState>;
+      const held = currentModel(draft) as DeepMutable<ModelState> | undefined;
+      if (held === undefined) throw new Error("fixture missing");
+      held.accessLevel = 0;
+      held.flags = {};
+      draft.run.tick = tick(held.trainedAt + weeksInCustody);
+      held.candidateArtifact = {
+        lifecycle: "capability-qualified-latent-candidate",
+        maximumAccessEver: 0,
+        incidentHistory: [],
+      } as never;
+      const tx = createTransaction(draft);
+      processStandingAutonomyUnlocks(tx, held.id);
+      // Half a custody record is enough for this rule, and too little to save.
+      return tx.read();
+    };
+    expect(currentAccess(arrives(0))).toBe(3);
+
+    const held = arrives(9);
+    expect(currentAccess(held)).toBe(0);
+    expect(held.labs[held.run.playerLabId]?.autonomy.standingAccessLevel).toBe(3);
+    expect(
+      held.presentationQueue.filter((item) => item.kind === "autonomy-unlock"),
+    ).toEqual([expect.objectContaining({ level: 3 })]);
+  });
+
   it("keeps the standing order when a model is too weak for all of the usual keys", () => {
     const start = capableState(3);
     const ordered = applyCommand(

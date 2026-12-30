@@ -67,6 +67,8 @@ export interface RaceLaunchView {
   readonly weeks?: number;
   /** What those weeks are made of, or what is in the way. */
   readonly detail: string;
+  /** After a launch that fell short: how long until another may be nominated. */
+  readonly opensInWeeks?: number;
 }
 
 export interface RaceView {
@@ -418,7 +420,7 @@ export function nearestRivalLine(labs: readonly RivalWorks[]): string | undefine
       ? `All ${numberWord(nearest.length).toLowerCase()} rivals`
       : `${numberWord(nearest.length)} rivals`;
   if (completed >= AGI_COMPONENT_TYPES.length) {
-    return `${who} ${one ? "has all four works and waits" : "have all four works and wait"} for a model good enough.`;
+    return `${who} ${one ? "has all four works and waits" : "have all four works and wait"} for a model ${one ? "it dares" : "they dare"} to launch.`;
   }
   if (completed === AGI_COMPONENT_TYPES.length - 1 && building > 0) {
     return `${who} ${one ? "is" : "are"} building the last of the four works.`;
@@ -555,6 +557,7 @@ export function projectRaceView(
         compareCodePoints(left.labId, right.labId),
     );
   if (!crisisActive && rivals.length === 0) return undefined;
+  const wait = nominationWait(state);
   const launch: RaceLaunchView = crisisActive
     ? projectLaunch(state, content, endgame)
     : {
@@ -562,6 +565,7 @@ export function projectRaceView(
         // "No candidate" above a page of models that could be nominated looks wrong.
         label: holdsStrongModel(state) ? "Not nominated yet" : "No candidate yet",
         detail: describeRoadToCandidate(state, content),
+        ...(wait === undefined ? {} : { opensInWeeks: wait.endsAt - state.run.tick }),
       };
   const nameOf = (labId: string): string =>
     labs.find((lab) => lab.labId === labId)?.labName ?? "A rival";

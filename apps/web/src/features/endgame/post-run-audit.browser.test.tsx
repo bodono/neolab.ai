@@ -283,6 +283,19 @@ describe("terminal post-run audit in Chromium", () => {
     expect(never?.querySelector("dl")).toBeNull();
   });
 
+  it("calls it deceit only above the line that the ending itself uses", () => {
+    const audit = auditFixture();
+    const [candidate] = audit.modelTruth;
+    if (candidate === undefined) throw new Error("Fixture model missing");
+    const text = (deceptiveIntent: number): string => {
+      const modelTruth = [{ ...candidate, deceptiveIntent, situationalAwareness: 80 }];
+      act(() => root.render(<PostRunAudit audit={{ ...audit, modelTruth }} />));
+      return mount.textContent;
+    };
+    expect(text(61.5)).toContain("The AI had some inclination to deceive");
+    expect(text(66)).toContain("It meant to deceive you");
+  });
+
   it("compares the candidate only with models that were clever enough to deceive", () => {
     const audit = auditFixture();
     const [candidate] = audit.modelTruth;

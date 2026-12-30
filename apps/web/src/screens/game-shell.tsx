@@ -31,6 +31,11 @@ import { researchHasNoGpus, whoHasTheGpus } from "../features/compute/research-g
 import { FacilitiesWorkspace } from "../features/facilities/facilities-workspace.tsx";
 import { EventFeed } from "../features/events/event-feed.tsx";
 import { ActivityNoticeLane } from "../features/notifications/activity-notice-lane.tsx";
+import {
+  closingDecision,
+  waitingSummary,
+} from "../features/notifications/waiting-decisions.ts";
+import { useEventCopy } from "../features/events/event-copy.ts";
 import { AmbientActivityWire } from "../features/notifications/ambient-activity-wire.tsx";
 import { FundraisingDialog } from "../features/fundraising/fundraising-dialog.tsx";
 import {
@@ -258,6 +263,7 @@ export function GameShell({
     useState<number>();
   const [requestedEventId, setRequestedEventId] = useState<string>();
   const [selectedFeedPaperId, setSelectedFeedPaperId] = useState<string>();
+  const eventCopy = useEventCopy();
   const [deferredEvents, setDeferredEvents] = useState(() => new Set<string>());
   /** The paper picked from the week's list, while several wait for a decision. */
   const [openedPaperId, setOpenedPaperId] = useState<string>();
@@ -1451,6 +1457,9 @@ export function GameShell({
   }
 
   const userOverlay = currentUserOverlay(view);
+  // Once the clock is stopped, the bar beside it says the same.
+  const closing = displayedClockPaused ? undefined : closingDecision(view);
+  const closingDefault = closing?.options.find((option) => option.isExpiryDefault);
   const sideNoticeSuppressed =
     audioPresentation.notices.length > 0 ||
     exclusiveEndgameSequenceActive ||
@@ -1681,6 +1690,24 @@ export function GameShell({
       )}
       <ActivityNoticeLane
         view={view}
+        closing={
+          closing === undefined
+            ? undefined
+            : {
+                instanceId: closing.instanceId,
+                title: eventCopy(closing.titleKey, closing.tokens, "title"),
+                weeksLeft: closing.expiresInWeeks ?? 0,
+                ...(closingDefault === undefined
+                  ? {}
+                  : {
+                      otherwise: eventCopy(
+                        closingDefault.labelKey,
+                        closing.tokens,
+                        "label",
+                      ),
+                    }),
+              }
+        }
         suppressed={sideNoticeSuppressed}
         onAcknowledgePresentation={acknowledgePresentation}
         onInspectAccess={() => revealAttentionPanel("agi", "autonomy-title")}
@@ -1691,6 +1718,7 @@ export function GameShell({
         onPutFirst={(projectId) =>
           runtime.dispatch(moveQueuedProjectCommand(view, projectId, "first"))
         }
+        onReviewDecision={setRequestedEventId}
       />
       {displayedClockPaused &&
       !runEnded &&
@@ -1704,6 +1732,8 @@ export function GameShell({
           speed={clock.selectedSpeed}
           started={view.meta.tick > 0}
           carriesOn={view.race === undefined ? carriesOn : undefined}
+          waiting={waitingSummary(view)}
+          onReviewDecision={setRequestedEventId}
           onCarryOn={() => runtime.resume()}
           onChange={(next) => {
             // The tick is for later windows. This stop ends when the player says so.
