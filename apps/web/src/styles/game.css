@@ -16374,6 +16374,8 @@ html[data-theme="dark"] .evaluation-priority-strip article.urgent {
 }
 .evaluation-option .evaluation-blocker {
   color: #a43e1c;
+  font: 650 11px/1.45 var(--font-sans);
+  text-transform: none;
 }
 .evaluation-option .evaluation-used {
   color: var(--muted);

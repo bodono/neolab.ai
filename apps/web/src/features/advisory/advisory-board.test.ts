@@ -142,13 +142,20 @@ describe("advisory board navigation", () => {
         {
           ...base,
           topBar: { ...base.topBar, aura: { ...base.topBar.aura, spendable } },
-          compute: { ...base.compute, sellablePhysicalGpus },
+          compute: {
+            ...base.compute,
+            sellablePhysicalGpus,
+            sellableValueMillions: sellablePhysicalGpus / 10,
+          },
+          market: { ...base.market, unservedRevenueMillionsPerCycle: 0 },
           fundraising: {
             ...base.fundraising,
             campaigns: [{ ...bridge, auraCost: 6, available: false, ...round }],
           },
           finance: {
             ...base.finance,
+            balanceMillions: -20,
+            netMillionsPerCycle: -8,
             runway: { ...base.finance.runway, band: "critical" },
             insolvencyClock: {
               ...base.finance.insolvencyClock,
@@ -166,10 +173,56 @@ describe("advisory board navigation", () => {
     );
     expect(short?.reason).toContain("costs 6 Aura and the lab has 3");
     expect(short?.destination).toBe("buy-compute");
+    expect(short?.reason).toContain("Selling every free GPU would bring in $100M");
+    // Forty old GPUs would cover half of one month, and leave the lab without them.
+    expect(advice({}, 40, 3)[0]?.destination).not.toBe("buy-compute");
     // A round that ends after the bankruptcy is no help either.
     const [late] = advice({ available: true, bankruptcyFirstInWeeks: 2 }, 0);
     expect(late?.id).toBe("money-without-investors");
-    expect(late?.destination).toBe("models");
+    expect(late?.destination).toBe("running-work");
+    expect(late?.reason).toContain("called off for a refund");
+  });
+
+  it("tells a lab in the red to serve its customers before it looks for investors", () => {
+    const base = viewWithAnomaly();
+    const cfo = (unservedRevenueMillionsPerCycle: number) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: { ...base.models, commercialModelId: base.models.currentModelId! },
+          market: {
+            ...base.market,
+            unmetTeraflops: 10,
+            unservedRevenueMillionsPerCycle,
+            servingDemandCap: {
+              ...base.market.servingDemandCap,
+              maximumPhysicalGpus: 500,
+              fleetPhysicalGpus: 1_000,
+            },
+          },
+          compute: {
+            ...base.compute,
+            allocation: {
+              ...base.compute.allocation,
+              serving: { ...base.compute.allocation.serving, basisPoints: 0 },
+            },
+          },
+          finance: {
+            ...base.finance,
+            balanceMillions: -20,
+            outgoingsMillionsPerCycle: 8,
+            runway: { ...base.finance.runway, band: "critical", isInfinite: false },
+            insolvencyClock: { ...base.finance.insolvencyClock, active: true },
+          },
+        },
+        true,
+      )
+        .filter(({ adviser }) => adviser === "CFO")
+        .sort((left, right) => right.score - left.score)[0];
+    expect(cfo(1.87)).toMatchObject({ id: "serve-demand", destination: "compute" });
+    expect(cfo(1.87)?.reason).toContain("$1.87M more every 4 weeks");
+    // A few thousand dollars would not save anybody.
+    expect(cfo(0.02)?.id).not.toBe("serve-demand");
   });
 
   it("hurries only a lab that needs the money to serve more customers", () => {

@@ -593,8 +593,35 @@ export function CandidateCustodyPanel({
 }
 
 /** The lab destroyed its own copies, but had already released the weights. */
-function onlyPublicCopiesRemain(model: ModelCard): boolean {
+function onlyPublicCopiesRemain(
+  model: Pick<ModelCard, "retiredAs" | "deployment">,
+): boolean {
   return model.retiredAs === "destroyed" && model.deployment.irreversible;
+}
+
+/**
+ * Where a model stands. An older one that customers still use is not in any archive,
+ * and only a sealed one is.
+ */
+export function modelStanding(
+  model: Pick<
+    ModelCard,
+    | "isCurrentModel"
+    | "isCommercialModel"
+    | "promotionStatus"
+    | "retiredAs"
+    | "deployment"
+  >,
+): string {
+  if (model.retiredAs !== undefined) {
+    return onlyPublicCopiesRemain(model) ? "lab copies destroyed" : model.retiredAs;
+  }
+  const place = model.isCurrentModel
+    ? "current"
+    : model.promotionStatus === "underperformed"
+      ? "underperformed"
+      : "older model";
+  return model.isCommercialModel ? `${place} · on sale` : place;
 }
 
 /** How a model left use, for a dossier whose records are kept. */
@@ -813,7 +840,7 @@ function EvaluationWorkspaceIntroduction({
   );
 }
 
-/** A long game has dozens of archived models; the live one should be in view. */
+/** A long game has dozens of older models; the live one should be in view. */
 function newestFirst<T>(cards: readonly T[]): readonly T[] {
   return [...cards].reverse();
 }
@@ -1499,8 +1526,9 @@ function EvaluationPacingStep({
           {options.every((option) => option.requiredTeraflops <= 0) ? null : (
             <small className="evaluation-pacing-note">
               Research and customers can&apos;t use this compute until the report lands.
-              The suggested pace takes a quarter of it at most, when one that slow is on
-              offer.
+              {commitment.urgent === true
+                ? "This model might be the one, and the tests wait for each other. So the suggested pace takes up to three quarters of it."
+                : "The suggested pace takes a quarter of it at most, when one that slow is on offer."}
             </small>
           )}
           <button
@@ -3449,7 +3477,7 @@ export function ModelsWorkspace({
     requestedModelId ?? view.models.currentModelId ?? view.models.cards[0]?.modelId ?? "",
   );
   // Follow canonical model succession unless the player deliberately chose an
-  // archived model for inspection. Without this, training can promote a new
+  // older model for inspection. Without this, training can promote a new
   // current model while the training and release panels keep targeting the
   // predecessor until some later model-tab interaction updates local state.
   const followsCurrentModel = useRef(
@@ -3535,6 +3563,9 @@ export function ModelsWorkspace({
   const nominationModel = view.models.cards.find(
     (model) => model.modelId === nominationModelId,
   );
+  // The opening credit line still pays for runs, and keeps the insolvency clock off.
+  const brokeNow =
+    view.finance.balanceMillions < 0 && view.finance.insolvencyClock.active;
   const shelvedWarnings = selected?.anomalies.some((anomaly) => anomaly.shelved) === true;
   const activeEvaluationProjects = view.facilities.projects.filter(
     (project) =>
@@ -4157,7 +4188,11 @@ export function ModelsWorkspace({
       {workspaceMode === "evaluations" ? (
         <>
           <EvaluationWorkspaceCommand
-            activeProjectCount={activeEvaluationProjects.length}
+            activeProjectCount={
+              activeEvaluationProjects.filter(
+                ({ subjectModelId }) => subjectModelId === selected.modelId,
+              ).length
+            }
             modelName={selected.displayName}
             modelSummary={`Tier ${String(selected.tier.level)} · capability ${formatCapabilityScore(selected.frontierCapabilityEstimate)}`}
             recordsOnly={selected.retiredAs !== undefined}
@@ -4191,14 +4226,8 @@ export function ModelsWorkspace({
                 >
                   <strong>{model.displayName}</strong>
                   <small>
-                    Gen {model.generationIndex + 1} · Tier {model.tier.level}{" "}
-                    {model.isCurrentModel
-                      ? "· CURRENT"
-                      : model.retiredAs !== undefined
-                        ? `· ${onlyPublicCopiesRemain(model) ? "LAB COPIES DESTROYED" : model.retiredAs.toUpperCase()}`
-                        : model.promotionStatus === "underperformed"
-                          ? "· UNDERPERFORMED"
-                          : "· ARCHIVED"}
+                    Gen {model.generationIndex + 1} · Tier {model.tier.level} ·{" "}
+                    {modelStanding(model).toUpperCase()}
                   </small>
                 </button>
               ))}
@@ -4242,7 +4271,9 @@ export function ModelsWorkspace({
                 ? `${retiredModelLabel(selected)}, records kept`
                 : selected.promotionStatus === "underperformed"
                   ? "underperforming alternative"
-                  : "archived alternative"
+                  : selected.isCommercialModel
+                    ? "older model, on sale"
+                    : "older model"
           }`}
           trainingActionLabel={
             firstModelRun === undefined
@@ -4255,9 +4286,11 @@ export function ModelsWorkspace({
             firstModelRun === undefined
               ? view.meta.labBusinessHeld
                 ? "A model is nominated, so new training starts when the Deployment Crisis is over."
-                : nextParent === undefined
-                  ? "No earlier model can be the parent, so this starts a new lineage."
-                  : `Train a successor while keeping ${nextParent.displayName}.`
+                : brokeNow
+                  ? "A run is paid for when it is ordered, and the lab is below $0. You can still look at what one would cost."
+                  : nextParent === undefined
+                    ? "No earlier model can be the parent, so this starts a new lineage."
+                    : `Train a successor while keeping ${nextParent.displayName}.`
               : trainingRunDetail(firstModelRun)
           }
           trainingStatus={
@@ -4265,7 +4298,9 @@ export function ModelsWorkspace({
               ? firstModelRun.status.toUpperCase()
               : view.meta.labBusinessHeld
                 ? "AFTER THE CRISIS"
-                : "READY"
+                : brokeNow
+                  ? "NEEDS CASH"
+                  : "READY"
           }
           trainingTitle="Train next model"
           {...(releaseVisible
@@ -4516,7 +4551,9 @@ export function ModelsWorkspace({
                   ? `${retiredModelLabel(selected).toUpperCase()} // RECORDS ONLY`
                   : selected.promotionStatus === "underperformed"
                     ? "UNDERPERFORMING ALTERNATIVE"
-                    : "ARCHIVED ALTERNATIVE"}
+                    : selected.isCommercialModel
+                      ? "OLDER MODEL // ON SALE"
+                      : "OLDER MODEL"}
             </span>
           </header>
           <div className="model-dossier-hero">
@@ -5430,7 +5467,12 @@ export function ModelsWorkspace({
               return (
                 <article key={project.projectId}>
                   <div>
-                    <b>{project.displayName}</b>
+                    <b>
+                      {project.displayName}
+                      {project.subjectLabel === undefined
+                        ? ""
+                        : ` · ${project.subjectLabel}`}
+                    </b>
                     <span>{project.status}</span>
                   </div>
                   <progress

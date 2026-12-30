@@ -1,6 +1,6 @@
 import { type ReactElement } from "react";
 
-import type { GameView } from "@neolab/sim/public";
+import { formatValuation, type GameView } from "@neolab/sim/public";
 
 type Component = GameView["models"]["candidateProgramme"]["components"][number];
 type Road = NonNullable<Component["road"]>;
@@ -51,9 +51,13 @@ export function LongestRoadLine({
 }
 
 export function CandidateRoadList({
+  balanceMillions,
   component,
+  onOrder,
 }: {
+  readonly balanceMillions: number;
   readonly component: Component;
+  readonly onOrder: (facilityIds: readonly string[]) => void;
 }): ReactElement | null {
   const road = component.road;
   if (road === undefined) return null;
@@ -77,6 +81,42 @@ export function CandidateRoadList({
       <small className="agi-component-road-total">
         With the work itself: {weeksText(road.weeksAtLeast)} at the earliest
       </small>
+      <OrderBuildings balanceMillions={balanceMillions} road={road} onOrder={onOrder} />
     </div>
+  );
+}
+
+/** One press for every building on this road that the lab may order today. */
+function OrderBuildings({
+  balanceMillions,
+  onOrder,
+  road,
+}: {
+  readonly balanceMillions: number;
+  readonly onOrder: (facilityIds: readonly string[]) => void;
+  readonly road: Road;
+}): ReactElement | null {
+  const { orderNow } = road;
+  if (orderNow === undefined) return null;
+  const [only] = orderNow.facilityIds;
+  const name = road.buildings.find(({ facilityId }) => facilityId === only)?.displayName;
+  const count = orderNow.facilityIds.length;
+  const price = formatValuation(orderNow.cashCostMillions);
+  if (orderNow.cashCostMillions > balanceMillions) {
+    return (
+      <small className="agi-component-road-total">
+        {count === 1 ? "It costs" : `The ${String(count)} to order now cost`} {price}. The
+        lab has {formatValuation(balanceMillions)}.
+      </small>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="secondary compact"
+      onClick={() => onOrder(orderNow.facilityIds)}
+    >
+      Order {count === 1 ? (name ?? "it") : `all ${String(count)}`} · {price}
+    </button>
   );
 }

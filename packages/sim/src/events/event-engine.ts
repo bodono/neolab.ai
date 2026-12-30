@@ -71,6 +71,7 @@ import {
   settleOfficeFlags,
 } from "../politics/office.ts";
 import { pactOccurrence, settlePact } from "../politics/pact.ts";
+import { contractPaysThisWeek } from "../politics/politics.ts";
 import {
   SECRET_TAG,
   discoveryBehindSecret,
@@ -756,7 +757,7 @@ function mandatoryOccurrences(
       // One event per runway episode, not one per run: the key carries the
       // week the episode began (see trackCriticalRunwayEpisode).
       const since = state.labs[state.run.playerLabId]?.flags[CRITICAL_RUNWAY_SINCE_FLAG];
-      return runway.band === "critical"
+      return runway.band === "critical" && !contractPaysThisWeek(state, content)
         ? [
             {
               triggerKey: `critical-runway:${String(typeof since === "number" ? since : state.run.tick)}`,

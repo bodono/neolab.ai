@@ -34,6 +34,7 @@ import {
   resolveGpuReservations,
 } from "../compute/gpu-portfolio.ts";
 import {
+  GPU_RESALE_FRACTION,
   GPU_TRADE_UNIT,
   gpuPurchaseTerms,
   unlockedGpuGenerationIds,
@@ -300,11 +301,11 @@ import {
 } from "../projects/project-framework.ts";
 import { queueAdvice, type QueueAdvice } from "../projects/queue-advice.ts";
 import {
-  ownProjectTitle,
   projectRefundLabel,
   quoteProjectCancellation,
   quoteProjectMove,
 } from "../projects/project-control.ts";
+import { ownProjectTitle } from "../projects/project-title.ts";
 import { isBuiltRoundTheClock, quoteRoundTheClock } from "../projects/round-the-clock.ts";
 import {
   evaluateModifierActivation,
@@ -842,6 +843,8 @@ export interface GpuFleetView {
   readonly totalOwnedPhysicalGpus: number;
   /** Owned, unreserved GPUs available in whole procurement units. */
   readonly sellablePhysicalGpus: number;
+  /** What selling all of those would bring in. */
+  readonly sellableValueMillions: number;
   readonly onlinePhysicalGpus: number;
   readonly reservedPhysicalGpus: number;
   readonly allocatablePhysicalGpus: number;
@@ -955,6 +958,8 @@ export interface MarketView {
   readonly projectedRevenueMillionsPerCycle: number;
   readonly projectedServingAuraPerCycle: number;
   readonly projectedServingFulfilment: number;
+  /** What the lab would bank on top of that if every customer it can serve got compute. */
+  readonly unservedRevenueMillionsPerCycle: number;
   readonly servingDemandCap: {
     readonly maximumPhysicalGpus: number;
     readonly requestedTeraflops: number;
@@ -987,6 +992,7 @@ export interface ProjectView {
   readonly progressLabel: string;
   /** The model a test, release or follow-up is about. */
   readonly subjectLabel?: string;
+  readonly subjectModelId?: string;
   /** Ordinary waiting work the player can move among the rest. */
   readonly queue?: {
     /** Two or more others are ahead, so one press can save several. */
@@ -1602,8 +1608,10 @@ export interface ModelCardView {
         readonly auraCost: number;
         /** Safety practice that this test of this model would add. */
         readonly practiceXp: number;
-        /** A pace that leaves most of the free compute for everything else. */
+        /** A pace that leaves some of the free compute for everything else. */
         readonly suggestedDurationWeeks?: number;
+        /** The model could be nominated, so the suggested pace may take most of it. */
+        readonly urgent?: true;
         /**
          * The time/rate tradeoff. Every option pays the same bill and produces
          * the same evidence; feasible reflects usable unreserved compute now.
@@ -1884,6 +1892,8 @@ export interface ModelsView {
       readonly displayName: string;
       readonly description: string;
       readonly requirementLabel: string;
+      /** The building it has to stand in, if it needs one. */
+      readonly requiredFacilityId?: string;
       readonly benefitLabel: string;
       readonly costLabel: string;
       readonly durationWeeks: number;
@@ -3808,6 +3818,15 @@ function projectGpuFleet(
     totalPhysicalGpus,
     totalOwnedPhysicalGpus,
     sellablePhysicalGpus,
+    sellableValueMillions: generationMix.reduce(
+      (sum, { generationId, sellablePhysicalGpus: count }) =>
+        sum +
+        (count / GPU_TRADE_UNIT) *
+          (content.gpuGenerations[contentId(generationId)]?.gameCostMillionsPerThousand ??
+            0) *
+          GPU_RESALE_FRACTION,
+      0,
+    ),
     onlinePhysicalGpus,
     reservedPhysicalGpus: portfolio.reservations.reservedPhysicalGpus,
     allocatablePhysicalGpus: allocation.totalPhysicalGpus,
@@ -3959,6 +3978,20 @@ function projectMarket(
   const grossPerCycle = forecast.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS;
   const bankedPerCycle = bankedRevenue(state, labId, grossPerCycle);
   const bankedShare = grossPerCycle > 0 ? bankedPerCycle / grossPerCycle : 0;
+  const reachableShare =
+    servingDemandCap.requestedTeraflops <= 0
+      ? 0
+      : Math.min(
+          1,
+          servingDemandCap.fullFleetCapacityTeraflops /
+            servingDemandCap.requestedTeraflops,
+        );
+  const reachablePerCycle =
+    reachableShare *
+    forecast.segments.reduce(
+      (sum, segment) => sum + segment.potentialRevenueMillionsPerCycle,
+      0,
+    );
   return {
     marketSharePercentage: marketShare * 100,
     servingCapacityTeraflops: forecast.servingCapacityTeraflops,
@@ -3969,6 +4002,10 @@ function projectMarket(
     // What the lab banks, not gross, or the forecast disagrees with Finances.
     // The segment rows carry the same share, so they add up to this total.
     projectedRevenueMillionsPerCycle: bankedPerCycle,
+    unservedRevenueMillionsPerCycle: Math.max(
+      0,
+      bankedRevenue(state, labId, reachablePerCycle) - bankedPerCycle,
+    ),
     projectedServingAuraPerCycle: servingAura.perCycle,
     projectedServingFulfilment: servingAura.fulfilment,
     servingDemandCap,
@@ -4582,7 +4619,9 @@ function projectFacilities(
         expectedDurationWeeks: project.expectedDurationWeeks,
         majorProjectSlotsReserved: project.reservations.majorProjectSlots,
         progressLabel,
-        ...(subjectModel === undefined ? {} : { subjectLabel: subjectModel.displayName }),
+        ...(subjectModel === undefined
+          ? {}
+          : { subjectLabel: subjectModel.displayName, subjectModelId: subjectModel.id }),
         ...(project.status === "queued" && project.kind !== "crisis"
           ? {
               queue: {
@@ -5720,6 +5759,7 @@ function projectModels(
                 ...(quote.suggestedDurationWeeks === undefined
                   ? {}
                   : { suggestedDurationWeeks: quote.suggestedDurationWeeks }),
+                ...(quote.urgent ? { urgent: true as const } : {}),
                 pacingOptions: quote.pacingOptions.map((option) => ({
                   durationWeeks: option.durationWeeks,
                   requiredTeraflops: option.requiredTeraflops,
@@ -6208,6 +6248,9 @@ function projectModels(
           ...(road === undefined ? {} : { road }),
           displayName: quote.rule.displayName,
           description: quote.rule.description,
+          ...(quote.rule.requirement.facilityId === undefined
+            ? {}
+            : { requiredFacilityId: quote.rule.requirement.facilityId }),
           requirementLabel: [
             quote.rule.requirement.researchLabel,
             quote.rule.requirement.facilityLabel,

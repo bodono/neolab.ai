@@ -1680,6 +1680,7 @@ export function GameShell({
         onInspectWarnings={() => revealAttentionPanel("evaluations", "model-safety-case")}
         onInspectRival={inspectRivalNotice}
         onInspectResearcher={inspectResearcherNotice}
+        onInspectWorks={() => revealAttentionPanel("agi", "path-to-agi-title")}
         onPutFirst={(projectId) =>
           runtime.dispatch(moveQueuedProjectCommand(view, projectId, "first"))
         }
