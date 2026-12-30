@@ -1406,7 +1406,7 @@ export function GameShell({
             ownModelName={modelThatOpenedEra(safeView, phase)}
             onReviewFacilities={() => {
               acknowledgePhase();
-              navigateSection("facilities");
+              revealAttentionPanel("facilities", "facilities-title");
             }}
             onReviewResearch={() => {
               acknowledgePhase();
@@ -1440,7 +1440,7 @@ export function GameShell({
             }}
             onOpenFacilities={() => {
               acknowledgeGeneration();
-              navigateSection("facilities");
+              revealAttentionPanel("facilities", "facilities-title");
             }}
           />
         ),

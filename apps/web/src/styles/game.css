@@ -24449,7 +24449,7 @@ html[data-theme="dark"] .research-has-no-gpus {
     display: grid;
   }
   .facility-catalogue article {
-    grid-template-columns: 50px 1fr;
+    grid-template-columns: 68px 1fr;
   }
   .facility-catalogue button {
     grid-column: 1 / -1;
