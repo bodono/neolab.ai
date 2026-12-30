@@ -313,6 +313,18 @@ describe("capability tier milestones", () => {
     expect(tierExplainedBefore(state, second, 3)).toBe(false);
     first.flags["capability-tier-highest-announced"] = 7;
     expect(tierExplainedBefore(state, second, 7)).toBe(true);
+
+    // The first rival at this tier opened a window, whoever has caught up since.
+    const third = structuredClone(first);
+    third.id = "run:model:rival:third" as ModelId;
+    third.ownerLabId = "lab:another-rival" as LabId;
+    third.trainedAt = tick(first.trainedAt + 10);
+    state.models[third.id] = third;
+    for (const model of [first, second, third]) {
+      model.flags["capability-tier-highest-announced"] = 6;
+      model.flags["capability-tier-reached:6"] = true;
+    }
+    expect(tierExplainedBefore(state, second, 6)).toBe(true);
   });
 
   it("does not announce a rival successor unless that lab reaches a new tier", () => {

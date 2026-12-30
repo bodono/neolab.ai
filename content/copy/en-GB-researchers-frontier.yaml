@@ -461,8 +461,8 @@ messages:
     similar idea.
   event.researcher.norm-brown.let-think-for.label: "Let it think for an hour if it must"
   event.researcher.norm-brown.let-think-for.preview: >-
-    Hard problems get an hour, and some of them give in. The electricity bill keeps a
-    straight face.
+    Hard problems get an hour, and some of them give in. Every answer costs more to
+    serve, and the electricity bill keeps a straight face.
   event.researcher.norm-brown.think-longer-only.label: "Think longer only when it's hard"
   event.researcher.norm-brown.think-longer-only.preview: >-
     Quick answers for quick questions. {AI} learns to tell which it has been dealt.

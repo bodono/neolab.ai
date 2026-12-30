@@ -1441,7 +1441,7 @@ events:
         previewKey: event.office.your-paragraph.live-by-it.preview
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: governmentTrust, amount: 3 }
-          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 1, durationWeeks: 52, tags: [your-paragraph] }
+          - { kind: add-modifier, target: lab.product.durationWeeks, operation: add, value: 2, durationWeeks: 52, tags: [your-paragraph] }
           - { kind: add-modifier, target: world.rival.progress, operation: multiply, value: 0.95, durationWeeks: 52, tags: [your-paragraph] }
         checks: []
         memories:

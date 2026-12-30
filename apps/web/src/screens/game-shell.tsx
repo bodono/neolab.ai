@@ -1388,6 +1388,7 @@ export function GameShell({
           <ResearchReviewDialog
             runtime={runtime}
             view={safeView}
+            carriesOn={carriesOn && safeView.meta.guidedTutorial !== true}
             {...(reviewIsDue ? {} : { onLater: () => setOpenedResearchDirections([]) })}
           />
         ),
