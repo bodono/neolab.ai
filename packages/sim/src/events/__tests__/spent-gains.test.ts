@@ -40,7 +40,12 @@ const cash = (amount: number): EventEffectDefinition => ({
   amount,
 });
 const change = (
-  name: "governmentTrust" | "governmentAttention" | "internalCandour" | "safetyCulture",
+  name:
+    | "governmentTrust"
+    | "governmentAttention"
+    | "internalCandour"
+    | "safetyCulture"
+    | "evalQuality",
   amount: number,
 ): EventEffectDefinition => ({
   kind: "add-rating",
@@ -160,14 +165,60 @@ describe("rewards that are used up", () => {
     }
   });
 
-  it("treats full trust as used up, but never reveals hidden candour", () => {
+  it("pays Aura for a gain in a score that is full, and says so", () => {
+    const state = lateGame();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.politics.governmentTrust = rating(94);
+    const gain = change("governmentTrust", 5);
+    expect(effectAsItLands(state, content, gain)).toBe(gain);
+    // It reads 100 on the page, so the page and the rule both treat it as full.
+    for (const full of [99.6, 100]) {
+      lab.politics.governmentTrust = rating(full);
+      expect(effectAsItLands(state, content, gain)).toMatchObject({
+        kind: "add-resource",
+        resource: "aura-spendable",
+        amount: 3,
+      });
+      expect(spentGainNotes(state, content, option(gain))).toEqual([
+        "Government trust is already at 100, so this earns Aura instead.",
+      ]);
+    }
+    // A loss is still a loss, and the test record is only full for some weeks.
+    const loss = change("governmentTrust", -5);
+    expect(effectAsItLands(state, content, loss)).toBe(loss);
+    const quality = change("evalQuality", 5);
+    expect(effectAsItLands(state, content, quality)).toBe(quality);
+  });
+
+  it("does not draw an event whose answer only buys its own Aura back", () => {
     const state = lateGame();
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
     lab.politics.governmentTrust = rating(100);
+    const paid = (aura: number, ...more: readonly EventEffectDefinition[]) => ({
+      ...option(change("governmentTrust", 10), ...more),
+      knownCosts: [
+        {
+          kind: "add-resource",
+          subject: { type: "player-lab" },
+          resource: "aura-spendable",
+          amount: -aura,
+        } as const,
+      ],
+    });
+    const spent = (choice: EventOptionDefinition): boolean =>
+      eventHasSpentOption(state, content, event(choice));
+    expect(spent(paid(5))).toBe(true);
+    expect(spent(paid(4))).toBe(false);
+    expect(spent(paid(5, cash(100)))).toBe(false);
+  });
+
+  it("never reveals hidden candour", () => {
+    const state = lateGame();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
     lab.organisation.hiddenInternalCandour = rating(100);
-    const trust = option(change("governmentTrust", 5));
-    expect(eventHasSpentOption(state, content, event(trust))).toBe(true);
     const candour = option(change("internalCandour", 5));
     expect(eventHasSpentOption(state, content, event(candour))).toBe(false);
     expect(spentGainNotes(state, content, candour)).toEqual([]);
@@ -184,10 +235,6 @@ describe("rewards that are used up", () => {
     expect(spentGainNotes(state, content, culture)).toEqual([
       "Safety culture stops at 100, so only +2 of this counts.",
     ]);
-    // It reads 100 on the page, so the page treats it as full. The draw does not change.
-    lab.safety.safetyCulture = rating(99.7);
-    expect(spentGainNotes(state, content, culture)[0]).toMatch(/adds nothing\.$/);
-    expect(eventHasSpentOption(state, content, event(culture))).toBe(false);
   });
 
   it("drops such an event from the draw, but tells every story to its end", () => {

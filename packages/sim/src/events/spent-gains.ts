@@ -10,18 +10,10 @@ import {
   modifierTargetDisplayLabel,
   modifierTone,
 } from "../presentation/modifier-copy.ts";
-import {
-  alignmentScienceControlEffect,
-  effectivePracticalControlStrength,
-  effectiveSecurityPosture,
-  evaluationQualityRecordEffect,
-} from "../safety/effective-safety.ts";
+import { evaluationQualityRecordEffect } from "../safety/effective-safety.ts";
 import { effectAsItLands, touchesOnlyFinishedResearch } from "./finished-research.ts";
+import { FULL_SCORE, type RatingEffect } from "./full-scores.ts";
 import { hasJustLeftInvestors, REVENUE_TARGET } from "./investor-mood.ts";
-
-type RatingEffect = Extract<EventEffectDefinition, { readonly kind: "add-rating" }>;
-
-const FULL = 100;
 
 const NOW_ON_GPUS =
   "That research is finished, so this changes what your GPUs get done instead.";
@@ -54,23 +46,11 @@ function ratingIsFull(
   switch (effect.rating) {
     case "evalQuality":
       return evaluationQualityRecordEffect(state, effect.amount) <= 0;
-    case "alignmentScience":
-      return (
-        alignmentScienceControlEffect(lab, effect.amount) <= 0 ||
-        effectivePracticalControlStrength(state, lab.id) >= FULL
-      );
-    case "practicalControlStrength":
-      return effectivePracticalControlStrength(state, lab.id) >= FULL;
-    case "securityPosture":
-      return effectiveSecurityPosture(state, lab.id) >= FULL;
-    case "safetyCulture":
-      return lab.safety.safetyCulture >= FULL;
     case "boardPatience":
-      return lab.organisation.boardPatience >= FULL;
-    case "governmentTrust":
-      return lab.politics.governmentTrust >= FULL;
+      return lab.organisation.boardPatience >= FULL_SCORE;
     default:
-      // Internal candour is hidden, so the game never says that it is full.
+      // The other scores pay in Aura once they are full, so a gain in them is never
+      // spent. Internal candour is hidden, so the game never says that it is full.
       return false;
   }
 }
@@ -137,6 +117,30 @@ function costsNothing(
   );
 }
 
+const auraIn = (effect: EventEffectDefinition): number =>
+  effect.kind === "add-resource" && effect.resource === "aura-spendable"
+    ? effect.amount
+    : 0;
+
+/** All it gives is Aura for scores that are full, and no more of it than it costs. */
+function onlyBuysItsAuraBack(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  option: EventOptionDefinition,
+): boolean {
+  const becameAura = (effect: EventEffectDefinition): boolean =>
+    effect.kind === "add-rating" &&
+    effectAsItLands(state, content, effect).kind === "add-resource";
+  const others = option.immediateEffects.filter((effect) => !becameAura(effect));
+  if (others.length === option.immediateEffects.length) return false;
+  const otherGains = gainsOf(state, content, { ...option, immediateEffects: others });
+  if (otherGains.some((gain) => !gain.spent)) return false;
+  const net = [...option.knownCosts, ...option.immediateEffects]
+    .map((effect) => auraIn(effectAsItLands(state, content, effect)))
+    .reduce((sum, aura) => sum + aura, 0);
+  return net <= 0;
+}
+
 /**
  * Whether a choice in this event has stopped being one: all that an option gives is
  * already at its limit. Such events are not drawn at random any more.
@@ -149,7 +153,10 @@ export function eventHasSpentOption(
   return definition.options.some((option) => {
     if (option.checks.length > 0) return false;
     const gains = gainsOf(state, content, option);
-    return gains.length > 0 && gains.every((gain) => gain.spent);
+    if (gains.length === 0) return false;
+    return (
+      gains.every((gain) => gain.spent) || onlyBuysItsAuraBack(state, content, option)
+    );
   });
 }
 
@@ -186,11 +193,13 @@ function roomNotes(
   const label = RATING_LABELS[effect.rating];
   const level = shownLevel(lab, effect.rating);
   if (label === undefined || level === undefined) return [];
-  const room = FULL - level;
+  const room = FULL_SCORE - level;
   if (room <= 0) return [fullNote(label)];
   return effect.amount <= room
     ? []
-    : [`${label} stops at ${String(FULL)}, so only +${String(room)} of this counts.`];
+    : [
+        `${label} stops at ${String(FULL_SCORE)}, so only +${String(room)} of this counts.`,
+      ];
 }
 
 /** Tells the player which of an option's gains would change nothing, or not all they say. */
@@ -202,6 +211,12 @@ export function spentGainNotes(
   const lab = state.labs[state.run.playerLabId];
   const notes = option.immediateEffects.flatMap((authored) => {
     const effect = effectAsItLands(state, content, authored);
+    if (authored.kind === "add-rating" && effect.kind === "add-resource") {
+      const label = RATING_LABELS[authored.rating];
+      return label === undefined
+        ? []
+        : [`${label} is already at ${String(FULL_SCORE)}, so this earns Aura instead.`];
+    }
     if (effect !== authored && effect.kind === "add-modifier") {
       if (effect.target !== REVENUE_TARGET) return [NOW_ON_GPUS];
       return hasJustLeftInvestors(state) ? [NOW_ON_SALES] : [];
