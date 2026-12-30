@@ -118,6 +118,9 @@ describe("several papers in one week", () => {
     } as unknown as GameView;
     const publish = show(true, papers, experienced).at(-2);
     const box = mount.querySelector<HTMLInputElement>("input[type=checkbox]");
+    expect(box?.compareDocumentPosition(publish as Node)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
     act(() => box?.click());
     expect(dispatch).not.toHaveBeenCalled();
     act(() => publish?.click());
