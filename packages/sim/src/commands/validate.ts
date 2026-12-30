@@ -1,6 +1,7 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
 import { assertNever } from "../model/assert-never.ts";
+import type { ResearcherId } from "../model/ids.ts";
 import { gpuAllocationSchema } from "../model/schema.ts";
 import type { GameState } from "../model/state.ts";
 import { gpuCount, tick } from "../model/units.ts";
@@ -966,6 +967,7 @@ function validateResearcherAssignment(
         command.labId,
         command.researcherId,
         command.assignment,
+        command.changePlaces,
       ).blockers,
       errors,
     );
@@ -2365,7 +2367,20 @@ export function validateCommand(
           command.labId,
           command.researcherId,
           command.assignment,
+          command.changePlaces,
         );
+        const other = quote.changesPlacesWith;
+        if (other !== undefined) {
+          const nameOf = (id: ResearcherId): string => {
+            const definitionId = state.researchers[id]?.definitionId;
+            return definitionId === undefined
+              ? id
+              : (content.researchers.definitions[definitionId]?.displayName ?? id);
+          };
+          return state.researchers[command.researcherId]?.assignment === undefined
+            ? `${nameOf(command.researcherId)} takes over from ${nameOf(other)}, who now leads nothing.`
+            : `${nameOf(command.researcherId)} and ${nameOf(other)} have changed places.`;
+        }
         return `${command.assignment.role} assignment ready · ${quote.skillKey} skill ${String(quote.skillLevel)}/5`;
       }
       case "recruit-researcher": {
@@ -2802,6 +2817,7 @@ export function validateCommand(
               command.labId,
               command.researcherId,
               command.assignment,
+              command.changePlaces,
             ),
           }
         : {}),
