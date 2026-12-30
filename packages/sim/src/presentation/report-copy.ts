@@ -102,3 +102,14 @@ export function reportLabel(name: string): string {
   const words = reportWords(name);
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 }
+
+export function chancePercent(probability: number): string {
+  if (probability > 0 && probability < 0.01) return "under 1%";
+  if (probability < 1 && probability > 0.99) return "over 99%";
+  return `${(probability * 100).toFixed(0)}%`;
+}
+
+/** What the lab could not have known: how likely it was, before any test, that a model was real. */
+export function firstChance(name: string, chance: number, truth: string): string {
+  return `Before any test of it, the chance that ${name} was a real superintelligence was ${chancePercent(chance)}. ${truth}`;
+}

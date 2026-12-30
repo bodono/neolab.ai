@@ -11,6 +11,7 @@ import { buyGpusCommand, sellGpusCommand } from "../../app/command-builders.ts";
 import type { BrowserContent } from "../../app/runtime-provider.tsx";
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
+import { nextGpusLine } from "./next-gpus.ts";
 import { planReplacement } from "./replace-old-gpus.ts";
 import { whatARunLeaves } from "./research-gpus.ts";
 
@@ -217,10 +218,7 @@ export function ProcurementDialog({
           </span>
           {view.compute.nextGeneration === undefined ? null : (
             <span className="procurement-next-generation">
-              Next: {view.compute.nextGeneration.displayName}, once the best model in the
-              world reaches FC{" "}
-              {String(view.compute.nextGeneration.unlockAtWorldFrontierCapability)}. It is
-              at {String(view.compute.nextGeneration.worldFrontierCapability)}.
+              {nextGpusLine(view.compute.nextGeneration, view.world.rivals)}
             </span>
           )}
           <div className="procurement-capacity-footer">

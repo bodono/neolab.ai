@@ -157,6 +157,8 @@ function LaterPlans({
 }): ReactElement {
   const what =
     plans.displayNames.length === 1 ? "Another building opens" : "Bigger buildings open";
+  // They open the week after the news, one announcement at a time.
+  const anyWeekNow = bestCapability >= plans.opensAtCapability;
   const hardware =
     plans.opensWithHardware === undefined
       ? ""
@@ -172,7 +174,7 @@ function LaterPlans({
         {planNames(plans.displayNames)}.
         {bestCapability === 0
           ? ""
-          : ` Your best model so far is at ${formatCapabilityScore(bestCapability)}.`}
+          : ` Your best model so far is at ${formatCapabilityScore(bestCapability)}${anyWeekNow ? ", so it could be any week now" : ""}.`}
         {nothingToBuild
           ? " Until then you own everything there is to build. The architects are sharpening their pencils."
           : ""}

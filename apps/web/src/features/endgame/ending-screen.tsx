@@ -317,7 +317,7 @@ export function EndingScreen({
                 <CauseList
                   title="What came down to chance"
                   items={audit.mechanicalCauses.irreducibleUncertainty}
-                  empty="No step of a deployment was left to chance in this ending."
+                  empty="Nothing. No roll of the dice decided this ending."
                 />
                 <CauseList
                   title="What else you could have done"
@@ -564,8 +564,9 @@ function custodyLabel(artifact: BrowserPostRunAudit["artifactCustody"][number]):
   if (artifact.publicCopiesOnly) {
     return "Lab copies destroyed · released weights still public";
   }
-  return artifact.endedRun &&
-    (artifact.lifecycle === "terminal" || artifact.lifecycle === "deployed")
+  // Where a model was locked away or destroyed says more than what it did before.
+  const settled = artifact.lifecycle.startsWith("verified-");
+  return artifact.endedRun && !settled
     ? "The one that ended the run"
     : reportLabel(artifact.lifecycle);
 }
@@ -1031,12 +1032,6 @@ export function PostRunAudit({
             ? "Your evaluations were weak"
             : "Your evaluations were badly misleading";
   const timeline = buildAuditTimeline(audit);
-  const focusLineage =
-    (nominatedArtifact === undefined
-      ? undefined
-      : audit.lineageTruth.find(
-          (lineage) => lineage.nominatedModelId === nominatedArtifact.modelId,
-        )) ?? audit.lineageTruth.find((lineage) => lineage.isPlayerLineage);
   const shownLineages = new Set([
     ...audit.lineageTruth
       .filter((lineage) => lineage.isPlayerLineage)
@@ -1097,9 +1092,9 @@ export function PostRunAudit({
         <article>
           <p className="eyebrow">WHAT WAS TRUE</p>
           <h3>
-            {focusLineage === undefined
+            {audit.epilogueAudit.verdict === undefined
               ? "No candidate"
-              : focusLineage.superintelligenceTruth === "genuine"
+              : audit.epilogueAudit.verdict === "genuine"
                 ? "It was the real thing"
                 : "It was not the real thing"}
           </h3>

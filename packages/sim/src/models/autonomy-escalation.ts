@@ -413,7 +413,7 @@ function clampProbability(value: number): number {
  * its exact probability: breakers and network severance depend on visible lab
  * defences, while a requested halt also depends on the model's hidden safety.
  */
-function infrastructureEmergencyProbability(
+export function infrastructureEmergencyProbability(
   state: Readonly<GameState>,
   labId: LabId,
   model: Readonly<ModelState>,
