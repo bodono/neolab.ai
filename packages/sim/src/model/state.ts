@@ -2812,6 +2812,8 @@ export type PresentationItemState =
       readonly governmentAttentionAdded: number;
       /** Physical hardware lost during an emergency containment response. */
       readonly hardwareGpusDestroyed?: number;
+      /** What becomes of the customers of a model that was locked up. */
+      readonly salesText?: string;
       readonly researchOutputMultiplier?: number;
       readonly researchOutputDurationWeeks?: number;
       /** Distinguishes a resolved emergency from an ordinary incident alert. */
