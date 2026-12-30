@@ -295,6 +295,13 @@ describe("the usual, for a new model", () => {
     render(true, (card) => ({ ...card, frontierCapabilityEstimate: 60 }));
     expect(text()).toContain("It probably won't beat your best model, at FC 60.");
     expect(boxes().map(({ checked }) => checked)).toEqual([true, true, false]);
+    expect(text()).toContain("Untick anything you'd rather think about.");
+
+    // With a reason against every one of them, there is nothing to untick.
+    act(() => root.render(null));
+    render(false, (card) => ({ ...card, frontierCapabilityEstimate: 60 }));
+    expect(boxes().map(({ checked }) => checked)).toEqual([false, false, false]);
+    expect(text()).toContain("Nothing is ticked, for the reasons below.");
   });
 
   it("does only what is ticked", () => {

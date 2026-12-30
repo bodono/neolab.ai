@@ -366,7 +366,11 @@ export function TheUsual({
     <section className="the-usual" aria-label="The usual">
       <header>
         <strong>THE USUAL?</strong>
-        <span>Same again, as last time. Untick anything you'd rather think about.</span>
+        <span>
+          {steps.every(({ blocked, caution }) => (blocked ?? caution) !== undefined)
+            ? "Same again, as last time? Nothing is ticked, for the reasons below. Tick what you want anyway."
+            : "Same again, as last time. Untick anything you'd rather think about."}
+        </span>
       </header>
       {steps.map((step) => (
         <label key={step.id}>
