@@ -15,7 +15,7 @@ function rivalProjectView(completed = 2): GameView {
     meta: { tick: 12 },
     people: { roster: [] },
     presentationQueue: [],
-    models: { autonomy: {} },
+    models: { autonomy: {}, candidateProgramme: { components: [] } },
     facilities: {},
     world: {
       rivals: [
@@ -50,6 +50,52 @@ describe("ActivityNoticeLane", () => {
     mount.remove();
   });
 
+  it("says once that a great work can begin, and leads to it", () => {
+    const base = rivalProjectView();
+    const work = (status: string, blockers: readonly string[]) =>
+      ({
+        ...base,
+        models: {
+          ...base.models,
+          candidateProgramme: {
+            components: [
+              {
+                componentType: "world-engine",
+                displayName: "The World Engine",
+                durationWeeks: 26,
+                status,
+                blockers,
+              },
+            ],
+          },
+        },
+      }) as unknown as GameView;
+    const onInspectWorks = vi.fn();
+    const show = (view: GameView): void =>
+      act(() => {
+        root.render(
+          <ActivityNoticeLane
+            view={view}
+            suppressed={false}
+            onAcknowledgePresentation={vi.fn()}
+            onInspectAccess={vi.fn()}
+            onInspectRival={vi.fn()}
+            onInspectResearcher={vi.fn()}
+            onInspectWorks={onInspectWorks}
+            onPutFirst={vi.fn()}
+          />,
+        );
+      });
+    show(work("locked", ["Requires Time Sphere"]));
+    expect(mount.textContent).not.toContain("The World Engine can begin");
+    show(work("available", []));
+    expect(mount.textContent).toContain("The World Engine can begin");
+    act(() => mount.querySelector<HTMLButtonElement>(".notice-action")?.click());
+    expect(onInspectWorks).toHaveBeenCalledOnce();
+    show(work("available", []));
+    expect(mount.textContent).not.toContain("The World Engine can begin");
+  });
+
   it("says that the pact is over and who kept it, until it is dismissed", () => {
     const pactNews = { key: "pact:12", text: "The pact has run its course. Cards came." };
     act(() => {
@@ -61,6 +107,7 @@ describe("ActivityNoticeLane", () => {
           onInspectAccess={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
+          onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
         />,
       );
@@ -85,6 +132,7 @@ describe("ActivityNoticeLane", () => {
           onInspectAccess={vi.fn()}
           onInspectRival={onInspectRival}
           onInspectResearcher={vi.fn()}
+          onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
         />,
       );
@@ -114,6 +162,7 @@ describe("ActivityNoticeLane", () => {
           onInspectAccess={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
+          onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
         />,
       );
@@ -146,6 +195,7 @@ describe("ActivityNoticeLane", () => {
           onInspectAccess={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
+          onInspectWorks={vi.fn()}
           onPutFirst={onPutFirst}
         />,
       );
@@ -167,6 +217,7 @@ describe("ActivityNoticeLane", () => {
       const view = {
         ...rivalProjectView(),
         models: {
+          candidateProgramme: { components: [] },
           autonomy: {
             latestChange: {
               key,
@@ -184,6 +235,7 @@ describe("ActivityNoticeLane", () => {
             onInspectAccess={onInspectAccess}
             onInspectRival={vi.fn()}
             onInspectResearcher={vi.fn()}
+            onInspectWorks={vi.fn()}
             onPutFirst={vi.fn()}
           />,
         );

@@ -1036,6 +1036,42 @@ describe("player-safe audio presentation", () => {
     ]);
   });
 
+  it("names the great work that a finished building opens", () => {
+    const programme = view.models.candidateProgramme;
+    const work = programme.components.find(
+      ({ requiredFacilityId }) => requiredFacilityId !== undefined,
+    );
+    if (work?.requiredFacilityId === undefined)
+      throw new Error("no work needs a building");
+    const completed: DomainEvent = {
+      kind: "facility-completed",
+      labId: view.identity.labId as never,
+      projectId: "project:last-building" as never,
+      definitionId: work.requiredFacilityId as never,
+    };
+    const detail = (status: "available" | "locked"): string | undefined =>
+      cuesForDomainEvent(
+        completed,
+        {
+          ...view,
+          models: {
+            ...view.models,
+            candidateProgramme: {
+              ...programme,
+              components: programme.components.map((component) =>
+                component === work ? { ...work, status } : component,
+              ),
+            },
+          },
+        },
+        12,
+        0,
+      )[0]?.notice?.detail;
+    expect(detail("available")).toContain(`${work.displayName} can begin now.`);
+    // Research can still be missing.
+    expect(detail("locked")).not.toContain("can begin");
+  });
+
   it("never creates an event sound without visible explanatory copy", () => {
     const events: readonly DomainEvent[] = [
       {

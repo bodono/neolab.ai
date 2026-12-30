@@ -1,6 +1,10 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
-import { facilityHardwareEra, facilityTierLimit } from "../facilities/facilities.ts";
+import {
+  facilityHardwareEra,
+  facilityIsOpen,
+  facilityTierLimit,
+} from "../facilities/facilities.ts";
 import type { LabId } from "../model/ids.ts";
 import type { AgiComponentType, GameState, ProjectState } from "../model/state.ts";
 import { weeksOfWorkLeft } from "../projects/progress.ts";
@@ -27,6 +31,11 @@ export interface RoadBuilding {
 export interface CandidateRoad {
   /** Buildings still missing, each after everything it depends on. */
   readonly buildings: readonly RoadBuilding[];
+  /** Those that could be ordered today, one behind the other, and what they come to. */
+  readonly orderNow?: {
+    readonly facilityIds: readonly ContentId[];
+    readonly cashCostMillions: number;
+  };
   /** The work's own weeks, or what is left of them once it has begun. */
   readonly workWeeksLeft: number;
   /**
@@ -113,8 +122,30 @@ export function roadToAgiComponent(
       payload.kind === "agi-component" && payload.componentType === componentType,
   );
   const workWeeksLeft = work === undefined ? rule.durationWeeks : weeksOfWorkLeft(work);
+  // Each one comes after everything it depends on, so one pass is enough.
+  const underWay = new Set<string>(built);
+  const orderNow: ContentId[] = [];
+  let cashCostMillions = 0;
+  for (const { facilityId: buildingId, status } of buildings.values()) {
+    const definition = content.facilities[buildingId];
+    if (definition === undefined) continue;
+    if (status === "to-build") {
+      if (
+        !facilityIsOpen(state, content, definition) ||
+        definition.prerequisiteFacilityIds.some((id) => !underWay.has(id))
+      ) {
+        continue;
+      }
+      orderNow.push(buildingId);
+      cashCostMillions += definition.cashCostMillions;
+    }
+    underWay.add(buildingId);
+  }
   return {
     buildings: [...buildings.values()],
+    ...(orderNow.length === 0
+      ? {}
+      : { orderNow: { facilityIds: orderNow, cashCostMillions } }),
     workWeeksLeft,
     weeksAtLeast: readyAfter + workWeeksLeft,
   };

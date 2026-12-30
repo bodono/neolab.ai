@@ -1879,6 +1879,8 @@ export interface ModelsView {
       readonly displayName: string;
       readonly description: string;
       readonly requirementLabel: string;
+      /** The building it has to stand in, if it needs one. */
+      readonly requiredFacilityId?: string;
       readonly benefitLabel: string;
       readonly costLabel: string;
       readonly durationWeeks: number;
@@ -6168,6 +6170,9 @@ function projectModels(
           ...(road === undefined ? {} : { road }),
           displayName: quote.rule.displayName,
           description: quote.rule.description,
+          ...(quote.rule.requirement.facilityId === undefined
+            ? {}
+            : { requiredFacilityId: quote.rule.requirement.facilityId }),
           requirementLabel: [
             quote.rule.requirement.researchLabel,
             quote.rule.requirement.facilityLabel,

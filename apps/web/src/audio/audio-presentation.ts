@@ -590,13 +590,22 @@ function facilityCompletionNotice(
     catalogueEntry?.displayName ?? completedEntry?.displayName ?? "Facility";
   const primaryEffect = catalogueEntry?.benefits[0];
   const highlightedEffects = primaryEffect === undefined ? [] : [primaryEffect.label];
+  // For most of these buildings the great work is the reason they were built.
+  const opened = view.models.candidateProgramme.components
+    .filter(
+      ({ requiredFacilityId, status }) =>
+        requiredFacilityId === event.definitionId && status === "available",
+    )
+    .map(({ displayName: work }) => work);
 
   return {
     title: `${displayName} is operational`,
     detail:
-      highlightedEffects.length === 0
-        ? "Construction is complete. Open Facilities to review its permanent effects."
-        : `${highlightedEffects.join(". ")}. Open Facilities to review every permanent effect.`,
+      opened.length > 0
+        ? `${opened.join(" and ")} can begin now. An AGI needs all four works: see AGI & RSI.`
+        : highlightedEffects.length === 0
+          ? "Construction is complete. Open Facilities to review its permanent effects."
+          : `${highlightedEffects.join(". ")}. Open Facilities to review every permanent effect.`,
     tone: "positive",
   };
 }
