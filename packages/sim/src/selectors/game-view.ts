@@ -4579,6 +4579,18 @@ function projectFacilities(
               ? `Queued · needs ${String(slots)} free slots, ${String(free)} free now${when}`
               : `Queued · waiting for a free project slot${when}`;
           }
+          // Short work may use a slot that a building ahead of it can't start in yet.
+          const aheadStarts =
+            start?.waitingForProjectId === undefined
+              ? undefined
+              : forecast.startsInWeeks.get(start.waitingForProjectId);
+          if (
+            start?.wait === "earlier-project" &&
+            weeks !== undefined &&
+            (aheadStarts === undefined || aheadStarts > weeks)
+          ) {
+            return `Queued · waiting for a free project slot${when}`;
+          }
           if (start?.wait === "earlier-project") {
             const ahead =
               start.waitingForProjectId === undefined
