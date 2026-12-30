@@ -59,6 +59,7 @@ describe("ActivityNoticeLane", () => {
           suppressed={false}
           onAcknowledgePresentation={vi.fn()}
           onInspectAccess={vi.fn()}
+          onInspectWarnings={vi.fn()}
           onInspectRival={vi.fn()}
           onInspectResearcher={vi.fn()}
           onPutFirst={vi.fn()}
