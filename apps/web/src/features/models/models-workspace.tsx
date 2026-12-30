@@ -2127,9 +2127,9 @@ export function AnomalyInvestigationDialog({
               </p>
             ) : anomaly.status === "inconclusive" ? (
               <p className="anomaly-result-note">
-                This warning remains open. Increase Evaluation quality through Safety
-                Practice and Interpretability &amp; Evals research before investigating
-                again.
+                This warning remains open. The better your Evaluation quality, the
+                likelier a clear answer: Safety Practice and Interpretability &amp; Evals
+                raise it.
               </p>
             ) : null}
             {anomaly.status === "inconclusive" ? (

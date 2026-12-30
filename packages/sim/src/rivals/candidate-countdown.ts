@@ -404,6 +404,10 @@ function startCountdown(
       finalYearWarningIssued: false,
       resolutionAttemptCount: 0,
     };
+    // "Reportedly reached Tier 8" is the same news in smaller words, in a second window.
+    draft.presentationQueue = draft.presentationQueue.filter(
+      (item) => item.kind !== "capability-tier" || item.modelId !== model.id,
+    );
     draft.domainLog.push({
       tick: draft.run.tick,
       code: `rival-candidate:${labId}:${model.id}`,

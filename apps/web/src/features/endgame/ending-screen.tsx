@@ -795,11 +795,14 @@ function OwnModelsThenRivals<Entry>({
   rivalNote,
   card,
   settled = [],
+  showsRival,
 }: {
   readonly own: readonly Entry[];
   /** The player's own models with nothing left to tell. */
   readonly settled?: readonly Entry[];
   readonly rivals: readonly Entry[];
+  /** Whether one of the models in view is a rival's. */
+  readonly showsRival: boolean;
   readonly rivalNote: string;
   readonly card: (entry: Entry) => ReactElement;
 }): ReactElement {
@@ -822,11 +825,7 @@ function OwnModelsThenRivals<Entry>({
         <details className="audit-fold">
           <summary>
             <span>
-              See{" "}
-              {count(
-                rivals.length,
-                own.length === 0 ? "rival model" : "other rival model",
-              )}
+              See {count(rivals.length, showsRival ? "other rival model" : "rival model")}
             </span>
             <small>{rivalNote}</small>
           </summary>
@@ -1055,6 +1054,9 @@ export function PostRunAudit({
   const rivalLineages = audit.lineageTruth.filter(
     (lineage) => !shownLineages.has(lineage.lineageId),
   );
+  const showsRival = audit.lineageTruth.some(
+    (lineage) => !lineage.isPlayerLineage && shownLineages.has(lineage.lineageId),
+  );
   const realRivals = rivalLineages.filter(
     (lineage) => lineage.superintelligenceTruth === "genuine",
   ).length;
@@ -1206,6 +1208,7 @@ export function PostRunAudit({
                 shownLineages.has(lineage.lineageId),
               )}
               rivals={rivalLineages}
+              showsRival={showsRival}
               rivalNote={`${realRivals === 0 ? "None" : String(realRivals)} ${realRivals > 1 ? "were" : "was"} the real thing`}
               card={(lineage) => (
                 <LineageCard key={lineage.lineageId} lineage={lineage} />
@@ -1365,6 +1368,7 @@ export function PostRunAudit({
             rivals={audit.artifactCustody.filter(
               (artifact) => !shownLineages.has(artifact.lineageId),
             )}
+            showsRival={showsRival}
             rivalNote="Where each one ended up"
             card={(artifact) => (
               <CustodyCard key={artifact.modelId} artifact={artifact} />

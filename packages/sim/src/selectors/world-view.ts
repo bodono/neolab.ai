@@ -239,6 +239,37 @@ function atLeast(
 
 const ROOM_ABOVE_AN_ANNOUNCEMENT = 3;
 
+/**
+ * What the reports together say about a lab's best model. The next model of a rival can
+ * be weaker than its last, and a range from the newest report alone then seemed to fall.
+ * Every report's range holds the true value, so two about one model narrow it down.
+ * The most telling report comes first.
+ */
+export function bestReportedRange(
+  reports: readonly {
+    readonly subjectId: string;
+    readonly estimateRange: readonly [number, number];
+  }[],
+): readonly [number, number] {
+  const byModel = new Map<string, readonly [number, number]>();
+  for (const { subjectId, estimateRange } of reports) {
+    const known = byModel.get(subjectId);
+    if (known === undefined) {
+      byModel.set(subjectId, estimateRange);
+      continue;
+    }
+    const low = Math.max(known[0], estimateRange[0]);
+    const high = Math.min(known[1], estimateRange[1]);
+    // They can only disagree if the model has changed. Then the first one counts.
+    if (low <= high) byModel.set(subjectId, [low, high]);
+  }
+  const ranges = [...byModel.values()];
+  return [
+    Math.max(...ranges.map(([low]) => low)),
+    Math.max(...ranges.map(([, high]) => high)),
+  ];
+}
+
 export function projectWorldView(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -345,7 +376,7 @@ export function projectWorldView(
                 kind: latestCapabilitySignal.kind,
                 summary: latestCapabilitySignal.summary,
                 estimateRange: atLeast(
-                  latestCapabilitySignal.estimateRange,
+                  bestReportedRange([latestCapabilitySignal, ...capabilitySignals]),
                   announcedFloor,
                 ),
                 confidence: latestCapabilitySignal.confidence,
