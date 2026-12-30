@@ -29,6 +29,7 @@ const request: AutonomyUnlockPresentationQueueItemView = {
   safetyTone: "elevated",
   exposedSystems: ["Sandboxed coding tools", "Approved research datasets"],
   previousRequests: 0,
+  record: [],
   canHandOn: true,
   researchNow: "×1",
   safetyTests: 0,

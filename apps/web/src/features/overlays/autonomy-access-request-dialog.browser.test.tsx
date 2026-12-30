@@ -31,6 +31,7 @@ const request: AutonomyUnlockPresentationQueueItemView = {
   exposedSystems: ["Fixed evaluation sandbox", "Curated test data"],
   previousAuthorisedModelDisplayName: "Aquarius-4",
   previousRequests: 1,
+  record: [],
   canHandOn: true,
   researchNow: "×1",
   safetyTests: 0,
@@ -88,6 +89,7 @@ describe("handing on low-level access", () => {
         canHandOn: false,
         benefitLabel: "Research output ×1.9",
         safetyTests: 1,
+        record: ["An alarm about it is still open."],
         previousSafetyTests: 6,
         previousRecord: ["It got out of the lab.", "A warning about it is still open."],
       },
@@ -95,7 +97,9 @@ describe("handing on low-level access", () => {
     );
     const brief = mount.querySelector(".autonomy-request-brief")?.textContent;
     expect(brief).toContain("Research runs at ×1 with the access it has now.");
-    expect(brief).toContain("Aquarius-5 has had 1 safety test.");
+    expect(brief).toContain(
+      "Aquarius-5 has had 1 safety test. An alarm about it is still open.",
+    );
     expect(brief).toContain(
       "Aquarius-4 has had 6 safety tests. It got out of the lab. A warning about it is still open.",
     );

@@ -227,7 +227,10 @@ export function AutonomyAccessRequestDialog({
           <div>
             <dt>How well you know it</dt>
             <dd>
-              {safetyTestCount(item.modelDisplayName, item.safetyTests)}
+              {[
+                safetyTestCount(item.modelDisplayName, item.safetyTests),
+                ...item.record,
+              ].join(" ")}
               {previousModel === undefined ||
               item.previousSafetyTests === undefined ? null : (
                 <small>

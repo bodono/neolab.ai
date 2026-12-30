@@ -59,6 +59,12 @@ export function CandidateAlarmPanel({
             ? `A containment review closes the alarm${review.isolationRequired ? ", and needs the candidate cut to Access 0 first" : ""}.${review.routeAccessAfterReview === undefined ? "" : ` The route then resumes at ${review.routeAccessAfterReview}.`} It does not make the candidate any safer.`
             : "It broke containment, and no review can undo that. The launch order will not open for this candidate. Retiring it is the way out."}
         </p>
+        {reviewable && review.foughtShutdown === true ? (
+          <p>
+            You only need this if you still want to launch it. A review does not make the
+            next order to shut it down any easier.
+          </p>
+        ) : null}
         {launchable ? (
           <p>
             You may strengthen the lab and review it, retire the model, or launch with the

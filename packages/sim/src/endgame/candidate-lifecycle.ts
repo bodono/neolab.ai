@@ -474,7 +474,9 @@ export function publicLineagePrior(
     ),
   );
   return {
-    frontierCapability: Math.round(frontierCapability * 10) / 10,
+    // Cut off, not rounded, like every other capability on screen. One number was
+    // printed as 97.7 and as 97.8 in the same window.
+    frontierCapability: Math.floor(frontierCapability * 10 + 1e-9) / 10,
     probability,
     percent: Math.round(probability * 100),
   };

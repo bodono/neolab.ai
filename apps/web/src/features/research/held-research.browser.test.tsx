@@ -176,8 +176,14 @@ describe("research decisions that wait", () => {
     const parts = { ...direction, options: [option("Parts", "level 40 +35%")] };
     review(heldView(false, [parts]));
     expect(document.body.textContent).toContain("Later on this path: level 40 +35%");
-    act(() => document.querySelector<HTMLInputElement>("input[type=checkbox]")?.click());
-    act(() => buttons("Choose Parts")[0]?.click());
+    const tick = document.querySelector<HTMLInputElement>("input[type=checkbox]");
+    const choose = buttons("Choose Parts")[0];
+    // On a phone the first button came before the tick that it also answers for.
+    expect(tick?.compareDocumentPosition(choose as Node)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    act(() => tick?.click());
+    act(() => choose?.click());
     expect(dispatch).toHaveBeenLastCalledWith(
       expect.objectContaining({ kind: "choose-generic-advance", keepToPath: true }),
     );
