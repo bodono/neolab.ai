@@ -45,7 +45,8 @@ function activityCategoryLabel(entry: GameView["decisionLog"][number]): string {
   }
   if (
     entry.source?.kind === "system" &&
-    entry.source.id?.startsWith("fundraising-offers:") === true
+    (entry.source.id?.startsWith("fundraising-offers:") === true ||
+      entry.source.id?.startsWith("fundraising-lapsed:") === true)
   ) {
     return "FUNDRAISING";
   }

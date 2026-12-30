@@ -864,6 +864,31 @@ describe("fundraising campaigns", () => {
     ).toMatchObject({ roundOrdinal: 1, roundLabel: "Seed" });
   });
 
+  it("asks once more in the last week, and says so when the offers have gone", () => {
+    const offered = preparedOffers();
+    const firstId = offered.fundraising.offerOrder[0];
+    const first = firstId === undefined ? undefined : offered.fundraising.offers[firstId];
+    if (first === undefined) throw new Error("expiry fixture missing");
+    let current: GameState = offered;
+    const stops: number[] = [];
+    while (current.run.tick < first.expiresAt) {
+      current = advanceOneTick(current, content).state;
+      if (current.run.autoPauseReasons.includes("funding-offers")) {
+        stops.push(first.expiresAt - current.run.tick);
+      }
+    }
+    expect(stops).toEqual([1]);
+    const line = current.decisionLog.find(
+      ({ source }) =>
+        source?.kind === "system" &&
+        source.id === `fundraising-lapsed:${first.campaignProjectId}`,
+    );
+    expect(line?.summary).toContain(
+      "The investors' offers have lapsed, the best of them",
+    );
+    expect(line?.tick).toBe(first.expiresAt);
+  });
+
   it("expires offers during the weekly transition that reaches their deadline", () => {
     const offered = preparedOffers();
     const firstId = offered.fundraising.offerOrder[0];
