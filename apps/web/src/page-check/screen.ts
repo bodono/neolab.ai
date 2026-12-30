@@ -114,9 +114,9 @@ export function screenMistakes(screen: HTMLElement): readonly ScreenMistake[] {
 
   const paragraphs = new Map<string, number>();
   // Every closed button says why, also when two have the same reason, and
-  // choices side by side may share a named row, such as the access they need.
+  // choices side by side may share a named row, such as "If it works: …".
   for (const paragraph of screen.querySelectorAll<HTMLElement>(
-    "p:not(.evaluation-blocker, label > :has(> b:first-child))",
+    "p:not(.evaluation-blocker, :has(> :is(b, strong):first-child))",
   )) {
     const text = paragraph.innerText.trim();
     if (text.length < PARAGRAPH || !visible(paragraph)) continue;

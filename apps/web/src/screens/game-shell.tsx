@@ -133,6 +133,7 @@ import {
   crisisDecisionWait,
 } from "./crisis-decision-key.ts";
 import { keepClearOfTopBar } from "./top-bar-clearance.ts";
+import { valuationChangeLabel } from "./valuation-change.ts";
 import { TutorialGuide } from "../features/tutorial/tutorial-guide.tsx";
 
 /** A lab with two years of cash counts weeks. One with a century of it need not. */
@@ -2165,9 +2166,8 @@ export function GameShell({
             <span>Valuation</span>
             <strong>{view.finance.valuation.markLabel}</strong>
             <small>
-              {view.finance.valuation.weeklyChangePercent >= 0 ? "+" : "−"}
-              {Math.abs(view.finance.valuation.weeklyChangePercent).toFixed(1)}% this week
-              · {view.finance.valuation.mood}
+              {valuationChangeLabel(view.finance.valuation.weeklyChangePercent)} ·{" "}
+              {view.finance.valuation.mood}
             </small>
             <small>
               {view.finance.valuation.officialMarkLabel === undefined
@@ -2508,11 +2508,10 @@ export function GameShell({
                           <h2>{view.finance.valuation.markLabel}</h2>
                         </div>
                         <span>
-                          {view.finance.valuation.weeklyChangePercent >= 0 ? "+" : "−"}
-                          {Math.abs(view.finance.valuation.weeklyChangePercent).toFixed(
-                            1,
-                          )}
-                          % this week · {view.finance.valuation.mood}
+                          {valuationChangeLabel(
+                            view.finance.valuation.weeklyChangePercent,
+                          )}{" "}
+                          · {view.finance.valuation.mood}
                         </span>
                       </header>
                       <div

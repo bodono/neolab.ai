@@ -254,4 +254,32 @@ describe("the recurring Aura readout", () => {
       "−4 · customers",
     ]);
   });
+
+  it("leaves out a change that would read as plus or minus nothing", () => {
+    const state = structuredClone(newState());
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    // A real loss, less than half a point, and a lab with nothing left to lose.
+    for (const [index, appliedDelta] of [-0.6, -0.4, 0].entries()) {
+      lab.aura.ledger.push({
+        id: `aura:test:${String(index)}`,
+        occurredAt: tick(3),
+        kind: "loss",
+        category: "researcher-relations",
+        requestedDelta: -4,
+        appliedDelta,
+        lifetimeDelta: 0,
+        signalImpact: 0,
+        source: { kind: "system", id: "test" },
+      });
+    }
+    const view = projectGameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    expect(view.topBar.aura.recentChanges.map((change) => change.label)).toEqual([
+      "−1 · your researchers",
+    ]);
+  });
 });
