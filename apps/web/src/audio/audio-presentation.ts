@@ -677,7 +677,7 @@ function noticeForDomainEvent(
         const pause = view.models.candidateProgramme.declarationCooldown;
         return {
           title: `${modelName(view, event.modelId)} is shut down`,
-          detail: `${event.contested ? "It did not want to go, but it went." : "It went quietly."}${
+          detail: `${event.contested ? "It did not want to go, but it went." : view.models.candidateCustody.finishedShutdown?.resistedBefore === true ? "It fought the first order, and went in the end." : "It went quietly."}${
             pause === undefined
               ? ""
               : ` The lab now checks that every copy is gone. Nominations reopen in ${formatGameWeekInText(pause.untilTick)}.`

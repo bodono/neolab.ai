@@ -1354,8 +1354,104 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     Object.assign(recovery, { phase: "quarantine", quarantineWeeksRemaining: 1 });
     expect(show()).toContain("The model went without a fight.");
     expect(show()).toContain("Quarantine1 week");
+    recovery["resistedBefore"] = true;
+    expect(show()).toContain("The model fought an order first, and went in the end.");
     recovery["contested"] = true;
     expect(show()).toContain("The model resisted its shutdown.");
+  });
+
+  it("lets a lab ask for the pause at once, without waiting for the recovery", () => {
+    const early = (blocker?: string): GameView => {
+      const view = structuredClone(recoveryView(blocker)) as unknown as {
+        endgame: { stageActions: Record<string, unknown> };
+      };
+      Object.assign(view.endgame.stageActions, {
+        phase: "quarantine",
+        quarantineWeeksRemaining: 13,
+        recoveryWeeksRemaining: 26,
+      });
+      return view as unknown as GameView;
+    };
+    const ask = (): HTMLButtonElement | undefined =>
+      [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+        (item) => item.textContent === "Ask the world to stop",
+      );
+    act(() => root.render(<CrisisBoard view={early()} runtime={runtime} />));
+    expect(document.body.textContent).toContain(
+      "You don't have to wait for the recovery to end.",
+    );
+    expect(document.body.textContent).toContain("ESTIMATED CHANCE OF A BINDING PAUSE50%");
+    expect(document.body.textContent).not.toContain("Return to the race");
+    act(() => ask()?.click());
+    expect(dispatch.mock.calls.at(-1)?.[0]).toMatchObject({
+      kind: "choose-post-retirement-path",
+      path: "durable-moratorium",
+    });
+    act(() => root.render(<CrisisBoard view={early("Released")} runtime={runtime} />));
+    expect(ask()).toBeUndefined();
+  });
+
+  it("puts the odds of the pause beside the order that opens it", () => {
+    const view = structuredClone(unresolvedRetirementView()) as unknown as {
+      endgame: { commandRail: { retirement: Record<string, unknown> } };
+    };
+    const show = (): string => {
+      act(() => root.render(null));
+      act(() =>
+        root.render(
+          <CrisisBoard
+            view={structuredClone(view) as unknown as GameView}
+            runtime={runtime}
+          />,
+        ),
+      );
+      act(() =>
+        [...document.querySelectorAll<HTMLButtonElement>("button")]
+          .find((item) => /order it again|retire/i.test(item.textContent))
+          ?.click(),
+      );
+      return document.querySelector(".candidate-retirement-dialog")?.textContent ?? "";
+    };
+    expect(show()).not.toContain("THE LONG PAUSE");
+    view.endgame.commandRail.retirement["pause"] = {
+      chancePercent: 76,
+      pausePoints: 5000,
+      bestEndingPoints: 11500,
+    };
+    expect(show()).toContain(
+      "you can ask every other lab to stop too. As things stand, there is about a 76% chance that they would. That ends the game with 5,000 points before difficulty. The best launch is worth 11,500.",
+    );
+  });
+
+  it("asks before it starts the one fix, and says what a launch without proof can't be", () => {
+    const view = structuredClone(nextStepView()) as unknown as {
+      endgame: { stageActions: Record<string, unknown> };
+    };
+    view.endgame.stageActions["unproven"] = true;
+    act(() =>
+      root.render(<CrisisBoard view={view as unknown as GameView} runtime={runtime} />),
+    );
+    const press = (words: RegExp): void =>
+      act(() =>
+        [...document.querySelectorAll<HTMLButtonElement>("button")]
+          .find((item) => words.test(item.textContent))
+          ?.click(),
+      );
+    press(/^See the fixes$/);
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>(".safety-response-grid article > button")
+        ?.click(),
+    );
+    expect(dispatch).not.toHaveBeenCalled();
+    const dialog = document.querySelector("[role=dialog]")?.textContent ?? "";
+    expect(dialog).toContain("There is time for only one fix.");
+    expect(dialog).toContain("a launch can't end in a full victory");
+    press(/^Start this fix$/);
+    expect(dispatch.mock.calls.at(-1)?.[0]).toMatchObject({
+      kind: "commit-candidate-safety-response",
+    });
+    expect(document.querySelector("[role=dialog]")).toBeNull();
   });
 
   it("lists the lab's own answers in the public record of a launch", () => {
