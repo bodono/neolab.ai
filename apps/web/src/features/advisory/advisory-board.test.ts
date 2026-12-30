@@ -12,6 +12,8 @@ import { withBaselineModels } from "@neolab/testkit";
 import { BrowserGameRuntime } from "../../runtime/index.ts";
 import { buildAdvisoryRecommendations } from "./advisory-board.tsx";
 
+type LabMaturity = NonNullable<GameView["meta"]["labMaturity"]>;
+
 const content = loadCompiledContent();
 
 function firstId<T>(record: Readonly<Record<string, T>>, label: string): string {
@@ -86,6 +88,33 @@ function viewWithAnomaly(): GameView {
 }
 
 describe("advisory board navigation", () => {
+  it("never sends a guided lab to a page that is still closed", () => {
+    const base = viewWithAnomaly();
+    const destinations = (visibleSections: LabMaturity["visibleSections"]) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          meta: {
+            ...base.meta,
+            // Only the pages matter here.
+            labMaturity: {
+              visibleSections,
+              features: [] as const,
+            } as unknown as LabMaturity,
+          },
+        },
+        true,
+      ).map(({ destination }) => destination);
+    expect(destinations(["overview", "compute", "models", "evaluations"])).toContain(
+      "evaluations",
+    );
+    const early = destinations(["overview", "compute"]);
+    expect(early.length).toBeGreaterThan(0);
+    for (const page of ["evaluations", "models", "research", "people", "world", "agi"]) {
+      expect(early).not.toContain(page);
+    }
+  });
+
   it("says when one kind of research has nothing left to find", () => {
     const base = viewWithAnomaly();
     const advice = (

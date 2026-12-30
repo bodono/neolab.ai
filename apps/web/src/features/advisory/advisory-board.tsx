@@ -35,6 +35,20 @@ interface AdvisoryRecommendation {
   readonly urgency: "now" | "next" | "watch";
 }
 
+/** A guided lab gets its pages one by one, and advice must not lead to a closed one. */
+function isOpen(view: GameView, destination: AdvisoryDestination): boolean {
+  switch (destination) {
+    case "fundraising":
+    case "buy-compute":
+    case "resume":
+    case "running-work":
+    case "crisis":
+      return true;
+    default:
+      return view.meta.labMaturity?.visibleSections.includes(destination) ?? true;
+  }
+}
+
 /** Money that customers would pay is worth a word once it covers this much of the bills. */
 const SERVING_HELPS_SHARE = 0.1;
 
@@ -769,9 +783,9 @@ export function buildAdvisoryRecommendations(
 
   const usedAdvisers = new Set<AdvisoryRecommendation["adviser"]>();
   const selected: AdvisoryRecommendation[] = [];
-  for (const recommendation of recommendations.sort(
-    (left, right) => right.score - left.score || left.id.localeCompare(right.id),
-  )) {
+  for (const recommendation of recommendations
+    .filter(({ destination }) => isOpen(view, destination))
+    .sort((left, right) => right.score - left.score || left.id.localeCompare(right.id))) {
     if (
       selected.some(
         (existing) =>
