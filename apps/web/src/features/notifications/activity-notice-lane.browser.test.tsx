@@ -15,6 +15,7 @@ function rivalProjectView(completed = 2): GameView {
     meta: { tick: 12 },
     people: { roster: [] },
     presentationQueue: [],
+    decisionLog: [],
     models: { autonomy: {}, candidateProgramme: { components: [] }, safetyPractice: {} },
     facilities: {},
     world: {
@@ -84,6 +85,7 @@ describe("ActivityNoticeLane", () => {
             onInspectResearcher={vi.fn()}
             onInspectWorks={onInspectWorks}
             onPutFirst={vi.fn()}
+            onReviewDecision={vi.fn()}
           />,
         );
       });
@@ -111,6 +113,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -137,6 +140,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -168,6 +172,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -202,6 +207,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={onPutFirst}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -239,6 +245,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -278,6 +285,7 @@ describe("ActivityNoticeLane", () => {
             onInspectResearcher={vi.fn()}
             onInspectWorks={vi.fn()}
             onPutFirst={vi.fn()}
+            onReviewDecision={vi.fn()}
           />,
         );
       });
@@ -301,5 +309,65 @@ describe("ActivityNoticeLane", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("asks once more before a decision closes, and says what nobody's answer was", () => {
+    const onReviewDecision = vi.fn();
+    const show = (view: Partial<GameView>, weeksLeft?: number): void => {
+      act(() =>
+        root.render(
+          <ActivityNoticeLane
+            view={{ ...rivalProjectView(), ...view }}
+            closing={
+              weeksLeft === undefined
+                ? undefined
+                : {
+                    instanceId: "event:letter",
+                    title: "A letter from a desk",
+                    weeksLeft,
+                    otherwise: "Send the brochure with the sunrise",
+                  }
+            }
+            suppressed={false}
+            onAcknowledgePresentation={vi.fn()}
+            onInspectAccess={vi.fn()}
+            onInspectWarnings={vi.fn()}
+            onInspectRival={vi.fn()}
+            onInspectResearcher={vi.fn()}
+            onInspectWorks={vi.fn()}
+            onPutFirst={vi.fn()}
+            onReviewDecision={onReviewDecision}
+          />,
+        ),
+      );
+    };
+    const notice = (): HTMLElement | null =>
+      mount.querySelector<HTMLElement>(".decision-news");
+    show({}, 2);
+    expect(notice()?.textContent).toContain("2 WEEKS LEFT TO ANSWER");
+    expect(notice()?.textContent).toContain(
+      "If nobody answers: Send the brochure with the sunrise",
+    );
+    act(() => notice()?.querySelector<HTMLButtonElement>(".notice-action")?.click());
+    expect(onReviewDecision).toHaveBeenCalledWith("event:letter");
+    act(() => notice()?.querySelector<HTMLButtonElement>("header button")?.click());
+    show({}, 1);
+    expect(notice()).toBeNull();
+
+    const line = {
+      tick: 12,
+      summary:
+        "A letter from a desk. Nobody answered in time, so: Send the brochure with the sunrise.",
+      category: "event-resolved",
+      relatedIds: [],
+    };
+    // An answer that the player gave is no news to the player.
+    show({ decisionLog: [line] });
+    expect(notice()).toBeNull();
+    show({ decisionLog: [{ ...line, unanswered: true }] });
+    expect(notice()?.textContent).toContain("DECIDED WITHOUT YOU");
+    expect(notice()?.textContent).toContain("so: Send the brochure with the sunrise.");
+    act(() => notice()?.querySelector<HTMLButtonElement>("header button")?.click());
+    expect(notice()).toBeNull();
   });
 });

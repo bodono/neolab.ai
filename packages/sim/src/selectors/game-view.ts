@@ -198,7 +198,13 @@ import {
   satisfactionChange,
   satisfactionDemandMultiplier,
 } from "../market/market.ts";
-import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
+import type {
+  EventInstanceId,
+  LabId,
+  ModelId,
+  ModifierId,
+  ResearcherId,
+} from "../model/ids.ts";
 import {
   type AgiComponentType,
   calendarFromTick,
@@ -2255,6 +2261,8 @@ export interface DecisionLogEntryView {
   readonly category: string;
   readonly source?: { readonly kind: string; readonly id?: string };
   readonly relatedIds: readonly string[];
+  /** Nobody answered a decision in time, and its default answer was given. */
+  readonly unanswered?: true;
 }
 
 export interface ActiveModifierView {
@@ -7087,6 +7095,11 @@ export function projectGameView(
               },
             }),
         relatedIds: [...(entry.relatedIds ?? [])],
+        ...(entry.category === "event-resolved" &&
+        entry.source?.kind === "event" &&
+        state.eventInstances[entry.source.id as EventInstanceId]?.status === "expired"
+          ? { unanswered: true as const }
+          : {}),
       })),
     presentationQueue: waitingNews(state).map((item): PresentationQueueItemView => {
       if (item.kind === "candidate-arrival") {
