@@ -54,6 +54,7 @@ import { MechanicHelp } from "../features/help/mechanic-help.tsx";
 import {
   LabMaturityPanel,
   NextObjectiveStrip,
+  type ObjectivePage,
 } from "../features/progress/lab-maturity-panel.tsx";
 import {
   PeopleWorkspace,
@@ -841,6 +842,11 @@ export function GameShell({
       return;
     }
     revealAttentionPanel("people", "people-title");
+  }
+
+  function goToObjective(page: ObjectivePage): void {
+    if (page === "fundraising") setFundraisingOpen(true);
+    else navigateSection(page);
   }
 
   function handleAdvisoryNavigation(destination: AdvisoryDestination): void {
@@ -2180,10 +2186,10 @@ export function GameShell({
         </nav>
 
         <div id="game-workspace-top" className="game-console-main">
-          <NextObjectiveStrip view={view} section={section} onGo={navigateSection} />
+          <NextObjectiveStrip view={view} section={section} onGo={goToObjective} />
           {section === "overview" ? (
             <div className="overview-workspace">
-              <LabMaturityPanel view={view} onGo={navigateSection} />
+              <LabMaturityPanel view={view} onGo={goToObjective} />
 
               {unlockedFeatures.has("models") ? (
                 <MajorProjectsPanel runtime={runtime} view={view} />

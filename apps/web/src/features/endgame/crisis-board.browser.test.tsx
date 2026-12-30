@@ -1936,6 +1936,29 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("sets the routes side by side, and each name leads to its card", () => {
+    act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
+    const rows = [...document.querySelectorAll(".route-comparison tbody tr")];
+    const cards = [...document.querySelectorAll(".deployment-strategy-grid > article")];
+    expect(rows).toHaveLength(cards.length);
+    expect(rows.length).toBeGreaterThan(0);
+    const scroll = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockImplementation(() => undefined);
+    rows.forEach((row, index) => {
+      const card = cards[index];
+      const name = row.querySelector<HTMLButtonElement>("th button");
+      expect(card?.querySelector("h3")?.textContent).toBe(name?.textContent);
+      // The same answers as the card gives, and never better ones.
+      for (const answer of card?.querySelectorAll(".route-hopes dd") ?? []) {
+        expect(row.textContent).toContain(answer.firstChild?.textContent ?? "missing");
+      }
+      act(() => name?.click());
+      expect(scroll.mock.contexts.at(-1)).toBe(card);
+    });
+    scroll.mockRestore();
+  });
+
   it("preserves clocks plus cost on route confirmation", () => {
     act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
     expect(document.body.textContent).toContain(

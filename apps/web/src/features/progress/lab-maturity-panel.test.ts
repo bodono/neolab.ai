@@ -61,6 +61,26 @@ describe("NextObjectiveStrip", () => {
     expect(markup).toContain("Go to Research");
   });
 
+  it("sends the player to the fundraising window, not to a page without a button", () => {
+    const markup = renderToStaticMarkup(
+      createElement(NextObjectiveStrip, {
+        view: {
+          meta: {
+            labMaturity: {
+              stage: "funding",
+              checklist: [
+                { label: "Raise money", complete: false, where: "fundraising" },
+              ],
+            },
+          },
+        } as unknown as GameView,
+        section: "finances",
+        onGo: () => undefined,
+      }),
+    );
+    expect(markup).toContain("Go to Fundraising");
+  });
+
   it("offers no way to the page that is already open", () => {
     expect(strip("research")).toContain("Raise a level");
     expect(strip("research")).not.toContain("<button");

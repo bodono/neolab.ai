@@ -864,6 +864,9 @@ export function PapersThisWeekDialog({
             </li>
           ))}
         </ul>
+        {knowsPapers(view) ? (
+          <SameForEveryPaper checked={everyPaper} onChange={setEveryPaper} />
+        ) : null}
         <div className="milestone-actions">
           <button
             className="primary"
@@ -882,9 +885,6 @@ export function PapersThisWeekDialog({
             Keep all secret
           </button>
         </div>
-        {knowsPapers(view) ? (
-          <SameForEveryPaper checked={everyPaper} onChange={setEveryPaper} />
-        ) : null}
         {couldComeOut ? (
           <p className="papers-kept-note">
             What you keep becomes a secret that somebody could reveal.
@@ -1048,6 +1048,9 @@ export function PaperDiscoveryDialog({
               <p className="eyebrow">PUBLICATION DECISION REQUIRED</p>
               <h3>Publish it, or preserve the technical lead?</h3>
             </header>
+            {knowsPapers(view) ? (
+              <SameForEveryPaper checked={everyPaper} onChange={setEveryPaper} />
+            ) : null}
             <PublicationActions
               paper={paper}
               runtime={runtime}
@@ -1055,9 +1058,6 @@ export function PaperDiscoveryDialog({
               everyPaper={everyPaper}
               onPublicationChosen={onPublicationChosen}
             />
-            {knowsPapers(view) ? (
-              <SameForEveryPaper checked={everyPaper} onChange={setEveryPaper} />
-            ) : null}
           </section>
         ) : (
           <p className="paper-rediscovery-note">
@@ -1188,6 +1188,22 @@ function ResearchDirectionChoice({
       <h3 id={titleId}>
         {advance.programName} <span>LEVEL {advance.threshold}</span>
       </h3>
+      {/* Above the options: the press that answers also closes this, and on a phone the
+      first button came before the tick. */}
+      {goesOn ? (
+        <label className="research-direction-standing">
+          <input
+            type="checkbox"
+            checked={keepToPath}
+            disabled={chosen !== undefined}
+            onChange={(event) => setKeepToPath(event.target.checked)}
+          />
+          <span>
+            Keep {advance.programName} on the same path at every later level, without
+            asking me
+          </span>
+        </label>
+      ) : null}
       <div className="research-direction-options">
         {advance.options.map((option, index) => {
           const command = genericAdvanceCommand(
@@ -1248,20 +1264,6 @@ function ResearchDirectionChoice({
           );
         })}
       </div>
-      {goesOn ? (
-        <label className="research-direction-standing">
-          <input
-            type="checkbox"
-            checked={keepToPath}
-            disabled={chosen !== undefined}
-            onChange={(event) => setKeepToPath(event.target.checked)}
-          />
-          <span>
-            Keep {advance.programName} on the same path at every later level, without
-            asking me
-          </span>
-        </label>
-      ) : null}
     </section>
   );
 }
