@@ -49,14 +49,18 @@ describe("high scores", () => {
       ),
     );
 
-    const row = document.querySelector(".high-score-list li")!;
+    const row = document.querySelector<HTMLElement>(".high-score-list li")!;
     const score = row.querySelector(".high-score-total > strong")!;
-    const text = document.createRange();
-    text.selectNodeContents(score);
     expect(score.textContent).toBe("-7,999,934,100");
-    expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(
-      row.querySelector("button")!.getBoundingClientRect().left,
-    );
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+    // Every computer brings its own fonts, and some are half as wide again.
+    for (const spacing of ["normal", "6px"]) {
+      row.style.letterSpacing = spacing;
+      const text = document.createRange();
+      text.selectNodeContents(row.querySelector(".high-score-total")!);
+      expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        row.querySelector("button")!.getBoundingClientRect().top,
+      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+    }
   });
 });

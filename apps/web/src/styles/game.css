@@ -29276,18 +29276,18 @@ html[data-theme="dark"] .danger-link {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .high-score-list li {
-    grid-template-columns: 42px minmax(0, 1fr) auto;
+    grid-template-columns: 42px minmax(0, 1fr);
   }
-  .high-score-identity {
-    grid-column: 2 / -1;
+  .high-score-identity,
+  .high-score-total,
+  .high-score-list .danger.subtle {
+    grid-column: 2;
   }
   .high-score-total {
-    grid-column: 2;
     text-align: left;
   }
   .high-score-list .danger.subtle {
     width: fit-content;
-    font-size: 13px;
   }
   .ending-screen {
     padding: 20px 14px;
