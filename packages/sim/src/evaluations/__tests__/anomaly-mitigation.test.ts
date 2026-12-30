@@ -23,7 +23,10 @@ import {
   completeReadyProjects,
   startConstructionProject,
 } from "../../projects/project-framework.ts";
-import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
+import {
+  effectiveEvaluationQuality,
+  effectivePracticalControlStrength,
+} from "../../safety/effective-safety.ts";
 import {
   advanceAnomalyInvestigations,
   completeAnomalyInvestigationProject,
@@ -299,12 +302,26 @@ describe("confirmed anomaly mitigation", () => {
     const { state, anomalyId } = confirmedAnomalyState();
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
+    const controlResearch = (level: number): void => {
+      const programme = lab.research.safetyPrograms["base:safety.alignment-control"];
+      if (programme !== undefined) programme.level = rating(level);
+    };
+    controlResearch(0);
     lab.safety.practicalControlStrength = rating(97.6);
     lab.safety.securityPosture = rating(100);
     expect(quoteAnomalyAction(state, content, anomalyId).mitigationRoom).toEqual({
       control: 2,
       security: 0,
     });
+
+    // Research counts towards the score on the page, so it leaves less room as well.
+    lab.safety.practicalControlStrength = rating(46);
+    controlResearch(100);
+    const shown = Math.round(effectivePracticalControlStrength(state, lab.id));
+    expect(shown).toBeGreaterThan(46);
+    expect(quoteAnomalyAction(state, content, anomalyId).mitigationRoom.control).toBe(
+      100 - shown,
+    );
   });
 
   it("records dismissed warnings separately from actionable and resolved signals", () => {
@@ -483,12 +500,27 @@ describe("confirmed anomaly mitigation", () => {
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
     lab.safety.evalQuality = rating(28);
+    const model = state.models[anomaly.modelId];
+    if (model === undefined) throw new Error("fixture model missing");
+    for (const status of ["mitigated", "resolved"] as const) {
+      const id = `anomaly:${status}` as AnomalyId;
+      state.anomalies[id] = {
+        ...structuredClone(anomaly),
+        id,
+        status,
+        resolvedAt: state.run.tick,
+      };
+      model.anomalies.push(id);
+      state.evaluations[anomaly.sourceEvaluationId]?.anomalyIds.push(id);
+    }
 
     const tx = createTransaction(state);
     advanceAnomalyInvestigations(tx, content, oracleWithOutcomeDraw(0));
     const completed = tx.commit({ description: "finish investigation" });
 
     expect(completed.state.anomalies[anomalyId]?.status).toBe("confirmed");
+    // One had been proved real before it, and one had been a false alarm.
+    expect(completed.state.anomalies[anomalyId]?.provedRealAfter).toBe(1);
     expect(completed.autoPauseReasons).toContain("anomaly-investigation-complete");
     // It teaches the lab 3 points, but the record holds no more than 30.
     expect(completed.state.labs[lab.id]?.safety.evalQuality).toBe(30);
@@ -536,6 +568,27 @@ describe("confirmed anomaly mitigation", () => {
     const answered = second.commit({ description: "second look settles nothing" });
     expect(answered.state.anomalies[anomalyId]?.status).toBe("inconclusive");
     expect(answered.autoPauseReasons).toContain("anomaly-investigation-complete");
+  });
+
+  it("asks before a second look at the model that is being launched", () => {
+    const { state, anomalyId } = confirmedAnomalyState();
+    const anomaly = state.anomalies[anomalyId];
+    const lab = state.labs[state.run.playerLabId];
+    if (anomaly === undefined || lab === undefined) throw new Error("fixture missing");
+    anomaly.status = "investigating";
+    anomaly.investigationDueAt = state.run.tick;
+    delete anomaly.resolvedAt;
+    lab.safety.alwaysInvestigateWarnings = true;
+    state.endgame = {
+      stage: "confirmation",
+      candidateModelId: anomaly.modelId,
+    } as unknown as typeof state.endgame;
+    state.run.autoPauseReasons = [];
+
+    const look = createTransaction(state);
+    advanceAnomalyInvestigations(look, content, oracleWithOutcomeDraw(0.99));
+    expect(look.read().anomalies[anomalyId]?.status).toBe("inconclusive");
+    expect(look.read().run.autoPauseReasons).toContain("anomaly-investigation-complete");
   });
 
   describe("under a standing order", () => {

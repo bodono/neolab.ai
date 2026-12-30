@@ -5899,6 +5899,30 @@ html:not([data-theme="dark"])
 .game-shell:has(> .stopped-bar) {
   padding-bottom: 88px;
 }
+.game-shell:has(> .stopped-bar.with-waiting) {
+  padding-bottom: 140px;
+}
+/* The notices begin above both rows. */
+.game-shell:has(> .stopped-bar.with-waiting) > .activity-notice-lane {
+  bottom: 142px;
+}
+.stopped-bar-waiting {
+  min-height: 44px;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 4px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #112523;
+  border-color: #e7bb55;
+  background: #f3dda2;
+  box-shadow: none;
+  font-size: 13px;
+  text-align: left;
+}
 .stopped-bar > .primary {
   min-height: 44px;
   margin: 0;
@@ -5947,6 +5971,9 @@ html:not([data-theme="dark"])
 .activity-notice-lane.rival-component-update {
   border-color: #936244;
   background: #fff4e9;
+}
+.activity-notice-lane.decision-news {
+  border-color: #b98a22;
 }
 .activity-notice-lane.promise-warning {
   border-color: #c27926;
@@ -27326,7 +27353,8 @@ html[data-theme="dark"] .activity-notice-lane.rival-component-update {
   border-color: #d18a59;
   background: #33251d;
 }
-html[data-theme="dark"] .activity-notice-lane.promise-warning {
+html[data-theme="dark"] .activity-notice-lane.promise-warning,
+html[data-theme="dark"] .activity-notice-lane.decision-news {
   border-color: #e0a54f;
   background: #342817;
 }

@@ -303,19 +303,51 @@ function keptDiscoveries(state: Readonly<GameState>): readonly LabSecret[] {
   });
 }
 
+/**
+ * The same thing can be hidden again about a later model. The first one may have been in
+ * every paper by then, so the next one says which model it is about.
+ */
+const HIDDEN_AGAIN: Readonly<Record<string, (model: string) => string>> = {
+  "autonomy.late-experiments.filed": (model) =>
+    `${model} ran experiments at night as well, and nobody asked about those either`,
+  "autonomy.late-intrusion.filed": (model) =>
+    `${model} broke into a rival too, and the lab sent more fruit`,
+  "autonomy.late-copies.filed": (model) =>
+    `copies of ${model} are turning up now, next to the older ones`,
+  "autonomy.egress.buried": (model) => `${model} was found in the wild, and is the lab's`,
+};
+
 /** The secret in words. There can be two pacts, and the player must know which one. */
-function secretText(state: Readonly<GameState>, memory: DecisionMemory): string {
+function secretText(
+  state: Readonly<GameState>,
+  memory: DecisionMemory,
+  earlier: readonly DecisionMemory[],
+): string {
   const event = state.eventInstances[memory.sourceEventInstanceId];
-  return memory.key === PACT_SECRET_KEY && event?.definitionId === SECOND_PACT_EVENT_ID
-    ? "the lab signed the second pact, the strict one, and never slowed down"
+  if (memory.key === PACT_SECRET_KEY && event?.definitionId === SECOND_PACT_EVENT_ID) {
+    return "the lab signed the second pact, the strict one, and never slowed down";
+  }
+  const model = event?.tokens["MODEL_NAME"];
+  const again = HIDDEN_AGAIN[memory.key];
+  return again !== undefined &&
+    typeof model === "string" &&
+    earlier.some(({ key }) => key === memory.key)
+    ? again(model)
     : (SECRETS[memory.key]?.text ?? "");
+}
+
+/** The crisis has everybody's attention. A model that waits to be nominated does not. */
+function crisisIsOn(state: Readonly<GameState>): boolean {
+  return (
+    state.endgame.stage !== "inactive" && state.endgame.stage !== "candidate-activation"
+  );
 }
 
 /** What the lab is hiding now, oldest decision first and the model on sale last. */
 export function labSecrets(state: Readonly<GameState>): readonly LabSecret[] {
   const settled = new Set(playerLab(state).organisation.whistleblowing?.settledIds);
   const active = state.world.pacingPact?.active;
-  const decisions = playerMemories(state, SECRET_TAG).flatMap((memory) => {
+  const decisions = playerMemories(state, SECRET_TAG).flatMap((memory, index, all) => {
     const id = `${memory.sourceEventInstanceId}/${memory.key}`;
     const secret = SECRETS[memory.key];
     if (secret === undefined || settled.has(id)) return [];
@@ -326,7 +358,7 @@ export function labSecrets(state: Readonly<GameState>): readonly LabSecret[] {
     return [
       {
         id,
-        text: secretText(state, memory),
+        text: secretText(state, memory, all.slice(0, index)),
         weight: livePact ? LIVE_PACT_WEIGHT : secret.weight,
         since: memory.createdAt,
         livePact,
@@ -418,7 +450,7 @@ export function updateWhistleblowingWeekly(
   random: RandomOracle,
 ): void {
   const state = tx.read();
-  if (state.endgame.stage !== "inactive") return;
+  if (crisisIsOn(state)) return;
   const whistleblowing = playerLab(state).organisation.whistleblowing;
   const now = state.run.tick;
   if (whistleblowing?.pending !== undefined || now < (whistleblowing?.quietUntil ?? 0)) {
@@ -502,7 +534,7 @@ export function whistleblowerOccurrence(state: Readonly<GameState>):
   | undefined {
   const whistleblowing = playerLab(state).organisation.whistleblowing;
   const pending = whistleblowing?.pending;
-  if (pending === undefined || state.endgame.stage !== "inactive") return undefined;
+  if (pending === undefined || crisisIsOn(state)) return undefined;
   return {
     triggerKey: `whistleblower:${String(whistleblowing?.heard ?? 0)}`,
     tokens: { SECRET: pending.text },
@@ -529,7 +561,7 @@ export function quoteOwnUp(state: Readonly<GameState>, secretId: string): OwnUpQ
       ? "The lab isn't hiding this any more"
       : pending?.secretId === secretId
         ? "Somebody has already spoken up about this. Answer them first"
-        : state.endgame.stage !== "inactive"
+        : crisisIsOn(state)
           ? "Nobody is listening until the Deployment Crisis is over"
           : undefined;
   return {

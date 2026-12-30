@@ -472,6 +472,8 @@ events:
         - event.people.whistle-inside.again-2
         - event.people.whistle-inside.again-3
         - event.people.whistle-inside.again-4
+        - event.people.whistle-inside.again-5
+        - event.people.whistle-inside.again-6
     educationKey: event.people.whistle-inside.education
     evidence:
       - textKey: event.people.whistle-inside.evidence.culture
@@ -557,6 +559,9 @@ events:
         - event.people.whistle-outside.again-3
         - event.people.whistle-outside.again-4
         - event.people.whistle-outside.again-5
+        - event.people.whistle-outside.again-6
+        - event.people.whistle-outside.again-7
+        - event.people.whistle-outside.again-8
     educationKey: event.people.whistle-outside.education
     evidence:
       - textKey: event.people.whistle-outside.evidence.culture

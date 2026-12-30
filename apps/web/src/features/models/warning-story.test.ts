@@ -73,6 +73,27 @@ describe("what a warning says the model did", () => {
     expect(new Set(confirmed).size).toBe(28);
   });
 
+  it("keeps the words in which a warning was proved real", () => {
+    const settled = {
+      ...warning(1, "corrigibility"),
+      status: "confirmed" as const,
+      provedRealAfter: 0,
+    };
+    const said = warningStory(
+      { models: { cards: [{ anomalies: [settled] }] } },
+      settled,
+    ).confirmed;
+    const later = Array.from({ length: 5 }, (_, index) => ({
+      ...warning(index + 2, "alignment"),
+      status: "mitigated" as const,
+      provedRealAfter: index + 1,
+    }));
+    const view = { models: { cards: [{ anomalies: [settled, ...later] }] } };
+    expect(warningStory(view, settled).confirmed).toBe(said);
+    const words = [settled, ...later].map((one) => warningStory(view, one).confirmed);
+    expect(new Set(words).size).toBe(6);
+  });
+
   it("counts the warnings about a trait that were real before this one", () => {
     const anomalies = [
       { ...warning(1, "alignment"), status: "mitigated" as const },

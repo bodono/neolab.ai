@@ -20,6 +20,7 @@ import {
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
+import { fieldIsFinished } from "./field-leads.ts";
 import { RealWorldProfile } from "./real-world-profile.tsx";
 import { RivalApproachPanel } from "./rival-approach-panel.tsx";
 import { starLossText } from "./star-loss.ts";
@@ -421,6 +422,7 @@ function RosterImpact({
         {roster.map(({ researcher, assignmentBenefit, effects }) => {
           const activeEffects = effects.filter((row) => row.active).length;
           const unassigned = researcher.assignment === undefined;
+          const finished = fieldIsFinished(view, researcher.assignment?.targetId);
           return (
             <article
               className={`roster-impact-card unified-researcher-card ${unassigned ? "unassigned" : ""}`}
@@ -472,9 +474,12 @@ function RosterImpact({
                   <small>
                     {unassigned
                       ? "Leadership contribution inactive"
-                      : assignmentBenefit === undefined || assignmentBenefit.length === 0
-                        ? "Leadership and eligible signature effects active"
-                        : assignmentBenefit}
+                      : finished
+                        ? "This field is finished: a lead adds nothing more to it"
+                        : assignmentBenefit === undefined ||
+                            assignmentBenefit.length === 0
+                          ? "Leadership and eligible signature effects active"
+                          : assignmentBenefit}
                   </small>
                 </article>
                 <article>
@@ -809,6 +814,18 @@ export function ResearcherDossierDialog({
   const assignment = view.people.assignmentOptions.find(
     (option) => option.optionId === assignmentId,
   );
+  const leadOf = (optionId: string | undefined): RosterResearcherView | undefined =>
+    view.people.roster.find(
+      (candidate) =>
+        candidate.researcherId !== researcher.researcherId &&
+        candidate.status === "employed" &&
+        optionId !== undefined &&
+        candidate.assignment?.optionId === optionId,
+    );
+  const presentLead = leadOf(assignment?.optionId);
+  const ownField = view.people.assignmentOptions.find(
+    (option) => option.optionId === researcher.assignment?.optionId,
+  );
   const selectedResearchSkill =
     assignment?.targetId === undefined
       ? undefined
@@ -818,7 +835,12 @@ export function ResearcherDossierDialog({
   const assignmentCommand =
     assignment === undefined
       ? undefined
-      : researcherAssignmentCommand(view, researcher.researcherId, assignment);
+      : researcherAssignmentCommand(
+          view,
+          researcher.researcherId,
+          assignment,
+          presentLead !== undefined,
+        );
   const assignmentValidation =
     assignmentCommand === undefined ? undefined : runtime.validate(assignmentCommand);
   const dismissalCommand = dismissResearcherCommand(view, researcher.researcherId);
@@ -894,24 +916,15 @@ export function ResearcherDossierDialog({
               }}
             >
               {view.people.assignmentOptions.map((option) => {
-                const currentLead = view.people.roster.find(
-                  (candidate) =>
-                    candidate.researcherId !== researcher.researcherId &&
-                    candidate.status === "employed" &&
-                    candidate.assignment?.optionId === option.optionId,
-                );
-                const benefit = assignmentBenefitLabel(researcher, option);
+                const lead = leadOf(option.optionId);
+                const benefit = fieldIsFinished(view, option.targetId)
+                  ? "finished"
+                  : assignmentBenefitLabel(researcher, option);
                 return (
-                  <option
-                    disabled={currentLead !== undefined}
-                    key={option.optionId}
-                    value={option.optionId}
-                  >
+                  <option key={option.optionId} value={option.optionId}>
                     {option.label}
                     {benefit.length === 0 ? "" : ` · ${benefit}`}
-                    {currentLead === undefined
-                      ? ""
-                      : ` · unavailable: led by ${currentLead.displayName}`}
+                    {lead === undefined ? "" : ` · ${lead.displayName} leads it`}
                   </option>
                 );
               })}
@@ -936,8 +949,30 @@ export function ResearcherDossierDialog({
           >
             {researcher.assignment === undefined
               ? "Confirm assignment"
-              : "Apply reassignment"}
+              : presentLead === undefined
+                ? "Apply reassignment"
+                : "Change places"}
           </button>
+          {presentLead === undefined ? null : (
+            <p className="assignment-fit-summary">
+              {ownField === undefined ? (
+                <>
+                  <strong>{presentLead.displayName} leads it now</strong>, and will lead
+                  nothing until you find them another field.
+                </>
+              ) : (
+                <>
+                  <strong>{presentLead.displayName} leads it now.</strong> The two change
+                  places: {presentLead.displayName} gets{" "}
+                  {ownField.label.replace("Lead · ", "")} (
+                  {fieldIsFinished(view, ownField.targetId)
+                    ? "finished"
+                    : assignmentBenefitLabel(presentLead, ownField)}
+                  ).
+                </>
+              )}
+            </p>
+          )}
           {selectedResearchSkill === undefined || assignment === undefined ? null : (
             <p className="assignment-fit-summary">
               <strong>{selectedResearchSkill.label} fit:</strong>{" "}

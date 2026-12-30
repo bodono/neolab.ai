@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
 import { createNewGame, seed128, type NewGameConfig } from "@neolab/sim/public";
-import { withApproachAndNewGpu, withBaselineModels } from "@neolab/testkit/baseline";
+import {
+  withApproachAndNewGpu,
+  withBaselineModels,
+  withOpenDecision,
+} from "@neolab/testkit/baseline";
 import { stateUnderPressure, stateWithCandidateWarning } from "@neolab/testkit/endgame";
 
 import { createRuntimeStoreBridge, type RuntimeStoreBridge } from "../app/game-store.ts";
@@ -275,6 +279,20 @@ describe("windows on the whole game screen", () => {
     expect(bar()!.querySelector("input")!.checked).toBe(true);
     expect(localStorage.getItem("neolab.ai.carry-on.v1")).toBe("yes");
     localStorage.removeItem("neolab.ai.carry-on.v1");
+  });
+
+  it("counts the decisions that wait beside the clock, and leads back to them", () => {
+    close();
+    open(withOpenDecision(newLab(), content, "base:event.facility.squirrel"));
+    const title = dialog()?.querySelector("h2")?.textContent ?? "";
+    expect(title).not.toBe("");
+    expect(document.querySelector(".stopped-bar")).toBeNull();
+    press("Decide later", dialog()!);
+    expect(dialog()).toBeNull();
+    const waits = document.querySelector<HTMLButtonElement>(".stopped-bar-waiting");
+    expect(waits?.textContent).toBe("1 decision waits for youCloses in 10 weeks");
+    act(() => waits?.click());
+    expect(dialog()?.textContent).toContain(title);
   });
 
   it("opens the next page at its top from half-way down this one", async () => {

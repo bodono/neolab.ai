@@ -198,7 +198,13 @@ import {
   satisfactionChange,
   satisfactionDemandMultiplier,
 } from "../market/market.ts";
-import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
+import type {
+  EventInstanceId,
+  LabId,
+  ModelId,
+  ModifierId,
+  ResearcherId,
+} from "../model/ids.ts";
 import {
   type AgiComponentType,
   calendarFromTick,
@@ -474,6 +480,7 @@ import {
   warningCanWait,
 } from "../evaluations/evaluations.ts";
 import { arrivalIsCurrent, earlierArrivals } from "../endgame/candidate-arrival.ts";
+import { earlierNominations } from "../endgame/crisis-history.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
 
 const SERVER_RACK_FACILITY_ID = contentId("base:facility.server-rack");
@@ -1532,6 +1539,8 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** Warnings that the lab had already proved real when this one was. */
+  readonly provedRealAfter?: number;
   /** How often it was called a false alarm, and then seen again. */
   readonly clearedBefore?: number;
   /** Dismissing it cost safety culture and candour once, and cannot again. */
@@ -2257,6 +2266,8 @@ export interface DecisionLogEntryView {
   readonly category: string;
   readonly source?: { readonly kind: string; readonly id?: string };
   readonly relatedIds: readonly string[];
+  /** Nobody answered a decision in time, and its default answer was given. */
+  readonly unanswered?: true;
 }
 
 export interface ActiveModifierView {
@@ -5673,6 +5684,9 @@ function projectModels(
               }),
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          ...(anomaly.provedRealAfter === undefined
+            ? {}
+            : { provedRealAfter: anomaly.provedRealAfter }),
           ...(anomaly.clearedBefore === undefined
             ? {}
             : { clearedBefore: anomaly.clearedBefore }),
@@ -6509,7 +6523,7 @@ function projectCandidateArrival(
     modelDisplayName: model.displayName,
     createdAtTick: item.createdAt,
     justTrained: item.createdAt - model.trainedAt <= 1,
-    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    earlierCrises: earlierNominations(state),
     earlierArrivals: earlierArrivals(state, model.id),
     othersOffered:
       state.endgame.stage === "candidate-activation"
@@ -7092,6 +7106,11 @@ export function projectGameView(
               },
             }),
         relatedIds: [...(entry.relatedIds ?? [])],
+        ...(entry.category === "event-resolved" &&
+        entry.source?.kind === "event" &&
+        state.eventInstances[entry.source.id as EventInstanceId]?.status === "expired"
+          ? { unanswered: true as const }
+          : {}),
       })),
     presentationQueue: waitingNews(state).map((item): PresentationQueueItemView => {
       if (item.kind === "candidate-arrival") {
@@ -7505,7 +7524,7 @@ export function projectGameView(
             ? undefined
             : criticalAccessConfirmationPhrase(item.level);
         const safetyTests = (model: ModelState): number =>
-          modelSafetyReadout(state, model.id).safetyReportCount;
+          modelSafetyReadout(state, model.id).safetyTestCount;
         const unlockOwnerLab =
           unlockModel === undefined ? undefined : state.labs[unlockModel.ownerLabId];
         const unlockOwnerDefinition =
