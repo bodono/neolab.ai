@@ -486,6 +486,15 @@ function sentenceCase(value: string): string {
   return readable.charAt(0).toUpperCase() + readable.slice(1);
 }
 
+const TESTS_BEFORE_IT_IS_KNOWN = 6;
+
+/** "alignment, corrigibility and deceptive intent". */
+function joinWords(words: readonly string[]): string {
+  return words.length < 2
+    ? words.join("")
+    : `${words.slice(0, -1).join(", ")} and ${words.at(-1) ?? ""}`;
+}
+
 /** What a clean test was, and what the lab now knows because of it. */
 function cleanTestNotice(view: GameView, event: DomainEvent): CueRequest["notice"] {
   const card =
@@ -508,13 +517,29 @@ function cleanTestNotice(view: GameView, event: DomainEvent): CueRequest["notice
       : [`${row.label} ${String(row.minimum)}–${String(row.maximum)}`],
   );
   // No warning is not the same as good news: the readings themselves can be bad.
-  const uneasy = rows.some(({ tone }) => tone === "uneasy" || tone === "alarm");
+  const worries = rows
+    .filter(({ tone }) => tone === "uneasy" || tone === "alarm")
+    .map(({ label }) => label.toLowerCase());
+  const uneasy = worries.length > 0;
+  // A lab that has run a few tests knows what a clean one is worth.
+  const reports = view.models.cards.reduce(
+    (total, { evaluations }) => total + evaluations.length,
+    0,
+  );
+  const lines = [
+    ...(learnt.length === 0 ? [] : [`The lab now reads: ${learnt.join(", ")}.`]),
+    ...(uneasy
+      ? [`The team is still uneasy about ${joinWords(worries)}.`]
+      : learnt.length === 0 || reports <= TESTS_BEFORE_IT_IS_KNOWN
+        ? ["This is useful evidence, not proof that the model is safe."]
+        : []),
+  ];
   return {
     title:
       card === undefined || report === undefined
         ? "A safety test raised no warning"
         : `${report.displayName}: no warning about ${card.displayName}`,
-    detail: `${learnt.length === 0 ? "" : `The lab now reads: ${learnt.join(", ")}. `}${uneasy ? "It raised no warning, and those numbers are still not good." : "This is useful evidence, not proof that the model is safe."}`,
+    detail: lines.join(" "),
     tone: uneasy ? "information" : "positive",
   };
 }

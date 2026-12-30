@@ -16,6 +16,26 @@ interface FundraisingDialogProps {
   readonly onClose: () => void;
 }
 
+/** They take turns, so a lab that raises often doesn't read the same joke every time. */
+const NO_CONDITIONS = [
+  "No unusual conditions beyond the usual unusual conditions.",
+  "No conditions. They would like a tour, and a hat.",
+  "No conditions. There was one, but nobody could read the handwriting.",
+  "No conditions. The lawyers went home early, and their families were delighted.",
+  "No conditions. They have read the contract twice, and are as surprised as you are.",
+  "No conditions, unless you count the group photo.",
+] as const;
+
+function noConditionsText(
+  offers: GameView["fundraising"]["offers"],
+  offerId: string,
+): string {
+  const turn = offers
+    .filter(({ conditions }) => conditions.length === 0)
+    .findIndex((offer) => offer.offerId === offerId);
+  return NO_CONDITIONS[Math.max(0, turn) % NO_CONDITIONS.length] ?? NO_CONDITIONS[0];
+}
+
 function humanise(value: string): string {
   return value.replaceAll("-", " ");
 }
@@ -184,7 +204,7 @@ export function FundraisingDialog({
                       </p>
                     )}
                     {offer.conditions.length === 0 ? (
-                      <p>No unusual conditions beyond the usual unusual conditions.</p>
+                      <p>{noConditionsText(view.fundraising.offers, offer.offerId)}</p>
                     ) : (
                       <>
                         <p>

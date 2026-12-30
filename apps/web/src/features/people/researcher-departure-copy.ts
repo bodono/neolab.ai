@@ -13,6 +13,11 @@ const CAUSES: Readonly<
     "They resigned over the accident. They have worked on safety for years, and would like to work where it wins more arguments. Safety Culture above 55 makes this rare.",
     "They resigned over the accident. Their letter was kind, short and mostly about the accident. Safety Culture above 55 makes this rare.",
     "They resigned over the accident. They left the lab a reading list, in order of urgency. Safety Culture above 55 makes this rare.",
+    "They resigned over the accident. They had written the report on the last one, and said that they didn't want to write a series.",
+    "They resigned over the accident. They said it quietly, on a Friday, and everybody heard.",
+    "They resigned over the accident. They would like the lab to do well, and to do it more slowly.",
+    "They resigned over the accident. Their checklist is still on the wall, and somebody has started to use it.",
+    "They resigned over the accident. They left a phone number, and said to ring before the next one and not after it.",
   ],
   "wished-well": ["You wished them well, and they wished you the same."],
   "broken-word": [

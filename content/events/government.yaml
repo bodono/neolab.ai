@@ -520,6 +520,8 @@ events:
       words:
         - event.government.restriction.again-1
         - event.government.restriction.again-2
+        - event.government.restriction.again-3
+        - event.government.restriction.again-4
     educationKey: event.government.restriction.education
     evidence:
       - textKey: event.government.restriction.evidence.pressure
