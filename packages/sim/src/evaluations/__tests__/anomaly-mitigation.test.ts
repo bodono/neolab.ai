@@ -483,12 +483,27 @@ describe("confirmed anomaly mitigation", () => {
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
     lab.safety.evalQuality = rating(28);
+    const model = state.models[anomaly.modelId];
+    if (model === undefined) throw new Error("fixture model missing");
+    for (const status of ["mitigated", "resolved"] as const) {
+      const id = `anomaly:${status}` as AnomalyId;
+      state.anomalies[id] = {
+        ...structuredClone(anomaly),
+        id,
+        status,
+        resolvedAt: state.run.tick,
+      };
+      model.anomalies.push(id);
+      state.evaluations[anomaly.sourceEvaluationId]?.anomalyIds.push(id);
+    }
 
     const tx = createTransaction(state);
     advanceAnomalyInvestigations(tx, content, oracleWithOutcomeDraw(0));
     const completed = tx.commit({ description: "finish investigation" });
 
     expect(completed.state.anomalies[anomalyId]?.status).toBe("confirmed");
+    // One had been proved real before it, and one had been a false alarm.
+    expect(completed.state.anomalies[anomalyId]?.provedRealAfter).toBe(1);
     expect(completed.autoPauseReasons).toContain("anomaly-investigation-complete");
     // It teaches the lab 3 points, but the record holds no more than 30.
     expect(completed.state.labs[lab.id]?.safety.evalQuality).toBe(30);
