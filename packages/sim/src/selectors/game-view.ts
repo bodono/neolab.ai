@@ -474,6 +474,7 @@ import {
   warningCanWait,
 } from "../evaluations/evaluations.ts";
 import { arrivalIsCurrent, earlierArrivals } from "../endgame/candidate-arrival.ts";
+import { earlierNominations } from "../endgame/crisis-history.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
 
 const SERVER_RACK_FACILITY_ID = contentId("base:facility.server-rack");
@@ -6504,7 +6505,7 @@ function projectCandidateArrival(
     modelDisplayName: model.displayName,
     createdAtTick: item.createdAt,
     justTrained: item.createdAt - model.trainedAt <= 1,
-    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    earlierCrises: earlierNominations(state),
     earlierArrivals: earlierArrivals(state, model.id),
     othersOffered:
       state.endgame.stage === "candidate-activation"
