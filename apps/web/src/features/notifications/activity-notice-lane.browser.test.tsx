@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GameView } from "@neolab/sim/public";
 
+import { warningStory } from "../models/warning-story.ts";
 import { ActivityNoticeLane } from "./activity-notice-lane.tsx";
 
 (
@@ -15,6 +16,7 @@ function rivalProjectView(completed = 2): GameView {
     meta: { tick: 12 },
     people: { roster: [] },
     presentationQueue: [],
+    decisionLog: [],
     models: { autonomy: {}, candidateProgramme: { components: [] }, safetyPractice: {} },
     facilities: {},
     world: {
@@ -84,6 +86,7 @@ describe("ActivityNoticeLane", () => {
             onInspectResearcher={vi.fn()}
             onInspectWorks={onInspectWorks}
             onPutFirst={vi.fn()}
+            onReviewDecision={vi.fn()}
           />,
         );
       });
@@ -111,6 +114,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -137,6 +141,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -168,6 +173,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -202,6 +208,7 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={onPutFirst}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
@@ -216,6 +223,18 @@ describe("ActivityNoticeLane", () => {
   });
 
   it("says what the standing order on warnings costs, and leads to its switch", () => {
+    const warning = (
+      anomalyId: string,
+      underlyingCase: "alignment" | "corrigibility" | "deceptive-intent",
+      createdAtTick: number,
+    ) => ({
+      anomalyId,
+      underlyingCase,
+      createdAtTick,
+      severityLabel: "Weak" as const,
+      status: "investigating" as const,
+      investigationAttempts: 0,
+    });
     const onInspectWarnings = vi.fn();
     const text =
       "The team is looking into a warning about Maude-32, for $18B and 20 Aura.";
@@ -225,7 +244,18 @@ describe("ActivityNoticeLane", () => {
         autonomy: {},
         candidateProgramme: { components: [] },
         safetyPractice: { warningOrderNews: { key: "warnings:12", text } },
+        cards: [
+          { displayName: "Maude-3", anomalies: [warning("old", "alignment", 0)] },
+          {
+            displayName: "Maude-32",
+            anomalies: [
+              warning("earlier", "corrigibility", 1),
+              warning("this", "deceptive-intent", 40),
+            ],
+          },
+        ],
       },
+      meta: { ...rivalProjectView().meta, tick: 40 },
     } as unknown as GameView;
     act(() => {
       root.render(
@@ -239,11 +269,15 @@ describe("ActivityNoticeLane", () => {
           onInspectResearcher={vi.fn()}
           onInspectWorks={vi.fn()}
           onPutFirst={vi.fn()}
+          onReviewDecision={vi.fn()}
         />,
       );
     });
     const notice = mount.querySelector(".warning-order-news");
     expect(notice?.textContent).toContain(text);
+    // The order answered at once, so this is where the player reads what it was.
+    const { seen } = warningStory({}, warning("this", "deceptive-intent", 40));
+    expect(notice?.textContent).toContain(seen);
     act(() => notice?.querySelector<HTMLButtonElement>(".notice-action")?.click());
     expect(onInspectWarnings).toHaveBeenCalledOnce();
     expect(mount.querySelector(".warning-order-news")).toBeNull();
@@ -278,6 +312,7 @@ describe("ActivityNoticeLane", () => {
             onInspectResearcher={vi.fn()}
             onInspectWorks={vi.fn()}
             onPutFirst={vi.fn()}
+            onReviewDecision={vi.fn()}
           />,
         );
       });
@@ -301,5 +336,65 @@ describe("ActivityNoticeLane", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("asks once more before a decision closes, and says what nobody's answer was", () => {
+    const onReviewDecision = vi.fn();
+    const show = (view: Partial<GameView>, weeksLeft?: number): void => {
+      act(() =>
+        root.render(
+          <ActivityNoticeLane
+            view={{ ...rivalProjectView(), ...view }}
+            closing={
+              weeksLeft === undefined
+                ? undefined
+                : {
+                    instanceId: "event:letter",
+                    title: "A letter from a desk",
+                    weeksLeft,
+                    otherwise: "Send the brochure with the sunrise",
+                  }
+            }
+            suppressed={false}
+            onAcknowledgePresentation={vi.fn()}
+            onInspectAccess={vi.fn()}
+            onInspectWarnings={vi.fn()}
+            onInspectRival={vi.fn()}
+            onInspectResearcher={vi.fn()}
+            onInspectWorks={vi.fn()}
+            onPutFirst={vi.fn()}
+            onReviewDecision={onReviewDecision}
+          />,
+        ),
+      );
+    };
+    const notice = (): HTMLElement | null =>
+      mount.querySelector<HTMLElement>(".decision-news");
+    show({}, 2);
+    expect(notice()?.textContent).toContain("2 WEEKS LEFT TO ANSWER");
+    expect(notice()?.textContent).toContain(
+      "If nobody answers: Send the brochure with the sunrise",
+    );
+    act(() => notice()?.querySelector<HTMLButtonElement>(".notice-action")?.click());
+    expect(onReviewDecision).toHaveBeenCalledWith("event:letter");
+    act(() => notice()?.querySelector<HTMLButtonElement>("header button")?.click());
+    show({}, 1);
+    expect(notice()).toBeNull();
+
+    const line = {
+      tick: 12,
+      summary:
+        "A letter from a desk. Nobody answered in time, so: Send the brochure with the sunrise.",
+      category: "event-resolved",
+      relatedIds: [],
+    };
+    // An answer that the player gave is no news to the player.
+    show({ decisionLog: [line] });
+    expect(notice()).toBeNull();
+    show({ decisionLog: [{ ...line, unanswered: true }] });
+    expect(notice()?.textContent).toContain("DECIDED WITHOUT YOU");
+    expect(notice()?.textContent).toContain("so: Send the brochure with the sunrise.");
+    act(() => notice()?.querySelector<HTMLButtonElement>("header button")?.click());
+    expect(notice()).toBeNull();
   });
 });

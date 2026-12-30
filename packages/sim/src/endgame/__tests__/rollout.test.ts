@@ -736,9 +736,11 @@ describe("deployment rollout", () => {
 
     // In the lab's second launch the same twist has a second set of words.
     const again = mutable(withStressTwist(clean, "corrigibility-contest"));
-    again.endgameHistory.closedCrises = [{}] as unknown as NonNullable<
-      typeof again.endgameHistory.closedCrises
-    >;
+    // A spare that was switched off before a nomination doesn't count as a launch.
+    again.endgameHistory.closedCrises = [
+      { closedAt: 1, outcome: "the-caretaker" },
+      { closedAt: 2, outcome: "retired", beforeNomination: true },
+    ] as unknown as NonNullable<typeof again.endgameHistory.closedCrises>;
     expect(rolloutDecisionContext(again)?.title).toBe(
       "The candidate has said yes to the new instruction, and carried on.",
     );

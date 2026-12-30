@@ -242,6 +242,24 @@ describe("the arrival of the player's own candidate", () => {
     ).not.toThrow();
   });
 
+  it("has new words when the list opens again for the same model", () => {
+    const { state, modelId } = qualifyPlayerModel();
+    const first = advanceOneTick(state, content).state;
+    expect(arrival(first)?.earlierArrivals).toBe(0);
+    // The checks after another model's shutdown close the list for a while.
+    const again = structuredClone(first) as DeepMutable<GameState>;
+    again.endgame = { stage: "inactive" };
+    again.presentationQueue = [];
+    const second = advanceOneTick(again, content).state;
+    expect(arrival(second)).toMatchObject({ modelId, earlierArrivals: 1 });
+    // A save from before the windows were counted goes on from the models it announced.
+    const older = structuredClone(again);
+    const lab = older.labs[older.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    delete lab.flags["endgame:arrivals-shown"];
+    expect(arrival(advanceOneTick(older, content).state)?.earlierArrivals).toBe(1);
+  });
+
   it("offers a test that the lab can order today before one that it can't", () => {
     const { state } = advanceOneTick(qualifyPlayerModel().state, content);
     const { nextTest } = arrival(state);

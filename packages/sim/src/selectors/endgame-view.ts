@@ -88,6 +88,7 @@ import {
   type PlayerSafetyAssessment,
 } from "../safety/player-safety-assessment.ts";
 import { endgameClockStopReason } from "../endgame/clock-policy.ts";
+import { earlierNominations } from "../endgame/crisis-history.ts";
 import {
   FAILED_MORATORIUM_ATTENTION,
   FAILED_MORATORIUM_TRUST,
@@ -399,6 +400,7 @@ export function pauseAfterShutdown(
 interface CandidateDossierView {
   readonly overall: SafetyHeadline;
   readonly safetyReportCount: number;
+  readonly safetyTestCount: number;
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
@@ -1220,6 +1222,7 @@ function projectDossier(
   return {
     overall: dossier.overall,
     safetyReportCount: dossier.safetyReportCount,
+    safetyTestCount: dossier.safetyTestCount,
     independentReportCount: dossier.independentReportCount,
     unresolvedAnomalyCount: dossier.unresolvedAnomalyCount,
     dismissedAnomalyCount: dossier.dismissedAnomalyCount,
@@ -2470,7 +2473,7 @@ export function projectEndgameView(
   const paused = endgameClockStopReason(state) !== undefined;
   return {
     active: true,
-    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    earlierCrises: earlierNominations(state),
     containedBreaches: state.endgameHistory.candidateContainmentHistory.filter(
       (breach) => breach.modelId === modelId && breach.outcome === "contained",
     ).length,

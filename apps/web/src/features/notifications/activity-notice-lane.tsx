@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 
 import type { GameView } from "@neolab/sim/public";
 
+import { warningStory } from "../models/warning-story.ts";
 import { imminentResearcherPromiseWarnings } from "./activity-notice-policy.ts";
+import { unansweredDecision } from "./waiting-decisions.ts";
 
 type PresentationItem = GameView["presentationQueue"][number];
 type CapabilityPresentationItem = Extract<
@@ -31,8 +33,18 @@ function rivalWorksLine(completed: number | undefined): string {
     : `That makes ${["one", "two", "three"][completed - 1] ?? String(completed)} of its four AGI works.`;
 }
 
+/** A decision that the player has put off, and that will soon be answered for them. */
+export interface ClosingDecisionNotice {
+  readonly instanceId: string;
+  readonly title: string;
+  readonly weeksLeft: number;
+  /** What the lab does if nobody answers. */
+  readonly otherwise?: string;
+}
+
 export function ActivityNoticeLane({
   view,
+  closing,
   suppressed,
   onAcknowledgePresentation,
   onInspectAccess,
@@ -41,8 +53,10 @@ export function ActivityNoticeLane({
   onInspectResearcher,
   onInspectWorks,
   onPutFirst,
+  onReviewDecision,
 }: {
   readonly view: GameView;
+  readonly closing?: ClosingDecisionNotice | undefined;
   readonly suppressed: boolean;
   readonly onAcknowledgePresentation: (key: string) => void;
   readonly onInspectAccess: () => void;
@@ -51,6 +65,7 @@ export function ActivityNoticeLane({
   readonly onInspectResearcher: (researcherId: string) => void;
   readonly onInspectWorks: () => void;
   readonly onPutFirst: (projectId: string) => void;
+  readonly onReviewDecision: (instanceId: string) => void;
 }): ReactElement | null {
   const [dismissedAccessKey, setDismissedAccessKey] = useState<string>();
   const [dismissedPromiseKeys, setDismissedPromiseKeys] = useState(
@@ -159,6 +174,14 @@ export function ActivityNoticeLane({
     return () => window.clearTimeout(timer);
   }, [orderId, suppressed]);
 
+  const unanswered = unansweredDecision(view);
+  const [dismissedClosing, setDismissedClosing] = useState<string>();
+  const [dismissedUnanswered, setDismissedUnanswered] = useState<string>();
+  const unansweredKey =
+    unanswered === undefined
+      ? undefined
+      : `${String(unanswered.tick)}:${unanswered.summary}`;
+
   if (suppressed) return null;
   // The player has just done this, so it goes ahead of older news.
   if (accessChange !== undefined && accessKey !== undefined) {
@@ -180,6 +203,46 @@ export function ActivityNoticeLane({
           }}
         >
           See or change its access
+        </button>
+      </aside>
+    );
+  }
+  if (unanswered !== undefined && unansweredKey !== dismissedUnanswered) {
+    return (
+      <aside className="activity-notice-lane decision-news" aria-live="polite">
+        <header>
+          <span>DECIDED WITHOUT YOU</span>
+          <button type="button" onClick={() => setDismissedUnanswered(unansweredKey)}>
+            Dismiss
+          </button>
+        </header>
+        <p>{unanswered.summary}</p>
+      </aside>
+    );
+  }
+  if (closing !== undefined && closing.instanceId !== dismissedClosing) {
+    return (
+      <aside className="activity-notice-lane decision-news" aria-live="polite">
+        <header>
+          <span>
+            {closing.weeksLeft === 0
+              ? "LAST CHANCE TO ANSWER"
+              : `${weeks(closing.weeksLeft).toUpperCase()} LEFT TO ANSWER`}
+          </span>
+          <button type="button" onClick={() => setDismissedClosing(closing.instanceId)}>
+            Dismiss
+          </button>
+        </header>
+        <strong>{closing.title}</strong>
+        {closing.otherwise === undefined ? null : (
+          <p>If nobody answers: {closing.otherwise}</p>
+        )}
+        <button
+          className="notice-action"
+          type="button"
+          onClick={() => onReviewDecision(closing.instanceId)}
+        >
+          Answer it
         </button>
       </aside>
     );
@@ -250,6 +313,18 @@ export function ActivityNoticeLane({
     );
   }
   if (orderNews !== undefined && orderNewsKey !== undefined) {
+    // The order answers for the player, who would still like to know what it was about.
+    const orderedWarning = view.models.cards
+      .filter(({ displayName }) =>
+        [",", " "].some((end) => orderNews.text.includes(`about ${displayName}${end}`)),
+      )
+      .flatMap(({ anomalies }) => anomalies)
+      .filter(
+        ({ createdAtTick, status, waitsForFunds }) =>
+          view.meta.tick - createdAtTick <= 1 &&
+          (status === "investigating" || waitsForFunds === true),
+      )
+      .at(-1);
     return (
       <aside className="activity-notice-lane warning-order-news" aria-live="polite">
         <header>
@@ -259,6 +334,9 @@ export function ActivityNoticeLane({
           </button>
         </header>
         <strong>{orderNews.text}</strong>
+        {orderedWarning === undefined ? null : (
+          <p>{warningStory(view, orderedWarning).seen}</p>
+        )}
         <button
           className="notice-action"
           type="button"
