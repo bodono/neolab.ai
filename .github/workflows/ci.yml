@@ -42,6 +42,93 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Both checks run beside the fast gate, not behind it: whole games take
+  # minutes, and a mistake in one of them says nothing about types or tests.
+  game-check:
+    name: Game check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Compile content
+        run: pnpm content:build
+
+      # `pnpm test` leaves the balance runner out, and these rules live in it.
+      - name: Test the checker's own rules
+        run: pnpm exec vitest run --project @neolab/balance-runner tools/balance-runner/src/__tests__/game-check.test.ts
+
+      - name: Play eight games and look at every week
+        run: pnpm check:games
+
+      - name: Upload what was found
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: game-check-${{ github.sha }}
+          path: artifacts/game-check/report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  page-check:
+    name: Page check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The weekly verification opens many more weeks than these six.
+      - name: Play three games and keep their most varied weeks
+        run: pnpm check:games --games 3 --most-positions 6
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm --filter @neolab/web exec playwright install-deps chromium
+          else
+            pnpm --filter @neolab/web exec playwright install --with-deps chromium
+          fi
+
+      - name: Open their pages and press the buttons
+        timeout-minutes: 25
+        run: pnpm check:pages
+
+      - name: Upload what was found
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: page-check-${{ github.sha }}
+          path: artifacts/game-check/pages.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
   ci:
     name: Fast gate
     runs-on: ubuntu-24.04
