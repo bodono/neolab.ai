@@ -11,8 +11,8 @@ dispatched manually. Tagging is the publish signal rather than every `main` push
 cost a ~35 minute job on all ~600 pushes a month and repeated work the CI gate had
 already done on the same commit. The deployment path:
 
-1. waits for, and requires, a green CI run on the tagged commit instead of repeating its
-   lint, type-check and unit work;
+1. waits up to 40 minutes for, and requires, a green CI run on the tagged commit instead of
+   repeating its lint, type-check and unit work;
 2. reads the configured Pages base path using GitHub's official `configure-pages` action;
 3. compiles content and runs the Chromium end-to-end suite, which the fast CI gate does
    not cover;
@@ -24,7 +24,7 @@ already done on the same commit. The deployment path:
 6. writes `release-manifest.json`, including the source commit, content hash, every file
    hash and the measured budgets;
 7. audits release security, privacy, licences and bundle composition;
-8. retains a reproducible tarball, manifest and content hash for 90 days;
+8. retains a reproducible tarball, manifest and content hash for 30 days;
 9. uploads only `apps/web/dist` to GitHub Pages;
 10. deploys through the protected `github-pages` environment; and
 11. runs Chromium against the returned public URL: title screen → fixed seed → one tick,
@@ -58,7 +58,7 @@ or switch the Pages setting while the name still resolves to a registrar/parking
 ## Rollback
 
 Every successful prepare job uploads an artifact named
-`neolab-pages-<source-commit>-<content-hash-prefix>`. To roll back within its 90-day
+`neolab-pages-<source-commit>-<content-hash-prefix>`. To roll back within its 30-day
 retention window:
 
 1. open the successful historical **Deploy GitHub Pages** run and record its numeric run ID;
@@ -70,6 +70,10 @@ The rollback path downloads the historical artifact from that run, verifies the 
 SHA-256, verifies every file against the embedded release manifest, refuses a base-path
 mismatch, uploads the exact historical `dist/`, deploys it and repeats the public smoke test.
 It does not rebuild historical source with current dependencies.
+
+Once the artifact has expired, dispatch the workflow on the old tag instead, with
+`rollback_run_id` blank: it builds that tag again from its own lockfile. Saves made in the newer
+release don't open in the older one.
 
 Tagged public builds are attached to a GitHub Release during S10.5 so their artifacts do not
 depend on Actions retention. A rollback rehearsal must be recorded before the first public

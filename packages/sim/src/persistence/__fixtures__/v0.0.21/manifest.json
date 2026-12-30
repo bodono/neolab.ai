@@ -1,0 +1,90 @@
+{
+  "release": "v0.0.21",
+  "saveVersion": 8,
+  "files": {
+    "classic-opening.json.gz": {
+      "sha256": "1c471e8e9741862d63b2734f383906a657e44d1bd98bf9d74b4a28d5cb7e66d6",
+      "tick": 0,
+      "status": "active",
+      "endgameStage": "inactive",
+      "engineRulesVersion": "0.3.0"
+    },
+    "classic-year-one.json.gz": {
+      "sha256": "d8a2bc99d98ee909e1871989da5ef2a19094812370493244a6294b560bb3370a",
+      "tick": 52,
+      "status": "active",
+      "endgameStage": "inactive",
+      "engineRulesVersion": "0.3.0"
+    },
+    "classic-finished-loss.json.gz": {
+      "sha256": "40623c462a1896ab5420153b638b49a9ecf97ad6ea5cd9177e8f712123d4b106",
+      "tick": 127,
+      "status": "lost",
+      "endgameStage": "inactive",
+      "engineRulesVersion": "0.3.0"
+    },
+    "guided-garage.json.gz": {
+      "sha256": "9924b8c10cf5733a448cf570473cb419988ea9d55cf1981fe4df8baa070a21da",
+      "tick": 52,
+      "status": "active",
+      "endgameStage": "inactive",
+      "engineRulesVersion": "0.3.0"
+    },
+    "endgame-candidate.json.gz": {
+      "sha256": "ee6461d83d0ff9458bfcc481488059410ac186edf33e2b29dc4fe92e881f6387",
+      "tick": 8,
+      "status": "active",
+      "endgameStage": "candidate-activation",
+      "engineRulesVersion": "0.3.0"
+    },
+    "endgame-confirmation.json.gz": {
+      "sha256": "ef16d92341fb0f11342de06ba5f2b1f7e1a66575aec25cfa3f7a470d739a87d4",
+      "tick": 1,
+      "status": "active",
+      "endgameStage": "confirmation",
+      "engineRulesVersion": "0.3.0"
+    },
+    "endgame-recovery.json.gz": {
+      "sha256": "feb988b77f399f87f2de88abe7ebb379bb21f68fdf3c5dedb532636dd47a0c40",
+      "tick": 1,
+      "status": "active",
+      "endgameStage": "recovery",
+      "engineRulesVersion": "0.3.0"
+    },
+    "endgame-rollout.json.gz": {
+      "sha256": "da80d5b0762eac1cbd4e66f2524115629b9c60d4d7ef8d6a0d8a3fe08db1f349",
+      "tick": 5,
+      "status": "active",
+      "endgameStage": "rollout",
+      "engineRulesVersion": "0.3.0"
+    },
+    "played-in-debt.json.gz": {
+      "sha256": "642ce15aa690f1ff201dad7078b3ffb05e27913204fc9a62f486fc402bf0f695",
+      "tick": 42,
+      "status": "active",
+      "endgameStage": "inactive",
+      "engineRulesVersion": "0.3.0"
+    },
+    "played-pact.json.gz": {
+      "sha256": "b2e1ef7ba22b863354eecb183f2036523a80f74eb0809ea444657fe13a5ee0c4",
+      "tick": 560,
+      "status": "active",
+      "endgameStage": "inactive",
+      "engineRulesVersion": "0.3.0"
+    },
+    "played-rollout.json.gz": {
+      "sha256": "57b7d3558d72b1c850c8f620124f3b4648a1814fd5a6c534a841d96e46222293",
+      "tick": 1049,
+      "status": "active",
+      "endgameStage": "rollout",
+      "engineRulesVersion": "0.3.0"
+    },
+    "played-won.json.gz": {
+      "sha256": "c239519e6bdb5c16769f03e9d167954810a8cbd3ea64157d248ee1a402edf83e",
+      "tick": 1028,
+      "status": "won",
+      "endgameStage": "resolved",
+      "engineRulesVersion": "0.3.0"
+    }
+  }
+}

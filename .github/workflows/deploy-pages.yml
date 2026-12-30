@@ -39,7 +39,7 @@ jobs:
   prepare:
     name: Validate and package immutable site
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     outputs:
       base_path: ${{ steps.pages-base.outputs.base_path }}
       content_hash: ${{ steps.release.outputs.content_hash }}
@@ -58,7 +58,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          deadline=$(( SECONDS + 900 ))
+          # CI opens the pages of checked games too, which takes up to 25 minutes.
+          deadline=$(( SECONDS + 2400 ))
           while :; do
             runs=$(gh api \
               "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&per_page=100" \
@@ -79,7 +80,7 @@ jobs:
               exit 1
             fi
             if [ "${SECONDS}" -ge "${deadline}" ]; then
-              echo "::error::CI is still '${status}' for ${GITHUB_SHA} after 15 minutes. Refusing to publish."
+              echo "::error::CI is still '${status}' for ${GITHUB_SHA} after 40 minutes. Refusing to publish."
               exit 1
             fi
             echo "CI is '${status}' for ${GITHUB_SHA}; waiting."
@@ -256,7 +257,7 @@ jobs:
             echo "- Source commit: \`${{ steps.release.outputs.source_commit }}\`"
             echo "- Content hash: \`${{ steps.release.outputs.content_hash }}\`"
             echo "- Base path: \`${NEOLAB_BASE_PATH}\`"
-            echo "- Rollback artifact: \`${{ steps.release.outputs.artifact_name }}\` (90 days)"
+            echo "- Rollback artifact: \`${{ steps.release.outputs.artifact_name }}\` (30 days)"
             echo "- Pages deployment enabled: \`${PAGES_DEPLOYMENT_ENABLED}\`"
             echo
             echo '```json'
