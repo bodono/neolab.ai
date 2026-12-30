@@ -69,3 +69,23 @@ export function asAuraWhenFull(
     amount: Math.ceil(effect.amount * AURA_PER_POINT),
   };
 }
+
+/** One line for all the Aura that an answer earns, however many scores were full. */
+export function withAuraGainsTogether(
+  effects: readonly EventEffectDefinition[],
+): readonly EventEffectDefinition[] {
+  const isGain = (effect: EventEffectDefinition): boolean =>
+    effect.kind === "add-resource" &&
+    effect.resource === "aura-spendable" &&
+    effect.amount > 0;
+  const amount = effects.reduce(
+    (sum, effect) =>
+      isGain(effect) && effect.kind === "add-resource" ? sum + effect.amount : sum,
+    0,
+  );
+  const first = effects.findIndex(isGain);
+  return effects.flatMap((effect, index) => {
+    if (!isGain(effect) || effect.kind !== "add-resource") return [effect];
+    return index === first ? [{ ...effect, amount }] : [];
+  });
+}

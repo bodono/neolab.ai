@@ -18,6 +18,7 @@ import { rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { listEligibleEventDefinitions } from "../event-engine.ts";
 import { effectAsItLands } from "../finished-research.ts";
+import { withAuraGainsTogether } from "../full-scores.ts";
 import { eventHasSpentOption, spentGainNotes } from "../spent-gains.ts";
 
 const content: CompiledContent = validateCompiledContent(rawBundle);
@@ -189,6 +190,31 @@ describe("rewards that are used up", () => {
     expect(effectAsItLands(state, content, loss)).toBe(loss);
     const quality = change("evalQuality", 5);
     expect(effectAsItLands(state, content, quality)).toBe(quality);
+  });
+
+  it("adds up the Aura of several full scores, and explains them in one sentence", () => {
+    const state = lateGame();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.politics.governmentTrust = rating(100);
+    lab.safety.safetyCulture = rating(100);
+    const both = option(
+      change("governmentTrust", 5),
+      cash(3),
+      change("safetyCulture", 3),
+    );
+    expect(spentGainNotes(state, content, both)).toEqual([
+      "Government trust and safety culture are already at 100, so this earns Aura instead.",
+    ]);
+    const shown = withAuraGainsTogether(
+      both.immediateEffects.map((effect) => effectAsItLands(state, content, effect)),
+    );
+    expect(shown).toHaveLength(2);
+    expect(shown[0]).toMatchObject({ resource: "aura-spendable", amount: 5 });
+    expect(shown[1]).toEqual(cash(3));
+    // A loss of Aura stays a line of its own.
+    const loss = { ...cash(-4), resource: "aura-spendable" } as EventEffectDefinition;
+    expect(withAuraGainsTogether([loss, ...shown])).toEqual([loss, ...shown]);
   });
 
   it("does not draw an event whose answer only buys its own Aura back", () => {

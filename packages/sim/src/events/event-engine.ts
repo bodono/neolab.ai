@@ -18,6 +18,7 @@ import {
 import { gambleSettles, isGamble, type EventGambleResult } from "./gamble-results.ts";
 import { isShownEffect, shownEventEffect } from "./shown-effect.ts";
 import { effectAsItLands } from "./finished-research.ts";
+import { withAuraGainsTogether } from "./full-scores.ts";
 import { eventHasSpentOption } from "./spent-gains.ts";
 
 import { cannotPay } from "../finance/affordability.ts";
@@ -1186,8 +1187,10 @@ export function previewEventOption(
     enabled: blockers.length === 0,
     blockers,
     knownCosts,
-    immediateEffects: scaleEventCash(option.immediateEffects, cashMultiplier).map(
-      (effect) => effectAsItLands(state, content, effect),
+    immediateEffects: withAuraGainsTogether(
+      scaleEventCash(option.immediateEffects, cashMultiplier).map((effect) =>
+        effectAsItLands(state, content, effect),
+      ),
     ),
     uncertainty: option.checks.length === 0 ? "none" : "precommitted-checks",
     checkCount: option.checks.length,
@@ -1204,9 +1207,11 @@ export function previewEventOption(
           ? check.outcomes
               .filter(({ id }) => good.includes(id) === well)
               .flatMap(({ effects }) =>
-                scaleEventCash(effects, cashMultiplier)
-                  .map((effect) => effectAsItLands(state, content, effect))
-                  .filter(isShownEffect),
+                withAuraGainsTogether(
+                  scaleEventCash(effects, cashMultiplier).map((effect) =>
+                    effectAsItLands(state, content, effect),
+                  ),
+                ).filter(isShownEffect),
               )
           : [];
       return {

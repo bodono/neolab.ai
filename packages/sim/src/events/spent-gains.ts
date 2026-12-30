@@ -209,13 +209,13 @@ export function spentGainNotes(
   option: EventOptionDefinition,
 ): readonly string[] {
   const lab = state.labs[state.run.playerLabId];
+  const fullScores = new Set<string>();
   const notes = option.immediateEffects.flatMap((authored) => {
     const effect = effectAsItLands(state, content, authored);
     if (authored.kind === "add-rating" && effect.kind === "add-resource") {
       const label = RATING_LABELS[authored.rating];
-      return label === undefined
-        ? []
-        : [`${label} is already at ${String(FULL_SCORE)}, so this earns Aura instead.`];
+      if (label !== undefined) fullScores.add(label);
+      return [];
     }
     if (effect !== authored && effect.kind === "add-modifier") {
       if (effect.target !== REVENUE_TARGET) return [NOW_ON_GPUS];
@@ -230,5 +230,22 @@ export function spentGainNotes(
     if (gain === undefined) return [];
     return gain.spent ? [fullNote(gain.label)] : roomNotes(lab, effect);
   });
-  return [...new Set(notes)];
+  return [...new Set([...notes, ...auraInsteadNote([...fullScores])])];
+}
+
+function auraInsteadNote(scores: readonly string[]): readonly string[] {
+  const [first, ...others] = scores;
+  if (first === undefined) return [];
+  const last = others.at(-1);
+  const names =
+    last === undefined
+      ? first
+      : `${[first, ...others.slice(0, -1).map(lowerFirst)].join(", ")} and ${lowerFirst(last)}`;
+  return [
+    `${names} ${last === undefined ? "is" : "are"} already at ${String(FULL_SCORE)}, so this earns Aura instead.`,
+  ];
+}
+
+function lowerFirst(text: string): string {
+  return `${text.slice(0, 1).toLowerCase()}${text.slice(1)}`;
 }
