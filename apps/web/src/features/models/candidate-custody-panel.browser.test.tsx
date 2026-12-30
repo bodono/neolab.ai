@@ -289,6 +289,25 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(shown.map((card) => card.textContent?.includes("Aquarius-6"))).toEqual([true]);
   });
 
+  it("doesn't say that a full archive is over by nothing at all", () => {
+    act(() =>
+      root.render(
+        <CandidateCustodyPanel
+          custody={{ ...custody, overload: 0.02 }}
+          formalProgrammeReady={true}
+          onEvaluate={() => undefined}
+          onIsolate={() => undefined}
+          onInspect={() => undefined}
+          onNominate={() => undefined}
+          onResolveIncident={() => undefined}
+          onRetire={() => undefined}
+        />,
+      ),
+    );
+    const panel = document.querySelector(".candidate-custody-panel");
+    expect(panel?.textContent).toContain("JUST OVER CAPACITY · isolation is degraded");
+  });
+
   it("does not reserve empty space before any artifact qualifies", () => {
     act(() =>
       root.render(

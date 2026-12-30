@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GameView } from "@neolab/sim/public";
 
+import { warningStory } from "../models/warning-story.ts";
 import { ActivityNoticeLane } from "./activity-notice-lane.tsx";
 
 (
@@ -222,6 +223,18 @@ describe("ActivityNoticeLane", () => {
   });
 
   it("says what the standing order on warnings costs, and leads to its switch", () => {
+    const warning = (
+      anomalyId: string,
+      underlyingCase: "alignment" | "corrigibility" | "deceptive-intent",
+      createdAtTick: number,
+    ) => ({
+      anomalyId,
+      underlyingCase,
+      createdAtTick,
+      severityLabel: "Weak" as const,
+      status: "investigating" as const,
+      investigationAttempts: 0,
+    });
     const onInspectWarnings = vi.fn();
     const text =
       "The team is looking into a warning about Maude-32, for $18B and 20 Aura.";
@@ -231,7 +244,18 @@ describe("ActivityNoticeLane", () => {
         autonomy: {},
         candidateProgramme: { components: [] },
         safetyPractice: { warningOrderNews: { key: "warnings:12", text } },
+        cards: [
+          { displayName: "Maude-3", anomalies: [warning("old", "alignment", 0)] },
+          {
+            displayName: "Maude-32",
+            anomalies: [
+              warning("earlier", "corrigibility", 1),
+              warning("this", "deceptive-intent", 40),
+            ],
+          },
+        ],
       },
+      meta: { ...rivalProjectView().meta, tick: 40 },
     } as unknown as GameView;
     act(() => {
       root.render(
@@ -251,6 +275,9 @@ describe("ActivityNoticeLane", () => {
     });
     const notice = mount.querySelector(".warning-order-news");
     expect(notice?.textContent).toContain(text);
+    // The order answered at once, so this is where the player reads what it was.
+    const { seen } = warningStory({}, warning("this", "deceptive-intent", 40));
+    expect(notice?.textContent).toContain(seen);
     act(() => notice?.querySelector<HTMLButtonElement>(".notice-action")?.click());
     expect(onInspectWarnings).toHaveBeenCalledOnce();
     expect(mount.querySelector(".warning-order-news")).toBeNull();
