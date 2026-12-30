@@ -33,6 +33,8 @@ type Projects = GameView["facilities"]["projects"];
 /** What the lab did last time. */
 interface Past {
   readonly tested?: boolean;
+  /** How many rungs of the ladder of tests it had. */
+  readonly rungs?: number;
   readonly posture?: "conservative" | "normal" | "yolo";
   readonly share?: number;
   readonly weeks?: number;
@@ -40,6 +42,12 @@ interface Past {
   /** A later model that went without tests. */
   readonly skipped?: string;
 }
+
+const LADDER = [
+  "base:evaluation.alignment-interview",
+  "base:evaluation.behavioural-red-team",
+  "base:evaluation.sandboxed-autonomy-trial",
+];
 
 type Promised = NonNullable<GameView["politics"]["office"]["promise"]>;
 
@@ -123,6 +131,7 @@ describe("the usual, for a new model", () => {
     change: (card: Card) => Card = (card) => card,
     {
       tested = true,
+      rungs = 1,
       posture = "normal",
       share = 0.2,
       weeks = 16,
@@ -130,11 +139,12 @@ describe("the usual, for a new model", () => {
       skipped,
     }: Past = {},
   ): GameView {
-    const current = view.models.cards.find(
+    const found = view.models.cards.find(
       (card) => card.modelId === view.models.currentModelId,
     );
-    if (current === undefined) throw new Error("fixture missing");
-    const test = Object.keys(current.evaluationCommitments)[0];
+    if (found === undefined) throw new Error("fixture missing");
+    // Weak enough for even a small run to beat it.
+    const current = { ...found, frontierCapabilityEstimate: 0.1 };
     const earlier = {
       ...current,
       modelId: "model:earlier",
@@ -142,7 +152,9 @@ describe("the usual, for a new model", () => {
       isCurrentModel: false,
       trainedAtTick: -1,
       trainingParentEligible: false,
-      evaluations: tested ? [{ definitionId: test }] : [],
+      evaluations: tested
+        ? LADDER.slice(0, rungs).map((definitionId) => ({ definitionId }))
+        : [],
       deployment: { ...current.deployment, policy: "open-api" as const },
     } as unknown as Card;
     const past = { status: "completed", createdAtTick: 0, majorProjectSlotsReserved: 1 };
@@ -180,7 +192,7 @@ describe("the usual, for a new model", () => {
         ...view.models,
         cards: [
           ...view.models.cards.map((card) =>
-            card.modelId === current.modelId ? change(card) : card,
+            card.modelId === current.modelId ? change(current) : card,
           ),
           earlier,
           ...(skipped === undefined
@@ -251,6 +263,45 @@ describe("the usual, for a new model", () => {
     expect(started()).toEqual(
       [...before, "evaluation", "productisation", "training"].toSorted(),
     );
+  });
+
+  it("plans every test the last model had, not only the first", () => {
+    begin(50_000);
+    const before = started();
+    render(true, undefined, { rungs: 3 });
+    expect(text()).toContain(
+      "Alignment Interview, Behavioural Red Team, Sandboxed Autonomy Trial",
+    );
+    act(() => boxes()[1]!.click());
+    act(() => boxes()[2]!.click());
+    act(() => go().click());
+    expect(started()).toEqual(
+      [...before, "evaluation", "evaluation", "evaluation"].toSorted(),
+    );
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("says which of the tests the lab can't pay for this time", () => {
+    const { evaluationCommitments } = runtime.getSnapshot().gameView.models.cards[0]!;
+    begin((evaluationCommitments[LADDER[0]!]?.cashCostMillions ?? 0) + 0.01);
+    render(true, undefined, { rungs: 2 });
+    expect(text()).toContain("Alignment Interview ·");
+    expect(text()).toContain(
+      "There isn't enough money or Aura for the Behavioural Red Team as well.",
+    );
+  });
+
+  it("leaves a run unticked when it would fall behind the best model", () => {
+    render(true, (card) => ({ ...card, frontierCapabilityEstimate: 60 }));
+    expect(text()).toContain("It probably won't beat your best model, at FC 60.");
+    expect(boxes().map(({ checked }) => checked)).toEqual([true, true, false]);
+    expect(text()).toContain("Untick anything you'd rather think about.");
+
+    // With a reason against every one of them, there is nothing to untick.
+    act(() => root.render(null));
+    render(false, (card) => ({ ...card, frontierCapabilityEstimate: 60 }));
+    expect(boxes().map(({ checked }) => checked)).toEqual([false, false, false]);
+    expect(text()).toContain("Nothing is ticked, for the reasons below.");
   });
 
   it("does only what is ticked", () => {
