@@ -1274,7 +1274,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.norm-brown.let-think-for.preview
         immediateEffects:
-          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 1.05, durationWeeks: 52, tags: [norm-brown] }
+          - { kind: add-modifier, target: serving.computePerRequest, operation: multiply, value: 1.1, durationWeeks: 52, tags: [norm-brown] }
           - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.25, durationWeeks: 52, tags: [norm-brown] }
           - { kind: add-researcher-rating, rating: morale, amount: 10 }
         checks: []
@@ -1286,7 +1286,7 @@ events:
         knownCosts: []
         previewKey: event.researcher.norm-brown.think-longer-only.preview
         immediateEffects:
-          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.05, durationWeeks: 52, tags: [norm-brown] }
+          - { kind: add-modifier, target: lab.research.program.base:domain.reasoning-tools.output, operation: multiply, value: 1.1, durationWeeks: 52, tags: [norm-brown] }
           - { kind: add-researcher-rating, rating: morale, amount: 5 }
         checks: []
         memories: []

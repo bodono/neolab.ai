@@ -323,8 +323,8 @@ messages:
   event.rival.candidate.evidence.culture: Safety culture
   event.rival.candidate.hold.label: Hold the current course
   event.rival.candidate.hold.preview: >-
-    Decline to rearrange the roadmap around a rumour. Reinforce safety culture
-    and evaluation quality, but gain no ground in the capability race.
+    Decline to rearrange the roadmap around a rumour. Safety culture and testing get
+    better, you gain no ground in the race, and some customers go to look at the rumour.
   event.rival.candidate.match.label: Match their pace
   event.rival.candidate.match.preview: >-
     Reprioritise hard toward capability for half a year. Research accelerates
