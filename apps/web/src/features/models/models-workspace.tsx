@@ -1725,7 +1725,7 @@ export function AnomalyInvestigationDialog({
                       title: "Follow-up complete",
                       badge: "False alarm",
                       outcome: "The test was wrong, not the model",
-                      body: `${story.falseAlarm} The warning is closed.`,
+                      body: `${story.seen} ${story.falseAlarm} The warning is closed.`,
                     }
                   : {
                       mark: "·",
@@ -5658,7 +5658,8 @@ export function ModelsWorkspace({
                         <span>{anomaly.severityLabel} signal</span>
                         <strong>{story.trait}</strong>
                         <p className="anomaly-card-story">
-                          {anomaly.status === "resolved" ? story.falseAlarm : story.seen}
+                          {story.seen}
+                          {anomaly.status === "resolved" ? ` ${story.falseAlarm}` : ""}
                           {anomaly.status === "confirmed" ? ` ${story.meaning}` : ""}
                         </p>
                         <small>

@@ -1297,8 +1297,25 @@ export function acceptFundingOffer(
   return quote;
 }
 
+/** Where the money went when nobody answered, in new words each time. */
+function spentInstead(earlierLapses: number): string {
+  return (
+    [
+      "Nobody had answered, so the money has gone into a vineyard.",
+      "Nobody had answered, so the money has gone into a football club.",
+      "Nobody had answered, so the money has gone into an island with no signal.",
+    ][earlierLapses] ?? "Nobody had answered."
+  );
+}
+
+/** Closes offers whose time is up, and asks about them once more a week before that. */
 export function expireFundingOffers(tx: SimulationTransaction): void {
   const expired: FundingOfferId[] = [];
+  const lastWeek = Object.values(tx.read().fundraising.offers).some(
+    ({ status, expiresAt }) =>
+      status === "available" && expiresAt - tx.read().run.tick === 1,
+  );
+  if (lastWeek) tx.requestAutoPause("funding-offers");
   tx.update((draft) => {
     for (const offer of Object.values(draft.fundraising.offers)) {
       if (offer.status === "available" && draft.run.tick >= offer.expiresAt) {
@@ -1308,6 +1325,31 @@ export function expireFundingOffers(tx: SimulationTransaction): void {
       }
     }
   });
+  const lapsed = expired.flatMap((id) => tx.read().fundraising.offers[id] ?? []);
+  const [first] = lapsed;
+  if (first !== undefined) {
+    const earlierLapses = new Set(
+      Object.values(tx.read().fundraising.offers)
+        .filter(
+          ({ status, campaignProjectId }) =>
+            status === "expired" && campaignProjectId !== first.campaignProjectId,
+        )
+        .map(({ campaignProjectId }) => campaignProjectId),
+    ).size;
+    const best = formatValuation(Math.max(...lapsed.map((offer) => offer.cashMillions)));
+    tx.update((draft) => {
+      draft.decisionLog.push({
+        tick: draft.run.tick,
+        summary: `${
+          lapsed.length === 1
+            ? `An investor's offer of ${best} has lapsed.`
+            : `The investors' offers have lapsed, the best of them for ${best}.`
+        } ${spentInstead(earlierLapses)}`,
+        category: "narrative",
+        source: { kind: "system", id: `fundraising-lapsed:${first.campaignProjectId}` },
+      });
+    });
+  }
   for (const offerId of expired) {
     tx.emit({ kind: "funding-offer-expired", offerId });
   }

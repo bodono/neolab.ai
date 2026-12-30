@@ -472,6 +472,26 @@ export function incidentFineMillions(
   return Math.max(byShare, roundCash(byTurnover));
 }
 
+/** Stopping a break-out must never be the dearer way out for a lab that sells a lot. */
+const UNSTOPPED_BREAK_OUT_FINE_FACTOR = 1.5;
+
+/**
+ * Fines and repairs, in $m, after a break-out that the lab did not stop: at least half as
+ * much again as after one that it did, which the emergency quotes before the choice.
+ */
+export function unstoppedBreakOutFineMillions(
+  leastMillions: number,
+  lab: Parameters<typeof incidentFineMillions>[1],
+  now: number,
+): number {
+  return Math.max(
+    leastMillions,
+    roundCash(
+      UNSTOPPED_BREAK_OUT_FINE_FACTOR * incidentFineMillions("critical", lab, now),
+    ),
+  );
+}
+
 /**
  * Permanent research-output multiplier applied after the worst incidents:
  * compliance reviews, mandated process, and the quiet tax of having been
