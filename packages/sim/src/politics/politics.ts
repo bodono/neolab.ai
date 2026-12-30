@@ -1451,6 +1451,20 @@ const INTERVENTION_LOG_LINE: Readonly<Record<GovernmentInterventionKind, string>
   "nationalisation-crisis": "It is thinking of taking the lab over.",
 };
 
+const GOVERNMENT_ORDER: Readonly<Record<GovernmentInterventionKind, string>> = {
+  "reporting-request": "The government asked for a report",
+  "licensing-action": "The government wanted the lab to have a licence",
+  "deployment-restriction": "The government wanted to limit what the lab may launch",
+  "nationalisation-crisis": "The government wanted to take the lab over",
+};
+
+const GOVERNMENT_ORDER_ENDED: Readonly<Record<GovernmentResponseOutcome, string>> = {
+  satisfied: "and got what it asked for",
+  negotiated: "and the two of you settled it",
+  failed: "and your answer didn't satisfy it",
+  refused: "and you refused",
+};
+
 /** Quarter-boundary assessment. Consequences are represented by pending events. */
 export function updateGovernmentQuarter(
   tx: SimulationTransaction,
@@ -1587,7 +1601,7 @@ export function resolveGovernmentIntervention(
     }
     draft.decisionLog.push({
       tick: draft.run.tick,
-      summary: `Government response: ${intervention.kind} / ${response}${eligible ? " (nationalisation eligible)" : ""}.`,
+      summary: `${GOVERNMENT_ORDER[intervention.kind]}, ${GOVERNMENT_ORDER_ENDED[response]}.${eligible && !championProtection ? " It has taken the lab over." : ""}`,
     });
   });
   tx.emit({

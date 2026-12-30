@@ -23,7 +23,10 @@ import {
   completeReadyProjects,
   startConstructionProject,
 } from "../../projects/project-framework.ts";
-import { effectiveEvaluationQuality } from "../../safety/effective-safety.ts";
+import {
+  effectiveEvaluationQuality,
+  effectivePracticalControlStrength,
+} from "../../safety/effective-safety.ts";
 import {
   advanceAnomalyInvestigations,
   completeAnomalyInvestigationProject,
@@ -299,12 +302,26 @@ describe("confirmed anomaly mitigation", () => {
     const { state, anomalyId } = confirmedAnomalyState();
     const lab = state.labs[state.run.playerLabId];
     if (lab === undefined) throw new Error("player lab missing");
+    const controlResearch = (level: number): void => {
+      const programme = lab.research.safetyPrograms["base:safety.alignment-control"];
+      if (programme !== undefined) programme.level = rating(level);
+    };
+    controlResearch(0);
     lab.safety.practicalControlStrength = rating(97.6);
     lab.safety.securityPosture = rating(100);
     expect(quoteAnomalyAction(state, content, anomalyId).mitigationRoom).toEqual({
       control: 2,
       security: 0,
     });
+
+    // Research counts towards the score on the page, so it leaves less room as well.
+    lab.safety.practicalControlStrength = rating(46);
+    controlResearch(100);
+    const shown = Math.round(effectivePracticalControlStrength(state, lab.id));
+    expect(shown).toBeGreaterThan(46);
+    expect(quoteAnomalyAction(state, content, anomalyId).mitigationRoom.control).toBe(
+      100 - shown,
+    );
   });
 
   it("records dismissed warnings separately from actionable and resolved signals", () => {

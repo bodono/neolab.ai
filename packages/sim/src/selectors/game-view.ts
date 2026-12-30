@@ -7499,7 +7499,7 @@ export function projectGameView(
             ? undefined
             : criticalAccessConfirmationPhrase(item.level);
         const safetyTests = (model: ModelState): number =>
-          modelSafetyReadout(state, model.id).safetyReportCount;
+          modelSafetyReadout(state, model.id).safetyTestCount;
         const unlockOwnerLab =
           unlockModel === undefined ? undefined : state.labs[unlockModel.ownerLabId];
         const unlockOwnerDefinition =

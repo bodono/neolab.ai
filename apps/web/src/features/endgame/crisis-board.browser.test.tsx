@@ -288,7 +288,8 @@ function activationView(): GameView {
             safetyDossier: {
               safetyAssessment,
               overall: "Unknown",
-              safetyReportCount: 0,
+              safetyReportCount: 1,
+              safetyTestCount: 0,
               independentReportCount: 0,
               unresolvedAnomalyCount: 0,
               dismissedAnomalyCount: 0,
@@ -323,7 +324,8 @@ function activationView(): GameView {
             safetyDossier: {
               safetyAssessment,
               overall: "Mixed",
-              safetyReportCount: 3,
+              safetyReportCount: 4,
+              safetyTestCount: 3,
               independentReportCount: 1,
               unresolvedAnomalyCount: 1,
               dismissedAnomalyCount: 0,
