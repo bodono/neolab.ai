@@ -71,6 +71,8 @@ import {
 import { writeNote } from "../politics/notes.ts";
 import {
   effectiveEvaluationQuality,
+  effectivePracticalControlStrength,
+  effectiveSecurityPosture,
   evaluationRecordAfter,
 } from "../safety/effective-safety.ts";
 import {
@@ -1790,8 +1792,9 @@ export function quoteAnomalyAction(
     mitigationControlBonus: mitigationBonus,
     mitigationSecurityBonus: mitigationBonus,
     mitigationRoom: {
-      control: roomLeft(lab.safety.practicalControlStrength),
-      security: roomLeft(lab.safety.securityPosture),
+      // What the page shows, with the buildings and the research that count towards it.
+      control: roomLeft(effectivePracticalControlStrength(state, lab.id)),
+      security: roomLeft(effectiveSecurityPosture(state, lab.id)),
     },
     blockers,
   };

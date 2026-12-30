@@ -115,6 +115,7 @@ export interface CandidateDossier {
   readonly modelId: ModelId;
   readonly findings: readonly DossierFinding[];
   readonly safetyReportCount: number;
+  readonly safetyTestCount: number;
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
@@ -747,6 +748,7 @@ export function candidateDossier(
     modelId,
     findings,
     safetyReportCount: readout.safetyReportCount,
+    safetyTestCount: readout.safetyTestCount,
     independentReportCount: readout.independentCount,
     unresolvedAnomalyCount,
     dismissedAnomalyCount,

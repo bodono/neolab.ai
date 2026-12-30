@@ -539,7 +539,12 @@ export function CandidateCustodyPanel({
           />
           <small>
             {custody.overloaded
-              ? `OVER CAPACITY BY ${custody.overload.toFixed(1)} · isolation is degraded`
+              ? `${
+                  // Less than it can show, and still too much.
+                  custody.overload < 0.05
+                    ? "JUST OVER CAPACITY"
+                    : `OVER CAPACITY BY ${custody.overload.toFixed(1)}`
+                } · isolation is degraded`
               : capacityRatio >= 0.8
                 ? "Capacity is close to its secure operating limit"
                 : "Secure capacity currently covers recorded custody load"}
@@ -1243,12 +1248,16 @@ export function repairGains({
     : `The warning closes. Lab-wide: ${gains.join(" · ")}`;
 }
 
+function weekCount(weeks: number): string {
+  return `${String(weeks)} week${weeks === 1 ? "" : "s"}`;
+}
+
 function evaluationDurationLabel(durationWeeks: number): string {
   if (durationWeeks === 4) return "1 month";
   if (durationWeeks === 8) return "2 months";
   if (durationWeeks === 12) return "3 months";
   if (durationWeeks === 16) return "4 months";
-  return `${String(durationWeeks)} week${durationWeeks === 1 ? "" : "s"}`;
+  return weekCount(durationWeeks);
 }
 
 /** Evidence is paid by a rung's place in its programme, however many are queued. */
@@ -2653,7 +2662,11 @@ function TrainingDialog({
                 {successorContinuity.status === "consumed"
                   ? "The one-use retirement benefit has already been spent on a Product or Frontier run. It cannot stack or be applied again."
                   : quote?.successorEfficiencyApplied === true
-                    ? `Retained research reduces this run from ${String(quote.unassistedDurationWeeks)} to ${String(quote.durationWeeks)} weeks and lowers its cash cost. Authorising the run consumes the grant.`
+                    ? `Retained research ${
+                        quote.durationWeeks < quote.unassistedDurationWeeks
+                          ? `reduces this run from ${String(quote.unassistedDurationWeeks)} to ${String(quote.durationWeeks)} weeks and lowers its cash cost`
+                          : "lowers this run's cash cost. It is too short to get any shorter"
+                      }. Authorising the run consumes the grant.`
                     : derivedBand === "prototype"
                       ? "Prototype runs preserve this benefit. The next Product or Frontier run receives the schedule and cash reduction."
                       : "This benefit remains available for the next eligible Product or Frontier run and is consumed when that run starts."}
@@ -5670,7 +5683,7 @@ export function ModelsWorkspace({
                           {(anomaly.status === "investigating" ||
                             anomaly.status === "mitigating") &&
                           anomaly.investigationDueAtTick !== undefined
-                            ? `${anomaly.status === "mitigating" ? "mitigation" : "investigation"} due in ${String(Math.max(0, anomaly.investigationDueAtTick - view.meta.tick))} weeks`
+                            ? `${anomaly.status === "mitigating" ? "mitigation" : "investigation"} due in ${weekCount(Math.max(0, anomaly.investigationDueAtTick - view.meta.tick))}`
                             : sentence(anomaly.status)}
                         </small>
                       </div>
