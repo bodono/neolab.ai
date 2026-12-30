@@ -89,6 +89,7 @@ export function ModelIncidentAlertDialog({
                 destroyed
               </li>
             ) : null}
+            {item.salesText === undefined ? null : <li>{item.salesText}</li>}
             {item.researchOutputReductionPercent > 0 ? (
               <li>
                 −{item.researchOutputReductionPercent}% research output

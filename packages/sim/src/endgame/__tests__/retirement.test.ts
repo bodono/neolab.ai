@@ -89,6 +89,7 @@ import {
   shutdownWait,
   transmitCandidateRetirement,
 } from "../retirement.ts";
+import { earlierNominations, nominatedCrises } from "../crisis-history.ts";
 import { quoteTrainingRun, startTrainingRun } from "../../training/training.ts";
 import {
   CONTAINMENT_HELD_LAUNCH_FLAG,
@@ -3561,6 +3562,38 @@ describe("canonical candidate retirement", () => {
       kind: "candidate-retirement-recovery-completed",
       modelId: retiredModelId,
     });
+  });
+
+  it("does not count a model that was never nominated as an earlier nomination", () => {
+    const { state, spareId, keptId } = twoOnTheList();
+    const recovering = shutDown(shutDown(state, spareId), keptId);
+    expect(recovering.endgame.stage).toBe("recovery");
+    expect(nominatedCrises(recovering)).toEqual([]);
+    expect(() => validateGameState(recovering)).not.toThrow();
+
+    const choose = createTransaction(recovering);
+    choosePostRetirementPath(choose, content, "successor-programme", alwaysPass);
+    const late = structuredClone(
+      choose.commit({ description: "choose successor programme" }).state,
+    ) as DeepMutable<GameState>;
+    if (late.endgame.stage !== "recovery") throw new Error("Recovery fixture missing");
+    late.run.tick = tick(late.endgame.recoveryEndsAt - 1);
+    late.run.calendar = calendarFromTick(late.run.tick);
+    const completion = createTransaction(late);
+    advanceRetirementRecovery(completion, content);
+    const { state: over } = completion.commit({ description: "recovery is over" });
+    expect(() => validateGameState(over)).not.toThrow();
+    expect(over.endgameHistory.closedCrises).toMatchObject([
+      { candidateModelId: keptId, outcome: "retired", beforeNomination: true },
+    ]);
+    expect(earlierNominations(over)).toBe(0);
+
+    // The same shutdown after a nomination was a crisis, and still counts as one.
+    const nominated = retirePreparedCandidate("filtered-technical-note");
+    expect(nominatedCrises(nominated)).toHaveLength(1);
+    expect(nominated.endgameHistory.recoveryObligation).not.toHaveProperty(
+      "beforeNomination",
+    );
   });
 
   it("keeps new qualifying weights in custody until recovery ends", () => {

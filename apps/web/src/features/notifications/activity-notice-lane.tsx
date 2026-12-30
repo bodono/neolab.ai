@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 
 import type { GameView } from "@neolab/sim/public";
 
+import { warningStory } from "../models/warning-story.ts";
 import { imminentResearcherPromiseWarnings } from "./activity-notice-policy.ts";
 
 type PresentationItem = GameView["presentationQueue"][number];
@@ -250,6 +251,18 @@ export function ActivityNoticeLane({
     );
   }
   if (orderNews !== undefined && orderNewsKey !== undefined) {
+    // The order answers for the player, who would still like to know what it was about.
+    const orderedWarning = view.models.cards
+      .filter(({ displayName }) =>
+        [",", " "].some((end) => orderNews.text.includes(`about ${displayName}${end}`)),
+      )
+      .flatMap(({ anomalies }) => anomalies)
+      .filter(
+        ({ createdAtTick, status, waitsForFunds }) =>
+          view.meta.tick - createdAtTick <= 1 &&
+          (status === "investigating" || waitsForFunds === true),
+      )
+      .at(-1);
     return (
       <aside className="activity-notice-lane warning-order-news" aria-live="polite">
         <header>
@@ -259,6 +272,9 @@ export function ActivityNoticeLane({
           </button>
         </header>
         <strong>{orderNews.text}</strong>
+        {orderedWarning === undefined ? null : (
+          <p>{warningStory(view, orderedWarning).seen}</p>
+        )}
         <button
           className="notice-action"
           type="button"

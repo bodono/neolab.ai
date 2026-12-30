@@ -474,6 +474,7 @@ import {
   warningCanWait,
 } from "../evaluations/evaluations.ts";
 import { arrivalIsCurrent, earlierArrivals } from "../endgame/candidate-arrival.ts";
+import { earlierNominations } from "../endgame/crisis-history.ts";
 import { formatTotalFlop } from "../compute/flops.ts";
 
 const SERVER_RACK_FACILITY_ID = contentId("base:facility.server-rack");
@@ -1532,6 +1533,8 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** Warnings that the lab had already proved real when this one was. */
+  readonly provedRealAfter?: number;
   /** How often it was called a false alarm, and then seen again. */
   readonly clearedBefore?: number;
   /** Dismissing it cost safety culture and candour once, and cannot again. */
@@ -2648,6 +2651,8 @@ export interface ModelIncidentPresentationQueueItemView {
   readonly governmentTrustLost: number;
   readonly governmentAttentionAdded: number;
   readonly hardwareGpusDestroyed: number;
+  /** What becomes of the customers of a model that was locked up. */
+  readonly salesText?: string;
   readonly researchOutputReductionPercent: number;
   readonly researchOutputDurationWeeks?: number;
   readonly emergencyOutcome?: "succeeded" | "failed";
@@ -5668,6 +5673,9 @@ function projectModels(
               }),
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          ...(anomaly.provedRealAfter === undefined
+            ? {}
+            : { provedRealAfter: anomaly.provedRealAfter }),
           ...(anomaly.clearedBefore === undefined
             ? {}
             : { clearedBefore: anomaly.clearedBefore }),
@@ -6504,7 +6512,7 @@ function projectCandidateArrival(
     modelDisplayName: model.displayName,
     createdAtTick: item.createdAt,
     justTrained: item.createdAt - model.trainedAt <= 1,
-    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    earlierCrises: earlierNominations(state),
     earlierArrivals: earlierArrivals(state, model.id),
     othersOffered:
       state.endgame.stage === "candidate-activation"
@@ -7397,6 +7405,7 @@ export function projectGameView(
           governmentTrustLost: item.governmentTrustLost,
           governmentAttentionAdded: item.governmentAttentionAdded,
           hardwareGpusDestroyed: item.hardwareGpusDestroyed ?? 0,
+          ...(item.salesText === undefined ? {} : { salesText: item.salesText }),
           researchOutputReductionPercent:
             item.researchOutputMultiplier === undefined
               ? 0
@@ -7499,7 +7508,7 @@ export function projectGameView(
             ? undefined
             : criticalAccessConfirmationPhrase(item.level);
         const safetyTests = (model: ModelState): number =>
-          modelSafetyReadout(state, model.id).safetyReportCount;
+          modelSafetyReadout(state, model.id).safetyTestCount;
         const unlockOwnerLab =
           unlockModel === undefined ? undefined : state.labs[unlockModel.ownerLabId];
         const unlockOwnerDefinition =

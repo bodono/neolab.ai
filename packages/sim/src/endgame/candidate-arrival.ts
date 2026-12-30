@@ -4,7 +4,7 @@
  */
 import type { DeepMutable } from "../engine/draft.ts";
 import type { SimulationTransaction } from "../engine/transaction.ts";
-import type { ModelId } from "../model/ids.ts";
+import type { LabId, ModelId } from "../model/ids.ts";
 import type { Tick } from "../model/units.ts";
 import type { GameState } from "../model/state.ts";
 
@@ -39,13 +39,28 @@ export function returnsFromReview(
   );
 }
 
-/** How many of the lab's other models have had their great day before this one. */
+/** Arrival windows so far. One model can have several, as each shutdown reopens the list. */
+const ARRIVALS_SHOWN_FLAG = "endgame:arrivals-shown";
+
+function arrivalsShown(state: Pick<GameState, "models" | "labs">, labId: LabId): number {
+  const shown = state.labs[labId]?.flags[ARRIVALS_SHOWN_FLAG];
+  return typeof shown === "number"
+    ? shown
+    : Object.values(state.models).filter(
+        ({ ownerLabId, flags }) => ownerLabId === labId && flags[ANNOUNCED_FLAG] === true,
+      ).length;
+}
+
+/** How many arrival windows the player has read before this one, so that each has new words. */
 export function earlierArrivals(
-  state: Pick<GameState, "models">,
+  state: Pick<GameState, "models" | "labs">,
   modelId: ModelId,
 ): number {
   const model = state.models[modelId];
   if (model === undefined) return 0;
+  const shown = state.labs[model.ownerLabId]?.flags[ARRIVALS_SHOWN_FLAG];
+  if (typeof shown === "number") return Math.max(0, shown - 1);
+  // A save from before they were counted knows only which models had their day.
   return Object.values(state.models).filter(
     (other) =>
       other.ownerLabId === model.ownerLabId &&
@@ -62,6 +77,7 @@ export function announceArrival(
   week: Tick,
 ): void {
   const arrivals = modelIds.filter((modelId) => !returnsFromReview(draft, modelId, week));
+  const shownBefore = arrivalsShown(draft, draft.run.playerLabId);
   for (const modelId of arrivals) {
     const model = draft.models[modelId];
     if (model !== undefined) model.flags[ANNOUNCED_FLAG] = true;
@@ -71,6 +87,8 @@ export function announceArrival(
       (draft.models[right]?.trainedAt ?? 0) - (draft.models[left]?.trainedAt ?? 0),
   )[0];
   if (newest === undefined) return;
+  const lab = draft.labs[draft.run.playerLabId];
+  if (lab !== undefined) lab.flags[ARRIVALS_SHOWN_FLAG] = shownBefore + 1;
   // The same week's evaluation pop-up would tell the same news in smaller words.
   draft.presentationQueue = draft.presentationQueue.filter(
     (item) =>
