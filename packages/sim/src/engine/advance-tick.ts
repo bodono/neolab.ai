@@ -269,6 +269,8 @@ function baselineSystems(): readonly TickSystem[] {
       priority: 1,
       run(tx, context): void {
         replaceRetiredModelsInService(tx, context.content);
+        // Before this week's work, so that none of it finishes for nothing.
+        callOffWarningsNobodyNeeds(tx, context.content);
       },
     },
     {
@@ -437,7 +439,6 @@ function baselineSystems(): readonly TickSystem[] {
       priority: 0,
       run(tx, context): void {
         if (holdAmbientSimulation(tx.read())) return;
-        callOffWarningsNobodyNeeds(tx, context.content);
         advanceAnomalyInvestigations(tx, context.content);
         updateAutonomyWeekly(tx, context.content);
         if (isProgressiveOpeningProtected(tx.read())) return;

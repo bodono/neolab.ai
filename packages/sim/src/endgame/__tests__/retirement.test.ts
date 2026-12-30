@@ -20,10 +20,12 @@ import { finaliseEndedRun } from "../../engine/score.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import {
   completeEvaluationProject,
+  investigateAnomaly,
   quoteEvaluation,
   startEvaluation,
 } from "../../evaluations/evaluations.ts";
 import { modelSafetyReadout } from "../../evaluations/safety-readout.ts";
+import { callOffWarningsNobodyNeeds } from "../../evaluations/warning-order.ts";
 import { calculateValuationTarget } from "../../finance/valuation.ts";
 import { createInitialMarketState } from "../../market/market.ts";
 import { createBareState } from "../../model/fixture.ts";
@@ -47,6 +49,7 @@ import {
   reconcileAutonomyModifiers,
 } from "../../models/autonomy.ts";
 import { autonomyHazard } from "../../models/autonomy-escalation.ts";
+import { modelIsShelved } from "../../models/shelved.ts";
 import { newestUsableModel } from "../../models/surviving.ts";
 import { formatGameWeekInText } from "../../presentation/calendar-copy.ts";
 import { calculateProjectCapacity } from "../../projects/capacity.ts";
@@ -74,7 +77,7 @@ import {
 } from "../containment-failure.ts";
 import { detectAndEnterDeploymentCrisis, nominateCandidate } from "../endgame-machine.ts";
 import { advanceLatentCandidateHazards } from "../latent-hazard.ts";
-import { replaceRetiredModelsInService } from "../model-service.ts";
+import { outOfServiceWarnings, replaceRetiredModelsInService } from "../model-service.ts";
 import {
   advanceRetirementRecovery,
   choosePostRetirementPath,
@@ -2516,6 +2519,67 @@ describe("canonical candidate retirement", () => {
         );
       },
     );
+
+    it("end the work on their warnings, and say so before the order", () => {
+      const { state, candidate } = labWithHistory();
+      const lab = state.labs[state.run.playerLabId];
+      if (lab === undefined) throw new Error("Fixture missing");
+      lab.finance.cash = cashMillions(1_000_000);
+      lab.aura.spendable = 1_000;
+      lab.aura.lifetime = 1_000;
+      const anomalyId = "run:anomaly:under-way" as AnomalyId;
+      const sourceEvaluationId = "run:evaluation:under-way" as EvaluationId;
+      state.evaluations[sourceEvaluationId] = {
+        id: sourceEvaluationId,
+        ownerLabId: lab.id,
+        modelId: candidate,
+        definitionId: PLAYER_EVALUATION_ID,
+        startedAt: state.run.tick,
+        completedAt: state.run.tick,
+        repeatIndex: 0,
+        method: "test fixture",
+        independence: 100,
+        observations: [],
+        anomalyIds: [anomalyId],
+      };
+      state.models[candidate]?.evaluations.push(sourceEvaluationId);
+      state.anomalies[anomalyId] = {
+        id: anomalyId,
+        ownerLabId: lab.id,
+        modelId: candidate,
+        sourceEvaluationId,
+        underlyingCase: "deceptive-intent",
+        observationCount: 1,
+        createdAt: state.run.tick,
+        trueSeverity: rating(50),
+        observedSeverity: rating(50),
+        status: "unresolved",
+      };
+      state.models[candidate]?.anomalies.push(anomalyId);
+      const order = createTransaction(state);
+      const projectId = investigateAnomaly(order, content, anomalyId);
+      order.update((draft) => {
+        const project = draft.projects[projectId];
+        if (project === undefined) throw new Error("Not ordered");
+        project.status = "active";
+        project.startedAt = draft.run.tick;
+        project.progress = 0.5;
+      });
+      const underWay = order.commit({ description: "look into it" }).state;
+      const model = underWay.models[candidate];
+      expect(model === undefined ? [] : outOfServiceWarnings(underWay, model)).toContain(
+        "The team stops looking into its warnings. The money spent on that is gone.",
+      );
+      const week = (from: Readonly<GameState>) => {
+        const tx = createTransaction(from);
+        callOffWarningsNobodyNeeds(tx, content);
+        return tx.commit({ description: "a week" }).state;
+      };
+      expect(week(underWay).projects[projectId]?.status).toBe("active");
+      const after = week(retire(underWay, candidate, "destroy-all-weights"));
+      expect(after.projects[projectId]?.status).toBe("cancelled");
+      expect(modelIsShelved(after, candidate)).toBe(true);
+    });
   });
 
   describe("models whose weights were already released", () => {
