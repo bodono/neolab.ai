@@ -267,7 +267,8 @@ function trainingStep(
   const cautions = [
     ...(promiseWarning === undefined ? [] : [promiseWarning]),
     // The same small run again and again falls behind, and nothing else says so.
-    ...((low + high) / 2 <= best
+    // A forecast is lopsided, so the middle of its range is not what to expect.
+    ...(quote.estimatedFrontierCapability <= best
       ? [
           `It probably won't beat your best model, at FC ${best.toFixed(0)}. A bigger or longer run might.`,
         ]

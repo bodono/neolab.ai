@@ -21,6 +21,8 @@ export interface ResearcherAssignmentInput {
 export interface ResearcherAssignmentQuote {
   readonly researcherId: ResearcherId;
   readonly assignment: ResearcherAssignmentInput;
+  /** The present lead, who takes the newcomer's old field in a change of places. */
+  readonly changesPlacesWith?: ResearcherId;
   readonly skillKey: string;
   readonly skillLevel: number;
   readonly blockers: readonly string[];
@@ -98,6 +100,7 @@ export function quoteResearcherAssignment(
   labId: LabId,
   researcherId: ResearcherId,
   assignment: ResearcherAssignmentInput,
+  changePlaces = false,
 ): ResearcherAssignmentQuote {
   const researcher = state.researchers[researcherId];
   const definition =
@@ -135,10 +138,11 @@ export function quoteResearcherAssignment(
       candidate.assignment?.kind === assignment.kind &&
       candidate.assignment.targetId === assignment.targetId,
   );
-  if (
-    (assignment.role === "lead" || assignment.role === "institutional") &&
-    peers.some((candidate) => candidate.assignment?.role === assignment.role)
-  ) {
+  const holder =
+    assignment.role === "lead" || assignment.role === "institutional"
+      ? peers.find((candidate) => candidate.assignment?.role === assignment.role)
+      : undefined;
+  if (holder !== undefined && !changePlaces) {
     blockers.push("That assignment already has a lead");
   }
   if (
@@ -155,6 +159,7 @@ export function quoteResearcherAssignment(
     skillKey,
     skillLevel: definition.skills[skillKey] ?? 0,
     blockers,
+    ...(holder === undefined || !changePlaces ? {} : { changesPlacesWith: holder.id }),
   };
 }
 
@@ -164,6 +169,7 @@ export function assignResearcher(
   labId: LabId,
   researcherId: ResearcherId,
   assignment: ResearcherAssignmentInput,
+  changePlaces = false,
 ): ResearcherAssignmentQuote {
   const quote = quoteResearcherAssignment(
     tx.read(),
@@ -171,6 +177,7 @@ export function assignResearcher(
     labId,
     researcherId,
     assignment,
+    changePlaces,
   );
   if (quote.blockers.length > 0) throw new Error(quote.blockers.join("; "));
   const previous = tx.read().researchers[researcherId]?.assignment;
@@ -183,8 +190,27 @@ export function assignResearcher(
       ...structuredClone(assignment),
       assignedAt: keepsAppointment ? previous.assignedAt : draft.run.tick,
     };
+    const other =
+      quote.changesPlacesWith === undefined
+        ? undefined
+        : draft.researchers[quote.changesPlacesWith];
+    if (other === undefined) return;
+    if (previous === undefined) delete other.assignment;
+    else other.assignment = { ...structuredClone(previous), assignedAt: draft.run.tick };
   });
   syncResearcherAbilityModifiers(tx, content, researcherId);
+  if (quote.changesPlacesWith !== undefined) {
+    syncResearcherAbilityModifiers(tx, content, quote.changesPlacesWith);
+    if (previous !== undefined) {
+      tx.emit({
+        kind: "researcher-assigned",
+        researcherId: quote.changesPlacesWith,
+        assignmentKind: previous.kind,
+        ...(previous.targetId === undefined ? {} : { targetId: previous.targetId }),
+        role: previous.role,
+      });
+    }
+  }
   tx.emit({
     kind: "researcher-assigned",
     researcherId,

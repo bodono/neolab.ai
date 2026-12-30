@@ -77,6 +77,18 @@ function rivalCandidate(state: DeepMutable<GameState>, weeks: number, index = 0)
 }
 
 describe("the race view", () => {
+  it("counts the weeks until another model may be nominated", () => {
+    const state = scenario("endgame-rival");
+    rivalCandidate(state, 60);
+    expect(race(state).launch.opensInWeeks).toBeUndefined();
+    state.endgameHistory.candidateDeclarationCooldownUntil = tick(state.run.tick + 51);
+    expect(race(state).launch).toMatchObject({
+      kind: "no-candidate",
+      opensInWeeks: 51,
+      detail: "You may nominate a model again in 51 weeks.",
+    });
+  });
+
   it("is absent until somebody has a candidate, and appears for a rival's", () => {
     const state = scenario("endgame-rival");
     expect(view(state).race).toBeUndefined();
@@ -170,7 +182,7 @@ describe("the race view", () => {
       "A is building the last of the four works.",
     );
     expect(line([lab("A", 4, 0), lab("B", 3, 1)])).toBe(
-      "A has all four works and waits for a model good enough.",
+      "A has all four works and waits for a model it dares to launch.",
     );
   });
 

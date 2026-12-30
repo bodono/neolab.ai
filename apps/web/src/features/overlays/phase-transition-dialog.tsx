@@ -52,6 +52,7 @@ const PHASE_COPY = {
     threshold: SCALING_PHASE_FRONTIER_CAPABILITY,
     pace: "Compute, capital, and headcount now set the pace.",
     ownModel: "Every other lab is having a meeting about it.",
+    otherModel: "Another lab got there first, and it isn't saying how.",
     next: `The Frontier era begins when any lab's model reaches Frontier Capability ${String(FRONTIER_PHASE_FRONTIER_CAPABILITY)}.`,
   },
   frontier: {
@@ -59,6 +60,7 @@ const PHASE_COPY = {
     threshold: FRONTIER_PHASE_FRONTIER_CAPABILITY,
     pace: "The race now turns on capability and safety evidence.",
     ownModel: "The meetings at the other labs no longer have an end time.",
+    otherModel: "It happened behind somebody's closed door, and no lab will say whose.",
     next: "AGI candidacy is ahead. Build evidence before you need it.",
   },
 } as const;
@@ -114,7 +116,7 @@ export function PhaseTransitionDialog({
         <h2 id="phase-transition-title">{copy.title}</h2>
         <p>
           {ownModelName === undefined
-            ? `World capability has reached ${String(copy.threshold)}.`
+            ? `World capability has reached ${String(copy.threshold)}. ${copy.otherModel}`
             : `${ownModelName} has reached ${String(copy.threshold)} before anybody else's model did. ${copy.ownModel}`}{" "}
           {copy.pace}
         </p>
