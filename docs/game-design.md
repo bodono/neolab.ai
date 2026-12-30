@@ -3763,7 +3763,7 @@ A rival candidate alone does not create the player's Deployment Crisis. It start
 
 - The clock runs at up to 4×, and stops for the decisions that only the player can make.
 - Every stage transition of the player's own crisis auto-pauses. A rival's candidacy and its finished launch pause too; the stages between them only move the race bar.
-- While any lab has a live candidate, a race bar on every page shows the player's next possible launch beside each rival's estimate, by name and in weeks.
+- While any lab has a live candidate, a race bar on every page shows the player's next possible launch beside each rival's estimate, by name and in weeks. While no rival has one, it says which rivals are closest and what they are building, as the World page does.
 - While the race is on, the clock restarts by itself when the last window closes or a crisis decision is answered. It stays stopped after a pause by hand, after a window that sends the player to another page, and while anything still needs an answer.
 - From nomination until the outcome, ordinary lab business waits: publication choices, research directions, and warnings about models nobody is using neither pause the clock nor open a window. They stay available on their own pages, and return when the crisis ends.
 - Every route, Deploy now, and the final order answer "Can we stop it?" with a low, medium, or severe risk of losing control. The answer uses only what the lab has measured, widens when little is known, and is never zero.

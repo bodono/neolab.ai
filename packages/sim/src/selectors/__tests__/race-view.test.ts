@@ -19,7 +19,9 @@ import { createTransaction } from "../../engine/transaction.ts";
 import type { CommandId, LabId } from "../../model/ids.ts";
 import type { GameState } from "../../model/state.ts";
 import { cashMillions, tick } from "../../model/units.ts";
+import { agiComponentBuildingFlag } from "../../rivals/candidate-programme-race.ts";
 import { projectGameView } from "../game-view.ts";
+import { nearestRivalLine } from "../race-view.ts";
 
 const content = validateCompiledContent(rawBundle);
 
@@ -122,8 +124,50 @@ describe("the race view", () => {
       shown.launch.detail,
     );
     expect(shown.launch.weeks).toBe(Number(parts?.[1]) + Number(parts?.[2]));
-    expect(shown.headline).toBe("No rival is preparing a launch yet. You are in front.");
+    expect(shown.headline).toMatch(
+      /^No rival is preparing a launch yet\. You are in front\./,
+    );
     expect(shown.position).toBeUndefined();
+  });
+
+  it("names the rivals that are closest while nobody has a candidate", () => {
+    const state = scenario("endgame-disputed-proof");
+    const rivalIds = Object.keys(state.world.rivals).sort() as LabId[];
+    const [last, ...finished] = AGI_COMPONENT_TYPES;
+    for (const labId of rivalIds) {
+      const lab = state.labs[labId];
+      if (lab === undefined || last === undefined) throw new Error("Rival missing");
+      for (const works of finished) lab.flags[agiComponentFlag(works)] = true;
+      lab.flags[agiComponentFlag(last)] = false;
+      lab.flags[agiComponentBuildingFlag(last)] = state.run.tick;
+    }
+    expect(race(state).headline).toBe(
+      "No rival is preparing a launch yet. You are in front. All four rivals are building the last of the four works.",
+    );
+  });
+
+  it("finds words for every stage of the rivals' works", () => {
+    const lab = (labName: string, completed: number, building: number) => ({
+      labName,
+      candidateWorks: { completed, building },
+    });
+    const line = nearestRivalLine;
+    expect(line([])).toBeUndefined();
+    // One building site is not close to anything yet.
+    expect(line([lab("A", 0, 1), lab("B", 0, 0)])).toBeUndefined();
+    expect(line([lab("A", 1, 0), lab("B", 0, 1)])).toBe("A has 1 of the 4 works.");
+    expect(line([lab("A", 2, 1), lab("B", 2, 0)])).toBe(
+      "A has 2 of the 4 works and is building the next.",
+    );
+    expect(line([lab("A", 2, 1), lab("B", 2, 2), lab("C", 1, 1)])).toBe(
+      "Two rivals have 2 of the 4 works and are building the next.",
+    );
+    expect(line([lab("A", 3, 1), lab("B", 3, 0)])).toBe(
+      "A is building the last of the four works.",
+    );
+    expect(line([lab("A", 4, 0), lab("B", 3, 1)])).toBe(
+      "A has all four works and waits for a model good enough.",
+    );
   });
 
   it("counts the proof before a nomination too, and says when none can start", () => {
