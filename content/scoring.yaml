@@ -1,13 +1,13 @@
 draftSchema: 1
 contentType: scoring-rules
 status: draft
-scoreVersion: score-v1
+scoreVersion: score-v2
 
 principles:
   spendable: false
   affectsSimulation: false
-  canBeNegativeBeforeFinalFloor: true
-  finalFloor: 0
+  canBeNegative: true
+  belowZeroIsNotMultiplied: true
   deterministicFromCanonicalEvents: true
   displayRawAndAdjustedScore: true
   onlineLeaderboardAtLaunch: false
@@ -114,18 +114,22 @@ endingAwards:
     ending.a-war-measured-in-milliseconds: 0
     ending.the-replication-threshold: 0
     ending.the-last-experiment: 0
-    ending.the-incubation-window: 0
-    ending.the-final-command-chain: 0
-    ending.the-grey-horizon: 0
-    ending.the-empty-patrol: 0
-    ending.the-tomb-atmosphere: 0
-    ending.every-side-was-certain: 0
-    ending.nobody-meant-it: 0
+    # Nobody is left: a point off for every person there was.
+    ending.the-incubation-window: -8000000000
+    ending.the-final-command-chain: -8000000000
+    ending.the-grey-horizon: -8000000000
+    ending.the-empty-patrol: -8000000000
+    ending.the-tomb-atmosphere: -8000000000
+    ending.every-side-was-certain: -8000000000
+    ending.nobody-meant-it: -8000000000
+  # How the game ended multiplies everything the lab earned. Losses go by what became
+  # of people: only the lab lost, or people lost control of an AI for good.
   victoryClassMultiplier:
-    full: 1.25
-    qualified: 1.10
+    full: 2.00
+    qualified: 1.50
     survival: 1.00
-    loss: 1.00
+    loss: 0.50
+    loss-of-control: 0.25
 
 difficultyMultiplier:
   fellowship: 0.75
@@ -134,8 +138,8 @@ difficultyMultiplier:
   unhinged-scaling: 1.50
 
 finalisation:
-  rawScoreFormula: floor(max(0, sum(allLedgerEntries)))
-  adjustedScoreFormula: floor(rawScore * difficultyMultiplier * victoryClassMultiplier)
+  rawScoreFormula: floor(sum(allLedgerEntries))
+  adjustedScoreFormula: "floor(rawScore * difficultyMultiplier * victoryClassMultiplier), or rawScore itself when it is below zero"
   tieBreakOrder:
     - higher-adjusted-score
     - higher-safe-stewardship-category

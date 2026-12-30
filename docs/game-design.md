@@ -735,7 +735,8 @@ Every run has a permanent **Score**, separate from cash and Aura. Score is never
 changes the simulation; it records what the lab accomplished. Famous papers, well-run safety work,
 prosperity milestones, facilities, research institutions, race progress, and the ending all award
 points. Reckless access does not award points merely for being risky, and severe unresolved safety
-failures can subtract points.
+failures can subtract points. How the game ended then multiplies the total, and human extinction
+takes off a point for every person. The score can go below zero.
 
 The dashboard shows the current total. The ending screen explains every award and penalty across
 six categories: Scientific Legacy, Safe Stewardship, Prosperity and Impact, Institution Building,
@@ -3419,8 +3420,8 @@ Score measures the quality and legacy of a completed run without becoming anothe
   entering the crisis with runway, and ratifying a real coalition award points.
 - **Endgame:** the ending supplies a large authored award. The Age of Superintelligence and Abundance receives
   11,500 base points because it is deliberately difficult; The Broadly Shared Future receives
-  10,000; A Cautious Golden Age 9,500; qualified victories 6,000–6,500; survival endings 500–1,500;
-  and losses no ending points.
+  10,000; A Cautious Golden Age 9,500; qualified victories 5,000–6,500; The Long Pause 5,000; and
+  losses no ending points. Human extinction costs 8,000,000,000: a point for every person there was.
 
 Every award produces a `ScoreLedgerEntry` with a stable semantic key, category, amount, source,
 tick, and explanation. Duplicate keys are rejected. Selling and rebuilding the same facility,
@@ -3429,13 +3430,26 @@ farm points.
 
 At the end of a run:
 
-`rawScore = floor(max(0, sum(scoreLedgerEntries)))`
+`rawScore = floor(sum(scoreLedgerEntries))`
 
 `adjustedScore = floor(rawScore × difficultyMultiplier × victoryClassMultiplier)`
 
 Difficulty multipliers are Fellowship `0.75`, Standard `1.00`, Frontier `1.25`, and Unhinged
-Scaling `1.50`. Full victories multiply by `1.25`, qualified victories by `1.10`, and other endings
-by `1.00`. Both raw and adjusted totals remain visible so difficulty never disguises what happened.
+Scaling `1.50`. How the game ended matters more than the difficulty:
+
+| How it ended                                       | Multiplier |
+| -------------------------------------------------- | ---------- |
+| Full victory                                       | `2.00`     |
+| Qualified victory                                  | `1.50`     |
+| The race stops (The Long Pause)                    | `1.00`     |
+| The lab loses, and people are still in charge      | `0.50`     |
+| People lose control of an AI for good, anybody's   | `0.25`     |
+| Human extinction                                   | none       |
+
+Extinction needs no multiplier, because its penalty is larger than any score. A score can go below
+zero, and then nothing multiplies it: a worse ending must never improve a score. The score boards
+and the ending page count every finished game by today's rules, also one that finished under older
+rules. Both raw and adjusted totals remain visible so difficulty never disguises what happened.
 Future global boards accept only full or qualified victories. Ties resolve by Safe Stewardship,
 then Prosperity and Impact, then fewer weeks after Crisis Start, then stable run ID. These constants
 and all individual milestone awards live in `content/scoring.yaml`.

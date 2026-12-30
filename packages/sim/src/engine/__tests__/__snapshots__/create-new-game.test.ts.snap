@@ -596,7 +596,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -1508,7 +1508,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -2405,7 +2405,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -3328,7 +3328,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -4225,7 +4225,7 @@ exports[`golden snapshots (all five leaders, standard difficulty) > base:leader.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -5174,7 +5174,7 @@ exports[`golden snapshots (remaining difficulties, DeepBrain) > base:difficulty.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -6110,7 +6110,7 @@ exports[`golden snapshots (remaining difficulties, DeepBrain) > base:difficulty.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,
@@ -7046,7 +7046,7 @@ exports[`golden snapshots (remaining difficulties, DeepBrain) > base:difficulty.
   "score": {
     "awardedKeys": {},
     "entries": [],
-    "scoreVersion": "score-v1",
+    "scoreVersion": "score-v2",
   },
   "talentMarket": {
     "lastRefreshedAt": 0,

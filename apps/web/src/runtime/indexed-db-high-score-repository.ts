@@ -12,6 +12,8 @@ const ENTRY_STORE = "high-score-entries";
 export interface IndexedDbHighScoreRepositoryOptions {
   readonly indexedDb?: IDBFactory;
   readonly databaseName?: string;
+  /** Ranks games that finished under older score rules by today's. */
+  readonly rules?: Parameters<typeof entriesForBoard>[2];
 }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
@@ -104,6 +106,7 @@ function parseEntry(value: unknown): HighScoreEntry {
 export class IndexedDbHighScoreRepository implements HighScoreRepository {
   readonly #factory: IDBFactory;
   readonly #databaseName: string;
+  readonly #rules: IndexedDbHighScoreRepositoryOptions["rules"];
   #databasePromise: Promise<IDBDatabase> | undefined;
 
   constructor(options: IndexedDbHighScoreRepositoryOptions = {}) {
@@ -112,6 +115,7 @@ export class IndexedDbHighScoreRepository implements HighScoreRepository {
       throw new Error("IndexedDB is not available in this browser");
     this.#factory = factory;
     this.#databaseName = options.databaseName ?? "neolab.ai-high-scores";
+    this.#rules = options.rules;
   }
 
   async list(board: HighScoreBoard): Promise<HighScoreEntry[]> {
@@ -120,7 +124,7 @@ export class IndexedDbHighScoreRepository implements HighScoreRepository {
     const completion = transactionCompletion(transaction);
     const values = await requestResult(transaction.objectStore(ENTRY_STORE).getAll());
     await completion;
-    return entriesForBoard(values.map(parseEntry), board);
+    return entriesForBoard(values.map(parseEntry), board, this.#rules);
   }
 
   async record(entry: HighScoreEntry): Promise<void> {

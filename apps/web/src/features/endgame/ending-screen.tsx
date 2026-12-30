@@ -490,16 +490,23 @@ function FinalScore({ view }: { readonly view: GameView }): ReactElement {
             <dt>Raw score</dt>
             <dd>{final.rawScore.toLocaleString("en-GB")}</dd>
           </div>
-          <div>
-            <dt>Difficulty</dt>
-            <dd>×{final.difficultyMultiplier.toFixed(2)}</dd>
-          </div>
-          <div>
-            <dt>How it ended</dt>
-            <dd>×{final.victoryClassMultiplier.toFixed(2)}</dd>
-          </div>
+          {final.rawScore < 0 ? null : (
+            <>
+              <div>
+                <dt>Difficulty</dt>
+                <dd>×{final.difficultyMultiplier.toFixed(2)}</dd>
+              </div>
+              <div>
+                <dt>How it ended</dt>
+                <dd>×{final.victoryClassMultiplier.toFixed(2)}</dd>
+              </div>
+            </>
+          )}
         </dl>
       </header>
+      {view.score.endingVerdict === undefined ? null : (
+        <p className="score-ending-verdict">{view.score.endingVerdict}</p>
+      )}
       <div className="ending-score-categories">
         {view.score.categories.map((category) => (
           <article

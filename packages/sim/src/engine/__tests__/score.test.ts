@@ -12,6 +12,8 @@ import type { GameState } from "../../model/state.ts";
 import { seed128 } from "../../random/seed.ts";
 import { calculateScoreView } from "../../selectors/score-view.ts";
 import { loadSaveEnvelope, createSaveEnvelope } from "../../persistence/envelope.ts";
+import { canonicalEndingConsequenceForId } from "../../endgame/ending-consequence.ts";
+import { endingClassForId } from "../../endgame/ending-class.ts";
 import { stateHash } from "../../persistence/hash.ts";
 import { advanceOneTick } from "../advance-tick.ts";
 import { createNewGame } from "../create-new-game.ts";
@@ -34,7 +36,7 @@ function newState(): GameState {
 
 describe("score rules content", () => {
   it("compiles the canonical categories, multipliers, and ending points", () => {
-    expect(content.scoreRules.scoreVersion).toBe("score-v1");
+    expect(content.scoreRules.scoreVersion).toBe("score-v2");
     expect(content.scoreRules.categories).toHaveLength(6);
     expect(content.scoreRules.difficultyMultiplier).toEqual({
       fellowship: 0.75,
@@ -43,10 +45,11 @@ describe("score rules content", () => {
       "unhinged-scaling": 1.5,
     });
     expect(content.scoreRules.victoryClassMultiplier).toEqual({
-      full: 1.25,
-      qualified: 1.1,
-      survival: 1.0,
-      loss: 1.0,
+      full: 2,
+      qualified: 1.5,
+      survival: 1,
+      loss: 0.5,
+      "loss-of-control": 0.25,
     });
     expect(
       content.scoreRules.endingBasePoints["base:ending.the-stewardship-compact"],
@@ -58,7 +61,7 @@ describe("score rules content", () => {
   });
 
   it("new runs carry the content score version", () => {
-    expect(newState().score.scoreVersion).toBe("score-v1");
+    expect(newState().score.scoreVersion).toBe("score-v2");
   });
 });
 
@@ -125,7 +128,7 @@ describe("awardScore", () => {
 });
 
 describe("calculateScoreView", () => {
-  it("sums per category, floors the display total, and keeps the raw sum", () => {
+  it("sums per category, and shows a total below zero as it is", () => {
     const tx = createTransaction(newState());
     awardScore(tx, {
       key: "a",
@@ -144,11 +147,11 @@ describe("calculateScoreView", () => {
     const state = tx.commit({ description: "score" }).state;
     const view = calculateScoreView(state);
     expect(view.runningTotal).toBe(-1700);
-    expect(view.displayTotal).toBe(0);
+    expect(view.displayTotal).toBe(-1700);
     expect(view.categoryTotals["score.scientific-legacy"]).toBe(300);
     expect(view.categoryTotals["score.safe-stewardship"]).toBe(-2000);
     expect(view.categoryTotals["score.endgame"]).toBe(0);
-    expect(view.scoreVersion).toBe("score-v1");
+    expect(view.scoreVersion).toBe("score-v2");
   });
 
   it("labels capability-tier awards from their tier instead of the model id", () => {
@@ -379,10 +382,121 @@ describe("finaliseScore", () => {
     finaliseEndedRun(tx, content);
     expect(tx.read().score.final).toMatchObject({
       rawScore: 10_001,
-      adjustedScore: 15_626,
+      adjustedScore: 25_002,
       difficultyMultiplier: 1.25,
-      victoryClassMultiplier: 1.25,
+      victoryClassMultiplier: 2,
       leaderboardEligibility: "winning-run",
     });
+  });
+
+  function finished(
+    slug: string,
+    options: {
+      readonly science?: number;
+      readonly difficulty?: string;
+      readonly scoreVersion?: string;
+    } = {},
+  ): GameState {
+    const state = structuredClone(
+      ended(
+        contentId(`base:ending.${slug}`),
+        endingClassForId(contentId(`base:ending.${slug}`)) === "full" ? "won" : "lost",
+      ),
+    ) as DeepMutable<GameState>;
+    state.run.difficultyId = contentId(
+      `base:difficulty.${options.difficulty ?? "standard"}`,
+    );
+    state.score.scoreVersion = options.scoreVersion ?? state.score.scoreVersion;
+    const tx = createTransaction(state);
+    awardScore(tx, {
+      key: "science",
+      categoryId: "score.scientific-legacy",
+      amount: options.science ?? 100_000,
+      source: { kind: "system" },
+      explanationKey: "score.fixture.science",
+    });
+    finaliseEndedRun(tx, content);
+    return tx.commit({ description: "finished" }).state;
+  }
+  const adjusted = (...args: Parameters<typeof finished>): number =>
+    finished(...args).score.final?.adjustedScore ?? Number.NaN;
+
+  it("scores the same lab by how its game ended", () => {
+    expect(adjusted("the-broadly-shared-future")).toBe(220_000);
+    expect(adjusted("miracle-terms-and-conditions-apply")).toBe(159_750);
+    expect(adjusted("the-long-pause")).toBe(105_000);
+    expect(adjusted("rival-ascendance")).toBe(50_000);
+    expect(adjusted("emergency-shutdown")).toBe(50_000);
+    expect(adjusted("no-one-holds-the-off-switch")).toBe(25_000);
+    expect(adjusted("the-door-opened-elsewhere")).toBe(25_000);
+  });
+
+  it("takes a point off for every person when nobody is left, whatever the lab did", () => {
+    expect(adjusted("the-empty-patrol")).toBe(-7_999_900_000);
+    expect(
+      adjusted("the-grey-horizon", {
+        science: 10_000_000,
+        difficulty: "unhinged-scaling",
+      }),
+    ).toBe(-7_990_000_000);
+    for (const endingId of Object.keys(content.scoreRules.endingBasePoints)) {
+      const slug = endingId.replace("base:ending.", "");
+      const nobodyIsLeft = canonicalEndingConsequenceForId(endingId) === "extinction";
+      expect(adjusted(slug, { science: 0 }) < 0, slug).toBe(nobodyIsLeft);
+    }
+    const view = calculateScoreView(finished("the-empty-patrol"), content);
+    expect(view.endingVerdict).toContain("for every person");
+    expect(view.categories.at(-1)?.entries).toMatchObject([
+      {
+        explanation: "The final ending: The Empty Patrol",
+        amountLabel: "-8,000,000,000",
+      },
+    ]);
+  });
+
+  it("does not let a bad ending improve a score below zero", () => {
+    const inDebt = { science: -3000, difficulty: "unhinged-scaling" };
+    expect(adjusted("rival-ascendance", inDebt)).toBe(-3000);
+    expect(adjusted("no-one-holds-the-off-switch", inDebt)).toBe(-3000);
+    expect(
+      calculateScoreView(finished("rival-ascendance", inDebt), content).endingVerdict,
+    ).toContain("below zero");
+  });
+
+  it("finishes a game begun under the older rules by today's, and still counts it", () => {
+    const { score } = finished("rival-ascendance", { scoreVersion: "score-v1" });
+    expect(score.scoreVersion).toBe("score-v2");
+    expect(score.final).toMatchObject({
+      adjustedScore: 50_000,
+      leaderboardEligibility: "local-only",
+    });
+    expect(
+      finished("rival-ascendance", { scoreVersion: "score-v0" }).score.final,
+    ).toMatchObject({ leaderboardEligibility: "ineligible" });
+  });
+
+  it("shows a game that finished long ago by today's rules, and says what its ending did", () => {
+    const old = structuredClone(finished("the-empty-patrol")) as DeepMutable<GameState>;
+    const final = old.score.final ?? expect.fail("the game has a final score");
+    const ending = old.score.entries.at(-1) ?? expect.fail("the ending has an entry");
+    ending.amount = 0;
+    final.categoryTotals["score.endgame"] = 0;
+    final.rawScore = 100_000;
+    final.adjustedScore = 100_000;
+    const view = calculateScoreView(old, content);
+    expect(view.final).toMatchObject({
+      rawScore: -7_999_900_000,
+      adjustedScore: -7_999_900_000,
+    });
+    expect(view.categoryTotals["score.endgame"]).toBe(-8_000_000_000);
+    expect(view.runningTotal).toBe(view.final?.rawScore);
+    expect(view.endings.map((ending) => ending.effectLabel)).toEqual([
+      "×2",
+      "×1.5",
+      "×1",
+      "×0.5",
+      "×0.25",
+      "-8,000,000,000",
+    ]);
   });
 });

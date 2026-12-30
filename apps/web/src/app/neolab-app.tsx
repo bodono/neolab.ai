@@ -102,7 +102,7 @@ function NeolabRoutes(): ReactElement {
   const [persistenceError, setPersistenceError] = useState<string>();
   const saveRepository = useMemo<SaveRepository>(() => new IndexedDbSaveRepository(), []);
   const highScoreRepository = useMemo<HighScoreRepository>(
-    () => new IndexedDbHighScoreRepository(),
+    () => new IndexedDbHighScoreRepository({ rules: content.scoreRules }),
     [],
   );
   const [highScoreBoards, setHighScoreBoards] = useState<

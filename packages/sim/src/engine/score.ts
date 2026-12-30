@@ -1,6 +1,5 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
-import { endingClassForId } from "../endgame/ending-class.ts";
 import {
   deriveProsperityProgrammes,
   findProsperityProgramme,
@@ -13,7 +12,14 @@ import type {
   ScoreCategoryId,
   ScoreLedgerEntry,
 } from "../model/state.ts";
+import { finalScoreMaths } from "./final-score.ts";
 import type { SimulationTransaction } from "./transaction.ts";
+
+/**
+ * Older rules under which a lab earned the same points; only the ending was worth less.
+ * A game begun under them finishes under today's rules and still counts for the boards.
+ */
+const CARRIED_SCORE_VERSIONS: ReadonlySet<string> = new Set(["score-v1"]);
 
 export const SCORE_CATEGORY_IDS: readonly ScoreCategoryId[] = [
   "score.scientific-legacy",
@@ -456,32 +462,26 @@ export function finaliseScore(
         .reduce((sum, entry) => sum + entry.amount, 0),
     ]),
   ) as Record<ScoreCategoryId, number>;
-  const ledgerTotal = Object.values(categoryTotals).reduce(
-    (sum, value) => sum + value,
-    0,
-  );
-  const rawScore = Math.floor(Math.max(0, ledgerTotal));
-  const difficultyKey = state.run.difficultyId.replace(/^base:difficulty\./, "");
-  const difficultyMultiplier = content.scoreRules.difficultyMultiplier[difficultyKey];
-  if (difficultyMultiplier === undefined) {
-    throw new Error(`No score multiplier for difficulty ${state.run.difficultyId}`);
-  }
-  const endingClass = endingClassForId(endingId);
-  const victoryClassMultiplier = content.scoreRules.victoryClassMultiplier[endingClass];
+  const scoreVersion = CARRIED_SCORE_VERSIONS.has(state.score.scoreVersion)
+    ? content.scoreRules.scoreVersion
+    : state.score.scoreVersion;
   const final: FinalScoreRecord = {
-    rawScore,
-    adjustedScore: Math.floor(rawScore * difficultyMultiplier * victoryClassMultiplier),
+    ...finalScoreMaths(
+      categoryTotals,
+      state.run.difficultyId,
+      endingId,
+      content.scoreRules,
+    ),
     categoryTotals,
-    difficultyMultiplier,
-    victoryClassMultiplier,
     leaderboardEligibility:
-      state.score.scoreVersion !== content.scoreRules.scoreVersion
+      scoreVersion !== content.scoreRules.scoreVersion
         ? "ineligible"
         : state.run.status === "won"
           ? "winning-run"
           : "local-only",
   };
   tx.update((draft) => {
+    draft.score.scoreVersion = scoreVersion;
     draft.score.final = structuredClone(final);
   });
   return final;

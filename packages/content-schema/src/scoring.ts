@@ -47,13 +47,14 @@ export const scoringFileSchema = z
     endingAwards: z
       .object({
         category: z.literal("score.endgame"),
-        basePoints: z.record(z.string().regex(/^ending\.[a-z0-9-]+$/), z.number().min(0)),
+        basePoints: z.record(z.string().regex(/^ending\.[a-z0-9-]+$/), z.number().int()),
         victoryClassMultiplier: z
           .object({
             full: z.number().positive(),
             qualified: z.number().positive(),
             survival: z.number().positive(),
             loss: z.number().positive(),
+            "loss-of-control": z.number().positive(),
           })
           .strict(),
       })
@@ -83,6 +84,7 @@ export interface ScoreRulesDefinition {
     qualified: number;
     survival: number;
     loss: number;
+    "loss-of-control": number;
   }>;
   /** Keyed by difficulty short name (matching `difficulty.<name>`). */
   readonly difficultyMultiplier: Readonly<Record<string, number>>;

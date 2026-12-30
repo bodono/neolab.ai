@@ -1707,11 +1707,8 @@ function validateScoring(
   }
 
   for (const [endingId, points] of Object.entries(content.scoreRules.endingBasePoints)) {
-    if (
-      !/^base:ending\.[a-z0-9-]+$/.test(endingId) ||
-      !Number.isFinite(points) ||
-      points < 0
-    ) {
+    // Extinction takes points off, so an award may be below zero.
+    if (!/^base:ending\.[a-z0-9-]+$/.test(endingId) || !Number.isInteger(points)) {
       issue(
         issues,
         "release-blocking",
