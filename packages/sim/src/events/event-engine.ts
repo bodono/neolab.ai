@@ -584,7 +584,7 @@ function precommitOutcomes(
  * conditions that decide whether an event fires read the lab's own practical
  * control and security, before its buildings and research.
  */
-function readShownMetric(
+export function readShownMetric(
   state: GameState,
   metric: Parameters<typeof readMetric>[1],
 ): number {

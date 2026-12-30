@@ -357,9 +357,15 @@ export function CandidateCustodyPanel({
             <header>
               <div>
                 <span>CONTAINMENT REVIEW · NO LUCK INVOLVED</span>
-                <strong>{`Preparedness ${artifact.incidentReview.preparedness.toFixed(1)} / ${artifact.incidentReview.requiredPreparedness.toFixed(1)}`}</strong>
+                <strong>
+                  {artifact.incidentReview.closedBy === "retirement"
+                    ? "A review cannot close this one"
+                    : `Preparedness ${artifact.incidentReview.preparedness.toFixed(1)} / ${artifact.incidentReview.requiredPreparedness.toFixed(1)}`}
+                </strong>
               </div>
-              <b>{`${formatValuation(artifact.incidentReview.cashCostMillions)} · ${String(artifact.incidentReview.auraCost)} Aura`}</b>
+              {artifact.incidentReview.closedBy === "retirement" ? null : (
+                <b>{`${formatValuation(artifact.incidentReview.cashCostMillions)} · ${String(artifact.incidentReview.auraCost)} Aura`}</b>
+              )}
             </header>
             <dl>
               <div>
@@ -473,7 +479,8 @@ export function CandidateCustodyPanel({
                 )}
               </button>
             ) : null}
-            {artifact.incidentReview === undefined ? null : (
+            {artifact.incidentReview === undefined ||
+            artifact.incidentReview.closedBy === "retirement" ? null : (
               <button
                 className="candidate-incident-review-command"
                 type="button"

@@ -607,7 +607,9 @@ export function officeNote(
     return "I have two folders for you now. One of them is a question.";
   }
   if (office?.promise !== undefined) {
-    return "So far, so good. I have stopped bringing the red pen.";
+    return office.promisesBroken > 0
+      ? "So far, so good. I still bring the red pen, because of last time."
+      : "So far, so good. I have stopped bringing the red pen.";
   }
   if (favourOwed(lab)) {
     return "I owe you one. I have written it down, which makes it official.";

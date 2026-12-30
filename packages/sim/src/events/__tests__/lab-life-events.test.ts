@@ -61,6 +61,27 @@ const ownEligible = (state: GameState): readonly EventDefinition[] =>
     return definition?.labId === undefined ? [] : [definition];
   });
 
+describe("what a window says the lab can spend", () => {
+  it("counts what it has today, not what it had when the letter was written", () => {
+    const tx = createTransaction(stateFor(contentId("base:leader.sam-altmann"), 20));
+    instantiateEvent(tx, content, contentId("base:event.market.ai-washing"), {
+      source: "opportunity",
+    });
+    const state = structuredClone(
+      tx.commit({ description: "a letter" }).state,
+    ) as DeepMutable<GameState>;
+    const shown = () =>
+      projectEventQueueView(state, content).items[0]?.evidence.find(
+        ({ metric }) => metric === "player.aura.spendable",
+      )?.value;
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    expect(shown()).toBe(lab.aura.spendable);
+    lab.aura.spendable += 3;
+    expect(shown()).toBe(lab.aura.spendable);
+  });
+});
+
 describe("events that only one lab has", () => {
   it.each(leaders.map((leader) => [leader.displayName, leader] as const))(
     "gives %s's lab its own events and nobody else's",

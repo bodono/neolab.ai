@@ -111,12 +111,20 @@ function OrderBuildings({
     );
   }
   return (
-    <button
-      type="button"
-      className="secondary compact"
-      onClick={() => onOrder(orderNow.facilityIds)}
-    >
-      Order {count === 1 ? (name ?? "it") : `all ${String(count)}`} · {price}
-    </button>
+    <>
+      <button
+        type="button"
+        className="secondary compact"
+        onClick={() => onOrder(orderNow.facilityIds)}
+      >
+        Order {count === 1 ? (name ?? "it") : `all ${String(count)}`} · {price}
+      </button>
+      {orderNow.slotsEach > 1 ? (
+        <small className="agi-component-road-total">
+          {count === 1 ? "It holds" : "Each holds"} {orderNow.slotsEach} of the lab's{" "}
+          {orderNow.slotsInAll} project slots until it is finished.
+        </small>
+      ) : null}
+    </>
   );
 }

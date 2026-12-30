@@ -29,6 +29,7 @@ import { seed128 } from "../../random/seed.ts";
 import { createTransaction } from "../../engine/transaction.ts";
 import { putOrderedWarningsFirst } from "../../evaluations/warning-order.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
+import { calculateProjectCapacity } from "../capacity.ts";
 import {
   forecastQueue,
   planQueuedProjectStarts,
@@ -681,6 +682,9 @@ describe("the road to an AGI", () => {
     expect(road(state)?.orderNow).toEqual({
       facilityIds: ids,
       cashCostMillions: ids.reduce((sum, id) => sum + cost(id), 0),
+      slotsEach: 2,
+      slotsInAll: calculateProjectCapacity(state, content, state.run.playerLabId)
+        .majorProjectSlots,
     });
   });
 
