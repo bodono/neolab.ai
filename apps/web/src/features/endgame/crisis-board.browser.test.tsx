@@ -1868,6 +1868,13 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(clocks()).not.toContain("Rival window");
     expect(clocks()).toContain("TIME SPENT");
+
+    // Nothing has been spent in the week that it begins.
+    const now = finalReviewView();
+    if (!now.endgame.active) throw new Error("The crisis is missing");
+    const begun = { ...now, race, endgame: { ...now.endgame, weeksInCrisis: 0 } };
+    act(() => root.render(<CrisisBoard view={begun} runtime={runtime} />));
+    expect(clocks()).not.toContain("TIME SPENT");
   });
 
   it("warns what a rival would do before each choice it would hear of", () => {

@@ -31,6 +31,7 @@ import { projectGameView } from "../../selectors/game-view.ts";
 import {
   AUTONOMY_MODIFIER_TAG,
   STANDING_AUTONOMY_REQUIREMENTS,
+  autonomyBenefitLabel,
   autonomyCostLabel,
   processStandingAutonomyUnlocks,
   quoteStandingAutonomy,
@@ -178,6 +179,14 @@ function autonomyModifier(state: GameState, target: string) {
 }
 
 describe("the Autonomy Programme", () => {
+  it("promises no faster research to a lab that has nothing left to find", () => {
+    const rule = CANDIDATE_ACCESS_RULES[5];
+    expect(autonomyBenefitLabel(rule, 100)).toContain("Research output ×");
+    const finished = autonomyBenefitLabel(rule, 100, true);
+    expect(finished).not.toContain("×");
+    expect(finished).toContain("nothing left to find");
+  });
+
   it("unlocks its ladder at the visible capability-tier thresholds", () => {
     expect(
       ([1, 2, 3, 4, 5] as const).map(

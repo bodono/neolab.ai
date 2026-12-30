@@ -1272,10 +1272,13 @@ function ResearchDirectionChoice({
 export function ResearchReviewDialog({
   runtime,
   view,
+  carriesOn = false,
   onLater,
 }: {
   readonly runtime: BrowserGameRuntime;
   readonly view: GameView;
+  /** The player asked for time to start again by itself after each window. */
+  readonly carriesOn?: boolean;
   /** Present when the choices may wait, so the window can be closed. */
   readonly onLater?: () => void;
 }): ReactElement {
@@ -1355,7 +1358,7 @@ export function ResearchReviewDialog({
             </button>
           ) : (
             <strong>
-              {view.race === undefined
+              {view.race === undefined && !carriesOn
                 ? "After the last choice, use Resume time when you are ready."
                 : "Time starts again after the last choice."}
             </strong>

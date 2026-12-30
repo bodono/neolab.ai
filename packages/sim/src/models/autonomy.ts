@@ -108,9 +108,13 @@ function formatMultiplier(value: number): string {
 export function autonomyBenefitLabel(
   rule: CandidateAccessRule,
   measuredCapability: number,
+  /** Every programme is finished, so faster research brings nothing. */
+  nothingLeftToFind = false,
 ): string {
   const parts: string[] = [];
-  if (rule.accelerationMultiplier > 1) {
+  if (rule.accelerationMultiplier > 1 && nothingLeftToFind) {
+    parts.push("Faster research, but your programmes have nothing left to find");
+  } else if (rule.accelerationMultiplier > 1) {
     const actual = accessAcceleration(rule, measuredCapability);
     parts.push(
       actual >= rule.accelerationMultiplier

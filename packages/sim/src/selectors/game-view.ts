@@ -288,6 +288,7 @@ import {
   retiredAs,
   type ModelRetirement,
 } from "../models/surviving.ts";
+import { capabilityResearchIsFinished } from "../events/finished-research.ts";
 import { classifyCapabilityTier, tierExplainedBefore } from "../models/tiers.ts";
 import {
   launchesReopenAt,
@@ -6327,7 +6328,11 @@ function projectModels(
         measuredCapability,
         currentResearchMultiplier: accessAcceleration(currentRule, measuredCapability),
         fullAccelerationCapability: FULL_ACCELERATION_CAPABILITY,
-        benefitLabel: autonomyBenefitLabel(currentRule, measuredCapability),
+        benefitLabel: autonomyBenefitLabel(
+          currentRule,
+          measuredCapability,
+          capabilityResearchIsFinished(lab),
+        ),
         costLabel: autonomyCostLabel(currentRule),
         exposedSystems: currentRule.exposedSystems,
         riskLabel:
@@ -6355,7 +6360,11 @@ function projectModels(
             evidenceQualityBonus: quote.rule.evidenceQualityBonus,
             safetyTone: safety.tone,
             safetyLabel: safety.label,
-            benefitLabel: autonomyBenefitLabel(quote.rule, measuredCapability),
+            benefitLabel: autonomyBenefitLabel(
+              quote.rule,
+              measuredCapability,
+              capabilityResearchIsFinished(lab),
+            ),
             costLabel: autonomyCostLabel(quote.rule),
             exposedSystems: quote.rule.exposedSystems,
             current: level === currentLevel,
@@ -7496,6 +7505,10 @@ export function projectGameView(
         const rule = CANDIDATE_ACCESS_RULES[item.level];
         const safety = autonomySafety(item.level);
         const unlockModel = state.models[item.modelId];
+        const unlockLab =
+          unlockModel === undefined ? undefined : state.labs[unlockModel.ownerLabId];
+        const nothingLeftToFind =
+          unlockLab !== undefined && capabilityResearchIsFinished(unlockLab);
         const accessConfirmationPhrase =
           unlockModel !== undefined &&
           labHasGrantedAccess(state, unlockModel.ownerLabId, item.level)
@@ -7547,6 +7560,7 @@ export function projectGameView(
                   benefitLabel: autonomyBenefitLabel(
                     CANDIDATE_ACCESS_RULES[usual.level],
                     unlockModel?.measuredCapability?.frontierCapability ?? 0,
+                    nothingLeftToFind,
                   ),
                 },
               }),
@@ -7563,6 +7577,7 @@ export function projectGameView(
           benefitLabel: autonomyBenefitLabel(
             rule,
             unlockModel?.measuredCapability?.frontierCapability ?? 0,
+            nothingLeftToFind,
           ),
           exposedSystems: rule.exposedSystems,
           ...(accessConfirmationPhrase === undefined
