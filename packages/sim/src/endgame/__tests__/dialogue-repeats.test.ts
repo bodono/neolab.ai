@@ -50,6 +50,8 @@ describe("what the candidate says", () => {
     });
     expect(heard[0]).toContain("I know where the new edges are.");
     expect(new Set(heard).size).toBe(3);
+    // All three in one week, and the page tells its lines apart by their ids.
+    expect(new Set(character.dialogueLines.map(({ id }) => id)).size).toBe(3);
   });
 
   it("does not read out the last candidate's script", () => {

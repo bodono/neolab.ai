@@ -90,6 +90,9 @@ describe("every page of saved games", () => {
     Object.defineProperty(Element.prototype, "scrollIntoView", realScroll ?? {});
   };
   const realConsoleError = console.error;
+  // React's development build notes every render here, with all its data, and
+  // nobody ever empties the list.
+  const realMeasure = performance.measure.bind(performance);
   const onError = (event: ErrorEvent): void => {
     event.preventDefault();
     complaints.push(event.message);
@@ -97,6 +100,7 @@ describe("every page of saved games", () => {
 
   beforeAll(() => {
     countScrolls();
+    performance.measure = (name) => new PerformanceMark(name);
     console.error = (...parts: unknown[]) => {
       complaints.push(parts.map(String).join(" "));
     };
@@ -106,6 +110,7 @@ describe("every page of saved games", () => {
   afterAll(() => {
     scrollForReal();
     console.error = realConsoleError;
+    performance.measure = realMeasure;
     window.removeEventListener("error", onError);
   });
 

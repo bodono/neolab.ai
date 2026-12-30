@@ -7022,10 +7022,13 @@ export function projectGameView(
     // Recurring settlements are already represented by incomeLabel and its
     // source breakdown. Repeating the latest payment here made +7 recurring
     // beside +4 customer-serving look like +11, even though +4 was inside +7.
+    // A change that rounds to nothing, or that found no Aura to take, is no news.
     recentChanges: latestAuraEntries(state, context.viewerLabId)
       .filter(
         (entry) =>
-          entry.category !== "institution" && entry.category !== "customer-serving",
+          entry.category !== "institution" &&
+          entry.category !== "customer-serving" &&
+          Math.round(Math.abs(entry.appliedDelta)) > 0,
       )
       .map((entry) => ({
         id: entry.id,

@@ -390,6 +390,11 @@ export function renderAiDialogue(
     memories,
     access,
   };
+  // Access can change twice in one week, and each line needs an id of its own.
+  const idStart = `ai-dialogue:${String(state.run.tick)}:${moment}:`;
+  const saidThisWeek = (state.aiCharacter?.dialogueLines ?? []).filter(({ id }) =>
+    id.startsWith(idStart),
+  ).length;
   return PRIVILEGED_DIALOGUE_TEMPLATES.filter(
     (template) =>
       template.moment === moment &&
@@ -402,7 +407,7 @@ export function renderAiDialogue(
       const lines = template.lines(access);
       const line = lines[timesSaid(state, template, access) % lines.length] ?? "";
       return {
-        id: `ai-dialogue:${String(state.run.tick)}:${moment}:${String(index)}`,
+        id: `${idStart}${String(saidThisWeek + index)}`,
         templateId: template.id,
         createdAt: state.run.tick,
         text: `${model.displayName}: ${line}`,
