@@ -36,6 +36,8 @@ export const PACT_TERMS = [
 export const PACT_GAP_WEEKS = 40;
 /** A broken word takes at least this long to show. */
 export const RIVAL_CAUGHT_AFTER_WEEKS = 6;
+/** With less of the pact left than this, there is nothing to be done about it. */
+const RIVAL_CAUGHT_WEEKS_LEFT = 4;
 const RIVAL_CAUGHT_WEEKLY = { minimum: 0.01, intelligence: 0.03 } as const;
 const INFORMED_INTELLIGENCE = 50;
 
@@ -378,6 +380,7 @@ export function updatePactWeekly(
     active.player === "keeping" &&
     active.rivalCaught !== true &&
     now >= active.startedAt + RIVAL_CAUGHT_AFTER_WEEKS &&
+    now <= active.endsAt - RIVAL_CAUGHT_WEEKS_LEFT &&
     active.rivals.some((rival) => !rival.keeping) &&
     random.uniform(randomKey("pacing-pact", "rival-caught", String(now))) <
       RIVAL_CAUGHT_WEEKLY.minimum +

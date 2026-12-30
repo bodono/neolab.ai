@@ -1,6 +1,8 @@
 import {
   formatValuation,
+  isShownEffect,
   modifierEffectPreview,
+  shownFlagLine,
   type EventQueueOptionView,
 } from "@neolab/sim/public";
 
@@ -103,7 +105,7 @@ export function describeEventEffect(
         researcherName ?? "this researcher"
       })`;
     case "set-flag":
-      return humaniseIdentifier(effect.flag);
+      return shownFlagLine(effect) ?? humaniseIdentifier(effect.flag);
     case "add-modifier": {
       const description = modifierEffectPreview(
         effect.target,
@@ -118,7 +120,7 @@ export function describeEventEffect(
     }
     case "schedule-effects": {
       const later = effect.effects
-        .filter(({ kind }) => kind !== "set-flag")
+        .filter(isShownEffect)
         .map((part) => describeEventEffect(part, researcherName));
       const weeks = `${String(effect.dueInWeeks)} week${effect.dueInWeeks === 1 ? "" : "s"}`;
       return later.length === 0

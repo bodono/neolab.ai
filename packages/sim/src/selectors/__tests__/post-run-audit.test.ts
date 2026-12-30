@@ -290,6 +290,7 @@ describe("what the final report says about a lab that ran out of money", () => {
       impactReason: "This was the money that the lab lived on.",
     });
     expect(audit?.counterfactuals.map(({ title }) => title)).toEqual([
+      "A model on sale",
       "Money before it ran out",
     ]);
     expect(audit?.mechanicalCauses.weakestGates).toEqual([
@@ -989,7 +990,7 @@ describe("post-run candidate reconstruction", () => {
     expect(missed("emergency-failed", 0.09)).toMatchObject({
       changedAssumption: 'Suppose the last order had been "Trip".',
       modelledEffect:
-        "It had a 60% chance of stopping the model. The order you gave had 9%. Neither was ever certain.",
+        "Its chance of stopping the model was 60%. The order you gave had 9%. Neither was ever certain.",
     });
     expect(missed("emergency-failed", 0.58)).toBeUndefined();
     expect(missed("emergency-contained", 0.09)).toBeUndefined();

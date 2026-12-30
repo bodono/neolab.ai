@@ -1256,6 +1256,42 @@ describe("projectGameView", () => {
     expect(plans()).toBeUndefined();
   });
 
+  it("names the generation after the one on sale, whatever a rival is said to have", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const next = () =>
+      projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).compute.nextGeneration;
+    state.world.currentGpuGenerationId = contentId("base:gpu.hopper");
+    const [rivalId] = Object.keys(state.world.rivals) as LabId[];
+    if (rivalId === undefined) throw new Error("no rival");
+    // A noisy report that is well past the next mark used to skip a generation.
+    state.world.rivalSignals = [
+      {
+        id: "signal:loud",
+        labId: rivalId,
+        kind: "benchmark",
+        occurredAt: state.run.tick,
+        subjectId: "run:model:rival",
+        actualValue: 72,
+        noiseUnit: 1,
+        baseErrorRadius: 8,
+        summary: "A benchmark",
+      },
+    ];
+    expect(next()).toMatchObject({
+      displayName: "Blackwell",
+      unlockAtWorldFrontierCapability: 68,
+    });
+    // One that is far too low used to offer the generation that is on sale already.
+    state.world.rivalSignals = [];
+    expect(next()?.displayName).toBe("Blackwell");
+    state.world.currentGpuGenerationId = contentId("base:gpu.kolmogorov");
+    expect(next()).toBeUndefined();
+  });
+
   it("reveals buildable facilities plus exactly one prerequisite wave", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const project = () =>

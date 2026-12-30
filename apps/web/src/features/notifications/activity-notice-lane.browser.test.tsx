@@ -50,6 +50,30 @@ describe("ActivityNoticeLane", () => {
     mount.remove();
   });
 
+  it("says that the pact is over and who kept it, until it is dismissed", () => {
+    const pactNews = { key: "pact:12", text: "The pact has run its course. Cards came." };
+    act(() => {
+      root.render(
+        <ActivityNoticeLane
+          view={{ ...rivalProjectView(), pactNews }}
+          suppressed={false}
+          onAcknowledgePresentation={vi.fn()}
+          onInspectAccess={vi.fn()}
+          onInspectRival={vi.fn()}
+          onInspectResearcher={vi.fn()}
+          onPutFirst={vi.fn()}
+        />,
+      );
+    });
+    const notice = mount.querySelector(".pact-news");
+    expect(notice?.textContent).toContain("Every lab is back at full speed");
+    expect(notice?.textContent).toContain("Cards came.");
+    act(() => notice?.querySelector("button")?.click());
+    expect(mount.querySelector(".pact-news")).toBeNull();
+    // The next notice was waiting behind it.
+    expect(mount.querySelector(".rival-component-update")).not.toBeNull();
+  });
+
   it("shows rival AGI project updates as a side notice", () => {
     const onInspectRival = vi.fn();
     act(() => {

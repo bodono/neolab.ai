@@ -7,6 +7,12 @@ export function noteSourceId(about: NoteSubject): string {
   return `ambient:${about}`;
 }
 
+type NoteSubject = "ai" | "office" | "pact" | "whistleblowing";
+
+export function noteSourceId(about: NoteSubject): string {
+  return `ambient:${about}`;
+}
+
 /** A line in the lab feed that nobody has to answer. */
 export function writeNote(
   tx: SimulationTransaction,
