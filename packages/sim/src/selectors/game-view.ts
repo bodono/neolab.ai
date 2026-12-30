@@ -400,7 +400,6 @@ import {
   projectLeaderBanter,
   type LeaderBanterPresentationQueueItemView,
 } from "../rivals/leader-banter.ts";
-import { visibleWorldFrontierCapability } from "../rivals/signals.ts";
 import {
   modifierEffectPreview,
   modifierTargetDisplayLabel,
@@ -863,14 +862,15 @@ export interface GpuFleetView {
   /** Tick the current generation was announced; absent for the opening era. */
   readonly currentGenerationUnlockedAtTick?: number;
   /**
-   * The next hardware generation and the world frontier capability that
-   * announces it. Hardware unlocks are a world-progression gate the player
-   * plans years around, and the threshold was previously unstated.
+   * The generation after the one on sale, and the world frontier capability that
+   * announces it. It follows from what is on sale, never from an estimate of a rival:
+   * a report that is a few points out would skip a generation.
    */
   readonly nextGeneration?: {
     readonly displayName: string;
     readonly unlockAtWorldFrontierCapability: number;
-    readonly worldFrontierCapability: number;
+    /** What the lab's own best model measured. Rivals' are estimates, on the World page. */
+    readonly ownBestCapability?: number;
   };
   readonly reservations: readonly GpuReservationView[];
   readonly generationMix: readonly GpuGenerationMixView[];
@@ -3798,22 +3798,18 @@ function projectGpuFleet(
         : { currentGenerationUnlockedAtTick: unlockedAt };
     })(),
     ...(() => {
-      const worldFrontier = visibleWorldFrontierCapability(state);
+      const onSale = content.gpuGenerations[state.world.currentGpuGenerationId];
       const next = Object.values(content.gpuGenerations)
-        .filter(
-          (generation) => generation.unlockAtWorldFrontierCapability > worldFrontier,
-        )
-        .sort(
-          (left, right) =>
-            left.unlockAtWorldFrontierCapability - right.unlockAtWorldFrontierCapability,
-        )[0];
+        .filter(({ nominalYear }) => nominalYear > (onSale?.nominalYear ?? 0))
+        .sort((left, right) => left.nominalYear - right.nominalYear)[0];
+      const ownBest = bestMeasuredCapability(state, labId);
       return next === undefined
         ? {}
         : {
             nextGeneration: {
               displayName: next.displayName,
               unlockAtWorldFrontierCapability: next.unlockAtWorldFrontierCapability,
-              worldFrontierCapability: Math.round(worldFrontier),
+              ...(ownBest === undefined ? {} : { ownBestCapability: ownBest }),
             },
           };
     })(),

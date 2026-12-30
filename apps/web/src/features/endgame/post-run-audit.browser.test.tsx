@@ -33,6 +33,7 @@ function auditFixture(): BrowserPostRunAudit {
     epilogueAudit: {
       belief: "The latest capability proof came back disputed.",
       truth: "Aquarius-7 was not a superintelligence. Nor was any later version of it.",
+      verdict: "not-genuine",
       pivotalMoment: {
         week: 118,
         title: "Aquarius-7: disputed",
