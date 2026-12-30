@@ -120,6 +120,7 @@ events:
         immediateEffects:
           - { kind: add-rating, subject: { type: player-lab }, rating: safetyCulture, amount: 5 }
           - { kind: add-rating, subject: { type: player-lab }, rating: evalQuality, amount: 4 }
+          - { kind: add-modifier, target: lab.market.acquisitionRate, operation: multiply, value: 0.95, durationWeeks: 26, tags: [race-response] }
         checks: []
         memories:
           - key: rival.candidate.held
