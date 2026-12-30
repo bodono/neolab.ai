@@ -1,6 +1,7 @@
 import type { CompiledContent } from "@neolab/content-schema";
 
 import type { GameState } from "../model/state.ts";
+import { noteSourceId } from "../politics/notes.ts";
 import {
   expectedInsideChance,
   labSecrets,
@@ -11,6 +12,7 @@ import {
 import { compareCodePoints } from "../random/oracle.ts";
 
 const WEEKS_PER_YEAR = 52;
+const PACT_NOTE_SOURCE = noteSourceId("pact");
 /** A chance is shown in steps of this many points: it is a feeling, not a reading. */
 const CHANCE_STEP = 5;
 
@@ -21,6 +23,15 @@ export interface PactView {
   readonly player: "keeping" | "pretending";
   /** Labs that signed. Whether each of them really slowed down is not shown. */
   readonly signatories: readonly string[];
+}
+
+/** How long the end of a pact is news. */
+const NEWS_WEEKS = 8;
+
+/** How the pact ended, and who had kept it, for a lab that did not end it itself. */
+export interface PactNewsView {
+  readonly key: string;
+  readonly text: string;
 }
 
 export interface LabSecretView {
@@ -64,6 +75,24 @@ export function projectPact(
       })
       .sort(compareCodePoints),
   };
+}
+
+/** The end of a pact as the lab feed told it, while it is still news. */
+export function projectPactNews(state: Readonly<GameState>): PactNewsView | undefined {
+  const last = state.world.pacingPact?.last;
+  if (
+    last === undefined ||
+    last.how === "player-left" ||
+    state.run.tick - last.endedAt > NEWS_WEEKS
+  ) {
+    return undefined;
+  }
+  const note = state.decisionLog.findLast(
+    ({ source, tick }) => tick === last.endedAt && source?.id === PACT_NOTE_SOURCE,
+  );
+  return note === undefined
+    ? undefined
+    : { key: `pact:${String(last.endedAt)}`, text: note.summary };
 }
 
 export function projectSecrets(state: Readonly<GameState>): SecretsView {

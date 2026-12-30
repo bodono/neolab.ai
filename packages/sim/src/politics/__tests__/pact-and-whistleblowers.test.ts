@@ -6,6 +6,7 @@ import {
   type CompiledContent,
   type EventDefinition,
   type EventOptionDefinition,
+  type EventEffectDefinition,
 } from "@neolab/content-schema";
 
 import rawBundle from "../../../../content/generated/content.bundle.json";
@@ -19,8 +20,10 @@ import { createTransaction } from "../../engine/transaction.ts";
 import {
   collectMandatoryTriggers,
   instantiateEvent,
+  previewEventOption,
   resolveEventOption,
 } from "../../events/event-engine.ts";
+import { shownFlagLine } from "../../events/shown-effect.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { AnomalyId, EvaluationId, EventInstanceId, LabId } from "../../model/ids.ts";
 import { gameStateSchema } from "../../model/schema.ts";
@@ -33,7 +36,11 @@ import {
   calculateRivalProgressMultiplier,
   calculateRivalResearchPace,
 } from "../../rivals/pacing.ts";
-import { projectPact, projectSecrets } from "../../selectors/pact-view.ts";
+import {
+  projectPact,
+  projectPactNews,
+  projectSecrets,
+} from "../../selectors/pact-view.ts";
 import {
   PACT_GAP_WEEKS,
   PACT_RUNNING_FLAG,
@@ -384,7 +391,12 @@ describe("the pact", () => {
       });
       goTo(tx, START + 26);
       updatePactWeekly(tx, content, oracle(0.999));
-      return tx.read().decisionLog.at(-1)?.summary ?? "";
+      const note = tx.read().decisionLog.at(-1)?.summary ?? "";
+      // The player gave up half a year of research for this, so it is news for a while.
+      expect(projectPactNews(tx.read())?.text).toBe(note);
+      goTo(tx, START + 26 + 9);
+      expect(projectPactNews(tx.read())).toBeUndefined();
+      return note;
     };
     expect(ending(5, () => true)).toContain("You never found out who else slowed down");
     expect(ending(100, () => true)).toContain("all of them kept their word");
@@ -537,6 +549,30 @@ describe("a rival that breaks the pact", () => {
     expect(due(honest)).toEqual([]);
   });
 
+  it("is not found out when the pact is as good as over", () => {
+    const tx = withACheat();
+    tx.update((draft) => {
+      const active = draft.world.pacingPact?.active;
+      if (active !== undefined) delete active.rivalCaught;
+      delete draft.labs[draft.run.playerLabId]?.flags["pact:rival-caught"];
+    });
+    goTo(tx, START + 26 - 3);
+    updatePactWeekly(tx, content, oracle(0));
+    expect(due(tx)).toEqual([]);
+  });
+
+  it("says on the button and afterwards that being shamed slows every rival down", () => {
+    const tx = withACheat();
+    const [news] = openDue(tx);
+    if (news === undefined) throw new Error("No news");
+    const lines = (effects: readonly EventEffectDefinition[]) =>
+      effects.map(shownFlagLine);
+    const slower = "Every rival slows down until the pact ends";
+    const [stakes] = previewEventOption(tx.read(), content, news, "show-everyone").stakes;
+    expect(lines(stakes?.well ?? [])).toEqual([slower]);
+    expect(lines(stakes?.badly ?? [])).toEqual([undefined]);
+  });
+
   it("is old news once the pact is over", () => {
     const tx = withACheat();
     const [news] = openDue(tx);
@@ -572,6 +608,8 @@ describe("a rival that breaks the pact", () => {
     const tx = withACheat();
     answer(tx, CAUGHT, "leave");
     expect(pact(tx).last?.how).toBe("player-left");
+    // The player did that, so it is no news to them.
+    expect(projectPactNews(tx.read())).toBeUndefined();
     expect(capability(tx)).toBeCloseTo(1);
   });
 });

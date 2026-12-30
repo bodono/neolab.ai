@@ -38,7 +38,11 @@ function collectFiles(root: string, extensions: readonly string[]): string[] {
     if (entry.isDirectory()) {
       if (entry.name === "__tests__" || entry.name === "node_modules") continue;
       results.push(...collectFiles(path, extensions));
-    } else if (extensions.some((extension) => entry.name.endsWith(extension))) {
+    } else if (
+      // The page tests lie beside the pages. A flag in a fixture is written by nobody.
+      !/\.test\.tsx?$/.test(entry.name) &&
+      extensions.some((extension) => entry.name.endsWith(extension))
+    ) {
       results.push(path);
     }
   }
