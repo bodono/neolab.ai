@@ -1,7 +1,6 @@
 import { useState, type ReactElement } from "react";
 
 import {
-  isShownEffect,
   type EventQueueItemView,
   type EventQueueOptionView,
   type GameCommand,
@@ -255,10 +254,11 @@ export function DecisionEventDialog({
           {item.options.map((option) => {
             const label = copy(option.labelKey, item.tokens, "label");
             const confirming = pendingConfirmation === option.optionId;
+            // What a sure answer's flag does is said in the option's notes, below.
             const guaranteedEffects = [
               ...option.knownCosts,
               ...option.immediateEffects,
-            ].filter(isShownEffect);
+            ].filter(({ kind }) => kind !== "set-flag");
             const unlistedEffects = isCandidateDeclaration
               ? [
                   ...candidatePostureEffects(option.optionId, reviewPlanned),

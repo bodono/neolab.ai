@@ -192,6 +192,21 @@ describe("DecisionEventDialog", () => {
     expect(mount.querySelector(".event-stakes")?.textContent).toContain(
       "If it goes wellEvery rival slows down until the pact ends",
     );
+    // The notes of a sure answer say it already.
+    const ends = "The pact ends, and every lab goes back to full speed";
+    render({
+      ...item,
+      options: [
+        {
+          ...gamble,
+          immediateEffects: [{ ...rivals, value: "leave" }],
+          likelihoodPromises: [],
+          notes: [ends],
+        },
+      ],
+    });
+    expect(mount.textContent.split(ends)).toHaveLength(2);
+    render({ ...item, options: [{ ...gamble, stakes: [stakes] }] });
     // An empty list of certain effects beside the stakes would read like a promise.
     expect(mount.textContent).not.toContain("No immediate stat change");
 
