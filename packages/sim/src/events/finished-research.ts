@@ -2,6 +2,7 @@ import type { CompiledContent, EventEffectDefinition } from "@neolab/content-sch
 
 import { THROUGHPUT_TARGET } from "../compute/flops.ts";
 import type { GameState, LabState } from "../model/state.ts";
+import { asAuraWhenFull } from "./full-scores.ts";
 import {
   asCustomersFeelIt,
   INVESTOR_OFFER_TARGET,
@@ -78,7 +79,8 @@ export function touchesOnlyFinishedResearch(
  * An event's effect as it lands on the lab of today. Once every capability programme is
  * finished, faster or slower research would change nothing. The GPUs that did it now
  * train and serve, so the effect lands on those instead, and still costs or pays. In the
- * same way, what investors think reaches the customers of a lab that lives on its sales.
+ * same way, what investors think reaches the customers of a lab that lives on its sales,
+ * and a gain in a score that is full already becomes Aura.
  */
 export function effectAsItLands(
   state: Readonly<GameState>,
@@ -91,6 +93,7 @@ export function effectAsItLands(
       effects: effect.effects.map((later) => effectAsItLands(state, content, later)),
     };
   }
+  if (effect.kind === "add-rating") return asAuraWhenFull(state, effect);
   const lab = state.labs[state.run.playerLabId];
   if (
     effect.kind === "add-modifier" &&

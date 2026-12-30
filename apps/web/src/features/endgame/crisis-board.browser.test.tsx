@@ -1768,6 +1768,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(board).toContain("Can we stop it?");
     expect(board).toContain("How close are the rivals?None is preparing one");
+    expect(board).toContain("One can still appear in any week.");
 
     const deployNow = document.querySelector<HTMLButtonElement>(".deploy-now-command");
     act(() => deployNow?.click());

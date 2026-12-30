@@ -75,6 +75,8 @@ export interface RaceView {
   /** Rivals with a live candidate, closest first. */
   readonly rivals: readonly RaceRivalView[];
   readonly rivalsWithoutCandidate: readonly string[];
+  /** Which of them are closest to one. Absent while a rival has one, or all are far. */
+  readonly nearestRival?: string;
   /** Who is likely to launch first. Absent when there is nothing to compare. */
   readonly position?: "ahead" | "close" | "behind";
   readonly headline: string;
@@ -394,10 +396,45 @@ export function playerLaunch(
   return endgame.active ? projectLaunch(state, content, endgame) : undefined;
 }
 
+type RivalWorks = Pick<RivalWorldView, "labName" | "candidateWorks">;
+
+/**
+ * Who is closest to a candidate, from what the World page shows. "No rival is preparing
+ * a launch" stood on the page for a year and a half while all of them built their last
+ * great work.
+ */
+export function nearestRivalLine(labs: readonly RivalWorks[]): string | undefined {
+  const distance = ({ candidateWorks }: RivalWorks): number =>
+    candidateWorks.completed * 2 + (candidateWorks.building > 0 ? 1 : 0);
+  const best = Math.max(0, ...labs.map(distance));
+  const nearest = labs.filter((lab) => distance(lab) === best);
+  const [first] = nearest;
+  if (best < 2 || first === undefined) return undefined;
+  const { completed, building } = first.candidateWorks;
+  const one = nearest.length === 1;
+  const who = one
+    ? first.labName
+    : nearest.length === labs.length
+      ? `All ${numberWord(nearest.length).toLowerCase()} rivals`
+      : `${numberWord(nearest.length)} rivals`;
+  if (completed >= AGI_COMPONENT_TYPES.length) {
+    return `${who} ${one ? "has all four works and waits" : "have all four works and wait"} for a model good enough.`;
+  }
+  if (completed === AGI_COMPONENT_TYPES.length - 1 && building > 0) {
+    return `${who} ${one ? "is" : "are"} building the last of the four works.`;
+  }
+  return `${who} ${one ? "has" : "have"} ${String(completed)} of the 4 works${building > 0 ? ` and ${one ? "is" : "are"} building the next` : ""}.`;
+}
+
+function numberWord(count: number): string {
+  return ["No", "One", "Two", "Three", "Four"][count] ?? String(count);
+}
+
 function comparison(
   launch: RaceLaunchView,
   rival: RaceRivalView | undefined,
   deployNowOpen: boolean,
+  nearest: string | undefined,
 ): Pick<RaceView, "position" | "headline"> {
   if (launch.kind === "sent") {
     return { headline: "Your order is out. No rival can overtake it now." };
@@ -406,14 +443,13 @@ function comparison(
     return { headline: "The clock is stopped for everyone until you settle this." };
   }
   if (rival === undefined) {
-    return {
-      headline:
-        launch.kind === "no-candidate"
-          ? "No rival is preparing a launch yet."
-          : launch.kind === "held"
-            ? "No rival is preparing a launch yet, but your own launch is blocked."
-            : "No rival is preparing a launch yet. You are in front.",
-    };
+    const quiet =
+      launch.kind === "no-candidate"
+        ? "No rival is preparing a launch yet."
+        : launch.kind === "held"
+          ? "No rival is preparing a launch yet, but your own launch is blocked."
+          : "No rival is preparing a launch yet. You are in front.";
+    return { headline: nearest === undefined ? quiet : `${quiet} ${nearest}` };
   }
   const timing = `${rival.labName} could launch ${rival.timing}`;
   if (launch.weeks === undefined) {
@@ -485,7 +521,10 @@ export function projectRaceView(
   state: Readonly<GameState>,
   content: CompiledContent,
   endgame: EndgameView,
-  labs: readonly Pick<RivalWorldView, "labId" | "labName" | "candidateCountdown">[],
+  labs: readonly Pick<
+    RivalWorldView,
+    "labId" | "labName" | "candidateCountdown" | "candidateWorks"
+  >[],
 ): RaceView | undefined {
   if (state.run.status !== "active") return undefined;
   const crisisActive = endgame.active && endgame.stage !== "resolved";
@@ -527,6 +566,7 @@ export function projectRaceView(
   const nameOf = (labId: string): string =>
     labs.find((lab) => lab.labId === labId)?.labName ?? "A rival";
   const news = describeRecentReactions(state, nameOf);
+  const nearestRival = rivals.length === 0 ? nearestRivalLine(labs) : undefined;
   const wouldReact = Object.fromEntries(
     (["confirmed-claim", "public-trial", "withdrawal"] as const).flatMap((cause) => {
       const warning = describeExpectedReactions(state, cause, nameOf);
@@ -544,10 +584,12 @@ export function projectRaceView(
     rivalsWithoutCandidate: labs
       .filter((lab) => lab.candidateCountdown === undefined)
       .map((lab) => lab.labName),
+    ...(nearestRival === undefined ? {} : { nearestRival }),
     ...comparison(
       launch,
       rivals[0],
       crisisActive && endgame.commandRail.deployNow.available,
+      nearestRival,
     ),
   };
 }

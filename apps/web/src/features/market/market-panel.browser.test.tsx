@@ -28,6 +28,7 @@ const view = {
         headlineWeightPercentage: 45,
         satisfaction: 21,
         satisfactionDemandMultiplier: 0.884,
+        customersWant: "reliability",
         marketSharePercentage: 33.6,
         requestedTeraflops: 22_000,
         deliveredTeraflops: 0,
@@ -132,6 +133,9 @@ describe("live market allocation preview", () => {
     expect(mount.textContent).toContain("4.00 PFLOP/s");
     expect(mount.textContent).toContain("18% served · 4.00 PFLOP/s of 22.0 PFLOP/s");
     expect(mount.textContent).not.toContain("appeal 50 = capability");
+    expect(mount.textContent).toContain(
+      "Satisfaction 21/100 · demand ×0.88They want a more reliable model",
+    );
     expect(mount.textContent).toContain("Projected cycle fulfilment11% → 0 Aura");
     expect(mount.textContent).toContain("Serving now: 11%");
 
