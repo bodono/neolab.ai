@@ -88,6 +88,7 @@ import {
   type PlayerSafetyAssessment,
 } from "../safety/player-safety-assessment.ts";
 import { endgameClockStopReason } from "../endgame/clock-policy.ts";
+import { earlierNominations } from "../endgame/crisis-history.ts";
 import {
   FAILED_MORATORIUM_ATTENTION,
   FAILED_MORATORIUM_TRUST,
@@ -2472,7 +2473,7 @@ export function projectEndgameView(
   const paused = endgameClockStopReason(state) !== undefined;
   return {
     active: true,
-    earlierCrises: state.endgameHistory.closedCrises?.length ?? 0,
+    earlierCrises: earlierNominations(state),
     containedBreaches: state.endgameHistory.candidateContainmentHistory.filter(
       (breach) => breach.modelId === modelId && breach.outcome === "contained",
     ).length,

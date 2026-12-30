@@ -857,6 +857,18 @@ function projectArtifactCustody(
             closedAlarmDescription(incident),
         });
       }
+      for (const escape of state.endgameHistory.candidateContainmentHistory) {
+        if (escape.modelId !== model.id) continue;
+        custodyEvents.push({
+          week: escape.resolvedAt,
+          kind: "signal",
+          detail:
+            `It got loose in ${formatGameWeekInText(escape.occurredAt)}. ` +
+            (escape.outcome === "contained"
+              ? "The emergency order worked, and it was put back."
+              : "The emergency order did not stop it."),
+        });
+      }
       for (const entry of state.endgameHistory.relationshipPracticeLedger) {
         if (entry.modelId !== model.id) continue;
         custodyEvents.push({
@@ -1738,6 +1750,51 @@ export function missingForFullVictoryText(gaps: readonly FullVictoryGap[]): stri
     : `For a full victory it still needed ${missing}.`;
 }
 
+/** The model that a lab switched off before it asked everybody to stop. */
+function switchedOffForThePause(state: Readonly<GameState>):
+  | {
+      readonly model: Readonly<ModelState>;
+      readonly at: number;
+    }
+  | undefined {
+  if (
+    state.run.endingId?.endsWith("the-long-pause") !== true ||
+    pausedAfterFalseDawn(state)
+  ) {
+    return undefined;
+  }
+  const last = state.endgameHistory.candidateRetirementHistory.at(-1);
+  const model = last === undefined ? undefined : state.models[last.modelId];
+  return last === undefined || model === undefined
+    ? undefined
+    : { model, at: last.resolvedAt ?? last.transmittedAt };
+}
+
+/** The question every player asks after a pause: what if I had pressed the button? */
+function launchingItAfterAll(
+  state: Readonly<GameState>,
+  label: "WHAT IF",
+): PostRunAuditView["counterfactuals"] {
+  const off = switchedOffForThePause(state);
+  const truth =
+    off === undefined
+      ? undefined
+      : state.lineageSIRecords[off.model.lineageId]?.superintelligenceTruth;
+  if (off === undefined || truth === undefined) return [];
+  const { displayName } = off.model;
+  return [
+    {
+      label,
+      title: `Launching ${displayName} after all`,
+      changedAssumption: `Suppose you had launched ${displayName}, and had not switched it off in ${formatGameWeekInText(off.at)}.`,
+      modelledEffect:
+        truth === "genuine"
+          ? "It was real. That is not the same as safe, so it could have gone very well or very badly."
+          : "It was not real. Everybody would have watched you find that out, and the race would have gone on.",
+    },
+  ];
+}
+
 /** What the lab's other candidates would have been, had it launched one instead. */
 function candidatesLeftInTheVault(
   state: Readonly<GameState>,
@@ -1862,7 +1919,10 @@ function projectCounterfactuals(
     }
   }
   if (state.run.endingId?.endsWith("the-long-pause") === true) {
-    results.push(...candidatesLeftInTheVault(state, label));
+    results.push(
+      ...launchingItAfterAll(state, label),
+      ...candidatesLeftInTheVault(state, label),
+    );
   }
   return results.slice(0, 3);
 }
@@ -2398,18 +2458,24 @@ function mechanicalCauses(
     crisis === undefined || review === undefined
       ? []
       : modelConduct(state, crisis.candidateModelId).caught;
+  const switchedOff = switchedOffForThePause(state);
   const evidence =
-    crisis === undefined || review === undefined
-      ? []
-      : [
-          `The lab had ${review.alignmentConfidence.toLowerCase()} evidence about what the model wants, and ${review.controlConfidence.toLowerCase()} evidence about whether it could be stopped.`,
-          openWarnings(state, crisis.candidateModelId, review, caught.length > 0),
-          ...caught,
-          ...review.knownFailurePaths
-            // The line above has counted the warnings already.
-            .filter((path) => !/^\d+ warning signs? (is|are) still open$/u.test(path))
-            .map((path) => `Known danger: ${path}.`),
-        ];
+    switchedOff !== undefined
+      ? [
+          `You switched ${switchedOff.model.displayName} off in ${formatGameWeekInText(switchedOff.at)}, so nothing that the lab knew was put to the test.`,
+          ...modelConduct(state, switchedOff.model.id).caught,
+        ]
+      : crisis === undefined || review === undefined
+        ? []
+        : [
+            `The lab had ${review.alignmentConfidence.toLowerCase()} evidence about what the model wants, and ${review.controlConfidence.toLowerCase()} evidence about whether it could be stopped.`,
+            openWarnings(state, crisis.candidateModelId, review, caught.length > 0),
+            ...caught,
+            ...review.knownFailurePaths
+              // The line above has counted the warnings already.
+              .filter((path) => !/^\d+ warning signs? (is|are) still open$/u.test(path))
+              .map((path) => `Known danger: ${path}.`),
+          ];
   const irreducible = gates.flatMap((gate) =>
     gate.draw === undefined || gate.probability === undefined
       ? []
@@ -2525,7 +2591,7 @@ function readableGates(
   const extinction = record("extinction");
   const pathway = record("extinction-pathway");
   const noReview =
-    state.endgame.stage === "recovery"
+    state.endgame.stage === "recovery" || switchedOffForThePause(state) !== undefined
       ? "The model was switched off before a launch, so nothing that the lab knew was put to the test."
       : "The run ended before a final review, so the lab had no summary to weigh.";
   const didPass = (

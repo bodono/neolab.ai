@@ -302,8 +302,11 @@ function mergedRecoveryObligation(
   contested: boolean,
   retirementGateResolutions: readonly GateResolutionState[],
   additionalRecoveryWeeks: number,
+  beforeNomination: boolean,
 ): CandidateRecoveryObligationState {
   const existing = state.endgameHistory.recoveryObligation;
+  const nobodyNominated =
+    beforeNomination && (existing === undefined || existing.beforeNomination === true);
   // A recovery follows the lab's latest retirement, except that released weights
   // cannot take the place of a model the lab really did seal or destroy: a Long
   // Pause may still be open for that one, or already under negotiation.
@@ -337,6 +340,7 @@ function mergedRecoveryObligation(
       successorEfficiencyForArchiveDisposition(archiveDisposition),
     ),
     ...(trainingOpen ? { trainingOpen } : {}),
+    ...(nobodyNominated ? { beforeNomination: true } : {}),
     retirementGateResolutions: structuredClone(retirement.retirementGateResolutions),
     ...(existing?.postRetirementChoice === undefined
       ? {}
@@ -1364,6 +1368,7 @@ function enterVerifiedLatentRetirement(
     contested,
     gateResolutions,
     additionalRecovery,
+    true,
   );
   const resumedRecovery = recoveryStateFromObligation(mergedObligation, state.run.tick);
   tx.update((draft) => {
@@ -1496,6 +1501,7 @@ function enterVerifiedRetirement(
     contested,
     gateResolutions,
     additionalRecovery,
+    false,
   );
   const recovery = recoveryStateFromObligation(recoveryObligation, state.run.tick);
   tx.update((draft) => {
@@ -2029,7 +2035,14 @@ function finishRecoveryIfReady(
       );
     }
     delete draft.endgameHistory.recoveryObligation;
-    recordClosedCrisis(draft, obligation.recoveryBase, "retired", effectiveTick);
+    recordClosedCrisis(
+      draft,
+      obligation.recoveryBase,
+      "retired",
+      effectiveTick,
+      undefined,
+      obligation.beforeNomination,
+    );
     draft.endgame = { stage: "inactive" };
     draft.run.phase = "frontier";
     draft.decisionLog.push({

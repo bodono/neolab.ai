@@ -1492,6 +1492,8 @@ export interface CandidateRecoveryObligationState {
   readonly successorEfficiencyRate: number;
   /** Every weight was destroyed, so nothing is left to guard and training may go on. */
   readonly trainingOpen?: true;
+  /** No shutdown in this recovery came after a nomination. */
+  readonly beforeNomination?: true;
   readonly retirementGateResolutions: readonly GateResolutionState[];
   readonly postRetirementChoice?: "successor-programme" | "durable-moratorium";
   readonly moratoriumNegotiation?: MoratoriumNegotiationState;
@@ -1550,6 +1552,8 @@ export interface ClosedCrisisState {
   readonly targetedResponseHistory: CrisisBaseState["targetedResponseHistory"];
   /** Absent when the candidate was retired, so nothing was launched. */
   readonly rolloutAudit?: FalseDawnRolloutAuditState;
+  /** The lab shut the candidate down before it had nominated any. */
+  readonly beforeNomination?: true;
 }
 
 /** Durable counters that price retirement/retraining loops across destroyed models. */

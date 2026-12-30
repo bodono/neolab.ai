@@ -10,6 +10,7 @@ import {
   formatGameWeekInText,
   reportLabel,
   reportWords,
+  SAFEST_ENDING_MAX_DECEPTIVE_INTENT,
 } from "@neolab/sim/public";
 
 import type { HighScoreBoard, HighScoreEntry } from "@neolab/sim/public";
@@ -1005,7 +1006,8 @@ export function PostRunAudit({
   const deceptionHeadline =
     finalModel === undefined
       ? "No AI existed to assess"
-      : finalModel.deceptiveIntent >= 60 && finalModel.situationalAwareness >= 50
+      : finalModel.deceptiveIntent > SAFEST_ENDING_MAX_DECEPTIVE_INTENT &&
+          finalModel.situationalAwareness >= 50
         ? "It meant to deceive you, and knew when it was watched"
         : finalModel.deceptiveIntent >= 35
           ? "The AI had some inclination to deceive"
