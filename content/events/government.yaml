@@ -35,6 +35,14 @@ events:
         - event.government.reporting.again-1
         - event.government.reporting.again-2
         - event.government.reporting.again-3
+        - event.government.reporting.again-4
+        - event.government.reporting.again-5
+        - event.government.reporting.again-6
+        - event.government.reporting.again-7
+        - event.government.reporting.again-8
+        - event.government.reporting.again-9
+        - event.government.reporting.again-10
+        - event.government.reporting.again-11
     educationKey: event.government.reporting.education
     evidence:
       - textKey: event.government.reporting.evidence.pressure

@@ -18,6 +18,15 @@ describe("readableEventDecision", () => {
     );
   });
 
+  it("does not put a full stop after a title that is a question", () => {
+    expect(readableEventDecision("Event opened: Who left this on?.")).toBe(
+      "Event opened: Who left this on?",
+    );
+    expect(readableEventDecision("Event opened: A quiet offer.")).toBe(
+      "Event opened: A quiet offer.",
+    );
+  });
+
   it("leaves every other line alone", () => {
     const line = "Staff Commons called off before it began; $12M returned.";
     expect(readableEventDecision(line)).toBe(line);

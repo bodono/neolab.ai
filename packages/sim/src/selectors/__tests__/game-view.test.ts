@@ -334,6 +334,25 @@ describe("projectGameView", () => {
       (project) => project.kind === "evaluation" && project.status === "active",
     );
     if (running === undefined) throw new Error("The first test never started");
+    const lasting = (expectedDurationWeeks: number) =>
+      projectGameView(
+        {
+          ...state,
+          projects: {
+            ...state.projects,
+            [running.id]: { ...running, expectedDurationWeeks },
+          },
+        },
+        content,
+        {
+          viewerLabId: lab.id,
+          intelligenceRatings: {},
+          evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+        },
+      ).facilities.projects.find(({ projectId }) => projectId === running.id)
+        ?.progressLabel;
+    expect(lasting(1)).toBe("0 of 1 week");
+    expect(lasting(3)).toBe("0 of 3 weeks");
     const calledOff = labels(
       {
         ...state,
