@@ -19,6 +19,7 @@ import { finaliseEndedRun } from "../../engine/score.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { CommandId, ModelId } from "../../model/ids.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
+import { validateGameState } from "../../model/schema.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -639,6 +640,89 @@ describe("the autonomy escalation engine", () => {
       ),
     ).toBe(true);
   });
+
+  it.each([
+    [true, "GBT-old goes back on sale in its place."],
+    [false, "Sales stop until the lab launches another model."],
+  ])(
+    "says what locking up the model on sale does to its customers (older one open: %s)",
+    (olderIsOpen, text) => {
+      const state = dangerousState(5);
+      const modelId = setFrontierCapability(state, 88);
+      const lab = state.labs[state.run.playerLabId];
+      const model = state.models[modelId];
+      if (lab === undefined || model === undefined) throw new Error("fixture missing");
+      lab.safety.practicalControlStrength = rating(100);
+      lab.safety.securityPosture = rating(100);
+      model.hiddenSafety.deceptiveCapability = rating(0);
+      model.hiddenSafety.deceptiveIntent = rating(0);
+      model.hiddenSafety.situationalAwareness = rating(0);
+      lab.finance.cash = cashMillions(100_000);
+      model.deployment.policy = "open-api";
+      model.deployment.irreversible = false;
+      lab.models.commercialModelId = modelId;
+      for (const id of lab.models.modelIds) {
+        const other = state.models[id];
+        if (other !== undefined && id !== modelId) {
+          other.deployment.policy = "internal-only";
+        }
+      }
+      const olderId = "run:model:player:older" as ModelId;
+      const older = structuredClone(model);
+      older.id = olderId;
+      older.displayName = "GBT-old";
+      older.trainedAt = tick(Math.max(0, model.trainedAt - 1));
+      older.deployment.policy = olderIsOpen ? "open-api" : "internal-only";
+      state.models[olderId] = older;
+      lab.models.modelIds.push(olderId);
+      lab.autonomy.escapedWeightsAt = state.run.tick;
+      lab.autonomy.escalations.push({
+        id: "on-sale",
+        stage: "infrastructure",
+        modelId,
+        detectedAt: state.run.tick,
+        status: "pending-event",
+      });
+      const opening = createTransaction(state);
+      const instanceId = instantiateEvent(
+        opening,
+        content,
+        contentId("base:event.autonomy.infrastructure"),
+        {
+          source: "mandatory",
+          triggerKey: "autonomy-escalation:on-sale",
+          tokens: { ESCALATION_ID: "on-sale", MODEL_NAME: "Test", MODEL_ID: modelId },
+        },
+      );
+      const opened = opening.commit({ description: "open the emergency" }).state;
+      expect(
+        projectEventQueueView(opened, content).items[0]?.options.map(
+          ({ notes }) => notes,
+        ),
+      ).toEqual([
+        [`If it works: ${text}`],
+        [`If it works: ${text}`],
+        [`If it works: ${text}`],
+      ]);
+      const after = applyCommand(opened, content, {
+        kind: "respond-to-decision-event",
+        meta: {
+          commandId: "command:sever-on-sale" as CommandId,
+          expectedTick: opened.run.tick,
+          issuedBy: "player",
+        },
+        instanceId,
+        optionId: "sever-networks",
+      }).state;
+      expect(after.labs[after.run.playerLabId]?.models.commercialModelId).toBe(
+        olderIsOpen ? olderId : undefined,
+      );
+      expect(
+        after.presentationQueue.find(({ kind }) => kind === "model-incident-result"),
+      ).toMatchObject({ emergencyOutcome: "succeeded", salesText: text });
+      expect(() => validateGameState(after)).not.toThrow();
+    },
+  );
 
   it.each([
     ["$9.2B", 9_200, [-6_900, -5_000, undefined]],

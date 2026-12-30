@@ -3132,6 +3132,7 @@ export const gameStateSchema = z
               governmentTrustLost: finite.nonnegative(),
               governmentAttentionAdded: finite.nonnegative(),
               hardwareGpusDestroyed: finite.nonnegative().int().optional(),
+              salesText: nonEmpty.optional(),
               researchOutputMultiplier: finite.positive().max(1).optional(),
               researchOutputDurationWeeks: z.number().int().positive().optional(),
               emergencyOutcome: z.enum(["succeeded", "failed"]).optional(),
