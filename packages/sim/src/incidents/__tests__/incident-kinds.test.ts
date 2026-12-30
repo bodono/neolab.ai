@@ -181,21 +181,50 @@ describe("incident kinds", () => {
 });
 
 describe("incident fines", () => {
+  const NOW = 520;
+
   const fine = (
     category: Parameters<typeof incidentFineMillions>[0],
     marketShare: number,
     lastCycleRevenueMillions = 0,
+    earlierCycles: readonly number[] = [],
   ): number =>
-    incidentFineMillions(category, {
-      marketShare,
-      segments: { "base:market.test": { lastCycleRevenueMillions } },
-    } as unknown as Parameters<typeof incidentFineMillions>[1]);
+    incidentFineMillions(
+      category,
+      {
+        market: {
+          marketShare,
+          segments: { "base:market.test": { lastCycleRevenueMillions } },
+        },
+        finance: {
+          ledger: earlierCycles.map((amountMillions, index) => ({
+            category: "product-revenue",
+            settledAt: NOW - index * 4,
+            amountMillions,
+          })),
+        },
+      } as unknown as Parameters<typeof incidentFineMillions>[1],
+      NOW,
+    );
 
   it("takes a share of what a big lab sells, and leaves a small one its old price", () => {
     expect(fine("serious", 0.3, 20)).toBe(fine("serious", 0.3));
     expect(fine("serious", 0.3, 1_200)).toBe(180);
     expect(fine("minor", 0.3, 1_200)).toBe(0);
     expect(fine("critical", 0.3, 1_200)).toBeGreaterThan(fine("major", 0.3, 1_200));
+  });
+
+  it("looks at a year of sales, so a bad month does not make an accident cheap", () => {
+    const steady = Array.from({ length: 13 }, () => 1_200);
+    const normal = fine("serious", 0.3, 1_200, steady);
+    expect(normal).toBe(fine("serious", 0.3, 1_200));
+    const dip = fine("serious", 0.3, 0, [0, 0, ...steady.slice(2)]);
+    expect(dip).toBeGreaterThan(normal * 0.8);
+    expect(dip).toBeLessThan(normal);
+    // Growth counts at once, and what was sold before the last year does not.
+    expect(fine("serious", 0.3, 2_400, steady)).toBe(fine("serious", 0.3, 2_400));
+    const longAgo = [...Array.from({ length: 13 }, () => 0), 90_000];
+    expect(fine("serious", 0.3, 0, longAgo)).toBe(fine("serious", 0.3));
   });
 
   it("never fines minor incidents", () => {

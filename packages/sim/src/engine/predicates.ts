@@ -156,7 +156,7 @@ export const METRIC_REGISTRY: Readonly<Record<MetricKey, MetricDefinition>> = {
   // What regulators and repairs would cost after a critical accident, in $m.
   "player.incidents.criticalFine": {
     playerVisible: true,
-    read: (state) => incidentFineMillions("critical", playerLab(state).market),
+    read: (state) => incidentFineMillions("critical", playerLab(state), state.run.tick),
   },
   "player.ai.frontierCapability": {
     playerVisible: true,

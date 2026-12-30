@@ -74,6 +74,7 @@ function viewWithAnomaly(): GameView {
                     majorProjectSlots: 1,
                     mitigationControlBonus: 5,
                     mitigationSecurityBonus: 5,
+                    mitigationRoom: { control: 40, security: 40 },
                   },
                 },
               ],

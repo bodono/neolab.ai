@@ -29,6 +29,7 @@ function anomaly(status: PresentableAnomaly["status"]): PresentableAnomaly {
       majorProjectSlots: 1,
       mitigationControlBonus: 5,
       mitigationSecurityBonus: 5,
+      mitigationRoom: { control: 40, security: 40 },
     },
   };
 }

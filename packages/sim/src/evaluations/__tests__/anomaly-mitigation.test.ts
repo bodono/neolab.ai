@@ -295,6 +295,18 @@ describe("confirmed anomaly mitigation", () => {
     }
   });
 
+  it("says how much of a repair's reward the lab has room for", () => {
+    const { state, anomalyId } = confirmedAnomalyState();
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("player lab missing");
+    lab.safety.practicalControlStrength = rating(97.6);
+    lab.safety.securityPosture = rating(100);
+    expect(quoteAnomalyAction(state, content, anomalyId).mitigationRoom).toEqual({
+      control: 2,
+      security: 0,
+    });
+  });
+
   it("records dismissed warnings separately from actionable and resolved signals", () => {
     const { state, anomalyId } = confirmedAnomalyState();
     const anomaly = state.anomalies[anomalyId];

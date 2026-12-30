@@ -422,22 +422,53 @@ const FINE_BASE_MILLIONS: Readonly<Record<IncidentCategory, number>> = {
   catastrophe: 75,
 };
 
+const WEEKS_PER_YEAR = 52;
+const WEEKS_PER_CYCLE = 4;
+
+/**
+ * What the lab sells in four weeks, over its last year. The last four weeks alone made a
+ * break-out almost free for a lab whose servers happened to be out for new GPUs.
+ */
+function yearlyRevenuePerCycle(
+  finance: Pick<LabState["finance"], "ledger">,
+  now: number,
+): number {
+  const year = finance.ledger
+    .filter(
+      ({ category, settledAt }) =>
+        category === "product-revenue" && settledAt > now - WEEKS_PER_YEAR,
+    )
+    .reduce((sum, { amountMillions }) => sum + amountMillions, 0);
+  return (year * WEEKS_PER_CYCLE) / WEEKS_PER_YEAR;
+}
+
 /**
  * Regulatory fine in $m. Scales with market share: the bigger the public
  * footprint, the bigger the settlement. A regulator also looks at turnover, so a lab
- * that sells for billions pays a share of its sales, as event prices do. Minor
- * incidents embarrass; they do not fine.
+ * that sells for billions pays a share of its sales, as event prices do: of a normal
+ * month in the last year, or of the last month if that was better. Minor incidents
+ * embarrass; they do not fine.
  */
 export function incidentFineMillions(
   category: IncidentCategory,
-  market: Pick<LabState["market"], "marketShare" | "segments">,
+  {
+    market,
+    finance,
+  }: {
+    readonly market: Pick<LabState["market"], "marketShare" | "segments">;
+    readonly finance: Pick<LabState["finance"], "ledger">;
+  },
+  now: number,
 ): number {
   const base = FINE_BASE_MILLIONS[category];
   if (base === 0) return 0;
   const scale = 1 + Math.min(1.5, Math.max(0, market.marketShare) * 5);
   const byShare = Math.round(base * scale * 10) / 10;
-  const byTurnover =
-    base * lastCycleRevenueMillions(market) * AUTHORED_MILLION_SHARE_OF_REVENUE;
+  const turnover = Math.max(
+    lastCycleRevenueMillions(market),
+    yearlyRevenuePerCycle(finance, now),
+  );
+  const byTurnover = base * turnover * AUTHORED_MILLION_SHARE_OF_REVENUE;
   return Math.max(byShare, roundCash(byTurnover));
 }
 

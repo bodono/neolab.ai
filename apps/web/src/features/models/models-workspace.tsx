@@ -1223,6 +1223,26 @@ function clearAnswerLabel(chance: number): string {
   return `About ${String(Math.round(chance * 100))}%`;
 }
 
+/** What a repair adds to the whole lab. A score that is full has no room for more. */
+export function repairGains({
+  mitigationControlBonus,
+  mitigationSecurityBonus,
+  mitigationRoom,
+}: Pick<
+  ModelAnomaly["actionQuote"],
+  "mitigationControlBonus" | "mitigationSecurityBonus" | "mitigationRoom"
+>): string {
+  const gains = (
+    [
+      [Math.min(mitigationControlBonus, mitigationRoom.control), "Practical Control"],
+      [Math.min(mitigationSecurityBonus, mitigationRoom.security), "Security Posture"],
+    ] as const
+  ).flatMap(([gain, name]) => (gain > 0 ? [`+${String(gain)} ${name}`] : []));
+  return gains.length === 0
+    ? "The warning closes. Practical Control and Security Posture are at 100 already"
+    : `The warning closes. Lab-wide: ${gains.join(" · ")}`;
+}
+
 function evaluationDurationLabel(durationWeeks: number): string {
   if (durationWeeks === 4) return "1 month";
   if (durationWeeks === 8) return "2 months";
@@ -1658,7 +1678,7 @@ export function AnomalyInvestigationDialog({
             title: "Control remediation complete",
             badge: "Mitigated",
             outcome: "The gap is closed",
-            body: `The warning remains in the model record, but the gap that it found has been closed. The whole lab permanently gained ${String(investigation.mitigationControlBonus)} Practical Control and ${String(investigation.mitigationSecurityBonus)} Security Posture, including for future models.`,
+            body: `The warning remains in the model record, but the gap that it found has been closed. What the lab learned stays, for future models too.`,
           }
         : anomaly.status === "investigating"
           ? {
@@ -1996,6 +2016,10 @@ export function AnomalyInvestigationDialog({
                 guards against it. It does not change what the model wants.
               </p>
             )}
+            <p className="anomaly-dialog-meaning">
+              <strong>If you leave it:</strong> an accident with this model can become a
+              catastrophe, and the open warning counts against it at a launch.
+            </p>
             <div className="anomaly-dossier-facts">
               <article>
                 <span>Cash</span>
@@ -2015,11 +2039,7 @@ export function AnomalyInvestigationDialog({
               </article>
               <article>
                 <span>Completion</span>
-                <strong>
-                  Lab-wide: +{String(investigation.mitigationControlBonus)} Practical
-                  Control · +{String(investigation.mitigationSecurityBonus)} Security
-                  Posture
-                </strong>
+                <strong>{repairGains(investigation)}</strong>
               </article>
             </div>
             {investigateValidation.ok ? null : (
