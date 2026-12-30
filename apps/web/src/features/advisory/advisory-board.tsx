@@ -7,6 +7,7 @@ import { bestLeadMove } from "../people/field-leads.ts";
 import { warningNeedsDecision } from "../models/anomaly-presentation.ts";
 import { trainingCouldStartNow } from "../models/training-queue.ts";
 import { warningStory } from "../models/warning-story.ts";
+import { betweenLaunchesAdvice, emptyPlacesAdvice } from "./race-advice.ts";
 
 export type AdvisoryDestination =
   | "compute"
@@ -647,7 +648,36 @@ export function buildAdvisoryRecommendations(
     });
   }
 
+  const nextLaunch = trainingRunning ? undefined : betweenLaunchesAdvice(view);
+  if (nextLaunch !== undefined) {
+    recommendations.push({
+      id: "next-launch",
+      score: 97,
+      adviser: "CHIEF SCIENTIST",
+      title: nextLaunch.title,
+      reason: nextLaunch.reason,
+      actionLabel: "Plan a training run",
+      destination: "models",
+      urgency: "next",
+    });
+  }
+
+  const emptyPlaces = emptyPlacesAdvice(view);
+  if (emptyPlaces !== undefined) {
+    recommendations.push({
+      id: "empty-gpu-places",
+      score: emptyPlaces.pressing ? 95 : 72,
+      adviser: "OPERATIONS",
+      title: emptyPlaces.title,
+      reason: emptyPlaces.reason,
+      actionLabel: "Open GPU market",
+      destination: "buy-compute",
+      urgency: "next",
+    });
+  }
+
   if (
+    emptyPlaces === undefined &&
     view.compute.allocatablePhysicalGpus < 2_000 &&
     view.compute.pendingDeliveries.length === 0 &&
     view.finance.balanceMillions > 4

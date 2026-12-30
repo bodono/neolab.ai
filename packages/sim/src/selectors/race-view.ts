@@ -67,6 +67,8 @@ export interface RaceLaunchView {
   readonly weeks?: number;
   /** What those weeks are made of, or what is in the way. */
   readonly detail: string;
+  /** After a launch that fell short: how long until another may be nominated. */
+  readonly opensInWeeks?: number;
 }
 
 export interface RaceView {
@@ -555,6 +557,7 @@ export function projectRaceView(
         compareCodePoints(left.labId, right.labId),
     );
   if (!crisisActive && rivals.length === 0) return undefined;
+  const wait = nominationWait(state);
   const launch: RaceLaunchView = crisisActive
     ? projectLaunch(state, content, endgame)
     : {
@@ -562,6 +565,7 @@ export function projectRaceView(
         // "No candidate" above a page of models that could be nominated looks wrong.
         label: holdsStrongModel(state) ? "Not nominated yet" : "No candidate yet",
         detail: describeRoadToCandidate(state, content),
+        ...(wait === undefined ? {} : { opensInWeeks: wait.endsAt - state.run.tick }),
       };
   const nameOf = (labId: string): string =>
     labs.find((lab) => lab.labId === labId)?.labName ?? "A rival";
