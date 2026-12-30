@@ -140,7 +140,7 @@ export function FourAnswers({
         </strong>
         <small>
           {rival === undefined
-            ? "One can still appear in any week."
+            ? `${race?.nearestRival ?? ""} One can still appear in any week.`.trim()
             : `${rival.labName}'s next launch. Better security and government trust sharpen this.`}
         </small>
       </div>

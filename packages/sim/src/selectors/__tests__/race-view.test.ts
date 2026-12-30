@@ -144,6 +144,10 @@ describe("the race view", () => {
     expect(race(state).headline).toBe(
       "No rival is preparing a launch yet. You are in front. All four rivals are building the last of the four works.",
     );
+    // A rival's candidate is nearer than any building site.
+    rivalCandidate(state, 20);
+    expect(race(state).nearestRival).toBeUndefined();
+    expect(race(state).headline).not.toContain("the last of the four works");
   });
 
   it("finds words for every stage of the rivals' works", () => {

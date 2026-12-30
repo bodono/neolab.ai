@@ -75,6 +75,8 @@ export interface RaceView {
   /** Rivals with a live candidate, closest first. */
   readonly rivals: readonly RaceRivalView[];
   readonly rivalsWithoutCandidate: readonly string[];
+  /** Which of them are closest to one. Absent while a rival has one, or all are far. */
+  readonly nearestRival?: string;
   /** Who is likely to launch first. Absent when there is nothing to compare. */
   readonly position?: "ahead" | "close" | "behind";
   readonly headline: string;
@@ -564,6 +566,7 @@ export function projectRaceView(
   const nameOf = (labId: string): string =>
     labs.find((lab) => lab.labId === labId)?.labName ?? "A rival";
   const news = describeRecentReactions(state, nameOf);
+  const nearestRival = rivals.length === 0 ? nearestRivalLine(labs) : undefined;
   const wouldReact = Object.fromEntries(
     (["confirmed-claim", "public-trial", "withdrawal"] as const).flatMap((cause) => {
       const warning = describeExpectedReactions(state, cause, nameOf);
@@ -581,11 +584,12 @@ export function projectRaceView(
     rivalsWithoutCandidate: labs
       .filter((lab) => lab.candidateCountdown === undefined)
       .map((lab) => lab.labName),
+    ...(nearestRival === undefined ? {} : { nearestRival }),
     ...comparison(
       launch,
       rivals[0],
       crisisActive && endgame.commandRail.deployNow.available,
-      nearestRivalLine(labs),
+      nearestRival,
     ),
   };
 }
