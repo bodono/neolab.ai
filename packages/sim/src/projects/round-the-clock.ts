@@ -83,7 +83,7 @@ export function quoteRoundTheClock(
     // The control on the Safety page also counts research and buildings, which no
     // night shift can wear down.
     blockers.push(
-      "The lab has no careful habits of its own left to skip. The Practical Control it still has comes from research and buildings",
+      "The lab has no careful habits of its own left to skip. The Practical Control it still has comes from research and buildings. Repairing a confirmed warning brings some back",
     );
   } else if (cannotPay(lab.finance.cash, costMillions)) {
     blockers.push("Not enough cash");

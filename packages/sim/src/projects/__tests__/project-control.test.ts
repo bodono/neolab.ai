@@ -26,8 +26,15 @@ import type {
 import type { GameState, LabState, ProjectState } from "../../model/state.ts";
 import { cashMillions, gpuCount, rating, tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
+import { createTransaction } from "../../engine/transaction.ts";
+import { putOrderedWarningsFirst } from "../../evaluations/warning-order.ts";
+import { projectGameView } from "../../selectors/game-view.ts";
 import { calculateProjectCapacity } from "../capacity.ts";
-import { forecastQueue, planQueuedProjectStarts } from "../project-framework.ts";
+import {
+  forecastQueue,
+  planQueuedProjectStarts,
+  queuedProjectsInOrder,
+} from "../project-framework.ts";
 import { quoteProjectCancellation } from "../project-control.ts";
 import { queueAdvice } from "../queue-advice.ts";
 import { quoteRoundTheClock } from "../round-the-clock.ts";
@@ -301,6 +308,67 @@ describe("the project queue", () => {
     playerLab(state).projects.projectIds = ids;
     state.run.tick = tick(4);
     expect(queueAdvice(state, content, labId)).toBeUndefined();
+  });
+
+  it("sends the work of a standing order to the front, and says what that delays", () => {
+    const queueWith = (createdAt: number, standingOrder?: "sent") => {
+      const state = newState();
+      addProject(state, "running", 1, "active", undefined, 6);
+      addProject(state, "also-running", 1, "active", undefined, 40);
+      addProject(state, "first", 1, "queued", undefined, 30);
+      const look = addProject(state, "look", 1, "queued", undefined, 8);
+      const project = state.projects[look];
+      const modelId =
+        playerLab(state).models.currentModelId ?? ("run:model:x" as ModelId);
+      if (project === undefined) throw new Error("The investigation is missing");
+      const anomalyId = "run:anomaly:look" as never;
+      project.kind = "anomaly-investigation";
+      project.createdAt = tick(createdAt);
+      project.payload = { kind: "anomaly-investigation", anomalyId } as never;
+      state.anomalies[anomalyId] = {
+        id: anomalyId,
+        modelId,
+        status: "investigating",
+        ...(standingOrder === undefined ? {} : { standingOrder }),
+      } as never;
+      state.run.tick = tick(5);
+      const tx = createTransaction(state);
+      putOrderedWarningsFirst(tx, content);
+      const queue = queuedProjectsInOrder(tx.read(), state.run.playerLabId);
+      return {
+        first: queue[0]?.id,
+        look,
+        note: tx.read().decisionLog.at(-1)?.summary ?? "",
+      };
+    };
+    const sent = queueWith(4, "sent");
+    expect(sent.first).toBe(sent.look);
+    expect(sent.note).toMatch(/goes to the front of the queue\. .+ starts 8 weeks later/);
+    // What the player ordered by hand, or has moved since, stays where it is.
+    const byHand = queueWith(4);
+    expect(byHand.first).not.toBe(byHand.look);
+    const older = queueWith(3, "sent");
+    expect(older.first).not.toBe(older.look);
+  });
+
+  it("does not say that short work waits for a building it will overtake", () => {
+    const state = newState();
+    const labId = state.run.playerLabId;
+    addProject(state, "running", 1, "active", undefined, 10);
+    addProject(state, "also-running", 1, "active", undefined, 30);
+    const building = addProject(state, "building", 2);
+    const short = addProject(state, "short", 1, "queued", undefined, 4);
+    const starts = forecastQueue(state, content, labId).startsInWeeks;
+    expect(starts.get(short)).toBe(10);
+    expect(starts.get(building)).toBe(30);
+    const { projects } = projectGameView(state, content, {
+      viewerLabId: labId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    }).facilities;
+    expect(projects.find(({ projectId }) => projectId === short)?.progressLabel).toBe(
+      "Queued · waiting for a free project slot; starts in about 10 weeks",
+    );
   });
 
   it("does not guess when work waits for a paused project", () => {

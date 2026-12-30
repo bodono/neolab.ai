@@ -52,6 +52,27 @@ export function queueAdvice(
   return undefined;
 }
 
+/** The same advice about one piece of work, however long ago it was ordered. */
+export function adviceAboutProject(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  projectId: ProjectId,
+): QueueAdvice | undefined {
+  const queue = queuedProjectsInOrder(state, labId);
+  const order = queue.find(({ id }) => id === projectId);
+  return order === undefined
+    ? undefined
+    : adviceFor(
+        state,
+        content,
+        labId,
+        queue,
+        order,
+        forecastQueue(state, content, labId).startsInWeeks,
+      );
+}
+
 function adviceFor(
   state: Readonly<GameState>,
   content: CompiledContent,
