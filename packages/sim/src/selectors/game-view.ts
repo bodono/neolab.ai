@@ -3008,6 +3008,7 @@ function allocationLine(
   teraflops: number,
 ): GpuAllocationLineView {
   const percentage = basisPoints / 100;
+  const gpus = formatInteger(physicalGpusPerWeek);
   return {
     id,
     label,
@@ -3015,7 +3016,7 @@ function allocationLine(
     percentageOfParent: percentage,
     physicalGpusPerWeek,
     teraflops,
-    displayLabel: `${formatDecimal(percentage)}% · ${formatInteger(physicalGpusPerWeek)} GPUs/week · ${formatTeraflops(teraflops)}`,
+    displayLabel: `${formatDecimal(percentage)}% · ${gpus} ${gpus === "1" ? "GPU" : "GPUs"}/week · ${formatTeraflops(teraflops)}`,
   };
 }
 
@@ -4663,7 +4664,7 @@ function projectFacilities(
         // Everything but a training run takes exactly the weeks it was quoted.
         if (!isTraining) {
           const elapsed = Math.round(project.progress * project.expectedDurationWeeks);
-          return `${String(elapsed)} of ${String(project.expectedDurationWeeks)} weeks`;
+          return `${String(elapsed)} of ${String(project.expectedDurationWeeks)} ${project.expectedDurationWeeks === 1 ? "week" : "weeks"}`;
         }
         const elapsed = project.payload.weeksElapsed;
         if (project.status === "paused") {

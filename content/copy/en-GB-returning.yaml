@@ -831,6 +831,165 @@ messages:
   event.government.reporting.again-3.ask-hester.preview: >-
     She has the records already, and only wanted you to know that she had them. That
     is the favour used.
+  event.government.reporting.again-4.title: Hester Tarn has brought the form herself
+  event.government.reporting.again-4.body: >-
+    The {OFFICE} wants {LAB}'s training, testing and launch records again. Hester Tarn
+    was just passing, she says. Her office is forty miles away, and it's raining.
+  event.government.reporting.again-4.comply.label: Put the kettle on and fill it in
+  event.government.reporting.again-4.comply.preview: >-
+    It takes senior staff a week, and she answers their questions about the questions.
+    She goes home pleased, and upstairs hears about it.
+  event.government.reporting.again-4.minimal.label: Fill it in while she waits
+  event.government.reporting.again-4.minimal.preview: >-
+    She reads it upside down as you write. It's all true, and it's all short. Your
+    staff watch her drive off, and ask what you left out.
+  event.government.reporting.again-4.stall.label: Offer her an umbrella, and next month
+  event.government.reporting.again-4.stall.preview: >-
+    She takes the umbrella. Nobody loses a week, so research gains a little. The
+    question stays open, investors hear, and she's back before the sun is.
+  event.government.reporting.again-4.ask-hester.label: Ask her to do it, since she's here
+  event.government.reporting.again-4.ask-hester.preview: >-
+    She does it at reception in half an hour, with her own pen, and leaves you the
+    pen. That is the favour used.
+  event.government.reporting.again-5.title: Hester Tarn's form has a new box
+  event.government.reporting.again-5.body: >-
+    The {OFFICE} needs {LAB}'s records of training, tests and launches. Box 41 is new.
+    It asks whether the form is too long, and has room for one word.
+  event.government.reporting.again-5.comply.label: Fill in all of it, and box 41
+  event.government.reporting.again-5.comply.preview: >-
+    A fortnight of careful answers, and then 'yes'. She frames box 41 and passes on
+    the other forty, and you hear less from upstairs.
+  event.government.reporting.again-5.minimal.label: Keep every box to one word
+  event.government.reporting.again-5.minimal.preview: >-
+    It's honest, and it reads like a telegram. Your own people wanted to say more, and
+    they say it to one another.
+  event.government.reporting.again-5.stall.label: Say that box 41 needs a committee
+  event.government.reporting.again-5.stall.preview: >-
+    The committee never meets, so everybody gets on with the research. The question
+    stays open, investors notice, and Hester Tarn writes again early.
+  event.government.reporting.again-5.ask-hester.label: Ask what she would put in it
+  event.government.reporting.again-5.ask-hester.preview: >-
+    She fills in all forty-one from memory. In the last one she writes 'sorry'. That
+    is the favour used.
+  event.government.reporting.again-6.title: Hester Tarn has drawn you a diagram
+  event.government.reporting.again-6.body: >-
+    The {OFFICE} would like to know what {LAB} has trained, tested and launched. Hester
+    Tarn has drawn how it all fits together. You're the box in the middle.
+  event.government.reporting.again-6.comply.label: Send everything that the arrows point to
+  event.government.reporting.again-6.comply.preview: >-
+    Senior people spend a week finding it. Two of the arrows turn out to be wrong, and
+    she thanks you for both. Upstairs relaxes a little.
+  event.government.reporting.again-6.minimal.label: Send what's inside the box
+  event.government.reporting.again-6.minimal.preview: >-
+    You don't mention the arrows, since nobody asked about them in so many words. Your
+    own staff could draw several more.
+  event.government.reporting.again-6.stall.label: Ask for a diagram of the diagram
+  event.government.reporting.again-6.stall.preview: >-
+    While she draws it, a bit more research gets done. The question stays open,
+    investors ask why, and it turns out that she draws quickly.
+  event.government.reporting.again-6.ask-hester.label: Ask her to colour it in
+  event.government.reporting.again-6.ask-hester.preview: >-
+    She knows which answer goes where, because she's the one who reads them. It's done
+    by lunch. That is the favour used.
+  event.government.reporting.again-7.title: Hester Tarn says that it isn't urgent
+  event.government.reporting.again-7.body: >-
+    The {OFFICE} asks for {LAB}'s latest training, testing and launch records. 'Not
+    urgent' is underlined twice. There's a deadline attached, and a stamp.
+  event.government.reporting.again-7.comply.label: Treat it as urgent anyway
+  event.government.reporting.again-7.comply.preview: >-
+    It goes back complete and a week early, after some late evenings. She rings to ask
+    whether you're all right. Upstairs looks elsewhere for a while.
+  event.government.reporting.again-7.minimal.label: Use the stamp and a small envelope
+  event.government.reporting.again-7.minimal.preview: >-
+    What fits in it is true. Your own people watch you put the rest back in the drawer.
+  event.government.reporting.again-7.stall.label: Take her at her word
+  event.government.reporting.again-7.stall.preview: >-
+    Nobody hurries, and the research goes well. The question stays open, investors
+    find the underlining, and the next letter says 'urgent'.
+  event.government.reporting.again-7.ask-hester.label: Send her the stamp back, and a request
+  event.government.reporting.again-7.ask-hester.preview: >-
+    She fills in the form, uses your stamp, and posts you a copy. That is the favour
+    used.
+  event.government.reporting.again-8.title: Hester Tarn has kept your old answers
+  event.government.reporting.again-8.body: >-
+    The {OFFICE} would like to know what has changed at {LAB} since last time. Hester
+    Tarn has pinned the old records to the new form, to save you the trouble.
+  event.government.reporting.again-8.comply.label: Go through them line by line
+  event.government.reporting.again-8.comply.preview: >-
+    Almost everything has changed, including the spelling. It takes a fortnight, and
+    she calls it the best one yet. Upstairs agrees to worry less.
+  event.government.reporting.again-8.minimal.label: Write 'as before' where it's true
+  event.government.reporting.again-8.minimal.preview: >-
+    It's true in more places than you'd like. Somebody on the safety team counts them,
+    and tells the others.
+  event.government.reporting.again-8.stall.label: Say that you're still checking the old ones
+  event.government.reporting.again-8.stall.preview: >-
+    Work goes a little faster when nobody is writing it down. The question stays open,
+    and investors wonder what you found.
+  event.government.reporting.again-8.ask-hester.label: Ask her to spot the differences
+  event.government.reporting.again-8.ask-hester.preview: >-
+    She finds all nine, and puts a small star beside the one that she liked. That is
+    the favour used.
+  event.government.reporting.again-9.title: Hester Tarn has posted you a website
+  event.government.reporting.again-9.body: >-
+    The {OFFICE} has gone digital, and {LAB}'s training, testing and launch records are
+    needed online. Hester Tarn has printed the website out for you, to be safe.
+  event.government.reporting.again-9.comply.label: Fill in the website, and the printout
+  event.government.reporting.again-9.comply.preview: >-
+    The website logs you out nine times. She compares both versions for pleasure. It
+    costs senior time, and it buys you some peace.
+  event.government.reporting.again-9.minimal.label: Fill in what the website insists on
+  event.government.reporting.again-9.minimal.preview: >-
+    It insists on very little, and says thank you in green. Your own people can see
+    the grey boxes that you skipped.
+  event.government.reporting.again-9.stall.label: Say that you've forgotten the password
+  event.government.reporting.again-9.stall.preview: >-
+    A new one takes a month, and the lab gets on with its work. The question stays
+    open, investors hear of it, and she sends a reminder, on paper.
+  event.government.reporting.again-9.ask-hester.label: Ask her to log in for you
+  event.government.reporting.again-9.ask-hester.preview: >-
+    She's the only person who can. It takes her a morning, and the website thanks her
+    by the wrong name. That is the favour used.
+  event.government.reporting.again-10.title: Hester Tarn has been dreaming about forms
+  event.government.reporting.again-10.body: >-
+    The {OFFICE} is going over {LAB}'s training, tests and launches. Hester Tarn has
+    read so many of these that she dreams about them. They're nice dreams, mostly.
+  event.government.reporting.again-10.comply.label: Give her something good to dream about
+  event.government.reporting.again-10.comply.preview: >-
+    Clear answers, in order, with the failures first. Two senior people lose a week
+    over it. She sleeps well, and so does her minister.
+  event.government.reporting.again-10.minimal.label: Give her the short version
+  event.government.reporting.again-10.minimal.preview: >-
+    She'll dream of gaps. It's accurate as far as it goes, and your staff know to the
+    inch how far that is.
+  event.government.reporting.again-10.stall.label: Suggest a holiday first
+  event.government.reporting.again-10.stall.preview: >-
+    She goes to the seaside for three days, with the form. Work here speeds up
+    slightly. The question stays open, and investors dislike open questions.
+  event.government.reporting.again-10.ask-hester.label: Ask how it goes in the dreams
+  event.government.reporting.again-10.ask-hester.preview: >-
+    In the dreams she has already filled it in. By Thursday it's true. That is the
+    favour used.
+  event.government.reporting.again-11.title: Hester Tarn has guessed your answers
+  event.government.reporting.again-11.body: >-
+    The {OFFICE} wants {LAB}'s new training, testing and launch records. Hester Tarn
+    has done them in pencil, and asks you to go over the right ones in pen.
+  event.government.reporting.again-11.comply.label: Go over them, and correct three
+  event.government.reporting.again-11.comply.preview: >-
+    She's delighted about the three. It takes a fortnight to be sure of the others,
+    and the people upstairs leave you in peace for a time.
+  event.government.reporting.again-11.minimal.label: Go over the easy ones
+  event.government.reporting.again-11.minimal.preview: >-
+    The hard ones stay in pencil. She rubs nothing out, and your own team can read
+    pencil too.
+  event.government.reporting.again-11.stall.label: Say that you're looking for a pen
+  event.government.reporting.again-11.stall.preview: >-
+    There are four hundred pens in the building. Research goes on, slightly quicker.
+    The question stays open, and investors offer to lend you one.
+  event.government.reporting.again-11.ask-hester.label: Ask her to do the pen as well
+  event.government.reporting.again-11.ask-hester.preview: >-
+    She was right about all of it, and tries not to look pleased. That is the favour
+    used.
 
   # --- people.coming-home ---
   event.people.homecoming.again-1.title: "{RESEARCHER} has asked about a jumper"

@@ -230,6 +230,7 @@ export function calculateRunway(
     };
   }
   const weeks = (Math.max(0, cash) / Math.max(0.1, 0 - projectedNetPerCycle)) * 4;
+  const wholeWeeks = Math.floor(weeks);
   return {
     isInfinite: false,
     weeks,
@@ -237,7 +238,7 @@ export function calculateRunway(
     explanation:
       weeks > TEN_YEARS
         ? "More than ten years of cash at the current rate."
-        : `${String(Math.floor(weeks))} weeks of cash at the current rate.`,
+        : `${String(wholeWeeks)} ${wholeWeeks === 1 ? "week" : "weeks"} of cash at the current rate.`,
   };
 }
 

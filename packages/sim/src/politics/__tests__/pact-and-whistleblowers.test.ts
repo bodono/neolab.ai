@@ -415,6 +415,59 @@ describe("the pact", () => {
     );
   });
 
+  it("ends in other words the second time", () => {
+    const endings: Readonly<Record<string, (tx: Tx) => void>> = {
+      "runs its course": (tx) => {
+        goTo(tx, pact(tx).active?.endsAt ?? 0);
+        updatePactWeekly(tx, content, oracle(0.999));
+      },
+      "is left": (tx) => endPact(tx, "player-left"),
+      "falls apart": (tx) => endPact(tx, "fell-apart"),
+      "is overtaken": (tx) => endPact(tx, "overtaken"),
+    };
+    const watchfulness = [5, 100];
+    const answers = ["agree", "sign-only"];
+    const whoKeepsIt: readonly ((index: number) => boolean)[] = [
+      () => true,
+      () => false,
+      (index) => index > 0,
+    ];
+    for (const end of Object.values(endings)) {
+      for (const watchful of watchfulness) {
+        for (const signed of answers) {
+          for (const keeps of whoKeepsIt) {
+            const tx = game();
+            const signAndEnd = (trigger: EventId): string => {
+              answer(tx, trigger, signed);
+              tx.update((draft) => {
+                const lab = draft.labs[draft.run.playerLabId];
+                if (lab === undefined) throw new Error("Player lab missing");
+                lab.safety.securityPosture = rating(watchful);
+                lab.politics.governmentTrust = rating(watchful);
+                for (const [index, rival] of (
+                  draft.world.pacingPact?.active?.rivals ?? []
+                ).entries()) {
+                  rival.keeping = keeps(index);
+                }
+              });
+              end(tx);
+              return notes(tx).at(-1) ?? "";
+            };
+            const first = signAndEnd(FIRST);
+            goTo(tx, pact(tx).nextOfferAt);
+            const second = signAndEnd(SECOND);
+            expect(notes(tx)).toHaveLength(2);
+            const sentences = (note: string): readonly string[] =>
+              note.split(/(?<=[.!?]) /);
+            for (const sentence of sentences(second)) {
+              expect(sentences(first)).not.toContain(sentence);
+            }
+          }
+        }
+      }
+    }
+  });
+
   it("runs its course, then gives everybody their speed back", () => {
     const tx = game();
     answer(tx, FIRST, "agree");

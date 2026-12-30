@@ -102,6 +102,9 @@ describe("finance forecast and runway", () => {
     expect(calculateRunway(cashMillions(10), cashMillions(-3)).explanation).toBe(
       "13 weeks of cash at the current rate.",
     );
+    expect(calculateRunway(cashMillions(1), cashMillions(-3)).explanation).toBe(
+      "1 week of cash at the current rate.",
+    );
     expect(calculateRunway(cashMillions(10_000), cashMillions(-1)).explanation).toBe(
       "More than ten years of cash at the current rate.",
     );

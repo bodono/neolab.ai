@@ -47,14 +47,30 @@ export const RIVAL_CAUGHT_FLAG = "pact:rival-caught";
 /** Set for as long as a pact runs, so that events which offer a second one can wait. */
 export const PACT_RUNNING_FLAG = "pact:running";
 
-const ENDING_NOTES: Readonly<Record<PactEnding, string>> = {
-  "ran-its-course": "The pact has run its course. Every lab thanked every other lab.",
-  overtaken:
+/** The last words of the first pact and of the second. There is never a third. */
+const ENDING_NOTES: Readonly<Record<PactEnding, readonly [string, string]>> = {
+  "ran-its-course": [
+    "The pact has run its course. Every lab thanked every other lab.",
+    "The second pact is over. It ended on the right day, which nobody had planned for.",
+  ],
+  overtaken: [
     "The pact is over: somebody has a model that might be the one. Nobody can find the page about what happens next.",
-  "player-left":
+    "The second pact is over: somebody has a model that might be the one. This time there is a page about what happens next. It says 'good luck'.",
+  ],
+  "player-left": [
     "You have left the pact, and so has everybody else. The group photo has been taken down.",
-  "fell-apart": "The pact has fallen apart. All the labs are back at full speed.",
+    "You have left the second pact. The other labs were already in the car park.",
+  ],
+  "fell-apart": [
+    "The pact has fallen apart. All the labs are back at full speed.",
+    "The second pact has fallen apart too. The labs are back at full speed, and say that they'll miss it.",
+  ],
 };
+
+/** Whether a pact has already ended in this game, so that this one is the second. */
+function isSecondPact(state: Readonly<GameState>): boolean {
+  return state.world.pacingPact?.last !== undefined;
+}
 
 /** Knowing this much about its rivals, a lab can tell afterwards who slowed down. */
 const KNOWS_WHO_KEPT_IT = 45;
@@ -69,8 +85,11 @@ function names(list: readonly string[]): string {
 function whoKeptIt(state: Readonly<GameState>, content: CompiledContent): string {
   const active = state.world.pacingPact?.active;
   if (active === undefined) return "";
+  const again = isSecondPact(state);
   if (averageIntelligence(state) < KNOWS_WHO_KEPT_IT) {
-    return "You never found out who else slowed down. Better security and more trust in government would have told you.";
+    return again
+      ? "Who else slowed down is still a mystery. It's no mystery to labs with better security, or with friends in government."
+      : "You never found out who else slowed down. Better security and more trust in government would have told you.";
   }
   const [kept, broke] = [true, false].map((keeping) =>
     active.rivals
@@ -83,13 +102,18 @@ function whoKeptIt(state: Readonly<GameState>, content: CompiledContent): string
   ) as [string[], string[]];
   const rivals =
     broke.length === 0
-      ? "By the electricity bills, all of them kept their word, which surprised all of them."
+      ? again
+        ? "The meters have been read, and all of the others kept their word. Nobody knows what to do with the spare suspicion."
+        : "By the electricity bills, all of them kept their word, which surprised all of them."
       : kept.length === 0
-        ? "By the electricity bills, none of them slowed down at all. They sent lovely cards."
-        : `By the electricity bills, ${names(kept)} kept their word. ${names(broke)} never slowed down, and sent the nicest ${broke.length === 1 ? "card" : "cards"}.`;
-  return active.player === "pretending"
-    ? `${rivals} Nobody has asked to see your bill.`
-    : rivals;
+        ? again
+          ? "The meters have been read, and none of the others slowed down. The cards were homemade this time."
+          : "By the electricity bills, none of them slowed down at all. They sent lovely cards."
+        : again
+          ? `The meters have been read. ${names(kept)} kept their word. ${names(broke)} did not, and sent flowers.`
+          : `By the electricity bills, ${names(kept)} kept their word. ${names(broke)} never slowed down, and sent the nicest ${broke.length === 1 ? "card" : "cards"}.`;
+  if (active.player !== "pretending") return rivals;
+  return `${rivals} ${again ? "Yours is still behind a locked door." : "Nobody has asked to see your bill."}`;
 }
 
 /** What the two pact events of {@link pactOccurrence} are about, as their keys begin. */
@@ -214,6 +238,8 @@ export function endPact(
 ): void {
   // Nobody can leave a pact that is already over.
   if (tx.read().world.pacingPact?.active === undefined) return;
+  const [firstTime, secondTime] = ENDING_NOTES[how];
+  const lastWords = isSecondPact(tx.read()) ? secondTime : firstTime;
   tx.update((draft) => {
     const pact = draft.world.pacingPact;
     if (pact?.active === undefined) return;
@@ -229,7 +255,7 @@ export function endPact(
   });
   removePactEffects(tx);
   withdrawPactEvents(tx, RIVAL_CAUGHT_KEY, "The pact is over", answering);
-  writeNote(tx, "pact", `${ENDING_NOTES[how]} ${aftermath}`.trimEnd());
+  writeNote(tx, "pact", `${lastWords} ${aftermath}`.trimEnd());
 }
 
 function startPact(
