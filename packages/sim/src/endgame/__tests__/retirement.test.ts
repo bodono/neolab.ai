@@ -507,6 +507,7 @@ describe("shutting down a spare while another candidate is held", () => {
       displayName: "GBT-0",
       resisted: false,
       recovering: false,
+      pauseOpen: false,
     });
     expect(report(done)?.report).toMatch(/^GBT-0 /);
     const later = structuredClone(done) as DeepMutable<GameState>;
@@ -662,6 +663,16 @@ describe("shutting down a spare while another candidate is held", () => {
     expect(done.endgame).toEqual({ stage: "inactive" });
     expect(done.endgameHistory.recoveryObligation).toBeUndefined();
     expect(eligible(done, 4)).toEqual([keptId]);
+
+    const result = (fought: boolean) => {
+      const told = structuredClone(done) as DeepMutable<GameState>;
+      const first = told.endgameHistory.candidateRetirementHistory[0];
+      if (first === undefined) throw new Error("The first order is missing");
+      first.contested = fought;
+      return viewOf(told).models.candidateCustody.finishedShutdown;
+    };
+    expect(result(true)).toMatchObject({ resisted: false, resistedBefore: true });
+    expect(result(false)?.resistedBefore).toBeUndefined();
   });
 
   it("keeps the research of an archived spare, and does not lengthen a later recovery", () => {
@@ -726,7 +737,10 @@ describe("canonical candidate retirement", () => {
     ]);
     expect(custody?.retirement).toMatchObject({
       confirmationPhrase: "RETIRE GBT-0",
+      // The order can't be taken back, so the way that it opens is priced beside it.
+      pause: { pausePoints: 5_000, bestEndingPoints: 11_500 },
     });
+    expect(custody?.retirement?.pause?.chancePercent).toBeGreaterThanOrEqual(5);
     expect(custody?.retirement?.procedures).toHaveLength(2);
     expect(custody?.retirement?.dispositions).toHaveLength(3);
     expect(custody).toMatchObject({
@@ -1558,6 +1572,22 @@ describe("canonical candidate retirement", () => {
     expect(
       verified.endgameHistory.candidateRetirementHistory.map((entry) => entry.status),
     ).toEqual(["unresolved", "verified"]);
+
+    // What the lab saw last time isn't forgotten because this order worked.
+    const story = (fought: boolean) => {
+      const told = structuredClone(verified) as DeepMutable<GameState>;
+      const first = told.endgameHistory.candidateRetirementHistory[0];
+      if (first === undefined) throw new Error("The first order is missing");
+      first.contested = fought;
+      const view = projectEndgameView(told, content, {
+        viewerLabId: told.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      });
+      return view.active ? view.stageActions : undefined;
+    };
+    expect(story(true)).toMatchObject({ contested: false, resistedBefore: true });
+    expect(story(false)).toMatchObject({ contested: false, resistedBefore: false });
   });
 
   it("applies genuine-SI effectiveness only to escape and persistence, not cooperation", () => {
@@ -2720,6 +2750,7 @@ describe("canonical candidate retirement", () => {
       // One closed choice must not make the whole command look blocked.
       const { retirement } = custodyOf(state, modelId).endgame.commandRail;
       expect(retirement).toMatchObject({ available: true, blockers: [] });
+      expect(retirement.pause).toBeUndefined();
     });
 
     it("stay public when the retirement could not be verified", () => {
@@ -3331,7 +3362,9 @@ describe("canonical candidate retirement", () => {
     expect(secured.run.status).not.toBe("active");
     expect(secured.run.endingId).toContain("the-long-pause");
     const audit = projectPostRunAudit(secured, content);
-    expect(audit.ending.aftermathTimeline[0]?.text).toContain("archived");
+    expect(audit.ending.aftermathTimeline[0]?.text).toContain(
+      "Every copy of the candidate is gone.",
+    );
     expect(audit.causalDecisions.map(({ impactReason }) => impactReason)).toContain(
       "This asked every lab to stop, and put the whole game on their answer.",
     );

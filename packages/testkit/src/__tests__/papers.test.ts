@@ -116,7 +116,7 @@ describe("compiled paper catalogue", () => {
       const benefits = paperMechanicalBenefits(paper);
       const labels = benefits.map(describePaperUnlockEffect);
       expect(describePaperScientificPayload(paper)).toBe(
-        labels.length === 0 ? "No additional mechanical unlocks" : labels.join("; "),
+        labels.length === 0 ? "no bonus" : labels.join("; "),
       );
       for (const effect of benefits) {
         expect(effect.target).not.toMatch(/^research\.family\./);
@@ -432,9 +432,7 @@ describe("publication and secrecy", () => {
       "Every lab immediately receives",
     );
     expect(publish.ok && publish.preview.summary).toContain("cannot be rediscovered");
-    expect(publish.ok && publish.preview.summary).toContain(
-      "No additional mechanical unlocks",
-    );
+    expect(publish.ok && publish.preview.summary).toContain("receives no bonus");
     expect(secret.ok && secret.preview.summary).toContain(
       "Every other lab must independently rediscover the paper",
     );

@@ -1,5 +1,7 @@
 /** How much computing power stays online while the new GPUs are on their way. */
 export const SHARE_KEPT_RUNNING = 0.5;
+/** A swap that is meant to spare the customers takes this much of research's share. */
+export const SHARE_TAKEN_FROM_RESEARCH = 0.75;
 
 export interface OldGpus {
   readonly generationId: string;
@@ -24,13 +26,15 @@ export interface ReplacementPlan {
 /**
  * Which old GPUs to swap for the newest ones: the oldest first, in the blocks
  * of a thousand that they trade in, and never so many at once that the lab
- * loses more than half of its computing power until the new ones arrive.
+ * loses more than half of its computing power until the new ones arrive, or more
+ * than `mostTeraflops`.
  */
 export function planReplacement(
   older: readonly OldGpus[],
   totalTeraflops: number,
+  mostTeraflops = Infinity,
 ): ReplacementPlan | undefined {
-  let allowance = totalTeraflops * (1 - SHARE_KEPT_RUNNING);
+  let allowance = Math.min(mostTeraflops, totalTeraflops * (1 - SHARE_KEPT_RUNNING));
   let leavesSome = false;
   let teraflopsRemoved = 0;
   const parts = [...older]

@@ -105,6 +105,7 @@ export {
   type CrisisClockView,
   type EndgameView,
   type MoratoriumForecastView,
+  type PauseAfterShutdownView,
 } from "./endgame-view.ts";
 export { type RaceLaunchView, type RaceRivalView, type RaceView } from "./race-view.ts";
 export {

@@ -80,7 +80,9 @@ import {
 import { GpuGenerationDialog } from "../features/overlays/gpu-generation-dialog.tsx";
 import { RivalCrisisStageDialog } from "../features/overlays/rival-crisis-stage-dialog.tsx";
 import { ShutdownResultDialog } from "../features/overlays/shutdown-result-dialog.tsx";
+import { useCarryOn } from "../features/race/carry-on.ts";
 import { clockStillNeeded, useClockRestart } from "../features/race/clock-restart.ts";
+import { StoppedBar } from "../features/race/stopped-bar.tsx";
 import { RaceBar } from "../features/race/race-bar.tsx";
 import { raceLine } from "../features/race/race-line.ts";
 import {
@@ -337,9 +339,12 @@ export function GameShell({
   const displayedClockPaused = (clock?.paused ?? true) || projectedClockStopped;
 
   const openCrisisDecisionKey = view === undefined ? undefined : crisisDecisionKey(view);
+  const [carriesOn, setCarriesOn] = useCarryOn();
   const markSentElsewhere = useClockRestart({
     clock,
-    racing: view?.race !== undefined,
+    // The tutorial tells the player each time what to press, and when.
+    restarts:
+      view?.race !== undefined || (carriesOn && view?.meta.guidedTutorial !== true),
     runtime,
     stillNeeded:
       view !== undefined &&
@@ -352,6 +357,7 @@ export function GameShell({
         crisisDecisionOpen:
           openCrisisDecisionKey !== undefined &&
           !deferredCrisisDecisions.has(openCrisisDecisionKey),
+        racing: view.race !== undefined,
         view,
       }),
   });
@@ -1676,6 +1682,26 @@ export function GameShell({
           runtime.dispatch(moveQueuedProjectCommand(view, projectId, "first"))
         }
       />
+      {displayedClockPaused &&
+      !runEnded &&
+      !blockingCritical &&
+      !blockingResearchDirection &&
+      !blockingEndgameClock &&
+      !exclusiveEndgameSequenceActive &&
+      crisisWait === undefined &&
+      !view.meta.guidedTutorial ? (
+        <StoppedBar
+          speed={clock.selectedSpeed}
+          started={view.meta.tick > 0}
+          carriesOn={view.race === undefined ? carriesOn : undefined}
+          onCarryOn={() => runtime.resume()}
+          onChange={(next) => {
+            // The tick is for later windows. This stop ends when the player says so.
+            runtime.pause();
+            setCarriesOn(next);
+          }}
+        />
+      ) : null}
 
       {saveProblem === undefined ||
       saveProblem.sequence === dismissedSaveProblem ? null : (

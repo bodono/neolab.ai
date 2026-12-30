@@ -23,7 +23,7 @@ interface CandidateRetirementDialogProps {
   readonly displayName: string;
   readonly plan: Pick<
     CandidateRetirementPlan,
-    "reception" | "procedures" | "dispositions" | "quotes"
+    "reception" | "pause" | "procedures" | "dispositions" | "quotes"
   >;
   /** What rivals would do about a withdrawal, when they would hear of it. */
   readonly rivalReaction?: string | undefined;
@@ -50,6 +50,8 @@ interface CandidateRetirementDialogProps {
  * artifacts use the same visual language and the same manual transmission
  * boundary, so changing tabs cannot make the act look safer or less final.
  */
+const points = (value: number): string => value.toLocaleString("en-GB");
+
 export function CandidateRetirementDialog({
   displayName,
   plan,
@@ -103,6 +105,15 @@ export function CandidateRetirementDialog({
           {rivalReaction === undefined ? null : (
             <p className="candidate-retirement-race">
               <b>THE RACE</b> {rivalReaction}
+            </p>
+          )}
+          {plan.pause === undefined ? null : (
+            <p className="candidate-retirement-race">
+              <b>THE LONG PAUSE</b> Once it is off, you can ask every other lab to stop
+              too. As things stand, there is about a {String(plan.pause.chancePercent)}%
+              chance that they would. That ends the game with{" "}
+              {points(plan.pause.pausePoints)} points before difficulty. The best launch
+              is worth {points(plan.pause.bestEndingPoints)}.
             </p>
           )}
 

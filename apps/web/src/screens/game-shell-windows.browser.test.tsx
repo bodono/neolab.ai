@@ -3,6 +3,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
+import { createNewGame, seed128, type NewGameConfig } from "@neolab/sim/public";
+import { withBaselineModels } from "@neolab/testkit/baseline";
 import { stateUnderPressure, stateWithCandidateWarning } from "@neolab/testkit/endgame";
 
 import { createRuntimeStoreBridge, type RuntimeStoreBridge } from "../app/game-store.ts";
@@ -185,6 +187,59 @@ describe("windows on the whole game screen", () => {
       expect(top).toBeGreaterThan(bar.bottom);
       expect(top).toBeLessThan(window.innerHeight / 2);
     });
+  });
+
+  it("lets the player start the clock from anywhere, and not have to again", async () => {
+    localStorage.removeItem("neolab.ai.carry-on.v1");
+    close();
+    const first = (record: Readonly<Record<string, unknown>>): string =>
+      Object.keys(record)[0] ?? "";
+    open(
+      withBaselineModels(
+        createNewGame(
+          {
+            seed: seed128("0123456789abcdef0123456789abcdef"),
+            difficultyId: first(content.difficulties) as NewGameConfig["difficultyId"],
+            leaderId: first(content.leaders) as NewGameConfig["leaderId"],
+            mandateId: first(content.mandates) as NewGameConfig["mandateId"],
+          },
+          content,
+        ),
+        content,
+      ),
+    );
+    const bar = (): HTMLElement | null => document.querySelector(".stopped-bar");
+    const lookAtTheShop = async (): Promise<void> => {
+      press("Buy", document.querySelector(".command-status-strip")!);
+      expect(runtime.getClock().paused).toBe(true);
+      expect(bar()).toBeNull();
+      await act(async () => {
+        dialog()!.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+        );
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      expect(dialog()).toBeNull();
+    };
+
+    press("Start the clock at 1x", bar()!);
+    expect(runtime.getClock().paused).toBe(false);
+    expect(bar()).toBeNull();
+    await lookAtTheShop();
+    expect(runtime.getClock().paused).toBe(true);
+
+    // The tick is about the windows to come. It doesn't start the clock.
+    act(() => bar()!.querySelector("input")!.click());
+    expect(runtime.getClock().paused).toBe(true);
+    press("at 1x", bar()!);
+    await lookAtTheShop();
+    expect(runtime.getClock().paused).toBe(false);
+
+    // A stop by hand stands, and the browser remembers the tick.
+    act(() => runtime.pause());
+    expect(bar()!.querySelector("input")!.checked).toBe(true);
+    expect(localStorage.getItem("neolab.ai.carry-on.v1")).toBe("yes");
+    localStorage.removeItem("neolab.ai.carry-on.v1");
   });
 
   it("opens the next page at its top from half-way down this one", async () => {

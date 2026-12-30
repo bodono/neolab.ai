@@ -56,18 +56,17 @@ export function whoHasTheGpus(view: GameView): string {
   return `${said.charAt(0).toUpperCase()}${said.slice(1)}. Research only gets what is left.`;
 }
 
-/** With no GPUs left for customers, everything that they pay stops too. */
-function lostSales(view: GameView): string {
-  const sales = view.market.projectedRevenueMillionsPerCycle;
-  return sales < 1
-    ? ""
-    : ` Sales of about ${formatValuation(sales)} every 4 weeks stop too.`;
+/** What customers who get fewer GPUs, or none, no longer pay, in $m every 4 weeks. */
+function lostSales(view: GameView, customersLose: number): number {
+  const lost = (view.market.projectedRevenueMillionsPerCycle * customersLose) / 100;
+  return lost < 1 ? 0 : lost;
 }
 
 interface WhatARunLeaves {
   readonly text: string;
   /** Research stops, or customers lose out. The player should hear it first. */
   readonly stopsSomething: boolean;
+  readonly lostSalesMillionsPerCycle: number;
 }
 
 /** What is left for customers and research while a run, or a swap of GPUs, lasts. */
@@ -81,22 +80,26 @@ export function whatARunLeaves(
   const customers = Math.min(now.customers, left);
   const research = left - customers;
   const customersLose = percent(now.customers - customers, now.customers);
+  const lost = lostSales(view, customersLose);
+  const every4Weeks = `about ${formatValuation(lost)} every 4 weeks`;
   if (left === 0) {
     return {
       text:
         now.customers === 0
           ? `This takes every GPU. Research gets none until ${untilThen}.`
-          : `This takes every GPU. Customers and research get none until ${untilThen}.${lostSales(view)}`,
+          : `This takes every GPU. Customers and research get none until ${untilThen}.${lost === 0 ? "" : ` Sales of ${every4Weeks} stop too.`}`,
       stopsSomething: now.customers > 0 || now.research > 0,
+      lostSalesMillionsPerCycle: lost,
     };
   }
   if (research === 0) {
     return {
       text:
         customersLose > 0
-          ? `Until ${untilThen}, research gets no GPUs and customers get ${String(customersLose)}% fewer.`
+          ? `Until ${untilThen}, research gets no GPUs and customers get ${String(customersLose)}% fewer.${lost === 0 ? "" : ` That loses sales of ${every4Weeks}.`}`
           : `Customers keep their GPUs, but research gets none until ${untilThen}.`,
       stopsSomething: true,
+      lostSalesMillionsPerCycle: lost,
     };
   }
   const kept = percent(research, now.research);
@@ -105,5 +108,6 @@ export function whatARunLeaves(
     : {
         text: `Until ${untilThen}, research has ${String(kept)}% of the GPUs that it has now.`,
         stopsSomething: false,
+        lostSalesMillionsPerCycle: 0,
       };
 }

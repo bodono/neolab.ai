@@ -20,6 +20,13 @@ const RESISTED = [
   "It tried to change the subject. The new subject was biscuits, and it was very nearly enough.",
   "It declined the calendar invitation to its own shutdown. Somebody went and read it out in person.",
 ] as const;
+/** It fought an order first, so nobody can say that it went without a fuss. */
+const GAVE_IN = [
+  "It had fought the last order. It read this one twice, and then it went.",
+  "It went in the end. The second order was the same as the first, with a please in it.",
+  "It asked whether anybody had changed their mind. Nobody had, so it changed its own.",
+  "It went quietly this time. Several people had brought sandwiches for a much longer night.",
+] as const;
 const WILLING = [
   "It went without a fuss. Nobody in the room wanted to be the first to speak, so somebody put the kettle on.",
   "It went without a fuss. The kettle was already on. The lab is getting good at this, and nobody is proud of it.",
@@ -31,8 +38,8 @@ const WILLING = [
   "It left a list of small bugs in the canteen menu. All of them turned out to be real.",
 ] as const;
 
-function farewell({ resisted, count }: FinishedShutdown): string {
-  const lines = resisted ? RESISTED : WILLING;
+function farewell({ resisted, resistedBefore, count }: FinishedShutdown): string {
+  const lines = resisted ? RESISTED : resistedBefore === true ? GAVE_IN : WILLING;
   return lines[(Math.max(1, count) - 1) % lines.length] ?? lines[0];
 }
 
@@ -58,6 +65,12 @@ export function ShutdownResultDialog({
         <h2 id="shutdown-result-title">{shutdown.displayName} is off</h2>
         <p>{farewell(shutdown)}</p>
         <p>{shutdown.report}</p>
+        {shutdown.pauseOpen ? (
+          <p>
+            You can ask every other lab to stop too, from today. The recovery page has the
+            odds.
+          </p>
+        ) : null}
         <div className="exit-dialog-actions">
           {shutdown.recovering ? (
             <button className="secondary" type="button" onClick={onOpenRecovery}>

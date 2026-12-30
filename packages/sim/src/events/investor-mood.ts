@@ -41,6 +41,16 @@ export function livesOnItsSales(state: Readonly<GameState>): boolean {
   return !offered && !asking;
 }
 
+/** For this long the game says that investors no longer count. After that it is known. */
+const WEEKS_TO_GET_USED_TO_IT = 52;
+
+/** Whether the lab has only lately stopped needing investors. */
+export function hasJustLeftInvestors(state: Readonly<GameState>): boolean {
+  const lab = state.labs[state.run.playerLabId];
+  const weeks = state.run.tick - (lab?.finance.valuation?.lastRoundTick ?? 0);
+  return weeks < WEEKS_SINCE_A_ROUND + WEEKS_TO_GET_USED_TO_IT;
+}
+
 type ModifierEffect = Extract<EventEffectDefinition, { readonly kind: "add-modifier" }>;
 
 /** The same change of mood, felt by the customers of a lab that has no use for investors. */

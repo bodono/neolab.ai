@@ -1649,6 +1649,8 @@ function RecoveryBoard({
   readonly actions: Extract<StageActions, { readonly kind: "recovery" }>;
   readonly onChoose: (id: "successor-programme" | "durable-moratorium") => void;
 }): ReactElement {
+  const pause = actions.choices.find(({ id }) => id === "durable-moratorium");
+  const early = actions.phase === "quarantine" || actions.phase === "supervised-rebuild";
   return (
     <section className="endgame-recovery-board">
       <header>
@@ -1663,7 +1665,9 @@ function RecoveryBoard({
               ? "The recovery is over, and nobody is quite the same. Decide what the lab does next."
               : actions.contested
                 ? "The model resisted its shutdown. Custody, oversight, and the people who were in the room all need longer to recover."
-                : "The model went without a fight. People, institutions, and custody systems still need time to recover."}
+                : actions.resistedBefore
+                  ? "The model fought an order first, and went in the end. People, institutions, and custody systems still need time to recover."
+                  : "The model went without a fight. People, institutions, and custody systems still need time to recover."}
         </p>
         {/* It tells of a quarantine to come, which is old news once the recovery ends. */}
         {actions.shutdownReport === undefined ||
@@ -1747,6 +1751,23 @@ function RecoveryBoard({
           )}
         </div>
       )}
+      {/* Waiting for the recovery would only bring the rivals closer. */}
+      {early && pause?.available === true ? (
+        <div className="recovery-paths">
+          <article>
+            <span>THE LONG PAUSE</span>
+            <h3>Ask everybody else to stop too</h3>
+            <p>
+              You don&apos;t have to wait for the recovery to end. You can ask today, or
+              later, if nobody has launched by then.
+            </p>
+            <button type="button" onClick={() => onChoose("durable-moratorium")}>
+              Ask the world to stop
+            </button>
+          </article>
+          <MoratoriumForecast forecast={actions.moratoriumForecast} compact />
+        </div>
+      ) : null}
       {actions.moratoriumResult === undefined ? null : (
         <p className="moratorium-result">
           MORATORIUM RESULT · {humanLabel(actions.moratoriumResult.result)}
@@ -1756,10 +1777,16 @@ function RecoveryBoard({
   );
 }
 
+type SafetyResponse = Extract<
+  StageActions,
+  { readonly kind: "evidence-sprint" }
+>["responses"][number];
+
 type CommandModal =
   | { readonly kind: "proof"; readonly combination: ProofCombination }
   | { readonly kind: "deploy" }
   | { readonly kind: "launch" }
+  | { readonly kind: "fix"; readonly response: SafetyResponse }
   | { readonly kind: "retire"; readonly step: "configure" | "command" }
   | { readonly kind: "route"; readonly route: RouteAction }
   | {
@@ -2256,7 +2283,15 @@ export function CrisisBoard({
             />
           }
           onAdopt={(modelId) => execute(nominateCandidateCommand(view, modelId))}
-          onCommit={respond}
+          onCommit={(id) => {
+            const response =
+              actions.kind === "evidence-sprint"
+                ? actions.responses.find((each) => each.id === id)
+                : undefined;
+            // Only one fix fits before the launch, so it asks first. The rest don't use it up.
+            if (response === undefined || id === EMERGENCY_DIAGNOSIS) respond(id);
+            else setCommandModal({ kind: "fix", response });
+          }}
         >
           {proofComposer}
         </SafetyPlan>
@@ -2549,6 +2584,43 @@ export function CrisisBoard({
                       onClick={deployNow}
                     >
                       Transmit DEPLOY order
+                    </button>
+                  </footer>
+                </>
+              ) : null}
+              {commandModal.kind === "fix" ? (
+                <>
+                  <p className="eyebrow">CHAPTER TWO // THE ONE FIX</p>
+                  <h2 id="endgame-command-title">{commandModal.response.displayName}?</h2>
+                  <p>
+                    There is time for only one fix. After it comes the launch, with no
+                    more tests.
+                  </p>
+                  {actions.kind === "evidence-sprint" && actions.unproven ? (
+                    <ul className="manual-command-warnings">
+                      <li>
+                        No test has shown clearly what this model can do. Without that, a
+                        launch can&apos;t end in a full victory.
+                      </li>
+                    </ul>
+                  ) : null}
+                  <ConfirmationDecisionContext
+                    endgame={endgame}
+                    actionCost={formatCost(commandModal.response)}
+                  />
+                  <footer>
+                    <button type="button" className="secondary" onClick={closeModal}>
+                      Look at the others
+                    </button>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => {
+                        respond(commandModal.response.id);
+                        closeModal();
+                      }}
+                    >
+                      Start this fix
                     </button>
                   </footer>
                 </>
