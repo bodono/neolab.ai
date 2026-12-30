@@ -33,26 +33,59 @@ interface AdvisoryRecommendation {
   readonly urgency: "now" | "next" | "watch";
 }
 
+/** Money that customers would pay is worth a word once it covers this much of the bills. */
+const SERVING_HELPS_SHARE = 0.1;
+
+/** The lab is short of money, and customers would pay for a model that nobody serves. */
+function servingWouldHelp(view: GameView): boolean {
+  return (
+    (view.finance.insolvencyClock.active || view.finance.runway.band !== "healthy") &&
+    view.market.unservedRevenueMillionsPerCycle >=
+      view.finance.outgoingsMillionsPerCycle * SERVING_HELPS_SHARE
+  );
+}
+
+/** Weeks until the standing income has earned enough Aura, if it ever does. */
+function weeksUntilAura(view: GameView, cost: number): number | undefined {
+  const { incomePerCycle, spendable } = view.topBar.aura;
+  return incomePerCycle <= 0
+    ? undefined
+    : Math.ceil(Math.max(0, cost - spendable) / incomePerCycle) * 4;
+}
+
 /** Below $0 with no round to start: what the lab can still do about it by itself. */
 function moneyWithoutInvestors(view: GameView): AdvisoryRecommendation {
   const { remainingWeeks } = view.finance.insolvencyClock;
   const [cheapest] = view.fundraising.campaigns;
   const shortOfAura =
     cheapest !== undefined && cheapest.auraCost > view.topBar.aura.spendable;
+  const auraIn = shortOfAura ? weeksUntilAura(view, cheapest.auraCost) : undefined;
   const why = shortOfAura
-    ? `A ${cheapest.displayName} costs ${String(cheapest.auraCost)} Aura and the lab has ${String(Math.floor(view.topBar.aura.spendable))}. Published papers earn more.`
+    ? `A ${cheapest.displayName} costs ${String(cheapest.auraCost)} Aura and the lab has ${String(Math.floor(view.topBar.aura.spendable))}. ${auraIn === undefined ? "Published papers earn more." : `At this rate that takes about ${String(auraIn)} weeks, and a published paper is quicker.`}`
     : "No funding round can start now.";
-  const canSell = view.compute.sellablePhysicalGpus > 0;
+  // Old GPUs can be worth so little that the lab would miss them more than the money.
+  const proceeds = view.compute.sellableValueMillions;
+  const canSell =
+    proceeds > 0 &&
+    (view.finance.balanceMillions + proceeds >= 0 ||
+      proceeds >= -view.finance.netMillionsPerCycle);
+  const onSale = view.models.commercialModelId !== undefined;
   return {
     id: "money-without-investors",
-    score: 111,
+    score: 110,
     adviser: "CFO",
     title: `Nobody else can pay the bills, and there ${remainingWeeks === 1 ? "is 1 week" : `are ${String(remainingWeeks)} weeks`} left`,
     reason: canSell
-      ? `${why} Selling GPUs brings in cash straight away.`
-      : `${why} A model on sale brings in cash, and running fewer things at once saves it.`,
-    actionLabel: canSell ? "Sell some GPUs" : "Open Models",
-    destination: canSell ? "buy-compute" : "models",
+      ? `${why} Selling every free GPU would bring in ${formatValuation(proceeds)} straight away.`
+      : onSale
+        ? `${why} Work that is still waiting can be called off for a refund, and every star on the payroll costs money.`
+        : `${why} A model on sale brings in cash, and running fewer things at once saves it.`,
+    actionLabel: canSell
+      ? "Sell some GPUs"
+      : onSale
+        ? "See what is running"
+        : "Open Models",
+    destination: canSell ? "buy-compute" : onSale ? "running-work" : "models",
     urgency: "now",
   };
 }
@@ -420,15 +453,20 @@ export function buildAdvisoryRecommendations(
   ) {
     // A lab that already earns more than it spends has a choice, not an emergency.
     const pressing = view.market.unmetTeraflops > 0 && !view.finance.runway.isInfinite;
+    // Below zero, serving comes before a round or a sale: it pays, and investors look at it.
+    const rescue = servingWouldHelp(view);
     recommendations.push({
       id: "serve-demand",
-      score: pressing ? 100 : 86,
+      score: rescue ? 111 : pressing ? 100 : 86,
       adviser: "CFO",
-      title:
-        view.market.unmetTeraflops > 0
+      title: rescue
+        ? "Customers would pay, and we aren't serving them"
+        : view.market.unmetTeraflops > 0
           ? "Customers are asking for more compute"
           : "The deployed model can support serving revenue",
-      reason: `Customers currently request ${formatTeraflops(view.market.requestedTeraflops)} of inference compute. Serving earns cash but diverts the same effective compute from research.${view.finance.runway.isInfinite ? " The lab already earns more than it spends." : ""}`,
+      reason: rescue
+        ? `Give them GPUs, and they would pay about ${formatValuation(view.market.unservedRevenueMillionsPerCycle)} more every 4 weeks. Investors look at sales too, so the next funding round would be bigger. Research gets less.`
+        : `Customers currently request ${formatTeraflops(view.market.requestedTeraflops)} of inference compute. Serving earns cash but diverts the same effective compute from research.${view.finance.runway.isInfinite ? " The lab already earns more than it spends." : ""}`,
       actionLabel: "Review GPU allocation",
       destination: "compute",
       urgency: pressing ? "now" : "next",

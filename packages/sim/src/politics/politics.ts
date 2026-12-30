@@ -1338,6 +1338,39 @@ export function governmentProgrammeQuarterlyGrant(
   );
 }
 
+/** The grant of one programme for the quarter that is ending, for the time it ran. */
+function grantForQuarter(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  programmeId: GovernmentProgrammeId,
+): number {
+  return (
+    Math.round(
+      governmentProgrammeQuarterlyGrant(state, content, programmeId) *
+        enrolledShareOfQuarter(state, labId, programmeId) *
+        100,
+    ) / 100
+  );
+}
+
+/**
+ * Whether a contract pays before this week is over. The money arrives after the week's
+ * events are chosen, so until then nobody can say that it is running out.
+ */
+export function contractPaysThisWeek(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId = state.run.playerLabId,
+): boolean {
+  return (
+    (state.run.tick + 1) % WEEKS_PER_QUARTER === 0 &&
+    requireLab(state, labId).politics.programmes.some(
+      (programmeId) => grantForQuarter(state, content, labId, programmeId) > 0,
+    )
+  );
+}
+
 /** Quarterly grants, pro rata by weeks enrolled, and trust drift for every programme. */
 export function settleGovernmentProgrammes(
   tx: SimulationTransaction,
@@ -1347,12 +1380,7 @@ export function settleGovernmentProgrammes(
   const lab = requireLab(tx.read(), labId);
   for (const programmeId of lab.politics.programmes) {
     const definition = GOVERNMENT_PROGRAMMES[programmeId];
-    const grant =
-      Math.round(
-        governmentProgrammeQuarterlyGrant(tx.read(), content, programmeId) *
-          enrolledShareOfQuarter(tx.read(), labId, programmeId) *
-          100,
-      ) / 100;
+    const grant = grantForQuarter(tx.read(), content, labId, programmeId);
     if (grant > 0) {
       applyEffect(
         tx,
