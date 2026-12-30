@@ -195,6 +195,7 @@ import {
   forecastUsage,
   projectServingAura,
   resolveCommercialModelId,
+  satisfactionChange,
   satisfactionDemandMultiplier,
 } from "../market/market.ts";
 import type { LabId, ModelId, ModifierId, ResearcherId } from "../model/ids.ts";
@@ -919,6 +920,8 @@ export interface MarketSegmentView {
   readonly satisfaction: number;
   /** How satisfaction scales this segment's demand and revenue (x0.8-x1.2). */
   readonly satisfactionDemandMultiplier: number;
+  /** What unhappy customers miss most. Absent once they are content. */
+  readonly customersWant?: "capability" | "reliability";
   readonly marketSharePercentage: number;
   readonly requestedTeraflops: number;
   readonly deliveredTeraflops: number;
@@ -4023,6 +4026,7 @@ function projectMarket(
         headlineWeightPercentage: definition.revenueShare * 100,
         satisfaction: segment.satisfaction,
         satisfactionDemandMultiplier: satisfactionDemandMultiplier(segment.satisfaction),
+        ...customersWant(state, content, labId, row.segmentId),
         marketSharePercentage: row.softmaxShare * 100,
         requestedTeraflops: row.requestedTeraflops,
         deliveredTeraflops: row.deliveredTeraflops,
@@ -4056,6 +4060,29 @@ function projectMarket(
       };
     }),
   };
+}
+
+/** From the lab's own measurements, like every other number on the page. */
+function customersWant(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  segmentId: string,
+): Pick<MarketSegmentView, "customersWant"> {
+  const definition = content.market.segments[segmentId];
+  const segment = state.labs[labId]?.market.segments[segmentId];
+  const hasProduct = resolveCommercialModelId(state, labId) !== undefined;
+  if (definition === undefined || segment === undefined || !hasProduct) return {};
+  if (segment.satisfaction >= 50) return {};
+  const measured = calculateSegmentAppeal(state, content, labId, segmentId, "measured");
+  const { capability, reliability } = satisfactionChange({
+    fulfilment: 1,
+    reliability: measured.reliability,
+    relevantCapability: measured.relevantCapability,
+    expectedCapability: definition.rivalCapabilityBenchmark,
+  });
+  if (Math.min(capability, reliability) >= 0) return {};
+  return { customersWant: capability <= reliability ? "capability" : "reliability" };
 }
 
 const LOBBYING_OBJECTIVES: readonly LobbyingObjective[] = [

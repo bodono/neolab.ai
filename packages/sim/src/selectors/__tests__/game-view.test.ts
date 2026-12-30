@@ -90,6 +90,30 @@ describe("projectGameView", () => {
     expect(fundraising.recentRoundsInWindow).toBe(0);
   });
 
+  it("says what unhappy customers miss, until they are content", () => {
+    const state = structuredClone(newState()) as DeepMutable<GameState>;
+    const lab = state.labs[state.run.playerLabId];
+    const modelId = lab?.models.commercialModelId;
+    const model = modelId === undefined ? undefined : state.models[modelId];
+    const [first] = Object.entries(lab?.market.segments ?? {});
+    if (model === undefined || first === undefined) throw new Error("fixture missing");
+    const [wantedId, segment] = first;
+    const wants = () =>
+      projectGameView(state, content, {
+        viewerLabId: state.run.playerLabId,
+        intelligenceRatings: {},
+        evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+      }).market.segments.find(({ segmentId }) => segmentId === wantedId)?.customersWant;
+    segment.satisfaction = rating(20);
+    model.reliability = rating(0);
+    expect(wants()).toBeDefined();
+    model.reliability = rating(100);
+    expect(wants()).not.toBe("reliability");
+    model.reliability = rating(0);
+    segment.satisfaction = rating(50);
+    expect(wants()).toBeUndefined();
+  });
+
   it("projects the revenue the ledger will bank, after revenue modifiers", () => {
     const state = structuredClone(newState()) as DeepMutable<GameState>;
     const labId = state.run.playerLabId;

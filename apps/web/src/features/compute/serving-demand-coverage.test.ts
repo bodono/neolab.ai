@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { servingDemandCoverage } from "./allocation-panel.tsx";
+import { coverageLabel, servingDemandCoverage } from "./allocation-panel.tsx";
 
 describe("servingDemandCoverage", () => {
   it("measures coverage against real demand when demand exceeds the fleet", () => {
@@ -25,5 +25,11 @@ describe("servingDemandCoverage", () => {
       demandExceedsFleet: false,
       wholeFleetCoverage: 100,
     });
+  });
+
+  it("never calls demand fully covered while some of it is not", () => {
+    expect(coverageLabel(99.7)).toBe("99%");
+    expect(coverageLabel(100)).toBe("100%");
+    expect(coverageLabel(49.8)).toBe("50%");
   });
 });

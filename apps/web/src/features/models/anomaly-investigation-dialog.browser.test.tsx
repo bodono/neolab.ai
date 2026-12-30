@@ -232,8 +232,8 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
       "Inconclusive",
     );
     expect(dialog?.textContent).toContain("This warning remains open");
-    expect(dialog?.textContent).toContain("Increase Evaluation quality");
-    expect(dialog?.textContent).toContain("Interpretability & Evals research");
+    expect(dialog?.textContent).toContain("The better your Evaluation quality");
+    expect(dialog?.textContent).toContain("Interpretability & Evals raise it");
     expect(dialog?.querySelector(".anomaly-retry-quote")?.textContent).toContain(
       "INVESTIGATE AGAIN // QUOTE",
     );

@@ -69,6 +69,11 @@ export function servingDemandCoverage(
   };
 }
 
+/** Never "100%" while some demand goes unserved. */
+export function coverageLabel(coverage: number): string {
+  return coverage >= 100 ? "100%" : `${String(Math.min(99, Math.round(coverage)))}%`;
+}
+
 export function servingModelLabel(view: GameView): string {
   const servingModel = view.models.cards.find(
     (model) => model.modelId === view.models.commercialModelId,
@@ -296,7 +301,7 @@ export function AllocationPanel({
             Up to {percentage(serving)} of fleet ·{" "}
             {formatTeraflops(plannedServingTeraflops)}
             {" · "}
-            {demandCoverage.toFixed(0)}% of demand
+            {coverageLabel(demandCoverage)} of demand
           </output>
         </span>
         <input
@@ -335,7 +340,7 @@ export function AllocationPanel({
             <span>0 · no serving</span>
             <span>
               {demandExceedsFleet
-                ? `Demand exceeds the fleet · ${wholeFleetCoverage.toFixed(0)}% at most`
+                ? `Demand exceeds the fleet · ${coverageLabel(wholeFleetCoverage)} at most`
                 : `Demand needs ${percentage(demandMarkerBasisPoints)} · ${number(servingDemandCap.maximumPhysicalGpus)} GPUs`}
             </span>
             <span>100% · whole fleet</span>
@@ -361,8 +366,8 @@ export function AllocationPanel({
               >
                 {demandExceedsFleet
                   ? demandMarkerReached
-                    ? `Whole fleet serving · ${wholeFleetCoverage.toFixed(0)}% of demand`
-                    : `Serve with the whole fleet · ${wholeFleetCoverage.toFixed(0)}% of demand`
+                    ? `Whole fleet serving · ${coverageLabel(wholeFleetCoverage)} of demand`
+                    : `Serve with the whole fleet · ${coverageLabel(wholeFleetCoverage)} of demand`
                   : demandMarkerReached
                     ? "Full demand covered"
                     : `Cover full demand · ${formatTeraflops(servingDemandCap.requestedTeraflops)}`}
@@ -375,8 +380,8 @@ export function AllocationPanel({
             {demandMarkerReached && !demandExceedsFleet
               ? "Full current demand is covered; unused compute returns to R&D."
               : demandExceedsFleet
-                ? `${demandCoverage.toFixed(0)}% of current demand is covered; demand is larger than the whole fleet can serve.`
-                : `${demandCoverage.toFixed(0)}% of current demand is covered; unused compute remains with R&D.`}
+                ? `${coverageLabel(demandCoverage)} of current demand is covered; demand is larger than the whole fleet can serve.`
+                : `${coverageLabel(demandCoverage)} of current demand is covered; unused compute remains with R&D.`}
           </small>
         ) : null}
       </div>
