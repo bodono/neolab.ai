@@ -300,11 +300,11 @@ import {
 } from "../projects/project-framework.ts";
 import { queueAdvice, type QueueAdvice } from "../projects/queue-advice.ts";
 import {
-  ownProjectTitle,
   projectRefundLabel,
   quoteProjectCancellation,
   quoteProjectMove,
 } from "../projects/project-control.ts";
+import { ownProjectTitle } from "../projects/project-title.ts";
 import { isBuiltRoundTheClock, quoteRoundTheClock } from "../projects/round-the-clock.ts";
 import {
   evaluateModifierActivation,
@@ -987,6 +987,7 @@ export interface ProjectView {
   readonly progressLabel: string;
   /** The model a test, release or follow-up is about. */
   readonly subjectLabel?: string;
+  readonly subjectModelId?: string;
   /** Ordinary waiting work the player can move among the rest. */
   readonly queue?: {
     /** Two or more others are ahead, so one press can save several. */
@@ -1602,8 +1603,10 @@ export interface ModelCardView {
         readonly auraCost: number;
         /** Safety practice that this test of this model would add. */
         readonly practiceXp: number;
-        /** A pace that leaves most of the free compute for everything else. */
+        /** A pace that leaves some of the free compute for everything else. */
         readonly suggestedDurationWeeks?: number;
+        /** The model could be nominated, so the suggested pace may take most of it. */
+        readonly urgent?: true;
         /**
          * The time/rate tradeoff. Every option pays the same bill and produces
          * the same evidence; feasible reflects usable unreserved compute now.
@@ -4582,7 +4585,9 @@ function projectFacilities(
         expectedDurationWeeks: project.expectedDurationWeeks,
         majorProjectSlotsReserved: project.reservations.majorProjectSlots,
         progressLabel,
-        ...(subjectModel === undefined ? {} : { subjectLabel: subjectModel.displayName }),
+        ...(subjectModel === undefined
+          ? {}
+          : { subjectLabel: subjectModel.displayName, subjectModelId: subjectModel.id }),
         ...(project.status === "queued" && project.kind !== "crisis"
           ? {
               queue: {
@@ -5720,6 +5725,7 @@ function projectModels(
                 ...(quote.suggestedDurationWeeks === undefined
                   ? {}
                   : { suggestedDurationWeeks: quote.suggestedDurationWeeks }),
+                ...(quote.urgent ? { urgent: true as const } : {}),
                 pacingOptions: quote.pacingOptions.map((option) => ({
                   durationWeeks: option.durationWeeks,
                   requiredTeraflops: option.requiredTeraflops,
