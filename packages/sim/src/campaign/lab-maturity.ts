@@ -588,6 +588,14 @@ function hasEarnedProductRevenue(state: Readonly<GameState>): boolean {
   );
 }
 
+/** Has the player raised money before, and let every offer run out? */
+function everyOfferLapsed(state: Readonly<GameState>): boolean {
+  const offers = Object.values(state.fundraising.offers).filter(
+    ({ labId }) => labId === state.run.playerLabId,
+  );
+  return offers.length > 0 && offers.every(({ status }) => status === "expired");
+}
+
 function hasAcceptedFunding(state: Readonly<GameState>): boolean {
   return Object.values(state.fundraising.offers).some(
     (offer) => offer.labId === state.run.playerLabId && offer.status === "accepted",
@@ -1279,9 +1287,12 @@ export function projectLabMaturity(
       case "funding":
         return [
           {
-            label: "Complete a fundraising campaign",
+            label: everyOfferLapsed(state)
+              ? "Raise money again: nobody answered the last offers in time"
+              : "Complete a fundraising campaign",
             complete: Object.values(state.fundraising.offers).some(
-              (offer) => offer.labId === state.run.playerLabId,
+              ({ labId, status }) =>
+                labId === state.run.playerLabId && status !== "expired",
             ),
             // A window of its own. The page with the accounts has no button for it.
             where: "fundraising",
