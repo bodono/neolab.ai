@@ -13,8 +13,13 @@ import {
   isProgressiveOpeningCreditAvailable,
   isProgressiveOpeningProtected,
 } from "../campaign/progressive-opening.ts";
-import { resolveGpuReservations } from "../compute/gpu-portfolio.ts";
+import { formatGpuCount } from "../compute/gpu-market.ts";
+import {
+  resolveGpuReservations,
+  type ReservationResolution,
+} from "../compute/gpu-portfolio.ts";
 import { lookAgainAtCandidates } from "../endgame/candidate-lifecycle.ts";
+import { isEligibleProgrammeCandidate } from "../endgame/candidate-programme.ts";
 import { crisisHoldsModelWarning } from "../endgame/clock-policy.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
@@ -49,6 +54,7 @@ import {
   classifyCapabilityTier,
   processCapabilityTierMilestones,
 } from "../models/tiers.ts";
+import { ownProjectTitle } from "../projects/project-title.ts";
 import type { ProjectHandler } from "../projects/project-framework.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
@@ -215,8 +221,10 @@ export interface EvaluationQuote {
    * The player picks one when starting the evaluation.
    */
   readonly pacingOptions: readonly EvaluationPacingOption[];
-  /** A pace that leaves most of the free compute for everything else. */
+  /** A pace that leaves some of the free compute for everything else. */
   readonly suggestedDurationWeeks?: number;
+  /** The model could be nominated, so the suggested pace may take most of it. */
+  readonly urgent: boolean;
   readonly cashCostMillions: number;
   readonly auraCost: number;
   readonly blockers: readonly string[];
@@ -262,20 +270,62 @@ const COMPUTE_PACING_WEEKS = [1, 2, 3, 4, 8, 12, 16] as const;
 const SUGGESTED_PACING_SHARE = 0.25;
 
 /**
- * The fastest pace that still leaves most of the free compute to research and
+ * For a model that could be nominated it takes up to this. The tests wait for each
+ * other, so slow ones add up to most of a year, and the race doesn't wait for them.
+ */
+const SUGGESTED_PACING_SHARE_FOR_A_CANDIDATE = 0.75;
+
+/**
+ * The fastest pace that still leaves enough of the free compute to research and
  * customers. When every pace takes more, the slowest one that fits.
  */
 function suggestedPacing(
   options: readonly EvaluationPacingOption[],
+  share: number,
 ): EvaluationPacingOption | undefined {
   const feasible = options.filter((option) => option.feasible);
   return (
     feasible.find(
-      (option) =>
-        option.requiredTeraflops <=
-        option.availableTeraflops * SUGGESTED_PACING_SHARE + 1e-6,
+      (option) => option.requiredTeraflops <= option.availableTeraflops * share + 1e-6,
     ) ?? feasible.at(-1)
   );
+}
+
+/**
+ * Who holds the GPUs that a test can't have. A project in the queue keeps the ones it
+ * will need, and nothing else on the page says so.
+ */
+function heldByTheQueue(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  labId: LabId,
+  reservations: readonly ReservationResolution[],
+  remainingByLot: Readonly<Record<string, number>>,
+  neededTeraflops: number,
+): string {
+  const [largest] = reservations
+    .flatMap(({ projectId, allocatedPhysicalGpus, allocations }) => {
+      const project = state.projects[projectId];
+      return project?.status === "queued" && allocatedPhysicalGpus > 0
+        ? [{ project, gpus: allocatedPhysicalGpus, allocations }]
+        : [];
+    })
+    .sort((left, right) => right.gpus - left.gpus);
+  if (largest === undefined) return "";
+  const freed = { ...remainingByLot };
+  for (const { lotId, physicalGpus } of largest.allocations) {
+    freed[lotId] = (freed[lotId] ?? 0) + physicalGpus;
+  }
+  const without = planFlopsReservation(state, content, labId, freed, neededTeraflops);
+  // Calling it off has to help, or it would be bad advice.
+  if (without.availableTeraflops < neededTeraflops) return "";
+  const { payload } = largest.project;
+  const tested =
+    payload.kind === "evaluation"
+      ? state.models[payload.modelId]?.displayName
+      : undefined;
+  const title = ownProjectTitle(content, largest.project);
+  return `. ${title}${tested === undefined ? "" : ` for ${tested}`} is waiting in the queue and keeps ${formatGpuCount(largest.gpus)} GPUs for its turn. Call it off to use them now`;
 }
 
 function clamp(value: number): number {
@@ -426,7 +476,11 @@ export function quoteEvaluation(
     request.durationWeeks === undefined
       ? (pacingOptions.find((option) => option.feasible) ?? pacingOptions[0])
       : pacingOptions.find((option) => option.durationWeeks === request.durationWeeks);
-  const suggested = suggestedPacing(pacingOptions);
+  const urgent = model !== undefined && isEligibleProgrammeCandidate(state, model);
+  const suggested = suggestedPacing(
+    pacingOptions,
+    urgent ? SUGGESTED_PACING_SHARE_FOR_A_CANDIDATE : SUGGESTED_PACING_SHARE,
+  );
   const durationWeeks = chosenPacing?.durationWeeks ?? baseWeeks;
   const physicalGpus = chosenPacing?.physicalGpus ?? pacingOptions[0]?.physicalGpus ?? 0;
   const requiredTeraflops = chosenPacing?.requiredTeraflops ?? 0;
@@ -462,6 +516,15 @@ export function quoteEvaluation(
   // The authored safety chapter sponsors the Aura commitment, while the cash
   // bill remains real and may draw on the opening credit line.
   const auraCost = openingCreditAvailable ? 0 : definition.auraCost;
+  const held = heldByTheQueue(
+    state,
+    content,
+    request.labId,
+    reservations.reservations,
+    reservations.remainingByLot,
+    (request.durationWeeks === undefined ? pacingOptions.at(-1) : chosenPacing)
+      ?.requiredTeraflops ?? 0,
+  );
   const blockers: string[] = [];
   if (model === undefined || model.ownerLabId !== request.labId) {
     blockers.push("The selected model is not owned by this lab");
@@ -471,7 +534,16 @@ export function quoteEvaluation(
   if (request.durationWeeks !== undefined && chosenPacing === undefined) {
     blockers.push("Pacing must be one of the offered options");
   }
-  if (totalFlop > 0 && !pacingOptions.some((option) => option.feasible)) {
+  const waitsForStep =
+    model !== undefined &&
+    definition.requiresEvaluationId !== undefined &&
+    !hasSelectedEvaluation(state, model.id, definition.requiresEvaluationId);
+  // Compute is no use to a step whose turn hasn't come, so don't mention it yet.
+  if (
+    !waitsForStep &&
+    totalFlop > 0 &&
+    !pacingOptions.some((option) => option.feasible)
+  ) {
     const slowest = pacingOptions.at(-1);
     const longestWeeks = slowest?.durationWeeks ?? 16;
     const availableTeraflops = slowest?.availableTeraflops ?? 0;
@@ -483,15 +555,18 @@ export function quoteEvaluation(
           );
     const capacityExplanation =
       approximateWeeks === undefined
-        ? `No usable compute is available; the longest available schedule is ${String(longestWeeks)} weeks`
+        ? "No GPUs are free for this test"
         : `This fleet could complete the audit in approximately ${String(approximateWeeks)} weeks; the longest available schedule is ${String(longestWeeks)} weeks`;
     blockers.push(
-      includesPrerequisiteRelease
-        ? `${capacityExplanation}. ${formatTeraflops(availableTeraflops)} will be available after the prerequisite evaluation finishes`
-        : `${capacityExplanation}. ${formatTeraflops(availableTeraflops)} is currently unreserved`,
+      approximateWeeks === undefined
+        ? `${capacityExplanation}${includesPrerequisiteRelease ? ", not even after the step before it" : held}`
+        : includesPrerequisiteRelease
+          ? `${capacityExplanation}. ${formatTeraflops(availableTeraflops)} will be available after the prerequisite evaluation finishes`
+          : `${capacityExplanation}. ${formatTeraflops(availableTeraflops)} is currently unreserved${held}`,
     );
   }
   if (
+    !waitsForStep &&
     request.durationWeeks !== undefined &&
     chosenPacing !== undefined &&
     !chosenPacing.feasible
@@ -499,7 +574,7 @@ export function quoteEvaluation(
     blockers.push(
       includesPrerequisiteRelease
         ? `Requires ${formatTeraflops(chosenPacing.requiredTeraflops)}; only ${formatTeraflops(chosenPacing.availableTeraflops)} will be available after the prerequisite evaluation finishes`
-        : `Requires ${formatTeraflops(chosenPacing.requiredTeraflops)}; only ${formatTeraflops(chosenPacing.availableTeraflops)} is currently unreserved`,
+        : `Requires ${formatTeraflops(chosenPacing.requiredTeraflops)}; only ${formatTeraflops(chosenPacing.availableTeraflops)} is currently unreserved${held}`,
     );
   }
   if (model !== undefined && hasSelectedEvaluation(state, model.id, definition.id)) {
@@ -507,11 +582,7 @@ export function quoteEvaluation(
       `${definition.displayName} has already been selected for this model; each rung of the ladder runs once per model`,
     );
   }
-  if (
-    model !== undefined &&
-    definition.requiresEvaluationId !== undefined &&
-    !hasSelectedEvaluation(state, model.id, definition.requiresEvaluationId)
-  ) {
+  if (waitsForStep) {
     const required = content.evaluations.definitions[definition.requiresEvaluationId];
     blockers.push(
       `The ladder is planned in order: schedule the ${required?.displayName ?? "previous evaluation"} for this model first; it may already be active or queued`,
@@ -540,6 +611,7 @@ export function quoteEvaluation(
     ...(suggested === undefined
       ? {}
       : { suggestedDurationWeeks: suggested.durationWeeks }),
+    urgent,
     cashCostMillions,
     auraCost,
     blockers,
