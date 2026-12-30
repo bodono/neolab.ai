@@ -2,7 +2,7 @@ import type { CompiledContent } from "@neolab/content-schema";
 
 import type { LabId, ProjectId } from "../model/ids.ts";
 import type { GameState, ProjectState } from "../model/state.ts";
-import { ownProjectTitle } from "./project-control.ts";
+import { ownProjectTitle } from "./project-title.ts";
 import { forecastQueue, queuedProjectsInOrder } from "./project-framework.ts";
 
 /** An order this fresh is still on the player's mind. */

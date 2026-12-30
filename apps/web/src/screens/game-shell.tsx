@@ -1681,6 +1681,7 @@ export function GameShell({
         suppressed={sideNoticeSuppressed}
         onAcknowledgePresentation={acknowledgePresentation}
         onInspectAccess={() => revealAttentionPanel("agi", "autonomy-title")}
+        onInspectWarnings={() => revealAttentionPanel("evaluations", "model-safety-case")}
         onInspectRival={inspectRivalNotice}
         onInspectResearcher={inspectResearcherNotice}
         onPutFirst={(projectId) =>

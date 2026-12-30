@@ -34,6 +34,7 @@ import {
   resolveGpuReservations,
 } from "../compute/gpu-portfolio.ts";
 import {
+  GPU_RESALE_FRACTION,
   GPU_TRADE_UNIT,
   gpuPurchaseTerms,
   unlockedGpuGenerationIds,
@@ -300,11 +301,11 @@ import {
 } from "../projects/project-framework.ts";
 import { queueAdvice, type QueueAdvice } from "../projects/queue-advice.ts";
 import {
-  ownProjectTitle,
   projectRefundLabel,
   quoteProjectCancellation,
   quoteProjectMove,
 } from "../projects/project-control.ts";
+import { ownProjectTitle } from "../projects/project-title.ts";
 import { isBuiltRoundTheClock, quoteRoundTheClock } from "../projects/round-the-clock.ts";
 import {
   evaluateModifierActivation,
@@ -317,6 +318,7 @@ import { forecastPoachingDeparture } from "../researchers/people.ts";
 import { projectPeopleView, type PeopleView } from "./people-view.ts";
 import { projectEventQueueView, type EventQueueView } from "./event-view.ts";
 import { carriedMoves } from "../models/autonomy-late-finds.ts";
+import { recentNote } from "../politics/notes.ts";
 import { safetyRecord } from "../politics/safety-record.ts";
 import { keepingItIsASecret } from "../politics/whistleblowers.ts";
 import {
@@ -841,6 +843,8 @@ export interface GpuFleetView {
   readonly totalOwnedPhysicalGpus: number;
   /** Owned, unreserved GPUs available in whole procurement units. */
   readonly sellablePhysicalGpus: number;
+  /** What selling all of those would bring in. */
+  readonly sellableValueMillions: number;
   readonly onlinePhysicalGpus: number;
   readonly reservedPhysicalGpus: number;
   readonly allocatablePhysicalGpus: number;
@@ -954,6 +958,8 @@ export interface MarketView {
   readonly projectedRevenueMillionsPerCycle: number;
   readonly projectedServingAuraPerCycle: number;
   readonly projectedServingFulfilment: number;
+  /** What the lab would bank on top of that if every customer it can serve got compute. */
+  readonly unservedRevenueMillionsPerCycle: number;
   readonly servingDemandCap: {
     readonly maximumPhysicalGpus: number;
     readonly requestedTeraflops: number;
@@ -986,6 +992,7 @@ export interface ProjectView {
   readonly progressLabel: string;
   /** The model a test, release or follow-up is about. */
   readonly subjectLabel?: string;
+  readonly subjectModelId?: string;
   /** Ordinary waiting work the player can move among the rest. */
   readonly queue?: {
     /** Two or more others are ahead, so one press can save several. */
@@ -1533,6 +1540,8 @@ export interface AnomalyView {
   readonly asksAgainInWeeks?: number;
   /** It has been put off before. */
   readonly hasWaited?: true;
+  /** The standing order looks into it as soon as the lab can pay, so it asks nothing. */
+  readonly waitsForFunds?: true;
   /** How long the warning would wait, while it can still be put off. */
   readonly canWaitWeeks?: number;
   readonly actionProjectStatus?: "queued" | "active" | "paused";
@@ -1599,8 +1608,10 @@ export interface ModelCardView {
         readonly auraCost: number;
         /** Safety practice that this test of this model would add. */
         readonly practiceXp: number;
-        /** A pace that leaves most of the free compute for everything else. */
+        /** A pace that leaves some of the free compute for everything else. */
         readonly suggestedDurationWeeks?: number;
+        /** The model could be nominated, so the suggested pace may take most of it. */
+        readonly urgent?: true;
         /**
          * The time/rate tradeoff. Every option pays the same bill and produces
          * the same evidence; feasible reflects usable unreserved compute now.
@@ -1957,6 +1968,8 @@ export interface ModelsView {
   readonly safetyPractice: {
     /** The standing order that sends each new warning to be investigated. */
     readonly alwaysInvestigateWarnings: boolean;
+    /** What the order has just done or is waiting for, with the price. */
+    readonly warningOrderNews?: { readonly key: string; readonly text: string };
     readonly score: number;
     readonly level: number;
     readonly label: string;
@@ -3803,6 +3816,15 @@ function projectGpuFleet(
     totalPhysicalGpus,
     totalOwnedPhysicalGpus,
     sellablePhysicalGpus,
+    sellableValueMillions: generationMix.reduce(
+      (sum, { generationId, sellablePhysicalGpus: count }) =>
+        sum +
+        (count / GPU_TRADE_UNIT) *
+          (content.gpuGenerations[contentId(generationId)]?.gameCostMillionsPerThousand ??
+            0) *
+          GPU_RESALE_FRACTION,
+      0,
+    ),
     onlinePhysicalGpus,
     reservedPhysicalGpus: portfolio.reservations.reservedPhysicalGpus,
     allocatablePhysicalGpus: allocation.totalPhysicalGpus,
@@ -3954,6 +3976,20 @@ function projectMarket(
   const grossPerCycle = forecast.revenueMillionsThisWeek * MARKET_CYCLE_WEEKS;
   const bankedPerCycle = bankedRevenue(state, labId, grossPerCycle);
   const bankedShare = grossPerCycle > 0 ? bankedPerCycle / grossPerCycle : 0;
+  const reachableShare =
+    servingDemandCap.requestedTeraflops <= 0
+      ? 0
+      : Math.min(
+          1,
+          servingDemandCap.fullFleetCapacityTeraflops /
+            servingDemandCap.requestedTeraflops,
+        );
+  const reachablePerCycle =
+    reachableShare *
+    forecast.segments.reduce(
+      (sum, segment) => sum + segment.potentialRevenueMillionsPerCycle,
+      0,
+    );
   return {
     marketSharePercentage: marketShare * 100,
     servingCapacityTeraflops: forecast.servingCapacityTeraflops,
@@ -3964,6 +4000,10 @@ function projectMarket(
     // What the lab banks, not gross, or the forecast disagrees with Finances.
     // The segment rows carry the same share, so they add up to this total.
     projectedRevenueMillionsPerCycle: bankedPerCycle,
+    unservedRevenueMillionsPerCycle: Math.max(
+      0,
+      bankedRevenue(state, labId, reachablePerCycle) - bankedPerCycle,
+    ),
     projectedServingAuraPerCycle: servingAura.perCycle,
     projectedServingFulfilment: servingAura.fulfilment,
     servingDemandCap,
@@ -4577,7 +4617,9 @@ function projectFacilities(
         expectedDurationWeeks: project.expectedDurationWeeks,
         majorProjectSlotsReserved: project.reservations.majorProjectSlots,
         progressLabel,
-        ...(subjectModel === undefined ? {} : { subjectLabel: subjectModel.displayName }),
+        ...(subjectModel === undefined
+          ? {}
+          : { subjectLabel: subjectModel.displayName, subjectModelId: subjectModel.id }),
         ...(project.status === "queued" && project.kind !== "crisis"
           ? {
               queue: {
@@ -5612,6 +5654,10 @@ function projectModels(
             ? { canWaitWeeks: WARNING_WAIT_WEEKS }
             : {}),
           ...(anomaly.askAgainAt === undefined ? {} : { hasWaited: true }),
+          ...(anomaly.status === "unresolved" &&
+          anomaly.standingOrder === "waits-for-funds"
+            ? { waitsForFunds: true }
+            : {}),
           ...(actionProject === undefined ||
           (actionProject.status !== "queued" &&
             actionProject.status !== "active" &&
@@ -5711,6 +5757,7 @@ function projectModels(
                 ...(quote.suggestedDurationWeeks === undefined
                   ? {}
                   : { suggestedDurationWeeks: quote.suggestedDurationWeeks }),
+                ...(quote.urgent ? { urgent: true as const } : {}),
                 pacingOptions: quote.pacingOptions.map((option) => ({
                   durationWeeks: option.durationWeeks,
                   requiredTeraflops: option.requiredTeraflops,
@@ -6302,12 +6349,14 @@ function projectModels(
     })(),
     safetyPractice: (() => {
       const quality = evaluationQualityBreakdown(state, context.viewerLabId);
+      const warningOrderNews = recentNote(state, "warnings", 1);
       return {
         score: practice.score,
         level: practice.level,
         label: practice.label,
         currentThreshold: practice.currentThreshold,
         alwaysInvestigateWarnings: lab.safety.alwaysInvestigateWarnings === true,
+        ...(warningOrderNews === undefined ? {} : { warningOrderNews }),
         ...(practice.nextThreshold === undefined
           ? {}
           : { nextThreshold: practice.nextThreshold }),

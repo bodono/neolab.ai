@@ -2232,6 +2232,7 @@ const anomalySchema = z
     investigationAttempts: finite.int().min(0).optional(),
     investigationDueAt: tickSchema.optional(),
     askAgainAt: tickSchema.optional(),
+    standingOrder: z.enum(["sent", "waits-for-funds", "called-off"]).optional(),
     resolvedAt: tickSchema.optional(),
   })
   .strict();

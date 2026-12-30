@@ -36,6 +36,7 @@ export function ActivityNoticeLane({
   suppressed,
   onAcknowledgePresentation,
   onInspectAccess,
+  onInspectWarnings,
   onInspectRival,
   onInspectResearcher,
   onPutFirst,
@@ -44,6 +45,7 @@ export function ActivityNoticeLane({
   readonly suppressed: boolean;
   readonly onAcknowledgePresentation: (key: string) => void;
   readonly onInspectAccess: () => void;
+  readonly onInspectWarnings: () => void;
   readonly onInspectRival: (labId: string) => void;
   readonly onInspectResearcher: (researcherId: string) => void;
   readonly onPutFirst: (projectId: string) => void;
@@ -131,6 +133,15 @@ export function ActivityNoticeLane({
     return () => window.clearTimeout(timer);
   }, [accessKey, suppressed]);
 
+  const orderNews = view.models.safetyPractice.warningOrderNews;
+  const [dismissedOrderNews, setDismissedOrderNews] = useState<string>();
+  const orderNewsKey = orderNews?.key === dismissedOrderNews ? undefined : orderNews?.key;
+  useEffect(() => {
+    if (suppressed || orderNewsKey === undefined) return undefined;
+    const timer = window.setTimeout(() => setDismissedOrderNews(orderNewsKey), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [orderNewsKey, suppressed]);
+
   const advice = view.facilities.queueAdvice;
   const [dismissedOrderId, setDismissedOrderId] = useState<string>();
   const orderId = advice?.projectId === dismissedOrderId ? undefined : advice?.projectId;
@@ -197,6 +208,29 @@ export function ActivityNoticeLane({
           }}
         >
           Put it first
+        </button>
+      </aside>
+    );
+  }
+  if (orderNews !== undefined && orderNewsKey !== undefined) {
+    return (
+      <aside className="activity-notice-lane warning-order-news" aria-live="polite">
+        <header>
+          <span>ALWAYS INVESTIGATE WARNINGS</span>
+          <button type="button" onClick={() => setDismissedOrderNews(orderNewsKey)}>
+            Dismiss
+          </button>
+        </header>
+        <strong>{orderNews.text}</strong>
+        <button
+          className="notice-action"
+          type="button"
+          onClick={() => {
+            setDismissedOrderNews(orderNewsKey);
+            onInspectWarnings();
+          }}
+        >
+          See or change the order
         </button>
       </aside>
     );
