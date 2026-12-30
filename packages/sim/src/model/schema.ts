@@ -2217,6 +2217,7 @@ const anomalySchema = z
     trueSeverity: ratingSchema,
     observedSeverity: ratingSchema,
     firstObservedSeverity: ratingSchema.optional(),
+    clearedBefore: finite.int().min(1).optional(),
     status: z.enum([
       "unresolved",
       "dismissed",

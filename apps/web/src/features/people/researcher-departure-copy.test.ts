@@ -41,8 +41,8 @@ describe("researcher departure copy", () => {
       describeResearcherDeparture("voluntary", { kind: "incident", before });
     expect(over(0)).toContain("They resigned over the accident.");
     expect(over(0)).toContain("Safety Culture above 55 makes this rare.");
-    expect(new Set([over(0), over(1), over(2)]).size).toBe(3);
-    expect(over(3)).toBe(over(0));
+    expect(new Set([0, 1, 2, 3, 4, 5, 6, 7].map(over)).size).toBe(8);
+    expect(over(8)).toBe(over(0));
     expect(describeResearcherDeparture("voluntary", { kind: "housing", before: 1 })).toBe(
       describeResearcherDeparture("voluntary", { kind: "housing", before: 0 }),
     );

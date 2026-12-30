@@ -909,6 +909,7 @@ function createAnomaly(
       }
       if (falseAlarmAfterAll) {
         mutable.status = "unresolved";
+        mutable.clearedBefore = (mutable.clearedBefore ?? 0) + 1;
         delete mutable.resolvedAt;
         delete mutable.investigationDueAt;
         delete mutable.askAgainAt;

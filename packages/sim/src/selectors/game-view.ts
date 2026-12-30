@@ -1522,6 +1522,8 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** How often it was called a false alarm, and then seen again. */
+  readonly clearedBefore?: number;
   /** Dismissing it cost safety culture and candour once, and cannot again. */
   readonly dismissalAlreadyCounted: boolean;
   /** Its own follow-up ended in the week just played, whatever it found. */
@@ -2375,8 +2377,8 @@ export interface ResearcherDeparturePresentationQueueItemView {
   readonly rivalLabName?: string;
   /** Set when the lab made a counter-offer: the odds of leaving in spite of it. */
   readonly leftAgainstOddsPercent?: number;
-  /** Stars who had already left in spite of a counter-offer. */
-  readonly earlierRefusals: number;
+  /** Stars who had already left the lab, for whatever reason. */
+  readonly earlierDepartures: number;
   readonly loss: StarLossView;
   readonly createdAtTick: number;
 }
@@ -2782,6 +2784,34 @@ function custodyAlarmStrain(
   return unsaid.length === 0 ? {} : { strain: unsaid.join(" ") };
 }
 
+/** Whether something about a star happened before this item did, or first in its week. */
+function cameBefore(
+  other: { readonly id: string; readonly at: number },
+  item: { readonly researcherId: string; readonly createdAt: number },
+): boolean {
+  return (
+    other.at < item.createdAt ||
+    (other.at === item.createdAt && other.id < item.researcherId)
+  );
+}
+
+/**
+ * How many stars had left before this one. Their memories keep it, also for those who
+ * came back.
+ */
+function earlierDepartures(
+  state: Readonly<GameState>,
+  item: { readonly researcherId: string; readonly createdAt: number },
+): number {
+  return Object.values(state.researchers)
+    .flatMap(({ id, memories }) =>
+      memories
+        .filter(({ kind }) => kind === "departure")
+        .map(({ occurredAt }) => ({ id, at: occurredAt })),
+    )
+    .filter((departure) => cameBefore(departure, item)).length;
+}
+
 /** How often rivals had approached anybody in the lab before this one. */
 function earlierApproaches(
   state: Readonly<GameState>,
@@ -2792,9 +2822,7 @@ function earlierApproaches(
       total +
       memories.filter(
         ({ kind, occurredAt }) =>
-          kind === "poaching-contact" &&
-          (occurredAt < item.createdAt ||
-            (occurredAt === item.createdAt && id < item.researcherId)),
+          kind === "poaching-contact" && cameBefore({ id, at: occurredAt }, item),
       ).length,
     0,
   );
@@ -5564,6 +5592,9 @@ function projectModels(
               }),
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          ...(anomaly.clearedBefore === undefined
+            ? {}
+            : { clearedBefore: anomaly.clearedBefore }),
           dismissalAlreadyCounted: anomaly.dismissalConsequencesApplied === true,
           followUpJustFinished:
             (anomaly.investigationAttempts ?? 0) > 0 &&
@@ -7069,13 +7100,7 @@ export function projectGameView(
           poaching.playerRetentionStrength > 0
             ? { leftAgainstOddsPercent: Math.round(poaching.departureProbability * 100) }
             : {}),
-          earlierRefusals: Object.values(state.researchers).filter(
-            (other) =>
-              other.id !== item.researcherId &&
-              other.poaching?.outcome === "departed" &&
-              other.poaching.playerRetentionStrength > 0 &&
-              other.poaching.resolvesAt < item.createdAt,
-          ).length,
+          earlierDepartures: earlierDepartures(state, item),
           researcherId: item.researcherId,
           researcherDisplayName:
             content.researchers.definitions[item.definitionId]?.displayName ??
@@ -7086,10 +7111,12 @@ export function projectGameView(
             : {
                 cause: {
                   kind: item.cause,
-                  before:
-                    Object.values(state.researchers).filter(
-                      ({ flags }) => flags["departureCause"] === item.cause,
-                    ).length - 1,
+                  before: Object.values(state.researchers).filter(
+                    ({ id, flags }) =>
+                      id !== item.researcherId &&
+                      flags["departureCause"] === item.cause &&
+                      cameBefore({ id, at: Number(flags["leftAt"] ?? 0) }, item),
+                  ).length,
                 },
               }),
           ...(rivalLab === undefined

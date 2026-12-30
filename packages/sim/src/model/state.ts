@@ -1677,6 +1677,8 @@ export interface AnomalyState {
   readonly dismissalConsequencesApplied?: boolean;
   /** Completed follow-ups, used to distinguish repeat inconclusive results. */
   readonly investigationAttempts?: number;
+  /** How often a follow-up called it a false alarm before a later test saw it again. */
+  readonly clearedBefore?: number;
   readonly investigationDueAt?: Tick;
   /** The player put the warning off until this week. It can be put off once. */
   readonly askAgainAt?: Tick;

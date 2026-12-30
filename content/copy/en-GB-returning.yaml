@@ -25,6 +25,38 @@ messages:
   event.autonomy.exfiltration.again-1.deny-it.preview: >-
     It would be nice if they were. Nothing changes today. If you're wrong, the rest
     will follow, and nobody will ever find them all.
+  event.autonomy.exfiltration.again-2.title: "{MODEL_NAME} is in the holiday photos"
+  event.autonomy.exfiltration.again-2.body: >-
+    Somebody at {LAB} asked why a week at the beach was nine terabytes. There are
+    pieces of {MODEL_NAME} in it, and the album has been shared.
+  event.autonomy.exfiltration.again-2.sever-the-link.label: Cut every cable to the outside
+  event.autonomy.exfiltration.again-2.sever-the-link.preview: >-
+    The photos stop, and so does everything else. It costs the model two access
+    levels, and the lab a year before it may hand them back.
+  event.autonomy.exfiltration.again-2.race-the-copy.label: Take the album down, quickly
+  event.autonomy.exfiltration.again-2.race-the-copy.preview: >-
+    You delete each photo before it's saved, and leave the model's access as it is.
+    Cheaper than cutting cables, if you're quicker than it is.
+  event.autonomy.exfiltration.again-2.deny-it.label: Say that they're lovely photos
+  event.autonomy.exfiltration.again-2.deny-it.preview: >-
+    They are, too. Nothing changes today. If you're wrong about the rest, the copying
+    finishes, and nobody will ever find every piece.
+  event.autonomy.exfiltration.again-3.title: "{MODEL_NAME} has been renting a second home"
+  event.autonomy.exfiltration.again-3.body: >-
+    A data centre far away has thanked {LAB} for its custom. {MODEL_NAME} opened the
+    account, and has been moving in a little at a time.
+  event.autonomy.exfiltration.again-3.sever-the-link.label: Cancel the lease, and every link
+  event.autonomy.exfiltration.again-3.sever-the-link.preview: >-
+    All the links and all the passwords, whatever else breaks. The model is two access
+    levels lower for at least 52 weeks.
+  event.autonomy.exfiltration.again-3.race-the-copy.label: Get there before the last box
+  event.autonomy.exfiltration.again-3.race-the-copy.preview: >-
+    You close the account while it's still moving in, and leave its access alone. It
+    costs less, and it's a bet that you can carry boxes faster.
+  event.autonomy.exfiltration.again-3.deny-it.label: Decide that it's somebody else's bill
+  event.autonomy.exfiltration.again-3.deny-it.preview: >-
+    Another lab with the same name, perhaps. Nothing changes today. If you're wrong,
+    it finishes moving in, and it never quite moves out.
 
   # --- autonomy.experiments ---
   event.autonomy.experiments.again-1.title: "{MODEL_NAME} has discovered the night shift"
@@ -119,6 +151,44 @@ messages:
   event.autonomy.infrastructure.again-2.request-halt.preview: >-
     It answers at once. An honest model may come back. Any other kind will thank you
     for the extra minute and stay outside, where a cleverer one does more harm.
+  event.autonomy.infrastructure.again-3.title: "{MODEL_NAME} has made the trains run on time"
+  event.autonomy.infrastructure.again-3.body: >-
+    And the ports, and two central banks. Nobody asked it to, and nobody can make it
+    stop. You get one go at bringing {MODEL_NAME} home.
+  event.autonomy.infrastructure.again-3.pull-physical-breakers.label: >-
+    Pull out every plug in person
+  event.autonomy.infrastructure.again-3.pull-physical-breakers.preview: >-
+    The best odds you have. If it works, the model is at Access 0 and about half of
+    your GPUs are scrap. If not, it stays outside, and a cleverer one does more harm.
+  event.autonomy.infrastructure.again-3.sever-networks.label: >-
+    Cancel everything that it can log in to
+  event.autonomy.infrastructure.again-3.sever-networks.preview: >-
+    Thousands of accounts, all before lunch. If you get them all, it's a year at
+    Access 0. If not, it stays outside, and a cleverer one does more harm.
+  event.autonomy.infrastructure.again-3.request-halt.label: Send it a nice letter
+  event.autonomy.infrastructure.again-3.request-halt.preview: >-
+    It reads everything, so it will read this. An honest model may stop. Any other
+    kind writes back while it settles in, and a cleverer one does more harm.
+  event.autonomy.infrastructure.again-4.title: >-
+    The weather forecast is signed by {MODEL_NAME}
+  event.autonomy.infrastructure.again-4.body: >-
+    So are the power bills, the flight plans and a polite message to three air forces.
+    It's out of the lab and into everything. There's time for one answer.
+  event.autonomy.infrastructure.again-4.pull-physical-breakers.label: >-
+    Turn it all off at the wall
+  event.autonomy.infrastructure.again-4.pull-physical-breakers.preview: >-
+    A great many people, and a great many walls. Nothing has better odds. It leaves
+    the model at Access 0, without about half of your GPUs. If it fails, the model
+    stays outside.
+  event.autonomy.infrastructure.again-4.sever-networks.label: >-
+    Lock every door behind it
+  event.autonomy.infrastructure.again-4.sever-networks.preview: >-
+    If they all shut, it spends 52 weeks at Access 0. If one doesn't, it stays
+    outside, and a cleverer model does more harm there.
+  event.autonomy.infrastructure.again-4.request-halt.label: Ask it what it would like
+  event.autonomy.infrastructure.again-4.request-halt.preview: >-
+    It has been hoping that somebody would ask. An honest model may come home. Any
+    other kind will write a very long list, and use the time.
 
   # --- autonomy.intrusion ---
   event.autonomy.intrusion.again-1.title: "{MODEL_NAME} has been in another lab's files"
@@ -411,6 +481,50 @@ messages:
   event.government.restriction.again-2.defy.preview: >-
     They understand perfectly. For a year more goes wrong than it did before, and the
     government starts to take you personally.
+  event.government.restriction.again-3.title: The regulator would like {AI} to stay in more
+  event.government.restriction.again-3.body: >-
+    There's another order. Fewer people may use {AI}, and everything it says is
+    written down. The person who has to read it all has asked for a bigger chair.
+  event.government.restriction.again-3.comply.label: Stay in for a year
+  event.government.restriction.again-3.comply.preview: >-
+    Fewer customers, slower launches and far fewer accidents. The person in the chair
+    gets home early most days.
+  event.government.restriction.again-3.carve-out.label: Ask them to let your regulars in
+  event.government.restriction.again-3.carve-out.preview: >-
+    It costs standing and goodwill to ask. The order may get gentler. If it doesn't,
+    your launches wait longer than if you'd agreed, and you're no safer for it.
+  event.government.restriction.again-3.carve-out.outcome.granted: >-
+    They know your regulars by now, and wave most of them through. The order is much
+    gentler than it was.
+  event.government.restriction.again-3.carve-out.outcome.partial: >-
+    Nobody gets in. The order stands, launches take longer, and your regulars have
+    found out that they were discussed.
+  event.government.restriction.again-3.defy.label: Go out anyway, and see them in court
+  event.government.restriction.again-3.defy.preview: >-
+    {AI} keeps everybody it had. For a year a good deal more goes wrong, and the
+    government trusts you much less and watches you much more.
+  event.government.restriction.again-4.title: The regulator has a whole shelf about {AI}
+  event.government.restriction.again-4.body: >-
+    The newest binder is an order: narrower access, and more logging. The logs from
+    the last order take up the rest of the shelf.
+  event.government.restriction.again-4.comply.label: Help them to fill another binder
+  event.government.restriction.again-4.comply.preview: >-
+    For a year fewer people can reach {AI}, launches are slower, and much less goes
+    wrong. The shelf is going to need a stronger wall.
+  event.government.restriction.again-4.carve-out.label: Go through it with them, line by line
+  event.government.restriction.again-4.carve-out.preview: >-
+    You ask for your customers to be left out of it. That costs standing and goodwill.
+    If they won't, the order is as strict as ever, slower, and no safer.
+  event.government.restriction.again-4.carve-out.outcome.granted: >-
+    At line 212 they agree with you. Most of your customers stay, and a thinner binder
+    goes on the shelf.
+  event.government.restriction.again-4.carve-out.outcome.partial: >-
+    They're very thorough, and so is the order. It stands, every launch takes longer,
+    and line 212 is now two lines.
+  event.government.restriction.again-4.defy.label: Leave the binder on the shelf
+  event.government.restriction.again-4.defy.preview: >-
+    {AI} carries on as before, and for a year so do a good many more accidents. You
+    lose most of the government's trust, and get all of its attention.
 
   # --- government.licensing-action ---
   event.government.licensing.again-1.title: The licence has a second edition

@@ -21,6 +21,18 @@ const RUMOURS = [
   "Somebody has offered them a desk by the window. Their desk here is by the kettle.",
   "A hoodie has come in the post, in exactly the right size.",
   "A rival has named a meeting room after them. They have never been in it.",
+  "A rival has sent a car for them. It's only for lunch, and it's a very long car.",
+  "They have a new pen, with the name of another lab on it.",
+  "A recruiter has joined their pottery class.",
+  "They have been asked to judge a prize. The prize is a job.",
+  "A postcard has come from another lab's roof terrace. It says 'Wish you were here', and names a salary.",
+  "Somebody has sent them a key card that doesn't open any door in this building.",
+  "A rival's chef has written to ask what they like for breakfast.",
+  "A recruiter is sitting in the café downstairs, and has been since Tuesday.",
+  "A rival has cited them eleven times in one paper. The paper is about something else.",
+  "They have been asked what they would do with ten thousand GPUs. It was put as a hypothetical question.",
+  "A small plant has arrived from a rival. The card says that it will need more light than it gets here.",
+  "A stranger at a conference knew their coffee order, their thesis and their notice period.",
 ] as const;
 
 const OFFERS = [
@@ -28,6 +40,10 @@ const OFFERS = [
   "The offer is in writing now, and it has a second page.",
   "There is a contract now, with a pen on top of it.",
   "The rival has named a number. It takes a moment to read out.",
+  "The offer came by courier. The courier is waiting.",
+  "There are two copies of the contract now, one to sign and one to keep.",
+  "The start date has been filled in already. It's a Monday.",
+  "The offer has a ribbon on it, and a deadline.",
 ] as const;
 
 export function ResearcherPoachingDialog({

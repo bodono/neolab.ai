@@ -1700,9 +1700,11 @@ export function AnomalyInvestigationDialog({
             <header className="anomaly-dialog-header">
               <div>
                 <p className="eyebrow">
-                  {seenAgain
-                    ? "THE SAME WARNING, SEEN AGAIN // TIME PAUSED"
-                    : "EVALUATION ANOMALY // TIME PAUSED"}
+                  {anomaly.hasWaited === true
+                    ? "A WARNING THAT HAS WAITED // TIME PAUSED"
+                    : seenAgain
+                      ? "THE SAME WARNING, SEEN AGAIN // TIME PAUSED"
+                      : "EVALUATION ANOMALY // TIME PAUSED"}
                 </p>
                 <h2 id="anomaly-investigation-title">
                   {model.displayName}: {anomaly.severityLabel.toLowerCase()} warning about{" "}
@@ -1712,7 +1714,9 @@ export function AnomalyInvestigationDialog({
               <span>{severity}/100 observed signal</span>
             </header>
             <p className="anomaly-dialog-lede">
-              {story.seen} It is a warning, not a conclusion.
+              {anomaly.hasWaited === true
+                ? `This one has waited for your answer. ${story.seen}`
+                : `${story.seen} It is a warning, not a conclusion.`}
             </p>
             {seenAgain ? (
               <p className="anomaly-dialog-meaning">
@@ -1944,14 +1948,25 @@ export function AnomalyInvestigationDialog({
             <p className="anomaly-dialog-lede">
               {story.seen} {story.confirmed}
             </p>
-            <p className="anomaly-dialog-meaning">
-              <strong>What this means:</strong> {story.meaning}
-            </p>
-            <p className="anomaly-dialog-meaning">
-              <strong>What a repair does:</strong> it strengthens the lab&apos;s controls
-              around this weakness and closes the warning. It does not change what the
-              model wants.
-            </p>
+            {story.realBefore === 0 ? (
+              <>
+                <p className="anomaly-dialog-meaning">
+                  <strong>What this means:</strong> {story.meaning}
+                </p>
+                <p className="anomaly-dialog-meaning">
+                  <strong>What a repair does:</strong> it strengthens the lab&apos;s
+                  controls around this weakness and closes the warning. It does not change
+                  what the model wants.
+                </p>
+              </>
+            ) : (
+              <p className="anomaly-dialog-meaning">
+                <strong>Not the first:</strong> {String(story.realBefore)}{" "}
+                {story.realBefore === 1 ? "other warning" : "other warnings"} about{" "}
+                {story.trait.toLowerCase()} turned out to be real in this lab. A repair
+                guards against it. It does not change what the model wants.
+              </p>
+            )}
             <div className="anomaly-dossier-facts">
               <article>
                 <span>Cash</span>

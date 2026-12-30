@@ -512,7 +512,7 @@ export function describePaperScientificPayload(
 ): string {
   const effects = paperMechanicalBenefits(paper, scope);
   return effects.length === 0
-    ? "No additional mechanical unlocks"
+    ? "no bonus"
     : effects.map(describePaperUnlockEffect).join("; ");
 }
 
@@ -1255,7 +1255,10 @@ export function advancePaperRace(
             subjectId: paper.id,
             actualValue,
             baseErrorRadius: 10,
-            summary: `${paper.title} is now public. Your lab immediately received: ${describePaperScientificPayload(paper)}.`,
+            summary:
+              paperMechanicalBenefits(paper).length === 0
+                ? `${paper.title} is now public.`
+                : `${paper.title} is now public. Your lab immediately received: ${describePaperScientificPayload(paper)}.`,
           });
         }
       }
