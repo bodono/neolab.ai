@@ -18,6 +18,9 @@ uncompressed bytes), tick, run status and endgame stage:
   scenarios, all exported by that release's own engine.
 - `v0.0.20/` (save version 7) was written by `packages/sim/scripts/archive-release-saves.ts`
   from the release commit.
+- `v0.0.21/` (save version 8) was written by the same script, and adds four weeks that
+  `pnpm check:games` kept from played games: a small lab in debt, a pact with secrets kept, a
+  launch under way, and a finished win.
 
 Each set covers a fresh opening, an ordinary mid-run save, a finished run, a guided
 opening, and candidate, confirmation, recovery and rollout endgame states.
@@ -45,7 +48,9 @@ retired with the endgame redesign, when saves before version 6 stopped loading.
    terminal saves. Add a scenario when a new persistent subsystem is not represented by
    those four lifecycle states.
 4. Name a new fixture set after the release: run
-   `node packages/sim/scripts/archive-release-saves.ts vX.Y.Z` after `pnpm content:build`.
+   `node packages/sim/scripts/archive-release-saves.ts vX.Y.Z` after `pnpm content:build`. Add
+   weeks from played games as `played-NAME=FILE`, because nobody plays the labs that the script
+   makes itself.
 5. Generate the set from the exact release commit and commit it with the tag. The generator
    refuses to overwrite an existing archive.
 6. If a file cannot migrate safely, preserve its original bytes and add an explicit loader

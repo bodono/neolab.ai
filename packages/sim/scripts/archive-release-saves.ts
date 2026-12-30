@@ -4,6 +4,11 @@
  *
  *   node packages/sim/scripts/archive-release-saves.ts v0.0.20
  *
+ * Nobody plays the labs that it makes itself, so they never see most of the
+ * game. Weeks that `pnpm check:games` kept from played games can join them:
+ *
+ *   ... v0.0.21 played-late=artifacts/game-check/positions/<week>.json
+ *
  * Run it from the exact release commit after `pnpm content:build`. It refuses
  * to touch an archive that already exists: those bytes are evidence.
  */
@@ -17,6 +22,7 @@ import { validateCompiledContent } from "@neolab/content-schema";
 
 import { createProgressiveNewGame } from "../src/campaign/lab-maturity.ts";
 import { createEndgamePlaytestState } from "../src/developer/scenarios.ts";
+import { endgameClockStopReason } from "../src/endgame/clock-policy.ts";
 import { advanceOneTick } from "../src/engine/advance-tick.ts";
 import { createNewGame, type NewGameConfig } from "../src/engine/create-new-game.ts";
 import { SAVE_VERSION, type GameState } from "../src/model/state.ts";
@@ -45,9 +51,16 @@ const config = {
   mandateId: "base:mandate.build-the-business",
 } as unknown as NewGameConfig;
 
+/** Nobody is there to answer, so it stops early at a question. */
 function advance(state: GameState, weeks: number): GameState {
   let current = state;
-  for (let week = 0; week < weeks && current.run.status === "active"; week += 1) {
+  for (
+    let week = 0;
+    week < weeks &&
+    current.run.status === "active" &&
+    endgameClockStopReason(current) === undefined;
+    week += 1
+  ) {
     current = advanceOneTick(current, content).state;
   }
   return current;
@@ -66,6 +79,14 @@ const saves: Record<string, GameState> = {
     8,
   ),
 };
+
+for (const played of process.argv.slice(3)) {
+  const [, name, file] = /^(played-[a-z-]+)=(.+)$/.exec(played) ?? [];
+  if (name === undefined || file === undefined || name in saves) {
+    throw new Error(`Expected a new played-NAME=FILE, not ${played}`);
+  }
+  saves[name] = JSON.parse(readFileSync(file, "utf8")) as GameState;
+}
 
 mkdirSync(directory, { recursive: true });
 const files: Record<string, unknown> = {};
