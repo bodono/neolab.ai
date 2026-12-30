@@ -418,7 +418,7 @@ export function nearestRivalLine(labs: readonly RivalWorks[]): string | undefine
       ? `All ${numberWord(nearest.length).toLowerCase()} rivals`
       : `${numberWord(nearest.length)} rivals`;
   if (completed >= AGI_COMPONENT_TYPES.length) {
-    return `${who} ${one ? "has all four works and waits" : "have all four works and wait"} for a model good enough.`;
+    return `${who} ${one ? "has all four works and waits" : "have all four works and wait"} for a model ${one ? "it dares" : "they dare"} to launch.`;
   }
   if (completed === AGI_COMPONENT_TYPES.length - 1 && building > 0) {
     return `${who} ${one ? "is" : "are"} building the last of the four works.`;

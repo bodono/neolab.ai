@@ -170,7 +170,7 @@ describe("the race view", () => {
       "A is building the last of the four works.",
     );
     expect(line([lab("A", 4, 0), lab("B", 3, 1)])).toBe(
-      "A has all four works and waits for a model good enough.",
+      "A has all four works and waits for a model it dares to launch.",
     );
   });
 
