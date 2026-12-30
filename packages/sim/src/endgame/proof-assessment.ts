@@ -177,12 +177,32 @@ export function proofMatchesProsperityProgramme(
   );
 }
 
+/** Access given twice: once because the proof asked for it, and once by choice. */
+const ACCESS_GIFTS_FOR_A_RELATIONSHIP = 2;
+const RELATIONSHIP_PRACTICE_NEEDED = 52;
+
 export function hasRealRelationshipEvidence(state: Readonly<GameState>): boolean {
+  return accessGiftsStillNeeded(state) === 0;
+}
+
+/** What a player can do about a missing relationship, said where it closes a route. */
+export function relationshipEvidenceBlocker(
+  state: Readonly<GameState>,
+): string | undefined {
+  const levels = accessGiftsStillNeeded(state);
+  if (levels === 0) return undefined;
+  return levels === undefined
+    ? "Requires a candidate that the lab has worked with"
+    : `Only for a model that you have trusted: give it ${levels === 1 ? "one more level" : `${String(levels)} more levels`} of access yourself first`;
+}
+
+/** Each level given counts once. Undefined when there is no candidate to give it to. */
+function accessGiftsStillNeeded(state: Readonly<GameState>): number | undefined {
   if (
     state.endgame.stage === "inactive" ||
     state.endgame.stage === "candidate-activation"
   ) {
-    return false;
+    return undefined;
   }
   const modelId = state.endgame.candidateModelId;
   const durablePractice = state.endgameHistory.relationshipPracticeLedger.some(
@@ -198,9 +218,11 @@ export function hasRealRelationshipEvidence(state: Readonly<GameState>): boolean
   // requirement. That automatic setup is not a relationship. Require a
   // second, deliberate positive interaction and a corresponding improvement
   // in relationship practice before treating crisis-local history as evidence.
-  const crisisPractice =
-    state.aiCharacter?.modelId === modelId &&
-    state.aiCharacter.relationshipPractice >= 52 &&
-    positiveAccessMemories.length >= 2;
-  return durablePractice || crisisPractice;
+  if (durablePractice) return 0;
+  if (state.aiCharacter?.modelId !== modelId) return undefined;
+  return Math.max(
+    0,
+    ACCESS_GIFTS_FOR_A_RELATIONSHIP - positiveAccessMemories.length,
+    Math.ceil(RELATIONSHIP_PRACTICE_NEEDED - state.aiCharacter.relationshipPractice),
+  );
 }

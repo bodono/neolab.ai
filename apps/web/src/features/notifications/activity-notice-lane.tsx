@@ -39,6 +39,7 @@ export function ActivityNoticeLane({
   onInspectWarnings,
   onInspectRival,
   onInspectResearcher,
+  onInspectWorks,
   onPutFirst,
 }: {
   readonly view: GameView;
@@ -48,6 +49,7 @@ export function ActivityNoticeLane({
   readonly onInspectWarnings: () => void;
   readonly onInspectRival: (labId: string) => void;
   readonly onInspectResearcher: (researcherId: string) => void;
+  readonly onInspectWorks: () => void;
   readonly onPutFirst: (projectId: string) => void;
 }): ReactElement | null {
   const [dismissedAccessKey, setDismissedAccessKey] = useState<string>();
@@ -144,6 +146,12 @@ export function ActivityNoticeLane({
 
   const advice = view.facilities.queueAdvice;
   const [dismissedOrderId, setDismissedOrderId] = useState<string>();
+  const [seenWorks, setSeenWorks] = useState(() => new Set<string>());
+  // The most important order of the game, and nothing else says that it is possible now.
+  const readyWork = view.models.candidateProgramme.components.find(
+    ({ blockers, componentType, status }) =>
+      status === "available" && blockers.length === 0 && !seenWorks.has(componentType),
+  );
   const orderId = advice?.projectId === dismissedOrderId ? undefined : advice?.projectId;
   useEffect(() => {
     if (suppressed || orderId === undefined) return undefined;
@@ -208,6 +216,35 @@ export function ActivityNoticeLane({
           }}
         >
           Put it first
+        </button>
+      </aside>
+    );
+  }
+  if (readyWork !== undefined && !view.meta.labBusinessHeld) {
+    const seen = (): void =>
+      setSeenWorks((current) => new Set([...current, readyWork.componentType]));
+    return (
+      <aside className="activity-notice-lane queue-advice" aria-live="polite">
+        <header>
+          <span>ONE OF THE FOUR WORKS</span>
+          <button type="button" onClick={seen}>
+            Dismiss
+          </button>
+        </header>
+        <strong>{readyWork.displayName} can begin</strong>
+        <p>
+          Everything it was waiting for is ready. It takes{" "}
+          {weeks(readyWork.durationWeeks)}, and an AGI needs all four.
+        </p>
+        <button
+          className="notice-action"
+          type="button"
+          onClick={() => {
+            seen();
+            onInspectWorks();
+          }}
+        >
+          See the four works
         </button>
       </aside>
     );

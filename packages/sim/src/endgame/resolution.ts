@@ -37,7 +37,7 @@ import { setCandidateAccess } from "./access.ts";
 import { launchAlarmBlocker } from "./candidate-lifecycle.ts";
 import { deploymentStrategies } from "./deployment-strategies.ts";
 import {
-  hasRealRelationshipEvidence,
+  relationshipEvidenceBlocker,
   proofMatchesProsperityProgramme,
   strongestCapabilityProof,
   supportsDomainClaim,
@@ -1004,8 +1004,9 @@ export function deploymentRouteBlockers(
   ) {
     blockers.push("Requires a confirmed capability claim");
   }
-  if (modeId === "negotiated-stewardship" && !hasRealRelationshipEvidence(state)) {
-    blockers.push("Requires a real record of cooperative candidate interaction");
+  const relationshipBlocker = relationshipEvidenceBlocker(state);
+  if (modeId === "negotiated-stewardship" && relationshipBlocker !== undefined) {
+    blockers.push(relationshipBlocker);
   }
   if (modeId === "narrow-prosperity-mission") {
     if (readiness < 60) blockers.push("Requires selected Prosperity readiness 60");

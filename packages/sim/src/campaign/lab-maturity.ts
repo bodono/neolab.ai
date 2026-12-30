@@ -1148,7 +1148,7 @@ export interface LabMaturityChecklistItem {
   readonly label: string;
   readonly complete: boolean;
   /** The page where it is done. Absent when there is nothing to do but wait. */
-  readonly where?: LabDashboardSection;
+  readonly where?: LabDashboardSection | "fundraising";
 }
 
 export interface LabMaturityViewData extends LabMaturityStageDefinition {
@@ -1283,12 +1283,13 @@ export function projectLabMaturity(
             complete: Object.values(state.fundraising.offers).some(
               (offer) => offer.labId === state.run.playerLabId,
             ),
-            where: "finances",
+            // A window of its own. The page with the accounts has no button for it.
+            where: "fundraising",
           },
           {
             label: "Accept an investment offer",
             complete: hasAcceptedFunding(state),
-            where: "finances",
+            where: "fundraising",
           },
         ];
       case "lab":

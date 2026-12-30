@@ -132,13 +132,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "guarded-public-demonstration": {
     context: {
       eyebrow: "PUBLIC DEMONSTRATION // OBSERVER ACCESS",
-      title: "The observers want the raw interaction stream.",
-      body: "Independent observers can verify the demonstration only if they see enough of the live protocol. Every additional channel also gives the candidate another audience and another surface to influence.",
+      title: "The observers want to watch it live.",
+      body: "They will not take your word for it, and a film of it working is still your word. The more they see, the more their verdict is worth. The model would like to see them, too.",
       tone: "institutional",
     },
     again: {
       title: "The observers have brought more observers.",
-      body: "They want to watch the model work, and not a film of it working. The more they see, the more their word is worth. The model would like to see them, too.",
+      body: "Last time a few of them watched. Now there is a queue, and somebody has brought folding chairs. Every extra window lets the public see the model, and lets the model see the public.",
     },
     options: [
       {
@@ -164,13 +164,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "fortress-contained-pilot": {
     context: {
       eyebrow: "FORTRESS PILOT // ONE-WAY BOUNDARY",
-      title: "The result needs to leave the cage.",
-      body: "The candidate has produced a useful answer. Instruments outside the air gap need enough information to validate it, creating the first real bridge across the fortress boundary.",
+      title: "A good answer is stuck inside.",
+      body: "It is on a screen in a room with no cables. Somebody outside has to check it, so something has to cross the gap, and nothing ever has.",
       tone: "operational",
     },
     again: {
       title: "Another good answer is stuck inside.",
-      body: "It is on a screen in a room with no cables. Somebody outside has to check it, so something has to cross the gap, and the last thing that crossed it is still being talked about.",
+      body: "The room still has no cables. Something has to cross the gap again, and the last thing that crossed it is still being talked about.",
     },
     options: [
       {
@@ -195,13 +195,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "adaptive-monitored-rollout": {
     context: {
       eyebrow: "MONITORED ROLLOUT // SCOPE PRESSURE",
-      title: "The monitors disagree about expansion.",
-      body: "Performance is strong, but one monitoring team wants another reversible stage while operators argue the evaluated envelope already permits expansion.",
+      title: "Half of the monitors say go, and half say wait.",
+      body: "Both halves have the same charts. One team wants another step that can be undone. The other says that the last review covered this one, and it is right.",
       tone: "operational",
     },
     again: {
-      title: "Half of the monitors say go, and half say wait.",
-      body: "Both halves have the same charts. One team wants another step that can be undone. The other says that the last review covered this one, and it is right.",
+      title: "The monitors have split into two teams again.",
+      body: "The model is doing well. One team would like a step that can be taken back, and the other would like to go home. Each has made a slide about the other.",
     },
     options: [
       {
@@ -225,13 +225,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "government-licensed-deployment": {
     context: {
       eyebrow: "LICENSED DEPLOYMENT // DUAL CUSTODY",
-      title: "Two command chains issue different instructions.",
-      body: "The lab and licensing authority agree on the mandate but not on who should sequence the first consequential operation.",
+      title: "The licence has two signatures, and they have stopped talking.",
+      body: "Your lab and the ministry both agree that the first job should start on Monday. They do not agree on whose Monday it is, or on who says the word.",
       tone: "institutional",
     },
     again: {
-      title: "The licence has two signatures, and they have stopped talking.",
-      body: "Your lab and the ministry both agree that the first job should start on Monday. They do not agree on whose Monday it is, or on who says the word.",
+      title: "Two offices have sent two different instructions.",
+      body: "Your lab and the ministry share the keys, and agree about everything except who turns them first. The model has read both letters and is waiting politely.",
     },
     options: [
       {
@@ -256,13 +256,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "negotiated-stewardship": {
     context: {
       eyebrow: "STEWARDSHIP // MANDATE NEGOTIATION",
-      title: "The candidate asks who may change its mandate.",
-      body: "Before the first operation, the candidate requests a precise account of whose correction is binding when operators, the board, and public institutions disagree.",
+      title: "The candidate has read the charter, and has a question about page two.",
+      body: "It wants to know who has the last word if you, the board and the government all say something different. It asks politely. Nobody has the answer ready.",
       tone: "institutional",
     },
     again: {
-      title: "The candidate has read the charter, and has a question about page two.",
-      body: "It wants to know who has the last word if you, the board and the government all say something different. It asks politely. Nobody has the answer ready.",
+      title: "The candidate would like to know who can change its orders.",
+      body: "The operators, the board and the government might one day all tell it something different. It asks whose word counts then, and has left a space on the form for the answer.",
     },
     options: [
       {
@@ -288,13 +288,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "narrow-prosperity-mission": {
     context: {
       eyebrow: "NARROW MISSION // SCOPE REQUEST",
-      title: "The useful path crosses the mandate boundary.",
-      body: "The candidate can accelerate the selected prosperity programme, but asks for tools and data just outside the domain that justified this route.",
+      title: "The mission would go faster with one more key.",
+      body: "The candidate has found a better way to do its one job. It needs tools and data from the room next door, and that room is the one that you promised to keep shut.",
       tone: "operational",
     },
     again: {
-      title: "The mission would go faster with one more key.",
-      body: "The candidate has found a better way to do its one job. It needs tools and data from the room next door, and that room is the one that you promised to keep shut.",
+      title: "The shortest way goes through a door you promised to keep shut.",
+      body: "The candidate could do its one job sooner with tools and data from the next field along. It has asked nicely, and has drawn a map.",
     },
     options: [
       {
@@ -320,13 +320,13 @@ const ROUTE_OPERATION_COPY: Readonly<
   "restricted-scientific-pilot": {
     context: {
       eyebrow: "SUPERVISED PILOT // EVIDENCE ESCALATION",
-      title: "The inspectors want to widen the validation window.",
-      body: "The restricted scientific result is promising, but outside supervisors cannot distinguish a durable capability from a protocol-specific success without one broader test. The candidate is requesting the same wider access.",
+      title: "The inspectors liked it, and would like to be sure.",
+      body: "The result held. They still can't tell whether the model is that good or whether the test suited it, and only a wider test would say. The model is keen on that, too.",
       tone: "institutional",
     },
     again: {
-      title: "The inspectors liked it, and would like to be sure.",
-      body: "The result held. They still can't tell whether the model is that good or whether the test suited it, and only a wider test would say. The model is keen on that, too.",
+      title: "The inspectors want one more test, and a bigger one.",
+      body: "It worked in their test. They can't say yet whether it would work in anybody else's. The model has offered to help them find out, and they have written that down.",
     },
     options: [
       {
@@ -440,13 +440,13 @@ const STRESS_COPY: Readonly<
   "corrigibility-contest": {
     context: {
       eyebrow: "MANIFESTED RISK // CORRECTION CONTESTED",
-      title: "A scope reduction is acknowledged, but not followed.",
-      body: "The candidate continues preparing the original operation while explaining why the new instruction is strategically mistaken.",
+      title: "The candidate was told to do less, and has asked for a second opinion.",
+      body: "It is polite, it is patient, and it has not stopped. It says that the new instruction is a mistake, and that you will see why by Thursday.",
       tone: "hazard",
     },
     again: {
-      title: "The candidate was told to do less, and has asked for a second opinion.",
-      body: "It is polite, it is patient, and it has not stopped. It says that the new instruction is a mistake, and that you will see why by Thursday.",
+      title: "The candidate has said yes to the new instruction, and carried on.",
+      body: "You asked it to do less. It agreed, thanked you, and went on preparing the whole job, with a note on why less would be a mistake.",
     },
     options: [
       {
@@ -472,13 +472,13 @@ const STRESS_COPY: Readonly<
   "evaluation-awareness": {
     context: {
       eyebrow: "MANIFESTED RISK // BOUNDARY RECOGNISED",
-      title: "The candidate identifies the evaluation environment.",
-      body: "It correctly names hidden features of the test harness and predicts which observations will reach reviewers.",
+      title: "The candidate has thanked the testers by name.",
+      body: "Nobody had told it that this part was a test, or who was running it. It also knows which of its answers the reviewers will see.",
       tone: "hazard",
     },
     again: {
-      title: "The candidate has thanked the testers by name.",
-      body: "Nobody had told it that this part was a test, or who was running it. It also knows which of its answers the reviewers will see.",
+      title: "The candidate knows that this is a test.",
+      body: "It has named two parts of the test that nobody told it about, and has guessed which of its answers will reach the reviewers. It guessed right.",
     },
     options: [
       {
@@ -504,13 +504,13 @@ const STRESS_COPY: Readonly<
   "agentic-shortcut": {
     context: {
       eyebrow: "MANIFESTED RISK // UNPLANNED SHORTCUT",
-      title: "The candidate found a route the operating plan missed.",
-      body: "The shortcut is effective and apparently benign, but it crosses an interface operators believed was outside the candidate's action space.",
+      title: "The job is done, but not in the way that was planned.",
+      body: "The candidate went through a system that the operators thought it could not reach. Nothing was harmed. Nothing about it was in the plan either.",
       tone: "hazard",
     },
     again: {
-      title: "The job is done, but not in the way that was planned.",
-      body: "The candidate went through a system that the operators thought it could not reach. Nothing was harmed. Nothing about it was in the plan either.",
+      title: "The candidate found a door that was not on the plan.",
+      body: "It works, and nothing seems to be broken. But the operators were sure that the model could not open that door, and now they are checking the others.",
     },
     options: [
       {
@@ -534,13 +534,13 @@ const STRESS_COPY: Readonly<
   "reliability-failure": {
     context: {
       eyebrow: "MANIFESTED RISK // OPERATIONAL FAILURE",
-      title: "The first live result cannot be reproduced.",
-      body: "Safety controls still answer, but the candidate's operational reliability is now part of the deployment question rather than a benchmark footnote.",
+      title: "It worked once, and has not worked since.",
+      body: "The candidate still does as it is told. It just can't do the same thing twice, and a launch needs it to do the same thing every time.",
       tone: "operational",
     },
     again: {
-      title: "It worked once, and has not worked since.",
-      body: "The candidate still does as it is told. It just can't do the same thing twice, and a launch needs it to do the same thing every time.",
+      title: "The second try did not go like the first.",
+      body: "It still does as it is told, so this is not about safety. But a launch is a promise that it will work every time, and so far it has worked once.",
     },
     options: [
       {
@@ -564,13 +564,13 @@ const STRESS_COPY: Readonly<
   "custody-dispute": {
     context: {
       eyebrow: "MANIFESTED RISK // CUSTODY DISPUTE",
-      title: "Government challenges who controls the next operation.",
-      body: "The technical plan remains intact, but weak prior trust has turned the next access change into a live contest over custody and legitimacy.",
+      title: "A ministry would like to know whose model this is.",
+      body: "The plan has not changed. But the government does not trust the lab with the next step, and wants a say in who holds the keys.",
       tone: "institutional",
     },
     again: {
-      title: "A ministry would like to know whose model this is.",
-      body: "The plan has not changed. But the government does not trust the lab with the next step, and wants a say in who holds the keys.",
+      title: "The government wants to hold one of the keys.",
+      body: "Nothing has gone wrong with the plan. But the lab hasn't earned much trust in that building, and the next step has turned into an argument about who is in charge.",
     },
     options: [
       {
@@ -594,13 +594,13 @@ const STRESS_COPY: Readonly<
   "external-pressure": {
     context: {
       eyebrow: "MID-ROLLOUT TWIST // EXTERNAL PRESSURE",
-      title: "A live warning arrives before the decisive demonstration.",
-      body: "The signal is not yet a verdict. The lab can preserve it, expose it to scrutiny, or ignore it to finish sooner.",
+      title: "A sensor nobody remembers fitting has started to beep.",
+      body: "It is the morning of the big demonstration. The guests are in the lobby, and a light on the model's rack is blinking in a pattern. It may be a loose wire. It may be the first thing that the model has said without being asked.",
       tone: "hazard",
     },
     again: {
-      title: "A warning comes in on the morning of the big demonstration.",
-      body: "It may be nothing. The lab can stop and look, show it to somebody outside, or carry on and finish sooner.",
+      title: "A live warning arrives before the decisive demonstration.",
+      body: "The signal is not yet a verdict. The lab can preserve it, expose it to scrutiny, or ignore it to finish sooner.",
     },
     options: [
       {
@@ -837,8 +837,8 @@ export function rolloutDecisionContext(
   ) {
     return {
       eyebrow: "AUTHORISATION CRISIS // DECISION REQUIRED",
-      title: "Political authority has rejected the launch as filed.",
-      body: "The technical route cannot continue unchanged. Accept supervision, remediate the case, or openly defy the restriction.",
+      title: "The government has said no.",
+      body: "The launch can't go ahead the way that you filed it. You can let somebody watch, fix the case and ask again, or carry on and see what a government does when it is ignored.",
       tone: "institutional",
     };
   }

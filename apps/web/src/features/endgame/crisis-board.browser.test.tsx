@@ -1936,6 +1936,29 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
   });
 
+  it("sets the routes side by side, and each name leads to its card", () => {
+    act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
+    const rows = [...document.querySelectorAll(".route-comparison tbody tr")];
+    const cards = [...document.querySelectorAll(".deployment-strategy-grid > article")];
+    expect(rows).toHaveLength(cards.length);
+    expect(rows.length).toBeGreaterThan(0);
+    const scroll = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockImplementation(() => undefined);
+    rows.forEach((row, index) => {
+      const card = cards[index];
+      const name = row.querySelector<HTMLButtonElement>("th button");
+      expect(card?.querySelector("h3")?.textContent).toBe(name?.textContent);
+      // The same answers as the card gives, and never better ones.
+      for (const answer of card?.querySelectorAll(".route-hopes dd") ?? []) {
+        expect(row.textContent).toContain(answer.firstChild?.textContent ?? "missing");
+      }
+      act(() => name?.click());
+      expect(scroll.mock.contexts.at(-1)).toBe(card);
+    });
+    scroll.mockRestore();
+  });
+
   it("preserves clocks plus cost on route confirmation", () => {
     act(() => root.render(<CrisisBoard view={finalReviewView()} runtime={runtime} />));
     expect(document.body.textContent).toContain(
@@ -2009,6 +2032,7 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     );
     expect(panel?.textContent).toContain("It does not make the candidate any safer.");
     expect(panel?.textContent).not.toContain("Retire the candidate");
+    expect(panel?.textContent).not.toContain("next order to shut it down");
     const clear = panel?.querySelector<HTMLButtonElement>(".clear-alarm-command");
     expect(clear?.textContent).toContain("Isolate and review the alarm");
     act(() => clear?.click());
@@ -2025,6 +2049,24 @@ describe("CrisisBoard redesigned endgame in Chromium", () => {
     getView.mockReturnValue(view);
     act(() => clear?.click());
     expect(verdict()).toContain("The alarm is closed");
+  });
+
+  it("says that a review doesn't help to shut down a model that fought it", () => {
+    act(() =>
+      root.render(
+        <CrisisBoard
+          view={alarmView({
+            isolationRequired: false,
+            blockersAfterIsolation: [],
+            foughtShutdown: true,
+          })}
+          runtime={runtime}
+        />,
+      ),
+    );
+    expect(document.querySelector(".crisis-alarm-panel")?.textContent).toContain(
+      "A review does not make the next order to shut it down any easier.",
+    );
   });
 
   it("says what blocks the review and still offers retirement", () => {

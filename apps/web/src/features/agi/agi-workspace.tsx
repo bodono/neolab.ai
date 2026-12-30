@@ -8,6 +8,7 @@ import {
 } from "@neolab/sim/public";
 
 import {
+  facilityCommand,
   setAutonomyCommand,
   startAgiComponentCommand,
 } from "../../app/command-builders.ts";
@@ -207,7 +208,17 @@ export function AgiWorkspace({
                   <small className="agi-component-benefit">
                     On completion: {component.benefitLabel}
                   </small>
-                  <CandidateRoadList component={component} />
+                  <CandidateRoadList
+                    balanceMillions={view.finance.balanceMillions}
+                    component={component}
+                    onOrder={(facilityIds) => {
+                      for (const facilityId of facilityIds) {
+                        const order = facilityCommand(runtime.getView(), facilityId);
+                        if (!runtime.validate(order).ok) return;
+                        runtime.dispatch(order);
+                      }
+                    }}
+                  />
                   {component.status === "available" ? (
                     <button
                       type="button"

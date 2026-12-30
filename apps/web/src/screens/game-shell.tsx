@@ -54,6 +54,7 @@ import { MechanicHelp } from "../features/help/mechanic-help.tsx";
 import {
   LabMaturityPanel,
   NextObjectiveStrip,
+  type ObjectivePage,
 } from "../features/progress/lab-maturity-panel.tsx";
 import {
   PeopleWorkspace,
@@ -843,6 +844,11 @@ export function GameShell({
     revealAttentionPanel("people", "people-title");
   }
 
+  function goToObjective(page: ObjectivePage): void {
+    if (page === "fundraising") setFundraisingOpen(true);
+    else navigateSection(page);
+  }
+
   function handleAdvisoryNavigation(destination: AdvisoryDestination): void {
     if (destination === "fundraising") {
       setFundraisingOpen(true);
@@ -1261,6 +1267,69 @@ export function GameShell({
         ),
       };
     }
+    // What the player has just asked to see comes first. The news below keeps until they
+    // close it: a review that was due used to cover the approach they had pressed for.
+    if (buyingGpus) {
+      return {
+        key: "gpu-market",
+        node: (
+          <ProcurementDialog
+            content={content}
+            runtime={runtime}
+            view={safeView}
+            onClose={() => setBuyingGpus(false)}
+          />
+        ),
+      };
+    }
+    if (fundraisingOpen) {
+      return {
+        key: "fundraising",
+        node: (
+          <FundraisingDialog
+            runtime={runtime}
+            view={safeView}
+            onClose={() => setFundraisingOpen(false)}
+          />
+        ),
+      };
+    }
+    if (selectedResearcher !== undefined) {
+      return {
+        key: `researcher:${selectedResearcher.researcherId}`,
+        node: (
+          <ResearcherDossierDialog
+            key={selectedResearcher.researcherId}
+            researcher={selectedResearcher}
+            runtime={runtime}
+            view={safeView}
+            onClose={() => setSelectedResearcherId(undefined)}
+            onDismissed={(name) => {
+              setPeopleNotice(`${name} has departed from the lab.`);
+              setSelectedResearcherId(undefined);
+            }}
+          />
+        ),
+      };
+    }
+    if (selectedCandidate !== undefined) {
+      return {
+        key: `candidate:${selectedCandidate.researcherId}`,
+        node: (
+          <RecruitResearcherDialog
+            key={selectedCandidate.researcherId}
+            candidate={selectedCandidate}
+            runtime={runtime}
+            view={safeView}
+            onClose={() => setSelectedCandidateId(undefined)}
+            onRecruited={() => {
+              setPeopleNotice(undefined);
+              setSelectedCandidateId(undefined);
+            }}
+          />
+        ),
+      };
+    }
     if (warningWindow !== undefined) return warningWindow;
     const openedPaper = waitingPapers.find((paper) => paper.paperId === openedPaperId);
     if (waitingPapers.length > 1 && openedPaper === undefined) {
@@ -1372,67 +1441,6 @@ export function GameShell({
             onOpenFacilities={() => {
               acknowledgeGeneration();
               navigateSection("facilities");
-            }}
-          />
-        ),
-      };
-    }
-    if (buyingGpus) {
-      return {
-        key: "gpu-market",
-        node: (
-          <ProcurementDialog
-            content={content}
-            runtime={runtime}
-            view={safeView}
-            onClose={() => setBuyingGpus(false)}
-          />
-        ),
-      };
-    }
-    if (fundraisingOpen) {
-      return {
-        key: "fundraising",
-        node: (
-          <FundraisingDialog
-            runtime={runtime}
-            view={safeView}
-            onClose={() => setFundraisingOpen(false)}
-          />
-        ),
-      };
-    }
-    if (selectedResearcher !== undefined) {
-      return {
-        key: `researcher:${selectedResearcher.researcherId}`,
-        node: (
-          <ResearcherDossierDialog
-            key={selectedResearcher.researcherId}
-            researcher={selectedResearcher}
-            runtime={runtime}
-            view={safeView}
-            onClose={() => setSelectedResearcherId(undefined)}
-            onDismissed={(name) => {
-              setPeopleNotice(`${name} has departed from the lab.`);
-              setSelectedResearcherId(undefined);
-            }}
-          />
-        ),
-      };
-    }
-    if (selectedCandidate !== undefined) {
-      return {
-        key: `candidate:${selectedCandidate.researcherId}`,
-        node: (
-          <RecruitResearcherDialog
-            key={selectedCandidate.researcherId}
-            candidate={selectedCandidate}
-            runtime={runtime}
-            view={safeView}
-            onClose={() => setSelectedCandidateId(undefined)}
-            onRecruited={() => {
-              setPeopleNotice(undefined);
-              setSelectedCandidateId(undefined);
             }}
           />
         ),
@@ -1678,6 +1686,7 @@ export function GameShell({
         onInspectWarnings={() => revealAttentionPanel("evaluations", "model-safety-case")}
         onInspectRival={inspectRivalNotice}
         onInspectResearcher={inspectResearcherNotice}
+        onInspectWorks={() => revealAttentionPanel("agi", "path-to-agi-title")}
         onPutFirst={(projectId) =>
           runtime.dispatch(moveQueuedProjectCommand(view, projectId, "first"))
         }
@@ -2181,10 +2190,10 @@ export function GameShell({
         </nav>
 
         <div id="game-workspace-top" className="game-console-main">
-          <NextObjectiveStrip view={view} section={section} onGo={navigateSection} />
+          <NextObjectiveStrip view={view} section={section} onGo={goToObjective} />
           {section === "overview" ? (
             <div className="overview-workspace">
-              <LabMaturityPanel view={view} onGo={navigateSection} />
+              <LabMaturityPanel view={view} onGo={goToObjective} />
 
               {unlockedFeatures.has("models") ? (
                 <MajorProjectsPanel runtime={runtime} view={view} />

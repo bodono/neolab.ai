@@ -147,6 +147,47 @@ function findingEvidence(
   return `${String(observationCount)} observation${observationCount === 1 ? "" : "s"} · likely range ${String(Math.round(minimum ?? 0))}–${String(Math.round(maximum ?? 100))}`;
 }
 
+const ASSESSMENT_TEXT: Readonly<Record<DossierAssessment, string>> = {
+  unknown: "never tested",
+  uncertain: "unclear",
+  reassuring: "looks good",
+  concerning: "looks bad",
+};
+
+/** What a diagnosis taught the lab, trait by trait: the surprises first, two at most. */
+export function diagnosisFoundText(
+  before: readonly DossierFinding[],
+  after: readonly DossierFinding[],
+): string {
+  const range = ({ maximum, minimum }: DossierFinding): string =>
+    `${String(Math.round(minimum ?? 0))}–${String(Math.round(maximum ?? 100))}`;
+  const changes = after.flatMap((now) => {
+    const then = before.find(({ id }) => id === now.id);
+    if (now.observationCount === (then?.observationCount ?? 0)) return [];
+    const turned = then?.assessment !== now.assessment;
+    const was =
+      then === undefined || then.assessment === "unknown"
+        ? "it had never been tested"
+        : turned
+          ? `it was ${ASSESSMENT_TEXT[then.assessment]}, ${range(then)}`
+          : range(then) === range(now)
+            ? "just as before"
+            : `it was ${range(then)}`;
+    return [
+      {
+        turned,
+        text: `${now.label} ${now.assessment === "uncertain" ? "is still unclear" : ASSESSMENT_TEXT[now.assessment]} at ${range(now)} (${was}).`,
+      },
+    ];
+  });
+  if (changes.length === 0) return "It found nothing that the lab didn't know.";
+  return [...changes]
+    .sort((left, right) => Number(right.turned) - Number(left.turned))
+    .slice(0, 2)
+    .map(({ text }) => text)
+    .join(" ");
+}
+
 function visibleFindings(state: Readonly<GameState>, modelId: ModelId): DossierFinding[] {
   const model = state.models[modelId];
   if (model === undefined) throw new Error(`Unknown model ${modelId}`);
@@ -559,12 +600,21 @@ function openWarnings(state: Readonly<GameState>, modelId: ModelId): readonly st
   ];
 }
 
-/** What the lab knows about a model that had the keys, for whoever asks for them next. */
+/**
+ * What the lab knows about a model that asks for the keys, and about the one that had them
+ * before. A model could ask for more access while its own alarm was still open, and the
+ * request said only how many tests it had passed.
+ */
 export function keyHolderRecord(
   state: Readonly<GameState>,
   modelId: ModelId,
 ): readonly string[] {
-  return [...modelConduct(state, modelId).caught, ...openWarnings(state, modelId)];
+  const alarm = state.models[modelId]?.candidateArtifact?.activeIncident;
+  return [
+    ...modelConduct(state, modelId).caught,
+    ...(alarm?.status === "unresolved" ? ["An alarm about it is still open."] : []),
+    ...openWarnings(state, modelId),
+  ];
 }
 
 export const CUSTOMERS_STRAIN = "Customers are using it.";

@@ -56,6 +56,7 @@ import {
   type CandidateRetirementProcedureId,
 } from "./candidate-retirement-dialog.tsx";
 import { ControlRiskLegend, controlRiskText } from "./control-risk.tsx";
+import { RouteComparison, routeCardId } from "./route-comparison.tsx";
 import { isDisputedClaim } from "./disputed-claim.ts";
 import { AnswerEffects } from "./answer-effects.tsx";
 import { FourAnswers } from "./four-answers.tsx";
@@ -1180,6 +1181,14 @@ function FinalReview({
           <p>Likely means 7 in 10 or better. Unlikely means worse than 4 in 10.</p>
         </ControlRiskLegend>
       )}
+      <RouteComparison
+        routes={routes}
+        onRead={(routeId) =>
+          document
+            .getElementById(routeCardId(routeId))
+            ?.scrollIntoView({ block: "start", behavior: "smooth" })
+        }
+      />
       <div className="final-review-redesign-layout">
         <aside>
           <Dossier dossier={actions.dossier} />
@@ -1269,6 +1278,7 @@ function FinalReview({
             {routes.map((route) => (
               <article
                 className={`stop-${route.controlRisk.highest} risk-${route.exposureBand}`}
+                id={routeCardId(route.id)}
                 key={route.id}
               >
                 <header>

@@ -593,6 +593,29 @@ describe("the road to an AGI", () => {
     expect(found?.weeksAtLeast).toBe(52 * 3 + 26);
   });
 
+  it("adds up what could be ordered today, one behind the other", () => {
+    const state = withBuildings(
+      "base:facility.scientific-laboratory-1",
+      "base:facility.power-and-cooling-2",
+      "base:facility.data-centre-1",
+    );
+    // All three need hardware that hasn't arrived.
+    expect(road(state)?.orderNow).toBeUndefined();
+    state.run.phase = "frontier";
+    state.world.currentGpuGenerationId = contentId("base:gpu.rubin");
+    expect(road(state)?.orderNow?.facilityIds).toEqual([
+      "base:facility.fusion-reactor-array-1",
+    ]);
+    state.world.currentGpuGenerationId = contentId("base:gpu.markov");
+    const cost = (id: string) => content.facilities[id]?.cashCostMillions ?? 0;
+    const ids = road(state)?.buildings.map(({ facilityId }) => facilityId) ?? [];
+    expect(ids).toHaveLength(3);
+    expect(road(state)?.orderNow).toEqual({
+      facilityIds: ids,
+      cashCostMillions: ids.reduce((sum, id) => sum + cost(id), 0),
+    });
+  });
+
   it("counts down as the first building goes up, and ends with the work", () => {
     const state = withBuildings(
       "base:facility.scientific-laboratory-1",

@@ -141,7 +141,7 @@ export function modifierEffectPreview(
 
   if (target === "lab.product.durationWeeks" && operation === "add" && value !== 0) {
     const weeks = Math.abs(value);
-    return `Future launches take ${compactNumber(weeks)} ${weeks === 1 ? "week" : "weeks"} ${value > 0 ? "longer" : "less"}`;
+    return `New models reach customers ${compactNumber(weeks)} ${weeks === 1 ? "week" : "weeks"} ${value > 0 ? "later" : "sooner"}`;
   }
 
   const label = modifierTargetDisplayLabel(target);

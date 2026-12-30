@@ -7,7 +7,7 @@ locale: en-GB
 # checked real-world grounding sits in its .education line.
 messages:
   event.office.disabled.waiting: She is still waiting for your last answer.
-  event.office.disabled.nofavour: Nobody in government owes you a favour yet.
+  event.office.disabled.nofavour: Nobody in government owes you a favour at the moment.
   event.office.disabled.alreadyowed: She already owes you one. Spend it first.
   event.office.disabled.nothonest: You did not write the version that included you.
   event.office.disabled.notconvenient: You did not draw the line just above yourself.

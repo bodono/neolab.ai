@@ -16,6 +16,7 @@ const PAGE_NAMES: Readonly<Record<ObjectivePage, string>> = {
   people: "People",
   world: "World & rivals",
   finances: "Finances & score",
+  fundraising: "Fundraising",
   bonuses: "Bonuses & penalties",
 };
 

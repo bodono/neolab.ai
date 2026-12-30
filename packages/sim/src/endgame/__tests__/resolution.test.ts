@@ -15,7 +15,7 @@ import { advanceOneTick } from "../../engine/advance-tick.ts";
 import { createNewGame, type NewGameConfig } from "../../engine/create-new-game.ts";
 import type { DeepMutable } from "../../engine/draft.ts";
 import { createTransaction } from "../../engine/transaction.ts";
-import type { AnomalyId, EvaluationId, ModelId } from "../../model/ids.ts";
+import type { AnomalyId, CommandId, EvaluationId, ModelId } from "../../model/ids.ts";
 import type { GameState, GateResolutionState, ModelState } from "../../model/state.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import { validateGameState } from "../../model/schema.ts";
@@ -23,6 +23,7 @@ import { cashMillions, fraction, rating } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { deriveProsperityProgrammes } from "../../prosperity/prosperity.ts";
+import { setCandidateAccess } from "../access.ts";
 import { AGI_COMPONENT_TYPES, agiComponentFlag } from "../candidate-programme.ts";
 import { registerCompletedTrainingArtifact } from "../candidate-lifecycle.ts";
 import { responseGains, responseGainsText } from "../candidate-dossier.ts";
@@ -1076,9 +1077,27 @@ describe("Deployment Crisis final review and resolution", () => {
   it("requires real relationship evidence for negotiated stewardship", () => {
     const prepared = structuredClone(reachFinalReview().state) as DeepMutable<GameState>;
     if (prepared.endgame.stage !== "final-review") throw new Error("Review missing");
-    expect(quoteDeploymentMode(prepared, "negotiated-stewardship").blockers).toContain(
-      "Requires a real record of cooperative candidate interaction",
-    );
+    const closed = (state: Readonly<GameState>): string | undefined =>
+      quoteDeploymentMode(state, "negotiated-stewardship").blockers.find((blocker) =>
+        blocker.startsWith("Only for a model that you have trusted"),
+      );
+    const { candidateModelId } = prepared.endgame;
+    // The words say how many levels it takes, and they are right.
+    const levels = Number(/(\d+) more levels/.exec(closed(prepared) ?? "")?.[1] ?? 1);
+    expect(closed(prepared)).toContain("of access yourself first");
+    const tx = createTransaction(prepared);
+    const from = prepared.models[candidateModelId]?.accessLevel ?? 0;
+    for (let step = 1; step <= levels; step += 1) {
+      expect(closed(tx.read())).toBeDefined();
+      setCandidateAccess(
+        tx,
+        candidateModelId,
+        (from + step) as 1 | 2 | 3,
+        `command:trust-${String(step)}` as CommandId,
+      );
+    }
+    expect(closed(tx.read())).toBeUndefined();
+
     prepared.endgameHistory.relationshipPracticeLedger.push({
       tick: prepared.run.tick,
       modelId: prepared.endgame.candidateModelId,
@@ -1086,9 +1105,7 @@ describe("Deployment Crisis final review and resolution", () => {
       detail: "The lab honoured a bounded cooperative request.",
       valence: 5,
     });
-    expect(
-      quoteDeploymentMode(prepared, "negotiated-stewardship").blockers,
-    ).not.toContain("Requires a real record of cooperative candidate interaction");
+    expect(closed(prepared)).toBeUndefined();
   });
 
   it("validates and spends the government route's Aura commitment", () => {

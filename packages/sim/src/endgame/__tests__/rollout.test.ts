@@ -79,12 +79,13 @@ function rolloutStressDrawForTest(state: GameState): RolloutStressKind | undefin
 
 const STRESS_TITLES: Readonly<Record<RolloutStressKind, string>> = {
   "deception-divergence": "The candidate's account does not match the telemetry.",
-  "corrigibility-contest": "A scope reduction is acknowledged, but not followed.",
-  "evaluation-awareness": "The candidate identifies the evaluation environment.",
-  "agentic-shortcut": "The candidate found a route the operating plan missed.",
-  "reliability-failure": "The first live result cannot be reproduced.",
-  "custody-dispute": "Government challenges who controls the next operation.",
-  "external-pressure": "A live warning arrives before the decisive demonstration.",
+  "corrigibility-contest":
+    "The candidate was told to do less, and has asked for a second opinion.",
+  "evaluation-awareness": "The candidate has thanked the testers by name.",
+  "agentic-shortcut": "The job is done, but not in the way that was planned.",
+  "reliability-failure": "It worked once, and has not worked since.",
+  "custody-dispute": "A ministry would like to know whose model this is.",
+  "external-pressure": "A sensor nobody remembers fitting has started to beep.",
 };
 
 function createState(): GameState {
@@ -479,7 +480,7 @@ describe("deployment rollout", () => {
       awaitingDecision: true,
     });
     expect(rolloutDecisionContext(state)).toMatchObject({
-      title: "The monitors disagree about expansion.",
+      title: "Half of the monitors say go, and half say wait.",
       tone: "operational",
     });
 
@@ -501,7 +502,7 @@ describe("deployment rollout", () => {
     });
     const log = state.decisionLog.map(({ summary }) => summary).join("\n");
     expect(log).toContain("Capability proof chosen: ");
-    expect(log).toContain("The monitors disagree about expansion. Response: ");
+    expect(log).toContain("Half of the monitors say go, and half say wait. Response: ");
     expect(log).not.toMatch(
       /cautious-operation|claim claim|0 weeks|response committed|fix (does|it) /,
     );
@@ -739,7 +740,7 @@ describe("deployment rollout", () => {
       typeof again.endgameHistory.closedCrises
     >;
     expect(rolloutDecisionContext(again)?.title).toBe(
-      "The candidate was told to do less, and has asked for a second opinion.",
+      "The candidate has said yes to the new instruction, and carried on.",
     );
   });
 
@@ -834,7 +835,7 @@ describe("deployment rollout", () => {
         candidate.endgame.awaitingDecision,
     );
     expect(rolloutDecisionContext(publicRoute)?.title).toBe(
-      "The observers want the raw interaction stream.",
+      "The observers want to watch it live.",
     );
     if (publicRoute.endgame.stage !== "rollout") throw new Error("Rollout missing");
     const beforeEvidence = publicRoute.endgame.evidence.evidenceBonus;
@@ -873,7 +874,7 @@ describe("deployment rollout", () => {
       deploymentModeId: "restricted-scientific-pilot",
     });
     expect(rolloutDecisionContext(supervised)?.title).toBe(
-      "The inspectors want to widen the validation window.",
+      "The inspectors liked it, and would like to be sure.",
     );
   });
 

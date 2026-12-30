@@ -1803,6 +1803,8 @@ export interface ModelsView {
         readonly containmentLoadRemoved: number;
         readonly isolationRequired: boolean;
         readonly blockersAfterIsolation: readonly string[];
+        /** The alarm rang because an order to shut the model down could not be proven. */
+        readonly foughtShutdown?: true;
         /** A committed route takes its access back once the alarm clears. */
         readonly routeAccessAfterReview?: string;
         readonly blockers: readonly string[];
@@ -1892,6 +1894,8 @@ export interface ModelsView {
       readonly displayName: string;
       readonly description: string;
       readonly requirementLabel: string;
+      /** The building it has to stand in, if it needs one. */
+      readonly requiredFacilityId?: string;
       readonly benefitLabel: string;
       readonly costLabel: string;
       readonly durationWeeks: number;
@@ -2297,6 +2301,8 @@ export interface AutonomyUnlockPresentationQueueItemView {
   readonly researchNow: string;
   /** How well the lab knows the model that is asking, and the one before it. */
   readonly safetyTests: number;
+  /** What the lab has seen the model that is asking do. */
+  readonly record: readonly string[];
   readonly previousSafetyTests?: number;
   /** What the lab has seen the last holder of these keys do. */
   readonly previousRecord?: readonly string[];
@@ -6172,6 +6178,9 @@ function projectModels(
                   containmentLoadRemoved: incidentReview.containmentLoadRemoved,
                   isolationRequired: incidentReview.isolationRequired,
                   blockersAfterIsolation: reviewBlockersAfterIsolation(incidentReview),
+                  ...(artifact.retirementVerification === "unresolved"
+                    ? { foughtShutdown: true as const }
+                    : {}),
                   ...(routeAccess === undefined
                     ? {}
                     : {
@@ -6246,6 +6255,9 @@ function projectModels(
           ...(road === undefined ? {} : { road }),
           displayName: quote.rule.displayName,
           description: quote.rule.description,
+          ...(quote.rule.requirement.facilityId === undefined
+            ? {}
+            : { requiredFacilityId: quote.rule.requirement.facilityId }),
           requirementLabel: [
             quote.rule.requirement.researchLabel,
             quote.rule.requirement.facilityLabel,
@@ -7511,6 +7523,7 @@ export function projectGameView(
             unlockModel?.measuredCapability?.frontierCapability ?? 0,
           ),
           safetyTests: unlockModel === undefined ? 0 : safetyTests(unlockModel),
+          record: unlockModel === undefined ? [] : keyHolderRecord(state, unlockModel.id),
           canHandOn: isStandingAccessLevel(item.level),
           unlockCapability: unlockModel?.measuredCapability?.frontierCapability ?? 0,
           safetyTone: safety.tone,
