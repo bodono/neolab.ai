@@ -221,6 +221,24 @@ describe("windows on the whole game screen", () => {
     expect(dialog()?.className).toContain("generation");
   });
 
+  it("shows the building plans when a window offers to open Facilities", async () => {
+    close();
+    const lab = newLab();
+    const { tick } = lab.run;
+    open({
+      ...lab,
+      run: { ...lab.run, phase: "scaling" },
+      domainLog: [...lab.domainLog, { tick, code: "world-phase:scaling" }],
+    });
+    scrollAtOnce();
+    expect(dialog()?.className).toContain("phase-transition");
+    press("Open facilities", dialog()!);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+    const plans = document.getElementById("facilities-title")!.getBoundingClientRect();
+    expect(plans.top).toBeGreaterThanOrEqual(0);
+    expect(plans.top).toBeLessThan(window.innerHeight / 2);
+  });
+
   it("lets the player start the clock from anywhere, and not have to again", async () => {
     localStorage.removeItem("neolab.ai.carry-on.v1");
     close();

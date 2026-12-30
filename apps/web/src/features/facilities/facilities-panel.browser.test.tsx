@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
 import {
@@ -60,6 +61,20 @@ describe("the buildings still to come", () => {
     act(() => root.unmount());
     runtime.dispose();
     mount.remove();
+  });
+
+  it("keeps a plan's picture off its words on a phone", async () => {
+    const { innerWidth, innerHeight } = window;
+    await page.viewport(390, 844);
+    shown({});
+    const cards = [...mount.querySelectorAll(".facility-catalogue article")];
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      const picture = card.querySelector(".facility-icon")!.getBoundingClientRect();
+      const words = card.querySelector("h3")!.getBoundingClientRect();
+      expect(words.left).toBeGreaterThan(picture.right);
+    }
+    await page.viewport(innerWidth, innerHeight);
   });
 
   function shown(facilities: Partial<GameView["facilities"]>): string {
