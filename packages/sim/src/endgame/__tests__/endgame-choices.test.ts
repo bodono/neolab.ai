@@ -26,6 +26,7 @@ import { fraction, rating, tick } from "../../model/units.ts";
 import { bestProsperityProgramme } from "../../prosperity/prosperity.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { rivalIntelligenceRatings } from "../../rivals/intelligence.ts";
+import { projectEndgameView } from "../../selectors/endgame-view.ts";
 import { projectGameView } from "../../selectors/game-view.ts";
 import {
   candidateDeclarationPauseFor,
@@ -379,6 +380,15 @@ describe("how hard to test it?", () => {
     for (let week = 0; week < 20 && !canRepeatUnclearProof(state); week += 1) {
       state = advanceOneTick(state, content).state;
     }
+    // It paid for an answer, so it hears one, and then still has its one fix.
+    const view = projectEndgameView(state, content, {
+      viewerLabId: state.run.playerLabId,
+      intelligenceRatings: {},
+      evidenceAccess: { evaluationIds: [], anomalyIds: [] },
+    });
+    expect(view.active ? view.safetyWorkNote : undefined).toMatch(
+      /^The diagnosis is done\. .+ at \d+–\d+ \(.+\)\. .*You can still choose one fix\.$/,
+    );
     state = dispatch(state, {
       kind: "commit-capability-proof",
       challengeId: "generalist-gauntlet",

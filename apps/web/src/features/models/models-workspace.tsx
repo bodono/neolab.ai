@@ -402,7 +402,7 @@ export function CandidateCustodyPanel({
               </b>
               <MechanicHelp label="Chance of real superintelligence">
                 {artifact.lineageFinding === undefined
-                  ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. Every proof moves it, and better evaluation quality narrows it. It is never a certainty.`
+                  ? `Set when this lineage first qualified, at frontier capability ${formatCapabilityEstimate(artifact.firstCrossingFrontierCapability)}. Later capability does not change it. Near ${String(AGI_CANDIDATE_MINIMUM_FRONTIER_CAPABILITY)} it starts low, and the closer to 100, the better the chance, so a stronger new model may do better. Every proof moves it, and better evaluation quality narrows it.`
                   : lineageFindingDetail(artifact.lineageFinding)}
               </MechanicHelp>
             </div>

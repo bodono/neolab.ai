@@ -1803,6 +1803,8 @@ export interface ModelsView {
         readonly containmentLoadRemoved: number;
         readonly isolationRequired: boolean;
         readonly blockersAfterIsolation: readonly string[];
+        /** The alarm rang because an order to shut the model down could not be proven. */
+        readonly foughtShutdown?: true;
         /** A committed route takes its access back once the alarm clears. */
         readonly routeAccessAfterReview?: string;
         readonly blockers: readonly string[];
@@ -2299,6 +2301,8 @@ export interface AutonomyUnlockPresentationQueueItemView {
   readonly researchNow: string;
   /** How well the lab knows the model that is asking, and the one before it. */
   readonly safetyTests: number;
+  /** What the lab has seen the model that is asking do. */
+  readonly record: readonly string[];
   readonly previousSafetyTests?: number;
   /** What the lab has seen the last holder of these keys do. */
   readonly previousRecord?: readonly string[];
@@ -6174,6 +6178,9 @@ function projectModels(
                   containmentLoadRemoved: incidentReview.containmentLoadRemoved,
                   isolationRequired: incidentReview.isolationRequired,
                   blockersAfterIsolation: reviewBlockersAfterIsolation(incidentReview),
+                  ...(artifact.retirementVerification === "unresolved"
+                    ? { foughtShutdown: true as const }
+                    : {}),
                   ...(routeAccess === undefined
                     ? {}
                     : {
@@ -7516,6 +7523,7 @@ export function projectGameView(
             unlockModel?.measuredCapability?.frontierCapability ?? 0,
           ),
           safetyTests: unlockModel === undefined ? 0 : safetyTests(unlockModel),
+          record: unlockModel === undefined ? [] : keyHolderRecord(state, unlockModel.id),
           canHandOn: isStandingAccessLevel(item.level),
           unlockCapability: unlockModel?.measuredCapability?.frontierCapability ?? 0,
           safetyTone: safety.tone,

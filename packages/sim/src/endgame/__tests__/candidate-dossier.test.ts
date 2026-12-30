@@ -178,6 +178,15 @@ describe("candidate safety dossier", () => {
       "It got loose, and had to be stopped.",
     ]);
     expect(breakout("ordinary-incident").caught).toEqual([]);
+
+    // A model with an open alarm says so when it asks for more access.
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Model missing");
+    model.candidateArtifact = {
+      incidentHistory: [],
+      activeIncident: { incidentClass: "copying-attempt", status: "unresolved" },
+    } as never;
+    expect(keyHolderRecord(state, modelId)).toEqual(["An alarm about it is still open."]);
   });
 
   it("says what raises the risk of an alarm, and nothing that the lab can't see", () => {

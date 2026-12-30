@@ -14,7 +14,7 @@ import {
 } from "../safety/effective-safety.ts";
 import { candidateDossier } from "./candidate-dossier.ts";
 import {
-  hasRealRelationshipEvidence,
+  relationshipEvidenceBlocker,
   proofMatchesProsperityProgramme,
   strongestCapabilityProof,
 } from "./proof-assessment.ts";
@@ -259,7 +259,7 @@ export function deploymentStrategies(
   const safetyEvidence = observedSafetyMean(state, content, modelId);
   const relationship = relationshipPractice(state);
   const proof = strongestCapabilityProof(state);
-  const relationshipEvidence = hasRealRelationshipEvidence(state);
+  const relationshipBlocker = relationshipEvidenceBlocker(state);
   const containedRouteIds = new Set(
     state.endgameHistory.candidateContainmentHistory
       .filter(
@@ -394,8 +394,8 @@ export function deploymentStrategies(
     if (id === "negotiated-stewardship" && safetyEvidence.score < 35) {
       blockers.push("Requires credible alignment and corrigibility evidence");
     }
-    if (id === "negotiated-stewardship" && !relationshipEvidence) {
-      blockers.push("Requires a real record of cooperative candidate interaction");
+    if (id === "negotiated-stewardship" && relationshipBlocker !== undefined) {
+      blockers.push(relationshipBlocker);
     }
     if (id === "narrow-prosperity-mission" && prosperity.readiness < 60) {
       blockers.push(`Requires ${prosperity.shortName} readiness 60`);

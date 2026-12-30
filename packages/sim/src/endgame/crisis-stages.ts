@@ -69,6 +69,7 @@ import {
 } from "./capability-proof.ts";
 import {
   candidateDossier,
+  diagnosisFoundText,
   midSentence,
   responseGains,
   responseGainsText,
@@ -1024,6 +1025,7 @@ function completeCandidateSafetyResponse(
   const offersArtifactChoice =
     remediation?.clearsCandidateGate === true &&
     state.models[payload.modelId]?.candidateArtifact?.lifecycle === "formal-candidate";
+  const findingsBefore = candidateDossier(state, content, payload.modelId).findings;
   if (responseId === "emergency-diagnosis") {
     completeEmergencyDiagnosisEvaluation(
       tx,
@@ -1037,6 +1039,10 @@ function completeCandidateSafetyResponse(
     responseId === "deception-aware-containment" ||
     responseId === "shutdown-corrigibility-hardening" ||
     responseId === "evidence-backed-operating-envelope";
+  const learned = diagnosisFoundText(
+    findingsBefore,
+    candidateDossier(tx.read(), content, payload.modelId).findings,
+  );
   const gains =
     strengthens && response !== undefined
       ? responseGains(tx.read(), response)
@@ -1103,7 +1109,7 @@ function completeCandidateSafetyResponse(
       tick: draft.run.tick,
       summary:
         responseId === "emergency-diagnosis"
-          ? "Emergency diagnosis completed. A real candidate safety report has entered the dossier; the safety plan remains open."
+          ? `The diagnosis is done. ${learned} You can still choose one fix.`
           : responseId === "proceed-blind"
             ? "The lab closed safety planning without further diagnosis or mitigation. Every unresolved uncertainty carries forward."
             : remediation !== undefined
