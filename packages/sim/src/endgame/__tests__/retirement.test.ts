@@ -676,6 +676,43 @@ describe("shutting down a spare while another candidate is held", () => {
     expect(result(false)?.resistedBefore).toBeUndefined();
   });
 
+  it("still counts as a spare when the first order ended in a containment failure", () => {
+    const { state, spareId, keptId } = twoOnTheList();
+    let current = shutDown(state, spareId, alwaysFail);
+    expect(current.endgame).toMatchObject({
+      stage: "containment-failure",
+      beforeNomination: true,
+    });
+    expect(() => validateGameState(current)).not.toThrow();
+    for (const actionId of [
+      "continue",
+      "sever-credentials-and-network",
+      "continue",
+      "continue",
+      "continue",
+    ] as const) {
+      const action = createTransaction(current);
+      resolveContainmentFailureAction(action, content, actionId, alwaysPass);
+      current = action.commit({ description: `containment action ${actionId}` }).state;
+    }
+    expect(current.endgame).toMatchObject({
+      stage: "retirement-attempt",
+      beforeNomination: true,
+    });
+    expect(() => validateGameState(current)).not.toThrow();
+    expect(shutdownWait(current, spareId)).toEqual({
+      weeks: 4,
+      weeksIfResisted: 8,
+      keepsAnother: true,
+    });
+
+    // The second order frees the lab after the checks, and the kept model stays on the list.
+    const done = shutDown(current, spareId);
+    expect(done.endgame).toEqual({ stage: "inactive" });
+    expect(done.endgameHistory.recoveryObligation).toBeUndefined();
+    expect(eligible(done, 4)).toEqual([keptId]);
+  });
+
   it("keeps the research of an archived spare, and does not lengthen a later recovery", () => {
     const { state, spareId, keptId } = twoOnTheList();
     const done = shutDown(state, spareId, alwaysPass, "filtered-technical-note");

@@ -1681,6 +1681,8 @@ export interface AnomalyState {
   readonly dismissalConsequencesApplied?: boolean;
   /** Completed follow-ups, used to distinguish repeat inconclusive results. */
   readonly investigationAttempts?: number;
+  /** Warnings that this lab had already proved real when this one was. It picks the words. */
+  readonly provedRealAfter?: number;
   /** How often a follow-up called it a false alarm before a later test saw it again. */
   readonly clearedBefore?: number;
   readonly investigationDueAt?: Tick;
@@ -2574,6 +2576,8 @@ export interface CrisisContainmentFailureState extends CrisisBaseState {
   readonly incidentOriginModelId?: ModelId;
   readonly deploymentTransmittedAtWeek?: Tick;
   readonly programmeDestroyed?: boolean;
+  /** Carried from the shutdown that went wrong: the model was never nominated. */
+  readonly beforeNomination?: true;
 }
 
 export interface CrisisResolvedState extends CrisisBaseState {
@@ -2814,6 +2818,8 @@ export type PresentationItemState =
       readonly governmentAttentionAdded: number;
       /** Physical hardware lost during an emergency containment response. */
       readonly hardwareGpusDestroyed?: number;
+      /** What becomes of the customers of a model that was locked up. */
+      readonly salesText?: string;
       readonly researchOutputMultiplier?: number;
       readonly researchOutputDurationWeeks?: number;
       /** Distinguishes a resolved emergency from an ordinary incident alert. */

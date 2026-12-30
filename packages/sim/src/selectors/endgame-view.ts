@@ -400,6 +400,7 @@ export function pauseAfterShutdown(
 interface CandidateDossierView {
   readonly overall: SafetyHeadline;
   readonly safetyReportCount: number;
+  readonly safetyTestCount: number;
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
@@ -1221,6 +1222,7 @@ function projectDossier(
   return {
     overall: dossier.overall,
     safetyReportCount: dossier.safetyReportCount,
+    safetyTestCount: dossier.safetyTestCount,
     independentReportCount: dossier.independentReportCount,
     unresolvedAnomalyCount: dossier.unresolvedAnomalyCount,
     dismissedAnomalyCount: dossier.dismissedAnomalyCount,
