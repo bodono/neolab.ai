@@ -157,7 +157,35 @@ describe("candidate safety dossier", () => {
       ),
     ).toEqual([
       "Warnings about its alignment, corrigibility and deceptive intent were real.",
+      "The fault has not been repaired.",
     ]);
+  });
+
+  it("says how far the repair of a real warning has come", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Model missing");
+    const id = "warning:awareness" as never;
+    model.anomalies = [id];
+    state.anomalies[id] = {
+      id,
+      underlyingCase: "situational-awareness",
+      status: "mitigating",
+    } as never;
+    const repair = (status: string, progress: number) => {
+      state.projects["project:repair" as never] = {
+        payload: { kind: "anomaly-investigation", anomalyId: id, mode: "mitigation" },
+        status,
+        progress,
+        expectedDurationWeeks: 8,
+      } as never;
+      return modelConduct(state, modelId).caught.slice(1);
+    };
+    expect(repair("active", 0.75)).toEqual(["Its repair needs 2 more weeks."]);
+    expect(repair("active", 0.875)).toEqual(["Its repair needs 1 more week."]);
+    expect(repair("queued", 0)).toEqual(["A repair is still waiting to start."]);
+    expect(repair("completed", 1)).toEqual([]);
   });
 
   it("remembers a break-out, however quiet the model has been since", () => {
