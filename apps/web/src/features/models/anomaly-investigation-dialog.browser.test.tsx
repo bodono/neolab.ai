@@ -2,7 +2,7 @@ import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AnomalyInvestigationDialog } from "./models-workspace.tsx";
+import { AnomalyInvestigationDialog, repairGains } from "./models-workspace.tsx";
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -53,6 +53,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
         majorProjectSlots: 1,
         mitigationControlBonus: 5,
         mitigationSecurityBonus: 5,
+        mitigationRoom: { control: 40, security: 40 },
       },
     } as DialogProps["anomaly"];
     const model = {
@@ -125,6 +126,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
                 majorProjectSlots: 1,
                 mitigationControlBonus: 5,
                 mitigationSecurityBonus: 5,
+                mitigationRoom: { control: 40, security: 40 },
               },
             } as DialogProps["anomaly"]
           }
@@ -163,11 +165,29 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
     expect(dialog?.textContent).toContain("DECEPTIVE INTENT");
     expect(dialog?.textContent).toContain("Its private notes planned one thing");
     expect(dialog?.textContent).toContain("It misleads people on purpose");
+    expect(dialog?.textContent).toContain("If you leave it:");
+    expect(dialog?.textContent).toContain(
+      "Lab-wide: +5 Practical Control · +5 Security Posture",
+    );
     const later = [...dialog!.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent === "Not now",
     );
     act(() => later?.click());
     expect(onDecided).toHaveBeenCalledOnce();
+  });
+
+  it("promises only the part of a repair's reward that the lab has room for", () => {
+    const reward = (control: number, security: number): string =>
+      repairGains({
+        mitigationControlBonus: 4,
+        mitigationSecurityBonus: 4,
+        mitigationRoom: { control, security },
+      });
+    expect(reward(3, 40)).toBe(
+      "The warning closes. Lab-wide: +3 Practical Control · +4 Security Posture",
+    );
+    expect(reward(0, 4)).toBe("The warning closes. Lab-wide: +4 Security Posture");
+    expect(reward(0, 0)).toContain("are at 100 already");
   });
 
   it("keeps an inconclusive warning open and points to Evaluation quality", () => {
@@ -198,6 +218,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
         majorProjectSlots: 1,
         mitigationControlBonus: 4,
         mitigationSecurityBonus: 4,
+        mitigationRoom: { control: 40, security: 40 },
       },
     } as DialogProps["anomaly"];
     const model = {
@@ -294,6 +315,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
         clearAnswerChance: 0.5698,
         mitigationControlBonus: 2,
         mitigationSecurityBonus: 2,
+        mitigationRoom: { control: 40, security: 40 },
       },
     } as DialogProps["anomaly"];
     const model = {
@@ -507,6 +529,7 @@ describe("AnomalyInvestigationDialog results in Chromium", () => {
         majorProjectSlots: 1,
         mitigationControlBonus: 4,
         mitigationSecurityBonus: 4,
+        mitigationRoom: { control: 40, security: 40 },
       },
     } as DialogProps["anomaly"];
     const model = {

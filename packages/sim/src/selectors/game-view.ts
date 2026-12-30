@@ -1558,6 +1558,7 @@ export interface AnomalyView {
     readonly clearAnswerChance?: number;
     readonly mitigationControlBonus: number;
     readonly mitigationSecurityBonus: number;
+    readonly mitigationRoom: { readonly control: number; readonly security: number };
   };
 }
 
@@ -5689,6 +5690,7 @@ function projectModels(
               : { clearAnswerChance: quote.clearAnswerChance }),
             mitigationControlBonus: quote.mitigationControlBonus,
             mitigationSecurityBonus: quote.mitigationSecurityBonus,
+            mitigationRoom: quote.mitigationRoom,
           },
         };
       });

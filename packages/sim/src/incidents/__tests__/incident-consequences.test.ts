@@ -293,7 +293,7 @@ describe("incident consequences", () => {
     const lab = draft.labs[draft.run.playerLabId];
     if (lab === undefined) throw new Error("fixture missing");
     const cashBefore = lab.finance.cash;
-    const expectedFine = incidentFineMillions("critical", lab.market);
+    const expectedFine = incidentFineMillions("critical", lab, draft.run.tick);
 
     const tx = createTransaction(draft);
     advanceIncidentChecks(tx, content, alwaysIncidentOracle);

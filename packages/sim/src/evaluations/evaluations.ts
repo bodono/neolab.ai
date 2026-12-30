@@ -252,6 +252,8 @@ export interface AnomalyActionQuote {
   readonly clearAnswerChance?: number;
   /** Permanent lab-wide control improvement if a confirmed warning is mitigated. */
   readonly mitigationControlBonus: number;
+  /** How much of each the lab has room for today. A full score takes nothing more. */
+  readonly mitigationRoom: { readonly control: number; readonly security: number };
   /** Permanent lab-wide security improvement if a confirmed warning is mitigated. */
   readonly mitigationSecurityBonus: number;
   readonly blockers: readonly string[];
@@ -1712,6 +1714,11 @@ const ANOMALY_REMEDIATION_AURA_MULTIPLIER = 0.25;
 // it pays this many times the usual share of its value instead.
 const SMALL_LAB_SHARE_MULTIPLE = 5;
 
+/** In whole points, as the page shows a score. */
+function roomLeft(score: number): number {
+  return 100 - Math.round(score);
+}
+
 export function quoteAnomalyAction(
   state: Readonly<GameState>,
   content: CompiledContent,
@@ -1782,6 +1789,10 @@ export function quoteAnomalyAction(
         }),
     mitigationControlBonus: mitigationBonus,
     mitigationSecurityBonus: mitigationBonus,
+    mitigationRoom: {
+      control: roomLeft(lab.safety.practicalControlStrength),
+      security: roomLeft(lab.safety.securityPosture),
+    },
     blockers,
   };
 }

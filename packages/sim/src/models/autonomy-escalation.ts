@@ -30,6 +30,11 @@ import type {
 } from "../model/state.ts";
 import { gpuCount, rating, tick } from "../model/units.ts";
 import { calculateFrontierCapability } from "./capability.ts";
+import {
+  containedEmergencyCode,
+  containedHeadline,
+  type InfrastructureEmergencyResponse,
+} from "./containment-copy.ts";
 import { deceptiveActionPressure } from "./deception.ts";
 import { withdrawModelFromService } from "./serving.ts";
 import { canBeUsed } from "./surviving.ts";
@@ -402,8 +407,6 @@ export function resolveAutonomyEscapeOutcome(
   );
 }
 
-type InfrastructureEmergencyResponse = "rolled-back" | "contained" | "ignored";
-
 function clampProbability(value: number): number {
   return Math.max(0.05, Math.min(0.95, value));
 }
@@ -459,7 +462,7 @@ function recordContainedInfrastructureEmergency(
   draw: number,
 ): void {
   const internalOnly = content.deployment.policies["internal-only"];
-  const key = `autonomy-emergency-contained:${model.id}:${response}`;
+  const key = containedEmergencyCode(model.id, response);
   const lab = tx.read().labs[labId];
   if (lab === undefined) return;
   const installedGpus = lab.compute.lots.reduce(
@@ -510,7 +513,7 @@ function recordContainedInfrastructureEmergency(
     ],
   };
   const auraLoss = content.aura.incidentAuraLoss[incident.category];
-  const fineMillions = incidentFineMillions(incident.category, lab.market);
+  const fineMillions = incidentFineMillions(incident.category, lab, incident.occurredAt);
   const politicalFallout = INCIDENT_GOVERNMENT_FALLOUT[incident.category];
   const researchOutputMultiplier = INCIDENT_COMPLIANCE_DRAG[incident.category];
   tx.update((draft) => {
@@ -591,12 +594,7 @@ function recordContainedInfrastructureEmergency(
       contained: true,
       threatLabel:
         response === "rolled-back" ? "EMERGENCY SHUTDOWN HELD" : "CONTAINMENT HELD",
-      headline:
-        response === "rolled-back"
-          ? `Physical breakers isolated ${model.displayName} at Access 0. Pulling them destroyed roughly half the installed GPU fleet; the lab remains operational.`
-          : response === "contained"
-            ? `${model.displayName} was cut off before the breach became irreversible.`
-            : `${model.displayName} accepted the halt order before control was lost.`,
+      headline: containedHeadline(draft, response, model.displayName),
       auraLoss,
       fineMillions,
       governmentTrustLost: Math.min(
@@ -614,7 +612,7 @@ function recordContainedInfrastructureEmergency(
     });
     draft.domainLog.push({
       tick: draft.run.tick,
-      code: `autonomy-emergency-contained:${model.id}:${response}`,
+      code: key,
     });
     draft.decisionLog.push({
       tick: draft.run.tick,
@@ -890,7 +888,7 @@ function recordSubCatastrophicAutonomyFallout(
     infrastructureFailure?.auraLoss ?? content.aura.incidentAuraLoss[incident.category];
   const fineMillions =
     infrastructureFailure?.fineMillions ??
-    incidentFineMillions(incident.category, labBefore.market);
+    incidentFineMillions(incident.category, labBefore, incident.occurredAt);
   const governmentTrustLoss =
     infrastructureFailure?.governmentTrustLoss ?? ordinaryPoliticalFallout.trustLoss;
   const governmentAttentionGain =
