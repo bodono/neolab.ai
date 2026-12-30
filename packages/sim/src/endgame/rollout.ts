@@ -18,6 +18,7 @@ import { deceptiveActionPressure } from "../models/deception.ts";
 import { randomKey } from "../random/key.ts";
 import { RandomOracleV1, type RandomOracle } from "../random/oracle.ts";
 import { reactToPublicNews } from "../rivals/race-reactions.ts";
+import { earlierNominations } from "./crisis-history.ts";
 import {
   answerEffectLines,
   applyAnswerEffects,
@@ -848,8 +849,7 @@ export function rolloutDecisionContext(
   }
   if (state.endgame.currentBeat === "stress-collision") {
     const { context, again } = STRESS_COPY[rolloutStressKind(state)];
-    const earlierCrises = state.endgameHistory.closedCrises?.length ?? 0;
-    return earlierCrises % 2 === 1 ? { ...context, ...again } : context;
+    return earlierNominations(state) % 2 === 1 ? { ...context, ...again } : context;
   }
   return undefined;
 }

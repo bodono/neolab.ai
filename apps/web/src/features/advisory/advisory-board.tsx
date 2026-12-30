@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { formatTeraflops, formatValuation, type GameView } from "@neolab/sim/public";
 
 import { researchHasNoGpus, whoHasTheGpus } from "../compute/research-gpus.ts";
+import { bestLeadMove } from "../people/field-leads.ts";
 import { warningNeedsDecision } from "../models/anomaly-presentation.ts";
 import { trainingCouldStartNow } from "../models/training-queue.ts";
 import { warningStory } from "../models/warning-story.ts";
@@ -563,6 +564,25 @@ export function buildAdvisoryRecommendations(
       actionLabel: "Assign researcher",
       destination: "people",
       urgency: "now",
+    });
+  }
+
+  const leadMove = bestLeadMove(view);
+  if (leadMove !== undefined) {
+    const { star, from, to, bonusPercent, present } = leadMove;
+    recommendations.push({
+      id: `lead-move:${star.researcherId}`,
+      score: 68,
+      adviser: "CHIEF SCIENTIST",
+      title: `${star.displayName} has finished ${from}`,
+      reason: `${from} has nothing left to find. In ${to} ${star.displayName} would add ${String(bonusPercent)}%${
+        present === undefined
+          ? ", and nobody leads it."
+          : `, where ${present.name} adds ${String(present.bonusPercent)}%.`
+      }`,
+      actionLabel: "Move a lead",
+      destination: "people",
+      urgency: "next",
     });
   }
 

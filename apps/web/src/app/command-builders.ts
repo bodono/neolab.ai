@@ -671,6 +671,7 @@ export function researcherAssignmentCommand(
   view: GameView,
   researcherId: string,
   assignment: AssignResearcherCommand["assignment"],
+  changePlaces = false,
 ): AssignResearcherCommand {
   return {
     kind: "assign-researcher",
@@ -682,6 +683,7 @@ export function researcherAssignmentCommand(
       ...(assignment.targetId === undefined ? {} : { targetId: assignment.targetId }),
       role: assignment.role,
     },
+    ...(changePlaces ? { changePlaces } : {}),
   };
 }
 

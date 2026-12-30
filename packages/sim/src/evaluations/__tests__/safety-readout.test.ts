@@ -112,9 +112,28 @@ describe("the model safety readout", () => {
     addRecord(state, modelId, 0.2, [], "baseline");
     const readout = modelSafetyReadout(state, modelId);
     expect(readout.targets).toEqual({});
+    expect(readout.safetyTestCount).toBe(0);
     expect(readout.safetyReportCount).toBe(0);
     expect(readout.automaticBaselineComplete).toBe(true);
     expect(readout.independentCount).toBe(0);
+
+    // A practised lab reads the traits too, but nobody has ordered a test.
+    addRecord(
+      state,
+      modelId,
+      0.2,
+      [{ target: "true-alignment", estimate: 60 }],
+      "baseline",
+    );
+    expect(modelSafetyReadout(state, modelId)).toMatchObject({
+      safetyReportCount: 1,
+      safetyTestCount: 0,
+    });
+    addRecord(state, modelId, 0.2, [{ target: "true-alignment", estimate: 60 }]);
+    expect(modelSafetyReadout(state, modelId)).toMatchObject({
+      safetyReportCount: 2,
+      safetyTestCount: 1,
+    });
   });
 
   it("combines systematic flattery and random noise into one interval", () => {

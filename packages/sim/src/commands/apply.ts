@@ -359,6 +359,7 @@ export function applyCommand(
         command.labId,
         command.researcherId,
         command.assignment,
+        command.changePlaces,
       );
       break;
     }

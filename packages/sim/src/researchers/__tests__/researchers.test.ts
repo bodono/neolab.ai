@@ -20,7 +20,7 @@ import {
 import { tick } from "../../model/units.ts";
 import { seed128 } from "../../random/seed.ts";
 import { calculateDomainOutput } from "../../research/research.ts";
-import { quoteResearcherAssignment } from "../assignments.ts";
+import { assignResearcher, quoteResearcherAssignment } from "../assignments.ts";
 import {
   programmeModifierTarget,
   quoteResearcherContribution,
@@ -67,7 +67,7 @@ function setTick(state: DeepMutable<GameState>, value: number): void {
 function employ(
   state: DeepMutable<GameState>,
   researcherId: ResearcherId,
-  assignment: ResearcherAssignmentState,
+  assignment?: ResearcherAssignmentState,
 ): void {
   const researcher = state.researchers[researcherId];
   const lab = state.labs[state.run.playerLabId];
@@ -76,7 +76,7 @@ function employ(
   researcher.employedAt = state.run.tick;
   researcher.status = "employed";
   researcher.housing = "housed";
-  researcher.assignment = structuredClone(assignment);
+  if (assignment !== undefined) researcher.assignment = structuredClone(assignment);
   lab.roster.researcherIds.push(researcherId);
   state.talentMarket.visibleResearcherIds =
     state.talentMarket.visibleResearcherIds.filter((id) => id !== researcherId);
@@ -266,6 +266,51 @@ describe("researcher contributions and abilities", () => {
         role: "lead",
       }).blockers,
     ).toContain("That assignment already has a lead");
+  });
+
+  it("lets two leads change places in one step", () => {
+    const control = contentId("base:safety.alignment-control");
+    const draft = mutable(newState());
+    employ(draft, hintoff, {
+      kind: "capability-program",
+      targetId: architectures,
+      role: "lead",
+      assignedAt: tick(0),
+    });
+    employ(draft, benji, {
+      kind: "safety-program",
+      targetId: control,
+      role: "lead",
+      assignedAt: tick(0),
+    });
+    setTick(draft, 30);
+    const { playerLabId } = draft.run;
+    const field = {
+      kind: "capability-program",
+      targetId: architectures,
+      role: "lead",
+    } as const;
+    const tx = createTransaction(draft);
+    const quote = assignResearcher(tx, content, playerLabId, benji, field, true);
+    expect(quote.blockers).toEqual([]);
+    expect(quote.changesPlacesWith).toBe(hintoff);
+    const { state } = tx.commit({ description: "change places" });
+    expect(state.researchers[benji]?.assignment).toMatchObject(field);
+    expect(state.researchers[hintoff]?.assignment).toEqual({
+      kind: "safety-program",
+      targetId: control,
+      role: "lead",
+      assignedAt: 30,
+    });
+
+    // Somebody without a field takes over, and the lead has none until one is found.
+    const later = mutable(state);
+    employ(later, lemon);
+    const next = createTransaction(later);
+    assignResearcher(next, content, playerLabId, lemon, field, true);
+    const after = next.commit({ description: "take over" }).state;
+    expect(after.researchers[lemon]?.assignment).toMatchObject(field);
+    expect(after.researchers[benji]?.assignment).toBeUndefined();
   });
 
   it("halves ability and generic strength while a researcher is unhoused", () => {

@@ -108,8 +108,8 @@ export function CandidateComparison({
     {
       label: "Safety tests",
       read: ({ safetyDossier }) => ({
-        text: `${String(safetyDossier.safetyReportCount)}, ${String(safetyDossier.independentReportCount)} independent`,
-        ...(safetyDossier.safetyReportCount === 0 ? { tone: "unknown" as const } : {}),
+        text: `${String(safetyDossier.safetyTestCount)}, ${String(safetyDossier.independentReportCount)} independent`,
+        ...(safetyDossier.safetyTestCount === 0 ? { tone: "unknown" as const } : {}),
       }),
     },
   ];

@@ -1015,6 +1015,39 @@ messages:
   event.people.whistle-inside.again-4.tell-everybody.preview: >-
     They'd rather you didn't. You tell the world what was wrong, and that somebody
     brave told you. It stings for a day, and the lab remembers the rest.
+  event.people.whistle-inside.again-5.title: There is a note under your sandwich
+  event.people.whistle-inside.again-5.body: >-
+    It has been folded eight times. Whoever wrote it knows that {SECRET}. They would
+    like you to put it right, and they hope that you like cheese.
+  event.people.whistle-inside.again-5.fix-it.label: Finish lunch, and then fix it
+  event.people.whistle-inside.again-5.fix-it.preview: >-
+    It takes until Thursday, and costs a good deal more than the sandwich. The next
+    note says "thank you", and has a biscuit in it.
+  event.people.whistle-inside.again-5.keep-it-quiet.label: Finish lunch, and say nothing
+  event.people.whistle-inside.again-5.keep-it-quiet.preview: >-
+    It was a good sandwich. There are no more notes after that, and people close their
+    laptops when you walk past.
+  event.people.whistle-inside.again-5.tell-everybody.label: >-
+    Read the note to the whole lab, and then to the press
+  event.people.whistle-inside.again-5.tell-everybody.preview: >-
+    It's bad news outside, for a day. Inside, somebody in the third row has gone very
+    red, and is smiling.
+  event.people.whistle-inside.again-6.title: Somebody is still putting the chairs away
+  event.people.whistle-inside.again-6.body: >-
+    The meeting ended ten minutes ago. They know that {SECRET}. They've stacked the
+    same six chairs twice now, and they'd like you to put it right.
+  event.people.whistle-inside.again-6.fix-it.label: Take the last chair, and fix it with them
+  event.people.whistle-inside.again-6.fix-it.preview: >-
+    It isn't cheap, and it isn't quick. It is right, though, and the chairs have never
+    been so straight.
+  event.people.whistle-inside.again-6.keep-it-quiet.label: Thank them for doing the chairs
+  event.people.whistle-inside.again-6.keep-it-quiet.preview: >-
+    They wait a little, in case there's more. There isn't. The next meeting ends
+    early, and nobody stays behind.
+  event.people.whistle-inside.again-6.tell-everybody.label: Call everybody back in
+  event.people.whistle-inside.again-6.tell-everybody.preview: >-
+    The chairs come out again. You tell the room first, and the papers second. It costs
+    some standing out there, and none in here.
 
   # --- people.whistle-outside ---
   event.people.whistle-outside.again-1.title: A reporter has your number
@@ -1127,6 +1160,69 @@ messages:
   event.people.whistle-outside.again-5.no-comment.outcome.front-page: >-
     It was a slow day for everybody else. The post is read out on the news, commas and
     all.
+  event.people.whistle-outside.again-6.title: Question nine is about you
+  event.people.whistle-outside.again-6.body: >-
+    It's the quiz at the pub by the station. "Which lab hasn't told anybody that
+    {SECRET}?" Every table wrote {LAB}. One of your own people sets the questions.
+  event.people.whistle-outside.again-6.admit-it.label: Stand up, and say that it's true
+  event.people.whistle-outside.again-6.admit-it.preview: >-
+    It's a long walk to the microphone, and a short story in the morning. Your staff
+    are at table four. They clap first.
+  event.people.whistle-outside.again-6.find-out-who.label: Ask to see who wrote question nine
+  event.people.whistle-outside.again-6.find-out-who.preview: >-
+    It's in capitals, which is no help. You ask everybody who is good at quizzes. After
+    that fewer papers leave the building, and more people do.
+  event.people.whistle-outside.again-6.no-comment.label: Finish your drink, and go home
+  event.people.whistle-outside.again-6.no-comment.preview: >-
+    It's one pub, on a Tuesday. It may be forgotten by Wednesday. Or it may be in every
+    quiz in the country.
+  event.people.whistle-outside.again-6.no-comment.outcome.a-panda: >-
+    The tie-break was about cheese, and it went on until midnight. Nobody remembers
+    question nine.
+  event.people.whistle-outside.again-6.no-comment.outcome.front-page: >-
+    A newspaper prints the best quiz question of the week, on page one. It has never
+    had such an easy week.
+  event.people.whistle-outside.again-7.title: There's a brass sign on your wall
+  event.people.whistle-outside.again-7.body: >-
+    It wasn't there yesterday. It says that {SECRET}. Somebody at {LAB} must have
+    ordered it weeks ago. A tour guide has added it to the walk.
+  event.people.whistle-outside.again-7.admit-it.label: Leave it up, and say that it's true
+  event.people.whistle-outside.again-7.admit-it.preview: >-
+    You answer everybody who stops to read it. It's a bad day to have a wall. Your
+    staff polish it when they think that you aren't looking.
+  event.people.whistle-outside.again-7.find-out-who.label: Find out who ordered the brass
+  event.people.whistle-outside.again-7.find-out-who.preview: >-
+    There is one engraver in town, who won't say. You put cameras on the walls. They
+    work very well, and several people decide to work somewhere else.
+  event.people.whistle-outside.again-7.no-comment.label: Hang a picture over it
+  event.people.whistle-outside.again-7.no-comment.preview: >-
+    It's a nice picture, and it nearly fits. With luck, nobody will ask what is behind
+    it.
+  event.people.whistle-outside.again-7.no-comment.outcome.a-panda: >-
+    A famous poet turns out to have lived next door. The walk stops there now, and
+    everybody faces the other way.
+  event.people.whistle-outside.again-7.no-comment.outcome.front-page: >-
+    The picture fell off on live television, during a story about somebody else.
+  event.people.whistle-outside.again-8.title: You're in the school play
+  event.people.whistle-outside.again-8.body: >-
+    In act two, a robot tells everybody that {SECRET}. One of the parents works at
+    {LAB}, and helped with the words. There were two reporters in row C.
+  event.people.whistle-outside.again-8.admit-it.label: Say that the robot was right
+  event.people.whistle-outside.again-8.admit-it.preview: >-
+    You say it in the interval, beside the orange juice. The papers are hard on you for
+    a day. The cast would like you to come again.
+  event.people.whistle-outside.again-8.find-out-who.label: Ask the school for a list of parents
+  event.people.whistle-outside.again-8.find-out-who.preview: >-
+    The school says no, so you make your own. It's harder to carry a script out of the
+    building now, and easier to carry out a CV.
+  event.people.whistle-outside.again-8.no-comment.label: Clap, and say nothing
+  event.people.whistle-outside.again-8.no-comment.preview: >-
+    It's a school play. Perhaps the reporters only came to see their own children.
+  event.people.whistle-outside.again-8.no-comment.outcome.a-panda: >-
+    They did. One of the children was a tree, and the review is entirely about the
+    tree.
+  event.people.whistle-outside.again-8.no-comment.outcome.front-page: >-
+    They didn't. The robot has been asked to do it again, on breakfast television.
 
   # --- politics.pause-talks-exception ---
   event.politics.pause-talks-exception.again-1.title: One lab has found an exception

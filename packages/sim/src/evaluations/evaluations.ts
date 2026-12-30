@@ -74,6 +74,8 @@ import {
 import { writeNote } from "../politics/notes.ts";
 import {
   effectiveEvaluationQuality,
+  effectivePracticalControlStrength,
+  effectiveSecurityPosture,
   evaluationRecordAfter,
 } from "../safety/effective-safety.ts";
 import {
@@ -1793,8 +1795,9 @@ export function quoteAnomalyAction(
     mitigationControlBonus: mitigationBonus,
     mitigationSecurityBonus: mitigationBonus,
     mitigationRoom: {
-      control: roomLeft(lab.safety.practicalControlStrength),
-      security: roomLeft(lab.safety.securityPosture),
+      // What the page shows, with the buildings and the research that count towards it.
+      control: roomLeft(effectivePracticalControlStrength(state, lab.id)),
+      security: roomLeft(effectiveSecurityPosture(state, lab.id)),
     },
     blockers,
   };
@@ -1973,7 +1976,17 @@ function completeAnomalyInvestigation(
     mutableLab.safety.evalQuality = rating(
       evaluationRecordAfter(mutableLab, status === "confirmed" ? 3 : 2),
     );
-    if (status === "confirmed") mutableModel.flags["known-control-breach"] = true;
+    if (status === "confirmed") {
+      mutableModel.flags["known-control-breach"] = true;
+      mutable.provedRealAfter = Object.values(draft.anomalies).filter(
+        (other) =>
+          other.id !== anomaly.id &&
+          other.ownerLabId === anomaly.ownerLabId &&
+          (other.status === "confirmed" ||
+            other.status === "mitigating" ||
+            other.status === "mitigated"),
+      ).length;
+    }
   });
   tx.emit({ kind: "anomaly-status-changed", anomalyId: anomaly.id, status });
   // "Always investigate" includes looking once more when the first look settles nothing.

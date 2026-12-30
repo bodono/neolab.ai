@@ -116,6 +116,7 @@ export interface CandidateDossier {
   readonly modelId: ModelId;
   readonly findings: readonly DossierFinding[];
   readonly safetyReportCount: number;
+  readonly safetyTestCount: number;
   readonly independentReportCount: number;
   readonly unresolvedAnomalyCount: number;
   readonly dismissedAnomalyCount: number;
@@ -591,6 +592,23 @@ export function modelConduct(
   ) {
     deeds.add("It got loose, and had to be stopped.");
   }
+  // What it did on its own account while people used it, once somebody at the lab knew.
+  const moves = new Set(
+    (model === undefined
+      ? []
+      : (state.labs[model.ownerLabId]?.autonomy.escalations ?? [])
+    )
+      .filter(
+        (move) =>
+          move.modelId === modelId &&
+          (move.status !== "ignored" || move.responseTag !== undefined),
+      )
+      .map(({ stage }) => stage),
+  );
+  if (moves.has("intrusion")) deeds.add("It broke into another lab.");
+  if (moves.has("exfiltration") && !deeds.has("It got out of the lab.")) {
+    deeds.add(DEEDS["copying-attempt"]);
+  }
   const realAlarms = history.filter(
     ({ incidentClass, reviewOutcome }) =>
       incidentClass === "suspicious-signal" &&
@@ -607,6 +625,10 @@ export function modelConduct(
   return {
     caught: [
       ...deeds,
+      // A bad habit, and not a grave one.
+      ...(moves.has("experiments")
+        ? ["It ran experiments at night that nobody had approved."]
+        : []),
       ...(realAlarms === 0
         ? []
         : [
@@ -766,6 +788,7 @@ export function candidateDossier(
     modelId,
     findings,
     safetyReportCount: readout.safetyReportCount,
+    safetyTestCount: readout.safetyTestCount,
     independentReportCount: readout.independentCount,
     unresolvedAnomalyCount,
     dismissedAnomalyCount,

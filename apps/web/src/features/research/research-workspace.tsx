@@ -281,16 +281,31 @@ export function ResearchProgrammeCard({
           />
         )}
         <span className="programme-lead-summary">
-          <strong>{lead?.displayName ?? "Appoint lead"}</strong>
+          <strong>
+            {lead?.displayName ??
+              (levelProgress.complete ? "No lead needed" : "Appoint lead")}
+          </strong>
           <span>
-            <b>{totalBonusLabel}</b> total output
+            {levelProgress.complete ? (
+              lead === undefined ? (
+                "This field is finished"
+              ) : (
+                "Free to lead elsewhere"
+              )
+            ) : (
+              <>
+                <b>{totalBonusLabel}</b> total output
+              </>
+            )}
           </span>
         </span>
-        <span className="programme-bonus-components" aria-hidden="true">
-          <span>lead {leadBonusLabel}</span>
-          <span>diffusion {diffusionLabel}</span>
-          <span>effects {effectsLabel}</span>
-        </span>
+        {levelProgress.complete ? null : (
+          <span className="programme-bonus-components" aria-hidden="true">
+            <span>lead {leadBonusLabel}</span>
+            <span>diffusion {diffusionLabel}</span>
+            <span>effects {effectsLabel}</span>
+          </span>
+        )}
       </button>
     </article>
   );

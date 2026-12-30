@@ -73,6 +73,8 @@ export interface ModelSafetyReadout {
   readonly targets: Readonly<Partial<Record<SafetyTarget, SafetyTargetReadout>>>;
   /** Completed reports that actually observed at least one safety target. */
   readonly safetyReportCount: number;
+  /** Those that somebody ordered. The reading after training comes by itself. */
+  readonly safetyTestCount: number;
   /** The automatic post-training capability baseline is complete. */
   readonly automaticBaselineComplete: boolean;
   /** Reports from evaluators independent enough to resist being leaned on. */
@@ -299,6 +301,7 @@ export function modelSafetyReadout(
   return {
     targets,
     safetyReportCount: safetyRecords.length,
+    safetyTestCount: safetyRecords.filter(({ method }) => method !== "baseline").length,
     automaticBaselineComplete: records.some((record) => record.method === "baseline"),
     independentCount: safetyRecords.filter(
       (record) => record.independence >= INDEPENDENT_REPORT_THRESHOLD,
