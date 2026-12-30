@@ -4982,6 +4982,12 @@ html[data-theme="dark"] .command-status-strip > article > small.fleet-capacity-l
   border: 1px solid #56696e;
   background: #182528;
 }
+.recovery-paths > article:only-of-type {
+  grid-column: 1 / -1;
+}
+.recovery-paths > article:only-of-type p {
+  min-height: 0;
+}
 .recovery-paths span {
   color: #9eafb4;
   font: 850 10px var(--font-mono);
