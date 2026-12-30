@@ -1604,8 +1604,8 @@ export function WarningOrder({
         <strong>Always investigate new warnings, without asking me</strong>
         <small>
           The lab pays the quoted price as soon as it can, looks twice if it has to, and
-          stops the clock for the answer. You can change this on the Safety &amp;
-          evaluations page.
+          stops the clock for the answer. During a launch, it asks before the second look.
+          You can change this on the Safety &amp; evaluations page.
         </small>
       </span>
     </label>

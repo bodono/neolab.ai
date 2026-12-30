@@ -538,6 +538,27 @@ describe("confirmed anomaly mitigation", () => {
     expect(answered.autoPauseReasons).toContain("anomaly-investigation-complete");
   });
 
+  it("asks before a second look at the model that is being launched", () => {
+    const { state, anomalyId } = confirmedAnomalyState();
+    const anomaly = state.anomalies[anomalyId];
+    const lab = state.labs[state.run.playerLabId];
+    if (anomaly === undefined || lab === undefined) throw new Error("fixture missing");
+    anomaly.status = "investigating";
+    anomaly.investigationDueAt = state.run.tick;
+    delete anomaly.resolvedAt;
+    lab.safety.alwaysInvestigateWarnings = true;
+    state.endgame = {
+      stage: "confirmation",
+      candidateModelId: anomaly.modelId,
+    } as unknown as typeof state.endgame;
+    state.run.autoPauseReasons = [];
+
+    const look = createTransaction(state);
+    advanceAnomalyInvestigations(look, content, oracleWithOutcomeDraw(0.99));
+    expect(look.read().anomalies[anomalyId]?.status).toBe("inconclusive");
+    expect(look.read().run.autoPauseReasons).toContain("anomaly-investigation-complete");
+  });
+
   describe("under a standing order", () => {
     function warned(spendable: number) {
       const { state, anomalyId } = confirmedAnomalyState();

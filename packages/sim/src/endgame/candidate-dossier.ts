@@ -22,6 +22,7 @@ import type {
   GameState,
 } from "../model/state.ts";
 import { rating } from "../model/units.ts";
+import { weeksOfWorkLeft } from "../projects/progress.ts";
 import { isCandidateArtifactFunctional } from "./candidate-lifecycle.ts";
 import {
   candidateContainmentCapacity,
@@ -522,6 +523,44 @@ const DEEDS: Readonly<
  * What the lab has seen this model do. A test asks how a model might behave, and
  * this is how it did behave, so no test result can talk it away.
  */
+function unfinishedRepairs(
+  state: Readonly<GameState>,
+  modelId: ModelId,
+): readonly string[] {
+  const warnings = (state.models[modelId]?.anomalies ?? []).flatMap((id) => {
+    const warning = state.anomalies[id];
+    return warning === undefined ? [] : [warning];
+  });
+  const open = warnings.filter(({ status }) => status === "confirmed").length;
+  const underWay = new Set(
+    warnings.flatMap(({ id, status }) => (status === "mitigating" ? [id] : [])),
+  );
+  const repairs = Object.values(state.projects).filter(
+    ({ payload, status }) =>
+      payload.kind === "anomaly-investigation" &&
+      underWay.has(payload.anomalyId) &&
+      (status === "active" || status === "queued" || status === "paused"),
+  );
+  const waiting = repairs.filter(({ status }) => status !== "active").length;
+  const weeks = Math.max(0, ...repairs.map(weeksOfWorkLeft));
+  return [
+    ...(open === 0
+      ? []
+      : [
+          open === 1
+            ? "The fault has not been repaired."
+            : `${String(open)} faults have not been repaired.`,
+        ]),
+    ...(repairs.length === 0
+      ? []
+      : waiting > 0
+        ? ["A repair is still waiting to start."]
+        : [
+            `Its repair needs ${weeks === 1 ? "1 more week" : `${String(weeks)} more weeks`}.`,
+          ]),
+  ];
+}
+
 export function modelConduct(
   state: Readonly<GameState>,
   modelId: ModelId,
@@ -582,6 +621,7 @@ export function modelConduct(
               ? `A warning about its ${realWarnings.join()} was real.`
               : `Warnings about its ${realWarnings.slice(0, -1).join(", ")} and ${realWarnings.slice(-1).join()} were real.`,
           ]),
+      ...unfinishedRepairs(state, modelId),
     ],
     grave: deeds.size > 0,
   };

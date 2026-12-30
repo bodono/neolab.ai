@@ -20,7 +20,10 @@ import {
 } from "../compute/gpu-portfolio.ts";
 import { lookAgainAtCandidates } from "../endgame/candidate-lifecycle.ts";
 import { isEligibleProgrammeCandidate } from "../endgame/candidate-programme.ts";
-import { crisisHoldsModelWarning } from "../endgame/clock-policy.ts";
+import {
+  crisisHoldsLabBusiness,
+  crisisHoldsModelWarning,
+} from "../endgame/clock-policy.ts";
 import { applyEffect } from "../engine/effect-executor.ts";
 import { resolveModifierValue } from "../engine/modifier-resolver.ts";
 import type { DeepMutable } from "../engine/draft.ts";
@@ -1104,7 +1107,7 @@ function followUpByStandingOrder(
     tx,
     "warnings",
     (anomaly.investigationAttempts ?? 0) > 0
-      ? `The team is looking into the warning about ${name} once more, for ${warningPrice(quote)}.`
+      ? `The first look at the warning about ${name} settled nothing. The team is looking once more, for ${warningPrice(quote)}.`
       : `The team is looking into a warning about ${name}, for ${warningPrice(quote)}.`,
   );
   return true;
@@ -1974,9 +1977,16 @@ function completeAnomalyInvestigation(
   });
   tx.emit({ kind: "anomaly-status-changed", anomalyId: anomaly.id, status });
   // "Always investigate" includes looking once more when the first look settles nothing.
+  // During a launch those weeks can cost the race, so the player decides.
+  const { endgame } = tx.read();
+  const beingLaunched =
+    crisisHoldsLabBusiness(tx.read()) &&
+    "candidateModelId" in endgame &&
+    endgame.candidateModelId === anomaly.modelId;
   const lookingAgain =
     status === "inconclusive" &&
     firstLook &&
+    !beingLaunched &&
     followUpByStandingOrder(tx, content, anomaly.id);
   if (anomaly.ownerLabId === tx.read().run.playerLabId && !lookingAgain) {
     tx.requestAutoPause("anomaly-investigation-complete");
