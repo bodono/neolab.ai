@@ -52,6 +52,7 @@ export function ActivityNoticeLane({
   const [dismissedPromiseKeys, setDismissedPromiseKeys] = useState(
     () => new Set<string>(),
   );
+  const [dismissedPactKey, setDismissedPactKey] = useState<string>();
   const [dismissedRivalComponentKeys, setDismissedRivalComponentKeys] = useState(
     () => new Set<string>(),
   );
@@ -244,6 +245,21 @@ export function ActivityNoticeLane({
         >
           Open researcher dossier
         </button>
+      </aside>
+    );
+  }
+  const { pactNews } = view;
+  if (pactNews !== undefined && pactNews.key !== dismissedPactKey) {
+    return (
+      <aside className="activity-notice-lane pact-news" aria-live="polite">
+        <header>
+          <span>THE PACT IS OVER</span>
+          <button type="button" onClick={() => setDismissedPactKey(pactNews.key)}>
+            Dismiss
+          </button>
+        </header>
+        <strong>Every lab is back at full speed</strong>
+        <p>{pactNews.text}</p>
       </aside>
     );
   }

@@ -81,7 +81,7 @@ export {
   type RunView,
   type TopBarView,
 } from "./game-view.ts";
-export type { LabSecretView, PactView, SecretsView } from "./pact-view.ts";
+export type { LabSecretView, PactNewsView, PactView, SecretsView } from "./pact-view.ts";
 export type {
   TrainingLossCurveView,
   TrainingLossPointView,

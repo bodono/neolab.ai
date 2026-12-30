@@ -254,12 +254,11 @@ export function DecisionEventDialog({
           {item.options.map((option) => {
             const label = copy(option.labelKey, item.tokens, "label");
             const confirming = pendingConfirmation === option.optionId;
-            // Flags are internal chain markers; the preview copy carries any
-            // consequence the player should know about.
+            // What a sure answer's flag does is said in the option's notes, below.
             const guaranteedEffects = [
               ...option.knownCosts,
               ...option.immediateEffects,
-            ].filter((effect) => effect.kind !== "set-flag");
+            ].filter(({ kind }) => kind !== "set-flag");
             const unlistedEffects = isCandidateDeclaration
               ? [
                   ...candidatePostureEffects(option.optionId, reviewPlanned),
