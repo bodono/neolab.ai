@@ -1,5 +1,11 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
-import { addBaselineModelsForTest, tick, type GameState } from "@neolab/sim";
+import {
+  addBaselineModelsForTest,
+  createTransaction,
+  instantiateEvent,
+  tick,
+  type GameState,
+} from "@neolab/sim";
 
 /**
  * Opt-in post-training fixture for cross-package integration tests. It lives
@@ -52,6 +58,17 @@ export function withTwoLeads(state: Readonly<GameState>): GameState {
       ),
     },
   };
+}
+
+/** An ordinary decision has just come up, and waits for its answer. */
+export function withOpenDecision(
+  state: Readonly<GameState>,
+  content: CompiledContent,
+  definitionId: string,
+): GameState {
+  const tx = createTransaction(state);
+  instantiateEvent(tx, content, definitionId as ContentId, { source: "opportunity" });
+  return tx.commit({ description: `Open ${definitionId}` }).state;
 }
 
 /** A rival has just approached a star of the lab, in the week of a new GPU's launch. */
