@@ -141,14 +141,17 @@ function scoreForTier(content: CompiledContent, level: number): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+/** The lowest tier that opens a window when a rival is the first to reach it. */
+const FIRST_RIVAL_WINDOW_TIER = 6;
+
 function milestoneAttention(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
   tierLevel: number,
 ): "modal" | "side" {
   if (model.ownerLabId === state.run.playerLabId) return "modal";
-  if (tierLevel >= 7) return "modal";
-  if (tierLevel <= 5) return "side";
+  if (tierLevel > FIRST_RIVAL_WINDOW_TIER) return "modal";
+  if (tierLevel < FIRST_RIVAL_WINDOW_TIER) return "side";
   const anotherRivalReachedTierSix = Object.values(state.models).some(
     (candidate) =>
       candidate.ownerLabId !== model.ownerLabId &&
@@ -187,9 +190,10 @@ export function tierExplainedBefore(
       highestAnnouncedCapabilityTier(other) === tierLevel &&
       (other.trainedAt < model.trainedAt ||
         (other.trainedAt === model.trainedAt && other.id < model.id)) &&
-      // News of a rival's lower tiers never opens a window.
+      // News of a rival's lower tiers never opens a window. From here up the first
+      // rival always did, whoever has caught up with it since.
       (other.ownerLabId === state.run.playerLabId ||
-        milestoneAttention(state, other, tierLevel) === "modal"),
+        tierLevel >= FIRST_RIVAL_WINDOW_TIER),
   );
 }
 

@@ -16,7 +16,7 @@ const RUMOURS = [
   "They have been asked to give a talk. The audience is one person, with a contract.",
   "An old colleague would love to catch up. The old colleague works in recruiting now.",
   "A job advert quotes their last paper. It is hard to think of anyone else who could apply.",
-  "A recruiter has read all their papers, even the appendices.",
+  "A recruiter has read all their papers, and has moved on to the ones they reviewed.",
   "A survey asked what they would change about their work. It also asked for a start date.",
   "Somebody has offered them a desk by the window. Their desk here is by the kettle.",
   "A hoodie has come in the post, in exactly the right size.",

@@ -231,11 +231,13 @@ function CrisisClocks({
   const clocks = endgame.clocks.filter((clock) => clock.kind !== "rival" || !answered);
   return (
     <aside className="endgame-live-clocks" aria-label="Live endgame clocks">
-      <div>
-        <span>TIME SPENT</span>
-        <strong>{weekCount(endgame.weeksInCrisis)}</strong>
-        <small>The one thing that you can&apos;t buy more of.</small>
-      </div>
+      {endgame.weeksInCrisis === 0 ? null : (
+        <div>
+          <span>TIME SPENT</span>
+          <strong>{weekCount(endgame.weeksInCrisis)}</strong>
+          <small>The one thing that you can&apos;t buy more of.</small>
+        </div>
+      )}
       {clocks.map((clock) => (
         <div className={`urgency-${clock.urgency}`} key={clock.kind}>
           <span>{clock.label}</span>
