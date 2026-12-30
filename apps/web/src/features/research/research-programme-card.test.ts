@@ -80,6 +80,38 @@ const programme: Programme = {
   milestones: [],
 };
 
+describe("a finished field", () => {
+  it("says that its lead is free, and asks for none when it has none", () => {
+    const card = (lead?: { readonly displayName: string }): string =>
+      renderToStaticMarkup(
+        createElement(ResearchProgrammeCard, {
+          programme: { ...programme, level: 100 },
+          allocationSharePercent: 14,
+          paperFocusLevelDiscount: 4,
+          selected: true,
+          ...(lead === undefined
+            ? {}
+            : {
+                lead: {
+                  ...lead,
+                  researcherId: "run:researcher:ada",
+                  portraitAssetId: "base:portrait.ada",
+                  portraitAltText: "Pixel portrait of Ada Exempler",
+                },
+              }),
+          onSelect: vi.fn(),
+          onInspectLead: vi.fn(),
+          onOpenPeople: vi.fn(),
+        }),
+      ).replace(/<[^>]+>/g, "");
+    expect(card({ displayName: "Ada Exempler" })).toContain(
+      "Ada ExemplerFree to lead elsewhere",
+    );
+    expect(card()).toContain("No lead neededThis field is finished");
+    expect(card()).not.toContain("total output");
+  });
+});
+
 describe("research programme card lead slot", () => {
   it("shows the lead portrait and the complete applied output breakdown", () => {
     const markup = renderToStaticMarkup(

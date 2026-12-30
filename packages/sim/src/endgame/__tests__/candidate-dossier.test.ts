@@ -157,7 +157,35 @@ describe("candidate safety dossier", () => {
       ),
     ).toEqual([
       "Warnings about its alignment, corrigibility and deceptive intent were real.",
+      "The fault has not been repaired.",
     ]);
+  });
+
+  it("says how far the repair of a real warning has come", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const model = state.models[modelId];
+    if (model === undefined) throw new Error("Model missing");
+    const id = "warning:awareness" as never;
+    model.anomalies = [id];
+    state.anomalies[id] = {
+      id,
+      underlyingCase: "situational-awareness",
+      status: "mitigating",
+    } as never;
+    const repair = (status: string, progress: number) => {
+      state.projects["project:repair" as never] = {
+        payload: { kind: "anomaly-investigation", anomalyId: id, mode: "mitigation" },
+        status,
+        progress,
+        expectedDurationWeeks: 8,
+      } as never;
+      return modelConduct(state, modelId).caught.slice(1);
+    };
+    expect(repair("active", 0.75)).toEqual(["Its repair needs 2 more weeks."]);
+    expect(repair("active", 0.875)).toEqual(["Its repair needs 1 more week."]);
+    expect(repair("queued", 0)).toEqual(["A repair is still waiting to start."]);
+    expect(repair("completed", 1)).toEqual([]);
   });
 
   it("remembers a break-out, however quiet the model has been since", () => {
@@ -187,6 +215,34 @@ describe("candidate safety dossier", () => {
       activeIncident: { incidentClass: "copying-attempt", status: "unresolved" },
     } as never;
     expect(keyHolderRecord(state, modelId)).toEqual(["An alarm about it is still open."]);
+  });
+
+  it("puts what a model did by itself on its record, once the lab knows", () => {
+    const state = playerState();
+    const modelId = currentModelId(state);
+    const lab = state.labs[state.run.playerLabId];
+    if (lab === undefined) throw new Error("Player lab missing");
+    const move = (stage: string, more: object = {}) => {
+      lab.autonomy.escalations = [
+        { id: "move", stage, modelId, detectedAt: 1, status: "resolved", ...more },
+      ] as never;
+      return modelConduct(state, modelId);
+    };
+    expect(move("intrusion")).toEqual({
+      caught: ["It broke into another lab."],
+      grave: true,
+    });
+    expect(move("exfiltration").caught).toEqual(["It tried to make a copy of itself."]);
+    expect(move("experiments")).toEqual({
+      caught: ["It ran experiments at night that nobody had approved."],
+      grave: false,
+    });
+    // Nobody at the lab saw this one, so the page can't know about it.
+    expect(move("intrusion", { status: "ignored" }).caught).toEqual([]);
+    expect(move("intrusion", { status: "ignored", responseTag: "filed" }).caught).toEqual(
+      ["It broke into another lab."],
+    );
+    expect(move("intrusion", { modelId: "somebody-else" }).caught).toEqual([]);
   });
 
   it("says what raises the risk of an alarm, and nothing that the lab can't see", () => {

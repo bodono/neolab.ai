@@ -187,7 +187,8 @@ export function AgiWorkspace({
           <LongestRoadLine
             components={programme.components}
             moneyCanHurry={view.facilities.projects.some(
-              ({ roundTheClock }) => roundTheClock?.on === false,
+              ({ roundTheClock }) =>
+                roundTheClock?.on === false && roundTheClock.blocker === undefined,
             )}
           />
           <div className="agi-component-grid">

@@ -25,6 +25,18 @@ const GOODBYES = [
   "They said that it was the work and not the people, and then had lunch with the people.",
 ] as const;
 
+/** How they went when the lab had made them no offer. */
+const GOODBYES_WITHOUT_AN_OFFER = [
+  "You had made no offer, so they wrote the goodbye cards themselves, one for each person in the lab.",
+  "Nobody had asked them to stay, so they asked everybody to keep in touch.",
+  "They said that no offer is also an answer, and then helped the newest person move into their desk.",
+  "They waited until Friday in case you had an offer for them. Then they handed in their badge, their keys and a cake.",
+  "They left the lab a plant, with a training schedule for the watering.",
+  "They spent their last two weeks writing documentation, and people have read it.",
+  "They had one condition for the farewell party: no slides. There was one slide.",
+  "They left a list of everything they were in the middle of. It's a very good list, and rather long.",
+] as const;
+
 export function ResearcherDepartureDialog({
   researcherName,
   reason,
@@ -47,6 +59,8 @@ export function ResearcherDepartureDialog({
   readonly onResume: () => void;
 }): ReactElement {
   const cost = starLossText(loss, "now");
+  const inTurn = (lines: readonly [string, ...string[]]): string =>
+    lines[earlierDepartures % lines.length] ?? lines[0];
   return (
     <div className="modal-backdrop">
       <section
@@ -62,8 +76,10 @@ export function ResearcherDepartureDialog({
             ? `They accepted an offer from ${rivalLabName}.`
             : describeResearcherDeparture(reason, cause)}
           {leftAgainstOddsPercent === undefined
-            ? null
-            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. ${GOODBYES[earlierDepartures % GOODBYES.length] ?? GOODBYES[0]}`}
+            ? reason === "poached"
+              ? ` ${inTurn(GOODBYES_WITHOUT_AN_OFFER)}`
+              : null
+            : ` After your counter-offer there was a ${String(leftAgainstOddsPercent)}% chance of this. ${inTurn(GOODBYES)}`}
         </p>
         <p className="confirmation-warning">
           Their bonuses no longer apply.{cost === undefined ? null : ` ${cost}`}

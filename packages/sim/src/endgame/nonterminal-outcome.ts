@@ -125,6 +125,7 @@ export function recordClosedCrisis(
   outcome: ClosedCrisisState["outcome"],
   closedAt: number,
   rolloutAudit?: Readonly<FalseDawnRolloutAuditState>,
+  beforeNomination?: true,
 ): void {
   const record: ClosedCrisisState = {
     candidateModelId: base.candidateModelId,
@@ -134,6 +135,7 @@ export function recordClosedCrisis(
     capabilityProofHistory: base.capabilityProofHistory,
     targetedResponseHistory: base.targetedResponseHistory,
     ...(rolloutAudit === undefined ? {} : { rolloutAudit }),
+    ...(beforeNomination === undefined ? {} : { beforeNomination }),
   };
   draft.endgameHistory.closedCrises = [
     ...(draft.endgameHistory.closedCrises ?? []),

@@ -1427,6 +1427,7 @@ const runEndgameHistorySchema = z
         contested: z.boolean(),
         successorEfficiencyRate: finite.min(0).max(0.08),
         trainingOpen: z.literal(true).optional(),
+        beforeNomination: z.literal(true).optional(),
         retirementGateResolutions: z.array(z.lazy(() => gateResolutionSchema)),
         postRetirementChoice: z
           .enum(["successor-programme", "durable-moratorium"])
@@ -1448,6 +1449,7 @@ const runEndgameHistorySchema = z
               capabilityProofHistory: crisisBaseShape.capabilityProofHistory,
               targetedResponseHistory: crisisBaseShape.targetedResponseHistory,
               rolloutAudit: rolloutAuditSchema.optional(),
+              beforeNomination: z.literal(true).optional(),
             })
             .strict(),
         ),
@@ -2230,6 +2232,7 @@ const anomalySchema = z
     ]),
     dismissalConsequencesApplied: z.boolean().optional(),
     investigationAttempts: finite.int().min(0).optional(),
+    provedRealAfter: finite.int().min(0).optional(),
     investigationDueAt: tickSchema.optional(),
     askAgainAt: tickSchema.optional(),
     standingOrder: z.enum(["sent", "waits-for-funds", "called-off"]).optional(),

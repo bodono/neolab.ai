@@ -29,4 +29,27 @@ describe("researcher departure dialog", () => {
     expect(markup).toContain("Review People");
     expect(markup).toContain("Acknowledge &amp; resume");
   });
+
+  it("tells how they went when there was no offer, each time in other words", () => {
+    const line = (earlierDepartures: number, reason: "poached" | "dismissed"): string => {
+      const markup = renderToStaticMarkup(
+        createElement(ResearcherDepartureDialog, {
+          researcherName: "Dr Test",
+          reason,
+          rivalLabName: "xMind",
+          earlierDepartures,
+          loss: {},
+          onReviewPeople: vi.fn(),
+          onResume: vi.fn(),
+        }),
+      );
+      return /<\/h2><p>(.*?)<\/p>/u.exec(markup)?.[1] ?? "";
+    };
+    expect(line(0, "poached")).toMatch(
+      /^They accepted an offer from xMind\. You had made/u,
+    );
+    const lines = Array.from({ length: 8 }, (_, index) => line(index, "poached"));
+    expect(new Set(lines).size).toBe(8);
+    expect(line(0, "dismissed")).toBe("The lab ended their appointment.");
+  });
 });

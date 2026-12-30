@@ -787,6 +787,68 @@ describe("post-run candidate reconstruction", () => {
     expect(horizon()).toContain("the guides are trained not to guess");
   });
 
+  it("answers what the model that was switched off for the pause would have been", () => {
+    const state = terminalCandidateState();
+    state.run.endingId = contentId("base:ending.the-long-pause");
+    const model = Object.values(state.models).find(
+      ({ candidateArtifact }) => candidateArtifact !== undefined,
+    );
+    const lineage =
+      model === undefined ? undefined : state.lineageSIRecords[model.lineageId];
+    if (model === undefined || lineage === undefined) throw new Error("fixture missing");
+    model.displayName = "Maude-26";
+    state.endgameHistory.falseDawnMoratoriumHistory = [];
+    state.endgameHistory.candidateRetirementHistory = [
+      {
+        modelId: model.id,
+        lineageId: model.lineageId,
+        attemptNumber: 1,
+        procedureId: "staged-isolated-shutdown",
+        archiveDisposition: "destroy-all-weights",
+        transmittedAt: tick(100),
+        resolvedAt: tick(100),
+        contested: false,
+        status: "verified",
+        gateResolutions: [],
+      },
+    ];
+    state.endgameHistory.candidateContainmentHistory = [
+      {
+        modelId: model.id,
+        occurredAt: tick(90),
+        resolvedAt: tick(91),
+        originStage: "rollout",
+        originActionId: "test",
+        emergencyResponseId: "sever-credentials-and-network",
+        outcome: "contained",
+        deploymentTransmitted: false,
+        programmeDestroyed: false,
+      },
+    ];
+    lineage.superintelligenceTruth = "genuine";
+    const audit = projectPostRunAudit(state, content);
+    expect(audit.counterfactuals[0]).toMatchObject({
+      title: "Launching Maude-26 after all",
+      modelledEffect: expect.stringContaining("It was real.") as string,
+    });
+    expect(audit.mechanicalCauses.evidenceAvailableBeforeFailure).toEqual([
+      "You switched Maude-26 off in week 49 of 2013, so nothing that the lab knew was put to the test.",
+      "It got loose, and had to be stopped.",
+    ]);
+    expect(
+      audit.artifactCustody
+        .find(({ modelId }) => modelId === model.id)
+        ?.custodyEvents.map(({ detail }) => detail),
+    ).toContain(
+      "It got loose in week 39 of 2013. The emergency order worked, and it was put back.",
+    );
+
+    lineage.superintelligenceTruth = "not-genuine";
+    expect(projectPostRunAudit(state, content).counterfactuals[0]?.modelledEffect).toBe(
+      "It was not real. Everybody would have watched you find that out, and the race would have gone on.",
+    );
+  });
+
   it("does not describe a rival's lineage as the player's when nobody was nominated", () => {
     const state = terminalCandidateState();
     const rivalLabId = Object.keys(state.world.rivals)[0] as LabId | undefined;

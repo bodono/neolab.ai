@@ -77,6 +77,10 @@ describe("PhaseTransitionDialog", () => {
     expect(renderPhase("scaling", "Aquarius-7")).toContain(
       "Aquarius-7 has reached 30 before anybody else",
     );
-    expect(renderPhase("scaling")).toContain("World capability has reached 30.");
+    // The World page can't name the lab either, so the window says that nobody will.
+    expect(renderPhase("scaling")).toContain(
+      "World capability has reached 30. Another lab",
+    );
+    expect(renderPhase("frontier")).toContain("no lab will say whose");
   });
 });
