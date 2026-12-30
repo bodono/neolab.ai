@@ -17915,6 +17915,30 @@ html[data-theme="dark"] .evaluation-priority-strip article.urgent {
 .score-breakdown article strong {
   color: #4d763f;
 }
+.score-endings {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.score-endings summary {
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+.score-endings dl {
+  margin: 0;
+}
+.score-endings dl > div {
+  padding: 6px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+}
+.score-endings dd {
+  margin: 0;
+  font: 700 12px var(--font-mono);
+  white-space: nowrap;
+}
 .finance-breakdown,
 .modifier-breakdown {
   margin-bottom: 12px;
@@ -26359,6 +26383,13 @@ html[data-theme="dark"] .research-has-no-gpus {
   font-size: 12px;
   line-height: 1.5;
 }
+.score-ending-verdict {
+  margin: 14px 0 0;
+  max-width: 68ch;
+  color: #dff4ec;
+  font-size: 14px;
+  line-height: 1.5;
+}
 .score-final-maths {
   margin: 0;
   display: flex;
@@ -29245,13 +29276,18 @@ html[data-theme="dark"] .danger-link {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .high-score-list li {
-    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+  }
+  .high-score-identity {
+    grid-column: 2 / -1;
   }
   .high-score-total {
+    grid-column: 2;
     text-align: left;
   }
   .high-score-list .danger.subtle {
     width: fit-content;
+    font-size: 13px;
   }
   .ending-screen {
     padding: 20px 14px;

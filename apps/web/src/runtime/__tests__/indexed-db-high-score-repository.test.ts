@@ -31,6 +31,26 @@ function entry(runId: string, adjustedScore: number, victory = true): HighScoreE
 }
 
 describe("IndexedDbHighScoreRepository", () => {
+  it("ranks stored games by the score rules that it was given", async () => {
+    const indexedDb = new IDBFactory();
+    const databaseName = "high-score-rules";
+    const before = new IndexedDbHighScoreRepository({ indexedDb, databaseName });
+    await before.record(entry("run:lost", 300, false));
+    await before.record(entry("run:won", 100));
+    const names = async (repository: IndexedDbHighScoreRepository): Promise<string[]> =>
+      (await repository.list("all-finished-runs")).map((item) => item.runId);
+    expect(await names(before)).toEqual(["run:lost", "run:won"]);
+    before.close();
+
+    const today = new IndexedDbHighScoreRepository({
+      indexedDb,
+      databaseName,
+      rules: content.scoreRules,
+    });
+    expect(await names(today)).toEqual(["run:won", "run:lost"]);
+    today.close();
+  });
+
   it("maintains independent all-run and winning boards, upserts, and explicitly deletes", async () => {
     const repository = new IndexedDbHighScoreRepository({
       indexedDb: new IDBFactory(),

@@ -5,9 +5,18 @@ import {
   HIGH_SCORE_BOARD_LIMIT,
   MemoryHighScoreRepository,
   compareHighScores,
+  entriesForBoard,
 } from "../high-scores.ts";
 import { seed128 } from "../../random/seed.ts";
-import { contentId } from "@neolab/content-schema";
+import {
+  contentId,
+  validateCompiledContent,
+  type CompiledContent,
+} from "@neolab/content-schema";
+
+import rawBundle from "../../../../content/generated/content.bundle.json";
+
+const content: CompiledContent = validateCompiledContent(rawBundle);
 
 function score(
   runId: string,
@@ -65,6 +74,39 @@ describe("high-score repositories", () => {
     expect(await repository.list("all-finished-runs")).not.toContainEqual(
       expect.objectContaining({ runId: "run:54" }),
     );
+  });
+
+  it("ranks games from before the endings counted by today's rules", () => {
+    const old = (runId: string, slug: string, points: number): HighScoreEntry => {
+      const entry = score(runId, points);
+      return {
+        ...entry,
+        endingId: contentId(`base:ending.${slug}`),
+        categoryTotals: {
+          ...entry.categoryTotals,
+          "score.scientific-legacy": points,
+          "score.endgame": 0,
+        },
+      };
+    };
+    const board = entriesForBoard(
+      [
+        old("run:extinct", "the-empty-patrol", 300_000),
+        old("run:lost", "rival-ascendance", 190_000),
+        old("run:won", "the-stewardship-compact", 140_000),
+        old("run:retired", "an-ending-nobody-remembers", 120_000),
+      ],
+      "all-finished-runs",
+      content.scoreRules,
+    );
+    expect(board.map((entry) => [entry.runId, entry.adjustedScore])).toEqual([
+      ["run:won", 303_000],
+      ["run:retired", 120_000],
+      ["run:lost", 95_000],
+      ["run:extinct", -7_999_700_000],
+    ]);
+    expect(board[0]).toMatchObject({ rawScore: 151_500 });
+    expect(board[0]).not.toHaveProperty("victoryClassMultiplier");
   });
 
   it("filters the winning board and applies every documented tie break", async () => {

@@ -220,7 +220,7 @@ function verifyRuntimeNetworkSurface(root: string): void {
   if (appSource.includes("LeaderboardSubmission") || appSource.includes("playerAlias")) {
     throw new Error("Shipped app contains future leaderboard submission protocol code");
   }
-  if (!appSource.includes("new IndexedDbHighScoreRepository()")) {
+  if (!appSource.includes("new IndexedDbHighScoreRepository(")) {
     throw new Error(
       "Shipped app is not wired to the local IndexedDB high-score repository",
     );

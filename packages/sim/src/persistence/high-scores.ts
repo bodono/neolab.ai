@@ -1,8 +1,13 @@
-import type { CompiledContent, ContentId } from "@neolab/content-schema";
+import type {
+  CompiledContent,
+  ContentId,
+  ScoreRulesDefinition,
+} from "@neolab/content-schema";
 
 import type { GameCommand } from "../commands/types.ts";
 import { nominatedCrises } from "../endgame/crisis-history.ts";
 import { getEndingDefinition } from "../endgame/endings.ts";
+import { scoreFinishedGameByTodaysRules } from "../engine/final-score.ts";
 import type { GameState, ScoreCategoryId } from "../model/state.ts";
 import type { Seed128 } from "../random/seed.ts";
 
@@ -78,12 +83,30 @@ export function compareHighScores(left: HighScoreEntry, right: HighScoreEntry): 
   );
 }
 
+function scoredByTodaysRules(
+  entry: HighScoreEntry,
+  rules: ScoreRulesDefinition,
+): HighScoreEntry {
+  const todays = scoreFinishedGameByTodaysRules(
+    entry.categoryTotals,
+    entry.difficultyId,
+    entry.endingId,
+    rules,
+  );
+  if (todays === undefined) return entry;
+  const { rawScore, adjustedScore, categoryTotals } = todays;
+  return { ...entry, rawScore, adjustedScore, categoryTotals };
+}
+
+/** With the score rules, every game is ranked by today's, also one that finished earlier. */
 export function entriesForBoard(
   entries: readonly HighScoreEntry[],
   board: HighScoreBoard,
+  rules?: ScoreRulesDefinition,
 ): HighScoreEntry[] {
   return entries
     .filter((entry) => board === "all-finished-runs" || entry.victory)
+    .map((entry) => (rules === undefined ? entry : scoredByTodaysRules(entry, rules)))
     .sort(compareHighScores)
     .slice(0, HIGH_SCORE_BOARD_LIMIT)
     .map((entry) => structuredClone(entry));

@@ -221,6 +221,10 @@ export function HowToPlayDialog({
                     <strong>It gets away.</strong> You have one order left to stop it. If
                     that fails, nobody wins.
                   </p>
+                  <p>
+                    The ending changes your score as well. A good victory doubles it.
+                    Human extinction takes off a point for every person.
+                  </p>
                 </div>
               </article>
             </li>

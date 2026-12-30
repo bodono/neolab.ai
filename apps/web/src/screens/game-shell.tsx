@@ -2649,6 +2649,17 @@ export function GameShell({
                           ),
                         )}
                       </div>
+                      <details className="score-endings">
+                        <summary>How the game ends changes all of this</summary>
+                        <dl>
+                          {view.score.endings.map((ending) => (
+                            <div key={ending.id}>
+                              <dt>{ending.label}</dt>
+                              <dd>{ending.effectLabel}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </details>
                     </section>
                   </>
                 ) : null}

@@ -2965,7 +2965,9 @@ export interface GameView {
     readonly categoryTotals: Readonly<Record<string, number>>;
     readonly categories: ReturnType<typeof calculateScoreView>["categories"];
     readonly entries: ReturnType<typeof calculateScoreView>["entries"];
+    readonly endings: ReturnType<typeof calculateScoreView>["endings"];
     readonly final?: ReturnType<typeof calculateScoreView>["final"];
+    readonly endingVerdict?: string;
   };
   readonly activeModifiers: readonly ActiveModifierView[];
   readonly decisionLog: readonly DecisionLogEntryView[];
@@ -7091,7 +7093,11 @@ export function projectGameView(
       categoryTotals: { ...score.categoryTotals },
       categories: score.categories,
       entries: score.entries,
+      endings: score.endings,
       ...(score.final === undefined ? {} : { final: score.final }),
+      ...(score.endingVerdict === undefined
+        ? {}
+        : { endingVerdict: score.endingVerdict }),
     },
     activeModifiers: projectActiveModifiers(state, content),
     decisionLog: state.decisionLog

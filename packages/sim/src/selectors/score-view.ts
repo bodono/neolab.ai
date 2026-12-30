@@ -1,6 +1,12 @@
-import { contentId, type CompiledContent } from "@neolab/content-schema";
+import { contentId, type CompiledContent, type ContentId } from "@neolab/content-schema";
 
 import { getEndingDefinition } from "../endgame/endings.ts";
+import {
+  ENDING_SCORE_GROUPS,
+  endingScoreGroup,
+  scoreFinishedGameByTodaysRules,
+  type EndingScoreGroup,
+} from "../engine/final-score.ts";
 import { SCORE_CATEGORY_IDS } from "../engine/score.ts";
 import {
   PROSPERITY_PROGRAMME_IDS,
@@ -31,18 +37,64 @@ export interface ScoreCategoryView {
   readonly entries: readonly ScoreEntryView[];
 }
 
+/** What each kind of ending does to the score, best first. */
+export interface EndingScoreView {
+  readonly id: EndingScoreGroup;
+  readonly label: string;
+  readonly effectLabel: string;
+}
+
 /** Player-visible ledger. Ending-only truth exists here only after settlement emitted it. */
 export interface ScoreView {
   readonly scoreVersion: string;
-  /** Running sum floored at zero for display (GDD section 41.5). */
+  /** The running sum in whole points. It can go below zero (GDD section 41.5). */
   readonly displayTotal: number;
-  /** Unfloored running sum, for the ending screen's honesty. */
   readonly runningTotal: number;
   readonly categoryTotals: Readonly<Record<ScoreCategoryId, number>>;
   readonly entries: readonly ScoreEntryView[];
   readonly categories: readonly ScoreCategoryView[];
+  readonly endings: readonly EndingScoreView[];
   readonly final?: FinalScoreRecord;
+  /** What the ending did to the final score, in a sentence. */
+  readonly endingVerdict?: string;
 }
+
+const ENDING_SCORE_WORDS: Readonly<
+  Record<EndingScoreGroup, { readonly label: string; readonly verdict: string }>
+> = {
+  full: {
+    label: "You win, and people would have chosen this future",
+    verdict:
+      "You won, and people would have chosen this future. The ending doubles your score.",
+  },
+  qualified: {
+    label: "You win, with a few footnotes",
+    verdict: "You won, with a few footnotes. The ending adds half as much again.",
+  },
+  survival: {
+    label: "Nobody wins, because the race stops",
+    verdict:
+      "Nobody won, because the race stopped. The ending leaves your score as it was.",
+  },
+  loss: {
+    label: "Somebody else wins, or the lab goes under",
+    verdict:
+      "The lab lost, but people are still around to talk about it. The ending halves your score.",
+  },
+  "loss-of-control": {
+    label: "People lose control of an AI for good",
+    verdict:
+      "The good work still counts, but people no longer hold the off switch. A quarter of your score is left.",
+  },
+  extinction: {
+    label: "Nobody is left: a point off for every person",
+    verdict:
+      "Nobody is left to count the points. The ending takes one away for every person there was, and there were eight billion.",
+  },
+};
+
+const BELOW_ZERO_VERDICT =
+  "Your score is below zero, so nothing multiplies it. It has enough problems.";
 
 const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
   "score.paper.world-first": "World-first scientific landmark",
@@ -85,6 +137,10 @@ const EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
     "Penalty: the deployment lost control of the candidate",
   "score.ending.base-award": "The final ending",
 });
+
+function withThousands(points: number): string {
+  return String(points).replace(/\B(?=(\d{3})+$)/g, ",");
+}
 
 function titleFromId(id: string): string {
   const tail = (id.split(":").at(-1) ?? id).replace(/^ending\./, "");
@@ -171,7 +227,7 @@ function projectEntry(
       tick: entry.tick,
       categoryId: entry.categoryId,
       amount: entry.amount,
-      amountLabel: `${entry.amount > 0 ? "+" : ""}${String(entry.amount)}`,
+      amountLabel: `${entry.amount > 0 ? "+" : ""}${withThousands(entry.amount)}`,
       explanation:
         definition === undefined
           ? `Reached capability Tier ${String(level)}`
@@ -187,9 +243,16 @@ function projectEntry(
     tick: entry.tick,
     categoryId: entry.categoryId,
     amount: entry.amount,
-    amountLabel: `${entry.amount > 0 ? "+" : ""}${String(entry.amount)}`,
+    amountLabel: `${entry.amount > 0 ? "+" : ""}${withThousands(entry.amount)}`,
     explanation: source === undefined ? explanation : `${explanation}: ${source}`,
   };
+}
+
+function endingVerdict(endingId: ContentId, rawScore: number): string {
+  const group = endingScoreGroup(endingId);
+  return group !== "extinction" && rawScore < 0
+    ? BELOW_ZERO_VERDICT
+    : ENDING_SCORE_WORDS[group].verdict;
 }
 
 export function calculateScoreView(
@@ -199,12 +262,24 @@ export function calculateScoreView(
   const categoryTotals = Object.fromEntries(
     SCORE_CATEGORY_IDS.map((id) => [id, 0]),
   ) as Record<ScoreCategoryId, number>;
+  const { endingId } = state.run;
+  const { final } = state.score;
+  const endingPoints =
+    final === undefined || endingId === undefined
+      ? undefined
+      : content?.scoreRules.endingBasePoints[endingId];
+  // A game that finished under older rules shows what its ending is worth today.
+  const ledger = state.score.entries.map((entry) =>
+    endingPoints !== undefined && entry.key === `ending/${String(endingId)}`
+      ? { ...entry, amount: endingPoints }
+      : entry,
+  );
   let runningTotal = 0;
-  for (const entry of state.score.entries) {
+  for (const entry of ledger) {
     runningTotal += entry.amount;
     categoryTotals[entry.categoryId] += entry.amount;
   }
-  const entries = state.score.entries.map((entry) => projectEntry(entry, content));
+  const entries = ledger.map((entry) => projectEntry(entry, content));
   const categoryDefinitions = new Map(
     content?.scoreRules.categories.map((definition) => [definition.id, definition]),
   );
@@ -215,15 +290,42 @@ export function calculateScoreView(
     total: categoryTotals[id],
     entries: entries.filter((entry) => entry.categoryId === id),
   }));
+  const todays =
+    final === undefined || endingId === undefined || content === undefined
+      ? undefined
+      : scoreFinishedGameByTodaysRules(
+          final.categoryTotals,
+          state.run.difficultyId,
+          endingId,
+          content.scoreRules,
+        );
   return {
     scoreVersion: state.score.scoreVersion,
-    displayTotal: Math.floor(Math.max(0, runningTotal)),
+    displayTotal: Math.floor(runningTotal),
     runningTotal,
     categoryTotals,
     entries,
     categories,
-    ...(state.score.final === undefined
+    endings:
+      content === undefined
+        ? []
+        : ENDING_SCORE_GROUPS.map((id) => ({
+            id,
+            label: ENDING_SCORE_WORDS[id].label,
+            effectLabel:
+              id === "extinction"
+                ? withThousands(
+                    Math.min(...Object.values(content.scoreRules.endingBasePoints)),
+                  )
+                : `×${String(content.scoreRules.victoryClassMultiplier[id])}`,
+          })),
+    ...(final === undefined
       ? {}
-      : { final: structuredClone(state.score.final) }),
+      : {
+          final: structuredClone({ ...final, ...todays }),
+        }),
+    ...(todays === undefined || endingId === undefined
+      ? {}
+      : { endingVerdict: endingVerdict(endingId, todays.rawScore) }),
   };
 }
