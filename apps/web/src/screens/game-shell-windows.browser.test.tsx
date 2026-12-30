@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadBrowserCompiledContent } from "@neolab/content/browser";
 import { createNewGame, seed128, type NewGameConfig } from "@neolab/sim/public";
-import { withBaselineModels } from "@neolab/testkit/baseline";
+import { withApproachAndNewGpu, withBaselineModels } from "@neolab/testkit/baseline";
 import { stateUnderPressure, stateWithCandidateWarning } from "@neolab/testkit/endgame";
 
 import { createRuntimeStoreBridge, type RuntimeStoreBridge } from "../app/game-store.ts";
@@ -189,25 +189,42 @@ describe("windows on the whole game screen", () => {
     });
   });
 
+  const newLab = (): ReturnType<typeof stateUnderPressure> => {
+    const first = (record: Readonly<Record<string, unknown>>): string =>
+      Object.keys(record)[0] ?? "";
+    return withBaselineModels(
+      createNewGame(
+        {
+          seed: seed128("0123456789abcdef0123456789abcdef"),
+          difficultyId: first(content.difficulties) as NewGameConfig["difficultyId"],
+          leaderId: first(content.leaders) as NewGameConfig["leaderId"],
+          mandateId: first(content.mandates) as NewGameConfig["mandateId"],
+        },
+        content,
+      ),
+      content,
+    );
+  };
+
+  it("opens the dossier that was asked for before the news that waits", () => {
+    const { state, star } = withApproachAndNewGpu(newLab(), content);
+    close();
+    open(state);
+
+    press("Review rival approach", dialog()!);
+    expect(dialog()?.textContent).toContain(star);
+    expect(dialog()?.className).toContain("dossier");
+    act(() =>
+      dialog()!.querySelector<HTMLButtonElement>("[aria-label^='Close']")!.click(),
+    );
+    // Then the keynote, which was waiting for its turn.
+    expect(dialog()?.className).toContain("generation");
+  });
+
   it("lets the player start the clock from anywhere, and not have to again", async () => {
     localStorage.removeItem("neolab.ai.carry-on.v1");
     close();
-    const first = (record: Readonly<Record<string, unknown>>): string =>
-      Object.keys(record)[0] ?? "";
-    open(
-      withBaselineModels(
-        createNewGame(
-          {
-            seed: seed128("0123456789abcdef0123456789abcdef"),
-            difficultyId: first(content.difficulties) as NewGameConfig["difficultyId"],
-            leaderId: first(content.leaders) as NewGameConfig["leaderId"],
-            mandateId: first(content.mandates) as NewGameConfig["mandateId"],
-          },
-          content,
-        ),
-        content,
-      ),
-    );
+    open(newLab());
     const bar = (): HTMLElement | null => document.querySelector(".stopped-bar");
     const lookAtTheShop = async (): Promise<void> => {
       press("Buy", document.querySelector(".command-status-strip")!);
