@@ -345,6 +345,27 @@ describe("rival candidate countdown", () => {
     );
   });
 
+  it("tells of a new candidate once, not again as a capability tier", () => {
+    const original = mutable(makeRivalCandidate(newState()));
+    const modelId = original.labs[firstRival(original)]?.models.currentModelId;
+    const other = Object.values(original.models).find(({ id }) => id !== modelId);
+    const definitionId = Object.values(content.capabilityTiers.definitions)[0]?.id;
+    if (modelId === undefined || other === undefined || definitionId === undefined) {
+      throw new Error("Rival model fixture missing");
+    }
+    original.presentationQueue = [modelId, other.id].map((id) => ({
+      key: `capability-tier:${id}`,
+      kind: "capability-tier",
+      attention: "modal",
+      definitionId,
+      modelId: id,
+      createdAt: original.run.tick,
+    }));
+    expect(
+      startCountdown(original).events.state.presentationQueue.map(({ key }) => key),
+    ).toEqual([`capability-tier:${other.id}`]);
+  });
+
   it("deduplicates a persisted setback for the same candidate countdown", () => {
     const started = startCountdown(makeRivalCandidate(newState())).state;
     const rivalLabId = firstRival(started);
