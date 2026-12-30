@@ -2650,6 +2650,8 @@ export interface ModelIncidentPresentationQueueItemView {
   readonly governmentTrustLost: number;
   readonly governmentAttentionAdded: number;
   readonly hardwareGpusDestroyed: number;
+  /** What becomes of the customers of a model that was locked up. */
+  readonly salesText?: string;
   readonly researchOutputReductionPercent: number;
   readonly researchOutputDurationWeeks?: number;
   readonly emergencyOutcome?: "succeeded" | "failed";
@@ -7402,6 +7404,7 @@ export function projectGameView(
           governmentTrustLost: item.governmentTrustLost,
           governmentAttentionAdded: item.governmentAttentionAdded,
           hardwareGpusDestroyed: item.hardwareGpusDestroyed ?? 0,
+          ...(item.salesText === undefined ? {} : { salesText: item.salesText }),
           researchOutputReductionPercent:
             item.researchOutputMultiplier === undefined
               ? 0

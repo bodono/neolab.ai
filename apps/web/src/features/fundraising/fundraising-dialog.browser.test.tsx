@@ -122,6 +122,35 @@ describe("fundraising offer acceptance in Chromium", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("says that it is the last week before the offers go", () => {
+    const view = viewWithOffer(runtime.getSnapshot().gameView);
+    const [offer] = view.fundraising.offers;
+    const show = (expiresInWeeks: number, offers: number): string => {
+      const shown = Array.from({ length: offers }, (_, index) => ({
+        ...offer!,
+        offerId: `offer:test-${String(index)}`,
+        expiresInWeeks,
+      }));
+      act(() =>
+        root.render(
+          <FundraisingDialog
+            runtime={runtime}
+            view={{ ...view, fundraising: { ...view.fundraising, offers: shown } }}
+            onClose={vi.fn()}
+          />,
+        ),
+      );
+      return mount.querySelector(".funding-offers-explainer")?.textContent ?? "";
+    };
+    expect(show(2, 3)).toBe(
+      "Accept one term sheet to receive its cash. The other offers expire.",
+    );
+    expect(show(1, 3)).toBe(
+      "This is the last week. Accept one term sheet now, or all of them are gone.",
+    );
+    expect(show(1, 1)).toBe("This is the last week. Accept it now, or it is gone.");
+  });
+
   it("keeps the window open if acceptance faults", () => {
     const view = viewWithOffer(runtime.getSnapshot().gameView);
     const command = acceptFundingOfferCommand(view, "offer:test");

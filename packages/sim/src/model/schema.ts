@@ -2790,6 +2790,7 @@ const endgameSchema = z.discriminatedUnion("stage", [
       incidentOriginModelId: nonEmpty.optional(),
       deploymentTransmittedAtWeek: tickSchema.optional(),
       programmeDestroyed: z.boolean().optional(),
+      beforeNomination: z.literal(true).optional(),
     })
     .strict(),
   z
@@ -3133,6 +3134,7 @@ export const gameStateSchema = z
               governmentTrustLost: finite.nonnegative(),
               governmentAttentionAdded: finite.nonnegative(),
               hardwareGpusDestroyed: finite.nonnegative().int().optional(),
+              salesText: nonEmpty.optional(),
               researchOutputMultiplier: finite.positive().max(1).optional(),
               researchOutputDurationWeeks: z.number().int().positive().optional(),
               emergencyOutcome: z.enum(["succeeded", "failed"]).optional(),

@@ -78,6 +78,7 @@ function resumeAfterContainedPreDeploymentIncident(
       attemptNumber: artifact.retirementAttemptCount,
       status: "unresolved-persistence",
       contested: true,
+      ...(state.endgame.beforeNomination === true ? { beforeNomination: true } : {}),
       gateResolutions: structuredClone(state.endgame.gateResolutions),
     };
     tx.update((draft) => {
@@ -832,6 +833,7 @@ export function enterContainmentFailure(
       : {
           preDeploymentAccessLevel:
             model?.candidateArtifact?.maximumAccessEver ?? model?.accessLevel ?? 0,
+          ...(state.endgame.beforeNomination === true ? { beforeNomination: true } : {}),
         }),
     failureStartedAt: state.run.tick,
     beat: "signal",

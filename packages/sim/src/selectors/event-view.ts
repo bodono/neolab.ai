@@ -2,6 +2,7 @@ import type {
   EventOptionDefinition,
   CompiledContent,
   EventCategory,
+  EventDefinition,
   EventEffectDefinition,
   EventLikelihoodLabel,
   EventSeverity,
@@ -11,6 +12,7 @@ import {
   agiClauseOptionNotes,
   launchInspectorOptionNotes,
 } from "../endgame/opening-posture.ts";
+import { isolationHandover } from "../endgame/service-handover.ts";
 import { previewEventOption, type EventGambleStakes } from "../events/event-engine.ts";
 import { eventWording } from "../events/event-wording.ts";
 import { shownEventEffect } from "../events/shown-effect.ts";
@@ -112,6 +114,26 @@ export interface EventQueueItemView {
 export interface EventQueueView {
   readonly autoPauseReasons: readonly string[];
   readonly items: readonly EventQueueItemView[];
+}
+
+/** Every order against a break-out locks the model up, which its customers will notice. */
+function lockedUpSalesNotes(
+  state: Readonly<GameState>,
+  definition: EventDefinition,
+  instance: Readonly<EventInstanceState>,
+): readonly string[] {
+  if (
+    definition.trigger.kind !== "mandatory" ||
+    definition.trigger.detector !== "autonomy-infrastructure"
+  ) {
+    return [];
+  }
+  const escalation = state.labs[state.run.playerLabId]?.autonomy.escalations.find(
+    ({ id }) => id === instance.tokens["ESCALATION_ID"],
+  );
+  const handover =
+    escalation === undefined ? undefined : isolationHandover(state, escalation.modelId);
+  return handover === undefined ? [] : [`If it works: ${handover.text}`];
 }
 
 /** Player-safe event queue. Random commitments and outcome branches stay canonical-only. */
@@ -244,6 +266,7 @@ export function projectEventQueueView(
                 ...pauseTalksOptionNotes(state, content, option, intelligenceRatings),
                 ...officeOptionNotes(state, option),
                 ...pactOptionNotes(state, option),
+                ...lockedUpSalesNotes(state, definition, instance),
                 ...secretOptionNotes(option),
                 ...agiClauseOptionNotes(state, instance, option.id),
                 ...launchInspectorOptionNotes(option),

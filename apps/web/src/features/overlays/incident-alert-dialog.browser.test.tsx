@@ -242,6 +242,7 @@ describe("incident alarm dialogs", () => {
             threatLabel: "EMERGENCY SHUTDOWN HELD",
             headline: "Physical breakers contained the model.",
             hardwareGpusDestroyed: 412_000,
+            salesText: "GBT-26 goes back on sale in its place.",
           }}
           onAcknowledge={vi.fn()}
           onReview={vi.fn()}
@@ -250,6 +251,7 @@ describe("incident alarm dialogs", () => {
     );
 
     expect(mount.textContent).toContain("412,000 installed GPUs destroyed");
+    expect(mount.textContent).toContain("GBT-26 goes back on sale in its place.");
   });
 
   it("renders a candidate breach as a critical custody alarm", () => {

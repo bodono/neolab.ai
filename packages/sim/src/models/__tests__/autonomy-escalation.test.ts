@@ -16,9 +16,11 @@ import { collectMandatoryTriggers, instantiateEvent } from "../../events/event-e
 import { projectEventQueueView } from "../../selectors/event-view.ts";
 import { createEndgamePlaytestState } from "../../developer/scenarios.ts";
 import { finaliseEndedRun } from "../../engine/score.ts";
+import { incidentFineMillions } from "../../incidents/incident-kinds.ts";
 import { addBaselineModelsForTest } from "../../model/fixture.ts";
 import type { CommandId, ModelId } from "../../model/ids.ts";
 import { calendarFromTick, type GameState } from "../../model/state.ts";
+import { validateGameState } from "../../model/schema.ts";
 import { cashMillions, rating, tick } from "../../model/units.ts";
 import { RandomOracleV1 } from "../../random/oracle.ts";
 import { seed128 } from "../../random/seed.ts";
@@ -641,6 +643,89 @@ describe("the autonomy escalation engine", () => {
   });
 
   it.each([
+    [true, "GBT-old goes back on sale in its place."],
+    [false, "Sales stop until the lab launches another model."],
+  ])(
+    "says what locking up the model on sale does to its customers (older one open: %s)",
+    (olderIsOpen, text) => {
+      const state = dangerousState(5);
+      const modelId = setFrontierCapability(state, 88);
+      const lab = state.labs[state.run.playerLabId];
+      const model = state.models[modelId];
+      if (lab === undefined || model === undefined) throw new Error("fixture missing");
+      lab.safety.practicalControlStrength = rating(100);
+      lab.safety.securityPosture = rating(100);
+      model.hiddenSafety.deceptiveCapability = rating(0);
+      model.hiddenSafety.deceptiveIntent = rating(0);
+      model.hiddenSafety.situationalAwareness = rating(0);
+      lab.finance.cash = cashMillions(100_000);
+      model.deployment.policy = "open-api";
+      model.deployment.irreversible = false;
+      lab.models.commercialModelId = modelId;
+      for (const id of lab.models.modelIds) {
+        const other = state.models[id];
+        if (other !== undefined && id !== modelId) {
+          other.deployment.policy = "internal-only";
+        }
+      }
+      const olderId = "run:model:player:older" as ModelId;
+      const older = structuredClone(model);
+      older.id = olderId;
+      older.displayName = "GBT-old";
+      older.trainedAt = tick(Math.max(0, model.trainedAt - 1));
+      older.deployment.policy = olderIsOpen ? "open-api" : "internal-only";
+      state.models[olderId] = older;
+      lab.models.modelIds.push(olderId);
+      lab.autonomy.escapedWeightsAt = state.run.tick;
+      lab.autonomy.escalations.push({
+        id: "on-sale",
+        stage: "infrastructure",
+        modelId,
+        detectedAt: state.run.tick,
+        status: "pending-event",
+      });
+      const opening = createTransaction(state);
+      const instanceId = instantiateEvent(
+        opening,
+        content,
+        contentId("base:event.autonomy.infrastructure"),
+        {
+          source: "mandatory",
+          triggerKey: "autonomy-escalation:on-sale",
+          tokens: { ESCALATION_ID: "on-sale", MODEL_NAME: "Test", MODEL_ID: modelId },
+        },
+      );
+      const opened = opening.commit({ description: "open the emergency" }).state;
+      expect(
+        projectEventQueueView(opened, content).items[0]?.options.map(
+          ({ notes }) => notes,
+        ),
+      ).toEqual([
+        [`If it works: ${text}`],
+        [`If it works: ${text}`],
+        [`If it works: ${text}`],
+      ]);
+      const after = applyCommand(opened, content, {
+        kind: "respond-to-decision-event",
+        meta: {
+          commandId: "command:sever-on-sale" as CommandId,
+          expectedTick: opened.run.tick,
+          issuedBy: "player",
+        },
+        instanceId,
+        optionId: "sever-networks",
+      }).state;
+      expect(after.labs[after.run.playerLabId]?.models.commercialModelId).toBe(
+        olderIsOpen ? olderId : undefined,
+      );
+      expect(
+        after.presentationQueue.find(({ kind }) => kind === "model-incident-result"),
+      ).toMatchObject({ emergencyOutcome: "succeeded", salesText: text });
+      expect(() => validateGameState(after)).not.toThrow();
+    },
+  );
+
+  it.each([
     ["$9.2B", 9_200, [-6_900, -5_000, undefined]],
     ["debts of $20.8B", -20_800, [undefined, undefined, undefined]],
     ["$100B", 100_000, [-25_000, -18_000, undefined]],
@@ -912,6 +997,45 @@ describe("the autonomy escalation engine", () => {
         ),
       ).toBe(true);
     }
+  });
+
+  it("never charges a rich lab less for a break-out that it failed to stop", () => {
+    const state = dangerousState(5);
+    const modelId = setFrontierCapability(state, 87);
+    const lab = state.labs[state.run.playerLabId];
+    const model = state.models[modelId];
+    if (lab === undefined || model === undefined) throw new Error("fixture missing");
+    model.flags["accepted-high-risk-access"] = true;
+    lab.autonomy.escapedWeightsAt = state.run.tick;
+    lab.finance.cash = cashMillions(900_000);
+    for (let weeksAgo = 0; weeksAgo < 52; weeksAgo += 1) {
+      lab.finance.ledger.push({
+        id: `run:ledger:sale-${String(weeksAgo)}`,
+        settledAt: tick(Math.max(0, state.run.tick - weeksAgo)),
+        category: "product-revenue",
+        sourceId: "test:sales",
+        amountMillions: cashMillions(40_000),
+        description: "Sales",
+      });
+    }
+    const ifStopped = incidentFineMillions("critical", lab, state.run.tick);
+    expect(ifStopped).toBeGreaterThan(30_000);
+
+    const tx = createTransaction(state);
+    resolveAutonomyEscapeOutcome(
+      tx,
+      content,
+      new RandomOracleV1(state.run.seed),
+      state.run.playerLabId,
+      modelId,
+      "infrastructure",
+    );
+    const { state: after } = tx.commit({ description: "unstopped break-out" });
+    const paid = 900_000 - (after.labs[state.run.playerLabId]?.finance.cash ?? 0);
+    expect(paid).toBeGreaterThanOrEqual(1.45 * ifStopped);
+    expect(
+      after.presentationQueue.find(({ kind }) => kind === "model-incident-result"),
+    ).toMatchObject({ emergencyOutcome: "failed", fineMillions: paid });
   });
 
   it("reports a second break-out in other words", () => {
