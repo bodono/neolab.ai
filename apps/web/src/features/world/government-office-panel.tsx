@@ -9,6 +9,7 @@ import {
 import type { BrowserGameRuntime } from "../../runtime/index.ts";
 import { MechanicHelp } from "../help/mechanic-help.tsx";
 import { PixelPortrait } from "../portraits/pixel-portrait.tsx";
+import { whyNow } from "./why-now.ts";
 
 type Politics = GameView["politics"];
 type Programme = Politics["programmes"][number];
@@ -145,6 +146,7 @@ function NextReading({
   readonly aiName: string;
 }): ReactElement {
   const pressure = Math.round(politics.interventionPressure);
+  const readingReason = whyNow(politics.nextReading.trigger, aiName);
   return (
     <section className="office-reading" aria-labelledby="office-reading-title">
       <header>
@@ -157,8 +159,9 @@ function NextReading({
       {politics.nextReading.running ? (
         <p>
           If she read the file today:{" "}
-          <strong>{nextReadingOutcome(politics.nextReading, aiName)}</strong>. Next
-          reading in {weeks(politics.nextQuarterInWeeks)}.
+          <strong>{nextReadingOutcome(politics.nextReading, aiName)}</strong>.{" "}
+          {readingReason === undefined ? "" : `${readingReason} `}Next reading in{" "}
+          {weeks(politics.nextQuarterInWeeks)}.
         </p>
       ) : (
         <p>Nobody reads your file until she has a desk to read it at.</p>
@@ -338,7 +341,12 @@ function PendingLetter({
       <p>
         {intervention.decisionState === "answered"
           ? "Your answer takes effect next week."
-          : `Opened at pressure ${intervention.pressureAtTrigger.toFixed(0)}.`}
+          : [
+              `Opened at pressure ${intervention.pressureAtTrigger.toFixed(0)}.`,
+              whyNow(intervention.trigger, view.identity.aiName),
+            ]
+              .filter(Boolean)
+              .join(" ")}
       </p>
       {decision === undefined ? null : (
         <button

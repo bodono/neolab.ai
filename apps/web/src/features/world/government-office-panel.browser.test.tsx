@@ -152,6 +152,20 @@ describe("GovernmentOfficePanel in Chromium", () => {
       "If she read the file today: limits on Aquarius.",
     );
 
+    // Loose copies bring an order at a pressure that would otherwise bring nothing.
+    show(
+      viewWith({
+        nextReading: {
+          running: true,
+          outcome: "deployment-restriction",
+          trigger: "escaped-weights",
+        },
+      }),
+    );
+    expect(mount.textContent).toContain(
+      "limits on Aquarius. A copy of Aquarius is loose in the world. Next reading",
+    );
+
     show(
       viewWith({ nextReading: { running: true, outcome: "nothing", quietWeeks: 27 } }),
     );

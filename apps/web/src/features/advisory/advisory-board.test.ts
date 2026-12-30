@@ -372,6 +372,42 @@ describe("advisory board navigation", () => {
     expect(advised(programmes.length)).toBe(false);
   });
 
+  it("reminds the lab of an alarm that nobody has looked into", () => {
+    const base = viewWithAnomaly();
+    const advice = (signal: object, extra: object = {}) =>
+      buildAdvisoryRecommendations(
+        {
+          ...base,
+          models: {
+            ...base.models,
+            candidateCustody: {
+              ...base.models.candidateCustody,
+              artifacts: [
+                {
+                  modelId: "model:old",
+                  displayName: "Gronk-31",
+                  gone: false,
+                  ...signal,
+                  ...extra,
+                },
+              ] as unknown as GameView["models"]["candidateCustody"]["artifacts"],
+            },
+          },
+        },
+        true,
+      ).find(({ id }) => id === "custody-alarm");
+    const wentOff = (weeksAgo: number) => ({
+      activeSignal: { triggeredAtTick: base.meta.tick - weeksAgo },
+    });
+    expect(advice(wentOff(74))?.title).toBe(
+      "Nobody has looked into the alarm about Gronk-31",
+    );
+    expect(advice(wentOff(74))?.reason).toContain("74 weeks ago");
+    expect(advice(wentOff(0))?.reason).toContain("a moment ago");
+    expect(advice({})).toBeUndefined();
+    expect(advice(wentOff(3), { gone: true })).toBeUndefined();
+  });
+
   it("mentions hurrying a big building only when the money would hardly be missed", () => {
     const base = viewWithAnomaly();
     const advice = (cash: number, blocker?: string): string | undefined =>

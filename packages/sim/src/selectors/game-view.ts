@@ -2202,6 +2202,8 @@ export interface PoliticsView {
     /** False in the guided chapters before the government starts reading. */
     readonly running: boolean;
     readonly outcome: "nothing" | GovernmentInterventionKind;
+    /** What would make her act, when it is more than the pressure. */
+    readonly trigger?: string;
     /** Something would open, but the last exchange buys this many weeks of quiet. */
     readonly quietWeeks?: number;
   };
@@ -4218,6 +4220,7 @@ function projectPolitics(
       return {
         running: opportunityEventsOpen(state),
         outcome: candidate?.kind ?? "nothing",
+        ...(candidate === undefined ? {} : { trigger: candidate.trigger }),
         ...(quietWeeks === undefined ? {} : { quietWeeks }),
       };
     })(),

@@ -398,6 +398,28 @@ export function buildAdvisoryRecommendations(
     });
   }
 
+  // The alarm opens a window once. After "Review later", only the Models page shows it.
+  const alarm = view.models.candidateCustody.artifacts.find(
+    ({ activeSignal, gone }) => activeSignal !== undefined && !gone,
+  );
+  if (alarm?.activeSignal !== undefined) {
+    const weeksOpen = view.meta.tick - alarm.activeSignal.triggeredAtTick;
+    recommendations.push({
+      id: "custody-alarm",
+      score: 102,
+      adviser: "SAFETY CHAIR",
+      title: `Nobody has looked into the alarm about ${alarm.displayName}`,
+      reason: `${
+        weeksOpen < 2
+          ? "It went off a moment ago."
+          : `It went off ${String(weeksOpen)} weeks ago, and it has not stopped blinking.`
+      } Until somebody looks, nobody can say what the model was doing.`,
+      actionLabel: "Open the Models page",
+      destination: "models",
+      urgency: "now",
+    });
+  }
+
   if (model !== undefined && warnings.length > 0) {
     recommendations.push({
       id: "investigate-anomalies",

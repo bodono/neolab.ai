@@ -14,6 +14,7 @@ import {
   eventLikelihoodCopy,
   formatEventEvidenceValue,
 } from "./decision-event-formatters.ts";
+import { whyNow } from "../world/why-now.ts";
 import { useEventCopy } from "./event-copy.ts";
 import { eventResult, type EventResult } from "./event-result-dialog.tsx";
 import { EventStakes } from "./event-stakes.tsx";
@@ -75,6 +76,16 @@ export function DecisionEventDialog({
   const [error, setError] = useState<string>();
   const copy = useEventCopy();
   const isCandidateDeclaration = item.definitionId === CANDIDATE_DECLARATION_EVENT_ID;
+  const interventionId = item.tokens["INTERVENTION_ID"];
+  const reason =
+    interventionId === undefined
+      ? undefined
+      : whyNow(
+          view.politics.pendingInterventions.find(
+            (intervention) => intervention.interventionId === interventionId,
+          )?.trigger,
+          view.identity.aiName,
+        );
   // The second time is not the first time, nor the third, and the window says so.
   const arrivalCopy =
     ARRIVAL_COPY[
@@ -213,6 +224,11 @@ export function DecisionEventDialog({
             />
             <p className="event-body">{copy(item.bodyKey, item.tokens, "body")}</p>
           </div>
+        )}
+        {reason === undefined ? null : (
+          <p className="event-why-now">
+            <strong>Why now:</strong> {reason}
+          </p>
         )}
         {item.educationKey === undefined ? null : (
           <aside className="event-education" aria-label="In the real world">

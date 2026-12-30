@@ -392,7 +392,7 @@ export function sharesFalseDawnLineage(
 }
 
 /** Is this model fit to be nominated, leaving aside the four works and any wait? */
-function qualifiesForNomination(
+export function qualifiesForNomination(
   state: Readonly<GameState>,
   model: Readonly<ModelState>,
 ): boolean {
