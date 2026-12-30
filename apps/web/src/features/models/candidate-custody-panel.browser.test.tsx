@@ -499,7 +499,13 @@ describe("CandidateCustodyPanel in Chromium", () => {
     expect(show("review", 0)).toContain(
       "Closes this signal. It does not make the model safer.",
     );
-    expect(show("retirement", 0)).not.toContain("Closes this signal");
+    expect(mount.querySelector(".candidate-incident-review-command")).not.toBeNull();
+    // No price, no readiness and no button for a review that can't close it.
+    const onlyRetirement = show("retirement", 0);
+    expect(onlyRetirement).not.toContain("Closes this signal");
+    expect(onlyRetirement).toContain("A review cannot close this one");
+    expect(onlyRetirement).not.toContain("Aura");
+    expect(mount.querySelector(".candidate-incident-review-command")).toBeNull();
   });
 
   it("says why a model cannot be retired in place of the missing button", () => {

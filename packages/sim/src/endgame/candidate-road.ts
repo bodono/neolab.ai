@@ -1,12 +1,14 @@
 import type { CompiledContent, ContentId } from "@neolab/content-schema";
 
 import {
+  facilityConstructionMajorProjectSlots,
   facilityHardwareEra,
   facilityIsOpen,
   facilityTierLimit,
 } from "../facilities/facilities.ts";
 import type { LabId } from "../model/ids.ts";
 import type { AgiComponentType, GameState, ProjectState } from "../model/state.ts";
+import { calculateProjectCapacity } from "../projects/capacity.ts";
 import { weeksOfWorkLeft } from "../projects/progress.ts";
 import {
   AGI_COMPONENT_RULES,
@@ -35,6 +37,9 @@ export interface CandidateRoad {
   readonly orderNow?: {
     readonly facilityIds: readonly ContentId[];
     readonly cashCostMillions: number;
+    /** The project slots that the largest of them holds until it is finished. */
+    readonly slotsEach: number;
+    readonly slotsInAll: number;
   };
   /** The work's own weeks, or what is left of them once it has begun. */
   readonly workWeeksLeft: number;
@@ -126,6 +131,7 @@ export function roadToAgiComponent(
   const underWay = new Set<string>(built);
   const orderNow: ContentId[] = [];
   let cashCostMillions = 0;
+  let slotsEach = 0;
   for (const { facilityId: buildingId, status } of buildings.values()) {
     const definition = content.facilities[buildingId];
     if (definition === undefined) continue;
@@ -138,6 +144,7 @@ export function roadToAgiComponent(
       }
       orderNow.push(buildingId);
       cashCostMillions += definition.cashCostMillions;
+      slotsEach = Math.max(slotsEach, facilityConstructionMajorProjectSlots(definition));
     }
     underWay.add(buildingId);
   }
@@ -145,7 +152,14 @@ export function roadToAgiComponent(
     buildings: [...buildings.values()],
     ...(orderNow.length === 0
       ? {}
-      : { orderNow: { facilityIds: orderNow, cashCostMillions } }),
+      : {
+          orderNow: {
+            facilityIds: orderNow,
+            cashCostMillions,
+            slotsEach,
+            slotsInAll: calculateProjectCapacity(state, content, labId).majorProjectSlots,
+          },
+        }),
     workWeeksLeft,
     weeksAtLeast: readyAfter + workWeeksLeft,
   };

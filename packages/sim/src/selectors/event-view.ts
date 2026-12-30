@@ -13,7 +13,11 @@ import {
   launchInspectorOptionNotes,
 } from "../endgame/opening-posture.ts";
 import { isolationHandover } from "../endgame/service-handover.ts";
-import { previewEventOption, type EventGambleStakes } from "../events/event-engine.ts";
+import {
+  previewEventOption,
+  readShownMetric,
+  type EventGambleStakes,
+} from "../events/event-engine.ts";
 import { eventWording } from "../events/event-wording.ts";
 import { shownEventEffect } from "../events/shown-effect.ts";
 import { spentGainNotes } from "../events/spent-gains.ts";
@@ -30,6 +34,12 @@ import { PAUSE_TALKS_TARGET, pauseTalksOptionSupport } from "../endgame/pause-ta
 import { projectMoratoriumForecastView } from "./endgame-view.ts";
 
 const CANDIDATE_DECLARATION_EVENT_ID = "base:event.endgame.candidate-declaration";
+
+function isSpendable(
+  metric: string | undefined,
+): metric is "player.cash" | "player.aura.spendable" {
+  return metric === "player.cash" || metric === "player.aura.spendable";
+}
 
 function targetsPlayerLab(
   state: Readonly<GameState>,
@@ -227,7 +237,13 @@ export function projectEventQueueView(
           ...eventWording(state, definition, instance),
           // A letter an older save left open was written before the office had a name.
           tokens: { OFFICE: officeName(state), ...instance.tokens },
-          evidence: instance.evidenceSnapshot.map((line) => ({ ...line })),
+          evidence: instance.evidenceSnapshot.map((line) => ({
+            ...line,
+            // The lab spends what it has today, whatever it had when the letter was written.
+            ...(isSpendable(line.metric)
+              ? { value: readShownMetric(state, line.metric) }
+              : {}),
+          })),
           createdAtTick: instance.createdAt,
           ...(expiresInWeeks === undefined
             ? {}

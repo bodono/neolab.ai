@@ -65,8 +65,8 @@ messages:
   event.politics.pause-talks-first-to-stop.evidence.trust: "Current government trust"
   event.politics.pause-talks-first-to-stop.go-first.label: "Switch yours off first"
   event.politics.pause-talks-first-to-stop.go-first.preview: >-
-    The hum stops, and your capability research is a quarter slower for half a year.
-    For a minute nobody says anything. Then a second pen clicks.
+    The hum stops, and your own work slows down for half a year. For a minute nobody
+    says anything. Then a second pen clicks.
   event.politics.pause-talks-first-to-stop.same-minute.label: "All together, at noon"
   event.politics.pause-talks-first-to-stop.same-minute.preview: >-
     Twelve countries set their watches, and their governments start to watch you too.

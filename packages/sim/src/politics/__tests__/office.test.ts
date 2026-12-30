@@ -557,6 +557,15 @@ describe("a promise to Hester Tarn", () => {
     return atWeek(state, 70);
   }
 
+  it("doesn't forget the last promise when it made a new one", () => {
+    const state = promised("open-papers");
+    expect(view(state).politics.office.note).toContain("stopped bringing the red pen");
+    office(state).promisesBroken = 1;
+    expect(view(state).politics.office.note).toBe(
+      "So far, so good. I still bring the red pen, because of last time.",
+    );
+  });
+
   const RUNNING = { kept: 0, broken: 0, running: true };
   const KEPT = { kept: 1, broken: 0, running: false };
   const BROKEN = { kept: 0, broken: 1, running: false };

@@ -21,7 +21,12 @@ const worldEngine = {
       { facilityId: "fusion", displayName: "Fusion Reactor Array" },
       { facilityId: "collider", displayName: "Extra-Large Hadron Collider" },
     ].map((building) => ({ ...building, weeksLeft: 52, status: "to-build" })),
-    orderNow: { facilityIds: ["fusion", "collider"], cashCostMillions: 98_500 },
+    orderNow: {
+      facilityIds: ["fusion", "collider"],
+      cashCostMillions: 98_500,
+      slotsEach: 2,
+      slotsInAll: 4,
+    },
     workWeeksLeft: 26,
     weeksAtLeast: 130,
   },
@@ -55,6 +60,9 @@ describe("the buildings a great work still needs", () => {
     });
     const button = mount.querySelector("button");
     expect(button?.textContent).toBe("Order all 2 · $98.5B");
+    expect(mount.textContent).toContain(
+      "Each holds 2 of the lab's 4 project slots until it is finished.",
+    );
     act(() => button?.click());
     expect(onOrder).toHaveBeenCalledWith(["fusion", "collider"]);
   });
