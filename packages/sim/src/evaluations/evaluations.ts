@@ -1970,7 +1970,17 @@ function completeAnomalyInvestigation(
     mutableLab.safety.evalQuality = rating(
       evaluationRecordAfter(mutableLab, status === "confirmed" ? 3 : 2),
     );
-    if (status === "confirmed") mutableModel.flags["known-control-breach"] = true;
+    if (status === "confirmed") {
+      mutableModel.flags["known-control-breach"] = true;
+      mutable.provedRealAfter = Object.values(draft.anomalies).filter(
+        (other) =>
+          other.id !== anomaly.id &&
+          other.ownerLabId === anomaly.ownerLabId &&
+          (other.status === "confirmed" ||
+            other.status === "mitigating" ||
+            other.status === "mitigated"),
+      ).length;
+    }
   });
   tx.emit({ kind: "anomaly-status-changed", anomalyId: anomaly.id, status });
   // "Always investigate" includes looking once more when the first look settles nothing.

@@ -423,6 +423,7 @@ type Cards = readonly {
   > & {
     readonly status?: PresentableAnomaly["status"];
     readonly investigationAttempts?: number;
+    readonly provedRealAfter?: number;
     readonly clearedBefore?: number;
     readonly severityLabel?: PresentableAnomaly["severityLabel"];
     readonly firstSeen?: PresentableAnomaly["firstSeen"];
@@ -522,7 +523,7 @@ export function warningStory(
     PresentableAnomaly,
     "anomalyId" | "createdAtTick" | "underlyingCase" | "severityLabel" | "firstSeen"
   > &
-    Pick<Card, "investigationAttempts" | "clearedBefore" | "status">,
+    Pick<Card, "investigationAttempts" | "provedRealAfter" | "clearedBefore" | "status">,
 ): WarningStory {
   const copy = WARNINGS[anomaly.underlyingCase];
   const cards = view.models?.cards ?? [];
@@ -544,7 +545,8 @@ export function warningStory(
       (anomaly.clearedBefore ?? 0) > 0
         ? pick(CLEARED_AGAIN, heard(clearedAgain) + (anomaly.clearedBefore ?? 0) - 1)
         : (line?.innocent ?? ""),
-    confirmed: pick(LOOKED_AGAIN, real.length),
+    // Counted when it was settled, so that a later warning doesn't change what was said.
+    confirmed: pick(LOOKED_AGAIN, anomaly.provedRealAfter ?? real.length),
     inconclusive: pick(LOOKED_IN_VAIN, heard(looksInVain) + looksInVain(anomaly) - 1),
     realBefore: real.filter(
       ({ underlyingCase }) => underlyingCase === anomaly.underlyingCase,

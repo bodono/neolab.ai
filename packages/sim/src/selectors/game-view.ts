@@ -1532,6 +1532,8 @@ export interface AnomalyView {
     | "mitigated"
     | "resolved";
   readonly investigationAttempts: number;
+  /** Warnings that the lab had already proved real when this one was. */
+  readonly provedRealAfter?: number;
   /** How often it was called a false alarm, and then seen again. */
   readonly clearedBefore?: number;
   /** Dismissing it cost safety culture and candour once, and cannot again. */
@@ -5670,6 +5672,9 @@ function projectModels(
               }),
           status: anomaly.status,
           investigationAttempts: anomaly.investigationAttempts ?? 0,
+          ...(anomaly.provedRealAfter === undefined
+            ? {}
+            : { provedRealAfter: anomaly.provedRealAfter }),
           ...(anomaly.clearedBefore === undefined
             ? {}
             : { clearedBefore: anomaly.clearedBefore }),
