@@ -1,9 +1,10 @@
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ShutdownResultDialog } from "./shutdown-result-dialog.tsx";
 
-const shutdown = {
+const shutdown: ComponentProps<typeof ShutdownResultDialog>["shutdown"] = {
   modelId: "model:one",
   displayName: "GBT-7",
   tick: 700,
@@ -11,6 +12,7 @@ const shutdown = {
   count: 1,
   report: "GBT-7 has been switched off, and every copy accounted for.",
   recovering: false,
+  pauseOpen: false,
 };
 
 function markup(change: Partial<typeof shutdown> = {}): string {
@@ -36,6 +38,18 @@ describe("the window that closes a shutdown", () => {
       new Set([1, 2, 3, 4, 5, 6, 7, 8].map((count) => markup({ resisted, count })));
     expect(words(false).size).toBe(8);
     expect(words(true).size).toBe(8);
+  });
+
+  it("doesn't say that a model went without a fuss when it fought the first order", () => {
+    const gaveIn = markup({ resistedBefore: true });
+    expect(gaveIn).toContain("It had fought the last order.");
+    expect(gaveIn).not.toContain("without a fuss");
+  });
+
+  it("says that the lab may ask everybody to stop, from today", () => {
+    const words = "You can ask every other lab to stop too, from today.";
+    expect(markup({ recovering: true, pauseOpen: true })).toContain(words);
+    expect(markup({ recovering: true })).not.toContain(words);
   });
 
   it("offers the recovery only when there is one", () => {

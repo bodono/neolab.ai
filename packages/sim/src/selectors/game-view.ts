@@ -271,6 +271,7 @@ import {
   RETIREMENT_PROCEDURES,
   describeRetirementReception,
   isPastRetirement,
+  postRetirementMoratoriumBlocker,
   quoteCandidateRetirement,
   shutdownWait,
   type ShutdownWait,
@@ -381,14 +382,17 @@ import {
   RETIREMENT_REPORT_IDS,
   candidateSafetyView,
   crisisProjectDisplayName,
+  foughtAnOrder,
   projectEndgameView,
   genuineChanceView,
   lineageFindingView,
+  pauseAfterShutdown,
   projectMoratoriumForecastView,
   type CandidateSafetyView,
   type EndgameView,
   type LineageFindingView,
   type MoratoriumForecastView,
+  type PauseAfterShutdownView,
 } from "./endgame-view.ts";
 import { projectProsperityView, type ProsperityView } from "./prosperity-view.ts";
 import { facilityProsperityReadinessContributions } from "../prosperity/prosperity.ts";
@@ -1713,11 +1717,15 @@ export interface ModelsView {
       readonly displayName: string;
       readonly tick: number;
       readonly resisted: boolean;
-      /** How many models the lab has shut down for good, with this one. */
+      /** It fought an earlier order, and then went quietly. */
+      readonly resistedBefore?: true;
+      /** How many models have left the lab for good in this way, with this one. */
       readonly count: number;
       readonly report: string;
       /** A full recovery follows, which has a page of its own. */
       readonly recovering: boolean;
+      /** The lab may ask everybody else to stop too, from today. */
+      readonly pauseOpen: boolean;
     };
     readonly artifacts: readonly {
       readonly modelId: string;
@@ -1790,6 +1798,8 @@ export interface ModelsView {
         readonly confirmationPhrase: string;
         /** What the world gives the lab for it, by how much the lab can explain. */
         readonly reception?: string;
+        /** The other way to win, which a shutdown opens. */
+        readonly pause?: PauseAfterShutdownView;
         readonly procedures: readonly {
           readonly id: RetirementProcedureId;
           readonly displayName: string;
@@ -5970,10 +5980,14 @@ function projectModels(
         ) {
           legalActions.push("nominate");
         }
+        const pause = legalActions.includes("retire")
+          ? pauseAfterShutdown(state, content, model.id, context.intelligenceRatings)
+          : undefined;
         const retirement = legalActions.includes("retire")
           ? {
               confirmationPhrase: `RETIRE ${model.displayName}`,
               reception: describeRetirementReception(state, model.id),
+              ...(pause === undefined ? {} : { pause }),
               procedures: Object.values(RETIREMENT_PROCEDURES).map((procedure) => ({
                 id: procedure.id,
                 displayName: procedure.displayName,
@@ -6414,17 +6428,26 @@ function finishedShutdownView(
       relatedIds?.includes(last.modelId) === true,
   )?.summary;
   if (report === undefined) return undefined;
+  const howItWent = (order: (typeof history)[number]): string =>
+    order.contested
+      ? "fought"
+      : foughtAnOrder(state, order.modelId)
+        ? "gave-in"
+        : "willing";
+  const recovering = state.endgame.stage === "recovery";
   return {
     modelId: last.modelId,
     displayName: state.models[last.modelId]?.displayName ?? "The model",
     tick: state.run.tick,
     resisted: last.contested,
+    ...(howItWent(last) === "gave-in" ? { resistedBefore: true as const } : {}),
     // Each way of going has its own goodbyes, so each is counted by itself.
     count: history.filter(
-      ({ status, contested }) => status === "verified" && contested === last.contested,
+      (order) => order.status === "verified" && howItWent(order) === howItWent(last),
     ).length,
     report,
-    recovering: state.endgame.stage === "recovery",
+    recovering,
+    pauseOpen: recovering && postRetirementMoratoriumBlocker(state) === undefined,
   };
 }
 

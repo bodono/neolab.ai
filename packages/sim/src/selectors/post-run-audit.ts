@@ -2819,10 +2819,10 @@ function pauseLeftovers(state: Readonly<GameState>): PauseLeftovers {
   const last = state.endgameHistory.candidateRetirementHistory.findLast(
     ({ status }) => status === "verified",
   );
+  // A lab that kept only a note about it has nothing that could be sealed either.
   const destroyed =
     last !== undefined &&
-    state.models[last.modelId]?.candidateArtifact?.archiveDisposition ===
-      "destroy-all-weights";
+    state.models[last.modelId]?.candidateArtifact?.lifecycle === "verified-destroyed";
   if (!destroyed) return "sealed-candidate";
   const others = state.labs[state.run.playerLabId]?.models.modelIds.some((modelId) => {
     const artifact = state.models[modelId]?.candidateArtifact;
