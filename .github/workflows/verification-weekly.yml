@@ -7,11 +7,11 @@ name: Weekly verification
 # instead of ~600 times a month is the difference between fitting the 3,000
 # minute allowance and being several times over it.
 #
-# Four independent jobs, deliberately not chained: an external link report, a
-# simulation invariant campaign, a production dependency audit, and a
-# build-and-browser gate. Running them in parallel costs the same runner
-# minutes as running them in series and keeps each one's failure attributable
-# to its own subject.
+# Five independent jobs, deliberately not chained: an external link report, a
+# simulation invariant campaign, a hundred checked games, a production
+# dependency audit, and a build-and-browser gate. Running them in parallel
+# costs the same runner minutes as running them in series and keeps each one's
+# failure attributable to its own subject.
 
 on:
   schedule:
@@ -107,6 +107,69 @@ jobs:
           name: invariant-campaign-smoke-${{ github.sha }}
           path: artifacts/invariants/smoke.json
           if-no-files-found: error
+          retention-days: 14
+
+  game-check:
+    name: A hundred checked games (${{ matrix.shard }} of 4)
+    runs-on: ubuntu-24.04
+    # Every pull request plays the same eight games. This plays a hundred that
+    # nobody has played before, because some mistakes need a rare turn of
+    # events. The report names the game's number, and
+    # `pnpm check:games --games 1 --first <number>` plays it again.
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Play twenty-five new games and look at every week
+        run: >-
+          pnpm check:games --games 25
+          --first $(( GITHUB_RUN_NUMBER * 1000 + (MATRIX_SHARD - 1) * 25 + 1 ))
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            pnpm --filter @neolab/web exec playwright install-deps chromium
+          else
+            pnpm --filter @neolab/web exec playwright install --with-deps chromium
+          fi
+
+      - name: Open their most varied weeks and press the buttons
+        if: success() || failure()
+        timeout-minutes: 60
+        run: pnpm check:pages
+
+      - name: Upload what was found
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: game-check-${{ matrix.shard }}-${{ github.sha }}
+          path: |
+            artifacts/game-check/report.json
+            artifacts/game-check/pages.txt
+          if-no-files-found: ignore
           retention-days: 14
 
   dependency-audit:

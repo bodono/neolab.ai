@@ -116,6 +116,41 @@ The ten-year full/release cap is a throughput cohort, not evidence that later ph
 Always review the twenty-one-year horizon artifact alongside it. A balance gate remains unavailable
 when neither cohort produces the required Frontier, candidate, crisis, gate, or ending sample.
 
+## The checker
+
+The balance runs ask whether the game is fair. The checker asks whether it is *right*: it plays
+whole games and looks at every week of them for things that must never happen, whoever plays and
+however it goes. It can't tell whether a week is fun.
+
+- `pnpm check:games` plays eight games, each to its end, and reads what the player could read
+  every week. A restless player does half of them: it runs the lab as well as the expert, but
+  answers every event at random and now and then presses a button just to see what it does. Size it
+  with `--games 100 --first 1000 --jobs 4`. The same number always gives the same game, so
+  `--games 1 --first 1007` plays one of them again.
+- `pnpm check:pages`, after it, opens the real page. The first command keeps the few weeks that
+  between them show the most different things (`artifacts/game-check/positions`). This one opens
+  each of them in a browser, visits every section and window on a desktop and on a phone, and
+  presses a button of every kind. Fewer weeks are quicker: `pnpm check:games --most-positions 6`.
+
+| Rule             | What must never happen                                                             |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| words            | `undefined`, `NaN`, an unfilled `{TOKEN}`, an internal name, "1 weeks", "?."       |
+| told twice       | an event, a joke of the feed or a rival's line that comes back in the same words   |
+| dead button      | a button that is offered and then refused, or that does nothing at all             |
+| no reason        | a closed button that doesn't say why it is closed                                  |
+| price            | a price on a button that isn't the price paid                                      |
+| sums             | two places that show different numbers for the same thing                          |
+| countdown        | "3 weeks left" that isn't followed by "2 weeks left"                               |
+| model out of use | a destroyed or sealed model that still has customers or work                       |
+| stuck, crash     | a game that waits for an answer nobody can give, or that stops                     |
+| on the page      | sideways scrolling, cut-off labels, covered buttons, one paragraph shown twice     |
+
+Both commands fail when they find a mistake, and name the game, the week and the text. CI runs
+them on every pull request, always with the same eight games and with the pages of six weeks. Once
+a week it plays a hundred new games and opens up to 96 of their weeks. When a rule is wrong rather
+than the game, change the rule and say why beside it. Every rule of `pnpm check:games` has a test
+in `src/__tests__/game-check.test.ts` that breaks a healthy page and expects to be told.
+
 ## Policy catalogue
 
 The release matrix covers balanced generalist, capability-first, commercial compounder,

@@ -37,6 +37,8 @@
     "balance:release": "pnpm content:build >/dev/null && pnpm --filter @neolab/balance-runner exec node src/cli.ts --runs 10200 --max-ticks 520 --matrix cartesian --output ../../artifacts/balance/release-shard",
     "balance:aggregate": "pnpm content:build >/dev/null && pnpm --filter @neolab/balance-runner exec node src/aggregate-cli.ts",
     "balance:sweep": "pnpm content:build >/dev/null && pnpm --filter @neolab/balance-runner exec node src/sweep-cli.ts",
+    "check:games": "pnpm content:build >/dev/null && pnpm --filter @neolab/balance-runner exec node src/game-check/cli.ts --output ../../artifacts/game-check/report.json --positions ../../artifacts/game-check/positions",
+    "check:pages": "pnpm --filter @neolab/web exec vitest run --config vitest.page-check.config.ts",
     "invariant:smoke": "pnpm content:build >/dev/null && pnpm --filter @neolab/balance-runner run invariants -- --runs 240 --max-ticks 260 --output ../../artifacts/invariants/smoke.json",
     "invariant:long": "pnpm content:build >/dev/null && pnpm --filter @neolab/balance-runner run invariants -- --runs 400 --max-ticks 520 --output ../../artifacts/invariants/long.json",
     "playtest:report": "pnpm --filter @neolab/playtest-tools report",

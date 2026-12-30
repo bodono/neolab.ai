@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./baseline": "./src/baseline.ts",
+    "./broken-words": "./src/broken-words.ts",
     "./endgame": "./src/endgame.ts"
   },
   "scripts": {
