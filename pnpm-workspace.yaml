@@ -5,7 +5,7 @@ packages:
 
 catalog:
   "@fontsource-variable/inter": ^6.0.1
-  "@fontsource-variable/jetbrains-mono": ^5.3.1
+  "@fontsource-variable/jetbrains-mono": ^6.0.1
   "@noble/hashes": ^2.5.1
   "@playwright/test": ^1.66.1
   "@vitest/browser-playwright": ^5.1.2
